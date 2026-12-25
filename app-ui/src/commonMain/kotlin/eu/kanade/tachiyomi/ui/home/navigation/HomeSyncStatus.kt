@@ -22,9 +22,7 @@ fun rememberBarSyncAction(destination: HomeScreenTabs, navigator: Navigator): Ap
     val shows = destination in BarDestinations ||
         (destination == tabSettings.launchTab && tabSettings.contentTabs.none { it in BarDestinations })
     return if (shows) {
-        rememberSyncStatusAction {
-            navigator.push(SettingsScreen(SettingsScreen.Destination.Sync))
-        }
+        rememberSyncStatusAction { navigator.openSync() }
     } else {
         null
     }
@@ -32,15 +30,14 @@ fun rememberBarSyncAction(destination: HomeScreenTabs, navigator: Navigator): Ap
 
 /** Sync's status icon at the foot of the side dock. */
 @Composable
-internal fun rememberDockSyncAction(navigator: Navigator): AppBar.Action? =
-    rememberSyncStatusAction { openSyncFromRoot(navigator) }
+internal fun rememberDockSyncAction(state: HomeNavigationState, navigator: Navigator): AppBar.Action? =
+    rememberSyncStatusAction { state.openSettings(SettingsScreen.Destination.Sync, navigator) }
 
-/** Opens the Sync page from the home's root, see [openFromRoot]. */
-internal fun openSyncFromRoot(navigator: Navigator) = openFromRoot(
-    navigator = navigator,
-    page = { SettingsScreen(SettingsScreen.Destination.Sync) },
-    isOpen = { (it as? SettingsScreen)?.opensAt(SettingsScreen.Destination.Sync) == true },
-)
+/** Opens the Sync page over the screen on top, unless it is that page. */
+internal fun Navigator.openSync() {
+    if ((lastItem as? SettingsScreen)?.opensAt(SettingsScreen.Destination.Sync) == true) return
+    push(SettingsScreen(SettingsScreen.Destination.Sync))
+}
 
 private val BarDestinations = setOf(
     HomeScreenTabs.Library,

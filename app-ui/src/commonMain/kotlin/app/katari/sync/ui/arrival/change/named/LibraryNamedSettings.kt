@@ -4,13 +4,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.coverlayout.labelRes
+import app.katari.entry.ui.library.visualName
 import app.katari.library.update.planning.LibraryUpdateSkipRule
 import app.katari.sync.ui.arrival.change.listChange
 import app.katari.sync.ui.arrival.change.setChanges
 import app.katari.sync.ui.arrival.change.switchChange
 import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.library.grouping.libraryGroupingDimensionLabel
 import eu.kanade.presentation.more.settings.screen.libraryupdates.titleRes

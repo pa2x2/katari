@@ -29,6 +29,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
+import app.katari.entry.interactions.source.openRelatedEntry
 import app.katari.entry.interactions.source.openSourceSettings
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
@@ -191,6 +192,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             clipboard = dependencies.textClipboard,
             webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
+            onOpenEntry = { openEntry(viewModel.visibleEntryId) },
+            onOpenRelated = ::openRelatedEntry,
             onHideSystemUi = ::hideSystemUi,
             onOpenDefaultSettings = { openViewerSettings(AnimePlayerPreferences.PROVIDER_ID) },
             onProblemAction = { action ->
@@ -213,6 +216,17 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         pausedStartPositionMs(intent)?.let { visit.pendingPausedStartMs = it }
+        // The one player is asked to open every episode, also while it plays another one in picture-in-picture. An
+        // intent without an episode, such as the media notification's, only brings it forward.
+        val opensAnother = intent.hasExtra(EXTRA_EPISODE_ID) &&
+            (
+                intent.getLongExtra(EXTRA_EPISODE_ID, INVALID_ID) != viewModel.chapterId ||
+                    intent.hasExtra(EXTRA_START_POSITION_MS)
+                )
+        if (opensAnother) {
+            finish()
+            startActivity(Intent(intent))
+        }
     }
 
     override fun finish() {

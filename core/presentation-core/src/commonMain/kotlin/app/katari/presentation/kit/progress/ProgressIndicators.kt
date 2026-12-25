@@ -1,15 +1,20 @@
 package app.katari.presentation.kit.progress
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.surface.currentFill
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.SHAPE_CONTRAST
+import app.katari.presentation.kit.theme.readableOn
 
 /**
- * A progress bar; without [progress] it runs indeterminately. [progress] is 0..1. [onContainer] marks a bar on a
- * filled container, as for [CircularProgressIndicator].
+ * A progress bar as wide as the room it is given; without [progress] it runs indeterminately. [progress] is 0..1.
+ * [onContainer] marks a bar on a filled container, as for [CircularProgressIndicator]. Long work under way, such as a
+ * download, takes a [WavyProgressIndicator].
  */
 @Composable
 fun LinearProgressIndicator(
@@ -17,18 +22,22 @@ fun LinearProgressIndicator(
     progress: (() -> Float)? = null,
     onContainer: Boolean = false,
 ) {
+    // Material's bar is otherwise 240 dp, which stops part way across anything wider than a phone
+    val filling = modifier.fillMaxWidth()
     if (progress == null) {
-        androidx.compose.material3.LinearProgressIndicator(modifier)
+        androidx.compose.material3.LinearProgressIndicator(filling)
     } else if (onContainer) {
+        val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         androidx.compose.material3.LinearProgressIndicator(
             progress = progress,
-            modifier = modifier,
-            trackColor = KatariTheme.colors.primary.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
+            modifier = filling,
+            color = color,
+            trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             gapSize = KatariTheme.sizes.none,
             drawStopIndicator = {},
         )
     } else {
-        androidx.compose.material3.LinearProgressIndicator(progress = progress, modifier = modifier)
+        androidx.compose.material3.LinearProgressIndicator(progress = progress, modifier = filling)
     }
 }
 
@@ -50,10 +59,12 @@ fun CircularProgressIndicator(
     if (progress == null) {
         androidx.compose.material3.CircularProgressIndicator(sized)
     } else if (onContainer) {
+        val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         androidx.compose.material3.CircularProgressIndicator(
             progress = progress,
             modifier = sized,
-            trackColor = KatariTheme.colors.primary.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
+            color = color,
+            trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             gapSize = KatariTheme.sizes.none,
         )
     } else {
@@ -63,16 +74,38 @@ fun CircularProgressIndicator(
 
 private const val ON_CONTAINER_TRACK_ALPHA = 0.24f
 
-/** The expressive wavy bar used for long-running work such as downloads. */
+/**
+ * The bar of long work under way, such as a download, a library update or a restore: its done part waves, so it reads as
+ * running even while the amount stands still. It is as wide as the room it is given; without [progress] (0..1) it runs
+ * indeterminately. While not [running], such as a paused search for replacements, and where motion is reduced, it lies
+ * flat. [onContainer] marks a bar on a filled container, as for [CircularProgressIndicator]. An amount that isn't work
+ * under way, such as used storage or how far a chapter is read, and a wait of a moment take a [LinearProgressIndicator].
+ */
 @Composable
 fun WavyProgressIndicator(
-    progress: () -> Float,
     modifier: Modifier = Modifier,
-    circular: Boolean = false,
+    progress: (() -> Float)? = null,
+    running: Boolean = true,
+    onContainer: Boolean = false,
 ) {
-    if (circular) {
-        CircularWavyProgressIndicator(progress = progress, modifier = modifier)
+    val filling = modifier.fillMaxWidth()
+    val waves = running && !KatariTheme.reducedMotion
+    val amplitude = if (waves) WavyProgressIndicatorDefaults.indicatorAmplitude else FlatAmplitude
+    if (progress == null) {
+        LinearWavyProgressIndicator(modifier = filling, amplitude = if (waves) 1f else 0f)
+    } else if (onContainer) {
+        val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
+        LinearWavyProgressIndicator(
+            progress = progress,
+            modifier = filling,
+            color = color,
+            trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
+            stopSize = KatariTheme.sizes.none,
+            amplitude = amplitude,
+        )
     } else {
-        LinearWavyProgressIndicator(progress = progress, modifier = modifier)
+        LinearWavyProgressIndicator(progress = progress, modifier = filling, amplitude = amplitude)
     }
 }
+
+private val FlatAmplitude: (Float) -> Float = { 0f }

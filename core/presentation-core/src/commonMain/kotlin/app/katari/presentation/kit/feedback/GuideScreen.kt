@@ -42,8 +42,8 @@ class GuidePageHeading(val art: PageArt, val heading: String, val subtitle: Stri
 }
 
 /**
- * A guide of several pages a person goes through in order, such as the first-run setup. A bar at the top says how far
- * along the guide [page] is; each page's [heading] and [content] slide in together; the bottom bar goes on with
+ * A guide of several pages a person goes through in order, such as the first-run setup. A progress bar at the top says
+ * how far along the guide [page] is; each page's [heading] and [content] slide in together; the bottom bar goes on with
  * [nextText], with an optional way past the page, such as Skip, before it.
  */
 @Composable
@@ -77,16 +77,15 @@ fun GuideScreen(
     ) { paddingValues ->
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             FramedContent { GuideProgress(page = page, pageCount = pageCount) }
+            val motion = KatariTheme.motion
             AnimatedContent(
                 targetState = page,
                 modifier = Modifier.weight(1f),
                 transitionSpec = {
-                    val forward = targetState > initialState
-                    (slideInHorizontally { if (forward) it / SLIDE_FRACTION else -it / SLIDE_FRACTION } + fadeIn())
-                        .togetherWith(
-                            slideOutHorizontally { if (forward) -it / SLIDE_FRACTION else it / SLIDE_FRACTION } +
-                                fadeOut(),
-                        )
+                    val direction = if (targetState > initialState) 1 else -1
+                    val enter = slideInHorizontally(motion.move()) { direction * it / SLIDE_FRACTION }
+                    val exit = slideOutHorizontally(motion.move()) { -direction * it / SLIDE_FRACTION }
+                    (enter + fadeIn(motion.fade())) togetherWith (exit + fadeOut(motion.fade()))
                 },
                 label = "guidePage",
             ) { shown ->

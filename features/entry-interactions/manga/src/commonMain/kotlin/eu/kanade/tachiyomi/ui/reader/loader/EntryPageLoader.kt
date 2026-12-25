@@ -43,6 +43,8 @@ internal class EntryPageLoader(
     private val appScope: CoroutineScope,
     /** Called when the page list isn't cached and the source is asked for it. */
     private val onRequestPageList: () -> Unit,
+    /** Words an error from the source for the person reading. */
+    private val describeError: (Throwable) -> String,
 ) : PageLoader() {
 
     private val imageSource = source as EntryImageSource
@@ -94,11 +96,11 @@ internal class EntryPageLoader(
                     canRetry = false,
                 )
             }
-            media.pages.map { page -> CachedMangaPage(page.index, page.url, page.imageUrl) }
+            media.pages.map { page -> CachedMangaPage(page.index, page.url, page.imageUrl, page.musicKey) }
         }
         return pages.mapIndexed { index, page ->
             // Don't trust sources and use our own indexing
-            ReaderPage(index, page.url, page.imageUrl)
+            ReaderPage(index, page.url, page.imageUrl, page.musicKey)
         }
     }
 
@@ -177,6 +179,13 @@ internal class EntryPageLoader(
         updateWantedPages { retriedPages += page }
     }
 
+    override suspend fun musicUri(page: ReaderPage): String? {
+        val key = page.musicKey ?: return null
+        val musicPage = page.toEntryImagePage()
+        val file = chapterCache.getOrPutMusic("${source.id}:$key") { imageSource.getMusic(musicPage).body.source() }
+        return file.toPath().toUri().toString()
+    }
+
     override fun recycle() {
         super.recycle()
         scope.cancel()
@@ -197,7 +206,7 @@ internal class EntryPageLoader(
             appScope.launch {
                 try {
                     // Convert to pages without reader information
-                    val pagesToSave = pages.map { CachedMangaPage(it.index, it.url, it.imageUrl) }
+                    val pagesToSave = pages.map { CachedMangaPage(it.index, it.url, it.imageUrl, it.musicKey) }
                     chapterCache.putPageListToCache(chapter.chapter.toDomainChapter()!!, pagesToSave)
                 } catch (e: Throwable) {
                     if (e is CancellationException) {
@@ -336,7 +345,7 @@ internal class EntryPageLoader(
                 if (e is PreemptedMangaPagePreload) return
                 throw e
             }
-            page.status = Page.State.Error(e)
+            page.status = Page.State.Error(ReaderLoadException(describeError(e), canRetry = true, cause = e))
         }
     }
 }
@@ -357,7 +366,7 @@ private class PageLoad(
 )
 
 private fun ReaderPage.toEntryImagePage(): EntryImagePage =
-    EntryImagePage(index, url, imageUrl)
+    EntryImagePage(index, url, imageUrl, musicKey)
 
 private const val PRELOAD_SIZE = 4
 

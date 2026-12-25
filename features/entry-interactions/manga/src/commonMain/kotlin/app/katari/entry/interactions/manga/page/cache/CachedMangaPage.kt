@@ -11,4 +11,5 @@ internal data class CachedMangaPage(
     val index: Int,
     val url: String = "",
     val imageUrl: String? = null,
+    val musicKey: String? = null,
 )

@@ -1,0 +1,4 @@
+-- The title a merge's main title has swapped its own name, notes and settings with, so splitting the merge swaps them
+-- back. Merges whose main title changed before this can't be told apart, so they keep what they have.
+ALTER TABLE merged_entries ADD COLUMN swapped_entry_id INTEGER REFERENCES entries(_id) ON DELETE SET NULL;
+CREATE INDEX idx_merged_entries_swapped ON merged_entries(swapped_entry_id) WHERE swapped_entry_id IS NOT NULL;

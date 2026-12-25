@@ -33,6 +33,9 @@
 ## UI
 - Before writing or changing UI (any composable, including a fix inside one) or adding to `presentation-core`, load the `ui-kit` skill, and the `adaptive-layout` skill for screens, lists, grids, panes and window sizes.
 
+## Website
+- Before changing anything under `website/`, including one sentence, load the `website-pages` skill.
+
 ## Toolchain
 - Android SDK/NDK and Java compatibility come from `gradle/katari.versions.toml` plus build logic; do not hardcode them per module.
 - Do not use `--quiet` for compilation, tests, lint, or assembly because it suppresses warnings. Run Gradle with `--console=plain --warning-mode=all`, redirect the complete output to a unique file under `/tmp`, preserve the Gradle exit code, and inspect only diagnostic matches and nearby context (`w:`, `warning`, `e:`, `error`, `deprecated`, `FAILURE`, `What went wrong`, and `Caused by`). Match case-insensitively: the manifest merger and other tools print `Warning:`, and Gradle deprecations only say `has been deprecated`. If the build fails, inspect additional portions of the saved log selectively instead of printing the complete log. Use `--quiet` only for tasks whose diagnostic output is irrelevant.
@@ -50,6 +53,7 @@
 - Everything public in `sources/entry-source-api`, `sources/book-api` and the `core/common` packages the developer docs give extensions (`eu.kanade.tachiyomi.network`, `eu.kanade.tachiyomi.util`, `tachiyomi.core.common.util.lang`) is the Entry SDK's contract until its next major version, whether or not any extension uses it today. After touching them, run `./gradlew verifyEntrySdkAbi`. Within a major version a change only adds, and keeps every old signature; anything else waits for the next major version.
 
 ## Guidance
+- Don't edit the changelogs as part of a change: the `release-notes` skill writes them at release, from the whole range of commits. Say what users notice in the commit title instead.
 - When asked to fix the issue - never simply apply the easiest fix without finding the reason of the issue. Band-aid solutions are not welcomed. The goal is to fix the reason issue arised in the first place, not to merely fix the symptom
 - Introduced warnings must not be left un-addressed. Not just suppressed so that thwy no longer show up, but cause of their appearance should be fixed instead
 - Kotlin compilation treats warnings as errors (`allWarningsAsErrors` in build-logic). Do not disable it or suppress a warning to get past it; fix what causes the warning.

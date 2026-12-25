@@ -5,7 +5,9 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.RelatedEntriesSource
 import eu.kanade.tachiyomi.source.entry.ResumableEntryImageSource
 import eu.kanade.tachiyomi.source.entry.SEntry
+import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
@@ -23,16 +25,31 @@ class LegacyMangaSourceAdapterTest {
         (DisabledRelatedHttpSource().asUnifiedSource() is RelatedEntriesSource) shouldBe false
 
         val adapted = DirectRelatedHttpSource().asUnifiedSource() as RelatedEntriesSource
-        val entry = SEntry.create().apply {
-            url = "/manga"
-            title = "Legacy manga"
-            type = EntryType.MANGA
-        }
 
-        val related = adapted.getRelatedEntries(entry).single().entries.single()
+        val related = adapted.getRelatedEntries(entry()).single().entries.single()
 
         related.url shouldBe "/related"
         related.type shouldBe EntryType.MANGA
+    }
+
+    @Test
+    fun `a source built for 1_7 gives the related manga of its updates`() = runTest {
+        val source = InheritedRelatedHttpSource(related = listOf(relatedManga()))
+
+        val adapted = source.asUnifiedSource(relatesInUpdates = true) as RelatedEntriesSource
+
+        adapted.getRelatedEntries(entry()).single().entries.single().url shouldBe "/related"
+    }
+
+    @Test
+    fun `dropped and upcoming keep their meaning though the two SDKs number them the other way round`() {
+        val manga = relatedManga().apply { status = SManga.DROPPED }
+
+        val entry = manga.toSEntry(fallback = null)
+
+        entry.status shouldBe SEntry.DROPPED
+        entry.toSManga().status shouldBe SManga.DROPPED
+        relatedManga().apply { status = SManga.UPCOMING }.toSEntry(fallback = null).status shouldBe SEntry.UPCOMING
     }
 
     @Test
@@ -62,21 +79,34 @@ class LegacyMangaSourceAdapterTest {
     }
 }
 
-private open class InheritedRelatedHttpSource : HttpSource() {
+private fun entry() = SEntry.create().apply {
+    url = "/manga"
+    title = "Legacy manga"
+    type = EntryType.MANGA
+}
+
+private fun relatedManga() = SManga.create().apply {
+    url = "/related"
+    title = "Related manga"
+}
+
+private open class InheritedRelatedHttpSource(private val related: List<SManga>? = null) : HttpSource() {
     override val name = "Related source"
     override val lang = "en"
     override val baseUrl = "https://example.invalid"
     override val supportsLatest = false
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ) = SMangaUpdate(manga, chapters, related)
 }
 
 private open class DirectRelatedHttpSource : InheritedRelatedHttpSource() {
     override suspend fun fetchRelatedMangaList(manga: SManga): List<SManga> {
-        return listOf(
-            SManga.create().apply {
-                url = "/related"
-                title = "Related manga"
-            },
-        )
+        return listOf(relatedManga())
     }
 }
 

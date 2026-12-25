@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,8 +42,14 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
+import app.katari.presentation.kit.pointer.clickTarget
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.HorizontalDivider
+import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariSizes
@@ -119,17 +124,18 @@ fun Sidebar(
                     Text(text = title, role = TextRole.SectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val scroll = rememberScrollState()
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
-                        .verticalScroll(scroll)
-                        .padding(horizontal = KatariTheme.spacing.s)
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-                ) {
-                    scope.content()
+                OneTabStop(Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
+                            .verticalScroll(scroll)
+                            .padding(horizontal = KatariTheme.spacing.s)
+                            .selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+                    ) {
+                        scope.content()
+                    }
                 }
                 HorizontalDivider()
                 Box(modifier = Modifier.padding(KatariTheme.spacing.s)) {
@@ -188,7 +194,7 @@ fun SidebarScope.SidebarSubItem(
         label = label,
         icon = icon,
         height = sidebarSubItemHeight(),
-        indent = KatariTheme.spacing.m + KatariTheme.spacing.s,
+        indent = KatariTheme.spacing.m + KatariTheme.sizes.icon,
         iconGap = KatariTheme.spacing.s,
         modifier = modifier,
         trailing = trailing,
@@ -208,14 +214,18 @@ private fun SidebarScope.SidebarRow(
     trailing: (@Composable () -> Unit)?,
 ) {
     val colors = KatariTheme.colors
+    val shape = KatariTheme.shapes.medium
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = height)
-            .clip(KatariTheme.shapes.medium)
+            .clip(shape)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
+            .clickTarget(place = selectedPlace(selected))
             .selectable(
                 selected = selected,
+                interactionSource = null,
+                indication = framedRipple(focusRingShape = shape),
                 onClick = {
                     endSelection()
                     onClick()
@@ -229,15 +239,17 @@ private fun SidebarScope.SidebarRow(
         CompositionLocalProvider(
             LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         ) {
-            icon()
-            Text(
-                text = label,
-                modifier = Modifier.weight(1f),
-                role = TextRole.Label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            trailing?.invoke()
+            OnSelectionFill(selected) {
+                icon()
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    role = TextRole.Label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                trailing?.invoke()
+            }
         }
     }
 }
@@ -284,7 +296,12 @@ fun SidebarScope.SidebarFootButton(
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .clip(KatariTheme.shapes.medium)
-                .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
+                .pressable(
+                    shape = KatariTheme.shapes.medium,
+                    role = Role.Button,
+                    onClickLabel = onClickLabel,
+                    onClick = onClick,
+                )
                 .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,

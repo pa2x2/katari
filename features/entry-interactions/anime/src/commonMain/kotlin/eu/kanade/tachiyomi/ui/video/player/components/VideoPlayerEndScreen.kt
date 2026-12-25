@@ -48,7 +48,13 @@ internal fun VideoPlayerEndScreen(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    AnimatedVisibility(visible = visible, modifier = modifier, enter = fadeIn(), exit = fadeOut()) {
+    val motion = KatariTheme.motion
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn(motion.fade()),
+        exit = fadeOut(motion.fade()),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()

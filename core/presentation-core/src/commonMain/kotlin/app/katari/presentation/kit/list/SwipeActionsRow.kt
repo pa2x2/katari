@@ -18,12 +18,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.material.IconButtonTokens
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import me.saket.swipe.SwipeableActionsBox
-import tachiyomi.presentation.core.components.material.IconButtonTokens
 
 /**
  * What swiping a row far enough does. [icon] shows under the row as it slides away; [isUndo] marks an action that

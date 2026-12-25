@@ -130,7 +130,6 @@
     <string name="show_chapter_number">Kapitelnummer</string>
     <string name="sort_by_source">Nach Quelle</string>
     <string name="download_unread">Ungelesen</string>
-    <string name="confirm_delete_chapters">Bist du sicher, dass du die ausgewählten Kapitel löschen willst?</string>
     <string name="completed">Abgeschlossen</string>
     <string name="title">Titel</string>
     <string name="error_category_exists">Eine Kategorie mit diesem Namen existiert bereits!</string>
@@ -165,7 +164,6 @@
     <string name="ext_installing">Wird installiert</string>
     <string name="ext_installed">Installiert</string>
     <string name="action_uninstall">Deinstallieren</string>
-    <string name="untrusted_extension_message">Bösartige Erweiterungen können gespeicherte Anmeldedaten auslesen oder beliebigen Code ausführen. \n \nDurch das Vertrauen in die Erweiterung akzeptierst du diese Risiken.</string>
     <string name="double_tap_anim_speed_0">Keine Animation</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Schnell</string>
@@ -193,7 +191,6 @@
     <string name="ext_content_warning_nsfw_description">Quellen dieser Erweiterung bieten überwiegend Ü18-Inhalte an.</string>
     <string name="ext_malformed_message">Dieser Erweiterung fehlen Daten, welche die App benötigt, um sie zu laden.</string>
     <string name="ext_load_failed_message">Diese Erweiterung konnte wegen eines Fehlers nicht geladen werden, weswegen keine ihrer Quellen zur Verfügung stehen.</string>
-    <string name="untrusted_extension">Nicht vertrauenswürdige Erweiterung</string>
     <string name="migration_dialog_what_to_include">Wähle zu beinhaltende Daten</string>
     <string name="pager_viewer">Seiten</string>
     <string name="source_not_installed">Quelle nicht installiert: %1$s</string>
@@ -204,7 +201,6 @@
     <string name="transition_no_next">Es gibt kein nächstes Kapitel</string>
     <string name="transition_no_previous">Es gibt kein vorheriges Kapitel</string>
     <string name="transition_pages_loading">Lade Seiten…</string>
-    <string name="transition_pages_error">Seiten konnten nicht geladen werden: %1$s</string>
     <string name="action_open_in_web_view">In WebView öffnen</string>
     <string name="pref_skip_read_chapters">Gelesene Kapitel überspringen</string>
     <string name="filter_mode_overlay">Overlay</string>
@@ -219,7 +215,6 @@
     <string name="action_back">Zurück</string>
     <string name="action_webview_forward">Vorwärts</string>
     <string name="action_refresh">Aktualisieren</string>
-    <string name="ext_obsolete">Verwaist</string>
     <string name="pref_date_format">Datumsformat</string>
     <string name="paused">Pausiert</string>
     <string name="label_more">Mehr</string>
@@ -301,7 +296,6 @@
     <string name="tapping_inverted_vertical">Vertikal</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
     <string name="tapping_inverted_none">–</string>
-    <string name="unknown_author">Unbekannter Autor</string>
     <string name="whats_new">Was ist neu</string>
     <string name="action_global_search_query">Überall nach „%1$s“ suchen</string>
     <string name="action_sort_date_added">Hinzufügedatum</string>
@@ -319,11 +313,8 @@
     <string name="chapter_settings">Kapiteleinstellungen</string>
     <string name="share_page_info">%1$s: %2$s, Seite %3$d</string>
     <string name="action_search_settings">Einstellungen durchsuchen</string>
-    <string name="manga_from_library">Aus der Bibliothek</string>
-    <string name="pref_incognito_mode_summary">Leseverlauf pausieren</string>
     <string name="pref_incognito_mode">Inkognito-Modus</string>
     <string name="pref_clear_history">Verlauf löschen</string>
-    <string name="clear_history_confirmation">Bist du sicher? Der gesamte Verlauf wird gelöscht.</string>
     <string name="clear_history_completed">Verlauf gelöscht</string>
     <string name="action_next_page">Nächste Seite</string>
     <string name="action_previous_page">Vorherige Seite</string>
@@ -364,7 +355,6 @@
     <string name="notification_incognito_text">Inkognito-Modus deaktivieren</string>
     <string name="automatic_background">Automatisch</string>
     <string name="cancel_all_for_series">Alles für diese Serie abbrechen</string>
-    <string name="error_no_match">Keine Übereinstimmung gefunden</string>
     <string name="source_unsupported">Quelle wird nicht unterstützt</string>
     <string name="unread">Ungelesen</string>
     <string name="date">Datum</string>
@@ -437,10 +427,7 @@
     <string name="action_close">Schließen</string>
     <string name="source_empty_screen">Keine Quelle gefunden</string>
     <string name="action_sort_unread_count">Anzahl an Ungelesenem</string>
-    <string name="action_sort_last_manga_update">Letzte Aktualisierungsprüfung</string>
-    <string name="pref_reset_viewer_flags_summary">Setzt den Lesemodus und die Ausrichtung aller Serien zurück</string>
     <string name="pref_reset_viewer_flags">Lesereinstellungen für jede Serie zurücksetzen</string>
-    <string name="pref_reset_viewer_flags_success">Alle Lesereinstellungen zurückgesetzt</string>
     <string name="pref_reset_viewer_flags_error">Lesereinstellungen konnten nicht zurückgesetzt werden</string>
     <string name="empty_screen">Tja, das ist jetzt etwas peinlich</string>
     <string name="ext_content_warning_mixed">Gemischt</string>
@@ -450,26 +437,21 @@
     <string name="pref_app_language">App-Sprache</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="description_placeholder">Keine Beschreibung</string>
-    <string name="delete_category_confirmation">Möchtest du die Kategorie „%s“ löschen?</string>
-    <string name="delete_category">Kategorie löschen</string>
     <string name="internal_error">InternalError: Überprüfe die Absturzprotokolle für mehr Infos</string>
     <string name="pref_user_agent_string">Standard-User-Agent-Text</string>
     <string name="pref_reset_user_agent_string">Standard-User-Agent-Text zurücksetzen</string>
-    <string name="action_remove_everything">Alles entfernen</string>
     <string name="appwidget_updates_description">Deine kürzlich aktualisierten Bibliothekseinträge ansehen</string>
     <string name="appwidget_unavailable_locked">Widget ist nicht verfügbar, wenn die App-Sperre aktiviert ist</string>
     <string name="update_already_running">Ein Update ist bereits im Gange</string>
     <string name="theme_tidalwave">Flutwelle</string>
     <string name="download_ahead">Im Voraus herunterladen</string>
     <string name="are_you_sure">Bist du dir sicher?</string>
-    <string name="remove_manga">Du bist gerade dabei, „%s“ aus deiner Bibliothek zu entfernen</string>
     <string name="multi_lang">Mehrere Sprachen</string>
     <string name="updates_last_update_info">Bibliothek zuletzt aktualisiert: %s</string>
     <string name="popular">Beliebt</string>
     <string name="action_search_hint">Suchen…</string>
     <string name="pref_reader_summary">Lesemodus, Anzeige, Navigation</string>
     <string name="crash_screen_restart_application">App neustarten</string>
-    <string name="pref_browse_summary">Quellen, Erweiterungen, globale Suche</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="pref_backup_summary">Manuelle und automatische Datensicherungen, Speicherplatz</string>
     <string name="unknown_title">Unbekannter Titel</string>
@@ -545,10 +527,8 @@
     <string name="manga_interval_custom_amount">Benutzerdefinierte Aktualisierungshäufigkeit:</string>
     <string name="onboarding_storage_help_info">Du aktualisierst von einer älteren Version und bist dir nicht sicher, was du auswählen sollst? Schau dir den Speicherleitfaden für mehr Informationen an.</string>
     <string name="onboarding_storage_help_action">Speicherleitfaden</string>
-    <string name="manga_interval_expected_update">Ca. %1$s bis zur Veröffentlichung neuer Kapitel, wird ca. alle %2$s überprüft.</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Bald</string>
-    <string name="ext_revoke_trust">Zertifikatsbestätigungen zurücknehmen</string>
     <string name="pref_webtoon_disable_zoom_out">Rauszoomen deaktivieren</string>
     <string name="pref_display_profile">Benutzerdefiniertes Anzeigeprofil</string>
     <string name="action_add_anyway">Trotzdem hinzufügen</string>
@@ -580,7 +560,6 @@
     <string name="ext_confirm_remove">Erweiterung entfernen?</string>
     <string name="remove_private_extension_message">Möchtest du die Erweiterung „%s“ wirklich entfernen?</string>
     <string name="non_library_settings">Alle gelesenen Einträge</string>
-    <string name="pref_incognito_mode_extension_summary">Leseverlauf für eine Erweiterung pausieren</string>
     <string name="theme_monochrome">Monochrom</string>
     <string name="library_list">Bibliotheksliste</string>
     <string name="library_exported">Bibliothek exportiert</string>
@@ -622,7 +601,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Jetzt kopieren</string>
     <string name="migrationListScreen.exitDialogTitle">Migrieren stoppen?</string>
     <string name="action_stop">Stopp</string>
-    <string name="pref_display_images_description">Bilder in Mangabeschreibungen anzeigen</string>
     <string name="pref_disallow_non_ascii_filenames">Nicht-ASCII-Dateinamen nicht zulassen</string>
     <string name="pref_download_concurrent_sources">Gleichzeitige Quellendownloads</string>
     <string name="pref_download_concurrent_pages">Gleichzeitige Seitendownloads</string>
@@ -636,8 +614,6 @@
     <string name="extensionStoresScreen.addStore.processing">Verarbeite…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depot-Index-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Möchtest du dieses Erweiterungsdepot hinzufügen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Erweiterungsdepot entfernen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Möchtest du das Erweiterungsdepot \"%1$s\" (%2$s) entfernen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Vertikalen Navigator auf der linken Seite platzieren</string>
     <string name="pref_vertical_navigator">Verwende vertikalen Kapitelnavigator in</string>
     <string name="pref_vertical_navigator_height">Höhe des vertikalen Navigators</string>

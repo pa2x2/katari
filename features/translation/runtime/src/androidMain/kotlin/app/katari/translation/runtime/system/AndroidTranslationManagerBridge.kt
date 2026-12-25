@@ -43,6 +43,8 @@ internal sealed interface AndroidTranslationManagerResult {
 
     data object ContextUnsupported : AndroidTranslationManagerResult
 
+    data object NoTranslation : AndroidTranslationManagerResult
+
     data class Failed(
         val reason: String,
     ) : AndroidTranslationManagerResult
@@ -227,17 +229,12 @@ private class FrameworkAndroidTranslationManagerTranslator(
         if (translationStatus != TranslationResponse.TRANSLATION_STATUS_SUCCESS) {
             return AndroidTranslationManagerResult.Failed("Android translation failed")
         }
-        val value = translationResponseValues[0]
-            ?: return AndroidTranslationManagerResult.Failed("Android translation returned no result")
-        if (value.statusCode != TranslationResponseValue.STATUS_SUCCESS) {
-            return AndroidTranslationManagerResult.Failed("Android translation returned an error")
-        }
-        val translatedText = value.text?.toString()
-        return if (translatedText.isNullOrBlank()) {
-            AndroidTranslationManagerResult.Failed("Android translation returned an empty result")
-        } else {
-            AndroidTranslationManagerResult.Success(translatedText)
-        }
+        // The service answered the request; a value without a translation is about that text alone.
+        return translationResponseValues[0]
+            ?.takeIf { it.statusCode == TranslationResponseValue.STATUS_SUCCESS }
+            ?.text?.toString()?.takeIf(String::isNotBlank)
+            ?.let(AndroidTranslationManagerResult::Success)
+            ?: AndroidTranslationManagerResult.NoTranslation
     }
 
     private companion object {

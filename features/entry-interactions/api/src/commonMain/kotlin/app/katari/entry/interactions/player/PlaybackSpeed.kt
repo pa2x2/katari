@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 /**
  * A speed the anime player plays at, in hundredths of normal speed: 115 plays at 1.15x. The player's settings, its
  * keys and the default speed setting share one range and one step, so a speed set in one of them is always one the
- * others can show and step from.
+ * others can show and step from. Text to speech's speed is written and stepped the same way.
  */
 @JvmInline
 value class PlaybackSpeed(val hundredths: Int) {
@@ -44,6 +44,9 @@ value class PlaybackSpeed(val hundredths: Int) {
         const val STEP = 5
 
         val PRESETS = listOf(50, 75, 100, 125, 150, 200).map(::PlaybackSpeed)
+
+        /** What an engine told [multiplier] plays at. */
+        fun of(multiplier: Float): PlaybackSpeed = PlaybackSpeed((multiplier * 100).roundToInt())
 
         fun isValid(hundredths: Int): Boolean = hundredths in RANGE && hundredths % STEP == 0
 

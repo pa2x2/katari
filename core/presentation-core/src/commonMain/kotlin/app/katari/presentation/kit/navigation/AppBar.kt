@@ -46,7 +46,10 @@ import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.isTextLarge
 import app.katari.presentation.kit.layout.LocalScreenFrameMargin
+import app.katari.presentation.kit.list.rememberRowSettingMark
+import app.katari.presentation.kit.surface.LocalPillsGiveWay
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.colors
@@ -54,12 +57,14 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.LocalScreenTitles
 import app.katari.presentation.kit.window.ReportScreenTitle
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A screen's top bar. While [actionModeCounter] is above zero the bar switches to action mode: it shows the count,
- * a cancel button and [actionModeActions] on a raised container. [title] names the screen to its window.
+ * A screen's top bar. While [actionModeCounter] is above zero the bar switches to action mode: it says how
+ * many are selected and shows a cancel button and [actionModeActions] on a raised container. [title] names the screen
+ * to its window.
  */
 @Composable
 fun AppBar(
@@ -78,7 +83,7 @@ fun AppBar(
         modifier = modifier,
         titleContent = {
             if (isActionMode) {
-                AppBarTitle(actionModeCounter.toString())
+                AppBarTitle(stringResource(MR.strings.selected_count, actionModeCounter))
             } else {
                 AppBarTitle(title, subtitle = subtitle)
             }
@@ -232,17 +237,25 @@ internal fun ReportAppBarTitle(title: String?) {
     LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
 }
 
+/**
+ * A title for an [AppBar]'s title slot, over an optional [subtitle], such as Notes over the name of the entry they are
+ * about. [titleSuffix] follows the title, such as the mark of a setting kept per profile. [setting] is the setting the
+ * whole page chooses, such as a language picker's, whose mark the app shows after that. It names the screen to its window.
+ */
 @Composable
 fun AppBarTitle(
     title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     titleSuffix: @Composable (() -> Unit)? = null,
+    setting: Preference<*>? = null,
 ) {
     ReportAppBarTitle(title)
+    val mark = rememberRowSettingMark(setting, title.orEmpty(), TextRole.ScreenTitle, titleSuffix)
     Layout(modifier = modifier, measurePolicy = TitleOverSubtitle, content = {
         title?.let {
             Row(
+                modifier = mark.rowModifier,
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -252,7 +265,9 @@ fun AppBarTitle(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                titleSuffix?.invoke()
+                mark.titleSuffix?.let { suffix ->
+                    CompositionLocalProvider(LocalPillsGiveWay provides isTextLarge, content = suffix)
+                }
             }
         }
         subtitle?.let {
@@ -317,7 +332,7 @@ fun UpButton(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVect
  * Content under an [AppBar] in the same top bar, such as filter chips or a summary line, kept clear of the system bars,
  * a camera cutout and a side dock, and inside the screen's frame, like the bar's own contents. It is filled like the
  * bar, so content scrolling under the top bar stays hidden; [actionMode] matches the raised fill of a bar in action
- * mode.
+ * mode. Use it instead of a surface or row of your own under the bar.
  */
 @Composable
 fun AppBarExtension(modifier: Modifier = Modifier, actionMode: Boolean = false, content: @Composable () -> Unit) {

@@ -1,5 +1,8 @@
 package app.katari.showcase.extension.catalog
 
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -45,10 +48,35 @@ internal data class ShowcaseWork(
     val description: String,
     val genres: List<String>,
     val status: String,
+    val about: ShowcaseAbout? = null,
     /** Path of the cover image relative to the content server's root. */
     val cover: String,
     val chapters: List<ShowcaseChapter>,
 )
+
+@Serializable
+internal data class ShowcaseAbout(
+    val alternativeTitles: List<String>,
+    val originalLanguage: String,
+    val contentRating: ShowcaseContentRating,
+    val facts: List<EntryFact>,
+    val links: List<EntryLink>,
+)
+
+@Serializable
+internal enum class ShowcaseContentRating(val contentRating: EntryContentRating) {
+    @SerialName("everyone")
+    EVERYONE(EntryContentRating.EVERYONE),
+
+    @SerialName("teen")
+    TEEN(EntryContentRating.TEEN),
+
+    @SerialName("mature")
+    MATURE(EntryContentRating.MATURE),
+
+    @SerialName("adults")
+    ADULTS(EntryContentRating.ADULTS),
+}
 
 @Serializable
 internal data class ShowcaseChapter(

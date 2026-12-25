@@ -2,7 +2,6 @@ package app.katari.presentation.kit.layout
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -34,16 +33,17 @@ import app.katari.presentation.kit.navigation.LocalDockClearance
 import app.katari.presentation.kit.window.currentWindowLayout
 
 /**
- * Two panes side by side, for a window wide enough for two panes. Where a vertical fold crosses them they split on it,
- * so neither pane bends. Otherwise the start pane takes half the room, up to a width that grows with the window
- * ([startPaneWidth]), and the end pane, a column of rows such as chapters or a settings page, takes the rest up to a
- * [RowList]'s width. Panes that don't fill the room sit centred in it, as the `ScreenFrame.ListDetail` frame does.
+ * Two panes side by side, such as a list and the details of what is picked in it, for a window wide enough for two
+ * panes. Where a vertical fold crosses them they split on it, so neither pane bends. Otherwise the start pane takes
+ * half the room, up to a width that grows with the window ([startPaneWidth]), and the end pane, a column of rows such
+ * as chapters or a settings page, takes the rest up to a [RowList]'s width. Panes that don't fill the room sit centred
+ * in it, as the `ScreenFrame.ListDetail` frame does.
  *
- * Where the panes reach the window's edges, the screen's side room and the side dock are inside the start pane and
- * the room on the end inside the end pane, and each pane keeps clear of its own side's room the way a screen does:
- * the kit's layouts in it apply the room, so a backdrop in the start pane can run under the dock. Panes centred in a
- * wider window, or in a screen frame narrower than the window, start where the content does and have no room to keep
- * clear of: the margins beside them stay empty.
+ * Where the panes reach the window's edges, the screen's side room and the side dock are inside the start pane and the
+ * room on the end inside the end pane, and each pane keeps clear of its own side's room the way a screen does: the
+ * kit's layouts in it apply the room, so a backdrop in the start pane can run under the dock. Panes centred in a wider
+ * window, or in a screen frame narrower than the window, start where the content does and have no room to keep clear
+ * of: the margins beside them stay empty.
  */
 @Composable
 fun TwoPanes(

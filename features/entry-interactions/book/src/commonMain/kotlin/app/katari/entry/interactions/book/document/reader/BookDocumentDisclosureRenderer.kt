@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.document.reader
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +17,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBlockConten
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
+import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
@@ -25,6 +25,7 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
@@ -48,9 +49,9 @@ internal fun BookDocumentDisclosureRenderer(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                selection?.handleReaderTap { expanded = !expanded } ?: run { expanded = !expanded }
-            }
+            .pressable(
+                onClick = { selection?.handleReaderTap { expanded = !expanded } ?: run { expanded = !expanded } },
+            )
             .padding(vertical = KatariTheme.spacing.s),
     ) {
         DisableSelection {
@@ -89,6 +90,7 @@ internal fun BookDocumentDisclosureRenderer(
                     onExternalLinkClick = onExternalLinkClick,
                     spacing = typography.blockSpacing(nested, content.body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:body:$index:${nested.id.value}",
+                    hangingRoomEm = slices.hangingRoomEm(nested),
                     modifier = Modifier
                         .padding(start = (12 * textScale).dp)
                         .bookDocumentBoxes(slices, styling, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale, surface),

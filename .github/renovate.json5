@@ -18,6 +18,14 @@
   // Grouping already keeps the pull requests few, and a limit would hold back whichever groups come last.
   prHourlyLimit: 0,
   prConcurrentLimit: 0,
+  hostRules: [
+    {
+      // Renovate asks every repository in settings.gradle.kts for every library, and Maven Central answers GitHub's
+      // shared runners with Too Many Requests. Google's copy of it, listed there too, has the same releases.
+      matchHost: 'repo.maven.apache.org',
+      enabled: false,
+    },
+  ],
   osvVulnerabilityAlerts: true,
   lockFileMaintenance: {
     enabled: true,
@@ -144,8 +152,15 @@
       registryUrlTemplate: 'https://codeberg.org',
     },
     {
+      // The packageRules below name each one's repository.
       customType: 'regex',
-      managerFilePatterns: ['/^tools/[^/]+/workspace\\.sh$/'],
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\n(?<depName>libarchive|zlib|bzip2|xz|zstd|lz4) = "(?<currentValue>[^"]+)"'],
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/libmpv/workspace\\.sh$/'],
       matchStrings: ['ZIG_VERSION=(?<currentValue>\\S+)'],
       depNameTemplate: 'zig',
       packageNameTemplate: 'ziglang/zig',
@@ -164,7 +179,7 @@
     },
     {
       customType: 'regex',
-      managerFilePatterns: ['/^tools/[^/]+/workspace\\.sh$/'],
+      managerFilePatterns: ['/^tools/libmpv/workspace\\.sh$/'],
       matchStrings: ['"(?<depName>[A-Za-z][\\w-]*) (?<currentValue>\\d[^\\s]*) https://\\S+ [0-9a-f]{64}"'],
       datasourceTemplate: 'github-tags',
     },
@@ -359,6 +374,19 @@
       },
     },
     {
+      // libarchive and the libraries built into it. The command fails for a download its project didn't sign, as after a
+      // project changed its signing key: the new one goes into .github/renovate/signing-keys once it is known to be theirs.
+      matchFileNames: ['gradle/katari.versions.toml'],
+      matchDepNames: ['libarchive', 'zlib', 'bzip2', 'xz', 'zstd', 'lz4'],
+      groupName: 'libarchive',
+      postUpgradeTasks: {
+        commands: [
+          'renovate-task gradle/katari.versions.toml desktop/licences/** -- bash .github/renovate/pin-checksums.sh {{{depName}}}',
+        ],
+        executionMode: 'update',
+      },
+    },
+    {
       matchDepNames: ['appimagetool', 'AppImage runtime'],
       groupName: 'AppImage tools',
       postUpgradeTasks: {
@@ -388,18 +416,11 @@
       },
     },
     {
-      // A build input of a library Katari downloads from its own GitHub release. Moving one means building the library,
-      // checking the new download against its project's published checksum, and publishing a new release, so these
-      // wait on the Dependency Dashboard and a pull request only starts that work.
-      matchFileNames: ['tools/libarchive/**', 'tools/libmpv/**'],
+      // A build input of the libmpv the desktop app downloads from Katari's own GitHub release. Moving one means building
+      // the library, checking the new download against its project's published checksum, and publishing a new release,
+      // so these wait on the Dependency Dashboard and a pull request only starts that work.
+      matchFileNames: ['tools/libmpv/**'],
       dependencyDashboardApproval: true,
-    },
-    {
-      matchFileNames: ['tools/libarchive/**'],
-      groupName: 'libarchive build',
-      prBodyNotes: [
-        '**Finish the desktop libarchive build on this branch before merging.** Run `tools/libarchive/upgrade.sh`: it checks each moved download against its project\'s signature or published checksum and pins it in `tools/libarchive/workspace.sh`, gives the jar its next version in `gradle/libs.versions.toml`, and builds and checks it. Then try the desktop app with `-PlocalLibarchive=true`, run `tools/libarchive/publish-release.sh`, and commit and push; push only once the release exists, as the pinned jar downloads from it. A project that changed its signing key needs the new key in `tools/libarchive/signing-keys/` first.',
-      ],
     },
     {
       // Both apps run the mpv of one pa2x2/mpv-android release: the Android app its AAR, the desktop app a jar built

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ScaffoldDefaults
@@ -60,48 +61,33 @@ import app.katari.presentation.kit.window.currentWindowLayout
 import kotlin.math.max
 
 /**
- * <a href="https://material.io/design/layout/understanding-layout.html" class="external" target="_blank">Material Design layout</a>.
+ * A screen: its bars, floating action, snackbars and content. It keeps the content, the FAB and the snackbars clear of
+ * the system bars, a camera cutout and the home dock laid over it, and leaves room for the FAB under the content. The
+ * on-screen keyboard lifts the snackbars, whose action would otherwise be gone before the keyboard is.
  *
- * Scaffold implements the basic material design visual layout structure.
+ * [frame] says how wide the content may grow for what the screen holds, such as a column of rows, covers or a list
+ * beside its details. The content, the bars' contents and the FAB are centred in it.
  *
- * This component provides API to put together several material components to construct your
- * screen, by ensuring proper layout strategy for them and collecting necessary data so these
- * components will work together correctly.
- *
- * Simple example of a Scaffold with [SmallTopAppBar], [FloatingActionButton]:
- *
- * @sample androidx.compose.material3.samples.SimpleScaffoldWithTopBar
- *
- * To show a [Snackbar], use [SnackbarHostState.showSnackbar].
- *
- * @sample androidx.compose.material3.samples.ScaffoldWithSimpleSnackbar
- *
- * Tachiyomi changes:
- * * Also take account of fab height when providing inner padding
- * * Fixes for fab and snackbar horizontal placements when [contentWindowInsets] is used
- * * Handle consumed window insets
- * * Keep content, FAB and snackbars clear of a [FloatingDock] laid over the scaffold
- * * Centre the content, top bar contents and FAB in the [ScreenFrame]
- *
- * @param modifier the [Modifier] to be applied to this scaffold
- * @param topBar top app bar of the screen, typically a [SmallTopAppBar]
- * @param bottomBar bottom bar of the screen, typically a [NavigationBar]
+ * @param topBar the bar at the top of the screen, typically an [AppBar], with an [AppBarExtension] under it for chips
+ * or a summary line
+ * @param bottomBar a bar at the bottom of the screen, such as a [SelectionActionBar] or a [BottomActionBar] with a
+ * prompt
  * @param snackbarHostState snackbars the screen makes itself, such as ones with an action, shown above the FAB. The
  * first scaffold of a screen also shows the screen's ScreenMessages there, one snackbar at a time: a message waits
  * behind a snackbar of the screen's that closes on its own, and a never-ending one steps aside for it.
- * @param floatingActionButton Main action button of the screen, typically a [FloatingActionButton]
+ * @param floatingActionButton the screen's floating action, typically a `FloatingActionButton`
  * @param container what the screen is filled with; [SurfaceContainer.None] for a scaffold laid over other content.
  * @param frame how wide the screen's content may grow. The frame is centred beside the dock: the bars' contents, the
  * kit layouts holding the content and the FAB line up with it.
  * @param actions the screen's main actions, the main one last: in a bar at the bottom, side by side or stacked when a
  * label doesn't fit, and at the end of the kit's [AppBar] in a short window, where a bottom bar would take too much of
- * the height. A screen with actions has no [bottomBar] of its own.
- * @param contentWindowInsets window insets to be passed to content slot via PaddingValues params.
- * Scaffold will take the insets into account from the top/bottom only if the topBar/ bottomBar
- * are not present, as the scaffold expect topBar/bottomBar to handle insets instead
- * @param content content of the screen. The lambda receives the [PaddingValues] that keep it clear of the top and
- * bottom bars, to apply via [Modifier.padding] or pass on as a list's content padding. The room on the sides (system
- * bars, cutout, the side dock and the frame's margins) is not in it: the kit's layouts, such as `RowList`, `CardFlow`,
+ * the height. A screen with actions has no [bottomBar] of its own, and never builds a [BottomActionBar] of buttons for
+ * them by hand.
+ * @param contentWindowInsets the insets the content's padding keeps it clear of; the top and bottom ones count only
+ * without a [topBar] or [bottomBar], which keep clear of them themselves
+ * @param content the content of the screen. It receives the [PaddingValues] that keep it clear of the top and bottom
+ * bars, to apply via [Modifier.padding] or pass on as a list's content padding. The room on the sides (system bars,
+ * cutout, the side dock and the frame's margins) is not in it: the kit's layouts, such as `RowList`, `CardFlow`,
  * `CoverGrid`, `TwoPanes` and `FramedContent`, apply it themselves, so a screen can't drop it. A `Scaffold` in the
  * content takes over whatever of it nothing has applied yet.
  */
@@ -123,12 +109,15 @@ fun Scaffold(
     val (fill, contentColor) = container.colors(KatariTheme.colors)
     // Tachiyomi: Handle consumed window insets
     val remainingWindowInsets = remember { MutableWindowInsets() }
+    val keyboardInsets = WindowInsets.ime
+    val remainingKeyboardInsets = remember { MutableWindowInsets() }
     androidx.compose.material3.Surface(
         modifier = Modifier
             .onConsumedWindowInsetsChanged {
                 remainingWindowInsets.insets = contentWindowInsets.exclude(
                     it,
                 )
+                remainingKeyboardInsets.insets = keyboardInsets.exclude(it)
             }
             .then(modifier),
         color = fill,
@@ -165,6 +154,7 @@ fun Scaffold(
             },
             snackbar = { ScreenSnackbarHost(snackbars) },
             contentWindowInsets = remainingWindowInsets,
+            keyboardInsets = remainingKeyboardInsets,
             fab = {
                 CompositionLocalProvider(LocalSnackbarShowing provides { snackbars.isShowing }) {
                     floatingActionButton()
@@ -202,6 +192,7 @@ private fun ScaffoldLayout(
     snackbar: @Composable () -> Unit,
     fab: @Composable () -> Unit,
     contentWindowInsets: WindowInsets,
+    keyboardInsets: WindowInsets,
     bottomBar: @Composable () -> Unit,
 ) {
     SubcomposeLayout { constraints ->
@@ -305,7 +296,10 @@ private fun ScaffoldLayout(
             }
 
             val snackbarOffsetFromBottom = if (snackbarHeight != 0) {
-                snackbarHeight + (fabOffsetFromBottom ?: max(bottomBarHeight ?: 0, bottomInset))
+                snackbarHeight + max(
+                    fabOffsetFromBottom ?: max(bottomBarHeight ?: 0, bottomInset),
+                    keyboardInsets.getBottom(this@SubcomposeLayout),
+                )
             } else {
                 0
             }

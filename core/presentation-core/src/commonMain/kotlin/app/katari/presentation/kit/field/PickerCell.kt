@@ -12,6 +12,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -39,6 +41,7 @@ fun PickerCell(
     onClick: () -> Unit,
 ) {
     val day = kind == PickerCellKind.Day
+    val shape = if (day) KatariTheme.shapes.full else KatariTheme.shapes.medium
     Surface(
         modifier = modifier,
         container = when {
@@ -46,11 +49,19 @@ fun PickerCell(
             day -> SurfaceContainer.None
             else -> SurfaceContainer.Default
         },
-        shape = if (day) KatariTheme.shapes.full else KatariTheme.shapes.medium,
+        shape = shape,
     ) {
         Box(
             Modifier
-                .selectable(selected, enabled = enabled, role = Role.Button, onClick = onClick)
+                .clickTarget(enabled)
+                .selectable(
+                    selected = selected,
+                    interactionSource = null,
+                    indication = framedRipple(focusRingShape = shape),
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
                 .semantics { contentDescription = description }
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .padding(horizontal = KatariTheme.spacing.xs, vertical = KatariTheme.spacing.s),

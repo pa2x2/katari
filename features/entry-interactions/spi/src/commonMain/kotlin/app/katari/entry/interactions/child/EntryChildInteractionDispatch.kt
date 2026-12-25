@@ -24,14 +24,9 @@ internal class ProviderBackedEntryChildListInteraction(
         return processor.sortedForReading(entry, chapters, memberIds, reading)
     }
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> {
-        val processor = processors.requireProcessor("child list", entry.type)
-        return processor.sortedForDisplay(entry, chapters, memberIds, reading)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> {
+        val processor = processors.requireProcessor("child list", request.entry.type)
+        return processor.sortedForDisplay(request)
     }
 }
 
@@ -56,9 +51,9 @@ internal class ProviderBackedEntryMissingChildGapInteraction(
 internal class ProviderBackedEntryScanlatorFilterInteraction(
     private val processors: Map<EntryType, EntryScanlatorFilterProcessor>,
 ) : EntryScanlatorFilterInteraction {
-    override fun scanlatorFor(entry: Entry, chapter: EntryChapter): String? {
+    override fun scanlatorsFor(entry: Entry, chapter: EntryChapter): List<String> {
         val processor = processors.requireProcessor("scanlator filter", entry.type)
-        return processor.scanlatorFor(entry, chapter)
+        return processor.scanlatorsFor(entry, chapter)
     }
 
     override fun normalizeScanlator(entry: Entry, scanlator: String): String? {

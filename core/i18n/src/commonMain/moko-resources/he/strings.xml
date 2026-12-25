@@ -14,7 +14,6 @@
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>
     <string name="updating_library">מעדכן ספרייה</string>
-    <string name="transition_pages_error">טעינת העמודים נכשלה: %1$s</string>
     <string name="transition_pages_loading">טוען דפים…</string>
     <string name="transition_no_previous">אין פרק קודם</string>
     <string name="transition_no_next">אין פרק הבא</string>
@@ -34,7 +33,6 @@
     <string name="title">כותרת</string>
     <string name="paused">מושהה</string>
     <string name="completed">הושלם</string>
-    <string name="confirm_delete_chapters">האם ברצונך למחוק את הפרקים שנבחרו?</string>
     <string name="download_unread">לא נקרא</string>
     <string name="sort_by_source">לפי מקור</string>
     <string name="show_chapter_number">מספר פרק</string>
@@ -55,7 +53,6 @@
     <string name="unknown_error">שגיאה לא ידועה</string>
     <string name="password">סיסמה</string>
     <string name="username">שם משתמש</string>
-    <string name="untrusted_extension_message">תוספים זדוניים יכולים לקרוא פרטי התחברות שמורים או להריץ קוד שרירותי.\n\nמתן אמון בתוסף זה פירושו קבלת סיכונים אלה.</string>
     <string name="action_uninstall">הסר התקנה</string>
     <string name="ext_untrusted">לא מאומת</string>
     <string name="ext_installed">הותקן</string>
@@ -182,7 +179,6 @@
     <string name="pref_crop_borders">חתוך גבולות</string>
     <string name="pref_show_page_number">הצג מספר עמוד</string>
     <string name="pref_cutout_short">הצג תוכן באזור החתוך</string>
-    <string name="untrusted_extension">תוסף לא מאומת</string>
     <string name="action_add">הוספה</string>
     <string name="action_edit">עריכה</string>
     <string name="action_update_library">עדכון הספרייה</string>
@@ -261,7 +257,6 @@
     <string name="theme_monet">דינמי</string>
     <string name="action_show_manga">הצגת הפריט</string>
     <string name="action_move_to_top_all_for_series">העבר סדרה לראש</string>
-    <string name="ext_obsolete">מיושן</string>
     <string name="ext_update_all">עדכן הכל</string>
     <string name="ext_trust">האמן</string>
     <string name="ext_install_service_notif">מתקין הרחבה…</string>
@@ -319,7 +314,6 @@
     <string name="error_saving_cover">שגיאה בשמירת הכריכה</string>
     <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
     <string name="action_set_as_default">קבע כברירת המחדל</string>
-    <string name="manga_from_library">מהספרייה</string>
     <string name="manga_cover">כריכה</string>
     <string name="manga_info_expand">יותר</string>
     <string name="manga_info_collapse">פחות</string>
@@ -345,14 +339,12 @@
     <string name="check_for_updates">בדוק עדכונים</string>
     <string name="local_filter_order_by">סדר ע\"י</string>
     <string name="date">תאריך</string>
-    <string name="unknown_author">מחבר לא ידוע</string>
     <string name="pref_incognito_mode">מצב פרטי</string>
     <string name="downloaded_only_summary">סינון כל הפריטים בספרייה שלך</string>
     <string name="website">אתר</string>
     <string name="label_data">מידע</string>
     <string name="error_saving_picture">שגיאה בשמירת התמונה</string>
     <string name="share_page_info">%1$s: %2$s עמוד %3$d</string>
-    <string name="pref_incognito_mode_summary">עוצר את קריאת ההיסטוריה</string>
     <string name="notification_incognito_text">ביטול מצב פרטי</string>
     <string name="label_network">רשת</string>
     <string name="cancelled">בוטל/ה</string>
@@ -369,12 +361,10 @@
     <string name="action_previous_page">הדף הקודם</string>
     <string name="action_next_page">הדף הבא</string>
     <string name="empty_screen">אוקיי, זה מביך</string>
-    <string name="pref_reset_viewer_flags_success">כל הגדרות מצב הקריאה אופסו</string>
     <string name="exclude">החרגה: %s</string>
     <string name="information_empty_category_dialog">עדיין אין קטגוריות.</string>
     <string name="pref_clear_history">נקה היסטוריה</string>
     <string name="pref_reset_viewer_flags_error">נכשל איפוס הגדרות מצב הקריאה</string>
-    <string name="action_sort_last_manga_update">נבדקו לעדכונים לאחרונה</string>
     <string name="action_sort_unread_count">כמות הפרקים שלא נקראו</string>
     <string name="source_empty_screen">מקור לא נמצא</string>
     <string name="information_webview_required">WebView נצרך ל-Katari</string>
@@ -385,22 +375,18 @@
     <string name="pref_reset_viewer_flags">אפס את הגדרות מצב הקריאה של כל סדרה בנפרד</string>
     <string name="ext_installer_shizuku_stopped">Shizuku לא פועל</string>
     <string name="ext_installer_shizuku_unavailable_dialog">התקן והפעל את Shizuku כדי להשתמש בShizuku כמתקין ההרחבות.</string>
-    <string name="clear_history_confirmation">אתה בטוח? כל ההיסטוריה תמחק.</string>
     <string name="migration_help_guide">מדריך נדידת מקורות</string>
     <string name="local_invalid_format">פורמט פרק לא תקין</string>
     <string name="on_hiatus">בהפסקה</string>
-    <string name="delete_category_confirmation">האם למחוק את הקטגוריה \"%s\"?</string>
     <string name="pref_dual_page_split">פצל עמודים רחבים</string>
     <string name="kindlish_nav">כמו ספר אלקטרוני</string>
     <string name="filter_mode_overlay">כיסוי</string>
     <string name="pref_color_filter_mode">פילטר צבע משתלב</string>
     <string name="filter_mode_multiply">להכפיל</string>
-    <string name="delete_category">מחיקת קטגוריה</string>
     <string name="disabled_nav">הגבלה</string>
     <string name="ext_installer_legacy">מורשת</string>
     <string name="pref_app_language">שפת אפליקציה</string>
     <string name="pref_dual_page_invert">הפוך מיקום של עמודים מפוצלים</string>
-    <string name="action_remove_everything">מחיקת הכול</string>
     <string name="pref_dual_page_invert_summary">אם המקום של העמוד המפוצל לא תואם לכיוון הקריאה</string>
     <string name="tapping_inverted_none">כלום</string>
     <string name="action_search_hint">חיפוש…</string>
@@ -408,7 +394,6 @@
     <string name="getting_started_guide">מדריך למתחיל</string>
     <string name="label_stats">סטטיסטיקות</string>
     <string name="internal_error">שגיאה פנימית: בדוק ביומני קריסה למידע נוסף</string>
-    <string name="remove_manga">פעולה זו תסיר את \"%s\" מהספרייה</string>
     <string name="label_started">הותחלו</string>
     <string name="label_downloaded">בהורדות</string>
     <string name="theme_tidalwave">גלים</string>
@@ -418,7 +403,6 @@
     <string name="exception_http">HTTP %d, בדוק באתר ב-WebView</string>
     <string name="exception_offline">אין חיבור אינטרנט</string>
     <string name="action_update_category">עדכון הקטגוריה</string>
-    <string name="pref_browse_summary">מקורות, הרחבות, חיפוש כללי</string>
     <string name="pref_reader_summary">מצב קריאה, תצוגה, ניווט</string>
     <string name="action_copy_to_clipboard">העתקה</string>
     <string name="chapter_settings_updated">הגדרות פרק דיפולטי עודכנו</string>
@@ -449,7 +433,6 @@
     <string name="copied_to_clipboard_plain">הועתק ללוח כתיבה</string>
     <string name="are_you_sure">האם להמשיך?</string>
     <string name="source_unsupported">המקור לא נתמך</string>
-    <string name="error_no_match">לא נמצאה התאמה</string>
     <string name="not_installed">לא מותקן</string>
     <string name="not_applicable">N/A</string>
     <string name="exception_unknown_host">לא יכל להשיג את %s</string>
@@ -471,7 +454,6 @@
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="download_cache_invalidated">תוקף אינדקס ההורדות בוטל</string>
     <string name="webview_data_deleted">מידע של WebView נוקה בהצלחה</string>
-    <string name="pref_reset_viewer_flags_summary">אפס מצב קריאה ואוריינטציה לכל הסדרות</string>
     <string name="pref_debug_info">מידע דיבוג</string>
     <string name="licenses">רישיונות מקורות פתוחים</string>
     <string name="popular">פופולרי</string>

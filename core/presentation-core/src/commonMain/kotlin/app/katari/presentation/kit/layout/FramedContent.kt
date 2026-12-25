@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 
 /**
  * A screen's content that isn't one of the kit's lists, grids or panes, such as a page laid out as one column, the
@@ -54,13 +56,19 @@ fun FramedScrollColumn(
     val inset =
         PaddingValues(start = padding.calculateStartPadding(direction), end = padding.calculateEndPadding(direction))
     SidesApplied {
-        Column(
-            modifier = modifier
-                .verticalScroll(state)
-                .padding(padding)
-                .consumeWindowInsets(sides.insetPadding),
+        FocusArea(
+            modifier = modifier,
+            scroller = rememberFocusScroller(state),
+            covered = padding,
         ) {
-            FramedColumnScopeImpl(this, inset).content()
+            Column(
+                modifier = Modifier
+                    .verticalScroll(state)
+                    .padding(padding)
+                    .consumeWindowInsets(sides.insetPadding),
+            ) {
+                FramedColumnScopeImpl(this, inset).content()
+            }
         }
     }
 }
@@ -74,7 +82,7 @@ interface FramedColumnScope : ColumnScope {
     val columnInset: PaddingValues
 }
 
-private class FramedColumnScopeImpl(
+internal class FramedColumnScopeImpl(
     scope: ColumnScope,
     override val columnInset: PaddingValues,
 ) : FramedColumnScope, ColumnScope by scope

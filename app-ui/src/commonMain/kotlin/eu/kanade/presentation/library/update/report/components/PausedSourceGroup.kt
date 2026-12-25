@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.library.update.report.LibraryUpdateReport
 import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.content.Icon
+import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.library.update.report.LibraryUpdateReportActions
 import eu.kanade.presentation.library.update.sourcePauseStateText
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
@@ -106,7 +107,7 @@ private fun checkSummary(checked: List<LibraryUpdateReport.Item>): String? {
     val fine = checked.size - failed
     val counts = listOfNotNull(
         pluralStringResource(MR.plurals.library_update_report_fine, fine, fine).takeIf { fine > 0 },
-        pluralStringResource(MR.plurals.library_updates_failed, failed, failed).takeIf { failed > 0 },
+        pluralStringResource(MR.plurals.failed_count, failed, failed).takeIf { failed > 0 },
     )
     return stringResource(MR.strings.library_update_report_checked, counts.joinToString(", "))
 }
@@ -116,7 +117,7 @@ private fun checkSummary(checked: List<LibraryUpdateReport.Item>): String? {
 private fun checkResult(item: LibraryUpdateReport.Item): String? {
     return when (item.status.outcome) {
         EntryUpdateOutcome.NEW_CHAPTERS -> pluralStringResource(
-            MR.plurals.library_updates_new_chapters,
+            item.entry.type.entryTypePresentation().updateNotification.childGeneric,
             item.status.newChapters,
             item.status.newChapters,
         )

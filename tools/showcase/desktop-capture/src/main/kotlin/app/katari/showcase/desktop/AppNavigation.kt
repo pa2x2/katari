@@ -32,12 +32,12 @@ internal fun openSettings(section: String) {
  * Opens [title] from the library's grid, which the app starts on. Picking the Library tab again there would open the
  * library's filter sheet instead.
  */
-internal fun openLibraryEntry(title: String) = Desktop.click(Selector.text(title))
+internal fun openLibraryEntry(title: String) = Desktop.click(Selector.cover(title))
 
 /** Opens [title] from [source]'s catalogue, which Browse lists on its Sources tab. */
 internal fun openSourceEntry(source: String, title: String) {
     openTab("Browse")
     Desktop.click(Selector.tab("Sources"))
     Desktop.click(Selector.text(source))
-    Desktop.click(Selector.text(title))
+    Desktop.click(Selector.cover(title))
 }

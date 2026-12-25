@@ -11,7 +11,7 @@ package app.katari.appupdate.check
  *   universal FOSS APK and the standard per-ABI APKs.
  */
 internal fun selectReleaseApk(assets: List<GithubAsset>, isFoss: Boolean, primaryAbi: String): GithubAsset? {
-    if (primaryAbi !in ABIS) return null
+    if (!isReleasedFor(primaryAbi)) return null
     // A release also carries other files, such as the mpv add-on's requirement, which the universal fallback would take.
     val (fossAssets, standardAssets) = assets.filter { it.name.endsWith(".apk") }.partition { it.isFoss() }
     return if (isFoss) {
@@ -22,6 +22,9 @@ internal fun selectReleaseApk(assets: List<GithubAsset>, isFoss: Boolean, primar
             ?: standardAssets.find { asset -> ABIS.none { "-$it-" in asset.name } }
     }
 }
+
+/** Whether releases carry an APK that installs on a device of [primaryAbi]. */
+internal fun isReleasedFor(primaryAbi: String): Boolean = primaryAbi in ABIS
 
 private fun GithubAsset.isFoss() = name.endsWith(FOSS_UNIVERSAL_SUFFIX) || FOSS_ABI_MARKER in name
 

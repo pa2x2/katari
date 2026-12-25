@@ -12,7 +12,8 @@ internal interface ReaderViewer {
 
     fun setChapters(chapters: ViewerChapters)
 
-    fun moveToPage(page: ReaderPage)
+    /** Goes to [page] for the reader's controls or keys, which [keepsMenu] leaves showing when they do. */
+    fun moveToPage(page: ReaderPage, keepsMenu: Boolean)
 
     /** Pages this viewer currently shows to the reader, for text features. */
     fun visibleTextSurfaces(): List<MangaPageTextSurface>

@@ -5,19 +5,24 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
+import app.katari.presentation.kit.content.Badge
+import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
+import app.katari.presentation.kit.list.ChapterState
 import app.katari.presentation.kit.list.ChapterWorkMarks
+import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.selection.selectableItem
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
+import eu.kanade.presentation.entry.chapterStateLabels
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
@@ -72,10 +77,10 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
             is UpdatesUiModel.Header -> {
                 RowGroupHeader(
                     text = relativeDateText(model.date),
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                 )
             }
-            is UpdatesUiModel.Item -> RowGroupItem(position = position, modifier = Modifier.animateItem()) {
+            is UpdatesUiModel.Item -> RowGroupItem(position = position, modifier = itemMotion()) {
                 UnifiedUpdatesUiItem(
                     item = model.item,
                     selectionMode = selectionMode,
@@ -89,7 +94,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
             }
             is UpdatesUiModel.GroupMember -> RowGroupItem(
                 position = position,
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
                 continuesAbove = true,
             ) {
                 UnifiedUpdatesUiItem(
@@ -105,7 +110,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     showMemberTitle = model.group in groupsSpanningMembers,
                 )
             }
-            is UpdatesUiModel.Group -> RowGroupItem(position = position, modifier = Modifier.animateItem()) {
+            is UpdatesUiModel.Group -> RowGroupItem(position = position, modifier = itemMotion()) {
                 UpdatesGroupUiItem(
                     group = model,
                     selectionMode = selectionMode,
@@ -160,42 +165,44 @@ internal fun UnifiedUpdatesUiItem(
         ),
         onClickCover = { onClickCover(item) }.takeIf { !selectionMode },
         preview = chapterPreview(sourceId = update.sourceId, url = item.chapterPreviewUrl),
+        previewAspectRatio = item.chapterPreviewAspectRatio,
         subtitle = { tone ->
-            if (!nested) update.entryType.InlineEntryTypeIndicator()
-            ChapterMarks(
-                unread = !update.consumed,
-                bookmark = update is UpdateItem.EntryUpdate && update.update.bookmark,
-                unreadLabel = stringResource(update.entryType.entryTypePresentation().unconsumedIndicatorLabel),
-                role = chapterRole,
-            )
-            val subtitleText = when (update) {
+            val chapterText = when (update) {
                 is UpdateItem.EntryUpdate ->
-                    update.update.chapterGroupTitle
-                        ?.let { "$it · ${update.update.chapterName}" }
-                        ?: update.update.chapterName
+                    listOfNotNull(
+                        update.update.chapterGroupTitle?.let {
+                            chapterGroupTitle(it)
+                        },
+                        update.update.chapterName,
+                    )
+                        .joinToString(" · ")
+                        .takeUnless { update.update.isSingleTitle }
             }
-            Text(
-                text = subtitleText,
-                modifier = Modifier.weight(weight = 1f, fill = false),
-                role = chapterRole,
-                tone = tone,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            ChapterWorkMarks(chapterWorkMarks(work), role = chapterRole)
-
             val readProgress = update.update.progressPosition
                 .takeIf { !update.update.read }
                 ?.let { update.entryType.partialProgressLabel(it) }
-            if (readProgress != null) {
-                Text(
-                    text = "• $readProgress",
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Disabled,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            val chapterState = ChapterState(
+                read = update.consumed,
+                bookmark = update.update.bookmark,
+                labels = update.entryType.entryTypePresentation().chapterStateLabels(),
+            )
+            DetailLine(
+                text = chapterText,
+                role = chapterRole,
+                tone = tone,
+                state = chapterState,
+                leading = {
+                    if (!nested) update.entryType.InlineEntryTypeIndicator()
+                    ChapterMarks(chapterState, role = chapterRole)
+                    item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
+                },
+                trailing = {
+                    ChapterWorkMarks(chapterWorkMarks(work, enabled = !selectionMode), role = chapterRole)
+                    if (readProgress != null) {
+                        Text(text = "• $readProgress", role = TextRole.Supporting, maxLines = 1)
+                    }
+                },
+            )
         },
         trailing = if (update is UpdateItem.EntryUpdate && !selectionMode && item.downloadAvailable) {
             {
@@ -204,6 +211,7 @@ internal fun UnifiedUpdatesUiItem(
                     modifier = Modifier.padding(start = KatariTheme.spacing.xs),
                     downloadStateProvider = item.downloadStateProvider,
                     downloadProgressProvider = item.downloadProgressProvider,
+                    downloadFailureProvider = item.downloadFailureProvider,
                     onClick = { onDownloadChapter(listOf(item), it) },
                     work = work,
                     downloadElsewhere = updatesDownloadElsewhere(listOf(item)),

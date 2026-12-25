@@ -14,7 +14,6 @@ import app.katari.entry.interactions.migration.EntryMigrationPreparationResult
 import app.katari.entry.interactions.migration.EntryMigrationPrepareIntent
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
-import app.katari.presentation.core.util.collectAsLazyPagingItems
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -23,7 +22,6 @@ import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
-import app.katari.sourcemigration.list.MigrationListScreen
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -31,9 +29,11 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.browse.CatalogContent
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.browse.catalog.FilterUiState
+import eu.kanade.tachiyomi.ui.browse.catalog.collectAsLazyPagingItems
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
@@ -66,6 +66,7 @@ data class MigrateSourceSearchScreen(
             create(
                 sourceId = sourceId,
                 listingQuery = query,
+                initialGenre = null,
                 migrationEntryType = currentEntry.type,
                 initialFilterSnapshot = emptyList(),
                 initialPresetId = null,
@@ -121,15 +122,8 @@ data class MigrateSourceSearchScreen(
                         snackbarHostState.showSnackbar(migrationFailureMessage)
                         return@launch
                     }
-                    val migrateListScreen = navigator.items
-                        .filterIsInstance<MigrationListScreen>()
-                        .lastOrNull()
-
-                    if (migrateListScreen == null) {
+                    if (!navigator.returnMatch(current = currentEntry.id, target = target.id)) {
                         viewModel.showMigrateEntryDialog(current = currentEntry, target = target)
-                    } else {
-                        migrateListScreen.addMatchOverride(current = currentEntry.id, target = target.id)
-                        navigator.popUntil { screen -> screen is MigrationListScreen }
                     }
                 }
             }
@@ -177,13 +171,14 @@ data class MigrateSourceSearchScreen(
         val onDismissRequest = viewModel::dismissDialog
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
+                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
                 SourceFilterDialog(
                     onDismissRequest = onDismissRequest,
                     filters = state.filters,
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.throwable?.message,
+                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
                     onReset = viewModel::resetFilters,
                     onResetGroup = viewModel::resetFilterGroup,
                     pendingFilterEdits = state.pendingFilterEdits,
@@ -208,7 +203,7 @@ data class MigrateSourceSearchScreen(
                     onDismissRequest = onDismissRequest,
                     onComplete = {
                         navigator.popUntilRoot()
-                        scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse()) }
+                        HomeScreen.openTab(HomeScreen.Tab.Browse())
                         navigator.push(EntryScreen(dialog.target.id))
                     },
                 )

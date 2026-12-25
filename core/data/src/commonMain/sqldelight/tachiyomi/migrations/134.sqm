@@ -1,0 +1,13 @@
+-- A session an extension started, to move series to where its sources have them now, names the extension.
+ALTER TABLE source_migration_sessions ADD COLUMN extension_name TEXT;
+-- Whether the entry became one with a series already in the library.
+ALTER TABLE source_migration_items ADD COLUMN joins_series INTEGER NOT NULL DEFAULT 0;
+
+-- The highest version of an extension's source migrators each entry went through, on this device.
+CREATE TABLE source_migrator_versions(
+    entry_id INTEGER NOT NULL,
+    package_name TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    PRIMARY KEY(entry_id, package_name),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);

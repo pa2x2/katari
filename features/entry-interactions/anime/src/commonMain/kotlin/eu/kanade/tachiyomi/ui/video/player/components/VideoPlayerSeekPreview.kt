@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -10,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.OverlayPill
@@ -19,7 +20,6 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 
 internal data class VideoPlayerSeekPreviewState(
     val positionMs: Long = 0L,

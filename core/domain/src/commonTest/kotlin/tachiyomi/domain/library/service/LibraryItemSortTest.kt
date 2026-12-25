@@ -15,7 +15,6 @@ class LibraryItemSortTest {
         title: String,
         unreadCount: Long = 0,
         lastRead: Long = 0,
-        lastUpdate: Long = 0,
         totalEntries: Long = 0,
         latestUpload: Long = 0,
         entryFetchDate: Long = 0,
@@ -24,12 +23,12 @@ class LibraryItemSortTest {
         id = id,
         title = title,
         lastRead = lastRead,
-        lastUpdate = lastUpdate,
         unreadCount = unreadCount,
         totalEntries = totalEntries,
         latestUpload = latestUpload,
         entryFetchDate = entryFetchDate,
         dateAdded = dateAdded,
+        rating = null,
     )
 
     @Test

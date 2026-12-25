@@ -1,0 +1,153 @@
+---
+import Callout from "../../guide/Callout.astro";
+import GuidePage from "../../guide/GuidePage.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const chapter = `
+override suspend fun getMedia(
+    chapter: SEntryChapter,
+    selection: PlaybackSelection,
+): EntryMedia {
+    val text = fetch(baseUrl + chapter.url).selectFirst(".chapter-text")!!
+    text.select(".ad, .share-buttons").remove()
+    val resource = BookSourceResource(
+        id = chapter.url,
+        location = BookResourceLocation.InlineText(text.outerHtml(), "text/html"),
+    )
+    return EntryMedia.Book(
+        descriptor = BookContentDescriptor("text/html", profile = "prose-chapter"),
+        catalog = BookResourceCatalog(listOf(resource)),
+    )
+}
+`;
+
+const pictures = `
+// In EntryMedia.Book
+linkedResources = BookLinkedResources(
+    baseUrl = baseUrl + chapter.url,
+    headers = mapOf("Referer" to "$baseUrl/"),
+),
+`;
+
+const rightToLeft = `
+val html = """<body dir="rtl" lang="ar">\${text.html()}</body>"""
+`;
+
+const remote = `
+location = BookResourceLocation.RemoteRequest(
+    url = "$baseUrl/api/text\${chapter.url}",
+    headers = mapOf("Referer" to "$baseUrl/"),
+),
+`;
+
+const epub = `
+override suspend fun getMedia(
+    chapter: SEntryChapter,
+    selection: PlaybackSelection,
+): EntryMedia {
+    val link = fetch(baseUrl + chapter.url).selectFirst("a.download-epub")!!
+    val resource = BookSourceResource(
+        id = chapter.url,
+        mediaType = "application/epub+zip",
+        location = BookResourceLocation.RemoteRequest(link.absUrl("href")),
+    )
+    return EntryMedia.Book(
+        descriptor = BookContentDescriptor("application/epub+zip"),
+        catalog = BookResourceCatalog(listOf(resource)),
+    )
+}
+`;
+---
+
+<GuidePage manual="developers" slug="books" lead="Return a novel's chapter as HTML, or a whole book as an EPUB file, for the book reader.">
+  <Task id="chapter" title="Return a novel's chapter">
+    <p>
+      Set the title's <code>type</code> to <code>BOOK</code>, and return each chapter's text as HTML, without the site's menus and scripts:
+    </p>
+    <Snippet file="ExampleNovels.kt" lang="kotlin" code={chapter} />
+    <p>
+      <code>fetch</code> is the source's own function that <a href="/developers/requests/#network">loads a page</a>. The reader lays the text
+      out in its own style, from <a href="/developers/book-reference/#html">the HTML it knows</a>.
+    </p>
+    <p>
+      <code>BookContentDescriptor</code> is in <code>app.katari.book.api</code>, and the other book classes are in
+      <code>eu.kanade.tachiyomi.source.entry</code>.
+    </p>
+    <Callout label="Keep the id" tone="warning">
+      <p>
+        Katari keeps the reader's place by the resource's <code>id</code>. Give every chapter one of its own, and never change it for the same
+        text, or people lose their place.
+      </p>
+    </Callout>
+
+    <Topic id="pictures" title="Show the chapter's pictures">
+      <p>
+        Leave the <code>&lt;img&gt;</code> elements as the site wrote them, and say what their addresses are relative to and which headers
+        they need:
+      </p>
+      <Snippet file="ExampleNovels.kt" lang="kotlin" code={pictures} />
+      <p>
+        Full addresses and <code>data:</code> images work too. Katari loads the pictures and keeps them in downloads. A picture that is gone
+        shows its <code>alt</code> text. See the <a href="/developers/book-reference/#images-and-fonts">formats and sizes</a> it reads.
+      </p>
+      <p>
+        If your code has a picture's bytes, <a href="/developers/book-reference/#book-source-resource">add it to the catalog</a> and use its
+        <code>id</code> as the <code>src</code>. With more than one resource, set <code>initialResourceId</code> to the chapter's.
+      </p>
+    </Topic>
+
+    <Topic id="site-styles" title="Keep the site's styles and fonts">
+      <p>
+        Put the CSS the site applies to every chapter, such as how it draws notes and boxes, in <code>styleSheets</code> of
+        <code>EntryMedia.Book</code>. Katari applies it before the chapter's own styles.
+      </p>
+      <p>
+        Fonts load from <code>@font-face</code> rules, by address, <code>data:</code> URI or resource <code>id</code>. Users can turn a
+        book's styles off with <strong>Publisher styles</strong>.
+      </p>
+    </Topic>
+
+    <Topic id="right-to-left" title="Right-to-left text">
+      <p>For Arabic, Hebrew and other right-to-left text, put <code>dir</code> and <code>lang</code> on the <code>&lt;body&gt;</code>:</p>
+      <Snippet file="ExampleNovels.kt" lang="kotlin" code={rightToLeft} />
+    </Topic>
+
+    <Topic id="remote-chapter" title="Let Katari load the text">
+      <p>If an address returns the chapter's HTML and nothing else, give that address instead of the text:</p>
+      <Snippet file="ExampleNovels.kt" lang="kotlin" code={remote} />
+      <p>Pictures are then relative to this address, unless you set a <code>baseUrl</code>.</p>
+    </Topic>
+  </Task>
+
+  <Task id="epub" title="Return a book as an EPUB">
+    <p>Give the address of the file. Katari downloads and opens it:</p>
+    <Snippet file="ExampleBooks.kt" lang="kotlin" code={epub} />
+    <p>
+      The source lists one <code>SEntryChapter</code> for each file. For a book that is always one file, mark the title as
+      <a href="/developers/chapter-lists/#single-titles">a title of one chapter</a>.
+    </p>
+    <Callout label="No DRM" tone="warning">
+      <p>An EPUB encrypted with DRM fails to open. Fonts obfuscated as the EPUB standard allows are fine.</p>
+    </Callout>
+  </Task>
+
+  <Task id="updated-text" title="When the text of a book changes">
+    <p>
+      Set <code>publicationRevision</code> of <code>EntryMedia.Book</code> to something that changes with the text, such as the date the site
+      gives. Katari then keeps a downloaded EPUB and loads it again only when the revision changes. Without one, it downloads the file each
+      time the book opens.
+    </p>
+    <p>
+      Change it only when the text does: a chapter left halfway then opens from its start. Downloads keep the text they were made from.
+    </p>
+  </Task>
+
+  <Task id="unsupported-format" title="“Katari can't open this book”">
+    <p>
+      The reader shows this for a format it doesn't know. It opens only two descriptors: <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>, written exactly so, and
+      <code>BookContentDescriptor("application/epub+zip")</code>. Any other format, HTML profile or <code>protection</code> is refused.
+    </p>
+  </Task>
+</GuidePage>

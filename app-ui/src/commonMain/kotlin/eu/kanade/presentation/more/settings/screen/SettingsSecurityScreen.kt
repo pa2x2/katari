@@ -120,6 +120,11 @@ class SettingsSecurityScreen : SearchableSettings() {
                     subtitle = stringResource(MR.strings.onboarding_permission_crash_reports_description),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = privacyPreferences.installationCount,
+                    title = stringResource(MR.strings.onboarding_permission_installation_count),
+                    subtitle = stringResource(MR.strings.onboarding_permission_installation_count_description),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = privacyPreferences.analytics,
                     title = stringResource(MR.strings.onboarding_permission_analytics),
                     subtitle = stringResource(MR.strings.onboarding_permission_analytics_description),

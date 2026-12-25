@@ -8,14 +8,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.statistics.model.StatisticsEarlierActivity
 
 class StatisticsEarlierActivityTest {
@@ -52,6 +46,31 @@ class StatisticsEarlierActivityTest {
         }
     }
 
+    @Test
+    fun `time read before sessions outlives clearing History and a title deleted after it`() = runTest {
+        withRepository { driver, repository ->
+            driver.execute(
+                """
+                INSERT INTO entries(_id, profile_id, source, url, title, type) VALUES (1, 1, 1, '/one', 'One', 'manga');
+                INSERT INTO chapters(_id, entry_id, url, name) VALUES
+                    (11, 1, '/one/1', 'One 1'),
+                    (12, 1, '/one/2', 'One 2');
+                INSERT INTO history(entry_id, chapter_id, last_read, time_read) VALUES
+                    (1, 11, 1000, 600000),
+                    (1, 12, NULL, 60000);
+                """,
+            )
+            val database = createDatabase(driver)
+
+            database.historyQueries.resetAllHistory(profileId = 1L)
+            // Deleting any title also drops the history rows that hold nothing any more
+            database.historyQueries.removeResettedHistory()
+
+            repository.getEarlierActivityDetails(profileId = 1L, type = null, limit = 10L).totals shouldBe
+                listOf(StatisticsEarlierActivity(EntryType.MANGA, 660_000L))
+        }
+    }
+
     private suspend fun JdbcSqliteDriver.execute(sql: String) {
         sql.trimIndent().split(";").map(String::trim).filter(String::isNotEmpty).forEach { statement ->
             await(identifier = null, sql = statement, parameters = 0)
@@ -63,16 +82,7 @@ class StatisticsEarlierActivityTest {
         try {
             Database.Schema.awaitCreate(driver)
             driver.await(null, "PRAGMA foreign_keys = ON", 0)
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
             block(driver, StatisticsRepositoryImpl(AndroidDatabaseHandler(db = database, driver = driver)))
         } finally {
             driver.close()

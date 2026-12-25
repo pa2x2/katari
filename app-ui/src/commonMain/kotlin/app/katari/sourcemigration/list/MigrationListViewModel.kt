@@ -243,12 +243,7 @@ class MigrationListViewModel(
         deepSearchMode: Boolean,
     ): Pair<Entry, ChapterInfo>? {
         return try {
-            val searchResult = if (deepSearchMode) {
-                smartSearchEngine.deepSearch(source, entry.title, entry.type)
-            } else {
-                smartSearchEngine.regularSearch(source, entry.title, entry.type)
-            }
-
+            val searchResult = smartSearchEngine.search(source, entry, deepSearchMode)
             if (searchResult == null || (searchResult.url == entry.url && source.id == entry.source)) return null
 
             val localEntry = networkToLocalEntry(searchResult)

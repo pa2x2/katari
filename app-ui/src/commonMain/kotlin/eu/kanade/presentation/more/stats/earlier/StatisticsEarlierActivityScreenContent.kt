@@ -14,6 +14,7 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -32,7 +33,6 @@ import eu.kanade.tachiyomi.ui.stats.earlier.StatisticsEarlierActivityViewModel
 import tachiyomi.domain.statistics.model.StatisticsEarlierActivityDetails
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

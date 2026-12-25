@@ -2,9 +2,11 @@ package eu.kanade.tachiyomi.ui.browse.catalog
 
 import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.Help
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.Fullscreen
 import app.katari.icons.materialsymbols.rounded.Newsmode
+import app.katari.icons.materialsymbols.rounded.PlayCircle
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
@@ -24,7 +26,9 @@ internal fun CatalogToolbar(
     navigateUp: () -> Unit,
     onWebViewClick: (() -> Unit)?,
     onSettingsClick: (() -> Unit)?,
+    onGuideClick: (() -> Unit)?,
     onLongPressActionsClick: () -> Unit,
+    onSingleTitlesClick: (() -> Unit)?,
     onSearch: (String) -> Unit,
     onSaveSearch: (() -> Unit)?,
     onAddSearchAsFeed: (() -> Unit)?,
@@ -96,6 +100,24 @@ internal fun CatalogToolbar(
                             icon = platformPresentation.pointerIcon,
                         ),
                     )
+                    onSingleTitlesClick?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.single_titles),
+                                onClick = it,
+                                icon = MaterialSymbols.Rounded.PlayCircle,
+                            ),
+                        )
+                    }
+                    onGuideClick?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.local_source_help_guide),
+                                onClick = it,
+                                icon = MaterialSymbols.AutoMirroredRounded.Help,
+                            ),
+                        )
+                    }
                 },
             )
         },

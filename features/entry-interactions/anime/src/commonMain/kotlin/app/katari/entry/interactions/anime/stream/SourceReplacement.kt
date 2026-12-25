@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.stream
 
+import app.katari.core.common.network.isOnThisDevice
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,4 @@ internal fun SourceManager.replacements(): Flow<Unit> = flow {
  */
 internal val VideoStream.servedOnDevice: Boolean
     get() = (listOfNotNull(request?.url) + subtitles.map { it.request.url } + audioTracks.map { it.request.url })
-        .any { url -> url.toHttpUrlOrNull()?.host in LOOPBACK_HOSTS }
-
-private val LOOPBACK_HOSTS = setOf("127.0.0.1", "localhost", "::1")
+        .any { url -> url.toHttpUrlOrNull()?.isOnThisDevice == true }

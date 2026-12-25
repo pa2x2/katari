@@ -1,6 +1,5 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,34 +18,43 @@ import app.katari.icons.materialsymbols.roundedfilled.Keep
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListHeader
+import app.katari.presentation.kit.layout.plus
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.domain.source.interactor.SourceListListing
 import eu.kanade.domain.source.interactor.SourceListState
+import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.ContentTypeFilterSummary
+import eu.kanade.presentation.browse.components.reason
 import eu.kanade.tachiyomi.ui.browse.ContentTypeFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun SourcesScreen(
     state: SourceListState,
+    hasSeveralProfiles: Boolean,
     contentTypeFilter: ContentTypeFilter,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
@@ -54,6 +62,7 @@ fun SourcesScreen(
     onClickItem: (Source, SourceListListing) -> Unit,
     onClickPin: (Source) -> Unit,
     onClickDisable: (Source) -> Unit,
+    onTurnOn: (TurnedOffSource) -> Unit,
     onOpenFilter: () -> Unit,
     itemClicksEnabled: Boolean = true,
 ) {
@@ -72,11 +81,14 @@ fun SourcesScreen(
         }
         SourceList(
             state = state,
+            isSearching = searchQuery.isNotBlank(),
+            hasSeveralProfiles = hasSeveralProfiles,
             contentTypeFilter = contentTypeFilter,
             contentPadding = contentPadding,
             onClickItem = onClickItem,
             onClickPin = onClickPin,
             onClickDisable = onClickDisable,
+            onTurnOn = onTurnOn,
             onOpenFilter = onOpenFilter,
             itemClicksEnabled = itemClicksEnabled,
         )
@@ -86,11 +98,14 @@ fun SourcesScreen(
 @Composable
 private fun SourceList(
     state: SourceListState,
+    isSearching: Boolean,
+    hasSeveralProfiles: Boolean,
     contentTypeFilter: ContentTypeFilter,
     contentPadding: PaddingValues,
     onClickItem: (Source, SourceListListing) -> Unit,
     onClickPin: (Source) -> Unit,
     onClickDisable: (Source) -> Unit,
+    onTurnOn: (TurnedOffSource) -> Unit,
     onOpenFilter: () -> Unit,
     itemClicksEnabled: Boolean,
 ) {
@@ -124,7 +139,7 @@ private fun SourceList(
                 state.groups.forEach { group ->
                     item(key = "source-header-${group.language}", contentType = "header") {
                         SourceHeader(
-                            modifier = Modifier.animateItem(),
+                            modifier = itemMotion(),
                             language = group.language,
                         )
                     }
@@ -142,9 +157,58 @@ private fun SourceList(
                         )
                     }
                 }
+
+                if (state.turnedOffMatches.isNotEmpty()) {
+                    item(key = "turned-off-header", contentType = "header") {
+                        RowGroupHeader(
+                            text = stringResource(MR.strings.sources_turned_off),
+                            modifier = itemMotion(),
+                        )
+                    }
+                    rowGroupItems(
+                        items = state.turnedOffMatches,
+                        key = { "turned-off-${it.source.key()}" },
+                        contentType = { "turned-off" },
+                    ) { turnedOff ->
+                        TurnedOffSourceItem(turnedOff, onTurnOn = { onTurnOn(turnedOff) })
+                    }
+                }
+                if (state.turnedOffCount > 0 && !isSearching) {
+                    item(key = "turned-off-gap", contentType = "gap") { RowGroupGap() }
+                    rowGroupItems(
+                        items = listOf(state.turnedOffCount),
+                        key = { "turned-off-count" },
+                        contentType = { "turned-off-count" },
+                    ) { count ->
+                        SettingsRow(
+                            title = pluralStringResource(MR.plurals.sources_turned_off_count, count, count),
+                            subtitle = stringResource(MR.strings.sources_turned_off_in_profile)
+                                .takeIf { hasSeveralProfiles },
+                            icon = MaterialSymbols.Rounded.VisibilityOff,
+                            opensPage = true,
+                            onClick = onOpenFilter,
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+/** A source that is off, with what turned it off and the way back. */
+@Composable
+private fun TurnedOffSourceItem(turnedOff: TurnedOffSource, onTurnOn: () -> Unit) {
+    BaseSourceItem(
+        source = turnedOff.source,
+        state = TonedSpan(turnedOff.reason(), tone = ContentTone.Warning, keepWhole = true),
+        action = {
+            Button(
+                label = stringResource(MR.strings.action_turn_on),
+                onClick = onTurnOn,
+                style = ButtonStyle.Text,
+            )
+        },
+    )
 }
 
 @Composable
@@ -159,7 +223,7 @@ private fun SourceHeader(
     )
 }
 
-/** A source's row; a long press opens a menu at the row to pin or disable it. */
+/** A source's row; holding it or a right-click opens a menu to pin or disable it. */
 @Composable
 private fun SourceItem(
     source: Source,
@@ -170,7 +234,20 @@ private fun SourceItem(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Box(modifier = modifier) {
+    val menuItems: @Composable (close: () -> Unit) -> Unit = { close ->
+        SourceMenuItems(
+            source = source,
+            onClickPin = {
+                close()
+                onClickPin(source)
+            },
+            onClickDisable = {
+                close()
+                onClickDisable(source)
+            },
+        )
+    }
+    ContextMenuBox(menu = { close -> menuItems(close) }, modifier = modifier) {
         BaseSourceItem(
             source = source,
             onClickItem = {
@@ -193,13 +270,9 @@ private fun SourceItem(
                 )
             },
         )
-        SourceOptionsMenu(
-            source = source,
-            expanded = menuExpanded,
-            onClickPin = { onClickPin(source) },
-            onClickDisable = { onClickDisable(source) },
-            onDismissRequest = { menuExpanded = false },
-        )
+        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+            menuItems { menuExpanded = false }
+        }
     }
 }
 
@@ -218,26 +291,18 @@ private fun SourcePinButton(
 }
 
 @Composable
-private fun SourceOptionsMenu(
-    source: Source,
-    expanded: Boolean,
-    onClickPin: () -> Unit,
-    onClickDisable: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
-        val isPinned = Pin.Pinned in source.pin
+private fun SourceMenuItems(source: Source, onClickPin: () -> Unit, onClickDisable: () -> Unit) {
+    val isPinned = Pin.Pinned in source.pin
+    DropdownMenuItem(
+        label = stringResource(if (isPinned) MR.strings.action_unpin else MR.strings.action_pin),
+        onClick = onClickPin,
+        icon = if (isPinned) MaterialSymbols.RoundedFilled.Keep else MaterialSymbols.Rounded.Keep,
+    )
+    if (source.id != LOCAL_SOURCE_ID) {
         DropdownMenuItem(
-            label = stringResource(if (isPinned) MR.strings.action_unpin else MR.strings.action_pin),
-            onClick = onClickPin,
-            icon = if (isPinned) MaterialSymbols.RoundedFilled.Keep else MaterialSymbols.Rounded.Keep,
+            label = stringResource(MR.strings.action_disable),
+            onClick = onClickDisable,
+            icon = MaterialSymbols.Rounded.VisibilityOff,
         )
-        if (source.id != LOCAL_SOURCE_ID) {
-            DropdownMenuItem(
-                label = stringResource(MR.strings.action_disable),
-                onClick = onClickDisable,
-                icon = MaterialSymbols.Rounded.VisibilityOff,
-            )
-        }
     }
 }

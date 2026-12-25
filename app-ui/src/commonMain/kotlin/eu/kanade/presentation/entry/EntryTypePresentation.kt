@@ -6,16 +6,16 @@ import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
-import tachiyomi.domain.entry.model.formatChapterNumber
+import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import kotlin.time.Duration.Companion.milliseconds
 import eu.kanade.presentation.util.toDurationString as durationToString
 
@@ -42,60 +42,41 @@ fun EntryType.InlineEntryTypeIndicator(
     EntryTypeIcon(
         contentDescription = contentDescription,
         modifier = modifier.size(KatariTheme.sizes.iconSmall),
-        tone = ContentTone.Disabled,
+        tone = ContentTone.Secondary,
     )
 }
 
-/** [childGroupTitle], such as a volume, leads the line when the child belongs to a group. */
+/** The chapter and when it was read; its group, such as a volume, leads the line when it belongs to one. */
 @Composable
-fun EntryType.historySubtitle(
-    childName: String,
-    childNumber: Double,
-    consumedAt: Date?,
-    consumedDuration: Long,
-    childGroupTitle: String?,
-    timeFormatter: DateTimeFormatter,
-): String {
-    val subtitle = when (val presentation = entryTypePresentation().historySubtitle) {
+fun HistoryWithRelations.historySubtitle(timeFormatter: DateTimeFormatter): String {
+    val name = chapterName.takeUnless { isSingleTitle }
+    val time = readAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)
+    val subtitle = when (val presentation = entryType.entryTypePresentation().historySubtitle) {
         EntryHistorySubtitlePresentation.NameTimestampAndDuration -> {
-            val context = currentPlatformContext()
-            buildString {
-                append(childName)
-                consumedAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)?.let {
-                    append(" • ")
-                    append(it)
-                }
-                if (consumedDuration > 0L) {
-                    append(" • ")
-                    append(
-                        consumedDuration.milliseconds.durationToString(
-                            context = context,
-                            fallback = stringResource(MR.strings.not_applicable),
-                        ),
-                    )
-                }
-            }
-        }
-        is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
-            if (childNumber > -1) {
-                stringResource(
-                    presentation.label,
-                    formatChapterNumber(childNumber),
-                    consumedAt?.toTimestampString(timeFormatter) ?: "",
+            val duration = if (readDuration > 0L) {
+                readDuration.milliseconds.durationToString(
+                    context = currentPlatformContext(),
+                    fallback = stringResource(MR.strings.not_applicable),
                 )
             } else {
-                consumedAt?.toTimestampString(timeFormatter) ?: ""
+                null
             }
+            listOfNotNull(name, time, duration).joinToString(" • ")
         }
-        EntryHistorySubtitlePresentation.NameAndTimestamp -> buildString {
-            append(childName)
-            consumedAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)?.let {
-                append(" • ")
-                append(it)
-            }
+        is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
+            chapterNumberLabel
+                ?.takeUnless { isSingleTitle }
+                ?.let { stringResource(presentation.label, it, time.orEmpty()) }
+                ?: time.orEmpty()
         }
+        EntryHistorySubtitlePresentation.NameAndTimestamp -> listOfNotNull(name, time).joinToString(" • ")
     }
-    return childGroupTitle?.let { "$it · $subtitle" } ?: subtitle
+    return listOfNotNull(
+        chapterGroupTitle?.takeUnless {
+            isSingleTitle
+        }?.let { chapterGroupTitle(it) },
+        subtitle,
+    ).joinToString(" · ")
 }
 
 @Composable

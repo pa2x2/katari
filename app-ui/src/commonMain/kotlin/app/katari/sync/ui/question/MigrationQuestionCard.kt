@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.presentation.kit.button.Button
@@ -17,7 +18,6 @@ import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupSeparator
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.i18n.*

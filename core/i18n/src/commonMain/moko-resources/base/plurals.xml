@@ -38,11 +38,131 @@
     </plurals>
     <plurals name="remove_merged_entry_titles">
         <item quantity="one">%2$s leaves the library with its %1$d title:</item>
-        <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
+        <item quantity="other">%2$s leaves the library with its %1$d titles:</item>
     </plurals>
-    <plurals name="remove_entries_leave_library">
-        <item quantity="one">%d entry leaves the library.</item>
-        <item quantity="other">%d entries leave the library.</item>
+    <plurals name="remove_titles_from_library">
+        <item quantity="one">Remove %d title from your library?</item>
+        <item quantity="other">Remove %d titles from your library?</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="one">Also delete %d downloaded chapter</item>
+        <item quantity="other">Also delete %d downloaded chapters</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="one">Also delete %d downloaded episode</item>
+        <item quantity="other">Also delete %d downloaded episodes</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="one">Also delete %d downloaded item</item>
+        <item quantity="other">Also delete %d downloaded items</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="one">%d chapter is deleted from this device.</item>
+        <item quantity="other">%d chapters are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="one">%d episode is deleted from this device.</item>
+        <item quantity="other">%d episodes are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="one">%d item is deleted from this device.</item>
+        <item quantity="other">%d items are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_chapters_stay_for_profile">
+        <item quantity="one">%1$d downloaded chapter stays, because %2$s has this title too.</item>
+        <item quantity="other">%1$d downloaded chapters stay, because %2$s has this title too.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_stay_for_profile">
+        <item quantity="one">%1$d downloaded episode stays, because %2$s has this title too.</item>
+        <item quantity="other">%1$d downloaded episodes stay, because %2$s has this title too.</item>
+    </plurals>
+    <plurals name="downloaded_items_stay_for_profile">
+        <item quantity="one">%1$d downloaded item stays, because %2$s has this title too.</item>
+        <item quantity="other">%1$d downloaded items stay, because %2$s has this title too.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_profile">
+        <item quantity="one">%1$s has this title too, so its download goes as well.</item>
+        <item quantity="other">%1$s has this title too, so its downloads go as well.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_any_profile">
+        <item quantity="one">Any other profile with this title loses the download too.</item>
+        <item quantity="other">Any other profile with this title loses them too.</item>
+    </plurals>
+    <plurals name="chapters_stay_in_list">
+        <item quantity="one">The chapter stays in the list.</item>
+        <item quantity="other">The chapters stay in the list.</item>
+    </plurals>
+    <plurals name="episodes_stay_in_list">
+        <item quantity="one">The episode stays in the list.</item>
+        <item quantity="other">The episodes stay in the list.</item>
+    </plurals>
+    <plurals name="items_stay_in_list">
+        <item quantity="one">The item stays in the list.</item>
+        <item quantity="other">The items stay in the list.</item>
+    </plurals>
+    <plurals name="delete_downloads_question">
+        <item quantity="one">Delete %d download?</item>
+        <item quantity="other">Delete %d downloads?</item>
+    </plurals>
+    <plurals name="delete_translations_question">
+        <item quantity="one">Delete %d translation?</item>
+        <item quantity="other">Delete %d translations?</item>
+    </plurals>
+    <plurals name="deleting_translations_keeps_downloads">
+        <item quantity="one">The download stays. Translating again takes time, and an online translator may charge for it.</item>
+        <item quantity="other">The downloads stay. Translating again takes time, and an online translator may charge for it.</item>
+    </plurals>
+    <plurals name="translations_are_deleted_too">
+        <item quantity="one">%d translation is deleted too.</item>
+        <item quantity="other">%d translations are deleted too.</item>
+    </plurals>
+    <plurals name="translations_shared_with_profile">
+        <item quantity="one">%1$s has this title too and loses the translation as well.</item>
+        <item quantity="other">%1$s has this title too and loses them as well.</item>
+    </plurals>
+    <plurals name="translations_shared_with_any_profile">
+        <item quantity="one">Any other profile with this title loses the translation too.</item>
+        <item quantity="other">Any other profile with this title loses them too.</item>
+    </plurals>
+    <plurals name="delete_enhanced_pages_question">
+        <item quantity="one">Delete the enhanced pages of %d chapter?</item>
+        <item quantity="other">Delete the enhanced pages of %d chapters?</item>
+    </plurals>
+    <plurals name="deleting_enhanced_pages_keeps_downloads">
+        <item quantity="one">The download stays. Enhancing its pages again takes time.</item>
+        <item quantity="other">The downloads stay. Enhancing their pages again takes time.</item>
+    </plurals>
+    <plurals name="enhanced_pages_are_deleted_too">
+        <item quantity="one">Enhanced pages of %d chapter are deleted too.</item>
+        <item quantity="other">Enhanced pages of %d chapters are deleted too.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_profile">
+        <item quantity="one">%1$s has this title too and loses them as well.</item>
+        <item quantity="other">%1$s has this title too and loses them as well.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_any_profile">
+        <item quantity="one">Any other profile with this title loses them too.</item>
+        <item quantity="other">Any other profile with this title loses them too.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="one">Delete the downloads of %d title?</item>
+        <item quantity="other">Delete the downloads of %d titles?</item>
+    </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="one">Its %d title stays in your library.</item>
+        <item quantity="other">Its %d titles stay in your library.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="one">Its %d title stays in your library and moves to Default.</item>
+        <item quantity="other">Its %d titles stay in your library and move to Default.</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="one">%d of them moves to Default.</item>
+        <item quantity="other">%d of them move to Default.</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="one">The title stays in your library.</item>
+        <item quantity="other">The titles stay in your library.</item>
     </plurals>
     <plurals name="remove_merged_entry_takes_titles">
         <item quantity="one">%2$s takes its %1$d title with it.</item>
@@ -87,6 +207,19 @@
     <plurals name="translation_series_languages_count">
         <item quantity="one">%d series uses its own languages</item>
         <item quantity="other">%d series use their own languages</item>
+    </plurals>
+    <!-- %1$s is the count in a few characters, such as 1.2K -->
+    <plurals name="vote_count">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="one">%1$s like</item>
+        <item quantity="other">%1$s likes</item>
     </plurals>
     <plurals name="statistics_title_count">
         <item quantity="one">%d title</item>
@@ -200,8 +333,8 @@
         <item quantity="other">%d never</item>
     </plurals>
     <plurals name="next_unread_chapters">
-        <item quantity="one">Next unseen item</item>
-        <item quantity="other">Next %d unseen items</item>
+        <item quantity="one">Next unread item</item>
+        <item quantity="other">Next %d unread items</item>
     </plurals>
 
     <plurals name="restore_completed_message">
@@ -264,6 +397,92 @@
         <item quantity="other">Missing %1$s items</item>
     </plurals>
 
+    <plurals name="hidden_chapters">
+        <item quantity="one">%1$d chapter hidden</item>
+        <item quantity="other">%1$d chapters hidden</item>
+    </plurals>
+
+    <plurals name="hidden_episodes">
+        <item quantity="one">%1$d episode hidden</item>
+        <item quantity="other">%1$d episodes hidden</item>
+    </plurals>
+
+    <plurals name="hidden_items">
+        <item quantity="one">%1$d item hidden</item>
+        <item quantity="other">%1$d items hidden</item>
+    </plurals>
+
+    <plurals name="marked_chapters_read">
+        <item quantity="one">%d chapter marked as read</item>
+        <item quantity="other">%d chapters marked as read</item>
+    </plurals>
+
+    <plurals name="marked_chapters_unread">
+        <item quantity="one">%d chapter marked as unread</item>
+        <item quantity="other">%d chapters marked as unread</item>
+    </plurals>
+
+
+
+    <plurals name="marked_episodes_watched">
+        <item quantity="one">%d episode marked as watched</item>
+        <item quantity="other">%d episodes marked as watched</item>
+    </plurals>
+
+    <plurals name="marked_episodes_unwatched">
+        <item quantity="one">%d episode marked as unwatched</item>
+        <item quantity="other">%d episodes marked as unwatched</item>
+    </plurals>
+
+    <plurals name="marked_items_read">
+        <item quantity="one">%d item marked as read</item>
+        <item quantity="other">%d items marked as read</item>
+    </plurals>
+
+    <plurals name="marked_items_unread">
+        <item quantity="one">%d item marked as unread</item>
+        <item quantity="other">%d items marked as unread</item>
+    </plurals>
+
+    <plurals name="marked_titles_read">
+        <item quantity="one">%d title marked as read</item>
+        <item quantity="other">%d titles marked as read</item>
+    </plurals>
+
+    <plurals name="marked_titles_unread">
+        <item quantity="one">%d title marked as unread</item>
+        <item quantity="other">%d titles marked as unread</item>
+    </plurals>
+
+    <plurals name="marked_titles_watched">
+        <item quantity="one">%d title marked as watched</item>
+        <item quantity="other">%d titles marked as watched</item>
+    </plurals>
+
+    <plurals name="marked_titles_unwatched">
+        <item quantity="one">%d title marked as unwatched</item>
+        <item quantity="other">%d titles marked as unwatched</item>
+    </plurals>
+
+
+
+    <!-- Said by a screen reader for the counts on a cover, such as "6 unread" -->
+    <plurals name="unread_count">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+
+    <plurals name="unwatched_count">
+        <item quantity="one">%d unwatched</item>
+        <item quantity="other">%d unwatched</item>
+    </plurals>
+
+
+    <plurals name="downloaded_count">
+        <item quantity="one">%d downloaded</item>
+        <item quantity="other">%d downloaded</item>
+    </plurals>
+
     <plurals name="manga_num_chapters">
         <item quantity="one">%1$s chapter</item>
         <item quantity="other">%1$s chapters</item>
@@ -295,6 +514,16 @@
     <plurals name="download_amount_items">
         <item quantity="one">Next item</item>
         <item quantity="other">Next %d items</item>
+    </plurals>
+
+    <plurals name="chapter_unlocks_in_days">
+        <item quantity="one">Unlocks tomorrow</item>
+        <item quantity="other">Unlocks in %1$d days</item>
+    </plurals>
+
+    <plurals name="locked_chapters_skipped">
+        <item quantity="one">Skipping %d chapter: it\'s locked at its source</item>
+        <item quantity="other">Skipping %d chapters: they\'re locked at their source</item>
     </plurals>
 
     <plurals name="missing_chapters_warning">
@@ -361,11 +590,6 @@
         <item quantity="other">%d stores</item>
     </plurals>
 
-    <plurals name="pref_duplicate_detection_title_exclusions_count">
-        <item quantity="one">%d exclusion rule</item>
-        <item quantity="other">%d exclusion rules</item>
-    </plurals>
-
     <!--Migration-->
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
         <item quantity="one">Migrate %1$d entry?</item>
@@ -411,7 +635,28 @@
         <item quantity="one">%1$d of %2$d source answered</item>
         <item quantity="other">%1$d of %2$d sources answered</item>
     </plurals>
-    <plurals name="library_updates_failed">
+    <plurals name="download_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
+    </plurals>
+    <plurals name="translations_failed">
+        <item quantity="one">%d translation failed</item>
+        <item quantity="other">%d translations failed</item>
+    </plurals>
+    <plurals name="enhancements_failed">
+        <item quantity="one">%d enhancement failed</item>
+        <item quantity="other">%d enhancements failed</item>
+    </plurals>
+    <!-- The last line of a list that names only some -->
+    <plurals name="and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <plurals name="failed_count">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
     </plurals>
@@ -491,17 +736,73 @@
         <item quantity="one">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
         <item quantity="other">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
     </plurals>
+    <!-- Under a series' chapter count, after the languages whose chapters are listed: "English · 2 languages hidden" -->
+    <plurals name="chapter_languages_hidden">
+        <item quantity="one">%d language hidden</item>
+        <item quantity="other">%d languages hidden</item>
+    </plurals>
+    <!-- Under the title of the page that finds replacements for the series being moved, after their source's name -->
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">%1$d selected entry</item>
+        <item quantity="other">%1$d selected entries</item>
+    </plurals>
+
+    <!-- Under "Scanlator" in a series' chapter filters: how many scanlators' chapters are hidden -->
+    <plurals name="scanlators_hidden">
+        <item quantity="one">%d hidden</item>
+        <item quantity="other">%d hidden</item>
+    </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>
         <item quantity="other">%d hidden</item>
     </plurals>
-    <plurals name="updates_hidden_by_filters">
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="one">%1$d title matching “%2$s” is hidden by filters</item>
+        <item quantity="other">%1$d titles matching “%2$s” are hidden by filters</item>
+    </plurals>
+
+    <plurals name="library_search_hidden_by_sources">
+        <item quantity="one">%1$d title matching “%2$s” is hidden, its source is off</item>
+        <item quantity="other">%1$d titles matching “%2$s” are hidden, their sources are off</item>
+    </plurals>
+    <!-- Ends the library's search results, before "Show sources" -->
+    <plurals name="library_search_more_hidden_by_sources">
+        <item quantity="one">%1$d more title matches “%2$s”, its source is off</item>
+        <item quantity="other">%1$d more titles match “%2$s”, their sources are off</item>
+    </plurals>
+    <!-- After the name of a source just turned off: "Pepper turned off · 2 titles hidden", and under it while it is off -->
+    <plurals name="titles_hidden">
+        <item quantity="one">%d title hidden</item>
+        <item quantity="other">%d titles hidden</item>
+    </plurals>
+    <!-- After the last title of the library -->
+    <plurals name="titles_hidden_by_sources">
+        <item quantity="one">%d title hidden, its source is off</item>
+        <item quantity="other">%d titles hidden, their sources are off</item>
+    </plurals>
+    <!-- A library whose titles are all from sources that are turned off -->
+    <plurals name="titles_are_hidden">
+        <item quantity="one">%d title is hidden</item>
+        <item quantity="other">%d titles are hidden</item>
+    </plurals>
+    <!-- Under titles_are_hidden and are_hidden, with the same count -->
+    <plurals name="titles_sources_turned_off">
+        <item quantity="one">Its source is turned off.</item>
+        <item quantity="other">Their sources are turned off.</item>
+    </plurals>
+    <plurals name="hidden_by_filters">
         <item quantity="one">%d hidden by filters</item>
         <item quantity="other">%d hidden by filters</item>
     </plurals>
-    <plurals name="updates_from_hidden_sources">
-        <item quantity="one">%d from hidden sources</item>
-        <item quantity="other">%d from hidden sources</item>
+    <!-- Ends History and Updates, before "Show sources" -->
+    <plurals name="more_hidden_by_sources">
+        <item quantity="one">%d more hidden, its source is off</item>
+        <item quantity="other">%d more hidden, their sources are off</item>
+    </plurals>
+    <!-- A History or Updates page whose items are all from sources that are turned off -->
+    <plurals name="are_hidden">
+        <item quantity="one">%d is hidden</item>
+        <item quantity="other">%d are hidden</item>
     </plurals>
 
     <plurals name="anime_episode_minutes_left">
@@ -576,7 +877,7 @@
         <item quantity="one">Sends it to your other devices</item>
         <item quantity="other">Sends them to your other devices</item>
     </plurals>
-    <plurals name="sync_arrived_list_more">
+    <plurals name="name_and_more">
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
     </plurals>
@@ -595,10 +896,6 @@
     <plurals name="sync_status_held_aside">
         <item quantity="one">%d synced change waits for a Katari update</item>
         <item quantity="other">%d synced changes wait for a Katari update</item>
-    </plurals>
-    <plurals name="sync_download_request_and_more">
-        <item quantity="one">%1$s and %2$d more</item>
-        <item quantity="other">%1$s and %2$d more</item>
     </plurals>
     <!-- %1$s is the device's name, %2$d how many days a request waits for it -->
     <plurals name="sync_download_requested_later">
@@ -622,6 +919,22 @@
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
     </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="one">The extension you installed from it gets no more updates. If you keep it, it goes on working.</item>
+        <item quantity="other">The %d extensions you installed from it get no more updates. If you keep them, they go on working.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="one">Uninstall it too</item>
+        <item quantity="other">Uninstall them too</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
+        <item quantity="other">%d files don’t show: each needs a folder of its own</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="one">%d source is turned off</item>
+        <item quantity="other">%d sources are turned off</item>
+    </plurals>
     <plurals name="missing_extensions_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
@@ -633,6 +946,14 @@
     <plurals name="missing_extensions_notice_profiles">
         <item quantity="one">%d title in another profile needs an extension that isn\'t installed here</item>
         <item quantity="other">%d titles across your profiles need extensions that aren\'t installed here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="one">%d title in your library needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles in your library need extensions you haven\'t trusted here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="one">%d title in another profile needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles across your profiles need extensions you haven\'t trusted here</item>
     </plurals>
     <plurals name="onboarding_finish_arriving_missing">
         <item quantity="one">Your library is downloading. So far, %d title needs an extension you can install here.</item>
@@ -714,9 +1035,9 @@
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
     </plurals>
-    <plurals name="app_update_more_fixes">
-        <item quantity="one">Show %d more fix</item>
-        <item quantity="other">Show %d more fixes</item>
+    <plurals name="action_show_more">
+        <item quantity="one">Show %d more</item>
+        <item quantity="other">Show %d more</item>
     </plurals>
     <plurals name="backup_kept">
         <item quantity="one">%d kept</item>
@@ -754,5 +1075,35 @@
     <plurals name="subtitle_search_download_count">
         <item quantity="one">%s download</item>
         <item quantity="other">%s downloads</item>
+    </plurals>
+
+    <!-- Titles moved to another profile, with its name -->
+    <plurals name="move_entries_moved">
+        <item quantity="one">Moved %1$d title to %2$s</item>
+        <item quantity="other">Moved %1$d titles to %2$s</item>
+    </plurals>
+    <!-- Follows it after a comma: the titles the person chose not to move -->
+    <plurals name="move_entries_stayed">
+        <item quantity="one">%1$d stayed</item>
+        <item quantity="other">%1$d stayed</item>
+    </plurals>
+
+    <!-- A notification: how many series an extension moved to where its sources have them now, with its name -->
+    <plurals name="series_moved_to">
+        <item quantity="one">%1$d series moved to %2$s</item>
+        <item quantity="other">%1$d series moved to %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="one">%1$d series couldn’t move to %2$s</item>
+        <item quantity="other">%1$d series couldn’t move to %2$s</item>
+    </plurals>
+    <!-- Under that notification, of the series that moved -->
+    <plurals name="series_joined_library">
+        <item quantity="one">%1$d joined a series in your library</item>
+        <item quantity="other">%1$d joined series in your library</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="one">%1$d couldn’t move</item>
+        <item quantity="other">%1$d couldn’t move</item>
     </plurals>
 </resources>

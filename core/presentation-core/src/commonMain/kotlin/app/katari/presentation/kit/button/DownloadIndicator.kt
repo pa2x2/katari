@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -36,15 +35,22 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Error
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.feedback.HoverTooltip
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.material.IconButtonTokens
 import app.katari.presentation.kit.menu.DropdownMenu
+import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.menu.DropdownMenuProblem
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.SegmentedRing
 import app.katari.presentation.kit.progress.drawSegmentedRingInside
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
-import app.katari.presentation.kit.theme.KatariTheme
-import tachiyomi.presentation.core.components.material.IconButtonTokens
+import app.katari.presentation.kit.theme.DimmedContent
+import app.katari.presentation.kit.theme.color
 
 enum class DownloadIndicatorState {
     NOT_DOWNLOADED,
@@ -57,6 +63,7 @@ enum class DownloadIndicatorState {
 enum class DownloadIndicatorAction {
     START,
     START_NOW,
+    RETRY,
     CANCEL,
     DELETE,
 }
@@ -65,7 +72,19 @@ enum class DownloadIndicatorAction {
 @Immutable
 data class DownloadedShare(val downloaded: Int, val total: Int, val failed: Int = 0) {
     val isPartial: Boolean get() = downloaded in 1 until total
+
+    /** Whether some are neither downloaded nor failed. */
+    internal val hasRest: Boolean get() = downloaded + failed < total
 }
+
+/** What a failed download's menu calls its actions; [failedShare] says how many of a group failed. */
+@Immutable
+class DownloadFailureTexts(
+    val retry: String,
+    val cancel: String,
+    val downloadRest: String,
+    val failedShare: @Composable (DownloadedShare) -> String,
+)
 
 /** A menu entry an indicator offers besides its own download actions. */
 @Immutable
@@ -78,7 +97,8 @@ class DownloadIndicatorMenuItem(
 /**
  * The download state of a chapter or group of chapters as an icon button: tap to download, follow progress, cancel or
  * delete. A long press or a right-click opens its menu, with [notDownloadedMenuItems] or [menuItems] beside its own
- * actions, such as downloading on another device.
+ * actions, such as downloading on another device. A failed download's menu starts with why it failed
+ * ([failureReasonProvider]), which a mouse over the icon shows too.
  *
  * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
  * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece and
@@ -103,32 +123,38 @@ fun DownloadIndicator(
     cancelText: String,
     deleteText: String,
     deleteDownloadedText: String,
+    failureTexts: DownloadFailureTexts,
     onClick: (DownloadIndicatorAction) -> Unit,
     modifier: Modifier = Modifier,
     downloadedShareProvider: () -> DownloadedShare? = { null },
+    failureReasonProvider: () -> String? = { null },
     menuItems: List<DownloadIndicatorMenuItem> = emptyList(),
     notDownloadedMenuItems: List<DownloadIndicatorMenuItem> = emptyList(),
 ) {
     Box(modifier = modifier) {
-        DownloadIndicatorContent(
-            enabled = enabled,
-            downloadState = downloadStateProvider(),
-            downloadedShare = downloadedShareProvider(),
-            downloadProgressProvider = downloadProgressProvider,
-            startContentDescription = startContentDescription,
-            errorContentDescription = errorContentDescription,
-            queuedContentDescription = queuedContentDescription,
-            downloadingContentDescription = downloadingContentDescription,
-            downloadedContentDescription = downloadedContentDescription,
-            partlyDownloadedContentDescription = partlyDownloadedContentDescription,
-            startNowText = startNowText,
-            cancelText = cancelText,
-            deleteText = deleteText,
-            deleteDownloadedText = deleteDownloadedText,
-            menuItems = menuItems,
-            notDownloadedMenuItems = notDownloadedMenuItems,
-            onClick = onClick,
-        )
+        DimmedContent(!enabled) {
+            DownloadIndicatorContent(
+                enabled = enabled,
+                downloadState = downloadStateProvider(),
+                downloadedShare = downloadedShareProvider(),
+                downloadProgressProvider = downloadProgressProvider,
+                startContentDescription = startContentDescription,
+                errorContentDescription = errorContentDescription,
+                queuedContentDescription = queuedContentDescription,
+                downloadingContentDescription = downloadingContentDescription,
+                downloadedContentDescription = downloadedContentDescription,
+                partlyDownloadedContentDescription = partlyDownloadedContentDescription,
+                startNowText = startNowText,
+                cancelText = cancelText,
+                deleteText = deleteText,
+                deleteDownloadedText = deleteDownloadedText,
+                failureTexts = failureTexts,
+                failureReasonProvider = failureReasonProvider,
+                menuItems = menuItems,
+                notDownloadedMenuItems = notDownloadedMenuItems,
+                onClick = onClick,
+            )
+        }
     }
 }
 
@@ -148,6 +174,8 @@ private fun DownloadIndicatorContent(
     cancelText: String,
     deleteText: String,
     deleteDownloadedText: String,
+    failureTexts: DownloadFailureTexts,
+    failureReasonProvider: () -> String?,
     menuItems: List<DownloadIndicatorMenuItem>,
     notDownloadedMenuItems: List<DownloadIndicatorMenuItem>,
     onClick: (DownloadIndicatorAction) -> Unit,
@@ -192,6 +220,9 @@ private fun DownloadIndicatorContent(
             enabled = enabled,
             downloadedShare = downloadedShare,
             errorContentDescription = errorContentDescription,
+            texts = failureTexts,
+            reason = failureReasonProvider(),
+            menuItems = notDownloadedMenuItems,
             onClick = onClick,
         )
     }
@@ -213,6 +244,7 @@ private fun NotDownloadedIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
@@ -225,8 +257,7 @@ private fun NotDownloadedIndicator(
                     }
                 },
                 onClick = { onClick(DownloadIndicatorAction.START) },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (downloadedShare == null) {
@@ -305,13 +336,13 @@ private fun DownloadingIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { onClick(DownloadIndicatorAction.CANCEL) },
                 onClick = { isMenuExpanded = true },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (downloadedShare == null) {
@@ -367,7 +398,7 @@ private fun DownloadingIndicator(
 /** A single chapter's continuous ring, which waves only while the chapter downloads so a queued one reads as waiting. */
 @Composable
 private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadProgress: Int) {
-    val color = KatariTheme.colors.onSurfaceVariant
+    val color = ContentTone.Secondary.color()
     val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
     if (downloadProgress == 0) {
         CircularWavyProgressIndicator(
@@ -422,16 +453,16 @@ private fun DownloadedIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { isMenuExpanded = true },
                 onClick = { isMenuExpanded = true },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        val fill = KatariTheme.colors.onSurfaceVariant.copy(alpha = DOWNLOADED_FILL_ALPHA)
+        val fill = ContentTone.Secondary.color().copy(alpha = DOWNLOADED_FILL_ALPHA)
         Canvas(modifier = Modifier.size(IndicatorSize)) {
             drawSegmentedRingInside(fill)
         }
@@ -461,50 +492,98 @@ private fun ErrorIndicator(
     enabled: Boolean,
     downloadedShare: DownloadedShare?,
     errorContentDescription: String,
+    texts: DownloadFailureTexts,
+    reason: String?,
+    menuItems: List<DownloadIndicatorMenuItem>,
     onClick: (DownloadIndicatorAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .size(IconButtonTokens.StateLayerSize)
-            .commonClickable(
-                enabled = enabled,
-                hapticFeedback = LocalHapticFeedback.current,
-                onLongClick = { onClick(DownloadIndicatorAction.START) },
-                onClick = { onClick(DownloadIndicatorAction.START) },
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (downloadedShare == null) {
-            Icon(
-                imageVector = MaterialSymbols.Rounded.Error,
-                contentDescription = errorContentDescription,
-                modifier = Modifier.size(IndicatorSize),
-                tone = ContentTone.Error,
+    var isMenuExpanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        HoverTooltip(reason) {
+            Box(
+                modifier = Modifier
+                    .size(IconButtonTokens.StateLayerSize)
+                    .secondaryClick(enabled) { isMenuExpanded = true }
+                    .commonClickable(
+                        enabled = enabled,
+                        hapticFeedback = LocalHapticFeedback.current,
+                        onLongClick = { isMenuExpanded = true },
+                        onClick = { isMenuExpanded = true },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                ErrorMark(downloadedShare, errorContentDescription)
+            }
+        }
+        DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
+            if (reason != null) {
+                DropdownMenuProblem(reason, title = downloadedShare?.let { texts.failedShare(it) })
+                DropdownMenuDivider()
+            }
+            DropdownMenuItem(
+                label = texts.retry,
+                onClick = {
+                    onClick(DownloadIndicatorAction.RETRY)
+                    isMenuExpanded = false
+                },
+                icon = MaterialSymbols.Rounded.Refresh,
             )
-        } else {
-            SegmentedRing(
-                total = downloadedShare.total,
-                done = downloadedShare.downloaded.toFloat(),
-                failed = downloadedShare.failed,
-                modifier = Modifier.size(IndicatorSize),
+            DropdownMenuItem(
+                label = texts.cancel,
+                onClick = {
+                    onClick(DownloadIndicatorAction.CANCEL)
+                    isMenuExpanded = false
+                },
+                icon = MaterialSymbols.Rounded.Close,
             )
-            Icon(
-                imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
-                contentDescription = errorContentDescription,
-                modifier = Modifier.size(IndicatorSize),
-                tone = ContentTone.Secondary,
-            )
+            if (downloadedShare?.hasRest == true) {
+                DropdownMenuItem(
+                    label = texts.downloadRest,
+                    onClick = {
+                        onClick(DownloadIndicatorAction.START)
+                        isMenuExpanded = false
+                    },
+                    icon = MaterialSymbols.Rounded.Download,
+                )
+            }
+            MenuItems(menuItems, onDismiss = { isMenuExpanded = false })
         }
     }
 }
 
+@Composable
+private fun ErrorMark(downloadedShare: DownloadedShare?, contentDescription: String) {
+    if (downloadedShare == null) {
+        Icon(
+            imageVector = MaterialSymbols.Rounded.Error,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(IndicatorSize),
+            tone = ContentTone.Error,
+        )
+    } else {
+        SegmentedRing(
+            total = downloadedShare.total,
+            done = downloadedShare.downloaded.toFloat(),
+            failed = downloadedShare.failed,
+            modifier = Modifier.size(IndicatorSize),
+        )
+        Icon(
+            imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(IndicatorSize),
+            tone = ContentTone.Secondary,
+        )
+    }
+}
+
+@Composable
 private fun Modifier.commonClickable(
     enabled: Boolean,
     hapticFeedback: HapticFeedback,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
-) = this.combinedClickable(
+) = clickTarget(enabled).combinedClickable(
     enabled = enabled,
     onLongClick = {
         onLongClick()
@@ -513,7 +592,7 @@ private fun Modifier.commonClickable(
     onClick = onClick,
     role = Role.Button,
     interactionSource = null,
-    indication = ripple(
+    indication = framedRipple(
         bounded = false,
         radius = IconButtonTokens.StateLayerSize / 2,
     ),

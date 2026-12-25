@@ -53,8 +53,8 @@ class EntryScanlatorFilterFeatureTest {
     )
 
     private object TestScanlatorFilterProcessor : EntryScanlatorFilterProcessor {
-        override fun scanlatorFor(entry: Entry, chapter: EntryChapter): String? {
-            return normalizeScanlator(entry, chapter.scanlator.orEmpty())
+        override fun scanlatorsFor(entry: Entry, chapter: EntryChapter): List<String> {
+            return chapter.scanlators.mapNotNull { normalizeScanlator(entry, it) }
         }
 
         override fun normalizeScanlator(entry: Entry, scanlator: String): String? {

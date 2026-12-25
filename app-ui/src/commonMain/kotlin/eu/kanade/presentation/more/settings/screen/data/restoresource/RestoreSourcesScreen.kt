@@ -21,6 +21,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.data.BackupSection
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestorePath
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.BackupListsPage
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.DestinationBackupsRow
@@ -28,13 +29,14 @@ import eu.kanade.presentation.more.settings.screen.data.destination.backups.Dest
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.rememberStoredBackupsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupFilePicker
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Restore backup: a file the person chooses, or a backup one of the destinations holds (D019). Each destination lists
  * its backups on its own, so a slow or unreachable one never holds up the others; one opens its backups on a page of
- * their own.
+ * their own. A destination that isn't set up on this device is set up from its row.
  */
 class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
 
@@ -47,7 +49,18 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
         val destinations by metroViewModel<BackupDestinationsViewModel>().states.collectAsState()
         val model = rememberStoredBackupsViewModel()
         val loads by model.loads.collectAsState()
-        LaunchedEffect(model) { graph.backupDestinations.all.forEach { model.load(it.id) } }
+        // One set up from here is listed as soon as it is
+        LaunchedEffect(destinations) {
+            destinations.forEach { state ->
+                when (state.place) {
+                    is BackupDestinationPlace.Ready -> model.load(state.destination.id)
+                    is BackupDestinationPlace.NeedsSetup -> model.forget(state.destination.id)
+                    null -> Unit
+                }
+            }
+        }
+        val setUps = graph.backupDestinationPages.associateBy(BackupDestinationPage::destinationId)
+            .mapValues { (_, page) -> page.setUpToRestoreHint to page.rememberOpenPlace() }
 
         val chooseFile = rememberBackupFilePicker(mimeType = "*/*") { uri ->
             if (uri == null) {
@@ -86,6 +99,7 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                         title = stringResource(MR.strings.restore_destinations),
                         rows = destinations.map { state ->
                             @Composable {
+                                val (setUpHint, setUp) = setUps[state.destination.id] ?: (null to {})
                                 DestinationBackupsRow(
                                     title = stringResource(state.destination.name),
                                     icon = state.destination.icon,
@@ -93,6 +107,8 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                                     load = loads[state.destination.id],
                                     onOpen = { navigator.push(DestinationBackupsScreen(state.destination.id)) },
                                     onRetry = { model.reload(state.destination.id) },
+                                    onSetUp = setUp,
+                                    setUpHint = setUpHint,
                                 )
                             }
                         },

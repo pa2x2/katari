@@ -8,7 +8,10 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
 import app.katari.entry.interactions.translate.queue.EntryTranslateSetupCodec
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
-import app.katari.translation.api.engine.KnownTranslationEngine
+import app.katari.translation.api.engine.TranslationEngineFailure
+import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.preparation.TranslationPreparation
+import app.katari.translation.api.preparation.TranslationUnavailableReason
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -23,7 +26,7 @@ internal class EntryTranslateWorkHandler(
     private val translate: EntryTranslateInteraction,
     private val languages: EntryTranslationLanguagesFeature,
     override val preferences: EntryTranslatePreferences,
-    private val engines: () -> List<KnownTranslationEngine>,
+    private val usesNetwork: (TranslationEngineId) -> Boolean,
 ) : EntryChapterWorkHandler {
     override val kind: EntryChapterWorkKind = EntryTranslateFeature.KIND
 
@@ -33,22 +36,30 @@ internal class EntryTranslateWorkHandler(
     override val changes: Flow<Unit>
         get() = translate.changes
 
-    suspend fun prepare(entry: Entry): EntryTranslatePreparation =
-        translate.prepare(entry, languages.observe(entry).first())
+    suspend fun prepare(
+        entry: Entry,
+        chapterLanguage: String?,
+        engine: TranslationEngineId?,
+    ): EntryTranslatePreparation =
+        translate.prepare(entry, chapterLanguage, languages.observe(entry).first(), engine)
 
-    override suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup = when (val preparation = prepare(entry)) {
-        is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
-            EntryTranslateSetupCodec.encode(preparation.setup),
-        )
-        is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
-    }
+    override suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup =
+        when (val preparation = prepare(entry, chapterLanguage, engine = null)) {
+            is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
+                EntryTranslateSetupCodec.encode(preparation.setup),
+            )
+            is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser(
+                preparation.engineFailure()?.let {
+                    EntryChapterWorkFailure.TranslationEngineFailed(it, progress = null)
+                }
+                    ?: EntryChapterWorkFailure.SetupRequired,
+            )
+        }
 
     override fun turnedOff(entry: Entry): Flow<Boolean> = flowOf(false)
 
-    override fun usesNetwork(setup: String): Boolean {
-        val engine = EntryTranslateSetupCodec.decode(setup)?.engine ?: return false
-        return engines().any { it.id == engine && it.usesNetwork }
-    }
+    override suspend fun usesNetwork(setup: String): Boolean =
+        EntryTranslateSetupCodec.decode(setup)?.engine?.let(usesNetwork) == true
 
     override suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
         translate.translatedChapters(entry, chapters)
@@ -68,7 +79,18 @@ internal class EntryTranslateWorkHandler(
         return translate.translate(entry, chapter, decoded, onProgress)
     }
 
+    override suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>) {
+        translate.discardUnfinished(entry, chapters)
+    }
+
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
         translate.deleteTranslation(entry, chapters)
     }
+}
+
+/** The engine's own reason, where it is all that is in the way. */
+private fun EntryTranslatePreparation.Blocked.engineFailure(): TranslationEngineFailure? {
+    val translation = requirements.singleOrNull() as? EntryTranslateRequirement.Translation
+    val unavailable = translation?.requirement as? TranslationPreparation.Unavailable
+    return (unavailable?.reason as? TranslationUnavailableReason.EngineUnavailable)?.failure
 }

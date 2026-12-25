@@ -49,7 +49,7 @@ internal fun VideoPlayerProblemFrame(
     explanation: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    heading: VideoPlayerHeadingText? = null,
+    heading: VideoPlayerHeadingContent? = null,
     details: String? = null,
     progress: (@Composable ColumnScope.() -> Unit)? = null,
     actions: @Composable FlowRowScope.() -> Unit,
@@ -91,6 +91,7 @@ internal fun VideoPlayerProblemFrame(
             VideoPlayerHeading(
                 videoTitle = heading.videoTitle,
                 episodeName = heading.episodeName,
+                onOpenTitle = heading.onOpenTitle,
                 onBack = onBack,
                 modifier = Modifier
                     .align(Alignment.TopStart)

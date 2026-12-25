@@ -22,6 +22,8 @@ data class EntryDownloadStatus(
     val entryId: Long? = null,
     val sourceId: Long? = null,
     val persistedContentChanged: Boolean = false,
+    /** Why the download failed; null in any other [state]. */
+    val failure: EntryDownloadFailure? = null,
 )
 
 data class EntryDownloadQueueGroup(
@@ -78,7 +80,8 @@ data class EntryDownloadQueueItem(
     val identity: EntryDownloadIdentity,
     val state: EntryDownloadState,
     val title: String,
-    val subtitle: String,
+    /** The chapter's name; null for a title that is always one chapter. */
+    val subtitle: String?,
     val dateUpload: Long,
     val chapterNumber: Double,
     val progress: Int,
@@ -138,13 +141,10 @@ sealed interface EntryDownloadProgress {
 data class EntryDownloadPresentation(
     val phase: EntryDownloadPhase,
     val progress: EntryDownloadProgress = EntryDownloadProgress.None,
-    val failure: EntryDownloadMessage? = null,
+    val failure: EntryDownloadFailure? = null,
 ) {
     init {
         require(failure == null || phase == EntryDownloadPhase.FAILED)
-        require(failure == null || failure is EntryDownloadMessage.Resource) {
-            "Queue failures must use a localized download message"
-        }
         require(progress == EntryDownloadProgress.None || phase == EntryDownloadPhase.TRANSFERRING)
     }
 
@@ -170,28 +170,14 @@ sealed interface EntryDownloadMessage {
     ) : EntryDownloadMessage
 }
 
-sealed interface EntryDownloadEvent {
-    data class Error(
-        val entryType: EntryType,
-        val entryIdentity: EntryDownloadEntryIdentity?,
-        val title: String?,
-        val subtitle: String?,
-        val message: EntryDownloadMessage,
-    ) : EntryDownloadEvent {
-        init {
-            require(entryIdentity == null || entryIdentity.entryType == entryType) {
-                "Download error identity type must match the event type"
-            }
-        }
-    }
+/** What the user is told about the queue as a whole, besides what its state says. */
+data class EntryDownloadWarning(
+    val message: EntryDownloadMessage,
+    val timeoutMillis: Long? = null,
+    val helpUrl: String? = null,
+)
 
-    data class Warning(
-        val message: EntryDownloadMessage,
-        val timeoutMillis: Long? = null,
-        val helpUrl: String? = null,
-    ) : EntryDownloadEvent
-}
-
+/** What the download is doing; a failed one's reason is its [EntryDownloadPresentation.failure]. */
 fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase) {
     EntryDownloadPhase.IDLE -> null
     EntryDownloadPhase.QUEUED -> EntryDownloadMessage.Resource(MR.strings.download_state_queued)
@@ -206,5 +192,5 @@ fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase
     }
     EntryDownloadPhase.FINALIZING -> EntryDownloadMessage.Resource(MR.strings.download_state_finalizing)
     EntryDownloadPhase.COMPLETED -> EntryDownloadMessage.Resource(MR.strings.label_downloaded)
-    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.error)
+    EntryDownloadPhase.FAILED -> EntryDownloadMessage.Resource(MR.strings.error)
 }

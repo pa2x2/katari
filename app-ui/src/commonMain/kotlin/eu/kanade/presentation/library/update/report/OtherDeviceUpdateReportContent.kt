@@ -20,7 +20,7 @@ import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
@@ -45,11 +45,11 @@ fun OtherDeviceUpdateReportContent(
     RowList(contentPadding = contentPadding) {
         if (summary.isRunning) {
             item(key = "running") {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                WavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
         }
         item(key = "header") {
-            ReportRunNote(summary.run, summary.checked)
+            ReportRunNote(summary.run, summary.counts.checked)
         }
         item(key = "device") {
             val deviceName = report.update.deviceName
@@ -82,14 +82,23 @@ fun OtherDeviceUpdateReportContent(
 
 private fun LazyListScope.outcomeItems(summary: LibraryUpdateRunSummary) {
     val outcomes = listOf(
-        Outcome(MaterialSymbols.Rounded.Error, MR.strings.library_update_report_failed, summary.failed, isError = true),
-        Outcome(MaterialSymbols.Rounded.FiberNew, MR.strings.library_update_report_new, summary.newChapters),
-        Outcome(MaterialSymbols.Rounded.CheckCircle, MR.strings.library_update_report_checked_entries, summary.checked),
-        Outcome(MaterialSymbols.Rounded.SkipNext, MR.strings.library_update_report_skipped, summary.skipped),
+        Outcome(
+            MaterialSymbols.Rounded.Error,
+            MR.strings.library_update_report_failed,
+            summary.counts.failed,
+            isError = true,
+        ),
+        Outcome(MaterialSymbols.Rounded.FiberNew, MR.strings.library_update_report_new, summary.counts.newChapters),
+        Outcome(
+            MaterialSymbols.Rounded.CheckCircle,
+            MR.strings.library_update_report_checked_entries,
+            summary.counts.checked,
+        ),
+        Outcome(MaterialSymbols.Rounded.SkipNext, MR.strings.library_update_report_skipped, summary.counts.skipped),
         Outcome(
             MaterialSymbols.Rounded.PauseCircle,
             MR.strings.library_update_report_not_checked,
-            summary.neverChecked + summary.switchedOff,
+            summary.counts.neverChecked + summary.counts.switchedOff,
         ),
     )
         .filter { it.count > 0 }

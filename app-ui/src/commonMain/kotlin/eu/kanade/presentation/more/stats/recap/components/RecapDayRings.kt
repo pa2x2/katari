@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.stats.recap.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,9 +16,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.StoryMetrics
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
 import kotlin.math.ceil
 

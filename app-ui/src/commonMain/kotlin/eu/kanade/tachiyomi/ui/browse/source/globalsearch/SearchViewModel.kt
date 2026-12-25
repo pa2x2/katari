@@ -5,6 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
@@ -42,6 +45,7 @@ abstract class SearchViewModel(
     private val getEntry: GetEntry,
     private val preferences: SourcePreferences,
     private val catalogueFeature: EntryCatalogueFeature,
+    private val network: NetworkConnectivity,
     libraryPreferences: LibraryPreferences,
     initialState: State = State(),
 ) : ViewModel() {
@@ -74,6 +78,7 @@ abstract class SearchViewModel(
 
     private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
+    private val highestContentRating = preferences.highestContentRating.get()
     protected val pinnedSources = preferences.pinnedSources.get()
 
     private var lastQuery: String? = null
@@ -151,7 +156,8 @@ abstract class SearchViewModel(
         if (query.isNullOrBlank()) return
 
         val sameQuery = this.lastQuery == query
-        if (sameQuery && this.lastSourceFilter == sourceFilter) return
+        val nothingFailed = state.value.items.values.none { it is SearchItemResult.Error }
+        if (sameQuery && this.lastSourceFilter == sourceFilter && nothingFailed) return
 
         this.lastQuery = query
         this.lastSourceFilter = sourceFilter
@@ -167,7 +173,9 @@ abstract class SearchViewModel(
                 val existingResults = state.value.items
                 updateItems(
                     sources
-                        .associateWith { existingResults[it] ?: SearchItemResult.Loading },
+                        .associateWith {
+                            existingResults[it] as? SearchItemResult.Success ?: SearchItemResult.Loading
+                        },
                 )
             } else {
                 updateItems(
@@ -182,27 +190,52 @@ abstract class SearchViewModel(
                         return@async
                     }
 
-                    try {
-                        val searchResult = withContext(coroutineDispatcher) {
-                            catalogueFeature.search(EntryCatalogueSearchRequest(source.id, query))
-                        }
-                        val titles = when (searchResult) {
-                            is EntryCatalogueSearchResult.Success -> searchResult.entries
-                            is EntryCatalogueSearchResult.Unavailable -> emptyList()
-                            is EntryCatalogueSearchResult.Failed -> throw searchResult.cause
-                        }
-                            .let(::filterSearchResults)
-                            .let { networkToLocalEntry(it) }
-
-                        updateItem(source, SearchItemResult.Success(titles), generation)
-                    } catch (e: Exception) {
-                        updateItem(source, SearchItemResult.Error(e), generation)
-                    }
+                    ask(source, query, generation)
                 }
             }
                 .awaitAll()
         }
     }
+
+    /** Asks [source], which failed, for the current search again. */
+    fun retry(source: EntryCatalogueSourceInfo) {
+        val query = lastQuery ?: return
+        val generation = searchGeneration.get()
+        updateItem(source, SearchItemResult.Loading, generation)
+        viewModelScope.launchIO { ask(source, query, generation) }
+    }
+
+    private suspend fun ask(source: EntryCatalogueSourceInfo, query: String, generation: Long) {
+        val result = try {
+            var found = searchSource(source, query)
+            for (fallback in fallbackQueries(query)) {
+                if (!found.isEmpty) break
+                found = searchSource(source, fallback)
+            }
+            found
+        } catch (e: Exception) {
+            SearchItemResult.Error(e, offline = network.connectionProblem(e) == ConnectionProblem.Offline)
+        }
+        updateItem(source, result, generation)
+    }
+
+    private suspend fun searchSource(source: EntryCatalogueSourceInfo, query: String): SearchItemResult.Success {
+        val searchResult = withContext(coroutineDispatcher) {
+            catalogueFeature.search(EntryCatalogueSearchRequest(source.id, query))
+        }
+        val titles = when (searchResult) {
+            is EntryCatalogueSearchResult.Success -> searchResult.entries
+            is EntryCatalogueSearchResult.Unavailable -> emptyList()
+            is EntryCatalogueSearchResult.Failed -> throw searchResult.cause
+        }
+            .let(::filterSearchResults)
+            .let { networkToLocalEntry(it) }
+            .filter { it.isRatedWithin(highestContentRating) }
+        return SearchItemResult.Success(titles, query)
+    }
+
+    /** What to search a source for, one after another, when it has nothing for [query]. */
+    protected open fun fallbackQueries(query: String): List<String> = emptyList()
 
     private fun updateItems(items: Map<EntryCatalogueSourceInfo, SearchItemResult>) {
         state.update {
@@ -252,6 +285,10 @@ abstract class SearchViewModel(
         val nothingFound: Boolean = progress == total &&
             items.values.any { it is SearchItemResult.Success } &&
             items.values.none { it is SearchItemResult.Success && !it.isEmpty }
+
+        /** Whatever went out to the network failed because there is none, which is said once rather than by each source. */
+        val offline: Boolean = items.values.filterIsInstance<SearchItemResult.Error>()
+            .let { failures -> failures.isNotEmpty() && failures.all { it.offline } }
     }
 
     sealed interface Dialog {
@@ -267,12 +304,15 @@ enum class SourceFilter {
 sealed interface SearchItemResult {
     data object Loading : SearchItemResult
 
+    /** [offline] is whether the device had no network when the source was asked. */
     data class Error(
         val throwable: Throwable,
+        val offline: Boolean,
     ) : SearchItemResult
 
     data class Success(
         val result: List<Entry>,
+        val query: String,
     ) : SearchItemResult {
         val isEmpty: Boolean
             get() = result.isEmpty()

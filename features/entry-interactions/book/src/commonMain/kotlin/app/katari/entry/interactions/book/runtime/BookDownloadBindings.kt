@@ -9,6 +9,7 @@ import app.katari.entry.interactions.book.document.resource.BookPublicationResou
 import app.katari.entry.interactions.book.download.BookDownloadCache
 import app.katari.entry.interactions.book.download.BookDownloadIndexStore
 import app.katari.entry.interactions.book.download.BookDownloadManager
+import app.katari.entry.interactions.book.download.BookDownloadMover
 import app.katari.entry.interactions.book.download.BookDownloadProcessor
 import app.katari.entry.interactions.book.download.BookDownloadProvider
 import app.katari.entry.interactions.book.download.BookDownloadReconciliationStore
@@ -130,12 +131,14 @@ object BookDownloadBindings {
     internal fun downloadProcessor(
         downloadManager: BookDownloadManager,
         downloadCache: BookDownloadCache,
+        downloadProvider: BookDownloadProvider,
         sourceManager: SourceManager,
         entryRepository: EntryRepository,
         getEntryWithChapters: GetEntryWithChapters,
     ): BookDownloadProcessor = BookDownloadProcessor(
         manager = downloadManager,
         cache = downloadCache,
+        mover = BookDownloadMover(downloadProvider, downloadCache, sourceManager),
         sourceManager = sourceManager,
         entryRepository = entryRepository,
         getEntryWithChapters = getEntryWithChapters,

@@ -13,6 +13,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowForward
 import app.katari.icons.materialsymbols.rounded.EditOff
@@ -20,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemContent
@@ -33,14 +35,22 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
+import eu.kanade.tachiyomi.ui.browse.migration.search.MigrationMatchReceiver
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 class SourceMigrationReviewScreen(
     private val sessionId: SourceMigrationSessionId,
-) : Screen() {
+) : Screen(), MigrationMatchReceiver {
+
+    private var receivedMatch: ReceivedMatch? = null
+
+    override fun receiveMatch(current: Long, target: Long) {
+        receivedMatch = ReceivedMatch(sourceEntryId = current, targetEntryId = target)
+    }
 
     @Composable
     override fun Content() {
@@ -51,6 +61,7 @@ class SourceMigrationReviewScreen(
         }
         val state by viewModel.state.collectAsState()
         val session = state.session
+        val extensionName = session?.extensionName
         val discoveryActive = session?.stage in DISCOVERY_STAGES
         val preparationActive = session?.stage in PREPARATION_STAGES
         val lazyListState = rememberLazyListState()
@@ -89,7 +100,7 @@ class SourceMigrationReviewScreen(
         LaunchedEffect(session?.stage) {
             when (session?.stage) {
                 SourceMigrationSessionStage.DRAFT -> viewModel.startDiscovery()
-                SourceMigrationSessionStage.COMPLETED -> navigator.pop()
+                SourceMigrationSessionStage.COMPLETED -> if (!session.opensReview) navigator.pop()
                 else -> Unit
             }
         }
@@ -97,19 +108,18 @@ class SourceMigrationReviewScreen(
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(
-                        if (discoveryActive) {
-                            MR.strings.sourceMigration_findingReplacements
-                        } else {
-                            MR.strings.sourceMigrationReview_title
-                        },
-                    ),
-                    subtitle = session?.let {
-                        stringResource(
-                            MR.strings.sourceMigrationReview_subtitle,
-                            state.originSourceName,
+                    title = when {
+                        extensionName != null -> stringResource(MR.strings.series_moved_title, extensionName)
+                        discoveryActive -> stringResource(MR.strings.sourceMigration_findingReplacements)
+                        else -> stringResource(MR.strings.sourceMigrationReview_title)
+                    },
+                    subtitle = session?.takeIf { extensionName == null }?.let {
+                        val entries = pluralStringResource(
+                            MR.plurals.entries_selected_to_move,
+                            count = it.items.size,
                             it.items.size,
                         )
+                        "${state.originSourceName} · $entries"
                     },
                     navigateUp = navigator::pop,
                     actions = {
@@ -218,6 +228,16 @@ class SourceMigrationReviewScreen(
             SourceMigrationCandidateSheet(
                 sessionId = sessionId,
                 item = item,
+                match = receivedMatch?.takeIf { it.sourceEntryId == item.sourceEntryId },
+                onMatchTaken = { receivedMatch = null },
+                onSearchManually = {
+                    navigator.push(
+                        MigrateSearchScreen(
+                            subject = EntryMigrationSubject(session.profileId, item.sourceEntryId),
+                            sourceIds = session.targetSourceIds,
+                        ),
+                    )
+                },
                 onDismissRequest = { candidateItemId = null },
             )
         }

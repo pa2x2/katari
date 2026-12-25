@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerFullScreen
 import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerKeepAwake
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -187,6 +188,8 @@ internal class DesktopVideoPlayer(
                 clipboard = clipboard,
                 webViewActions = webViewActions.offered,
                 onClose = { latestNavigation.close() },
+                onOpenEntry = { latestNavigation.openEntry(viewModel.visibleEntryId) },
+                onOpenRelated = { latestNavigation.openRelatedEntry(it) },
                 onHideSystemUi = {},
                 onOpenDefaultSettings = { latestNavigation.openPlayerSettings() },
                 onProblemAction = { action ->
@@ -223,8 +226,8 @@ private fun WindowTitle(viewModel: VideoPlayerViewModel, shown: Boolean) {
                 videoPlayerWindowTitle(
                     current.entryTitle,
                     current.memberTitle,
-                    current.chapterName,
-                    current.childWindow.current.chapterNumber,
+                    current.episodeName,
+                    current.childWindow.current.numberLabel,
                 )
             is VideoPlayerViewModel.State.Loading ->
                 current.title?.let {

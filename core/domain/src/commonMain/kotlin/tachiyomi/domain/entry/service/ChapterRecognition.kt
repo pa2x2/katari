@@ -1,8 +1,6 @@
 package tachiyomi.domain.entry.service
 
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Locale
+import app.katari.core.common.chapter.ChapterNumberText
 import kotlin.math.floor
 import kotlin.math.round
 
@@ -77,12 +75,7 @@ object ChapterRecognition {
     private val prologue = Regex("""\b(?:prologue|one.?shot|pilot)\b""")
 
     /**
-     * Formats numbers without trailing zeros, with ASCII digits and a dot whatever the locale, e.g. 10.5, 3, 24.005
-     */
-    private val formatter = DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT))
-
-    /**
-     * A chapter as the source lists it, with the number it gave, see [isKnown].
+     * A chapter as the source lists it, with the number it gave, see [ChapterNumberText.isKnown].
      */
     data class SourceChapter(val name: String, val chapterNumber: Double)
 
@@ -96,20 +89,14 @@ object ChapterRecognition {
      * chapters can still be compared and numbered after each other.
      */
     private data class RecognizedNumber(val value: Double, val letter: Char? = null) {
-        override fun toString(): String = formatter.format(value) + (letter?.toString() ?: "")
+        override fun toString(): String = ChapterNumberText.format(value) + (letter?.toString() ?: "")
     }
 
     /**
-     * Recognizes the chapter number of a single chapter, keeping [chapterNumber] when the source gave one.
+     * Recognizes the chapter number of a single chapter from its name, e.g. "12a", or `null` when it has none.
      */
-    fun parseChapterNumber(
-        entryTitle: String,
-        chapterName: String,
-        chapterNumber: Double? = null,
-    ): Double {
-        if (chapterNumber != null && isKnown(chapterNumber)) return chapterNumber
-        return parseName(cleanName(entryTitle, chapterName))?.let { toDouble(it.toString()) } ?: chapterNumber ?: -1.0
-    }
+    fun parseChapterNumber(entryTitle: String, chapterName: String): String? =
+        parseName(cleanName(entryTitle, chapterName))?.toString()
 
     /**
      * Recognizes the numbers of [chapters], given from the most to the least recent, using the whole list for what a
@@ -121,7 +108,7 @@ object ChapterRecognition {
         // Taken out before reading the names, so a number like the 2 in "Group 2 Chapter 386" can't be picked
         val sharedNumbers = findSharedNumbers(names, chapters)
         val chapterNumbers = Array(chapters.size) { index ->
-            chapters[index].chapterNumber.takeIf(::isKnown)?.let(::RecognizedNumber)
+            chapters[index].chapterNumber.takeIf(ChapterNumberText::isKnown)?.let(::RecognizedNumber)
                 ?: parseName(names[index].removeRanges(sharedNumbers[index]))
         }
         // Only from the name: newer chapters may not be in a volume yet, so neighbours don't tell
@@ -129,25 +116,9 @@ object ChapterRecognition {
 
         fillChapterNumbers(names, chapterNumbers, volumes)
         return chapters.indices.map {
-            ChapterNumbering(volumes[it]?.let(formatter::format), chapterNumbers[it]?.toString())
+            ChapterNumbering(volumes[it]?.let(ChapterNumberText::format), chapterNumbers[it]?.toString())
         }
     }
-
-    /**
-     * Returns [number], a number of a [ChapterNumbering], as a double. A letter only counts without decimals, from .1
-     * for a up to .9 for i, e.g. 19a -R> 19.1 and 1.5a -R> 1.5.
-     */
-    fun toDouble(number: String): Double {
-        val letter = number.last().takeIf { it.isLetter() }
-        val value = number.removeSuffix(letter?.toString() ?: "").toDouble()
-        val tenths = letter?.let { it - 'a' + 1 }
-        return if (tenths != null && tenths < 10 && '.' !in number) value + tenths / 10.0 else value
-    }
-
-    /**
-     * Whether the source gave a number: -1 and below mean it didn't, except -2 which some sources use on purpose.
-     */
-    fun isKnown(chapterNumber: Double): Boolean = chapterNumber == -2.0 || chapterNumber > -1.0
 
     private fun cleanName(entryTitle: String, chapterName: String): String {
         return chapterName.lowercase().replace(entryTitle.lowercase(), "")
@@ -168,7 +139,7 @@ object ChapterRecognition {
         val matches = names.map { anyNumber.findAll(it).toList() }
         val sharedNumbers = MutableList(names.size) { emptyList<IntRange>() }
         names.indices
-            .filterNot { isKnown(chapters[it].chapterNumber) }
+            .filterNot { ChapterNumberText.isKnown(chapters[it].chapterNumber) }
             // Grouped by all but their numbers, so that the nth number of each name means the same thing
             .groupBy { names[it].replace(anyNumber, "#") }
             .values

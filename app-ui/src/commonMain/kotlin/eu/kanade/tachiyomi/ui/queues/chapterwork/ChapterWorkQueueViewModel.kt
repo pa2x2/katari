@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +39,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 class ChapterWorkQueueViewModel(
     context: PlatformContext,
     presentations: Set<ChapterWorkPresentation>,
+    deletionFactory: ChapterDeletion.Factory,
     private val entries: EntryRepository,
     private val chapters: EntryChapterRepository,
     private val downloads: EntryDownloadRuntimeFeature,
@@ -50,6 +52,7 @@ class ChapterWorkQueueViewModel(
             scope = viewModelScope,
             context = context,
             snackbarHostState = snackbarHostState,
+            deletion = deletionFactory.create(viewModelScope),
             download = { items ->
                 viewModelScope.launch {
                     items.groupBy { it.entry }.forEach { (entry, group) ->
@@ -92,18 +95,21 @@ class ChapterWorkQueueViewModel(
             viewModelScope.launch { feature.cancelAll() }
         }
 
-        fun cancel(row: ChapterWorkQueueRow) {
-            viewModelScope.launch { feature.cancel(listOf(row.chapter.id)) }
+        fun cancel(rows: List<ChapterWorkQueueRow>) {
+            viewModelScope.launch { feature.cancel(rows.map { it.chapter.id }) }
         }
 
         fun startNow(row: ChapterWorkQueueRow) {
             viewModelScope.launch { feature.startNow(listOf(row.chapter.id)) }
         }
 
-        /** Queues a failed chapter again; one that failed for want of setup asks the user to settle it first. */
-        fun retry(row: ChapterWorkQueueRow) {
-            val item = ChapterWorkItem(row.entry, row.chapter, downloadState(row.entry, row.chapter))
-            kind.run(listOf(item), ChapterWorkAction.RETRY, mapOf(row.chapter.id to row.status))
+        /** Queues failed chapters again; those that failed for want of setup ask the user to settle it first. */
+        fun retry(rows: List<ChapterWorkQueueRow>) {
+            kind.run(
+                items = rows.map { ChapterWorkItem(it.entry, it.chapter, downloadState(it.entry, it.chapter)) },
+                action = ChapterWorkAction.RETRY,
+                statuses = rows.associate { it.chapter.id to it.status },
+            )
         }
     }
 

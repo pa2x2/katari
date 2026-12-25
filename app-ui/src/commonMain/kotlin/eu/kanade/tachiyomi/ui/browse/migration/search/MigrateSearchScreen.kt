@@ -7,18 +7,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
-import app.katari.sourcemigration.list.MigrationListScreen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.MigrateSearchScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 
-class MigrateSearchScreen(private val subject: EntryMigrationSubject) : Screen() {
+class MigrateSearchScreen(
+    private val subject: EntryMigrationSubject,
+    /** The sources to search, in order; null for the ones chosen for moving series. */
+    private val sourceIds: List<Long>? = null,
+) : Screen() {
 
     @Composable
     override fun Content() {
@@ -26,7 +30,7 @@ class MigrateSearchScreen(private val subject: EntryMigrationSubject) : Screen()
         val messages = rememberScreenMessages()
         val scope = rememberCoroutineScope()
         val viewModel = assistedMetroViewModel<MigrateSearchViewModel, MigrateSearchViewModel.Factory> {
-            create(subject = subject)
+            create(subject = subject, sourceIds = sourceIds)
         }
         val state by viewModel.state.collectAsState()
 
@@ -38,25 +42,22 @@ class MigrateSearchScreen(private val subject: EntryMigrationSubject) : Screen()
             coverSize = viewModel.coverSize,
             typeBadges = viewModel.typeBadges,
             onSearch = { viewModel.search() },
+            onRetry = viewModel::retry,
             getEntryState = { viewModel.getEntryState(it) },
             onChangeSearchFilter = viewModel::setSourceFilter,
             onToggleResults = viewModel::toggleFilterResults,
-            onClickSource = { navigator.push(MigrateSourceSearchScreen(state.from!!, it.id, state.searchQuery)) },
+            onClickSource = {
+                val query = (state.items[it] as? SearchItemResult.Success)?.query ?: state.searchQuery
+                navigator.push(MigrateSourceSearchScreen(state.from!!, it.id, query))
+            },
             onClickItem = { target ->
                 scope.launch {
                     if (!viewModel.acceptsTarget(target)) {
                         messages.show(MR.strings.internal_error)
                         return@launch
                     }
-                    val migrateListScreen = navigator.items
-                        .filterIsInstance<MigrationListScreen>()
-                        .lastOrNull()
-
-                    if (migrateListScreen == null) {
+                    if (!navigator.returnMatch(current = subject.entryId, target = target.id)) {
                         viewModel.setMigrateDialog(subject.entryId, target)
-                    } else {
-                        migrateListScreen.addMatchOverride(current = subject.entryId, target = target.id)
-                        navigator.popUntil { screen -> screen is MigrationListScreen }
                     }
                 }
             },

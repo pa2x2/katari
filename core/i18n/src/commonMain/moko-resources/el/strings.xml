@@ -78,8 +78,6 @@
     <string name="ext_trust">Εμπιστέψου</string>
     <string name="ext_untrusted">Μη αξιόπιστο</string>
     <string name="action_uninstall">Απεγκατάσταση</string>
-    <string name="untrusted_extension">Μη αξιόπιστη επέκταση</string>
-    <string name="untrusted_extension_message">Οι κακόβουλες επεκτάσεις μπορούν να διαβάσουν τυχόν αποθηκευμένα διαπιστευτήρια σύνδεσης ή να εκτελέσουν αυθαίρετο κώδικα. \n \nΜε την εμπιστοσύνη αυτής της επέκτασης, αποδέχεστε αυτούς τους κινδύνους.</string>
     <string name="pref_show_page_number">Εμφάνιση αριθμού σελίδας</string>
     <string name="pref_crop_borders">Περικοπή άκρων</string>
     <string name="pref_custom_brightness">Προσαρμοσμένη φωτεινότητα</string>
@@ -154,7 +152,6 @@
     <string name="show_chapter_number">Αριθμός κεφαλαίου</string>
     <string name="sort_by_source">Με βάση την πηγή</string>
     <string name="download_unread">Αδιάβαστα</string>
-    <string name="confirm_delete_chapters">Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κεφάλαια;</string>
     <string name="completed">Ολοκληρωμένο</string>
     <string name="title">Τίτλος</string>
     <string name="error_category_exists">Μια κατηγορία με αυτό το όνομα υπάρχει ήδη!</string>
@@ -174,7 +171,6 @@
     <string name="transition_no_next">Δεν υπάρχει επόμενο κεφάλαιο</string>
     <string name="transition_no_previous">Δεν υπάρχει προηγούμενο κεφάλαιο</string>
     <string name="transition_pages_loading">Φόρτωση σελίδων…</string>
-    <string name="transition_pages_error">Η φόρτωση σελίδων απέτυχε: %1$s</string>
     <string name="migration_dialog_what_to_include">Επιλέξτε τα δεδομένα που θέλετε να συμπεριλάβετε</string>
     <string name="action_copy">Αντιγραφή</string>
     <string name="notification_cover_update_failed">Δεν ήταν δυνατή η ενημέρωση του εξώφυλλου</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Πίσω</string>
     <string name="action_webview_forward">Μπροστά</string>
     <string name="action_refresh">Ανανέωση</string>
-    <string name="ext_obsolete">Ορφανό</string>
     <string name="label_more">Περισσότερα</string>
     <string name="last_used_source">Χρησιμοποιήθηκε τελευταία</string>
     <string name="pinned_sources">Καρφιτσωμένα</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Κάθετα</string>
     <string name="tapping_inverted_horizontal">Οριζόντια</string>
     <string name="tapping_inverted_none">Κανένα</string>
-    <string name="unknown_author">Άγνωστος συγγραφέας</string>
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="action_global_search_query">Αναζήτηση του \"%1$s\" καθολικά</string>
     <string name="pref_category_reading_mode">Λειτουργία ανάγνωσης</string>
@@ -299,11 +293,8 @@
     <string name="chapter_settings">Ρυθμίσεις κεφαλαίου</string>
     <string name="share_page_info">%1$s: %2$s, σελίδα %3$d</string>
     <string name="action_search_settings">Αναζήτηση ρυθμίσεων</string>
-    <string name="manga_from_library">Από βιβλιοθήκη</string>
-    <string name="pref_incognito_mode_summary">Παύει το ιστορικό ανάγνωσης</string>
     <string name="pref_incognito_mode">Λειτουργία ανώνυμης περιήγησης</string>
     <string name="pref_clear_history">Διαγραφή ιστορικού</string>
-    <string name="clear_history_confirmation">Είστε σίγουροι; Όλο το ιστορικό θα χαθεί.</string>
     <string name="clear_history_completed">Το ιστορικό διαγράφηκε</string>
     <string name="action_next_page">Επόμενη σελίδα</string>
     <string name="action_previous_page">Προηγούμενη σελίδα</string>
@@ -344,7 +335,6 @@
     <string name="notification_incognito_text">Απενεργοποίηση λειτουργίας ανώνυμης περιήγησης</string>
     <string name="automatic_background">Αυτόματο</string>
     <string name="cancel_all_for_series">Ακύρωση όλων για αυτήν τη σειρά</string>
-    <string name="error_no_match">Δεν βρέθηκε αντιστοιχία</string>
     <string name="source_unsupported">Η πηγή δεν υποστηρίζεται</string>
     <string name="unread">Αδιάβαστα</string>
     <string name="date">Ημερομηνία</string>
@@ -416,12 +406,9 @@
     <string name="pref_clear_webview_data">Διαγραφή δεδομένων WebView</string>
     <string name="action_close">Κλείσιμο</string>
     <string name="action_sort_unread_count">Αριθμός μη αναγνωσμένων</string>
-    <string name="action_sort_last_manga_update">Τελευταίος έλεγχος ενημέρωσης</string>
     <string name="source_empty_screen">Δε βρέθηκε πηγή</string>
-    <string name="pref_reset_viewer_flags_summary">Επαναφέρει τη λειτουργία ανάγνωσης και τον προσανατολισμό όλων των σειρών</string>
     <string name="pref_reset_viewer_flags">Επαναφορά ρυθμίσεων προγράμματος ανάγνωσης ανά σειρά</string>
     <string name="pref_reset_viewer_flags_error">Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων του προγράμματος ανάγνωσης</string>
-    <string name="pref_reset_viewer_flags_success">Επαναφορά όλων των ρυθμίσεων προγράμματος ανάγνωσης</string>
     <string name="empty_screen">Λοιπόν, αυτό είναι άβολο</string>
     <string name="network_not_metered">Μόνο σε δίκτυο χωρίς μετρήσεις</string>
     <string name="custom_cover">Προσαρμοσμένο εξώφυλλο</string>
@@ -429,12 +416,9 @@
     <string name="pref_app_language">Γλώσσα εφαρμογής</string>
     <string name="theme_lavender">Λεβάντα</string>
     <string name="description_placeholder">Χωρίς περιγραφή</string>
-    <string name="delete_category">Διαγραφή κατηγορίας</string>
-    <string name="delete_category_confirmation">Θέλετε να διαγράψετε την κατηγορία \"%s\";</string>
     <string name="internal_error">InternalError: Ελέγξτε τα αρχεία καταγραφής σφαλμάτων για περισσότερες πληροφορίες</string>
     <string name="pref_user_agent_string">Προεπιλεγμένη συμβολοσειρά πράκτορα χρήστη</string>
     <string name="pref_reset_user_agent_string">Επαναφορά προεπιλεγμένης συμβολοσειράς πράκτορα χρήστη</string>
-    <string name="action_remove_everything">Καταργήστε τα πάντα</string>
     <string name="appwidget_updates_description">Δείτε τις πρόσφατα ενημερωμένες καταχωρήσεις της βιβλιοθήκης σας</string>
     <string name="appwidget_unavailable_locked">Το widget δεν είναι διαθέσιμο όταν είναι ενεργοποιημένο το κλείδωμα εφαρμογών</string>
     <string name="update_already_running">Εκτελείται ήδη μια ενημέρωση</string>
@@ -444,9 +428,7 @@
     <string name="multi_lang">Πολλαπλό</string>
     <string name="popular">Δημοφιλή</string>
     <string name="updates_last_update_info">Τελευταία ενημέρωση βιβλιοθήκης: %s</string>
-    <string name="remove_manga">Πρόκειται να αφαιρέσετε το \"%s\" από τη βιβλιοθήκη σας</string>
     <string name="action_search_hint">Αναζήτηση…</string>
-    <string name="pref_browse_summary">Πηγές, επεκτάσεις, καθολική αναζήτηση</string>
     <string name="crash_screen_title">Ουπς!</string>
     <string name="pref_reader_summary">Λειτουργία ανάγνωσης, οθόνη, πλοήγηση</string>
     <string name="pref_backup_summary">Χειροκίνητα &amp; αυτόματα αντίγραφα ασφαλείας, χώρος αποθήκευσης</string>
@@ -523,11 +505,9 @@
     <string name="onboarding_permission_action_grant">Παραχώρηση</string>
     <string name="onboarding_storage_help_info">Ενημερώνετε από μια παλαιότερη έκδοση και δεν είστε σίγουροι τι να επιλέξετε; Ανατρέξτε στον οδηγό αποθήκευσης για περισσότερες πληροφορίες.</string>
     <string name="onboarding_storage_help_action">Οδηγός αποθήκευσης</string>
-    <string name="manga_interval_expected_update">Τα νέα κεφάλαια προβλέπεται να κυκλοφορήσουν σε περίπου %1$s, ελέγχοντας κάθε %2$s.</string>
     <string name="manga_interval_custom_amount">Προσαρμοσμένη συχνότητα ενημέρωσης:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Σύντομα</string>
-    <string name="ext_revoke_trust">Ανάκληση αξιόπιστων άγνωστων επεκτάσεων</string>
     <string name="pref_webtoon_disable_zoom_out">Απενεργοποίηση σμίκρυνσης εικόνας</string>
     <string name="action_add_anyway">Προσθέστε ούτως ή άλλως</string>
     <string name="label_upcoming">Ανερχόμενο</string>
@@ -556,7 +536,6 @@
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_flash_with">Φλας με</string>
     <string name="pref_flash_style_white_black">Λευκό και Μαύρο</string>
-    <string name="pref_incognito_mode_extension_summary">Παύση ιστορικού ανάγνωσης για επέκταση</string>
     <string name="export">Εξαγωγή</string>
     <string name="library_list">Κατάλογος Βιβλιοθήκης</string>
     <string name="theme_monochrome">Μονόχρωμο</string>
@@ -598,7 +577,6 @@
     <string name="clear_database_text">Πρόκειται να αφαιρέσετε καταχωρήσεις από τη βάση δεδομένων</string>
     <string name="storage_failed_to_create_download_directory">Αποτυχία δημιουργίας καταλόγου λήψης</string>
     <string name="storage_failed_to_create_directory">Αποτυχία δημιουργίας καταλόγου: %s</string>
-    <string name="pref_display_images_description">Αναπαράσταση εικόνων σε περιγραφές manga</string>
     <string name="pref_disallow_non_ascii_filenames">Απαγόρευση μη ASCII ονομάτων αρχείων</string>
     <string name="action_webview_close_tab">Κλείσιμο καρτέλας</string>
     <string name="pref_download_concurrent_sources">Ταυτόχρονες λήψεις πηγών</string>
@@ -612,8 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Επεξεργασία…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Ευρετήριο διευθύνσεων URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Θέλετε να προσθέσετε το παρακάτω κατάστημα επεκτάσεων;</string>
-    <string name="extensionStoresScreen.deleteStore.title">Κατάργηση καταστήματος επεκτάσεων</string>
-    <string name="extensionStoresScreen.deleteStore.body">Θέλετε να καταργήσετε το κατάστημα επεκτάσεων \"%1$s\" (%2$s);</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Τοποθέτηση του κάθετου πλοηγού στην αριστερή πλευρά</string>
     <string name="pref_hardware_bitmap_threshold_default">Προεπιλογή (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Εάν ο αναγνώστης φορτώσει μια κενή εικόνα, μειώστε σταδιακά το όριο.\nΕπιλεγμένο: %s</string>

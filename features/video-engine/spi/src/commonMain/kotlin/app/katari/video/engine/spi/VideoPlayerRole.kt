@@ -17,10 +17,16 @@ sealed interface VideoPlayerRole {
 
     /** A player in the immersive feed, which plays without taking audio focus. */
     data object Feed : VideoPlayerRole
+
+    /**
+     * A track of music the comic reader plays under a chapter's pages: sound only, and without taking audio focus,
+     * which the reader holds for all its tracks at once so one fading into the next doesn't pause the other.
+     */
+    data object Music : VideoPlayerRole
 }
 
 /** [client] as a player in this role sends its stream's requests through. */
 fun VideoPlayerRole.client(client: OkHttpClient): OkHttpClient = when (this) {
     is VideoPlayerRole.Watched -> client.newBuilder().addInterceptor(requests).build()
-    VideoPlayerRole.SeekPreview, VideoPlayerRole.Feed -> client
+    VideoPlayerRole.SeekPreview, VideoPlayerRole.Feed, VideoPlayerRole.Music -> client
 }

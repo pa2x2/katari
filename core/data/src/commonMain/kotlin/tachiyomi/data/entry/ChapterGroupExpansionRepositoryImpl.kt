@@ -16,26 +16,24 @@ class ChapterGroupExpansionRepositoryImpl(
 ) : ChapterGroupExpansionRepository {
 
     override fun subscribeExpanded(entryIds: Collection<Long>): Flow<Set<ChapterGroupId>> {
-        return handler.subscribeToList { expanded_chapter_groupsQueries.getByEntryIds(entryIds, ::mapGroupId) }
+        return handler
+            .subscribeToList { expanded_chapter_groupsQueries.getByEntryIds(entryIds, ChapterGroupId::fromStoredKey) }
             .map(List<ChapterGroupId>::toSet)
     }
 
     override suspend fun getExpanded(entryIds: Collection<Long>): Set<ChapterGroupId> {
-        return handler.awaitList { expanded_chapter_groupsQueries.getByEntryIds(entryIds, ::mapGroupId) }.toSet()
+        return handler
+            .awaitList { expanded_chapter_groupsQueries.getByEntryIds(entryIds, ChapterGroupId::fromStoredKey) }
+            .toSet()
     }
 
     override suspend fun setExpanded(group: ChapterGroupId, expanded: Boolean) {
-        val groupKey = group.groupKey.orEmpty()
         handler.await {
             if (expanded) {
-                expanded_chapter_groupsQueries.insert(group.entryId, groupKey)
+                expanded_chapter_groupsQueries.insert(group.entryId, group.storedKey)
             } else {
-                expanded_chapter_groupsQueries.delete(group.entryId, groupKey)
+                expanded_chapter_groupsQueries.delete(group.entryId, group.storedKey)
             }
         }
     }
-
-    // The table stores the ungrouped chapters' section under the empty key
-    private fun mapGroupId(entryId: Long, groupKey: String): ChapterGroupId =
-        ChapterGroupId(entryId, groupKey.ifEmpty { null })
 }

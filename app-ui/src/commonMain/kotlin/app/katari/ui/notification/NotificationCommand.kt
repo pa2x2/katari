@@ -25,6 +25,11 @@ sealed interface NotificationCommand {
     @Serializable
     data object ResumeDownloads : NotificationCommand
 
+    /** Tries every failed download again. */
+    @Serializable
+    data object RetryDownloads : NotificationCommand
+
+    /** Cancels the open profile's downloads. */
     @Serializable
     data object CancelDownloads : NotificationCommand
 
@@ -37,4 +42,8 @@ sealed interface NotificationCommand {
 
     @Serializable
     data class CancelChapterWork(val kind: String) : NotificationCommand
+
+    /** Tries every failed chapter of the kind again, but for those that lack their download. */
+    @Serializable
+    data class RetryChapterWork(val kind: String) : NotificationCommand
 }

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.download
 
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
+import app.katari.entry.interactions.download.EntryChapterMove
 import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
@@ -24,6 +25,7 @@ import tachiyomi.domain.source.service.SourceManager
 internal class MangaDownloadProcessor(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
+    private val downloadMover: MangaDownloadMover,
     private val sourceManager: SourceManager,
     private val entryChapterRepository: EntryChapterRepository,
     entryRepository: EntryRepository,
@@ -39,7 +41,7 @@ internal class MangaDownloadProcessor(
         statusUpdates = downloadManager.statusFlow(),
         progressUpdates = downloadManager.progressFlow(),
     ) { downloads -> downloads.toMangaEntryDownloadQueueGroups().map { it.requireManga() } }
-    override val events = downloadManager.events
+    override val warnings = downloadManager.warnings
 
     override fun updates(): Flow<EntryDownloadStatus> {
         return merge(
@@ -50,13 +52,15 @@ internal class MangaDownloadProcessor(
 
     override suspend fun hasPendingDownloads(): Boolean = downloadManager.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        downloadManager.runDownloadsUntilIdle()
+    override suspend fun runDownloadsUntilIdle(only: Set<Long>?) {
+        downloadManager.runDownloadsUntilIdle(only)
     }
 
     override fun startDownloads() {
         downloadManager.startDownloads()
     }
+
+    override fun retryDownloads(chapterIds: Collection<Long>) = downloadManager.startDownloads(chapterIds)
 
     override fun pauseDownloads() {
         downloadManager.pauseDownloads()
@@ -112,7 +116,7 @@ internal class MangaDownloadProcessor(
         if (startNow) {
             downloadManager.startDownloadsNow(chapters.map(EntryChapter::id))
         } else {
-            downloadManager.startDownloads()
+            downloadManager.startDownloads(chapters.map(EntryChapter::id))
         }
     }
 
@@ -124,7 +128,7 @@ internal class MangaDownloadProcessor(
         if (candidates != null) return candidates
         val chapters = entryChapterRepository.getChaptersByEntryIdAwait(
             entry.id,
-            applyScanlatorFilter = true,
+            leaveOutHidden = true,
         )
         val downloadedChapterIds = downloadManager.getDownloadedChapterIds(chapters, entry)
         return chapters.filterNot { it.id in downloadedChapterIds }
@@ -160,9 +164,9 @@ internal class MangaDownloadProcessor(
         return downloadManager.getDownloadedChapterIds(chapters, entry)
     }
 
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) {
-        entry.requireManga()
-        downloadManager.moveRenamedChapter(entry, former, chapter)
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        from.requireManga()
+        downloadMover.move(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {

@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.LockOpen
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.surface.OverlayPill
@@ -37,7 +38,7 @@ internal fun VideoPlayerLockedOverlay(
                         icon = MaterialSymbols.Rounded.LockOpen,
                         contentDescription = stringResource(MR.strings.anime_playback_unlock_controls),
                         onClick = onUnlock,
-                        modifier = Modifier.mediaControl(),
+                        modifier = Modifier.firstKeyLandsHere().mediaControl(),
                         size = IconButtonSize.Large,
                     )
                 }

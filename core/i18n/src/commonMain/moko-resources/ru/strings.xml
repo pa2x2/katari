@@ -50,7 +50,6 @@
     <string name="color_filter_g_value">Зелёный</string>
     <string name="color_filter_b_value">Синий</string>
     <string name="completed">Завершено</string>
-    <string name="confirm_delete_chapters">Вы уверены, что хотите удалить выбранные главы?</string>
     <string name="confirm_set_image_as_cover">Использовать это изображение как обложку?</string>
     <string name="cookies_cleared">Cookies очищены</string>
     <string name="cover_updated">Обложка обновлена</string>
@@ -174,8 +173,6 @@
     <string name="ext_malformed_message">Это расширение не имеет необходимой информации, чтобы приложение его загрузило.</string>
     <string name="ext_load_failed_message">При загрузке этого расширения возникла ошибка, поэтому его содержимое недоступно.</string>
     <string name="action_uninstall">Удалить</string>
-    <string name="untrusted_extension">Ненадёжное расширение</string>
-    <string name="untrusted_extension_message">Вредоносные расширения могут считывать любые хранящиеся учётные данные для входа или выполнять произвольный код. \n \nДоверяя этому расширению, вы принимаете эти риски.</string>
     <string name="double_tap_anim_speed_0">Без анимации</string>
     <string name="double_tap_anim_speed_normal">Нормальная</string>
     <string name="double_tap_anim_speed_fast">Быстрая</string>
@@ -192,7 +189,6 @@
     <string name="transition_no_next">Следующей главы нет</string>
     <string name="transition_no_previous">Предыдущей главы нет</string>
     <string name="transition_pages_loading">Идёт загрузка страниц…</string>
-    <string name="transition_pages_error">Не удалось загрузить страницы: %1$s</string>
     <string name="action_open_in_web_view">Открыть в WebView</string>
     <string name="pref_skip_read_chapters">Пропускать прочитанные главы</string>
     <string name="pref_color_filter_mode">Режим светофильтра</string>
@@ -207,7 +203,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Обновить</string>
-    <string name="ext_obsolete">Неиспользумое</string>
     <string name="pref_date_format">Формат даты</string>
     <string name="paused">На паузе</string>
     <string name="label_more">Больше</string>
@@ -289,7 +284,6 @@
     <string name="tapping_inverted_vertical">Вертикально</string>
     <string name="tapping_inverted_horizontal">Горизонтально</string>
     <string name="tapping_inverted_none">Нет</string>
-    <string name="unknown_author">Неизвестный автор</string>
     <string name="whats_new">Что нового</string>
     <string name="action_global_search_query">Искать \"%1$s\" глобально</string>
     <string name="pref_category_reading_mode">Режим чтения</string>
@@ -307,11 +301,8 @@
     <string name="chapter_settings">Настройки главы</string>
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
     <string name="action_search_settings">Искать настройки</string>
-    <string name="manga_from_library">Из библиотеки</string>
-    <string name="pref_incognito_mode_summary">Приостанавливает историю чтения</string>
     <string name="pref_incognito_mode">Режим инкогнито</string>
     <string name="pref_clear_history">Очистить историю</string>
-    <string name="clear_history_confirmation">Вы уверены? Вся история будет удалена.</string>
     <string name="clear_history_completed">История удалена</string>
     <string name="action_next_page">Следующая страница</string>
     <string name="action_previous_page">Предыдущая страница</string>
@@ -352,7 +343,6 @@
     <string name="notification_incognito_text">Выключить режим инкогнито</string>
     <string name="automatic_background">Автоматически</string>
     <string name="cancel_all_for_series">Отменить всё для этой серии</string>
-    <string name="error_no_match">Совпадений не найдено</string>
     <string name="source_unsupported">Источник не поддерживается</string>
     <string name="unread">Не прочитано</string>
     <string name="date">Дата</string>
@@ -424,11 +414,8 @@
     <string name="pref_clear_webview_data">Очистить данные WebView</string>
     <string name="action_close">Закрыть</string>
     <string name="source_empty_screen">Не найдено источников</string>
-    <string name="action_sort_last_manga_update">Последняя проверка обновления</string>
     <string name="action_sort_unread_count">Оставшиеся главы</string>
     <string name="pref_reset_viewer_flags">Сбросить настройки читалки для каждой серии</string>
-    <string name="pref_reset_viewer_flags_summary">Сбрасывает режим чтения и ориентацию для всех серий</string>
-    <string name="pref_reset_viewer_flags_success">Все настройки читалки сброшены</string>
     <string name="pref_reset_viewer_flags_error">Не удалось сбросить настройки читалки</string>
     <string name="empty_screen">Упс, ошибочка вышла</string>
     <string name="ext_content_warning_safe">Безопасное</string>
@@ -443,11 +430,8 @@
     <string name="theme_lavender">Лаванда</string>
     <string name="description_placeholder">Без описания</string>
     <string name="internal_error">InternalError: Проверьте журнал сбоев для дополнительной информации</string>
-    <string name="delete_category_confirmation">Хотите ли вы удалить категорию \"%s\"?</string>
-    <string name="delete_category">Удалить категорию</string>
     <string name="pref_user_agent_string">User agent по умолчанию</string>
     <string name="pref_reset_user_agent_string">Сбросить user agent по умолчанию</string>
-    <string name="action_remove_everything">Удалить всё</string>
     <string name="appwidget_unavailable_locked">Виджет недоступен при включённой блокировке биометрией</string>
     <string name="appwidget_updates_description">Посмотреть недавно обновлённые серии в библиотеке</string>
     <string name="update_already_running">Обновление уже запущено</string>
@@ -455,13 +439,11 @@
     <string name="download_ahead">Загрузить наперёд</string>
     <string name="are_you_sure">Вы уверены?</string>
     <string name="multi_lang">Многоязыковое</string>
-    <string name="remove_manga">Вы собираетесь удалить \"%s\" из вашей библиотеки</string>
     <string name="updates_last_update_info">Последнее обновление библиотеки: %s</string>
     <string name="popular">Популярное</string>
     <string name="action_search_hint">Искать…</string>
     <string name="crash_screen_restart_application">Перезапустить приложение</string>
     <string name="pref_reader_summary">Режим чтения, отображение, навигация</string>
-    <string name="pref_browse_summary">Источники, расширения, глобальный поиск</string>
     <string name="pref_backup_summary">Ручные и автоматические резервные копии, хранилище</string>
     <string name="crash_screen_title">Ой, ошибочка вышла!</string>
     <string name="unknown_title">Неизвестное название</string>
@@ -534,13 +516,11 @@
     <string name="onboarding_permission_install_apps_description">Позволит устанавливать расширения источников.</string>
     <string name="onboarding_permission_notifications_description">Получать уведомления об обновлениях библиотеки и т.д.</string>
     <string name="onboarding_permission_action_grant">Предоставить</string>
-    <string name="manga_interval_expected_update">Выход новых глав ожидается примерно через %1$s, следующая проверка будет через %2$s.</string>
     <string name="manga_interval_custom_amount">Настраиваемая частота обновления:</string>
     <string name="onboarding_storage_help_action">Руководство по хранению</string>
     <string name="onboarding_storage_help_info">Обновляетесь со старой версии и не знаете, что выбрать? Обратите внимание на руководство по хранению для большей информации.</string>
     <string name="manga_interval_expected_update_soon">Скоро</string>
     <string name="theme_nord">Север</string>
-    <string name="ext_revoke_trust">Убрать доверие к ненадёжным расширениям</string>
     <string name="pref_webtoon_disable_zoom_out">Отключить уменьшение масштаба</string>
     <string name="action_add_anyway">Добавить в любом случае</string>
     <string name="pref_display_profile">Пользовательский профиль отображения</string>
@@ -581,7 +561,6 @@
     <string name="ext_confirm_remove">Удалить расширение?</string>
     <string name="remove_private_extension_message">Вы действительно хотите удалить расширение \"%s\"?</string>
     <string name="non_library_settings">Все прочитанные серии</string>
-    <string name="pref_incognito_mode_extension_summary">Приостановить историю чтения для расширений</string>
     <string name="theme_monochrome">Монохром</string>
     <string name="export">Экспортировать</string>
     <string name="artist">Художник</string>
@@ -623,7 +602,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Копировать сейчас</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Искать вручную</string>
     <string name="migrationListScreen.migrateNowActionLabel">Перенести сейчас</string>
-    <string name="pref_display_images_description">Отрисововать изображения в описаниях серий</string>
     <string name="pref_disallow_non_ascii_filenames">Не позволять наименования файлов в виде non-ASCII</string>
     <string name="pref_download_concurrent_sources">Параллельные загрузки с источников</string>
     <string name="action_webview_close_tab">Закрыть вкладку</string>
@@ -637,8 +615,6 @@
     <string name="extensionStoresScreen.addStore.processing">В процессе…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Хранить индекс URL-адреса</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Вы хотите добавить хранилище расширений ниже?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Удалить хранилище расширений</string>
-    <string name="extensionStoresScreen.deleteStore.body">Вы хотите удалить хранилище расширений \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Разместить вертикальную навигацию с левой стороны</string>
     <string name="pref_vertical_navigator">Использовать вертикальную навигацию главы в</string>
     <string name="pref_vertical_navigator_height">Высота вертикальной навигации</string>

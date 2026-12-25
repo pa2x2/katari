@@ -37,14 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.setMain
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
-import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.migration.MigrationChildStateTransfer
 import java.io.File
 import java.util.Collections
@@ -57,16 +50,7 @@ import java.util.Collections
 internal class SyncTestDevice(file: File) : AutoCloseable {
     private val temporarySchema = TemporarySchema(CaptureTriggers.schemaPart().statements)
     val driver: SqlDriver = createSqlDriver(file, DatabaseRepositoryImpl(lazy { driver }), temporarySchema)
-    val database = Database(
-        driver = driver,
-        entriesAdapter = Entries.Adapter(
-            genreAdapter = StringListColumnAdapter,
-            update_strategyAdapter = UpdateStrategyColumnAdapter,
-            memoAdapter = MemoColumnAdapter,
-        ),
-        chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-        historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-    )
+    val database = createDatabase(driver)
     val handler = AndroidDatabaseHandler(database, driver)
     val defaultProfile = object : ActiveProfileProvider {
         override val activeProfileId = 1L

@@ -16,20 +16,23 @@ import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProces
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.player.AddedSubtitleFiles
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -49,6 +52,7 @@ import eu.kanade.tachiyomi.ui.video.player.settings.VideoSubtitleDefaultLookPage
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -125,6 +129,7 @@ object AnimePlayerBindings {
         playbackPreferencesRepository: PlaybackPreferencesRepository,
         entryChapterRepository: EntryChapterRepository,
         getEntryWithChapters: GetEntryWithChapters,
+        entryMergeNavigationFeature: EntryMergeNavigationFeature,
         entryRepository: EntryRepository,
         sourceNames: SourceInfoNames,
         mergedMemberExpansionRepository: MergedMemberExpansionRepository,
@@ -134,6 +139,8 @@ object AnimePlayerBindings {
         entryProgressRepository: EntryProgressRepository,
         mediaSession: AnimeMediaSessionProcessor,
         webViewFeature: EntryWebViewFeature,
+        missingSources: ViewedMissingSources,
+        childUnlocking: EntryChildUnlocking,
         sourceSettingsFeature: EntrySourceSettingsFeature,
         downloadRuntime: EntryDownloadRuntimeFeature,
         libraryPreferences: LibraryPreferences,
@@ -151,6 +158,7 @@ object AnimePlayerBindings {
         subtitleSearch: SubtitleSearch,
         subtitleTargets: SubtitleTargetLookup,
         readingSessionReports: ReadingSessionReports,
+        singleTitles: ViewedSingleTitles,
         @AppCoroutineScope appScope: CoroutineScope,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): ViewModel = VideoPlayerViewModel(
@@ -159,6 +167,7 @@ object AnimePlayerBindings {
             playbackPreferencesRepository = playbackPreferencesRepository,
             entryChapterRepository = entryChapterRepository,
             getEntryWithChapters = getEntryWithChapters,
+            entryMergeNavigationFeature = entryMergeNavigationFeature,
             entryRepository = entryRepository,
             sourceNames = sourceNames,
             mergedMemberExpansionRepository = mergedMemberExpansionRepository,
@@ -168,6 +177,8 @@ object AnimePlayerBindings {
             entryProgressRepository = entryProgressRepository,
             mediaSession = mediaSession,
             webViewFeature = webViewFeature,
+            missingSources = missingSources,
+            childUnlocking = childUnlocking,
             sourceSettingsFeature = sourceSettingsFeature,
             downloadRuntime = downloadRuntime,
             libraryPreferences = libraryPreferences,
@@ -185,6 +196,7 @@ object AnimePlayerBindings {
             subtitleSearch = subtitleSearch,
             subtitleTargets = subtitleTargets,
             sessionReport = readingSessionReports.start(EntryType.ANIME),
+            singleTitles = singleTitles,
             persistenceScope = appScope,
         )
     }

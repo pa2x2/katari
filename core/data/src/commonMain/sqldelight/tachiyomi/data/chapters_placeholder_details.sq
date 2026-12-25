@@ -1,7 +1,7 @@
--- Chapters whose memo, summary, preview_url, kind, group and date_text are stand-ins: sync created them from a record
--- that carried none of their source's details (app/katari/sync/data/sync_apply.sq), or a backup restored them holding
--- exactly those, so their extension can't rely on them and sync doesn't send them on. The source listing the chapter,
--- or a record that carries them, ends that.
+-- Chapters whose memo, summary, preview_url and its shape, kind, group, date_text, has_music, access and note are
+-- stand-ins: sync created them from a record that carried none of their source's details
+-- (app/katari/sync/data/sync_apply.sq), or a backup restored them holding exactly those, so their extension can't rely
+-- on them and sync doesn't send them on. The source listing the chapter, or a record that carries them, ends that.
 CREATE TABLE chapters_placeholder_details(
     chapter_id INTEGER NOT NULL PRIMARY KEY,
     FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE
@@ -21,6 +21,10 @@ WHERE _id IN :chapterIds
 AND CAST(memo AS TEXT) = '{}'
 AND summary IS NULL
 AND preview_url IS NULL
+AND preview_aspect_ratio IS NULL
 AND kind = 0
 AND group_key IS NULL
-AND date_text IS NULL;
+AND date_text IS NULL
+AND has_music = 0
+AND access = 0
+AND note IS NULL;

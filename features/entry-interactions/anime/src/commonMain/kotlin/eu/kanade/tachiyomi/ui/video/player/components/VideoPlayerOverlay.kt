@@ -47,6 +47,10 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
+import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
+import app.katari.entry.viewer.settings.tools.ViewerToolPlace
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.progress.LoadingIndicator
@@ -83,6 +87,7 @@ internal fun VideoPlayerOverlay(
     locked: Boolean,
     videoTitle: String,
     episodeName: String,
+    onOpenTitle: () -> Unit,
     playbackSnapshot: VideoPlayerPlaybackSnapshot,
     displayedPositionMs: Long,
     isScrubbing: Boolean,
@@ -111,11 +116,14 @@ internal fun VideoPlayerOverlay(
     onUnlock: (() -> Unit)?,
     /** The player's tools, which its bars and menu place, and arranging them, which keeps the controls up. */
     tools: ViewerToolsState<PlayerTool>,
+    bars: ViewerBarsFocus,
     toolItems: List<ViewerToolItem<PlayerTool>>,
     /** The volume button and slider, where the controls set the volume. */
     volume: (@Composable () -> Unit)?,
     onDismissEpisodes: () -> Unit,
     onEpisodeSelected: (EntryChapter) -> Unit,
+    /** Opens the page of an episode locked at its source, where it can be unlocked; null where there's no web view. */
+    onOpenLockedEpisode: ((EntryChapter) -> Unit)?,
     onMemberToggled: (Long) -> Unit,
     onGroupToggled: (ChapterGroupId) -> Unit,
     onPreviousEpisode: () -> Unit,
@@ -143,8 +151,8 @@ internal fun VideoPlayerOverlay(
      * them don't count. Null where nothing hovers, as on touch screens.
      */
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
-    /** How far the bars reach in, each time they are laid out anew; null where nothing hovers, as on touch screens. */
-    onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    /** How far the bars reach in, each time they are laid out anew. */
+    onBarReachChange: (VideoPlayerBarReach) -> Unit,
     /**
      * Where the controls along the bottom are in the window, each time they move, as while they slide in or out: the
      * bottom panel and the skip button over its end, empty once neither shows.
@@ -197,6 +205,7 @@ internal fun VideoPlayerOverlay(
                 skipOffer = skipOffer,
                 skipCountdown = skipCountdown,
                 onSkip = onSkip,
+                bars = bars,
                 onPointerOverControlsChange = onPointerOverControlsChange,
                 onBarReachChange = onBarReachChange,
                 onBottomControlsChange = onBottomControlsChange,
@@ -204,6 +213,7 @@ internal fun VideoPlayerOverlay(
                     VideoPlayerTopBar(
                         videoTitle = videoTitle,
                         episodeName = episodeName,
+                        onOpenTitle = onOpenTitle,
                         onBack = onBack,
                         tools = tools,
                         toolItems = toolItems,
@@ -273,7 +283,10 @@ internal fun VideoPlayerOverlay(
                                 toolItems = toolItems,
                             )
                         },
+                        showsTimeline = !tools.arrangingNeedsRoom(),
                         onPanelPlaced = onPanelPlaced,
+                        // As on the top panel, an arranging drop anywhere on the panel joins its tools
+                        modifier = Modifier.viewerToolPlace(tools, ViewerToolPlace.BottomRow),
                     )
                 },
                 centre = {
@@ -290,9 +303,7 @@ internal fun VideoPlayerOverlay(
                     ViewerToolsArrangingPanel(
                         tools,
                         toolItems,
-                        Modifier
-                            .align(Alignment.Center)
-                            .padding(KatariTheme.spacing.m),
+                        Modifier.align(Alignment.Center),
                     )
                 },
                 locked = {
@@ -346,6 +357,7 @@ internal fun VideoPlayerOverlay(
                 playbackStateByEpisodeId = playbackStateByEpisodeId,
                 sourceAvailable = sourceAvailable,
                 onEpisodeClick = onEpisodeSelected,
+                onLockedEpisodeClick = onOpenLockedEpisode,
                 onMemberClick = onMemberToggled,
                 onGroupClick = onGroupToggled,
                 onDismissRequest = onDismissEpisodes,
@@ -372,8 +384,9 @@ private fun BoxScope.VideoPlayerControls(
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
+    bars: ViewerBarsFocus,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
-    onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    onBarReachChange: (VideoPlayerBarReach) -> Unit,
     onBottomControlsChange: (List<Rect>) -> Unit,
     topBar: @Composable () -> Unit,
     /** The bottom panel, given where to report where it is. */
@@ -411,7 +424,7 @@ private fun BoxScope.VideoPlayerControls(
     )
     LaunchedEffect(topBarHeight, bottomBarHeight) {
         if (topBarHeight > 0 && bottomBarHeight > 0) {
-            onBarReachChange?.invoke(VideoPlayerBarReach(top = topBarHeight, bottom = bottomBarHeight))
+            onBarReachChange(VideoPlayerBarReach(top = topBarHeight, bottom = bottomBarHeight))
         }
     }
     CompositionLocalProvider(
@@ -498,6 +511,7 @@ private fun BoxScope.VideoPlayerControls(
                         offer = offer,
                         countdown = skipCountdown,
                         onClick = onSkip,
+                        bars = bars,
                         modifier = Modifier
                             .padding(bottom = skipLift)
                             .onGloballyPositioned { placeBottomControl(SKIP, it.boundsInWindow()) },

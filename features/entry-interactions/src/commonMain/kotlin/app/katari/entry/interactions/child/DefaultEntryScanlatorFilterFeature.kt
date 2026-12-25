@@ -50,7 +50,9 @@ internal class DefaultEntryScanlatorFilterFeature(
         val normalizedExcluded = normalizeScanlators(entry, excludedScanlators)
         return EntryScanlatorFilterResult.Available(
             chapters.filterNot { chapter ->
-                interaction.scanlatorFor(entry, chapter) in normalizedExcluded
+                // A joint chapter still shows while one of its scanlators is kept, and one without any always does
+                val scanlators = interaction.scanlatorsFor(entry, chapter)
+                scanlators.isNotEmpty() && scanlators.all(normalizedExcluded::contains)
             },
         )
     }
@@ -112,7 +114,7 @@ internal class DefaultEntryScanlatorFilterFeature(
     ): EntryScanlatorFilterState {
         val memberIds = scope.normalizedMemberIds()
         val available = dataSource.children(memberIds)
-            .mapNotNullTo(linkedSetOf()) { interaction.scanlatorFor(scope.entry, it) }
+            .flatMapTo(linkedSetOf()) { interaction.scanlatorsFor(scope.entry, it) }
         val excluded = dataSource.excludedScanlators(profileId = profileId, entryIds = memberIds)
             .values
             .flatten()

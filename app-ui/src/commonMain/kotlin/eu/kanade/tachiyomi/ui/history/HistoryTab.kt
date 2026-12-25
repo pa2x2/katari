@@ -15,16 +15,20 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.entry.components.EntryChapterSheet
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.history.HistoryScreen
-import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
-import eu.kanade.presentation.history.components.HistoryDeleteDialog
+import eu.kanade.presentation.history.components.HistoryClearDialog
+import eu.kanade.presentation.history.components.HistoryRemoveDialog
 import eu.kanade.presentation.util.Tab
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -83,24 +87,45 @@ data object HistoryTab : Tab {
                     openMessages.report(item.historyItem.entryType, result)
                 }
             },
-            onClickDelete = { history -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(history)) },
+            onClickDelete = { item -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(item)) },
             onDialogChange = viewModel::setDialog,
+            onShowSources = { navigator.openBrowse(BrowseTab.Page.SourceFilters) },
             syncAction = rememberBarSyncAction(HomeScreenTabs.History, navigator),
             otherReadingDevice = viewModel::otherReadingDevice,
         )
 
+        val openChapterPage = rememberChapterSourcePage(onReturned = viewModel::refreshVisitedEntry)
         val onDismissRequest = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {
             is HistoryViewModel.Dialog.Delete -> {
-                HistoryDeleteDialog(
+                HistoryRemoveDialog(
+                    title = dialog.item.visibleTitle,
                     onDismissRequest = onDismissRequest,
-                    onDelete = { all -> viewModel.removeFromHistory(dialog.history, all) },
+                    onRemove = { viewModel.removeFromHistory(dialog.item.historyItem) },
                 )
             }
             is HistoryViewModel.Dialog.DeleteAll -> {
-                HistoryDeleteAllDialog(
+                HistoryClearDialog(
                     onDismissRequest = onDismissRequest,
-                    onDelete = viewModel::removeAllHistory,
+                    onClear = viewModel::clearHistory,
+                )
+            }
+            is HistoryViewModel.Dialog.LockedChapter -> {
+                EntryChapterSheet(
+                    entry = dialog.entry,
+                    owner = dialog.owner,
+                    chapter = dialog.chapter,
+                    lockTime = dialog.lockTime,
+                    showLanguage = dialog.showLanguage,
+                    isSingleTitle = dialog.isSingleTitle,
+                    onDismissRequest = onDismissRequest,
+                    onOpen = null,
+                    onOpenInWebView = openChapterPage?.let { open ->
+                        {
+                            viewModel.visitSource(dialog.owner)
+                            open(dialog.owner, dialog.chapter)
+                        }
+                    },
                 )
             }
             null -> {}

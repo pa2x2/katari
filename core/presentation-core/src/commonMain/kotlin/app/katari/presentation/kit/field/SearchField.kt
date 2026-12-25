@@ -20,6 +20,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
+import app.katari.presentation.kit.focus.upAndDownLeave
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -32,7 +33,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * A search field for filtering a list or picker, drawn like the search field of a SearchToolbar. [searchShortcut] makes
  * it the field the screen's search shortcut focuses, shown at its end while it is empty, and Esc clears what is typed:
- * for the field that heads a screen's list, such as Settings'.
+ * for the field that heads a screen's list, such as Settings'. In an app bar the field is a `SearchAppBar`'s or a
+ * `SearchToolbar`'s, and over the rows of a sheet's `RowList` its `stickySearchField`.
  */
 @Composable
 fun SearchField(
@@ -43,7 +45,7 @@ fun SearchField(
     onSearch: (() -> Unit)? = null,
     searchShortcut: Boolean = false,
 ) {
-    val state = rememberQueryTextFieldState(query, onQueryChange)
+    val state = rememberSyncedTextFieldState(query, onQueryChange)
     val focusRequester = remember { FocusRequester() }
     KeyboardShortcutHandler(ScreenShortcuts.Search, enabled = searchShortcut) { focusRequester.requestFocus() }
     SearchFieldBox(
@@ -93,7 +95,7 @@ private fun SearchFieldBox(
     val shortcutKeys = shortcut?.keys?.firstOrNull()?.takeIf { LocalKeyboardShortcuts.current != null && !focused }
     BasicTextField(
         state = state,
-        modifier = modifier.typingFocus(),
+        modifier = modifier.typingFocus().upAndDownLeave(),
         interactionSource = interactionSource,
         textStyle = searchFieldTextStyle(),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

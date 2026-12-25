@@ -8,7 +8,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Reload source defaults into the editor while keeping the applied search and preset intact. */
+/** Reload source defaults into the editor while keeping the applied search intact. */
 internal class CatalogFilterReset(
     private val state: MutableStateFlow<CatalogViewModel.State>,
     private val loadFilters: suspend () -> EntryFilterList,

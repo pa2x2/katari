@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
@@ -175,17 +176,37 @@ class ProfileManager(
 
     suspend fun permanentlyDeleteProfile(profileId: Long) {
         if (profileId == ProfileConstants.DEFAULT_PROFILE_ID) return
-        // A restored backup can archive the active profile; switching away from it here would open the next profile
-        // without its unlock, so it is deleted only once another profile is open.
+        // Switching away from the open profile here would open the next one without its unlock, so it is deleted only
+        // once another profile is open.
         if (profileId == activeProfileId) return
-        val profile = profileDatabase.getProfileById(profileId) ?: return
-        if (!profile.isArchived) return
+        if (profileDatabase.getProfileById(profileId) == null) return
         deletion.delete(profileId)
     }
 
     /** Whether this profile is protected by biometrics at all, regardless of its current lock state. */
     fun profileRequiresUnlock(profileId: Long): Boolean {
         return SecurityPreferences(profileStore.profileStore(profileId)).useAuthenticator.get()
+    }
+
+    /**
+     * Whether notifications about [profileId] leave out its titles and covers: it hides notification content, or is
+     * protected by an unlock, whichever profile is open.
+     */
+    fun hidesNotificationContent(profileId: Long): Boolean = profileRequiresUnlock(profileId) ||
+        SecurityPreferences(profileStore.profileStore(profileId)).hideNotificationContent.get()
+
+    /**
+     * Whether the open profile may not see or cancel what [profileId] has in a queue the profiles share: it belongs to
+     * another profile, one that is protected by an unlock.
+     */
+    fun isLockedAway(profileId: Long): Boolean = profileId != activeProfileId && profileRequiresUnlock(profileId)
+
+    /** The name notifications about [profileId] show, to tell the profiles apart; null while it is the only one. */
+    suspend fun notificationLabel(profileId: Long): String? {
+        // Background work can ask before the profiles are first read; there is always the default one
+        val visible = profiles.first { it.isNotEmpty() }.filterNot(Profile::isArchived)
+        if (visible.size < 2) return null
+        return visible.firstOrNull { it.id == profileId }?.name
     }
 
     /**
@@ -198,6 +219,9 @@ class ProfileManager(
 
     /** Records that [profileId] proved presence through authentication during this process. */
     fun markProfileAuthenticated(profileId: Long) = lockGate.markAuthenticated(profileId)
+
+    /** Has [profileId] ask for its unlock again, whatever its "Lock when idle" delay. */
+    fun markProfileLocked(profileId: Long) = lockGate.markLocked(profileId)
 
     private suspend fun migrateLegacyPreferencesIfNeeded() {
         val currentVersion = profilesPreferences.legacyPreferenceMigrationVersion.get()

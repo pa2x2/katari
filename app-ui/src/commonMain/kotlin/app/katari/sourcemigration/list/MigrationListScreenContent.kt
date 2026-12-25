@@ -23,10 +23,12 @@ import app.katari.icons.materialsymbols.rounded.CopyAll
 import app.katari.icons.materialsymbols.rounded.DoneAll
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
@@ -40,7 +42,6 @@ import app.katari.sourcemigration.list.models.MigrationMergeContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun MigrationListScreenContent(
@@ -99,14 +100,14 @@ fun MigrationListScreenContent(
                     is MigrationListRow.Gap -> RowGroupGap()
                     is MigrationListRow.MergeHeader -> RowGroupHeader(
                         text = row.context.rootTitle,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                         trailing = {
                             Pill(text = stringResource(MR.strings.merge_members_count, row.context.memberCount))
                         },
                     )
                     is MigrationListRow.Entry -> RowGroupItem(
                         position = requireNotNull(positions[index]),
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     ) {
                         MigrationListEntryRow(
                             item = row.item,

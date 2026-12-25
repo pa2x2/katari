@@ -31,6 +31,6 @@ fun untoldSettings(keys: Collection<String>): List<String> {
             seen = true,
         )
         lookups.offers(key) &&
-            (setting.name(rows, lookups) == null || arrivedChanges(listOf(setting), rows, lookups) == null)
+            (setting.name(rows) == null || arrivedChanges(listOf(setting), rows, lookups) == null)
     }
 }

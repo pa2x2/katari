@@ -9,7 +9,6 @@
     <string name="recent_manga_time">قسمت %1$s - %2$s</string>
     <string name="updating_library">درحال آپدیت کتابخانه</string>
     <string name="page_list_empty_error">صفحه ای یافت نشد</string>
-    <string name="transition_pages_error">لود صفحات با خطا مواجه شد: %1$s</string>
     <string name="transition_pages_loading">درحال لود صفحات…</string>
     <string name="transition_no_previous">قسمت قبلی وجود ندارد</string>
     <string name="transition_no_next">قسمت بعدی وجود ندارد</string>
@@ -28,7 +27,6 @@
     <string name="title">عنوان</string>
     <string name="paused">متوقف شده(Paused)</string>
     <string name="completed">تکمیل شده(Completed)</string>
-    <string name="confirm_delete_chapters">آیا مطمئنید که می خواهید قسمت های انتخاب شده را حذف کنید؟</string>
     <string name="download_unread">خوانده نشده</string>
     <string name="pref_cutout_short">نمایش محتوا در منطقه برش خورده</string>
     <string name="sort_by_source">بر اساس عنوان منبع</string>
@@ -138,8 +136,6 @@
     <string name="pref_show_reading_mode_summary">هنگام باز شدن کتابخوان ، حالت فعلی را به طور خلاصه نشان داده شود</string>
     <string name="pref_show_reading_mode">نمایش حالت خواندن</string>
     <string name="pref_show_page_number">نمایش شماره صفحه</string>
-    <string name="untrusted_extension_message">یک افزونه مخرب می تواند هر گونه طلاعات ورود به سیستم زخیره شده را بخواند یا اختیاری یک کد را اجرا کند. \n \nبا اعتماد به این گواهی شما این خطرات را می‌پذیرید.</string>
-    <string name="untrusted_extension">افزونه نامطمئن</string>
     <string name="action_uninstall">حذف نصب</string>
     <string name="ext_untrusted">نامطمئن</string>
     <string name="ext_trust">مورد اعتماد</string>
@@ -147,7 +143,6 @@
     <string name="ext_installing">در حال نصب</string>
     <string name="ext_downloading">در حال بارگیری</string>
     <string name="ext_pending">در انتظار</string>
-    <string name="ext_obsolete">بدون منبع</string>
     <string name="action_update">آپدیت</string>
     <string name="ext_updates_pending">آپدیت‌های در انتظار</string>
     <string name="all">همه</string>
@@ -277,7 +272,6 @@
     <string name="channel_complete">تکمیل شده</string>
     <string name="channel_progress">پیشرفت</string>
     <string name="loader_not_implemented_error">منبع یافت نشد</string>
-    <string name="unknown_author">نویسنده ناشناخته</string>
     <string name="no_pinned_sources">شما هیچ منبع پین‌شده‌ای ندارید</string>
     <string name="action_global_search_query">«%1$s» در همه منابع جستجو شود</string>
     <string name="whats_new">موارد جدید</string>
@@ -288,10 +282,7 @@
     <string name="action_disable">غیرفعال کردن</string>
     <string name="action_sort_date_added">تاریخ اضافه شدن</string>
     <string name="action_search_settings">جست و جوی تنضیمات</string>
-    <string name="manga_from_library">مانگاهای کتابخانه</string>
-    <string name="pref_incognito_mode_summary">متوقف کردن تاریخچه خواندن</string>
     <string name="pref_incognito_mode">حالت ناشناس</string>
-    <string name="clear_history_confirmation">آیا مطمئن هستید؟ تمام سابقه از دست خواهد رفت.</string>
     <string name="clear_history_completed">سابقه پاک شد</string>
     <string name="no_chapters_error">هیچ قسمتی پیدا نشد</string>
     <string name="action_set_as_default">تنظیم به عنوان پیشفرض</string>
@@ -319,7 +310,6 @@
     <string name="action_sort_count">مجموع ورودی ها</string>
     <string name="label_default">پیش فرض</string>
     <string name="pref_create_folder_per_manga">ذخیره صفحات در پوشه های جداگانه</string>
-    <string name="error_no_match">هیچ مورد مشابهی پیدا نشد</string>
     <string name="ext_install_service_notif">در حال نصب کردن افزونه …</string>
     <string name="extension_api_error">دریافت لیست افزونه ها ناموفق بود</string>
     <string name="label_warning">اخطار</string>
@@ -330,7 +320,6 @@
     <string name="information_empty_category_dialog">شما هنوز هیچ دسته‌بندی ندارید.</string>
     <string name="pref_navigate_pan">هنگام ضربه زدن تصاویر را عریض کنید</string>
     <string name="pref_landscape_zoom">بزرگنمایی تصویر چشم انداز</string>
-    <string name="action_sort_last_manga_update">بررسی آخرین به روزرسانی</string>
     <string name="action_sort_unread_count">تعداد نخوانده‌ها</string>
     <string name="action_display_show_number_of_items">نمایش تعداد موارد</string>
     <string name="action_desc">نزولی</string>
@@ -403,14 +392,10 @@
     <string name="pref_download_new_categories_details">ورودی ها در دسته بندی های حذف شده حتی اگر در دسته بندی های در نظر گرفته شده نیز باشند، دانلود نخواهند شد.</string>
     <string name="pref_reader_summary">حالت خواندن، نمایش، نوار وضعیت</string>
     <string name="multi_lang">چند</string>
-    <string name="delete_category_confirmation">آیا می خواهید دسته \"%s\" را حذف کنید؟</string>
-    <string name="delete_category">حذف دسته</string>
     <string name="download_ahead">بارگیری شود</string>
     <string name="action_search_hint">جستجو…</string>
     <string name="action_open_random_manga">باز کردن ورودی تصادفی</string>
-    <string name="action_remove_everything">حذف همه‌چیز</string>
     <string name="internal_error">خطای داخلی: برای اطلاعات بیشتر گزارش خطا را بررسی کنید</string>
-    <string name="pref_browse_summary">منابع، برنامه های افزودنی، جستجوی سراسری</string>
     <string name="pref_backup_summary">پشتیبان گیری دستی و خودکار</string>
     <string name="label_stats">آمار</string>
     <string name="label_started">من شروع کردم</string>
@@ -444,7 +429,6 @@
     <string name="onboarding_permission_ignore_battery_opts">استفاده از باطری</string>
     <string name="onboarding_permission_action_grant">اعطا کردن</string>
     <string name="pref_relative_format">زمان بندی های نسبی</string>
-    <string name="ext_revoke_trust">لغو اعتماد افزونه های ناشناخته</string>
     <string name="pref_page_rotate_invert">جهت چرخش صفحات گسترده را برعکس کن</string>
     <string name="no_location_set">مکان ذخیره سازی تنظیم نشده است</string>
     <string name="pref_hide_in_library_items">اجرای داخل کتاب خانه را مخفی کن</string>
@@ -462,7 +446,6 @@
     <string name="pref_dns_over_https">DNS بیش از HTTPS (DoH)</string>
     <string name="library_sync_complete">همگام سازی کتاب خانه کامل شد</string>
     <string name="ext_confirm_remove">افزونه حذف شود؟</string>
-    <string name="extensionStoresScreen.deleteStore.body">آیا می‌خواهید فروشگاه افزونه \"%1$s\" (%2$s) را حذف کنید؟</string>
     <string name="upcoming_guide">راهنمای پیش‌رو</string>
     <string name="crash_screen_title">اوه!</string>
     <string name="library_exported">کتابخانه صادر شد</string>
@@ -494,7 +477,6 @@
     <string name="pref_reset_viewer_flags">بازنشانی تنظیمات خواندن برای هر سری</string>
     <string name="pref_dump_crash_logs_summary">گزارش‌های خطا را برای اشتراک‌گذاری با توسعه‌دهندگان در یک فایل ذخیره می‌کند</string>
     <string name="onboarding_storage_help_info">قصد به‌روزرسانی از نسخه‌ای قدیمی‌تر را دارید و نمی‌دانید چه گزینه‌ای را انتخاب کنید؟ برای کسب اطلاعات بیشتر، به راهنمای فضای ذخیره‌سازی مراجعه کنید.</string>
-    <string name="manga_interval_expected_update">پیش‌بینی می‌شود فصل‌های جدید حدود %1$s منتشر شوند؛ بررسی‌ها تقریباً هر %2$s یک‌بار انجام می‌شود.</string>
     <string name="action_add_anyway">به هر حال اضافه کن</string>
     <string name="upcoming_calendar_next">ماه آینده</string>
     <string name="pref_security">امنیت</string>
@@ -506,7 +488,6 @@
     <string name="pref_clear_webview_data">پاک‌سازی داده‌ نمای وب</string>
     <string name="pref_download_concurrent_pages">بارگیری همزمان صفحات</string>
     <string name="migrationListScreen.latestChapterLabel">جدیدترین‌ها: %1$s</string>
-    <string name="pref_incognito_mode_extension_summary">توقف ثبت تاریخچه مطالعه برای افزونه</string>
     <string name="onboarding_permission_crash_reports_description">گزارش‌های خرابیِ ناشناس‌سازی‌شده را برای توسعه‌دهندگان ارسال کنید.</string>
     <string name="day_short">%dروز</string>
     <string name="download_bookmarked">نشان‌گذاری شد</string>
@@ -533,7 +514,6 @@
     <string name="pref_flash_style_black">مشکی</string>
     <string name="action_copy_link">رونوشت پیوند</string>
     <string name="cover_saved">جلد ذخیره شد</string>
-    <string name="pref_reset_viewer_flags_summary">حالت مطالعه و جهت‌گیری تمام سری‌ها را بازنشانی می‌کند</string>
     <string name="manga_interval_custom_amount">بسامد به‌روزرسانی سفارشی:</string>
     <string name="copied_to_clipboard_plain">در بریده‌دان رونوشت شد</string>
     <string name="webview_data_deleted">داده‌های نمای وب پاک شد</string>
@@ -566,18 +546,15 @@
     <string name="download_cache_invalidated">بازسازی فهرست بارگیری</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">داده‌های قابل انتقال</string>
     <string name="custom_cover">جلد سفارشی</string>
-    <string name="remove_manga">شما در حال حذف «%s» از کتابخانه خود هستید</string>
     <string name="pref_verbose_logging_summary">چاپ گزارش‌های مشروح در گزارش سیستم (عملکرد برنامه را کاهش می‌دهد)</string>
     <string name="artist">هنرمند</string>
     <string name="pref_webtoon_vertical_navigator_on_left">ناوبر عمودی را در سمت چپ قرار دهید</string>
-    <string name="extensionStoresScreen.deleteStore.title">حذف فروشگاه افزونه‌ها</string>
     <string name="file_null_uri_error">هیچ فایلی انتخاب نشده</string>
     <string name="description_placeholder">بدون توضیحات</string>
     <string name="onboarding_permission_crash_reports">ارسال گزارش‌های خرابی</string>
     <string name="error_user_agent_string_invalid">رشتهٔ عامل کاربر نامعتبر است</string>
     <string name="migrationListScreen.migrateNowActionLabel">مهاجرت همین حالا</string>
     <string name="pref_disallow_non_ascii_filenames">عدم مجاز دانستن نام‌فایل‌های غیر ASCII</string>
-    <string name="pref_reset_viewer_flags_success">تمام تنظیمات خواندن بازنشانی شدند</string>
     <string name="theme_tokyonight">شبِ توکیو</string>
     <string name="pref_verbose_logging">گزارش‌گیری طولانی</string>
     <string name="hour_short">%dساعت</string>
@@ -594,7 +571,6 @@
     <string name="theme_catppuccin">کت‌پاچین</string>
     <string name="storage_failed_to_create_directory">ایجاد دایرکتوری ناموفق بود: %s</string>
     <string name="pref_vertical_navigator_height">ارتفاع ناوبری عمودی</string>
-    <string name="pref_display_images_description">نمایش تصاویر در توضیحات مانگا</string>
     <string name="pref_filter_update_categories_details">به‌روزرسانی‌های مربوط به دسته‌های مستثنی‌شده نمایش داده نخواهند شد، حتی اگر آن موارد در دسته‌های گنجانده‌شده نیز قرار داشته باشند.</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">حالت جستجوی پیشرفته</string>
     <string name="seconds_short">%dثانیه</string>

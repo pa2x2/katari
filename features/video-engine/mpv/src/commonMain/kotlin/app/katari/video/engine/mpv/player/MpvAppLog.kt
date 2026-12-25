@@ -17,6 +17,7 @@ internal class MpvAppLog(private val role: VideoPlayerRole) {
         is VideoPlayerRole.Watched -> "watched"
         VideoPlayerRole.SeekPreview -> "seek preview"
         VideoPlayerRole.Feed -> "feed"
+        VideoPlayerRole.Music -> "music"
     }
 
     fun add(prefix: String, level: MpvLogLevel, text: String) {

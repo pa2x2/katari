@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -22,7 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -30,6 +31,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.isSoftKeyboardVisible
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.list.LocalInDialog
 import app.katari.presentation.kit.list.LocalRowGroupFramed
@@ -69,7 +71,7 @@ class DialogAction(
  * when the content is a single message, and [ChoiceDialog] when it is a list of options. Rows in [content] drop their
  * side inset and row groups their card, since the dialog already insets and frames its content; choice rows fill while
  * selected instead. [titleAction] sits at the
- * title's end, such as a button that opens the guide. With an [icon] the title is centred under it. [learnMore] opens
+ * title's end, such as a button that opens the guide. [learnMore] opens
  * the website's docs on what the content explains only in short, such as what stopping sync keeps; Learn more then
  * follows the content.
  */
@@ -103,7 +105,10 @@ fun Dialog(
     )
 }
 
-/** A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. */
+/**
+ * A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. With
+ * [onlyContentWhileTyping], [content] has the dialog to itself while [typingLeavesLittleRoom], and offers [confirm].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Dialog(
@@ -118,6 +123,7 @@ internal fun Dialog(
     titleAction: (@Composable () -> Unit)? = null,
     learnMore: (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
+    onlyContentWhileTyping: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val half = rememberFoldHalf()
@@ -133,6 +139,7 @@ internal fun Dialog(
                     icon = icon,
                     titleAction = titleAction,
                     learnMore = learnMore,
+                    onlyContentWhileTyping = onlyContentWhileTyping,
                     content = content,
                 )
             }
@@ -143,7 +150,7 @@ internal fun Dialog(
             onDismissRequest = onDismissRequest,
             // The width is set here rather than as padding inside a full-width window, so a tap in the margin is
             // outside the dialog and dismisses it.
-            modifier = modifier.width(dialogWidth(window.size.width, maxWidth)),
+            modifier = modifier.width(dialogWidth(window.size.width - sideBars(), maxWidth)),
             properties = kitDialogProperties(base = properties),
             content = panel,
         )
@@ -186,29 +193,29 @@ private fun DialogPanel(
     icon: ImageVector?,
     titleAction: (@Composable () -> Unit)?,
     learnMore: (() -> Unit)?,
+    onlyContentWhileTyping: Boolean,
     content: (@Composable () -> Unit)?,
 ) {
     val spacing = KatariTheme.spacing
+    val onlyContent = onlyContentWhileTyping && typingLeavesLittleRoom()
     Surface(container = SurfaceContainer.High, shape = KatariTheme.shapes.extraLarge) {
-        Column(modifier = Modifier.padding(spacing.xl)) {
-            if (icon != null) {
+        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else spacing.xl)) {
+            if (icon != null && !onlyContent) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = spacing.l),
+                    modifier = Modifier.padding(bottom = spacing.l),
                     tone = if (confirm?.destructive == true) ContentTone.Error else ContentTone.Secondary,
                 )
             }
-            if (title != null) {
-                DialogTitle(title, centred = icon != null, action = titleAction)
+            if (title != null && !onlyContent) {
+                DialogTitle(title, action = titleAction)
             }
             if (content != null) {
                 Box(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .padding(top = if (title != null) spacing.l else KatariTheme.sizes.none),
+                        .padding(top = if (title != null && !onlyContent) spacing.l else KatariTheme.sizes.none),
                 ) {
                     CompositionLocalProvider(
                         LocalContentColor provides KatariTheme.colors.onSurfaceVariant,
@@ -222,14 +229,14 @@ private fun DialogPanel(
                     }
                 }
             }
-            if (learnMore != null) {
+            if (learnMore != null && !onlyContent) {
                 LinkText(
                     text = stringResource(MR.strings.action_learn_more),
                     onClick = learnMore,
                     modifier = Modifier.padding(top = spacing.m),
                 )
             }
-            if (confirm != null || dismiss != null || neutral != null) {
+            if (!onlyContent && (confirm != null || dismiss != null || neutral != null)) {
                 DialogActions(
                     confirm = confirm,
                     dismiss = dismiss,
@@ -239,6 +246,21 @@ private fun DialogPanel(
             }
         }
     }
+}
+
+/**
+ * Whether the on-screen keyboard is open in a window so short, as a phone's held sideways, that a dialog typed in has
+ * room for little more than the field.
+ */
+@Composable
+internal fun typingLeavesLittleRoom(): Boolean = isSoftKeyboardVisible() && currentWindowLayout().isShort
+
+/** How much of the window's width the system bars and a camera cutout take, which a dialog's own window leaves out. */
+@Composable
+private fun sideBars(): Dp {
+    val direction = LocalLayoutDirection.current
+    val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+    return bars.calculateLeftPadding(direction) + bars.calculateRightPadding(direction)
 }
 
 /** The space less a margin on each side, up to [maxWidth]. */
@@ -275,14 +297,9 @@ fun ConfirmDialog(
 }
 
 @Composable
-private fun DialogTitle(title: String, centred: Boolean, action: (@Composable () -> Unit)?) {
+private fun DialogTitle(title: String, action: (@Composable () -> Unit)?) {
     if (action == null) {
-        Text(
-            text = title,
-            modifier = Modifier.fillMaxWidth(),
-            role = TextRole.SheetTitle,
-            textAlign = if (centred) TextAlign.Center else null,
-        )
+        Text(text = title, role = TextRole.SheetTitle)
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), role = TextRole.SheetTitle)

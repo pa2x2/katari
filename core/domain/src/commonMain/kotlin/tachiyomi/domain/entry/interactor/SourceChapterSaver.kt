@@ -1,14 +1,17 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.SEntryChapterGroup
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.entry.adapter.copyFrom
 import tachiyomi.domain.entry.adapter.toDomainChapter
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -53,7 +56,7 @@ internal class SourceChapterSaver(
         val chapterNumbers = if (source is ChapterNumberRecognitionSource) {
             recognizeChapterNumbers(entry.title, distinctSourceChapters)
         } else {
-            distinctSourceChapters.map { it.chapterNumber }
+            distinctSourceChapters.map { ChapterNumber.of(it.number) }
         }
         val partUrls = distinctSourceChapters.mapTo(mutableSetOf(), SEntryChapter::url)
         val firstSourceOrder = when (placement) {
@@ -85,7 +88,8 @@ internal class SourceChapterSaver(
                 chapter = sourceChapter,
                 sourceOrder = firstSourceOrder + index,
                 resolvedName = sourceChapter.name.ifBlank { sourceChapter.url },
-                chapterNumber = chapterNumbers[index],
+                number = chapterNumbers[index],
+                language = statedLanguage(sourceChapter.language) ?: entry.language,
                 // A key the part doesn't declare names no group
                 groupKey = sourceChapter.group?.takeIf { it in declaredKeys },
                 groupPosition = sourceChapter.group?.takeIf { it in declaredKeys }?.let(groupPositions::get),
@@ -133,6 +137,9 @@ internal class SourceChapterSaver(
         }
         val chaptersToInsert = mutableListOf<EntryChapter>()
         val chaptersToUpdate = mutableListOf<EntryChapter>()
+        // Apart from the updates, since a chapter more people read isn't a change that dates the entry's last update
+        val recountedChapters = mutableListOf<EntryChapter>()
+        val openedChapters = mutableListOf<EntryChapter>()
         val progressResourcesToRekey = mutableListOf<ProgressResourceRekey>()
         val matchedChapterIds = mutableSetOf<Long>()
         // The list runs newest first, so the first chapter matched to a stored one is the newest stored it lists
@@ -160,7 +167,8 @@ internal class SourceChapterSaver(
             val existingChapter = chapterMatcher.match(
                 sourceUrl = sourceChapter.chapter.url,
                 resolvedName = sourceChapter.resolvedName,
-                chapterNumber = sourceChapter.chapterNumber,
+                chapterNumber = sourceChapter.number.decimal,
+                language = sourceChapter.language,
                 sourceOrder = sourceChapter.sourceOrder,
             )
 
@@ -172,7 +180,9 @@ internal class SourceChapterSaver(
                 )
                 chaptersToInsert += chapterToInsert.copy(
                     dateUpload = resolveDateUpload(sourceDateUpload = sourceDateUpload),
-                    chapterNumber = sourceChapter.chapterNumber,
+                    chapterNumber = sourceChapter.number.decimal,
+                    numberText = sourceChapter.number.text,
+                    language = sourceChapter.language,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                 )
@@ -182,9 +192,11 @@ internal class SourceChapterSaver(
             matchedChapterIds += existingChapter.id
             if (newestStoredOrder == null) newestStoredOrder = sourceChapter.sourceOrder
 
-            val updatedChapter = existingChapter.copyFrom(sourceChapter.chapter, sourceChapter.sourceOrder)
+            val listedChapter = existingChapter.copyFrom(sourceChapter.chapter, sourceChapter.sourceOrder)
                 .copy(
-                    chapterNumber = sourceChapter.chapterNumber,
+                    chapterNumber = sourceChapter.number.decimal,
+                    numberText = sourceChapter.number.text,
+                    language = sourceChapter.language,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                     dateUpload = resolveDateUpload(
@@ -192,7 +204,13 @@ internal class SourceChapterSaver(
                         existingDateUpload = existingChapter.dateUpload,
                     ),
                 )
-            if (updatedChapter != existingChapter) {
+            // A locked chapter isn't new until it opens, so it's found now, as a chapter listed for the first time is
+            val opened = !existingChapter.access.isOpen && listedChapter.access.isOpen
+            val updatedChapter = if (opened) listedChapter.copy(dateFetch = dateFetch) else listedChapter
+            if (opened) openedChapters += updatedChapter
+            if (updatedChapter.copy(counts = existingChapter.counts) == existingChapter) {
+                if (updatedChapter.counts != existingChapter.counts) recountedChapters += updatedChapter
+            } else {
                 chaptersToUpdate += updatedChapter
                 if (updatedChapter.url != existingChapter.url) {
                     progressResourcesToRekey += ProgressResourceRekey(
@@ -250,6 +268,7 @@ internal class SourceChapterSaver(
                 }
         }
 
+        if (recountedChapters.isNotEmpty()) entryChapterRepository.updateCounts(recountedChapters)
         val nextSourceOrder = firstSourceOrder + sourceChapters.size
         val groupsChanged = finalGroups != storedGroups
         val hasChanges = chaptersToRemove.isNotEmpty() || chaptersToUpdate.isNotEmpty() ||
@@ -283,6 +302,7 @@ internal class SourceChapterSaver(
         }
         return SavedChapters(
             inserted = insertedChapters,
+            opened = openedChapters,
             updatedCount = chaptersToUpdate.size,
             removedIds = chaptersToRemove,
             nextSourceOrder = nextSourceOrder,
@@ -292,17 +312,22 @@ internal class SourceChapterSaver(
 
     /**
      * Recognizes the chapter numbers from the whole list, since names alone don't always tell. A number the source
-     * gave is kept as it is, so chapters aren't rewritten only because recognition formats it.
+     * gave is kept as it wrote it, and a chapter it says has none (a null number) stays without one.
      */
-    private fun recognizeChapterNumbers(entryTitle: String, chapters: List<SEntryChapter>): List<Double> {
+    private fun recognizeChapterNumbers(entryTitle: String, chapters: List<SEntryChapter>): List<ChapterNumber> {
+        val sourceNumbers = chapters.map { ChapterNumber.of(it.number) }
         val numberings = ChapterRecognition.parseChapterNumbers(
             entryTitle,
-            chapters.map { ChapterRecognition.SourceChapter(it.name, it.chapterNumber) },
+            chapters.zip(sourceNumbers) { chapter, number ->
+                ChapterRecognition.SourceChapter(chapter.name, number.decimal)
+            },
         )
-        return chapters.zip(numberings) { chapter, numbering ->
-            chapter.chapterNumber.takeIf(ChapterRecognition::isKnown)
-                ?: numbering.chapter?.let(ChapterRecognition::toDouble)
-                ?: -1.0
+        return chapters.indices.map { index ->
+            when {
+                chapters[index].number == null -> ChapterNumber.NONE
+                sourceNumbers[index] !== ChapterNumber.NONE -> sourceNumbers[index]
+                else -> ChapterNumber.of(numberings[index].chapter)
+            }
         }
     }
 
@@ -314,7 +339,8 @@ internal class SourceChapterSaver(
         val chapter: SEntryChapter,
         val sourceOrder: Long,
         val resolvedName: String,
-        val chapterNumber: Double,
+        val number: ChapterNumber,
+        val language: String?,
         val groupKey: String?,
         val groupPosition: Int?,
     )
@@ -358,6 +384,8 @@ internal sealed interface ChapterRemoval {
 
 internal data class SavedChapters(
     val inserted: List<EntryChapter>,
+    /** Stored chapters that were locked and are open now; they arrive as [inserted] ones do. */
+    val opened: List<EntryChapter>,
     val updatedCount: Int,
     val removedIds: List<Long>,
     /** [EntryChapter.sourceOrder] a following older part starts at. */

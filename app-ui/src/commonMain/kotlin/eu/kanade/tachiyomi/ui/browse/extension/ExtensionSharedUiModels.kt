@@ -25,6 +25,8 @@ object ExtensionUiModel {
     data class Item(
         val extension: Extension,
         val installStep: InstallStep,
+        /** Whether every source of the installed extension is turned off in the open profile. */
+        val sourcesTurnedOff: Boolean = false,
     ) {
         val key: String
             get() = when (extension) {

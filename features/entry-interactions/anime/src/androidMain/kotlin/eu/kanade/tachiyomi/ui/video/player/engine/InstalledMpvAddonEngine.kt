@@ -10,7 +10,7 @@ import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.install.MpvAddonInstallation
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerAddonProblemOverlay
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingText
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingContent
 
 /**
  * Android's mpv, played from the add-on APK the viewer installs through [installation] or from the anime player
@@ -36,7 +36,7 @@ internal class InstalledMpvAddonEngine(
         problem: EngineProblem.NeedsAddon,
         onBack: () -> Unit,
         sourceChoice: SourceChoiceAction?,
-        heading: VideoPlayerHeadingText?,
+        heading: VideoPlayerHeadingContent?,
         onInstalled: () -> Unit,
         modifier: Modifier,
     ) {

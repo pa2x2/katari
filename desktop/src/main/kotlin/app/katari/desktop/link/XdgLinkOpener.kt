@@ -8,7 +8,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.localized.stringResource
-import tachiyomi.i18n.open_link_error
+import tachiyomi.i18n.open_failed_named
 import java.io.IOException
 
 /**
@@ -47,7 +47,7 @@ class XdgLinkOpener(private val messages: AppMessages) : LinkOpener {
     }
 
     private fun showFailure(url: String) {
-        messages.show(stringResource(MR.strings.open_link_error, url))
+        messages.show(stringResource(MR.strings.open_failed_named, url))
     }
 
     private companion object {

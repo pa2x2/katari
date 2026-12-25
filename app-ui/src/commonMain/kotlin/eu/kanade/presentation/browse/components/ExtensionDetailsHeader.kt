@@ -1,6 +1,5 @@
 package eu.kanade.presentation.browse.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +25,7 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.ToggleRow
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.InfoTile
 import app.katari.presentation.kit.surface.InfoTileRow
 import app.katari.presentation.kit.theme.ContentTone
@@ -65,9 +65,9 @@ internal fun ExtensionDetailsHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
-                    textClipboard.copy("Extension Debug information", extension.debugInfo())
-                }
+                .pressable(
+                    onClick = { textClipboard.copy("Extension Debug information", extension.debugInfo()) },
+                )
                 .padding(horizontal = spacing.contentInset, vertical = spacing.s),
             horizontalArrangement = Arrangement.spacedBy(spacing.l),
             verticalAlignment = Alignment.CenterVertically,
@@ -149,10 +149,11 @@ internal fun ExtensionDetailsHeader(
         RowGroupItem(position = RowGroupPosition.Alone) {
             ToggleRow(
                 title = stringResource(MR.strings.pref_incognito_mode),
-                subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
                 icon = MaterialSymbols.Rounded.Eyeglasses2,
                 checked = extIncognitoMode,
                 onCheckedChange = onExtIncognitoChange,
+                setting = graph.sourcePreferences.incognitoExtensions,
             )
         }
     }

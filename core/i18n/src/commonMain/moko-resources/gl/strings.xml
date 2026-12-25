@@ -62,8 +62,6 @@
     <string name="pref_show_reading_mode">Amosar modo de lectura</string>
     <string name="pref_show_page_number">Amosar número de páxina</string>
     <string name="pref_cutout_short">Mostrar contido na área recortada</string>
-    <string name="untrusted_extension_message">Unha extensión maliciosa podería ler calquera credencial de inicio de sesión gardada en Katari ou executar calquera tipo de código. \n \nSe confías nesta extensión, aceptas estes riscos.</string>
-    <string name="untrusted_extension">Extensión non confiable</string>
     <string name="ext_untrusted">Non confiable</string>
     <string name="action_uninstall">Desinstalar</string>
     <string name="ext_trust">De confianza</string>
@@ -71,7 +69,6 @@
     <string name="ext_installing">Instalando</string>
     <string name="ext_downloading">Descargando</string>
     <string name="ext_pending">Pendentes</string>
-    <string name="ext_obsolete">Obsoletas</string>
     <string name="action_update">Actualizar</string>
     <string name="ext_updates_pending">Actualizacións pendentes</string>
     <string name="all">Todas</string>
@@ -198,7 +195,6 @@
     <string name="action_move_to_top_all_for_series">Mover a serie ao primeiro posto</string>
     <string name="action_start_downloading_now">Comezar a descarga agora</string>
     <string name="pref_app_theme">Tema da aplicación</string>
-    <string name="pref_browse_summary">Fontes, extensións, procura global</string>
     <string name="theme_tidalwave">Maremoto</string>
     <string name="today">Hoxe</string>
     <string name="ext_install_service_notif">Instalando a extensión…</string>
@@ -220,8 +216,6 @@
     <string name="check_for_updates">Procurar actualizacións</string>
     <string name="licenses">Licenzas de código aberto</string>
     <string name="notification_incognito_text">Desactivar o modo incógnito</string>
-    <string name="manga_from_library">Da biblioteca</string>
-    <string name="delete_category">Eliminar categoría</string>
     <string name="pinned_sources">Fixados</string>
     <string name="exclude">Excluír: %s</string>
     <string name="pref_skip_dupe_chapters">Saltar os capítulos duplicados</string>
@@ -235,12 +229,10 @@
     <string name="latest">Máis recente</string>
     <string name="add_to_library">Engadir á biblioteca</string>
     <string name="custom_cover">Portada personalizada</string>
-    <string name="confirm_delete_chapters">Estás seguro de querer eliminar os capítulos seleccionados?</string>
     <string name="chapter_settings">Axustes de capítulo</string>
     <string name="paused">Pausado</string>
     <string name="manga_cover">Portada</string>
     <string name="cover_saved">Portada gardada</string>
-    <string name="delete_category_confirmation">Queres eliminar a categoría \"%s\"?</string>
     <string name="action_desc">Descendente</string>
     <string name="action_asc">Ascendente</string>
     <string name="pref_dual_page_invert_summary">Se a separación das páxinas anchas non coincide coa dirección de lectura</string>
@@ -279,7 +271,6 @@
     <string name="nav_zone_left">Esquerda</string>
     <string name="pref_landscape_zoom">Ampliar a imaxe en horizontal</string>
     <string name="label_data">Datos</string>
-    <string name="pref_reset_viewer_flags_success">Restableceuse a configuración do lector</string>
     <string name="publishing_finished">Publicación rematada</string>
     <string name="cancelled">Cancelada</string>
     <string name="action_set_as_default">Establecer por defecto</string>
@@ -299,12 +290,10 @@
     <string name="edge_nav">Marxe</string>
     <string name="database_clean">Non hai nada que borrar</string>
     <string name="pref_clear_webview_data">Borrar os datos do WebView</string>
-    <string name="pref_reset_viewer_flags_summary">Restablecer o modo de lectura e a orientación de tódalas series</string>
     <string name="action_sort_unread_count">Número de non lidos</string>
     <string name="action_show_manga">Mostrar o elemento</string>
     <string name="label_warning">Advertencia</string>
     <string name="confirm_lock_change">Identifícate para confirmar o cambio</string>
-    <string name="action_remove_everything">Quitar todo</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="nav_zone_right">Dereita</string>
     <string name="on_hiatus">En pausa</string>
@@ -325,13 +314,11 @@
     <string name="network_not_metered">Só en conexións ilimitadas</string>
     <string name="webview_data_deleted">Borráronse os datos do WebView</string>
     <string name="action_global_search_hint">Procura global…</string>
-    <string name="action_sort_last_manga_update">Última comprobación de actualizacións</string>
     <string name="action_sort_count">Número total de entradas</string>
     <string name="action_not_now">Agora non</string>
     <string name="kindlish_nav">Estilo Kindle</string>
     <string name="right_and_left_nav">Dereita e esquerda</string>
     <string name="disabled_nav">Desactivado</string>
-    <string name="unknown_author">Autor descoñecido</string>
     <string name="local_filter_order_by">Ordenar por</string>
     <string name="no_results_found">Non se atoparon resultados</string>
     <string name="action_search_hint">Procurar…</string>
@@ -353,7 +340,6 @@
     <string name="pref_verbose_logging">Rexistro detallado</string>
     <string name="label_downloaded_only">Só os descargados</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
-    <string name="pref_incognito_mode_summary">Pausar o historial de lectura</string>
     <string name="in_library">Na biblioteca</string>
     <string name="unknown_title">Título descoñecido</string>
     <string name="action_close">Pechar</string>
@@ -419,13 +405,11 @@
     <string name="manga_info_collapse">Menos</string>
     <string name="transition_previous">Anterior:</string>
     <string name="transition_no_next">Non hai ningún capítulo máis</string>
-    <string name="transition_pages_error">Non se puideron cargar as páxinas: %1$s</string>
     <string name="loader_not_implemented_error">Non se atopou a fonte</string>
     <string name="day_short">%dd</string>
     <string name="remove_from_library">Eliminar da biblioteca</string>
     <string name="chapter_settings_updated">Actualizáronse os axustes por defecto dos capítulos</string>
     <string name="appwidget_updates_description">Ver os elementos da biblioteca actualizados recentemente</string>
-    <string name="remove_manga">Vas eliminar \"%s\" da túa biblioteca</string>
     <string name="no_next_chapter">Non se atopou a o capítulo seguinte</string>
     <string name="transition_pages_loading">Cargando páxinas…</string>
     <string name="transition_finished">Rematado:</string>
@@ -459,13 +443,11 @@
     <string name="are_you_sure">Estás seguro?</string>
     <string name="other_source">Outros</string>
     <string name="source_not_installed">Fonte non instalada: %1$s</string>
-    <string name="error_no_match">Non se atoparon coincidencias</string>
     <string name="confirm_set_image_as_cover">Queres usar esta imaxe como portada?</string>
     <string name="error_category_exists">Xa hai unha categoría con este nome!</string>
     <string name="updating_library">Actualizando a biblioteca</string>
     <string name="updates_last_update_info">Última actualización da biblioteca: %s</string>
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>
-    <string name="clear_history_confirmation">Estás seguro? Perderás o historial.</string>
     <string name="seconds_short">%dseg</string>
     <string name="chapters_numbered">Capítulos %1$s</string>
     <string name="channel_errors">Erros</string>
@@ -508,7 +490,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Uso de batería en segundo plano</string>
     <string name="onboarding_permission_action_grant">Permitir</string>
     <string name="pref_relative_format_summary">«%1$s» en lugar de «%2$s»</string>
-    <string name="ext_revoke_trust">Revogar as extensións de confianza de orixe descoñecida</string>
     <string name="no_location_set">Aínda non seleccionaches ningunha localización de almacenamento</string>
     <string name="pref_webtoon_disable_zoom_out">Desactivar redución de zoom</string>
     <string name="exception_http">HTTP %d, comproba a páxina web no WebView</string>
@@ -525,7 +506,6 @@
     <string name="pref_display_profile">Perfil de visualización personalizado</string>
     <string name="action_bar_up_description">Navegar arriba</string>
     <string name="library_sync_complete">A biblioteca sincronizouse correctamente</string>
-    <string name="manga_interval_expected_update">Prevese que o seguinte capítulo saia en %1$s, compróbase cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frecuencia de actualización personalizada:</string>
     <string name="notification_updating_progress">Actualizando a biblioteca… (%s)</string>
     <string name="file_null_uri_error">Non se elixiu ningún arquivo</string>
@@ -542,7 +522,6 @@
     <string name="action_sort_random">Aleatorio</string>
     <string name="onboarding_permission_analytics">Permitir analíticas</string>
     <string name="pref_flash_style_black">Negro</string>
-    <string name="pref_incognito_mode_extension_summary">Pausar o historial de lectura para esta extensión</string>
     <string name="manga_interval_expected_update_null">Este manga está rematado ou non ten unha data de publicación prevista.</string>
     <string name="onboarding_permission_crash_reports_description">Envía rexistros de erros anónimos aos desenvolvedores.</string>
     <string name="onboarding_permission_crash_reports">Enviar rexistro de erros</string>

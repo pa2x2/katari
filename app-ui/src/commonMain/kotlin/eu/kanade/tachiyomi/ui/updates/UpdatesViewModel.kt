@@ -48,15 +48,21 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.collapseByVisibleEntry
+import eu.kanade.tachiyomi.ui.countRowsLeftOut
+import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
+import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
+import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -90,6 +96,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryCover
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -122,9 +129,11 @@ class UpdatesViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
+    private val marker: EntryMarker,
     private val entryBookmarkFeature: EntryBookmarkFeature,
     private val getUpdates: GetUpdates,
     private val getEntry: GetEntry,
+    private val languages: EntryLanguageRepository,
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryChapterRepository: EntryChapterRepository,
     private val entryRepository: EntryRepository,
@@ -133,15 +142,19 @@ class UpdatesViewModel(
     private val updatesPreferences: UpdatesPreferences,
     private val sourceManager: SourceManager,
     private val activeProfileProvider: ActiveProfileProvider,
-    context: PlatformContext,
+    private val context: PlatformContext,
+    private val failureMessages: DownloadFailureMessages,
     private val libraryUpdateQueue: LibraryUpdateQueue,
     reportRepository: LibraryUpdateReportRepository,
     newerOtherDeviceUpdate: NewerOtherDeviceUpdate,
     sourceRepository: SourceRepository,
     chapterWorkPresentations: Set<ChapterWorkPresentation>,
+    deletionFactory: ChapterDeletion.Factory,
 ) : GatedStateViewModel<UpdatesViewModel.State>(State()) {
 
     val snackbarHostState = SnackbarHostState()
+
+    private val deletion = deletionFactory.create(viewModelScope)
 
     /** Background work on listed chapters; chapters to work on that are not downloaded yet are downloaded. */
     val chapterWork = ChapterWork(
@@ -149,6 +162,7 @@ class UpdatesViewModel(
             scope = viewModelScope,
             context = context,
             snackbarHostState = snackbarHostState,
+            deletion = deletion,
             download = { chapters ->
                 viewModelScope.launch {
                     chapters.groupBy { it.entry }.forEach { (entry, group) ->
@@ -219,7 +233,7 @@ class UpdatesViewModel(
             update = update,
             resultsSoFar = results,
             lastUpdated = latest?.run?.takeIf { it.coversLibrary }?.endedAt ?: 0L,
-            failed = latest?.failed ?: 0,
+            failed = latest?.counts?.failed ?: 0,
             otherDevice = otherDevice,
             pausedSources = pausedSources,
             hasReport = latest != null || otherDevice != null,
@@ -250,6 +264,9 @@ class UpdatesViewModel(
     // the list
     private val downloadProgress = mutableStateMapOf<Long, Int>()
 
+    // Worded as it arrives, since the words can depend on the connection there was then
+    private val downloadFailures = mutableStateMapOf<Long, String>()
+
     init {
         gatedScope.launchIO {
             // Set date limit for recent chapters/episodes
@@ -269,18 +286,19 @@ class UpdatesViewModel(
                         }
                     }
                 combine(
-                    getUpdates.subscribeFeed(profileId, limit).distinctUntilChanged(),
+                    getUpdates.subscribeFeed(profileId, limit).distinctUntilChanged().withSeriesInSeveralLanguages(),
                     // Only signals a recheck, so holding it back while hidden loses nothing
                     merge(downloadRuntime.changes, durableDownloadChanges).pausedWhileUnsubscribed(),
                     filters,
-                ) { feed, _, filter ->
-                    UpdatesData(feed, filter)
+                ) { (feed, inSeveralLanguages), _, filter ->
+                    UpdatesData(feed, inSeveralLanguages, filter)
                 }
             }.collectLatest { event ->
                 when (event) {
                     is ProfileScopedStateEvent.Reset -> {
                         selectedKeys.clear()
                         selectionState.reset()
+                        deletion.dismiss()
                         mutableState.update {
                             it.copy(
                                 isLoading = true,
@@ -291,11 +309,16 @@ class UpdatesViewModel(
                         }
                     }
                     is ProfileScopedStateEvent.Value -> {
-                        val (feed, filter) = event.value
+                        val (feed, inSeveralLanguages, filter) = event.value
                         val filterIgnoringDownloads = filter.copy(downloaded = TriState.DISABLED)
                         val resolvedUpdates = feed.rows
                             .filter { row -> filterIgnoringDownloads.matches(row) { true } }
-                            .resolveUpdates()
+                            .resolveUpdates(inSeveralLanguages)
+                        val fromHiddenSources = entryMergeNavigationFeature.countRowsLeftOut(
+                            profileId = event.profileId,
+                            entryIds = feed.fromHiddenSources,
+                            shownEntryIds = resolvedUpdates.mapTo(mutableSetOf()) { it.visibleEntryId },
+                        )
                         mutableState.update {
                             // Download states are read here rather than while the rows resolve: a state that changed
                             // during those reads would overwrite the status update reporting it, and a download's last
@@ -319,7 +342,7 @@ class UpdatesViewModel(
                                 feed = FeedSummary(
                                     filter = filter,
                                     hiddenByFilters = feed.rows.size - shownUpdates.size,
-                                    fromHiddenSources = feed.fromHiddenSources,
+                                    fromHiddenSources = fromHiddenSources,
                                     entryTypes = (feed.rows.map { row -> row.update.entryType } + filter.types.all)
                                         .distinct()
                                         .sorted(),
@@ -343,7 +366,14 @@ class UpdatesViewModel(
         }
     }
 
-    private suspend fun List<UpdatesFeedRow>.resolveUpdates(): List<ResolvedUpdate> {
+    /** Each feed with the entries whose updates say their language, those of series shown in several. */
+    private fun Flow<UpdatesFeed>.withSeriesInSeveralLanguages(): Flow<Pair<UpdatesFeed, Set<Long>>> =
+        flatMapLatest { feed ->
+            val stated = feed.rows.map { it.update }.filter { it.chapterLanguage != null }
+            languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId }).map { feed to it }
+        }
+
+    private suspend fun List<UpdatesFeedRow>.resolveUpdates(inSeveralLanguages: Set<Long>): List<ResolvedUpdate> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
 
@@ -370,11 +400,14 @@ class UpdatesViewModel(
                         update = update,
                         visibleEntryId = visibleEntryId,
                         visibleEntryTitle = visibleEntryTitle,
-                        memberTitle = ownerEntry?.displayTitle?.takeIf {
+                        memberTitle = ownerEntry?.let { entryMergeNavigationFeature.ownTitle(it) }?.takeIf {
                             visibleEntryId != update.entryId && it != visibleEntryTitle
                         },
                         visibleCoverData = entry?.asEntryCover() ?: updateWithRelations.coverData,
                         chapterPreviewUrl = updateWithRelations.chapterPreviewUrl.takeIf { row.showsChapterPreviews },
+                        chapterPreviewAspectRatio = updateWithRelations.chapterPreviewAspectRatio,
+                        chapterLanguage = updateWithRelations.chapterLanguage
+                            .takeIf { update.entryId in inSeveralLanguages },
                         downloadAvailable = entryDownloadActionFeature.individualAvailability(
                             downloadActionRequest(update.entryType, update.sourceId),
                         ) == EntryDownloadActionAvailability.Available,
@@ -385,7 +418,7 @@ class UpdatesViewModel(
     }
 
     private fun ResolvedUpdate.toUpdatesItem(downloadStatus: EntryDownloadStatus): UpdatesItem {
-        updateDownloadProgress(downloadStatus)
+        updateDownloadDetails(downloadStatus)
         val chapterId = update.update.chapterId
         return UpdatesItem(
             update = update,
@@ -394,8 +427,11 @@ class UpdatesViewModel(
             memberTitle = memberTitle,
             visibleCoverData = visibleCoverData,
             chapterPreviewUrl = chapterPreviewUrl,
+            chapterPreviewAspectRatio = chapterPreviewAspectRatio,
+            chapterLanguage = chapterLanguage,
             downloadStateProvider = { downloadStatus.state },
             downloadProgressProvider = { downloadProgress[chapterId] ?: 0 },
+            downloadFailureProvider = { downloadFailures[chapterId] },
             downloadAvailable = downloadAvailable,
             selected = update.key in selectedKeys,
         )
@@ -410,6 +446,8 @@ class UpdatesViewModel(
         val memberTitle: String?,
         val visibleCoverData: EntryCover,
         val chapterPreviewUrl: String?,
+        val chapterPreviewAspectRatio: Float?,
+        val chapterLanguage: String?,
         val downloadAvailable: Boolean,
     )
 
@@ -433,7 +471,7 @@ class UpdatesViewModel(
      * @param download download object containing progress.
      */
     private fun updateDownloadState(download: EntryDownloadStatus) {
-        updateDownloadProgress(download)
+        updateDownloadDetails(download)
         mutableState.update { state ->
             val modifiedIndex = state.items.indexOfFirst {
                 it.update is UpdateItem.EntryUpdate &&
@@ -450,7 +488,13 @@ class UpdatesViewModel(
         }
     }
 
-    private fun updateDownloadProgress(download: EntryDownloadStatus) {
+    private fun updateDownloadDetails(download: EntryDownloadStatus) {
+        val failure = download.failure
+        if (failure != null) {
+            downloadFailures[download.chapterId] = failureMessages.message(context, failure)
+        } else {
+            downloadFailures.remove(download.chapterId)
+        }
         if (download.state == EntryDownloadState.DOWNLOADING) {
             downloadProgress[download.chapterId] = download.progress
         } else {
@@ -464,23 +508,15 @@ class UpdatesViewModel(
         if (chapterItems.isEmpty()) return
         viewModelScope.launch {
             when (action) {
-                ChapterDownloadAction.START -> {
+                ChapterDownloadAction.START, ChapterDownloadAction.RETRY -> {
                     downloadChapters(chapterItems)
-                    if (chapterItems.any { it.downloadStateProvider() == EntryDownloadState.ERROR }) {
-                        val _ = entryDownloadActionFeature.retry(
-                            chapterItems.map { item ->
-                                val update = item.update as UpdateItem.EntryUpdate
-                                downloadActionRequest(update.entryType, update.sourceId)
-                            },
-                        )
-                    }
                 }
                 ChapterDownloadAction.START_NOW -> downloadChapters(chapterItems, startNow = true)
                 ChapterDownloadAction.CANCEL -> {
                     chapterItems.forEach { cancelDownload(it.update as UpdateItem.EntryUpdate) }
                 }
                 ChapterDownloadAction.DELETE -> {
-                    deleteChapters(chapterItems)
+                    deletion.deleteDownloads(chapterItems.toWorkItems())
                 }
             }
             toggleAllSelection(false)
@@ -500,15 +536,9 @@ class UpdatesViewModel(
     }
 
     fun runChapterWork(item: UpdatesItem, kind: ChapterWork.Kind, action: ChapterWorkAction) {
-        val update = item.update as? UpdateItem.EntryUpdate ?: return
         viewModelScope.launch {
-            val entry = getEntry.await(update.update.entryId) ?: return@launch
-            val chapter = entryChapterRepository.getChapterById(update.update.chapterId) ?: return@launch
-            kind.run(
-                listOf(ChapterWorkItem(entry, chapter, item.downloadStateProvider())),
-                action,
-                workStatuses.value.of(kind.presentation.feature.kind),
-            )
+            val items = listOf(item).toWorkItems()
+            if (items.isNotEmpty()) kind.run(items, action, workStatuses.value.of(kind.presentation.feature.kind))
         }
     }
 
@@ -533,12 +563,7 @@ class UpdatesViewModel(
     }
 
     fun markUpdatesConsumed(updates: List<UpdatesItem>, consumed: Boolean) {
-        viewModelScope.launchNonCancellable {
-            updates.entryChapterSelections()
-                .forEach { (entry, chapters) ->
-                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, consumed)
-                }
-        }
+        marker.markChapters(viewModelScope, snackbarHostState, consumed) { updates.entryChapterSelections() }
         toggleAllSelection(false)
     }
 
@@ -591,31 +616,19 @@ class UpdatesViewModel(
         }
     }
 
-    /**
-     * Delete selected chapters
-     *
-     * @param updatesItem list of chapters
-     */
-    fun deleteChapters(updatesItem: List<UpdatesItem>) {
-        viewModelScope.launchNonCancellable {
-            val chapterUpdates = updatesItem.mapNotNull { it.update as? UpdateItem.EntryUpdate }
-            chapterUpdates
-                .groupBy { it.update.entryId }
-                .entries
-                .forEach { (entryId, updates) ->
-                    val entry = getEntry.await(entryId) ?: return@forEach
-                    val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                    val _ = entryDownloadActionFeature.delete(
-                        entry = entry,
-                        chapters = chapters,
-                    )
-                }
+    fun askDeleteDownloads(items: List<UpdatesItem>) {
+        viewModelScope.launch {
+            deletion.askDownloads(items.toWorkItems(), onConfirm = { toggleAllSelection(false) })
         }
-        toggleAllSelection(false)
     }
 
-    fun showConfirmDeleteChapters(updatesItem: List<UpdatesItem>) {
-        setDialog(Dialog.DeleteConfirmation(updatesItem))
+    private suspend fun List<UpdatesItem>.toWorkItems(): List<ChapterWorkItem> = mapNotNull { item ->
+        val update = item.update as? UpdateItem.EntryUpdate ?: return@mapNotNull null
+        ChapterWorkItem(
+            entry = getEntry.await(update.update.entryId) ?: return@mapNotNull null,
+            chapter = entryChapterRepository.getChapterById(update.update.chapterId) ?: return@mapNotNull null,
+            downloadState = item.downloadStateProvider(),
+        )
     }
 
     fun toggleSelection(
@@ -714,6 +727,7 @@ class UpdatesViewModel(
 
     private data class UpdatesData(
         val feed: UpdatesFeed,
+        val inSeveralLanguages: Set<Long>,
         val filter: UpdatesFeedFilter,
     )
 
@@ -754,17 +768,16 @@ class UpdatesViewModel(
     }
 
     sealed interface Dialog {
-        data class DeleteConfirmation(val toDelete: List<UpdatesItem>) : Dialog
         data object FilterSheet : Dialog
     }
 
-    private suspend fun List<UpdatesItem>.entryChapterSelections(): List<EntryChapterSelection> {
+    private suspend fun List<UpdatesItem>.entryChapterSelections(): List<EntryChapters> {
         return mapNotNull { it.update as? UpdateItem.EntryUpdate }
             .groupBy { it.update.entryId }
             .mapNotNull { (entryId, updates) ->
                 val entry = getEntry.await(entryId) ?: return@mapNotNull null
                 val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                EntryChapterSelection(entry, chapters)
+                EntryChapters(entry, chapters)
             }
             .filter { it.chapters.isNotEmpty() }
     }
@@ -772,11 +785,6 @@ class UpdatesViewModel(
     private fun downloadActionRequest(type: EntryType, sourceId: Long): EntryDownloadActionRequest {
         return EntryDownloadActionRequest(type, setOf(sourceId))
     }
-
-    private data class EntryChapterSelection(
-        val entry: Entry,
-        val chapters: List<EntryChapter>,
-    )
 }
 
 @Immutable
@@ -789,8 +797,14 @@ data class UpdatesItem(
     val visibleCoverData: EntryCover,
     /** The chapter's still; null when its source gave none or the series shown hides chapter previews. */
     val chapterPreviewUrl: String?,
+    /** The still's width divided by its height; null when its source didn't say. */
+    val chapterPreviewAspectRatio: Float?,
+    /** The language the chapter is in, while its series shows several. */
+    val chapterLanguage: String?,
     val downloadStateProvider: () -> EntryDownloadState,
     val downloadProgressProvider: () -> Int,
+    /** Why the chapter's download failed; null unless it did. */
+    val downloadFailureProvider: () -> String?,
     val downloadAvailable: Boolean = true,
     val selected: Boolean = false,
 )

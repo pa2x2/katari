@@ -2,6 +2,7 @@
 import GuidePage from "../../../guide/GuidePage.astro";
 import Snippet from "../../../guide/Snippet.astro";
 import Task from "../../../guide/Task.astro";
+import Topic from "../../../guide/Topic.astro";
 
 // This page moves extensions from one release to the next, so it names both versions itself rather than following the
 // newest SDK as the other extension pages do.
@@ -38,34 +39,41 @@ const coreCommon = `
 <GuidePage
   manual="developers"
   slug="upgrade/4.0"
-  lead="SDK 4.0 moved the book classes and the core-common helpers to new packages, and Katari no longer loads extensions built with SDK 3.x. Every extension needs a rebuild, and only one that uses those classes needs a code change."
+  lead="SDK 4.0 moved the book classes and the core-common helpers to new packages, and Katari no longer loads extensions built with SDK 3.x. Every extension needs a rebuild, and only one that uses those classes needs a code change. Katari now loads only SDK 5.0 and later, so go on with the upgrade guides after this one before you release."
 >
   <Task id="build" title="Build against 4.0">
     <p>
+      If you go straight on to the newest SDK, set up the build once from <a href="/developers/project/#gradle">Set up a project</a> and skip
+      this section and the same one in the next guides. Then work through the rest of each guide. When you release, also set
+      the new <code>extensionLib</code> <a href="/developers/store/#update">in your store's index</a>.
+    </p>
+    <p>
       Move the SDK to <code>sdk-4.0.0</code> and start the release count over at <code>4.0.0</code>, as
-      <a href="/developers/project/#versions">Version numbers</a> describes.
+      <a href="/developers/project/#versions">Number your releases</a> describes.
     </p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
     <p>
       In your store's index, set the extension's <code>extensionLib</code> to <code>"4.0"</code> along with its new version, as
-      <a href="/developers/store/#index">The index</a> describes.
+      <a href="/developers/store/#extension-fields">Fields of an extension</a> describes.
     </p>
   </Task>
 
   <Task id="compile-errors" title="Fix what no longer compiles">
-    <h3>Book classes come from <code>app.katari.book.api</code></h3>
-    <p>
-      The package <code>mihon.book.api</code> is now <code>app.katari.book.api</code>, with the same classes and subpackages in it.
-      Change the imports; nothing else in a book source changes. More in <a href="/developers/media/#books">Books</a>.
-    </p>
-    <Snippet lang="kotlin" code={imports} diff />
+    <Topic id="book-classes" title="Book classes come from app.katari.book.api">
+      <p>
+        The package <code>mihon.book.api</code> is now <code>app.katari.book.api</code>, with the same classes and subpackages in it.
+        Change the imports; nothing else in a book source changes. More in <a href="/developers/books/">Novels and books</a>.
+      </p>
+      <Snippet lang="kotlin" code={imports} diff />
+    </Topic>
 
-    <h3>Helpers come from <code>app.katari.core.common</code></h3>
-    <p>
-      The supporting library's package <code>mihon.core.common</code> is now <code>app.katari.core.common</code>. An extension that uses
-      <code>JsonObject.EMPTY</code> or another of its helpers changes the import.
-    </p>
-    <Snippet lang="kotlin" code={coreCommon} diff />
+    <Topic id="core-common" title="Helpers come from app.katari.core.common">
+      <p>
+        The supporting library's package <code>mihon.core.common</code> is now <code>app.katari.core.common</code>. An extension that uses
+        <code>JsonObject.EMPTY</code> or another of its helpers changes the import.
+      </p>
+      <Snippet lang="kotlin" code={coreCommon} diff />
+    </Topic>
   </Task>
 
   <p>

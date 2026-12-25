@@ -16,12 +16,15 @@ interface EntryDownloadInteraction {
     val queueState: Flow<List<EntryDownloadQueueGroup>>
 
     fun updates(): Flow<EntryDownloadStatus>
-    fun events(): Flow<EntryDownloadEvent>
+    fun warnings(): Flow<EntryDownloadWarning>
 
     suspend fun hasPendingDownloads(): Boolean
 
-    /** Runs every media-specific downloader until its current queue is idle. Runtime use only. */
-    suspend fun runDownloadsUntilIdle()
+    /**
+     * Runs every media-specific downloader until its current queue is idle, or until none of [only] is queued where
+     * that is set. Runtime use only.
+     */
+    suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>? = null)
 
     fun startDownloads()
     fun pauseDownloads()
@@ -31,6 +34,7 @@ interface EntryDownloadInteraction {
     suspend fun renameEntry(entry: Entry, newTitle: String)
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
     fun reorderSeries(entryType: EntryType, entryId: Long, moveToTop: Boolean)
+    fun retryDownloads(items: List<EntryDownloadQueueItem>)
     fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>)
 
     suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean = true)
@@ -41,12 +45,12 @@ interface EntryDownloadInteraction {
         selection: EntryDownloadOptionSelection,
         startNow: Boolean = false,
     )
-    suspend fun resolveDownloadOptions(
+    fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions?
+    ): Flow<EntryDownloadOptions>?
     suspend fun resolveBulkDownloadCandidatePool(
         entry: Entry,
         candidates: List<EntryChapter>? = null,
@@ -63,7 +67,7 @@ interface EntryDownloadInteraction {
     fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
     /** Does nothing for a type without downloads. */
-    suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter)
+    suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>)
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
     fun getStatus(

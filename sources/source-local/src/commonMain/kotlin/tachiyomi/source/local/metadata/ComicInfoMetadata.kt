@@ -1,7 +1,10 @@
 package tachiyomi.source.local.metadata
 
+import app.katari.core.common.chapter.ChapterNumberText
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
+import tachiyomi.core.metadata.comicinfo.toComicInfoManga
+import tachiyomi.core.metadata.comicinfo.toEntryReadingMode
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
@@ -15,7 +18,10 @@ internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
     publishingStatus = ComicInfo.PublishingStatusTachiyomi(ComicInfoPublishingStatus.toComicInfoValue(status)),
     title = null,
     number = null,
+    volume = null,
     web = null,
+    language = language?.let { ComicInfo.LanguageIso(it) },
+    manga = readingMode?.toComicInfoManga(),
     translator = null,
     inker = null,
     colorist = null,
@@ -59,12 +65,20 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
         .takeIf { it.isNotEmpty() }
         ?.let { artist = it }
 
+    comicInfo.manga?.toEntryReadingMode()?.let { readingMode = it }
+    comicInfo.language?.let { language = it.value }
+
     status = ComicInfoPublishingStatus.toEntryStatus(comicInfo.publishingStatus?.value)
 }
 
 internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.title?.let { name = it.value }
-    comicInfo.number?.value?.toDoubleOrNull()?.let { chapterNumber = it }
-    comicInfo.translator?.let { scanlator = it.value }
+    ChapterNumberText.normalize(comicInfo.number?.value)?.let { number = it }
+    comicInfo.volume?.let { volume = it.value }
+    // ComicInfo separates the people in a credit with commas
+    comicInfo.translator?.let { translator ->
+        scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)
+    }
+    comicInfo.language?.let { language = it.value }
     comicInfo.uploadDateMillis()?.let { dateUpload = it }
 }

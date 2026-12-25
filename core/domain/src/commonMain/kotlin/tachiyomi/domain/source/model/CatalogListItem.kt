@@ -1,5 +1,6 @@
 package tachiyomi.domain.source.model
 
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
@@ -20,6 +21,10 @@ sealed class CatalogListItem {
     abstract val sourceId: Long
     abstract val url: String
     abstract val entryType: EntryType
+
+    fun isRatedWithin(highest: EntryContentRating): Boolean = when (this) {
+        is EntryItem -> entry.isRatedWithin(highest)
+    }
 
     data class EntryItem(
         val entry: Entry,

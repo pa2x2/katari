@@ -17,6 +17,7 @@ import app.katari.icons.materialsymbols.rounded.Replay5
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -59,6 +60,7 @@ internal fun VideoPlayerCenterControls(
             onClick = onTogglePlayback,
             contentSize = sizes.iconLarge,
             label = playback,
+            modifier = Modifier.firstKeyLandsHere(),
             shortcut = VideoPlayerShortcuts.PlayPause,
         ) {
             if (isLoading && meansToPlay) {

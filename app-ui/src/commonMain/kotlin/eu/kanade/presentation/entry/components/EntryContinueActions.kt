@@ -8,14 +8,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
-import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
-import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.SmallFloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.chip.FloatingNote
 import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.theme.KatariTheme
@@ -23,30 +22,38 @@ import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import kotlinx.coroutines.launch
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.withAllVersionsOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 @Composable
 fun EntryContinueActions(
     listState: LazyListState,
     continueTargetListIndex: Int?,
     topOcclusionPx: Int,
-    isReading: Boolean,
+    /** How far the list reaches below the window. */
+    bottomOcclusionPx: () -> Float,
+    /** Runs what moves the list, making room for it first. */
+    scrollList: suspend (scroll: suspend LazyListState.() -> Unit) -> Unit,
+    /** The main button's action; null hides it and everything stacked over it. */
+    action: EntryMainAction?,
     targetChapter: EntryChapter?,
     entryType: EntryType,
-    visible: Boolean,
     onTargetReached: () -> Unit,
-    onContinueReading: () -> Unit,
+    onAction: (EntryMainAction) -> Unit,
     handOffNote: HandOffNote? = null,
     /** Where the chapter it continues with comes from in a merge, when that isn't where reading was. */
     mergeNote: String? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val visible = action != null
+    val currentBottomOcclusionPx by rememberUpdatedState(bottomOcclusionPx)
     val targetPosition by remember(listState, continueTargetListIndex, topOcclusionPx) {
         derivedStateOf {
             val targetIndex = continueTargetListIndex ?: return@derivedStateOf null
@@ -59,7 +66,7 @@ fun EntryContinueActions(
                 val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                 val isActuallyVisible = targetItem != null &&
                     targetItem.offset + targetItem.size > visibleTop &&
-                    targetItem.offset < layoutInfo.viewportEndOffset
+                    targetItem.offset < layoutInfo.viewportEndOffset - currentBottomOcclusionPx()
                 if (isActuallyVisible) {
                     null
                 } else if (
@@ -79,7 +86,7 @@ fun EntryContinueActions(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         continueTargetListIndex?.let { targetIndex ->
-            val label = stringResource(MR.strings.action_go_to_current_chapter)
+            val label = stringResource(entryType.entryTypePresentation().goToCurrentChildLabel)
             Tooltip(text = label) {
                 SmallFloatingActionButton(
                     icon = when (targetPosition) {
@@ -93,7 +100,7 @@ fun EntryContinueActions(
                             val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                             val usableHeight = (layoutInfo.viewportEndOffset - visibleTop).coerceAtLeast(0)
                             val comfortableTop = visibleTop + usableHeight / 4
-                            listState.animateScrollToItem(targetIndex, scrollOffset = -comfortableTop)
+                            scrollList { animateScrollToItem(targetIndex, scrollOffset = -comfortableTop) }
                             onTargetReached()
                         }
                     },
@@ -109,12 +116,11 @@ fun EntryContinueActions(
             ResumeHandOffNote(handOffNote)
         }
 
-        FloatingActionButton(
-            label = continueLabel(isReading, targetChapter, entryType),
-            icon = MaterialSymbols.RoundedFilled.PlayArrow,
-            onClick = onContinueReading,
+        EntryMainActionButton(
+            action = action,
+            onClick = onAction,
+            openLabel = { continueLabel(it == EntryMainAction.Resume, targetChapter, entryType) },
             expanded = listState.shouldExpandFAB(),
-            visible = visible,
             loading = handOffNote == HandOffNote.Checking,
         )
     }
@@ -123,14 +129,7 @@ fun EntryContinueActions(
 /** Names the chapter it continues with, such as "Resume · Ch. 861", when that chapter has a number to show. */
 @Composable
 private fun continueLabel(isReading: Boolean, targetChapter: EntryChapter?, entryType: EntryType): String {
-    val number = targetChapter
-        ?.takeIf { it.isRecognizedNumber }
-        ?.let {
-            stringResource(
-                entryType.entryTypePresentation().childNumberShortLabel,
-                formatChapterNumber(it.chapterNumber),
-            )
-        }
+    val number = targetChapter?.let { entryChapterShortNumber(entryType, it) }
     return when {
         number == null -> stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start)
         isReading -> stringResource(MR.strings.action_resume_child, number)
@@ -150,6 +149,9 @@ private enum class EntryContinueTargetPosition {
 @Composable
 fun continueMergeNote(
     kind: MergeKind,
+    entry: Entry,
+    /** Every chapter of the titles, also those the list hides: a hidden copy isn't a missing one. */
+    chapters: List<EntryChapterList.Item>,
     target: EntryChapter?,
     readingMemberId: Long?,
     memberIds: List<Long>,
@@ -164,6 +166,12 @@ fun continueMergeNote(
         MergeKind.VERSIONS -> {
             val readingMember = readingMemberId ?: memberIds.first()
             if (targetMember == readingMember) return null
+            val readingMemberHasIt = remember(chapters, target, readingMember) {
+                chapters.map(EntryChapterList.Item::chapter)
+                    .withAllVersionsOf(listOf(target), entry)
+                    .any { it.entryId == readingMember }
+            }
+            if (readingMemberHasIt) return null
             stringResource(
                 MR.strings.merge_continue_other_version,
                 memberNameById[targetMember].orEmpty(),

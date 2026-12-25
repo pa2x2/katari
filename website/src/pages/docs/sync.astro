@@ -1,162 +1,138 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Callout from "../../guide/Callout.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
-import PlatformLabel from "../../guide/PlatformLabel.astro";
+import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
 <GuidePage
   manual="docs"
   slug="sync"
-  lead="Sync keeps your library, reading progress, history and settings the same on your phone, tablet and computer, through a server you run yourself. Every device keeps its own full copy and works offline."
+  lead="Keep your library, progress and settings the same on your phone, tablet and computer. Every device has its own full copy and works offline."
 >
-  <Task id="what-syncs" title="What syncs">
-    <table>
-      <thead>
-        <tr><th>Synced</th> <th>Stays on each device</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Library, categories, read state and reading progress</td> <td>Downloads</td></tr>
-        <tr><td>History and statistics</td> <td>Tracker logins and cookies</td></tr>
-        <tr><td>Profiles and merged entries</td> <td>Screen and storage settings</td></tr>
-        <tr><td>Your settings, custom covers and fonts, subtitles and upscalers you added, extension repositories</td> <td>The device's own sync options</td></tr>
-      </tbody>
-    </table>
+  <Task id="what-syncs" title="What syncs and what stays on the device">
     <p>
-      Each device chooses what it syncs under <Path>Settings › Sync › What syncs</Path>: reading history, statistics, categories, covers,
-      fonts and other data, the settings of each Settings area, and which profiles. <strong>Library and reading progress</strong> always
-      syncs.
+      Sync goes through a server that you or someone you know runs, and you need an account on it. To set one up, see
+      <a href="/docs/sync-server/">Running a sync server</a>.
     </p>
-    <p>
-      While the device syncs, a cloud after a setting's name means it syncs, and a phone or computer means it stays on this device. Select
-      the mark, or right-click the setting on Linux, to turn <strong>Sync this setting</strong> on or off. The switch also names which of your
-      other devices sync the setting. The same marks show in the reader, player and library menus, and the cloud button in a Settings screen's
-      app bar turns all its settings into sync switches. A title's own reader or player value syncs only while its setting syncs.
-    </p>
-    <p>
-      Settings you set from menus rather than Settings sync as groups, each with its own mark in its menu: <strong>Library sort</strong>,
-      <strong>Library filters</strong>, <strong>Chapter list defaults</strong> and <strong>Updates filters</strong> in the
-      <strong>Library</strong> area, and <strong>Source languages, pinned and hidden sources</strong> and <strong>Saved feeds</strong> in
-      the <strong>Browse</strong> area. With <strong>Saved feeds</strong> syncing, a feed opens where you left it on another device, and
-      your devices show the feed you last picked.
-    </p>
-    <p>
-      When another device changes settings here while Katari is open, a message names them and offers <strong>Review</strong>, which lists
-      what that sync changed. <strong>Keep mine</strong> on a change puts back this device's value, either with <strong>Keep only on this
-      device</strong>, which stops syncing that setting here, or with <strong>Keep on every device</strong>, which sends it to your other
-      devices. <strong>Keep all mine</strong> does the same for every change in the list. Until you look, a dot on the sync status icon and
-      a row at the top of the Sync page mark the changes. <Path>Settings › Sync › Changed on other devices</Path> lists each such change
-      for 14 days after it arrives.
-    </p>
-    <p>
-      Each profile syncs as itself, so a family's profiles stay apart on every device. In a profile's menu under
-      <Path>Settings › Profiles</Path>, <strong>Sync this profile</strong> turns it on or off for this device. Turning it off removes the
-      profile from this device with its downloads and the settings kept only here; it stays in your account, and syncing it here again
-      brings back what syncs, but not those. A profile made on another
-      device comes here on its own, unless <strong>Ask before a new profile comes here</strong> is on. Titles whose extension isn't
-      installed on a device are listed under <strong>Install extensions for your titles</strong> on its Sync page. With
-      <strong>Installed extensions</strong> on in What syncs, the Library, <Path>Browse › Extensions</Path> and that list also offer to
-      install or uninstall the extensions you installed or uninstalled on your other devices.
-    </p>
-    <p>
-      Sync needs a server. One person runs it, and everyone with an account on it can sync;
-      <a href="/docs/sync-server/">Running a sync server</a> explains how.
-    </p>
+    <p>These are the same on every device:</p>
+    <ul>
+      <li>your library, categories and merged entries</li>
+      <li>read marks, reading progress, history and statistics</li>
+      <li>profiles and most settings</li>
+      <li>extension stores, and covers, fonts, subtitles and upscalers you added</li>
+    </ul>
+    <p>These stay on each device:</p>
+    <ul>
+      <li>downloads</li>
+      <li>sign-ins to sites, API keys and the app lock</li>
+      <li>screen, storage and network settings</li>
+    </ul>
+    <p>To leave something out on one device, see <a href="/docs/choosing-what-syncs/">Choosing what syncs</a>.</p>
   </Task>
 
   <Task
     id="sign-in"
-    title="Sign in the first device"
+    title="Set up the first device"
     shot={{ image: plannedCapture("sync-page.png"), alt: "The Sync page listing the account's devices", caption: "The Sync page" }}
   >
     <ol>
       <li>Open <Path>Settings › Sync</Path> and select <strong>Sign in with server address</strong>.</li>
       <li>Enter the server's address, such as <code>https://sync.example.com</code>.</li>
-      <li>Sign in with the username and password the server's admin gave you.</li>
+      <li>Sign in with the username and password you got from whoever runs the server.</li>
+      <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>. The first sync starts.</li>
     </ol>
     <p>
-      With an invite instead, select <strong>Scan a code</strong> and scan its QR code, or <strong>Enter a code</strong> and type the
-      server address and invite code, then choose your own username and password. The phone's own camera app opens the QR code in
-      Katari too.
+      The first download waits for Wi-Fi, or on Linux for a network that isn't metered. You can
+      <a href="/docs/choosing-what-syncs/#networks">let it use other networks</a>.
     </p>
-    <p>
-      Katari then asks what to <strong>Use this server for</strong>. Choose <strong>Sync and back up</strong>, and the first sync uploads
-      this device's library, or downloads the account's. <a href="#server-use">Sync or only back up</a> explains the other choice.
-    </p>
-    <p>
-      <PlatformLabel platform="Android" lead />Covers, fonts, subtitles and the first download wait for Wi-Fi unless
-      <strong>Use mobile data for covers, fonts, subtitles and first download</strong> is on. Changes sync on any network unless
-      <strong>Use mobile data for changes</strong> is off.
-    </p>
-    <p>
-      <PlatformLabel platform="Linux" lead />They wait for an unmetered network instead, and the switches are
-      <strong>Use metered networks for covers, fonts, subtitles and first download</strong> and <strong>Use metered networks for changes</strong>.
-      The system decides which connections are metered.
-    </p>
-    <p>
-      When this device and the account both have data, <strong>Before the first sync</strong> shows how they come together: libraries, read
-      state, history and progress are merged. This device's data counts as older than any change in the account, so it fills in what the
-      account lacks, and where the two differ, the account's change wins, a removal included. Each of this device's profiles either pairs with one of the account's
-      or is added as new; where only the name matches, choose <strong>Same as</strong> that profile or <strong>Add as new</strong>. For each
-      paired profile, choose whether the account's settings or this device's settings are kept. Settings tied to the device, such as screen,
-      storage and network ones, are never replaced.
-    </p>
-    <Callout label="Plain http://">
+
+    <Fragment slot="topics">
+    <Topic id="invite" title="Join with an invite">
+      <PlatformAnswers>
+        <p slot="android">
+          Open the invite's link. If you got a QR code, scan it with the camera app, or with <strong>Scan a code</strong> under
+          <Path>Settings › Sync</Path>. Then choose a username and password.
+        </p>
+        <p slot="linux">
+          Select <strong>Enter a code</strong> under <Path>Settings › Sync</Path> and type the server address and the invite code, which the
+          invite's link shows. Then choose a username and password.
+        </p>
+      </PlatformAnswers>
+    </Topic>
+
+    <Topic id="plain-http" title="The address starts with http://">
       <p>
-        An <code>http://</code> address works only on your local network, and the address field says <strong>Not encrypted.</strong> From
-        anywhere else, use the server's <code>https://</code> address.
+        That works only on your local network, and the address field says <strong>Not encrypted.</strong> Anywhere else you need the
+        server's <code>https://</code> address.
       </p>
-    </Callout>
-    <p>
-      <PlatformLabel platform="Linux" lead />Katari keeps the sign-in in the desktop's keyring. Without one running, such as GNOME Keyring or
-      KWallet, the Sync page asks you to start one.
-    </p>
+    </Topic>
+
+    <Topic id="keyring" title="Katari finds no keyring" platform="Linux">
+      <p>
+        Katari keeps the sign-in in the desktop's keyring. Start one, such as GNOME Keyring or KWallet, then sign in.
+      </p>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task
     id="link"
-    title="Link more devices"
+    title="Add another device"
     shot={{ image: plannedCapture("sync-link-code.png"), alt: "Link a device showing a code to scan", caption: "Link a device" }}
   >
     <ol>
       <li>On a device that already syncs, open <Path>Settings › Sync › Link a device</Path>. It shows a code that works for two minutes.</li>
-      <li>
-        On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. Without a camera, select
-        <strong>Enter a code</strong> and type the server address and code instead.
-      </li>
-      <li>Confirm <strong>Join</strong>.</li>
+      <li>On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. On Linux, select <strong>Enter a code</strong> and type the server address and code.</li>
+      <li>Select <strong>Join</strong>.</li>
+      <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>.</li>
     </ol>
-    <p>Signing in with your username and password on the new device works too.</p>
+    <p>If scanning doesn't work, select <strong>Enter the code instead</strong>. Signing in with your username and password works too.</p>
+
+    <Fragment slot="topics">
+    <Topic id="link-from-web" title="No other device at hand">
+      <p>
+        If your only device broke, sign in to the server's web page. Under <strong>Connect a device</strong>, select
+        <strong>Show a code</strong>, and use that code on the new device.
+      </p>
+    </Topic>
+
+    <Topic id="link-in-setup" title="On a new install">
+      <p>
+        In setup, pick <strong>I use Katari on another device</strong>. It asks for the code after storage and permissions.
+      </p>
+    </Topic>
+    </Fragment>
+  </Task>
+
+  <Task id="first-sync" title="When the new device already has a library">
     <p>
-      With no device that syncs at hand, such as when your only one broke, sign in to your account's web page on the server and select
-      <strong>Show a code</strong> under <strong>Connect a device</strong>.
+      Katari merges the two libraries, with their read marks, history and progress. Where they differ, the account wins, so a title
+      you removed from the account is removed here too. Inside a chapter, the place you read last is kept.
     </p>
-    <p>On a new install, pick <strong>I use Katari on another device</strong> in setup: it goes straight to linking.</p>
+    <p>
+      <strong>Before the first sync</strong> lists the profiles on this device. The default profile joins the account's by itself. For any
+      other, choose:
+    </p>
+    <Options>
+      <Option name="Same as">Joins it to the account's profile of the same name.</Option>
+      <Option name="Add as new">Adds it to the account beside the others.</Option>
+      <Option name="Only on this device">Keeps it here without syncing.</Option>
+    </Options>
+    <p>
+      A profile that joins takes the account's settings. To keep the ones here, change <strong>Account's settings</strong> to
+      <strong>This device's settings</strong>. Screen, storage and network settings are never replaced.
+    </p>
   </Task>
 
   <Task
-    id="server-use"
-    title="Sync or only back up"
-    shot={{ image: plannedCapture("sync-server-use.png"), alt: "Use this server for, with Sync and back up or Only back up", caption: "Use this server for" }}
-  >
-    <p>
-      Every device that joins the account, by signing in, an invite or a code, asks what to <strong>Use this server for</strong>.
-      <strong>Sync and back up</strong> syncs it. <strong>Only back up</strong> syncs nothing and downloads nothing: the server becomes one
-      of this device's <a href="/docs/backups-and-storage/#automatic">places for automatic backups</a>, and your other devices
-      list it as <strong>Backups only</strong>.
-    </p>
-    <p>
-      The <strong>Sync</strong> and <strong>Backups</strong> switches under <strong>Use this server for</strong> on the Sync page change
-      it later. Turning <strong>Sync</strong> off asks first, and the device keeps its library and settings as they are. Turning it on again
-      starts with a first sync. To stop only for a while, <a href="#offline">pause syncing</a> instead: it carries on where it left off.
-    </p>
-  </Task>
-
-  <Task
-    id="offline"
-    title="Offline, and picking up on another device"
+    id="continue"
+    title="Continue on another device"
     shot={{
       image: plannedCapture("sync-handoff.png"),
       alt: "The reader offering to go where another device got to",
@@ -164,219 +140,149 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     }}
   >
     <p>
-      Everything works without a connection. What you change is saved on the device and syncs when it can reach the server again; until then
-      the Sync page says <strong>Offline · changes will sync when you're online</strong>. <strong>Pause syncing</strong> holds back changes made
-      here and on your other devices until you turn it off.
+      Open the title and carry on. Katari checks your other devices first, so it opens where you stopped.
     </p>
     <p>
-      <PlatformLabel platform="Android" lead />While Katari is closed, it syncs with <strong>Sync in the background</strong> on, every 30
-      minutes unless <strong>Sync mode</strong> says otherwise. Set <strong>Sync mode</strong> to <strong>Instant</strong> to stay connected while Katari is
-      closed, so changes from your other devices arrive at once. Android shows a notification while it does, which you can hide, and Katari
-      asks to run without battery optimization.
+      If another device turns out to be further while you read or watch, a message such as <strong>Desktop is further</strong> names the
+      chapter and page. Select <strong>Go there</strong> to jump, or dismiss it to stay.
     </p>
     <p>
-      <PlatformLabel platform="Linux" lead />Nothing syncs once Katari quits. <strong>Sync on a schedule</strong> also syncs every so often
-      while it runs, beside live updates.
+      History names the device you last read a title on when it wasn't this one.
+      <a href="/docs/sync-problems/#progress">Whose progress wins</a> explains what happens when two devices were offline.
+    </p>
+  </Task>
+
+  <Task id="offline" title="Read offline or pause syncing">
+    <p>
+      You don't have to do anything to read offline. Changes are saved on the device and sync once it reaches the server again.
     </p>
     <p>
-      When another device got further in a title, opening it in the reader or player offers to go there, such as
-      <strong>Desktop is further</strong> over <strong>Chapter 12, page 18</strong>. Select <strong>Go there</strong> to jump, or dismiss it
-      to stay.
+      To stop syncing for a while, turn on <strong>Pause syncing</strong> under <Path>Settings › Sync</Path>. Changes made here and on
+      your other devices then wait until you turn it off.
     </p>
-    <p>History names the device a title was last read on when it wasn't this one.</p>
   </Task>
 
   <Task id="download-elsewhere" title="Download on another device">
+    <ol>
+      <li>Press and hold a chapter's download button, or right-click it on Linux.</li>
+      <li>Select <strong>Download on another device…</strong> and pick the device.</li>
+    </ol>
     <p>
-      Downloads stay on each device, but one device can ask another to download chapters. Press and hold a chapter's download button, or
-      right-click it on Linux, and its menu offers <strong>Download on another device…</strong> for that chapter. With chapters selected,
-      the same action is under <strong>More</strong>, and an entry's <strong>Download</strong> menu offers <strong>On another device…</strong>
-      with the same amounts. When only one of your devices can take them, the action names it, such as <strong>Download on Desktop</strong>.
+      With only one other device, the menu names it, such as <strong>Download on Desktop</strong>. For several chapters, select them and
+      open <strong>More</strong>, or use <strong>On another device…</strong> in the title's <strong>Download</strong> menu.
     </p>
-    <p>
-      The other device downloads the chapters once the entry is in its library, and shows a notification for any it couldn't download, such
-      as when it doesn't have the source's extension. A device that is offline gets the request if it syncs within 7 days, and the list warns
-      when a device hasn't synced for longer than that. A device on an older Katari shows <strong>Needs a newer Katari</strong>.
-    </p>
+
+    <Topic id="download-elsewhere-fails" title="The other device doesn't download it">
+      <ul>
+        <li>It was offline. The request waits for 7 days.</li>
+        <li>It doesn't have the source's extension, or the source no longer lists the chapter. A notification there says which.</li>
+        <li>It shows <strong>Needs a newer Katari</strong>. Update Katari on that device.</li>
+      </ul>
+    </Topic>
   </Task>
 
-  <Task id="questions" title="Needs your answer">
+  <Task
+    id="server-use"
+    title="Only back up, without syncing"
+    shot={{ image: plannedCapture("sync-server-use.png"), alt: "Use this server for, with Sync and back up or Only back up", caption: "Use this server for" }}
+  >
     <p>
-      Most changes on two devices merge on their own. A few can't, so Katari keeps both and asks: the entry shows a banner, a notification
-      says <strong>Open Sync to choose</strong>, and the Sync page offers <strong>Review and answer</strong>.
+      When a device joins the account, choose <strong>Only back up</strong> under <strong>Use this server for</strong>. The server then
+      keeps this device's <a href="/docs/backups-and-storage/#automatic">automatic backups</a>, and nothing else is sent or downloaded.
+      Your other devices list it as <strong>Backups only</strong>.
     </p>
-    <ul>
-      <li>
-        <strong>Migrated on two devices:</strong> a title was migrated to different sources on two devices. Both editions stay in your library
-        until you choose one.
-      </li>
-      <li>
-        <strong>Notes edited on two devices:</strong> the later notes show for now. Choose <strong>Keep these</strong> for one version, or
-        <strong>Keep both</strong>.
-      </li>
-      <li>
-        <strong>A deleted profile:</strong> a profile was deleted on one device while another device still changed things in it. It's kept
-        until you choose <strong>Keep profile</strong> or delete it.
-      </li>
-    </ul>
+
+    <Topic id="stop-syncing" title="Change it later">
+      <p>
+        On the Sync page, use the <strong>Sync</strong> and <strong>Backups</strong> switches under <strong>Use this server for</strong>.
+        With <strong>Sync</strong> off, the device keeps its library and settings. Turning it on again starts with a first sync, so for a
+        short break, <a href="#offline">pause syncing</a> instead.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="restore" title="Restore a backup while syncing">
     <p>
-      Restoring a backup on a device that syncs asks <strong>How far the restore reaches</strong> (see
-      <a href="/docs/backups-and-storage/">Backups and storage</a>):
+      Start <a href="/docs/backups-and-storage/#restore">the restore</a> as usual. On a device that syncs, Katari also asks
+      <strong>How far the restore reaches</strong>:
     </p>
-    <ul>
-      <li>
-        <strong>Restore on this device</strong> fills in what's missing or older, and your other devices get it too. Changes made after the
-        backup was made, here or on your other devices, are kept, so the restore doesn't bring back what was removed since.
-      </li>
-      <li>
-        <strong>Roll back the whole account</strong> returns every device to the backup. Libraries, progress, history and settings changed
-        anywhere after it are lost; profiles the backup doesn't have, downloads and reading statistics stay.
-      </li>
-    </ul>
+    <Options>
+      <Option name="Restore on this device">
+        Fills in what is missing or older, here and on your other devices. Anything you changed or removed after the backup stays that way.
+      </Option>
+      <Option name="Roll back the whole account">
+        Returns every device to the backup. Profiles it doesn't have, downloads and reading statistics stay.
+      </Option>
+    </Options>
+    <Callout label="Rolling back loses changes" tone="warning">
+      <p>
+        Libraries, progress, history and settings changed on any device after the backup are lost.
+      </p>
+    </Callout>
   </Task>
 
-  <Task id="status" title="What the status means">
+  <Task id="remove" title="Remove or disconnect a device">
     <p>
-      Sync's status icon sits in the app bar of Library, Updates, History and Statistics, or at the foot of the sidebar in a wide window,
-      and opens the Sync page. Press and hold it to sync at once. When sync stops until you act, a message on the screen you're on says why. On the Sync page,
-      <strong>Live</strong> after the account means changes from other devices arrive as they happen.
+      To remove another device, such as a lost phone, find it under <strong>Devices</strong> on the Sync page and select
+      <strong>Remove</strong> in its <strong>⋮</strong> menu. It stops syncing but keeps what is on it, and has to be linked again to come back.
     </p>
-    <table>
-      <thead>
-        <tr><th>The Sync page says</th> <th>What to do</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Can't reach</strong> the server</td>
-          <td>Check the connection and that the server is running. Changes wait on the device and nothing is lost.</td>
-        </tr>
-        <tr>
-          <td><strong>First download waits for Wi-Fi</strong><PlatformLabel platform="Android" /></td>
-          <td>Connect to Wi-Fi, or turn on <strong>Use mobile data for covers, fonts, subtitles and first download</strong>.</td>
-        </tr>
-        <tr>
-          <td><strong>First download waits for an unmetered network</strong><PlatformLabel platform="Linux" /></td>
-          <td>Connect to an unmetered network, or turn on <strong>Use metered networks for covers, fonts, subtitles and first download</strong>.</td>
-        </tr>
-        <tr>
-          <td>
-            <strong>Syncing paused</strong>, <strong>Changes wait for Wi-Fi</strong>, or <strong>Changes wait for an unmetered network</strong>
-          </td>
-          <td>Changes wait on the device. Turn off <strong>Pause syncing</strong>, or connect to Wi-Fi or another unmetered network.</td>
-        </tr>
-        <tr>
-          <td>Synced changes <strong>wait: a device's clock is off</strong></td>
-          <td>
-            Another device's changes are dated ahead of this device's clock. They apply once the clocks agree; set the time automatically on
-            every device.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Covers or fonts too large for the server</strong></td>
-          <td>
-            The server, or a proxy in front of it, refused them for their size. Their titles synced without them, and Katari offers them
-            again a day later; raising the server's or the proxy's upload limit lets them through.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Covers or fonts not on the server</strong></td>
-          <td>
-            The device that added them couldn't upload them, such as when the server refused them for their size, or the server lost them.
-            Katari asks for them again a day later.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Live updates aren't working</strong></td>
-          <td>
-            Changes from other devices come when you open Katari and every few minutes, not as they happen. Whoever runs the server lets
-            WebSockets through its proxy, as <a href="/docs/sync-server/#https">HTTPS behind a reverse proxy</a> describes.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Sync failed on this device</strong></td>
-          <td>
-            Something on the device stopped the sync, not the connection. <strong>Sync now</strong> tries again; if it keeps failing, update
-            Katari, and report it with the crash logs from <Path>Settings › Advanced</Path>.
-          </td>
-        </tr>
-        <tr>
-          <td>The server <strong>needs a server update</strong></td>
-          <td>
-            This version of Katari needs a newer server. Whoever runs it follows
-            <a href="/docs/sync-server/#update">Update the server</a>; syncing resumes by itself once it's done, or at once
-            with <strong>Check again</strong>.
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <strong>Update Katari to keep syncing</strong>, <strong>Update Katari to sync</strong> something, or synced changes
-            <strong>wait for a Katari update</strong>
-          </td>
-          <td>
-            Another device or the server is newer than this app. Update Katari on this device; <strong>Check for updates</strong> on the Sync
-            page does it where Katari updates itself.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Catching the server up</strong></td>
-          <td>The server went back to an older copy, and this device is sending it what it's missing. Let it finish.</td>
-        </tr>
-        <tr>
-          <td><strong>Your sync server was reset</strong></td>
-          <td>
-            The server has no accounts now. Once whoever runs it has set it up again, <strong>Sign in again</strong> with the account they make
-            for you, or take an invite from them with <strong>Scan a code</strong> or <strong>Enter a code</strong>. This device fills the server
-            in.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Your account was disabled</strong></td>
-          <td>
-            The server's admin disabled the account. The device keeps everything, and syncing resumes by itself once the account is enabled
-            again.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>This device was removed</strong></td>
-          <td>The device keeps everything and works on its own. <strong>Sign in again</strong> when you want it back.</td>
-        </tr>
-      </tbody>
-    </table>
+
+    <Topic id="remove-on-web" title="Sign out a lost phone from a browser">
+      <p>
+        With no other device at hand, sign in to the server's web page and remove it under <strong>My account</strong>.
+      </p>
+    </Topic>
+
+    <Topic id="disconnect" title="Stop using sync on this device">
+      <p>
+        Select <strong>Disconnect this device</strong> on the Sync page. Its library, history and settings stay, and so do your account,
+        your other devices and the backups on the server.
+      </p>
+      <p>
+        If changes made here haven't been sent yet, Katari warns you and says how to send them first.
+      </p>
+    </Topic>
+
+    <Topic id="rename" title="Rename this device">
+      <p>
+        Under <strong>Devices</strong> on the Sync page, select <strong>Rename</strong> in its <strong>⋮</strong> menu. Your other devices show the new name, and its
+        <a href="/docs/backups-and-storage/#google-drive">Google Drive</a> backup folder takes it too.
+      </p>
+    </Topic>
+
+    <Topic id="server-moved" title="The server has a new address">
+      <p>
+        Enter it under <Path>Settings › Sync › Server address</Path>. The device stays signed in when the same server answers there.
+      </p>
+    </Topic>
   </Task>
 
-  <Task id="remove" title="Remove a device or disconnect">
-    <ul>
-      <li>
-        Under <strong>Devices</strong> on the Sync page, <strong>Remove</strong> another device. It stops syncing and keeps what it holds; it
-        has to be linked again to rejoin. With no other device at hand, such as after losing a phone, remove it on your account's web page
-        under <strong>My account</strong>.
-      </li>
-      <li>
-        <strong>Rename</strong> this device to change the name your other devices show, which its Google Drive backup folder carries too.
-      </li>
-      <li>
-        <strong>Disconnect this device</strong> stops it syncing at once, even offline. Its library, history and settings stay, and your
-        account and other devices carry on. The server removes it from their lists once it can be reached. If changes made here haven't been
-        sent yet, Disconnect warns that the other devices won't get them and says how to send them first. The backups a device kept on the
-        server stay there, and turning off both <strong>Sync</strong> and <strong>Backups</strong> offers to disconnect.
-      </li>
-      <li>
-        If the server moved to a new address, enter it under <strong>Server address</strong>; the device stays signed in when the same server
-        answers there.
-      </li>
-    </ul>
-    <p>
-      Changing your password and deleting your synced data or your account are done on the server's web page, under
-      <strong>My account</strong>, which also shows what each of your devices synced and when, under <strong>See activity</strong>.
-      <strong>Your account on the web</strong> on the Sync page opens it.
-    </p>
-    <p>
-      Forgot your password? Only your server's admin can reset it. Ask them for a reset code, then scan or type it under
-      <Path>Settings › Sync</Path> like any other code, or enter it on the web page's sign-in under <strong>Forgot your password?</strong>,
-      and choose a new one.
-    </p>
+  <Task id="account" title="Change your password or delete your account">
+    <ol>
+      <li>On the Sync page, select <strong>Your account on the web</strong>. The server's web page opens in the browser.</li>
+      <li>Sign in and open <strong>My account</strong>.</li>
+      <li>Change your password, or delete your synced data or the whole account.</li>
+    </ol>
+
+    <Topic id="forgot-password" title="Forgot your password">
+      <p>
+        Ask whoever runs the server for a reset code. Under <Path>Settings › Sync</Path>, scan or type it like any other code, then choose a
+        new password. On the web page, it goes under <strong>Forgot your password?</strong>
+      </p>
+    </Topic>
+
+    <Topic id="activity" title="See which device changed something">
+      <p>
+        Under <strong>My account</strong>, open <strong>See activity</strong>. It lists what each device sent and received in the last 30
+        days, hour by hour, and when devices were linked or removed.
+      </p>
+    </Topic>
+
+    <Topic id="web-backups" title="Get at your backups from a browser">
+      <p>
+        <strong>My account</strong> lists the backups your devices keep on the server, to download or delete.
+        <strong>Upload a backup</strong> adds a file that every device then offers under <strong>Restore backup</strong>.
+      </p>
+    </Topic>
   </Task>
 </GuidePage>

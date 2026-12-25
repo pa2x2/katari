@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.library.membership
 
+import app.katari.entry.interactions.download.EntryLeavingDownloads
 import app.katari.entry.interactions.lifecycle.EntryLifecycleConsequenceFailure
 import app.katari.entry.interactions.merge.EntryMergeLockedMember
 import tachiyomi.domain.category.model.Category
@@ -10,8 +11,25 @@ import tachiyomi.domain.entry.model.Entry
 interface EntryLibraryMembershipFeature {
     suspend fun add(request: EntryLibraryAddRequest): EntryLibraryAddResult
 
-    suspend fun remove(entries: List<Entry>): EntryLibraryRemovalResult
+    /** What the person is asked before [entries] leave the library. */
+    suspend fun askRemoval(entries: List<Entry>): EntryLibraryRemovalQuestion
+
+    /**
+     * Takes the titles of [question] out of the library, with their downloads when [removeDownloads]. That answer only
+     * counts, and the next question only starts with it, where there was something downloaded to ask about.
+     */
+    suspend fun remove(question: EntryLibraryRemovalQuestion, removeDownloads: Boolean): EntryLibraryRemovalResult
 }
+
+/**
+ * @property entries every title that leaves, those of a merged entry included.
+ * @property removeDownloads whether deleting what can be deleted of [downloads] is picked to begin with.
+ */
+data class EntryLibraryRemovalQuestion(
+    val entries: List<Entry>,
+    val downloads: EntryLeavingDownloads,
+    val removeDownloads: Boolean,
+)
 
 data class EntryLibraryAddRequest(
     val entry: Entry,
@@ -64,7 +82,6 @@ sealed interface EntryLibraryRemovalResult {
 
     data class Removed(
         val entries: List<Entry>,
-        val downloadDecisionEntries: List<Entry>,
         val consequenceFailures: List<EntryLifecycleConsequenceFailure>,
     ) : EntryLibraryRemovalResult
 

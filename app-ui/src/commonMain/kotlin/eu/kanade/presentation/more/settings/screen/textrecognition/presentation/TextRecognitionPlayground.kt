@@ -71,7 +71,7 @@ internal fun TextRecognitionPlayground(
                 label = stringResource(MR.strings.action_choose_image),
                 onClick = onChooseImage,
                 modifier = Modifier.weight(1f),
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.Image,
             )
         }
@@ -198,6 +198,7 @@ private fun PlaygroundOutcome(
     approving?.let { models ->
         ModelArtifactDownloadApprovalDialog(
             artifacts = models,
+            purpose = MR.strings.models_read_text,
             onApprove = { approvals ->
                 approving = null
                 onApproveModels(approvals)

@@ -7,14 +7,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.model.ChapterListWalk
 
 class EntryChapterListWalkRepositoryImplTest {
@@ -40,16 +34,7 @@ class EntryChapterListWalkRepositoryImplTest {
                 sql = "INSERT INTO chapters(_id, entry_id, url, name) VALUES (2, 1, '/a', 'A'), (3, 1, '/b', 'B')",
                 parameters = 0,
             )
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
             val walks = EntryChapterListWalkRepositoryImpl(AndroidDatabaseHandler(db = database, driver = driver))
             val walk = ChapterListWalk(1, 1, "page-2", nextSourceOrder = 2, loaded = 1, total = 3)
 

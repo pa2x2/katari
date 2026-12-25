@@ -10,6 +10,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.feedback.StatusLine
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
@@ -52,7 +53,7 @@ internal fun LazyListScope.updatesLibraryUpdateItem(
             status = status,
             onClick = onClick,
             onCancel = onCancel,
-            modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+            modifier = itemMotion(fades = false),
         )
     }
 }
@@ -73,7 +74,7 @@ internal fun UpdatesLibraryUpdateHeader(
 ) {
     val update = status.update
     val progress = (update as? LibraryUpdateState.Running)?.progress
-    val latestFailed = status.otherDevice?.summary?.failed ?: status.failed
+    val latestFailed = status.otherDevice?.summary?.counts?.failed ?: status.failed
     StatusLine(
         onClick = onClick,
         modifier = modifier,
@@ -112,7 +113,7 @@ private fun RunningUpdateText(update: LibraryUpdateState.Running, results: Libra
             },
             results?.failed?.takeIf { it > 0 }?.let {
                 TonedSpan(
-                    text = pluralStringResource(MR.plurals.library_updates_failed, it, it),
+                    text = pluralStringResource(MR.plurals.failed_count, it, it),
                     tone = ContentTone.Error,
                     keepWhole = true,
                 )
@@ -135,7 +136,7 @@ private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus, failed: Int) {
         spans = listOfNotNull(
             TonedSpan(stringResource(MR.strings.updates_last_update_info, updatedAt)),
             TonedSpan(
-                text = pluralStringResource(MR.plurals.library_updates_failed, failed, failed),
+                text = pluralStringResource(MR.plurals.failed_count, failed, failed),
                 tone = ContentTone.Error,
                 keepWhole = true,
             ).takeIf { failed > 0 },

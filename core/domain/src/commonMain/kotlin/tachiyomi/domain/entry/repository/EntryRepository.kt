@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.repository
 
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +29,12 @@ interface EntryRepository {
     }
 
     fun getEntryByIdAsFlow(id: Long): Flow<Entry>
+
+    /**
+     * The reading mode the source of the series [seriesId] suggests: its own, or for a merge's main title the first of
+     * its other titles' in the merge's order; null when none suggests one.
+     */
+    fun observeSuggestedReadingMode(seriesId: Long): Flow<EntryReadingMode?>
 
     fun getEntriesByIdsAsFlow(entryIds: List<Long>): Flow<List<Entry>> {
         val entryFlows = entryIds.distinct().sorted().map { getEntryByIdAsFlow(it) }
@@ -66,8 +73,6 @@ interface EntryRepository {
 
     suspend fun getFavorites(): List<Entry>
 
-    suspend fun getNonFavoriteIds(entryIds: List<Long>): List<Long>
-
     suspend fun getFavoritesByProfile(profileId: Long): List<Entry>
 
     suspend fun getAllEntriesByProfile(profileId: Long): List<Entry>
@@ -81,6 +86,12 @@ interface EntryRepository {
         keepReadEntries: Boolean,
     ): List<Entry>
 
+    /**
+     * The other titles, of any profile and in the library or not, whose downloads are the same files as [entry]'s.
+     * [entry] itself may be deleted already.
+     */
+    suspend fun getEntriesSharingDownloads(entry: Entry): List<Entry>
+
     suspend fun getLibraryEntries(): List<Entry>
 
     fun getLibraryEntriesAsFlow(): Flow<List<Entry>>
@@ -92,14 +103,6 @@ interface EntryRepository {
     suspend fun getLibraryLastRead(profileId: Long): Map<Long, Long> = emptyMap()
 
     fun getFavoritesBySourceId(sourceId: Long): Flow<List<Entry>>
-
-    suspend fun getUpcomingEntries(
-        profileId: Long,
-        statuses: Set<Int>,
-        types: Set<EntryType>,
-        excludedCategories: List<Long>,
-        includedCategories: List<Long>,
-    ): Flow<List<Entry>>
 
     suspend fun resetViewerFlags(): Boolean
 

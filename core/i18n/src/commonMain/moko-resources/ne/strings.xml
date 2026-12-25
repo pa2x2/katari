@@ -136,7 +136,6 @@
     <string name="action_open_in_web_view">WebView मा खोल्नुहोस्</string>
     <string name="confirm_lock_change">परिवर्तन पुष्टि गर्न प्रमाणित गर्नुहोस्</string>
     <string name="label_default">पूर्वनिर्धारित</string>
-    <string name="pref_incognito_mode_summary">पढिएको इतिहास रोक्छ</string>
     <string name="pref_incognito_mode">गुप्त मोड</string>
     <string name="label_downloaded_only">डाउनलोड गरिएको मात्र</string>
     <string name="check_for_updates">अपडेटका लागि जाँच गर्नुहोस्</string>
@@ -149,7 +148,6 @@
     <string name="ext_updates_pending">विचाराधीन अपडेट्स</string>
     <string name="action_update">अपडेट</string>
     <string name="ext_update_all">सबै अपडेट गर्नुहोस्</string>
-    <string name="ext_obsolete">अप्रचलित</string>
     <string name="ext_pending">विचाराधीन</string>
     <string name="ext_installed">स्थापना गरियो</string>
     <string name="ext_trust">विश्वास</string>
@@ -196,10 +194,8 @@
     <string name="default_category">पूर्वनिर्धारित वर्ग</string>
     <string name="include">समावेश गर्नुहोस्: %s</string>
     <string name="ext_app_info">एप जानकारी</string>
-    <string name="untrusted_extension">अविश्वसनीय एक्सटेन्शन</string>
     <string name="exclude">समावेश नगर्नुहोस्: %s</string>
     <string name="ext_installer_pref">इंस्टलर</string>
-    <string name="untrusted_extension_message">खराब एक्सटेन्शनहरूले कुनै पनि भण्डारण लगइन प्रमाणहरू पढ्न वा मनमानी कोड कार्यान्वयन गर्न सक्छ। \n \nयस एक्सटेन्शनमा विश्वास गरेर तपाईंले यी जोखिमहरू स्वीकार गर्नुहुन्छ।</string>
     <string name="pref_show_navigation_mode_summary">रिडर खोलिएको बेला छोटकरीमा देखाउनुहोस्</string>
     <string name="pref_dual_page_invert_summary">यदि विभाजित चौडा पृष्ठहरूको प्लेसमेन्ट पढ्ने दिशासँग मेल खाँदैन</string>
     <string name="pref_show_reading_mode">पढ्ने मोड देखाउनुहोस्</string>
@@ -297,7 +293,6 @@
     <string name="pref_verbose_logging_summary">सिस्टम log मा verbose logs प्रिन्ट गर्नुहोस् (एपको कार्यसम्पादन घटाउँछ)</string>
     <string name="local_source">लोकल स्रोत</string>
     <string name="other_source">अन्य</string>
-    <string name="manga_from_library">पुस्तकालयबाट</string>
     <string name="tabs_header">ट्याबहरू</string>
     <string name="latest">नवीनतम</string>
     <string name="local_filter_order_by">द्वारा अर्डर गर्नुहोस्</string>
@@ -313,7 +308,6 @@
     <string name="no_results_found">कुनै परिणाम फेला परेन</string>
     <string name="pinned_sources">पिन गरिएको</string>
     <string name="action_global_search_query">ग्लोबल रूपमा \"%1$s\" खोज्नुहोस्</string>
-    <string name="unknown_author">अज्ञात लेखक</string>
     <string name="pref_clear_database">डेटाबेस खाली गर्नुहोस्</string>
     <string name="pref_verbose_logging">वर्बोज लगिङ</string>
     <string name="username">युजरनेम</string>
@@ -344,15 +338,12 @@
     <string name="page_list_empty_error">कुनै पृष्ठहरू फेला परेनन्</string>
     <string name="loader_not_implemented_error">स्रोत भेटिएन</string>
     <string name="clear_history_completed">इतिहास हटाइयो</string>
-    <string name="clear_history_confirmation">के तपाईँ निश्चित हुनुहुन्छ? सबै इतिहास हराउनेछ।</string>
-    <string name="transition_pages_error">पृष्ठहरू लोड हुन असफल भयो: %1$s</string>
     <string name="source_not_installed">स्रोत स्थापना गरिएको छैन: %1$s</string>
     <string name="migration_help_guide">स्रोत स्थानान्तरण गाइड</string>
     <string name="migration_selection_prompt">स्थानान्तरण गर्नको लागि स्रोत चयन गर्नुहोस्</string>
     <string name="error_saving_cover">आवरण सेभ गर्दा त्रुटि भयो</string>
     <string name="action_display_cover_only_grid">आवरण मात्र ग्रिड</string>
     <string name="error_sharing_cover">आवरण साझा गर्दा त्रुटि भयो</string>
-    <string name="confirm_delete_chapters">के तपाईँले चयन गर्नुभएको अध्यायहरू हटाउन चाहनुहुन्छ?</string>
     <string name="chapter_settings">अध्याय सेटिंग्स</string>
     <string name="action_set_as_default">पूर्वनिर्धारित रूपमा सेट गर्नुहोस्</string>
     <string name="confirm_set_image_as_cover">यो छवि आवरण को रूपमा राख्न चाहनुहुन्छ?</string>
@@ -384,7 +375,6 @@
     <string name="show_title">स्रोत शीर्षक</string>
     <string name="sort_by_source">स्रोत द्वारा</string>
     <string name="transition_current">हालको:</string>
-    <string name="error_no_match">कुनै मेल फेला परेन</string>
     <string name="source_unsupported">स्रोत समर्थित छैन</string>
     <string name="error_category_exists">सो नाम गरिएको वर्ग पहिले नै अवस्थित छ!</string>
     <string name="no_next_chapter">अर्को अध्याय भेटिएन</string>
@@ -411,13 +401,8 @@
     <string name="disabled_nav">असक्षम</string>
     <string name="action_sort_unread_count">नपढिएको संख्या</string>
     <string name="action_close">बन्द गर्नुहोस्</string>
-    <string name="action_sort_last_manga_update">पछिल्लो अपडेट जाँच</string>
-    <string name="delete_category_confirmation">के तपाई \"%s\" वर्ग हटाउन चाहनु हुन्छ?</string>
-    <string name="delete_category">वर्ग हटाउनुहोस्</string>
     <string name="action_search_hint">खोज्नुहोस्…</string>
-    <string name="action_remove_everything">सबै हटाउनुहोस्</string>
     <string name="pref_reader_summary">पढ्ने मोड, प्रदर्शन, नेभिगेसन</string>
-    <string name="pref_browse_summary">स्रोतहरू, एक्सटेन्शनहरू, ग्लोबल खोज</string>
     <string name="theme_lavender">ल्याभेन्डर</string>
     <string name="pref_app_language">एप को भाषा</string>
     <string name="pref_backup_summary">म्यानुअल र स्वचालित ब्याकअप, भण्डारण स्पेस</string>
@@ -435,7 +420,6 @@
     <string name="update_check_open">GitHub मा खोल्नुहोस्</string>
     <string name="error_saving_picture">तस्वीर बचत गर्न त्रुटि भयो</string>
     <string name="updates_last_update_info_just_now">भर्खरै</string>
-    <string name="pref_reset_viewer_flags_success">सबै रिडर सेटिंग्स रिसेट गरियो</string>
     <string name="crash_screen_restart_application">एप पुन: सुरु गर्नुहोस्</string>
     <string name="appwidget_updates_description">तपाईंको भर्खरै अपडेट गरिएको पुस्तकालय इन्ट्रीहरू हेर्नुहोस्</string>
     <string name="copied_to_clipboard_plain">क्लिपबोर्डमा प्रतिलिपि गरियो</string>
@@ -451,7 +435,6 @@
     <string name="update_already_running">एउटा अपडेट पहिले नै जारी छ</string>
     <string name="empty_screen">ल, यो के भयो</string>
     <string name="not_installed">स्थापना गरिएको छैन</string>
-    <string name="pref_reset_viewer_flags_summary">पढ्ने मोड र सबै श्रृङ्खलाहरूको अभिमुखीकरण रिसेट गर्दछ</string>
     <string name="are_you_sure">के तपाईँ निश्चित हुनुहुन्छ?</string>
     <string name="internal_error">आन्तरिक त्रुटि: थप जानकारीको लागि Crash logs जाँच गर्नुहोस्</string>
     <string name="download_notifier_cache_renewal">डाउनलोड्स जाँच गर्दै</string>
@@ -461,7 +444,6 @@
     <string name="source_empty_screen">कुनै स्रोत फेला परेन</string>
     <string name="label_overview_section">अवलोकन</string>
     <string name="not_applicable">N/A</string>
-    <string name="remove_manga">तपाईं आफ्नो पुस्तकालयबाट \"%s\" हटाउन लाग्दै हुनुहुन्छ</string>
     <string name="pref_reset_user_agent_string">पूर्वनिर्धारित user agent string रिसेट गर्नुहोस्</string>
     <string name="seconds_short">%dसे</string>
     <string name="minute_short">%dमि</string>
@@ -518,10 +500,8 @@
     <string name="onboarding_permission_notifications_description">पुस्तकालय अपडेट्स र थपका लागि सूचना प्राप्त गर्नुहोस्।</string>
     <string name="onboarding_storage_help_info">पुरानो संस्करणबाट अपडेट गर्दै र के चयन गर्ने निश्चित छैन? थप जानकारीको लागि भण्डारण गाइड हेर्नुहोस्।</string>
     <string name="onboarding_permission_ignore_battery_opts">ब्याकग्राउण्ड ब्याट्री प्रयोग</string>
-    <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेन्शनहरू रद्द गर्नुहोस्</string>
     <string name="action_apply">अप्लाई</string>
     <string name="pref_storage_location">भण्डारण स्थान</string>
-    <string name="manga_interval_expected_update">नयाँ अध्यायहरू लगभग %1$s मा रिलीज हुने भविष्यवाणी गरिएको छ, हरेक %2$s को वरिपरि जाँच गर्दै।</string>
     <string name="manga_interval_expected_update_soon">छिटै</string>
     <string name="manga_interval_custom_amount">कस्टम अपडेट फ्रिक्वेन्सी:</string>
     <string name="exclude_scanlators">स्क्यानलेटर समावेश नगर्नुहोस्</string>
@@ -556,7 +536,6 @@
     <string name="onboarding_permission_crash_reports_description">विकासकर्ताहरूलाई अज्ञात Crash logs पठाउनुहोस्।</string>
     <string name="ext_confirm_remove">एक्सटेन्शन हटाउने हो?</string>
     <string name="remove_private_extension_message">के तपाई साँच्चै \"%s\" एक्सटेन्शन हटाउन चाहनुहुन्छ?</string>
-    <string name="pref_incognito_mode_extension_summary">एक्सटेन्शनमा पढिएको इतिहास रोक्नुहोस्</string>
     <string name="theme_monochrome">मोनोक्रोम</string>
     <string name="export">निर्यात</string>
     <string name="library_list">पुस्तकालय सूची</string>
@@ -572,7 +551,6 @@
     <string name="clear_database_text">तपाईं डाटाबेसबाट इन्ट्रीहरू हटाउन लाग्दै हुनुहुन्छ</string>
     <string name="storage_failed_to_create_download_directory">डाउनलोड directory सिर्जना गर्न असफल भयो</string>
     <string name="theme_catppuccin">क्याटपुचिन</string>
-    <string name="pref_display_images_description">mangaको विवरणहरूमा तस्वीर देखाउनुहोस</string>
     <string name="migrationConfigScreen.selectedHeader">चयन गरिएको</string>
     <string name="migrationConfigScreen.availableHeader">उपलब्ध</string>
     <string name="migrationConfigScreen.selectNoneLabel">कुनै पनि चयन नगर्नुहोस्</string>

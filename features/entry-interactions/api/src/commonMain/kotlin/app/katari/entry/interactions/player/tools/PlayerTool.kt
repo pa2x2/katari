@@ -18,6 +18,7 @@ enum class PlayerTool(val title: StringResource) {
     Rotate(MR.strings.anime_playback_rotate),
     Picture(MR.strings.anime_playback_picture),
     Episodes(MR.strings.action_view_episodes),
+    Library(MR.strings.add_to_library),
     FullScreen(MR.strings.full_screen),
     OpenInWebView(MR.strings.action_open_in_web_view),
     OpenInBrowser(MR.strings.action_open_in_browser),
@@ -28,7 +29,8 @@ enum class PlayerTool(val title: StringResource) {
         val catalogue = ViewerToolCatalogue(
             default = ViewerToolLayout(
                 topBar = listOf(Lock, PictureInPicture, Settings),
-                bottomRow = listOf(Speed, Subtitles, Rotate, Picture, Episodes, FullScreen),
+                // Library stands where Episodes does, as no title has both
+                bottomRow = listOf(Speed, Subtitles, Rotate, Picture, Episodes, Library, FullScreen),
                 menu = listOf(OpenInWebView, OpenInBrowser, Share),
                 notShown = emptyList(),
             ),

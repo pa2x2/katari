@@ -4,8 +4,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.cornerRadius
-import app.katari.presentation.kit.widget.WidgetMetrics
 import tachiyomi.presentation.widget.R
+import tachiyomi.presentation.widget.WidgetMetrics
 
 fun GlanceModifier.appWidgetBackgroundRadius(): GlanceModifier {
     return this.cornerRadius(R.dimen.appwidget_background_radius)

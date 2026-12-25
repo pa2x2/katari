@@ -23,8 +23,8 @@ import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.coverlayout.rememberSourceCoverSizing
+import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.presentation.core.util.collectAsLazyPagingItems
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.ScreenFrame
@@ -48,13 +48,19 @@ import eu.kanade.presentation.browse.components.BrowseFeedNameDialog
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
+import eu.kanade.presentation.browse.components.LooseLocalFilesNotice
+import eu.kanade.presentation.browse.components.entryOpenLabel
+import eu.kanade.presentation.browse.components.localSourceGuide
+import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.browse.listsSingleTitles
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
@@ -62,15 +68,14 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.changeLabels
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActions
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
-import eu.kanade.tachiyomi.ui.entry.search.EntryGenreSearchOrigin
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.receiveAsFlow
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -85,7 +90,9 @@ data class CatalogScreen(
     private val addsFeed: Boolean = false,
     /** The feed preset whose search and filters the screen opens with, from a feed's Open in source. */
     private val preset: SourceFeedPreset? = null,
-) : Screen(), AssistContentScreen, EntryGenreSearchOrigin {
+    /** The genre the screen opens searching for, picked in the source's filters or, where they lack it, as text. */
+    private val genre: String? = null,
+) : Screen(), AssistContentScreen {
 
     private var assistUrl: String? = null
 
@@ -98,10 +105,13 @@ data class CatalogScreen(
             return
         }
 
+        // What was last listed, so a search typed here is back when the system restores the page after ending the app
+        var listed by rememberSaveable { mutableStateOf<String?>(null) }
         val viewModel = assistedMetroViewModel<CatalogViewModel, CatalogViewModel.Factory> {
             create(
                 sourceId = sourceId,
-                listingQuery = listingQuery,
+                listingQuery = listed ?: listingQuery,
+                initialGenre = genre.takeIf { listed == null },
                 migrationEntryType = null,
                 initialFilterSnapshot = preset?.filters.orEmpty(),
                 initialPresetId = preset?.id,
@@ -110,6 +120,7 @@ data class CatalogScreen(
             )
         }
         val state by viewModel.state.collectAsState()
+        LaunchedEffect(state.listing) { listed = state.listing.query }
         val feedsEnabled = viewModel.feedsEnabled
 
         val navigator = LocalNavigator.currentOrThrow
@@ -129,6 +140,7 @@ data class CatalogScreen(
             return
         }
 
+        val opener = rememberEntryOpener()
         val scope = rememberCoroutineScope()
         val haptic = LocalHapticFeedback.current
         val snackbarHostState = remember { SnackbarHostState() }
@@ -137,6 +149,13 @@ data class CatalogScreen(
         val sourcePreferencesDestination = remember { graph.sourcePreferencesDestination }
 
         val catalogList = viewModel.catalogPagerFlowFlow.collectAsLazyPagingItems()
+        val isLocalSource = sourceId == LOCAL_SOURCE_ID
+        val localFolder = if (isLocalSource) {
+            rememberLocalFolderContents(loading = catalogList.loadState.refresh is LoadState.Loading)
+        } else {
+            null
+        }
+        val openLocalSourceGuide = localSourceGuide()
         CatalogScreenEventsEffect(
             viewModel = viewModel,
             snackbarHostState = snackbarHostState,
@@ -188,11 +207,8 @@ data class CatalogScreen(
         }
 
         LaunchedEffect(feedsEnabled, state.dialog) {
-            if (!feedsEnabled) {
-                if (state.dialog is CatalogViewModel.Dialog.SavePreset) {
-                    viewModel.dismissDialog()
-                }
-                presetPendingDeletion = null
+            if (!feedsEnabled && (state.dialog as? CatalogViewModel.Dialog.SavePreset)?.addsFeed == true) {
+                viewModel.dismissDialog()
             }
         }
 
@@ -213,6 +229,7 @@ data class CatalogScreen(
                 CatalogImmersiveContent(
                     catalogList = catalogList,
                     immersiveModel = immersiveModel,
+                    sourceId = sourceId,
                     sourceName = viewModel.sourceName,
                     snackbarHostState = snackbarHostState,
                     onExitImmersive = { immersiveMode = false },
@@ -224,6 +241,15 @@ data class CatalogScreen(
                 )
             }
         } else {
+            var showSingleTitles by rememberSaveable { mutableStateOf(false) }
+            if (showSingleTitles) {
+                SourceSingleTitlesDialog(
+                    sourceId = sourceId,
+                    sourceName = viewModel.sourceName,
+                    onDismissRequest = { showSingleTitles = false },
+                )
+            }
+            val listsSingleTitles = catalogList.listsSingleTitles()
             val layout by collectSourceLayout(viewModel.sourcePreferences, sourceId)
             val sizing = rememberSourceCoverSizing(viewModel.sourcePreferences, sourceId, layout)
             val displayAction = rememberCoverLayoutAction(layout.displayMode) {
@@ -247,13 +273,13 @@ data class CatalogScreen(
                             navigateUp = navigateUp,
                             onWebViewClick = onWebViewClick,
                             onSettingsClick = onSettingsClick,
+                            onGuideClick = openLocalSourceGuide.takeIf { isLocalSource },
                             onLongPressActionsClick = {
                                 navigator.push(BrowseLongPressActionsScreen(sourceId))
                             },
+                            onSingleTitlesClick = { showSingleTitles = true }.takeIf { listsSingleTitles },
                             onSearch = viewModel::search,
-                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf {
-                                feedsEnabled && state.searchCanBeSaved
-                            },
+                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf { state.searchCanBeSaved },
                             onAddSearchAsFeed = { viewModel.showSaveSearchDialog(addsFeed = true) }.takeIf {
                                 feedsEnabled && state.searchCanBeSaved
                             },
@@ -274,6 +300,9 @@ data class CatalogScreen(
                                 onListingChange = viewModel::setListing,
                                 onSearchButtonClick = viewModel::onSearchButtonClick,
                             )
+                        }
+                        localFolder?.looseChapters?.size?.takeIf { it > 0 }?.let { count ->
+                            AppBarExtension { LooseLocalFilesNotice(count) }
                         }
                         if (state.listing is CatalogViewModel.Listing.Search && appliedFilterLabels.isNotEmpty()) {
                             AppBarExtension {
@@ -303,6 +332,7 @@ data class CatalogScreen(
                     CatalogContent(
                         catalogList = catalogList,
                         sourceId = sourceId,
+                        localFolder = localFolder,
                         sizing = sizing,
                         displayMode = layout.displayMode,
                         sourceItemOrientation = viewModel.sourceItemOrientation,
@@ -310,8 +340,7 @@ data class CatalogScreen(
                         snackbarHostState = snackbarHostState,
                         contentPadding = paddingValues,
                         onItemClick = { item ->
-                            val entryId = (item as CatalogListItem.EntryItem).entry.id
-                            navigator.push(EntryScreen(entryId, fromSource = true))
+                            opener.open(item.entry, fromSource = true)
                         },
                         onItemLongClick = { item ->
                             scope.launch {
@@ -319,6 +348,9 @@ data class CatalogScreen(
                                     viewModel.onItemLongClick(item)
                                 }
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (outcome == BrowseLongPressOutcome.OpenDetails) {
+                                    navigator.push(EntryScreen(item.entry.id, fromSource = true))
+                                }
                                 if (outcome == BrowseLongPressOutcome.StartImmersive) {
                                     val selectedIndex = (0 until catalogList.itemCount).firstOrNull { index ->
                                         val candidate = catalogList.peek(index)?.value
@@ -345,6 +377,7 @@ data class CatalogScreen(
                                     },
                                     onMergeWith = { viewModel.showMergeTargetPicker(entryItem) }
                                         .takeIf { chooser.offersMergeWith },
+                                    openLabel = entryOpenLabel(chooser.entry),
                                     onOpen = {
                                         viewModel.dismissDialog()
                                         navigator.push(EntryScreen(chooser.entry.id, fromSource = true))
@@ -361,11 +394,13 @@ data class CatalogScreen(
         }
 
         MergeWithSheets(viewModel.mergeWith, snackbarHostState)
+        CategoryEditReturnEffect(viewModel.categoryEditReturn)
         val onDismissRequest = viewModel::dismissDialog
-        val draftPreset = if (feedsEnabled) viewModel.draftPreset() else null
-        val draftCustomPreset = if (feedsEnabled) viewModel.draftCustomPreset() else null
+        val draftPreset = viewModel.draftPreset()
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
+                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
+                val presetChanged = viewModel.isDraftPresetChanged()
                 SourceFilterDialog(
                     onDismissRequest = {
                         filterFocusPath = null
@@ -375,24 +410,21 @@ data class CatalogScreen(
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.throwable?.message,
-                    presetActions = if (feedsEnabled) {
-                        SourceFilterPresetActions(
-                            presets = viewModel.feedPresets(),
-                            currentPresetId = draftPreset?.id,
-                            currentPresetName = draftPreset?.displayName(),
-                            onApply = viewModel::applyPreset,
-                            onEdit = viewModel::showEditPresetDialog,
-                            onDelete = { presetPendingDeletion = it },
-                            canDelete = viewModel::canDeletePreset,
-                            onSaveAsNew = { viewModel.showSavePresetDialog() },
-                            onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
-                        )
-                    } else {
-                        null
-                    },
+                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
+                    presetActions = SourceFilterPresetActions(
+                        presets = viewModel.feedPresets(),
+                        currentPresetId = draftPreset?.id,
+                        currentPresetName = draftPreset?.displayName(),
+                        currentPresetChanged = presetChanged,
+                        onApply = viewModel::applyPreset,
+                        onEdit = viewModel::showEditPresetDialog,
+                        onDelete = { presetPendingDeletion = it },
+                        canDelete = viewModel::canDeletePreset,
+                        onSaveAsNew = { viewModel.showSavePresetDialog() },
+                        onUpdateCurrent = if (presetChanged) viewModel::showUpdateCurrentPresetDialog else null,
+                    ),
                     focusPath = filterFocusPath,
-                    onReset = viewModel::resetFilters,
+                    onReset = { viewModel.resetFilters(leavesPreset = true) },
                     onResetGroup = viewModel::resetFilterGroup,
                     pendingFilterEdits = state.pendingFilterEdits,
                     draftQuery = state.draftSearchQuery,
@@ -420,7 +452,7 @@ data class CatalogScreen(
                     onRetry = viewModel::retryFilterLoad,
                 )
             }
-            is CatalogViewModel.Dialog.SavePreset -> if (feedsEnabled) {
+            is CatalogViewModel.Dialog.SavePreset -> {
                 BrowseFeedNameDialog(
                     title = when {
                         dialog.addsFeed -> MR.strings.browse_feed_add
@@ -436,10 +468,11 @@ data class CatalogScreen(
                     confirmLabel = if (dialog.addsFeed) MR.strings.action_add else MR.strings.action_save,
                     initialValue = dialog.name,
                     initialChronological = dialog.chronological,
+                    forFeeds = feedsEnabled,
                     duplicateName = { name ->
                         viewModel.hasPresetName(name, excludingPresetId = dialog.presetId)
                     },
-                    onDismissRequest = onDismissRequest,
+                    onDismissRequest = viewModel::dismissPresetDialog,
                     onConfirm = viewModel::savePreset,
                 )
             }
@@ -460,14 +493,10 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
             CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
             is CatalogViewModel.Dialog.RemoveEntry -> {
-                RemoveMangaDialog(
+                LibraryRemovalDialog(
+                    removal = dialog.removal,
                     onDismissRequest = onDismissRequest,
-                    onConfirm = {
-                        viewModel.changeFavorite(
-                            CatalogListItem.EntryItem(dialog.entry, viewModel.sourceItemOrientation),
-                        )
-                    },
-                    mangaToRemove = dialog.entry,
+                    onConfirm = { removeDownloads -> viewModel.removeFromLibrary(dialog.removal, removeDownloads) },
                 )
             }
             is CatalogViewModel.Dialog.DuplicateEntry -> {
@@ -489,8 +518,12 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.ChangeEntryCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
+                    added = dialog.added,
                     onDismissRequest = onDismissRequest,
-                    onEditCategories = { navigator.push(CategoryScreen()) },
+                    onEditCategories = { picked ->
+                        viewModel.leaveToEditCategories(dialog.entry, picked)
+                        navigator.push(CategoryScreen())
+                    },
                     onConfirm = { include, _ ->
                         viewModel.addFavorite(dialog.entry, include)
                     },
@@ -512,7 +545,6 @@ data class CatalogScreen(
         }
 
         presetPendingDeletion
-            ?.takeIf { feedsEnabled }
             ?.let { presetId -> viewModel.feedPresets().firstOrNull { it.id == presetId } }
             ?.let { preset ->
                 DeleteBrowsePresetDialog(
@@ -521,27 +553,5 @@ data class CatalogScreen(
                     onConfirm = { viewModel.removePreset(preset.id) },
                 )
             }
-
-        LaunchedEffect(Unit) {
-            queryEvent.receiveAsFlow()
-                .collectLatest {
-                    when (it) {
-                        is SearchType.Genre -> viewModel.searchGenre(it.txt)
-                        is SearchType.Text -> viewModel.search(it.txt)
-                    }
-                }
-        }
-    }
-
-    override suspend fun search(query: String) = queryEvent.send(SearchType.Text(query))
-    override suspend fun searchGenre(name: String) = queryEvent.send(SearchType.Genre(name))
-
-    companion object {
-        private val queryEvent = Channel<SearchType>()
-    }
-
-    sealed class SearchType(val txt: String) {
-        class Text(txt: String) : SearchType(txt)
-        class Genre(txt: String) : SearchType(txt)
     }
 }

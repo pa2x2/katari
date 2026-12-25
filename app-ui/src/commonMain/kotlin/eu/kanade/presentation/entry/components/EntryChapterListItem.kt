@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.FileDownloadOff
 import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.presentation.kit.list.ChapterCopies
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.SwipeAction
 import app.katari.presentation.kit.list.SwipeActionsRow
@@ -20,6 +21,7 @@ import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.surface.pulsingHighlight
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import eu.kanade.presentation.entry.EntryTypePresentation
+import eu.kanade.presentation.entry.chapterStateLabels
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -33,9 +35,13 @@ fun EntryChapterListItem(
     date: String?,
     readProgress: String?,
     scanlator: String?,
+    /** Null while the list is in one language. */
+    language: String?,
     kind: String?,
     summary: String?,
     preview: (@Composable (Modifier) -> Unit)?,
+    previewAspectRatio: Float?,
+    previewSlotAspectRatio: Float?,
     onPreviewClick: (() -> Unit)?,
     read: Boolean,
     duration: String?,
@@ -44,6 +50,7 @@ fun EntryChapterListItem(
     downloadIndicatorEnabled: Boolean,
     downloadStateProvider: () -> EntryDownloadState,
     downloadProgressProvider: () -> Int,
+    downloadFailureProvider: () -> String?,
     modifier: Modifier = Modifier,
     presentation: EntryTypePresentation = null.entryTypePresentation(),
     chapterSwipeStartAction: LibraryPreferences.ChapterSwipeAction,
@@ -61,6 +68,10 @@ fun EntryChapterListItem(
     origin: String? = null,
     copies: ChapterCopies? = null,
     depth: Int = 0,
+    hasMusic: Boolean = false,
+    /** Null for a chapter that can be read; a locked one can't be downloaded, so it has no download swipe. */
+    lock: ChapterLock? = null,
+    note: String? = null,
 ) {
     val start = swipeAction(
         action = chapterSwipeStartAction,
@@ -69,7 +80,7 @@ fun EntryChapterListItem(
         downloadState = downloadStateProvider(),
         presentation = presentation,
         onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
-    )
+    ).takeUnless { lock != null && chapterSwipeStartAction == LibraryPreferences.ChapterSwipeAction.Download }
     val end = swipeAction(
         action = chapterSwipeEndAction,
         read = read,
@@ -77,7 +88,7 @@ fun EntryChapterListItem(
         downloadState = downloadStateProvider(),
         presentation = presentation,
         onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
-    )
+    ).takeUnless { lock != null && chapterSwipeEndAction == LibraryPreferences.ChapterSwipeAction.Download }
 
     val work = workProvider()
     SwipeActionsRow(start = start, end = end) {
@@ -104,22 +115,29 @@ fun EntryChapterListItem(
             duration = duration,
             progress = readProgress,
             scanlator = scanlator,
+            language = language,
             kind = kind,
             summary = summary,
             preview = preview,
+            previewAspectRatio = previewAspectRatio,
+            previewSlotAspectRatio = previewSlotAspectRatio,
             onPreviewClick = onPreviewClick,
-            unreadLabel = stringResource(presentation.unconsumedIndicatorLabel),
+            stateLabels = presentation.chapterStateLabels(),
             selected = selected,
             depth = depth,
             origin = origin,
             copies = copies,
             onLongClick = onLongClick,
-            workMarks = chapterWorkMarks(work),
+            workMarks = chapterWorkMarks(work, enabled = downloadIndicatorEnabled),
+            hasMusic = hasMusic,
+            lock = lock,
+            note = note,
             trailing = {
                 EntryChapterDownloadIndicator(
                     enabled = downloadIndicatorEnabled,
                     downloadStateProvider = downloadStateProvider,
                     downloadProgressProvider = downloadProgressProvider,
+                    downloadFailureProvider = downloadFailureProvider,
                     onClick = onDownloadClick,
                     work = work,
                     downloadElsewhere = downloadElsewhere,

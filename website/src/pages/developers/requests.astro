@@ -1,0 +1,231 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Path from "../../guide/Path.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const get = `
+private suspend fun fetch(url: String): Document =
+    client.newCall(GET(url, headers)).awaitSuccess().asJsoup()
+`;
+
+const imports = `
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.network.interceptor.rateLimit
+import eu.kanade.tachiyomi.source.entry.util.asJsoup
+`;
+
+const referer = `
+override fun headersBuilder() = super.headersBuilder()
+    .add("Referer", "$baseUrl/")
+`;
+
+const limit = `
+override val client: OkHttpClient by lazy {
+    network.client.newBuilder().rateLimit(2).build()
+}
+`;
+
+const json = `
+private val json: Json by injectLazy()
+
+private suspend fun search(url: String): SearchResponse {
+    val body = client.newCall(GET(url, headers)).awaitSuccess().body.string()
+    return json.decodeFromString(body)
+}
+`;
+
+const signIn = `
+override val client: OkHttpClient by lazy {
+    network.client.newBuilder()
+        .addInterceptor { chain ->
+            val response = chain.proceed(chain.request())
+            if (response.request.url.encodedPath == "/login") {
+                response.close()
+                throw SignInRequiredException("$baseUrl/login")
+            }
+            response
+        }
+        .build()
+}
+`;
+
+const script = `
+private val scripts: JavaScriptEngine by injectLazy()
+
+private suspend fun imageKey(code: String): String = scripts.evaluate(code)
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="requests"
+  lead="A source loads its pages with Katari's own HTTP client, which already handles cookies, Cloudflare and the user's network settings."
+>
+  <Task id="network" title="Send requests">
+    <p>Most sources need one function that loads a page and parses it:</p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={get} />
+    <p>It uses these imports, with <code>rateLimit</code> for the client:</p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={imports} />
+
+    <Topic id="headers" title="Send a Referer or another header">
+      <p>Override <code>headersBuilder()</code>, and pass <code>headers</code> to every request:</p>
+      <Snippet lang="kotlin" file="ExampleComics.kt" code={referer} />
+      <p>Katari sends the same headers with covers and chapter stills.</p>
+    </Topic>
+
+    <Topic id="rate-limit" title="Limit how often you ask">
+      <p>
+        Library updates and downloads ask for many titles at once, so set a limit even if browsing feels fine without one. This one allows
+        two requests a second:
+      </p>
+      <Snippet lang="kotlin" file="ExampleComics.kt" code={limit} />
+      <Members>
+        <Member id="rate-limit-all" signature="fun OkHttpClient.Builder.rateLimit(permits: Int, period: Duration = 1.seconds)">
+          At most <code>permits</code> requests in each <code>period</code>, a <code>kotlin.time.Duration</code>.
+        </Member>
+        <Member id="rate-limit-host" signature="fun OkHttpClient.Builder.rateLimitHost(url: String, permits: Int, period: Duration = 1.seconds)">
+          The same for requests to one host. If <code>url</code> isn't a valid address, the limit covers every host.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="json" title="Read JSON from an API">
+      <p>Decode it with the instance Katari provides. <code>SearchResponse</code> is your own <code>@Serializable</code> class:</p>
+      <Snippet lang="kotlin" file="ExampleComics.kt" code={json} />
+      <p>
+        It ignores keys your class doesn't have, so fields the site adds later don't break it. A missing nullable field reads as null.
+      </p>
+    </Topic>
+
+    <Topic id="request-functions" title="All the request functions">
+      <p>These are in <code>eu.kanade.tachiyomi.network</code>.</p>
+      <Members>
+        <Member id="request-get" signature="fun GET(url: String, headers: Headers = DEFAULT_HEADERS, cache: CacheControl = DEFAULT_CACHE_CONTROL): Request">
+          <code>url</code> can also be an <code>HttpUrl</code>. By default it adds no headers and accepts a cached
+          response up to 10 minutes old. Pass <code>CacheControl.FORCE_NETWORK</code> for a fresh one.
+        </Member>
+        <Member id="request-post" signature="fun POST(url: String, headers: Headers = DEFAULT_HEADERS, body: RequestBody = DEFAULT_BODY, cache: CacheControl = DEFAULT_CACHE_CONTROL): Request">
+          Left out, <code>body</code> is an empty form. <code>PUT</code> and <code>DELETE</code> take the same parameters.
+        </Member>
+        <Member id="call-await-success" signature="suspend fun Call.awaitSuccess(): Response">
+          Sends the request. If the status isn't 2xx, it closes the response and throws <code>HttpException</code>.
+        </Member>
+        <Member id="call-await" signature="suspend fun Call.await(): Response">Sends the request and returns the response, whatever its status.</Member>
+        <Member id="client-get" signature="suspend fun OkHttpClient.get(url: String, headers: Headers = DEFAULT_HEADERS, cache: CacheControl = DEFAULT_CACHE_CONTROL): Response">
+          Short for <code>newCall(GET(url, headers, cache)).awaitSuccess()</code>, and takes an <code>HttpUrl</code> too.
+          <code>post</code> does the same for <code>POST</code>, with the address only as a <code>String</code>.
+        </Member>
+      </Members>
+    </Topic>
+  </Task>
+
+  <Task id="client" title="What the client does for you">
+    <p>
+      Build on <code>network.client</code> with <code>newBuilder()</code> instead of making a client of your own, and leave its socket
+      factory and DNS alone. It has:
+    </p>
+    <ul>
+      <li>Katari's cookies, shared with <strong>WebView</strong>.</li>
+      <li>A 5 MiB cache.</li>
+      <li>30 seconds to connect and to read, and 2 minutes for a whole call.</li>
+      <li>The user's <strong>DNS over HTTPS</strong> choice from <Path>Settings › Advanced</Path>.</li>
+      <li>Katari's user agent, on any request that has none.</li>
+    </ul>
+
+    <Topic id="cloudflare" title="Sites behind Cloudflare">
+      <p>
+        Katari passes the check in a hidden WebView and repeats the request. Don't add a workaround of your own.
+      </p>
+      <p>
+        If the check needs a person, the user sees <strong>Failed to bypass Cloudflare</strong> and solves it in <strong>WebView</strong>,
+        as <a href="/docs/troubleshooting/#verify">Troubleshooting</a> describes.
+      </p>
+    </Topic>
+
+    <Topic id="errors" title="When a request fails">
+      <p>
+        Let the exception through. Katari explains the <code>IOException</code>s OkHttp throws in its own words, and shows an
+        <code>HttpException</code> as <strong>HTTP 404, check website in WebView</strong>.
+      </p>
+    </Topic>
+
+    <Topic id="local-network" title="A server on the user's network" platform="Android">
+      <p>
+        Katari asks for Android's local network permission when a source connects to such an address. Without it the connection fails with
+        <code>LocalNetworkAccessDeniedException</code>, an <code>IOException</code> the user sees.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="sign-in" title="Ask the user to sign in">
+    <p>
+      When the site wants an account, throw <code>SignInRequiredException(url)</code> with the address of its sign-in page. Any of the
+      source's calls may throw it, and so may an interceptor, which then covers every request:
+    </p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={signIn} />
+    <p>
+      Wherever Katari shows the source's errors, it then says <strong>Sign in to</strong> with the source's name, and has a <strong>Sign in</strong> button that opens
+      <code>url</code> in <strong>WebView</strong>. The source's client shares WebView's cookies, so once the user comes back Katari tries
+      again.
+    </p>
+
+    <Topic id="web-storage-login" title="The site keeps its login in web storage">
+      <p>
+        Some sites sign in without a cookie and keep a token in <code>localStorage</code>, which the client never sees. Add
+        <a href="/developers/capabilities/#site-storage"><code>SiteStorageSource</code></a> to read it after the user signs in.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="services" title="Use Katari's own objects">
+    <p>
+      <code>injectLazy()</code>, from <code>uy.kohesive.injekt</code>, gives you Katari's instance of a type. This one runs a site's
+      obfuscated script and returns its result:
+    </p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={script} />
+    <p>These are the types you can ask for:</p>
+    <Members>
+      <Member id="service-network" signature="class NetworkHelper">
+        Sources already have it as <code>network</code>. Its <code>client</code> is <a href="#client">the client</a> sources build on, and
+        <code>defaultUserAgentProvider()</code> returns the user agent from Katari's settings.
+      </Member>
+      <Member id="service-json" signature="sealed class Json">
+        kotlinx.serialization's JSON, with <code>ignoreUnknownKeys = true</code> and <code>explicitNulls = false</code>.
+      </Member>
+      <Member id="service-protobuf" signature="sealed class ProtoBuf">kotlinx.serialization's default <code>ProtoBuf</code>.</Member>
+      <Member id="service-javascript" signature="abstract class JavaScriptEngine">
+        Has one method, <code>evaluate(script)</code>, described in <a href="#javascript">Run a script</a>.
+      </Member>
+      <Member id="service-application" signature="open class Application">Katari's application. <code>Context</code> returns the same.</Member>
+      <Member id="service-preferences" signature="interface EntryPreferenceProvider">
+        Where <code>getSourcePreferences()</code> reads from. Use that function instead, as
+        <a href="/developers/capabilities/#settings">Settings</a> shows.
+      </Member>
+    </Members>
+
+    <Topic id="javascript" title="Run a script">
+      <Members>
+        <Member id="javascript-evaluate" signature="suspend fun <T> evaluate(script: String): T">
+          Returns the script's value: a <code>String</code>, <code>Int</code>, <code>Double</code>, <code>Boolean</code> or null, or an
+          <code>Array&lt;Any?&gt;</code> of these. Promise callbacks run before it returns. Every call starts afresh, so nothing carries
+          over to the next.
+        </Member>
+      </Members>
+      <p>
+        The script runs in QuickJS, without a page. If it needs one, see <a href="/developers/web-pages/">Sites that need scripts</a>.
+      </p>
+    </Topic>
+
+    <Topic id="injekt-errors" title="When Injekt throws">
+      <p>
+        Asking for a type Katari doesn't provide throws <code>InjektionException</code>. Registering a type of your own, or asking by key or for a logger,
+        throws <code>UnsupportedOperationException</code>. Create your own objects in the source instead.
+      </p>
+    </Topic>
+  </Task>
+</GuidePage>

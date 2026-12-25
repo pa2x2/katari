@@ -62,20 +62,31 @@ class GetEntryWithChapters(
     suspend fun awaitChapters(
         entry: Entry,
         bypassMerge: Boolean = false,
-        applyScanlatorFilter: Boolean = false,
-    ): List<EntryChapter> = awaitMerged(entry, bypassMerge, applyScanlatorFilter).chapters
+        leaveOutHidden: Boolean = false,
+    ): List<EntryChapter> = awaitMerged(entry, bypassMerge, leaveOutHidden).chapters
 
-    /** [entry]'s chapters, every title's when it is a merge, with how its titles relate. */
+    /**
+     * [entry]'s chapters, every title's when it is a merge, with how its titles relate. [keptChapterId] stays when
+     * [leaveOutHidden] would leave it out, so a chapter opened directly, such as from a notification, still opens.
+     */
     suspend fun awaitMerged(
         entry: Entry,
         bypassMerge: Boolean = false,
-        applyScanlatorFilter: Boolean = false,
+        leaveOutHidden: Boolean = false,
+        keptChapterId: Long? = null,
     ): MergedChapters {
         val ownership = childOwnership.takeUnless { bypassMerge }?.resolveChildOwnership(entry.profileId, entry.id)
         val orderedOwners = ownership?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
         val chapters = orderedOwners
             .map { owner ->
-                entryChapterRepository.getChaptersByEntryIdAwait(owner.id, applyScanlatorFilter)
+                val chapters = entryChapterRepository.getChaptersByEntryIdAwait(owner.id, leaveOutHidden)
+                if (keptChapterId == null || chapters.any { it.id == keptChapterId }) {
+                    chapters
+                } else {
+                    chapters + listOfNotNull(
+                        entryChapterRepository.getChapterById(keptChapterId)?.takeIf { it.entryId == owner.id },
+                    )
+                }
             }
             .mergedByMember(entry)
         val memberIds = orderedOwners.map(Entry::id)
@@ -95,15 +106,15 @@ class GetEntryWithChapters(
     }
 
     /**
-     * [visibleEntry]'s chapters in the order they are read on from [current], open in a viewer; with
-     * [deduplicateByNumber], one copy of each number per title ([withoutDuplicateNumbers]).
+     * [visibleEntry]'s chapters its list doesn't hide, in the order they are read on from [current], open in a viewer;
+     * with [deduplicateByNumber], one copy of each number per title ([withoutDuplicateNumbers]).
      */
     suspend fun awaitReadingOnFrom(
         visibleEntry: Entry,
         current: EntryChapter,
         deduplicateByNumber: Boolean,
     ): List<EntryChapter> {
-        val merged = awaitMerged(visibleEntry)
+        val merged = awaitMerged(visibleEntry, leaveOutHidden = true, keptChapterId = current.id)
         val ordered = merged.chapters.sortedForReading(visibleEntry, merged.viewing(visibleEntry, current))
         return if (deduplicateByNumber) ordered.withoutDuplicateNumbers(current) else ordered
     }

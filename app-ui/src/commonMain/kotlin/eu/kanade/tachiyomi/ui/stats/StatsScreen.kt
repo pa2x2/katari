@@ -30,7 +30,7 @@ import eu.kanade.presentation.more.stats.StatsScreenContent
 import eu.kanade.presentation.more.stats.StatsScreenState
 import eu.kanade.presentation.more.stats.components.formatStatisticsWindow
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.stats.earlier.StatisticsEarlierActivityScreen
@@ -47,6 +47,7 @@ class StatsScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val graph = LocalAppUiGraph.current
 
         val viewModel = metroViewModel<StatsViewModel>()
@@ -135,9 +136,9 @@ class StatsScreen : Screen() {
                 customizing = customizing,
                 onCustomizingChange = { customizing = it },
                 onRangeSelected = viewModel::setRange,
-                onSaveLayout = viewModel::setCardLayout,
-                onSaveDailyGoal = viewModel::setDailyGoal,
-                onSaveRecapNotifications = viewModel::setRecapNotifications,
+                onLayoutChange = viewModel::setCardLayout,
+                onDailyGoalChange = viewModel::setDailyGoal,
+                onRecapNotificationsChange = viewModel::setRecapNotifications,
                 newYearRecapTitle = newYearRecap?.let { recapPeriodTitle(it) },
                 onOpenNewYearRecap = { newYearRecap?.let { navigator.push(StatisticsRecapScreen(it)) } },
                 onTypeSelected = viewModel::setType,
@@ -154,7 +155,7 @@ class StatsScreen : Screen() {
                         ),
                     )
                 },
-                onOpenEntry = { navigator.push(EntryScreen(it)) },
+                onOpenEntry = { opener.open(it) },
                 onOpenTopTitles = { type, activity ->
                     navigator.push(
                         StatisticsTopTitlesScreen(

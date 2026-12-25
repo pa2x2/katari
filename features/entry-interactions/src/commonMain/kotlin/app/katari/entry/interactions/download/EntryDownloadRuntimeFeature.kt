@@ -6,22 +6,29 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 
 internal interface EntryDownloadRuntimeCoordinator : EntryDownloadRuntimeFeature {
-    fun events(): Flow<EntryDownloadEvent>
+    fun warnings(): Flow<EntryDownloadWarning>
 
     suspend fun hasPendingDownloads(): Boolean
 
-    suspend fun runDownloadsUntilIdle()
+    /** @param only the downloads it may take, with others left queued; null for all. */
+    suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>?)
+
+    /** The queue as the downloaders have it, which [state] may be a moment behind. */
+    suspend fun queuedNow(): List<EntryDownloadQueueItem>
 }
 
 internal class DefaultEntryDownloadRuntimeFeature(
     private val applicableTypes: Set<EntryType>,
     private val interaction: EntryDownloadInteraction,
+    private val conditions: EntryDownloadConditions,
     private val chapterRepository: EntryChapterRepository,
     private val scope: CoroutineScope,
 ) : EntryDownloadRuntimeCoordinator {
@@ -32,12 +39,15 @@ internal class DefaultEntryDownloadRuntimeFeature(
         interaction.isInitializing,
         interaction.isRunning,
         interaction.isPaused,
-    ) { queue, isInitializing, isRunning, isPaused ->
+        combine(conditions.requested, conditions.hold, ::Pair),
+    ) { queue, isInitializing, isRunning, isPaused, (isRequested, hold) ->
         EntryDownloadRuntimeState(
             queue = queue.filter { it.entryType in applicableTypes },
             isInitializing = isInitializing && applicableTypes.isNotEmpty(),
             isRunning = isRunning && applicableTypes.isNotEmpty(),
             isPaused = isPaused && applicableTypes.isNotEmpty(),
+            isRequested = isRequested,
+            hold = hold,
         )
     }.shareIn(
         scope,
@@ -58,6 +68,10 @@ internal class DefaultEntryDownloadRuntimeFeature(
         if (applicableTypes.isNotEmpty()) interaction.pauseDownloads()
     }
 
+    override fun allowAnyNetworkForQueue() {
+        scope.launch { conditions.allowAnyNetwork(queuedNow().map(EntryDownloadQueueItem::identity)) }
+    }
+
     override fun clearQueue() {
         if (applicableTypes.isNotEmpty()) interaction.clearQueue()
     }
@@ -68,6 +82,10 @@ internal class DefaultEntryDownloadRuntimeFeature(
 
     override fun reorderEntry(type: EntryType, entryId: Long, moveToTop: Boolean) {
         if (isApplicable(type)) interaction.reorderSeries(type, entryId, moveToTop)
+    }
+
+    override fun retry(items: List<EntryDownloadQueueItem>) {
+        interaction.retryDownloads(items.filter { isApplicable(it.entryType) })
     }
 
     override fun cancelQueued(items: List<EntryDownloadQueueItem>) {
@@ -122,18 +140,16 @@ internal class DefaultEntryDownloadRuntimeFeature(
         return interaction.getStatuses(entry, chapters)
     }
 
-    override fun events(): Flow<EntryDownloadEvent> = interaction.events()
-        .filter { event -> event.entryTypeOrNull()?.let(::isApplicable) != false }
+    override fun warnings(): Flow<EntryDownloadWarning> = interaction.warnings()
 
     override suspend fun hasPendingDownloads(): Boolean =
         applicableTypes.isNotEmpty() && interaction.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        if (applicableTypes.isNotEmpty()) interaction.runDownloadsUntilIdle()
+    override suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>?) {
+        if (applicableTypes.isNotEmpty()) interaction.runDownloadsUntilIdle(only)
     }
-}
 
-private fun EntryDownloadEvent.entryTypeOrNull(): EntryType? = when (this) {
-    is EntryDownloadEvent.Error -> entryType
-    is EntryDownloadEvent.Warning -> null
+    override suspend fun queuedNow(): List<EntryDownloadQueueItem> = interaction.queueState.first()
+        .flatMap(EntryDownloadQueueGroup::items)
+        .filter { isApplicable(it.entryType) }
 }

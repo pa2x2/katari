@@ -13,11 +13,13 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
 import app.katari.entry.interactions.book.reader.BookOpeningLoadingScreen
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -47,22 +49,28 @@ internal fun BookDocumentChapterSelectionFeedback(
                 state = rememberNavigationEventState(NavigationEventInfo.None),
                 onBackCompleted = onDismiss,
             )
+            val fix = loadState.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
             Box(modifier = background, contentAlignment = Alignment.Center) {
                 ProblemCard(
                     icon = MaterialSymbols.Rounded.Error,
                     heading = stringResource(MR.strings.transition_chapter_failed),
-                    message = loadState.message,
-                    actions = listOf(
-                        ProblemAction(
-                            stringResource(MR.strings.action_retry),
-                            onRetry,
-                            MaterialSymbols.Rounded.Refresh,
-                        ),
+                    message = fix?.message ?: loadState.message,
+                    actions = listOfNotNull(
+                        if (fix != null) {
+                            fix.action
+                        } else {
+                            ProblemAction(
+                                stringResource(MR.strings.action_retry),
+                                onRetry,
+                                MaterialSymbols.Rounded.Refresh,
+                            )
+                        },
                         ProblemAction(stringResource(MR.strings.action_cancel), onDismiss),
                     ),
                     modifier = Modifier
                         .widthIn(max = KatariTheme.sizes.readableWidth)
-                        .padding(KatariTheme.spacing.xl),
+                        .padding(KatariTheme.spacing.xl)
+                        .firstKeyTakesOffer(),
                 )
             }
         }

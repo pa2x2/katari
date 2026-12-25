@@ -174,7 +174,6 @@
     <string name="information_empty_library">尚未收藏任何作品</string>
     <string name="custom_filter">濾鏡</string>
     <string name="notification_cover_update_failed">封面更新失敗</string>
-    <string name="confirm_delete_chapters">確定要刪除所選的章節嗎？</string>
     <string name="error_category_exists">已有名稱相同的類別！</string>
     <string name="chapter_progress">第 %1$d 頁</string>
     <string name="no_next_chapter">找不到下一章</string>
@@ -183,13 +182,10 @@
     <string name="pref_skip_read_chapters">略過已讀的章節</string>
     <string name="transition_no_next">以下空白</string>
     <string name="transition_no_previous">已達盡頭</string>
-    <string name="transition_pages_error">頁面載入失敗：%1$s</string>
     <string name="information_no_recent">最近無更新</string>
     <string name="name">名稱</string>
     <string name="ext_trust">信任</string>
     <string name="ext_untrusted">未信任</string>
-    <string name="untrusted_extension">未受信任的擴充套件</string>
-    <string name="untrusted_extension_message">惡意的擴充套件可能會讀取任何已儲存的登入認證或執行任意的程式碼\n\n若選擇信任該擴充套件，即表示你願意承擔上述風險</string>
     <string name="latest">最新</string>
     <string name="transition_current">這一章：</string>
     <string name="transition_previous">上一章：</string>
@@ -199,7 +195,6 @@
     <string name="action_back">上一頁</string>
     <string name="action_webview_forward">下一頁</string>
     <string name="action_refresh">重新整理</string>
-    <string name="ext_obsolete">無來源</string>
     <string name="theme_light">淺色</string>
     <string name="theme_system">系統</string>
     <string name="theme_dark">深色</string>
@@ -280,7 +275,6 @@
     <string name="recent_manga_time">第 %1$s 章 - %2$s</string>
     <string name="chapters_numbered">第 %1$s 章</string>
     <string name="whats_new">更新日誌</string>
-    <string name="unknown_author">佚名</string>
     <string name="action_global_search_query">在所有範圍內搜尋「%1$s」</string>
     <string name="pref_category_reading_mode">閱讀模式</string>
     <string name="pref_category_theme">主題</string>
@@ -299,9 +293,7 @@
     <string name="no_chapters_error">沒有章節</string>
     <string name="action_set_as_default">儲存為預設值</string>
     <string name="clear_history_completed">已刪除記錄</string>
-    <string name="clear_history_confirmation">你確定嗎？所有的閱讀記錄將會遺失</string>
     <string name="pref_clear_history">清除閱讀記錄</string>
-    <string name="pref_incognito_mode_summary">暫停閱讀記錄</string>
     <string name="pref_incognito_mode">無痕模式</string>
     <string name="file_picker_error">找不到檔案選擇器</string>
     <string name="share_page_info">《%1$s》：%2$s，第 %3$d 頁</string>
@@ -318,7 +310,6 @@
     <string name="action_asc">遞增</string>
     <string name="action_order_by_chapter_number">依章節編號</string>
     <string name="action_display_show_number_of_items">顯示藏書數目</string>
-    <string name="manga_from_library">書櫃上的作品</string>
     <string name="pref_dual_page_split">分割寬頁</string>
     <string name="pref_dual_page_invert_summary">若分割後的排版方向與翻閱順序不符</string>
     <string name="pref_dual_page_invert">調換分割寬頁排版</string>
@@ -344,7 +335,6 @@
     <string name="automatic_background">自動</string>
     <string name="pref_grayscale">灰階</string>
     <string name="notification_incognito_text">停用無痕模式</string>
-    <string name="error_no_match">未找到匹配項</string>
     <string name="source_unsupported">不支援的來源</string>
     <string name="unread">未讀</string>
     <string name="date">日期</string>
@@ -416,11 +406,8 @@
     <string name="webview_data_deleted">已清除 WebView 資料</string>
     <string name="action_close">關閉</string>
     <string name="source_empty_screen">找不到來源</string>
-    <string name="action_sort_last_manga_update">上次檢查更新</string>
     <string name="action_sort_unread_count">未讀章數</string>
     <string name="pref_reset_viewer_flags">重設個別閱讀器設定</string>
-    <string name="pref_reset_viewer_flags_summary">將所有作品的閱讀模式和螢幕方向還原為預設值</string>
-    <string name="pref_reset_viewer_flags_success">已重設所有閱讀器設定</string>
     <string name="pref_reset_viewer_flags_error">無法重設閱讀器設定</string>
     <string name="empty_screen">呃…尷尬了</string>
     <string name="network_not_metered">僅透過吃到飽網路</string>
@@ -429,12 +416,9 @@
     <string name="pref_app_language">應用程式語言</string>
     <string name="theme_lavender">薰衣草</string>
     <string name="description_placeholder">沒有簡介</string>
-    <string name="delete_category_confirmation">確定要刪除「%s」類別嗎？</string>
     <string name="internal_error">InternalError：請檢視當機記錄以瞭解詳情</string>
-    <string name="delete_category">刪除類別</string>
     <string name="pref_reset_user_agent_string">重設預設使用者代理字串</string>
     <string name="pref_user_agent_string">預設使用者代理字串</string>
-    <string name="action_remove_everything">全部清除</string>
     <string name="appwidget_unavailable_locked">當需要解鎖才能存取應用程式時，無法使用小工具</string>
     <string name="appwidget_updates_description">查看書櫃中近期更新的作品</string>
     <string name="update_already_running">已在進行更新</string>
@@ -442,7 +426,6 @@
     <string name="download_ahead">預先下載</string>
     <string name="are_you_sure">你確定嗎？</string>
     <string name="multi_lang">多語</string>
-    <string name="remove_manga">即將從書櫃中移除《%s》</string>
     <string name="updates_last_update_info">書櫃更新於：%s</string>
     <string name="popular">熱門</string>
     <string name="action_search_hint">搜尋…</string>
@@ -450,7 +433,6 @@
     <string name="pref_backup_summary">手動與自動備份、儲存空間</string>
     <string name="crash_screen_restart_application">重新啟動應用程式</string>
     <string name="crash_screen_title">哎呀！</string>
-    <string name="pref_browse_summary">來源、擴充套件、全域搜尋</string>
     <string name="invalid_location">無效的位置：%s</string>
     <string name="unknown_title">未知的標題</string>
     <string name="error_user_agent_string_invalid">無效的使用者代理字串</string>
@@ -521,12 +503,10 @@
     <string name="onboarding_permission_install_apps_description">用以安裝來源擴充套件</string>
     <string name="onboarding_permission_notifications_description">用以傳送書櫃更新等通知</string>
     <string name="onboarding_permission_action_grant">授予</string>
-    <string name="manga_interval_expected_update">預計 %1$s後更新，每 %2$s檢查一次</string>
     <string name="manga_interval_custom_amount">自訂更新頻率：</string>
     <string name="onboarding_storage_help_action">儲存空間指南</string>
     <string name="onboarding_storage_help_info">從舊版升級而不確定該如何選擇嗎？請參閱儲存空間指南以取得更多資訊</string>
     <string name="theme_nord">北風</string>
-    <string name="ext_revoke_trust">復原對不明擴充套件的信任</string>
     <string name="manga_interval_expected_update_soon">即將</string>
     <string name="pref_webtoon_disable_zoom_out">停用縮小</string>
     <string name="pref_display_profile">自訂顯示設定檔</string>
@@ -556,7 +536,6 @@
     <string name="ext_confirm_remove">解除安裝擴充套件？</string>
     <string name="remove_private_extension_message">您真的要解除安裝「%s」擴充套件嗎？</string>
     <string name="non_library_settings">所有已閱讀的作品</string>
-    <string name="pref_incognito_mode_extension_summary">停止紀錄擴充的閱讀歷史</string>
     <string name="theme_monochrome">單色</string>
     <string name="library_list">書櫃清單</string>
     <string name="library_exported">已匯出清單</string>
@@ -598,7 +577,6 @@
     <string name="migrationListScreen.copyNowActionLabel">立即複製</string>
     <string name="migrationListScreen.exitDialogTitle">停止遷移？</string>
     <string name="action_stop">停止</string>
-    <string name="pref_display_images_description">在漫畫描述中顯示圖片</string>
     <string name="pref_disallow_non_ascii_filenames">禁止使用非 ASCII 檔名</string>
     <string name="pref_download_concurrent_sources">同時下載的來源數目</string>
     <string name="pref_download_concurrent_pages">同時下載的頁數</string>
@@ -612,8 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">正在處理…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">商店索引網址</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">你是否要新增下方的擴充套件商店？</string>
-    <string name="extensionStoresScreen.deleteStore.title">刪除擴充套件商店</string>
-    <string name="extensionStoresScreen.deleteStore.body">你是否要刪除擴充套件商店「%1$s」(%2$s)？</string>
     <string name="pref_webtoon_vertical_navigator_on_left">將垂直導航器設於左側</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="downloading_with_progress">正在下載… (%d%%)</string>

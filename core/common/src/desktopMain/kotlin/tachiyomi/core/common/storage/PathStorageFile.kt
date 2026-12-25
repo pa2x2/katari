@@ -30,6 +30,8 @@ class PathStorageFile(val path: Path) : StorageFile {
 
     override fun exists(): Boolean = Files.exists(path)
 
+    override fun canWrite(): Boolean = Files.isWritable(path)
+
     override fun length(): Long = try {
         if (Files.isRegularFile(path)) Files.size(path) else 0L
     } catch (_: IOException) {
@@ -99,6 +101,15 @@ class PathStorageFile(val path: Path) : StorageFile {
         val parent = path.toAbsolutePath().parent ?: return null
         return try {
             PathStorageFile(Files.move(path, File(parent.toFile(), name).toPath()))
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    override fun moveTo(folder: StorageFile, name: String): StorageFile? {
+        if (name.isEmpty()) return null
+        return try {
+            PathStorageFile(Files.move(path, File(folder.toPath().toFile(), name).toPath()))
         } catch (_: IOException) {
             null
         }

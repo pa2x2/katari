@@ -3,6 +3,7 @@ package app.katari.entry.interactions.book.download
 import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.runtime.requireBook
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
+import app.katari.entry.interactions.download.EntryChapterMove
 import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
@@ -25,6 +26,7 @@ import tachiyomi.domain.source.service.SourceManager
 internal class BookDownloadProcessor(
     private val manager: BookDownloadManager,
     private val cache: BookDownloadCache,
+    private val mover: BookDownloadMover,
     private val sourceManager: SourceManager,
     private val entryRepository: EntryRepository,
     private val getEntryWithChapters: GetEntryWithChapters,
@@ -43,7 +45,6 @@ internal class BookDownloadProcessor(
         statusUpdates = manager.statusFlow(),
         progressUpdates = manager.progressFlow(),
     ) { downloads -> downloads.toBookEntryDownloadQueueGroups(sourceManager) }
-    override val events = manager.events
 
     override fun updates(): Flow<EntryDownloadStatus> = merge(
         manager.statusFlow().map(BookDownload::toEntryDownloadStatus),
@@ -53,11 +54,13 @@ internal class BookDownloadProcessor(
 
     override suspend fun hasPendingDownloads(): Boolean = manager.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        manager.runDownloads()
+    override suspend fun runDownloadsUntilIdle(only: Set<Long>?) {
+        manager.runDownloads(only)
     }
 
     override fun startDownloads() = manager.startDownloads()
+
+    override fun retryDownloads(chapterIds: Collection<Long>) = manager.startDownloads(chapterIds)
 
     override fun pauseDownloads() = manager.pauseDownloads()
 
@@ -102,7 +105,7 @@ internal class BookDownloadProcessor(
         if (startNow) {
             manager.startDownloadsNow(chapters.map(EntryChapter::id))
         } else {
-            manager.startDownloads()
+            manager.startDownloads(chapters.map(EntryChapter::id))
         }
     }
 
@@ -137,9 +140,10 @@ internal class BookDownloadProcessor(
             .mapTo(HashSet(), EntryChapter::id)
     }
 
-    // A package is found by the chapter URL its verified manifest names, so moving it to a new URL means rewriting the
-    // manifest and its index entry, which book downloads can't do yet
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) = Unit
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        from.requireBook()
+        mover.move(from, to, moves)
+    }
 
     override fun getTotalDownloadCount(): Int = cache.getTotalDownloadCount()
 

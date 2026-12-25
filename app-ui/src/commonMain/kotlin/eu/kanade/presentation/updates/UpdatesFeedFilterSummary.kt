@@ -1,6 +1,5 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.library.visualName
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterListOff
 import app.katari.presentation.kit.button.Button
@@ -18,13 +18,15 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.SurfaceContainer
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.filter.HiddenByFiltersLine
+import eu.kanade.presentation.filter.MoreHiddenBySourcesLine
+import eu.kanade.presentation.filter.filterStateLabel
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.updates.model.UpdatesFeedFilter
@@ -33,7 +35,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * "Unseen · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
+ * "Unread · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
  *
  * @param sources source names by id.
  */
@@ -47,16 +49,10 @@ fun updatesFeedFilterSummary(
     val parts = buildList {
         listOf(
             filter.downloaded to stringResource(MR.strings.label_downloaded),
-            filter.unseen to stringResource(MR.strings.action_filter_unseen),
+            filter.unseen to stringResource(MR.strings.action_filter_unread),
             filter.started to stringResource(MR.strings.label_started),
             filter.bookmarked to stringResource(MR.strings.action_filter_bookmarked),
-        ).forEach { (state, label) ->
-            when (state) {
-                TriState.ENABLED_IS -> add(label)
-                TriState.ENABLED_NOT -> add(stringResource(MR.strings.updates_filter_not, label))
-                TriState.DISABLED -> Unit
-            }
-        }
+        ).forEach { (state, label) -> filterStateLabel(state, label)?.let(::add) }
         addSelection(filter.categories) { categoryNames[it] }
         addSelection(filter.types) { stringResource(it.entryTypePresentation().displayNameLabel) }
         addSelection(filter.sources) { sources[it] }
@@ -72,7 +68,7 @@ private fun <T> MutableList<String>.addSelection(
 ) {
     selection.included.forEach { value -> name(value)?.let(::add) }
     selection.excluded.forEach { value ->
-        name(value)?.let { add(stringResource(MR.strings.updates_filter_not, it)) }
+        name(value)?.let { label -> filterStateLabel(TriState.ENABLED_NOT, label)?.let(::add) }
     }
 }
 
@@ -123,37 +119,24 @@ internal fun LazyListScope.updatesFeedFooterItem(
     hiddenByFilters: Int,
     fromHiddenSources: Int,
     onClearFilters: () -> Unit,
+    onShowSources: () -> Unit,
 ) {
     item(key = "updates-footer") {
         Column(
             modifier = Modifier
-                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                .then(itemMotion(fades = false))
                 .fillMaxWidth()
                 .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
         ) {
             if (hiddenByFilters > 0) {
-                Text(
-                    text = listOf(
-                        pluralStringResource(MR.plurals.updates_hidden_by_filters, hiddenByFilters, hiddenByFilters),
-                        stringResource(MR.strings.action_clear),
-                    ).joinToString(" · "),
-                    modifier = Modifier
-                        .clickable(onClick = onClearFilters)
-                        .padding(vertical = KatariTheme.spacing.xs),
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Primary,
+                HiddenByFiltersLine(
+                    count = hiddenByFilters,
+                    resetLabel = stringResource(MR.strings.action_clear),
+                    onReset = onClearFilters,
                 )
             }
             if (fromHiddenSources > 0) {
-                Text(
-                    text = pluralStringResource(
-                        MR.plurals.updates_from_hidden_sources,
-                        fromHiddenSources,
-                        fromHiddenSources,
-                    ),
-                    modifier = Modifier.padding(vertical = KatariTheme.spacing.xs),
-                    role = TextRole.Supporting,
-                )
+                MoreHiddenBySourcesLine(fromHiddenSources, onShowSources)
             }
             Text(
                 text = stringResource(MR.strings.updates_window),

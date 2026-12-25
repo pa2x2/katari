@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEach
+import app.katari.entry.ui.library.visualName
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupNote
@@ -16,7 +17,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncHeader
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.updates.UpdatesSettingsViewModel
@@ -106,7 +106,7 @@ fun unifiedUpdatesFilterOptions(): List<UpdatesFilterOption> {
             preference = UpdatesPreferences::filterDownloaded,
         ),
         UpdatesFilterOption(
-            label = MR.strings.action_filter_unseen,
+            label = MR.strings.action_filter_unread,
             preference = UpdatesPreferences::filterUnread,
         ),
         UpdatesFilterOption(

@@ -3,6 +3,7 @@ package app.katari.presentation.kit.sheet
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,9 @@ import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.field.isSoftKeyboardVisible
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalSettingOverrides
 import app.katari.presentation.kit.list.ProvideRowDensity
@@ -35,7 +39,6 @@ import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.isSoftKeyboardVisible
 import kotlin.reflect.KClass
 
 /**
@@ -170,7 +173,7 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
     }
     if (subpage != null) {
         DialogBackHandler(enabled = true, onBack = subpage.onBack)
-        if (header) SheetHeader(title = subpage.title, onBack = subpage.onBack)
+        if (header) SheetHeader(title = subpage.title, actions = subpage.actions, onBack = subpage.onBack)
         Column(modifier = Modifier.weight(1f, fill = fill), content = subpage.content)
         return
     }
@@ -182,13 +185,15 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
         )
     }
     if (tabs.size == 1) {
-        Column(
-            modifier = Modifier
-                .weight(1f, fill = fill)
-                .verticalScroll(rememberScrollState())
-                .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
-        ) {
-            content(tabs.single())
+        val scroll = rememberScrollState()
+        FocusArea(Modifier.weight(1f, fill = fill), rememberFocusScroller(scroll)) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(scroll)
+                    .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
+            ) {
+                content(tabs.single())
+            }
         }
         return
     }
@@ -209,10 +214,14 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
     }
 }
 
-/** A page opened inside [ViewerSettingsPages] in place of its tabs, under [title], left by [onBack]. */
+/**
+ * A page opened inside [ViewerSettingsPages] in place of its tabs, under [title], left by [onBack]. [actions] end its
+ * title row, such as a button that resets what the page sets.
+ */
 class ViewerSettingsSubpage(
     val title: String,
     val onBack: () -> Unit,
+    val actions: (@Composable RowScope.() -> Unit)? = null,
     val content: @Composable ColumnScope.() -> Unit,
 )
 

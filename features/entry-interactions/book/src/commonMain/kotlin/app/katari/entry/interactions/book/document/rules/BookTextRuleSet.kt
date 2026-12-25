@@ -4,6 +4,7 @@ import app.katari.entry.interactions.book.document.model.BookDocument
 import app.katari.entry.interactions.book.document.model.BookDocumentTextEdit
 import app.katari.entry.interactions.book.document.model.withTextBlockEdits
 import app.katari.entry.interactions.reader.settings.BookTextRule
+import tachiyomi.domain.entry.model.Entry
 
 /**
  * The enabled text rules for one series, ready to run over its chapters' paragraphs. A regular expression that doesn't
@@ -26,9 +27,9 @@ internal class BookTextRuleSet private constructor(private val rules: List<Pair<
     }
 
     companion object {
-        /** Null when no rule covers the series, so its chapters are left as they are. */
-        fun forSeries(rules: List<BookTextRule>, sourceId: Long, entryUrl: String): BookTextRuleSet? {
-            val compiled = rules.filter { it.appliesTo(sourceId, entryUrl) && it.find.isNotBlank() }
+        /** [rules] are the ones covering the series ([covering]); null when none can change its chapters. */
+        fun of(rules: List<BookTextRule>): BookTextRuleSet? {
+            val compiled = rules.filter { it.find.isNotBlank() }
                 .mapNotNull { rule -> rule.pattern()?.let { it to rule.replaceWith.orEmpty() } }
             return compiled.takeIf { it.isNotEmpty() }?.let(::BookTextRuleSet)
         }
@@ -43,3 +44,7 @@ internal class BookTextRuleSet private constructor(private val rules: List<Pair<
         private val WHITESPACE = Regex("\\s+")
     }
 }
+
+/** The enabled rules for the series [owner]. */
+internal fun List<BookTextRule>.covering(owner: Entry): List<BookTextRule> =
+    filter { it.appliesTo(owner.source, owner.url) }

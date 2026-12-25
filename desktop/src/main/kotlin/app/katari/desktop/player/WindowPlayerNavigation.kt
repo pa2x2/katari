@@ -2,15 +2,13 @@ package app.katari.desktop.player
 
 import app.katari.entry.interactions.player.AnimePlayerNavigation
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
-import cafe.adriel.voyager.core.screen.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
-import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
+import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
+import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * Where [visit]'s player leaves for: its settings and the web view open over it, as Android's open over the player's
@@ -20,7 +18,6 @@ import kotlinx.coroutines.launch
 internal class WindowPlayerNavigation(
     private val player: WindowAnimePlayer,
     private val visit: AnimePlayerVisit,
-    private val scope: CoroutineScope,
     private val webViewDestination: WebViewDestination,
 ) : AnimePlayerNavigation {
     private val navigator get() = visit.navigator
@@ -40,13 +37,23 @@ internal class WindowPlayerNavigation(
     }
 
     override fun openExtensions() {
-        navigator.popUntilRoot()
-        scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)) }
+        navigator.openBrowse(BrowseTab.Page.Extensions)
     }
 
-    override fun openEntry(entryId: Long) = takePlayersPlace(EntryScreen(entryId))
+    override fun openEntry(entryId: Long) {
+        leavePlayer()
+        navigator.showViewedEntry(entryId)
+    }
 
-    override fun openSourceSettings(sourceId: Long) = takePlayersPlace(SourcePreferencesScreen(sourceId))
+    override fun openRelatedEntry(entryId: Long) {
+        leavePlayer()
+        navigator.showRelatedEntry(entryId)
+    }
+
+    override fun openSourceSettings(sourceId: Long) {
+        leavePlayer()
+        navigator.push(SourcePreferencesScreen(sourceId))
+    }
 
     override fun openWebView(url: String, title: String?, sourceId: Long?) {
         navigator.push(webViewDestination.screen(url, title, sourceId, headers = emptyMap()))
@@ -56,7 +63,7 @@ internal class WindowPlayerNavigation(
 
     override fun bringToMainWindow() = player.bringToMainWindow(visit)
 
-    private fun takePlayersPlace(screen: Screen) {
-        if (navigator.lastItem === visit.screen) navigator.replace(screen) else navigator.push(screen)
+    private fun leavePlayer() {
+        if (navigator.lastItem === visit.screen) navigator.pop()
     }
 }

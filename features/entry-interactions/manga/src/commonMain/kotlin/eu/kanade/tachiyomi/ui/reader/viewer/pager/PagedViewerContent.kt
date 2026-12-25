@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +22,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -31,6 +35,7 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
@@ -152,7 +157,15 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
     ) {
         val slot: @Composable (Int) -> Unit = { index ->
             items.getOrNull(index)?.let { item ->
-                Slot(item, onPagePlaced = { page, coordinates -> placements.pages[page] = coordinates })
+                Box(
+                    modifier = Modifier
+                        // A page zoomed past its slot would show around the smaller pages beside it
+                        .clipToBounds()
+                        // The pages beside this one wait out of view, where Tab mustn't go to their buttons
+                        .focusProperties { canFocus = index == pagerState.currentPage },
+                ) {
+                    Slot(item, onPagePlaced = { page, coordinates -> placements.pages[page] = coordinates })
+                }
             }
         }
         if (vertical) {
@@ -174,7 +187,16 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                 key = { items.getOrNull(it)?.key ?: it },
             ) { slot(it) }
         }
-        ReaderTapZonesOverlay(tapZones, tapMode, vertical, tapInversion, tapZonesHeld, Modifier.fillMaxSize())
+        ReaderTapZonesOverlay(
+            zones = tapZones,
+            page = { (currentSlot as? ReaderViewerItem.Page)?.page },
+            mode = tapMode,
+            vertical = vertical,
+            rightToLeft = direction == PagerDirection.RightToLeft,
+            inversion = tapInversion,
+            held = tapZonesHeld,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -220,15 +242,26 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
             }
         }
         is ReaderViewerItem.Transition -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
-                ViewerChapterTransition(
-                    transition = item.transition,
-                    downloadManager = downloadManager,
-                    displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
-                    placement = ChapterTransitionPlacement.PAGER,
-                    onRetry = ::requestTransitionChapterLoad,
-                    onSignIn = signIn,
+            val viewedTitle by singleTitle.title.collectAsState()
+            if (viewedTitle != null) {
+                FinishedSingleTitle(
+                    singleTitle,
+                    read = item.transition.from.read.collectAsState().value,
+                    onAgain = ::openFirstPage,
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(KatariTheme.spacing.xxl),
                 )
+            } else {
+                Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
+                    ViewerChapterTransition(
+                        transition = item.transition,
+                        downloadManager = downloadManager,
+                        displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
+                        placement = ChapterTransitionPlacement.PAGER,
+                        onRetry = ::requestTransitionChapterLoad,
+                        onSignIn = signIn,
+                        onOpenLockedChapter = openLockedChapter,
+                    )
+                }
             }
             // A transition carries the number of the page it borders in the chapter being read
             val from by item.transition.from.stateFlow.collectAsState()

@@ -4,58 +4,85 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="docs" slug="extension-stores" lead="Titles come from sources, sources come in extensions, and extension stores list the extensions you can install.">
+<GuidePage
+  manual="docs"
+  slug="extension-stores"
+  lead="Katari comes without sources to read or watch from. Add an extension store, then install the extensions whose titles you want."
+>
   <Task id="add" title="Add a store">
+    <Callout label="Choose stores you trust" tone="warning">
+      <p>
+        A malicious extension can read stored logins and run any code it likes, so add only stores you trust. Katari has no affiliation with
+        any store or source.
+      </p>
+    </Callout>
     <ol>
       <li>
         Open <Path>Browse › Extensions</Path>, then <Path>⋮ › Extension stores</Path>. With no store yet, the empty list has an
         <strong>Extension stores</strong> button too.
       </li>
-      <li>Select <strong>Add</strong>, paste the store's address into <strong>Store index URL</strong>, and select <strong>Add</strong>.</li>
+      <li>Select <strong>Add</strong>.</li>
+      <li>Paste the store's address into <strong>Store index URL</strong> and select <strong>Add</strong>.</li>
     </ol>
     <p>
-      Stores made for Mihon, Aniyomi or LNReader are added the same way.
-      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads, and
-      what changes for <a href="/docs/extension-compatibility/#not-signed">stores that don't sign their extensions</a>.
+      Stores made for Mihon, Aniyomi or LNReader, often called repositories or repos, are added the same way.
+      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads, and what changes
+      for <a href="/docs/extension-compatibility/#not-signed">stores that don't sign their extensions</a>.
     </p>
-    <Callout label="Choose stores you trust">
-      <p>Katari has no affiliation with any store or source. A malicious extension can read stored logins and run any code it likes, so add only stores you trust.</p>
-    </Callout>
   </Task>
 
   <Task id="install" title="Install and update extensions" shot={{ image: extensions, alt: "An installed extension that supplies comics, video and books", caption: "Extensions" }}>
-    <ol>
-      <li>On <Path>Browse › Extensions</Path>, select the download button beside an extension to install it.</li>
-      <li>When a store has a newer version, the extension moves under <strong>Updates pending</strong>. Select <strong>Update</strong> beside it, or <strong>Update all</strong>.</li>
-    </ol>
+    <p>To install an extension, open <Path>Browse › Extensions</Path> and select the download button beside it.</p>
+    <p>
+      When a store has a newer version, the extension moves under <strong>Updates pending</strong>. Select <strong>Update</strong> beside
+      it, or <strong>Update all</strong>.
+    </p>
     <p>
       One extension can supply comics, video and books. To see only the kinds you want, select the filter button and pick them under
       <strong>Content types</strong>.
     </p>
-    <p>
-      When titles in your library come from extensions that aren't installed, such as after a restore or on a newly synced device, the
-      Library and the Extensions tab say how many titles need one. <strong>Review</strong> opens <strong>Install extensions</strong>, which
-      lists each as <strong>Ready to install</strong>, <strong>Installed, not trusted here</strong> or <strong>Can't install here</strong>.
-    </p>
+    <Fragment slot="topics">
+      <Topic id="needed" title="Install what your library needs">
+        <p>
+          After a restore, or on a newly synced device, titles in your library can come from extensions that aren't installed. The Library
+          and the Extensions tab say how many titles need one.
+        </p>
+        <p>Select <strong>Review</strong> there. The list has up to three groups:</p>
+        <ul>
+          <li><strong>Ready to install</strong>: tick the ones you want, then select <strong>Install</strong>.</li>
+          <li><strong>Installed, not trusted here</strong>: select <strong>Trust</strong> beside the ones you trust.</li>
+          <li>
+            <strong>Can't install here</strong>: each says why. If no store you added lists it, select it to open your stores and add one
+            that does.
+          </li>
+        </ul>
+      </Topic>
+    </Fragment>
   </Task>
 
   <Task id="trust" title="Trust an extension">
     <p>
-      Katari runs an extension straight away when it is signed with the key of a store you added. One installed some other way shows as
-      <strong>Untrusted</strong> until you select the shield beside it and confirm with <strong>Trust</strong>.
+      Extensions from a store you added are trusted already. One you installed some other way shows as
+      <strong>Untrusted</strong> and doesn't run until you trust it: select the shield beside it, then <strong>Trust</strong>.
     </p>
-    <p>
-      That trust covers one version only, so each update of such an extension asks again. <Path>Settings › Advanced › Revoke trusted unknown
-      extensions</Path> takes it back from all of them.
-    </p>
+    <p>That trust covers one version only, so Katari asks again after each update of such an extension.</p>
+    <Topic id="revoke" title="Take trust back">
+      <p>
+        Choose <Path>Settings › Advanced › Revoke trusted extensions</Path>. It takes trust back from every extension you trusted by hand,
+        and from those whose store you deleted.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="remove" title="Remove a store">
-    <p>
-      In <Path>Browse › Extensions › ⋮ › Extension stores</Path>, select the delete button beside the store and confirm. Extensions you
-      installed from it keep working, but they show as <strong>Orphaned</strong> and get no more updates.
-    </p>
+    <ol>
+      <li>Open <Path>Browse › Extensions › ⋮ › Extension stores</Path> and select the delete button beside the store.</li>
+      <li>To remove the extensions you installed from it as well, tick <strong>Uninstall them too</strong>.</li>
+      <li>Confirm.</li>
+    </ol>
+    <p>Extensions you keep go on working, but they show as <strong>No updates</strong> and get none.</p>
   </Task>
 </GuidePage>

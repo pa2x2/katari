@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.chip.FilterChip
@@ -44,8 +45,12 @@ internal fun SourceFilterRootHeader(
             title = stringResource(MR.strings.filter_title),
             actions = presetChip?.let { chip ->
                 {
-                    // The header's end inset is sized for icon buttons, whose touch area pads their icon.
-                    Box(modifier = Modifier.padding(end = spacing.m)) { chip() }
+                    // A long preset name is cut off rather than squeezing the title. The header's end inset is sized
+                    // for icon buttons, whose touch area pads their icon.
+                    Box(
+                        modifier = Modifier.weight(2f).padding(end = spacing.m),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) { chip() }
                 }
             },
         )

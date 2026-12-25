@@ -26,16 +26,6 @@ internal class DefaultEntryChildListFeature(
         return EntryChildOrderResult.Available(childList.sortedForReading(entry, chapters, memberIds, reading))
     }
 
-    override fun displayOrder(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): EntryChildOrderResult {
-        if (entry.type !in types.childList) return EntryChildOrderResult.Inapplicable(entry.type)
-        return EntryChildOrderResult.Available(childList.sortedForDisplay(entry, chapters, memberIds, reading))
-    }
-
     override fun firstReadingChild(
         entry: Entry,
         chapters: List<EntryChapter>,
@@ -55,7 +45,7 @@ internal class DefaultEntryChildListFeature(
         } else {
             buildDefaultDisplayList(request)
         }
-        val rows = display.rows.withOtherVersions(request).withChapterGroupHeaders(request)
+        val rows = display.rows.withOtherVersions(request).withChapterGroupHeaders(request).withHiddenCounts(request)
         return EntryChildListResult.Available(display.copy(rows = rows))
     }
 
@@ -65,12 +55,7 @@ internal class DefaultEntryChildListFeature(
     }
 
     private fun buildDefaultDisplayList(request: EntryChildListRequest): EntryChildListDisplay {
-        val sortedChildren = childList.sortedForDisplay(
-            request.entry,
-            request.chapters,
-            request.memberIds,
-            request.reading,
-        )
+        val sortedChildren = childList.sortedForDisplay(request)
         val rows: List<EntryChildListRow> = if (request.memberIds.size <= 1 ||
             request.reading.kind == MergeKind.VERSIONS
         ) {

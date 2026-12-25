@@ -42,6 +42,7 @@ import app.katari.translation.ui.presentation.TranslationWorkbench
 import app.katari.translation.ui.session.TranslationLanguageSupportState
 import app.katari.translation.ui.session.displayedSessionResult
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.tachiyomi.ui.translator.session.TranslatorLanguagePreferences
 import eu.kanade.tachiyomi.ui.translator.session.TranslatorPicker
 import eu.kanade.tachiyomi.ui.translator.session.TranslatorState
 import tachiyomi.i18n.*
@@ -50,6 +51,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun TranslatorScreenContent(
     state: TranslatorState,
+    languagePreferences: TranslatorLanguagePreferences,
     snackbarHostState: SnackbarHostState,
     onNavigateUp: (() -> Unit)?,
     onOpenSettings: () -> Unit,
@@ -123,6 +125,7 @@ internal fun TranslatorScreenContent(
             ) {
                 TranslationLanguagePairSelector(
                     source = sourceLanguageLabel(state),
+                    sourceDetected = state.detectedSourceLanguage != null,
                     target = targetLanguageLabel(state),
                     // The swap control stays enabled; TranslatorViewModel answers every click either
                     // by exchanging the languages or with a SwapUnavailable event.
@@ -166,6 +169,7 @@ internal fun TranslatorScreenContent(
         TranslatorPicker(
             picker = picker,
             state = state,
+            languagePreferences = languagePreferences,
             onDismiss = onDismissPicker,
             onOpenSettings = onOpenSettings,
             onSelectAutomaticSource = onSelectAutomaticSource,
@@ -174,6 +178,7 @@ internal fun TranslatorScreenContent(
             onSelectDefaultTarget = onSelectDefaultTarget,
             onSelectEngine = onSelectEngine,
             onRetryLanguageSupport = onRetryLanguageSupport,
+            onExternalAction = onExternalAction,
         )
     }
 }
@@ -182,6 +187,7 @@ internal fun TranslatorScreenContent(
 private fun TranslatorPicker(
     picker: TranslatorPicker,
     state: TranslatorState,
+    languagePreferences: TranslatorLanguagePreferences,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
     onSelectAutomaticSource: () -> Unit,
@@ -190,6 +196,7 @@ private fun TranslatorPicker(
     onSelectDefaultTarget: () -> Unit,
     onSelectEngine: (TranslationEngineId) -> Unit,
     onRetryLanguageSupport: () -> Unit,
+    onExternalAction: (TranslationSessionExternalAction) -> Unit,
 ) {
     TranslationPickerSheet(
         title = stringResource(
@@ -200,13 +207,19 @@ private fun TranslatorPicker(
             },
         ),
         onDismiss = onDismiss,
+        setting = when (picker) {
+            TranslatorPicker.SourceLanguage -> languagePreferences.sourceLanguage
+            TranslatorPicker.TargetLanguage -> languagePreferences.targetLanguage
+            TranslatorPicker.Engine -> null
+        },
     ) {
         when (picker) {
             TranslatorPicker.Engine -> TranslationEnginePickerList(
                 engines = state.engines,
                 selected = state.activeEngine,
                 onSelect = onSelectEngine,
-                selectableOnly = true,
+                onOpenSetup = { onExternalAction(TranslationSessionExternalAction.OpenSetup(it)) },
+                onOpenDocumentation = { onExternalAction(TranslationSessionExternalAction.OpenDocumentation(it)) },
                 modifier = Modifier.weight(1f, fill = false),
                 footerLabel = stringResource(MR.strings.translator_open_settings),
                 onFooterClick = {
@@ -255,11 +268,7 @@ private fun sourceLanguageLabel(state: TranslatorState): String {
     return when (val source = state.sourceLanguage) {
         is TranslationSourceLanguageSelection.Explicit -> source.language.displayName()
         TranslationSourceLanguageSelection.Automatic ->
-            state.session
-                .displayedSessionResult()
-                ?.result
-                ?.sourceLanguage
-                ?.let { stringResource(MR.strings.translator_detected_language, it.displayName()) }
+            state.detectedSourceLanguage?.displayName()
                 ?: stringResource(MR.strings.translator_detect_language)
     }
 }
@@ -269,6 +278,10 @@ private fun targetLanguageLabel(state: TranslatorState): String {
     return effectiveTargetLanguage(state)?.displayName()
         ?: stringResource(MR.strings.translation_choose_target_language)
 }
+
+/** The language the engine found the shown text to be in, where it was left to find out. */
+private val TranslatorState.detectedSourceLanguage: LanguageTag?
+    get() = session.displayedSessionResult()?.result?.sourceLanguage.takeIf { explicitSourceLanguage == null }
 
 private fun effectiveSourceLanguage(state: TranslatorState): LanguageTag? =
     state.explicitSourceLanguage ?: state.session.displayedSessionResult()?.result?.sourceLanguage

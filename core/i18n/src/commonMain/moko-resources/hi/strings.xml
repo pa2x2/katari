@@ -135,7 +135,6 @@
     <string name="show_chapter_number">अध्याय संख्या</string>
     <string name="sort_by_source">स्रोत से</string>
     <string name="download_unread">अपठित</string>
-    <string name="confirm_delete_chapters">क्या आप वाकई चयनित अध्यायों को हटाना चाहते हैं?</string>
     <string name="completed">समाप्त</string>
     <string name="title">शीर्षक</string>
     <string name="error_category_exists">इस नाम के साथ एक श्रेणी पहले से मौजूद है!</string>
@@ -167,8 +166,6 @@
     <string name="ext_trust">भरोसा</string>
     <string name="ext_untrusted">अविश्वस्त</string>
     <string name="action_uninstall">स्थापना रद्द करें</string>
-    <string name="untrusted_extension">अविश्वस्त एक्सटेंशन</string>
-    <string name="untrusted_extension_message">यह एक्सटेंशन एक अविश्वस्त प्रमाणपत्र के साथ हस्ताक्षरित हुआ था और सक्रिय नहीं हुआ था। \n \nदुर्भावनापूर्ण विस्तार, किसी भी लॉगिन क्रेडेंशियल्स को ताचियोमी में संग्रहीत या मनमाना कोड निष्पादित कर सकता है \n \nइस प्रमाणपत्र पर विश्वास करके आप इन जोखिमों को स्वीकार करते हैं।</string>
     <string name="double_tap_anim_speed_0">कोई एनीमेशन नहीं</string>
     <string name="double_tap_anim_speed_normal">साधारण</string>
     <string name="double_tap_anim_speed_fast">तेज</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">कोई अगला अध्याय नहीं है</string>
     <string name="transition_no_previous">कोई पिछला अध्याय नहीं है</string>
     <string name="transition_pages_loading">पेज लोड हो रहे है …</string>
-    <string name="transition_pages_error">पृष्ठों को लोड करने में विफल है: %1$s</string>
     <string name="action_open_in_web_view">WebView में खोलें</string>
     <string name="pref_skip_read_chapters">पढ़े हुए अध्यायों को छोड़ें</string>
     <string name="pref_color_filter_mode">रंग फिल्टर मिश्रण मोड</string>
@@ -199,7 +195,6 @@
     <string name="action_back">पिछली तरफ</string>
     <string name="action_webview_forward">आगे की ओर</string>
     <string name="action_refresh">रीफ़्रेश करें</string>
-    <string name="ext_obsolete">अनाथ</string>
     <string name="pref_date_format">दिनांक स्वरूप</string>
     <string name="paused">रोका हुआ</string>
     <string name="label_more">अन्य</string>
@@ -280,7 +275,6 @@
     <string name="tapping_inverted_vertical">शीर्ष से असंतत</string>
     <string name="tapping_inverted_horizontal">क्षैतिज</string>
     <string name="tapping_inverted_none">कोई नहीं</string>
-    <string name="unknown_author">अज्ञात लेखक</string>
     <string name="requires_app_restart">प्रभावी होने के लिए एप्लिकेशन पुनरारंभ की आवश्यकता होती है</string>
     <string name="whats_new">नया क्या है</string>
     <string name="action_global_search_query">विश्व स्तर पर \"%1$s\" के लिए खोजें</string>
@@ -298,12 +292,9 @@
     <string name="confirm_set_chapter_settings">क्या आप वाकई इन सेटिंग्स को डिफ़ॉल्ट के रूप में सहेजना चाहते हैं?</string>
     <string name="chapter_settings">अध्याय सेटिंग्स</string>
     <string name="share_page_info">%1$s: %2$s, पृष्ठ %3$d</string>
-    <string name="manga_from_library">पुस्तकालय से</string>
     <string name="action_search_settings">खोज सेंटिंग</string>
-    <string name="pref_incognito_mode_summary">इतिहास पढ़ने से रोक देता है</string>
     <string name="pref_incognito_mode">इंकॉग्निटो मोड</string>
     <string name="pref_clear_history">इतिहास मिटा दें</string>
-    <string name="clear_history_confirmation">क्या आपको यकीन है? सारा इतिहास खो जाएगा।</string>
     <string name="clear_history_completed">इतिहास हटाया गया</string>
     <string name="action_next_page">अगला पृष्ठ</string>
     <string name="action_previous_page">पिछला पृष्ठ</string>
@@ -376,7 +367,6 @@
     <string name="clipboard_copy_error">क्लिपबोर्ड पर कॉपी करने में विफल</string>
     <string name="error_saving_cover">कवर पेज सहेजने में त्रुटि</string>
     <string name="unread">अपठित</string>
-    <string name="error_no_match">कोई मेल नहीं मिला</string>
     <string name="information_empty_category_dialog">आपके पास अभी तक कोई श्रेणी नहीं है।</string>
     <string name="confirm_lock_change">परिवर्तन की पुष्टि करने के लिए प्रमाणित करें</string>
     <string name="ext_installer_shizuku_unavailable_dialog">शिज़ुकु को एक्सटेंशन इंस्टॉलर के रूप में उपयोग करने के लिए शिज़ुकु को इंस्टॉल और प्रारंभ करें।</string>
@@ -410,7 +400,6 @@
     <string name="pref_landscape_zoom">ज़ूम लैंडस्केप इमेज</string>
     <string name="action_move_to_top_all_for_series">श्रृंखला को शीर्ष पर ले जाएं</string>
     <string name="source_empty_screen">कोई स्रोत नहीं मिला</string>
-    <string name="action_sort_last_manga_update">आखिरी आइटम अद्यतन</string>
     <string name="action_sort_unread_count">अपठित गिनती</string>
     <string name="webview_data_deleted">WebView डेटा साफ हो गया</string>
     <string name="update_check_open">गिटहब में खोलें</string>
@@ -420,12 +409,8 @@
     <string name="empty_backup_error">बैकअप करने के लिए कोई पुस्तकालय प्रविष्टि नहीं</string>
     <string name="theme_lavender">लैवेंडर</string>
     <string name="pref_app_language">ऐप की भाषा</string>
-    <string name="delete_category">श्रेणी हटाएँ</string>
     <string name="description_placeholder">कोई विवरण नहीं</string>
-    <string name="delete_category_confirmation">क्या आप %s कैटेगरी को हटाना चाहते हैं ?</string>
     <string name="pref_reset_viewer_flags">प्रति श्रृंखला रीडर सेटिंग्स को रीसेट करें</string>
-    <string name="pref_reset_viewer_flags_summary">सभी श्रृंखलाओं के रीडिंग मोड और ओरिएंटेशन को रीसेट करता है</string>
-    <string name="pref_reset_viewer_flags_success">सभी रीडर सेटिंग्स रीसेट करें</string>
     <string name="pref_reset_viewer_flags_error">पाठक सेटिंग रीसेट नहीं की जा सकी</string>
     <string name="not_installed">इनस्टॉल नहीं हुआ है</string>
     <string name="empty_screen">खैर, यह अजीब है</string>
@@ -436,13 +421,11 @@
     <string name="custom_cover">कस्टम कवर</string>
     <string name="pref_user_agent_string">चूक यूजर एजेंट स्ट्रिंग (User agent string)</string>
     <string name="download_ahead">आगे डाउनलोड करें</string>
-    <string name="action_remove_everything">सब कुछ हटा दें</string>
     <string name="popular">लोकप्रिय</string>
     <string name="theme_tidalwave">टाइडल वेव्ह</string>
     <string name="multi_lang">मल्टी</string>
     <string name="are_you_sure">क्या आपको यकीन है ?</string>
     <string name="appwidget_unavailable_locked">ऐप लॉक लागू होने पर विजेट उपलब्ध नहीं होता</string>
-    <string name="remove_manga">आप अपनी पुस्तकालय से \"%s\" को निकालने जा रहे हैं</string>
     <string name="update_already_running">एक अपडेट पहले से चल रहा है</string>
     <string name="pref_reset_user_agent_string">यूजर एजेंट स्ट्रिंग(User agent string) डिफॉल्ट रिसेट करें</string>
     <string name="label_stats">आंकड़े</string>
@@ -453,7 +436,6 @@
     <string name="action_open_random_manga">कोई भी प्रविष्टि खोलें</string>
     <string name="pref_skip_dupe_chapters">डुप्लिकेट अध्याय छोड़ें</string>
     <string name="action_not_now">अभी नहीं</string>
-    <string name="pref_browse_summary">स्रोत, विस्तार, वैश्विक खोज</string>
     <string name="invalid_location">अवैध स्थान: %s</string>
     <string name="action_update_category">श्रेणी अपडेट करें</string>
     <string name="pref_hide_in_library_items">पुस्तकालय में पहले से ही रही आइटम को छिपाएँ</string>
@@ -510,11 +492,9 @@
     <string name="theme_nord">नॉर्ड</string>
     <string name="pref_relative_format">सापेक्ष समय-चिह्न</string>
     <string name="pref_relative_format_summary">\"%2$s\" के बजाय \"%1$s\"</string>
-    <string name="pref_display_images_description">मंगा विवरण में चित्र दिखाएँ</string>
     <string name="pref_security">सुरक्षा</string>
     <string name="pref_telemetry">एनालिटिक्स और क्रैश लॉग्स</string>
     <string name="telemetry_summary">क्रैश लॉग्स और एनालिटिक्स भेजने से हम समस्याएँ पहचानकर ठीक कर पाएँगे, प्रदर्शन सुधार पाएँगे, और भविष्य के अपडेट आपकी ज़रूरतों के अनुसार बना पाएँगे</string>
-    <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेंशन्स रद्द करें</string>
     <string name="pref_page_rotate_invert">घुमाए गए चौड़े पृष्ठों की ओरिएंटेशन उलटें</string>
     <string name="pref_flash_duration">फ्लैश की अवधि</string>
     <string name="pref_flash_duration_summary">%1$s मिलीसेक</string>
@@ -539,13 +519,11 @@
     <string name="syncing_library">पुस्तकालय सिंक हो रहा है</string>
     <string name="error_user_agent_string_invalid">अमान्य यूज़र एजेंट स्ट्रिंग</string>
     <string name="clear_database_text">आप डेटाबेस से प्रविष्टियाँ हटाने वाले हैं</string>
-    <string name="pref_incognito_mode_extension_summary">एक्सटेंशन के लिए पढ़ने के इतिहास को रोकें</string>
     <string name="has_results">परिणाम हैं</string>
     <string name="author">लेखक</string>
     <string name="artist">कलाकार</string>
     <string name="unknown_title">अज्ञात शीर्षक</string>
     <string name="possible_duplicates_title">संभावित डुप्लिकेट्स</string>
-    <string name="manga_interval_expected_update">नए अध्याय लगभग %1$s में रिलीज़ होने की संभावना है, लगभग हर %2$s में जांच की जा रही है।</string>
     <string name="manga_interval_expected_update_null">यह मंगा या तो पूरा हो चुका है, या कोई अनुमानित रिलीज़ तारीख उपलब्ध नहीं है।</string>
     <string name="manga_interval_expected_update_soon">जल्द ही</string>
     <string name="manga_interval_custom_amount">कस्टम अपडेट आवृत्ति:</string>
@@ -604,7 +582,6 @@
     <string name="pref_download_concurrent_sources">एक साथ स्रोत डाउनलोड</string>
     <string name="pref_download_concurrent_pages">एक साथ पेज डाउनलोड</string>
     <string name="pref_download_concurrent_pages_summary">प्रति स्रोत एक साथ डाउनलोड किए जाने वाले पृष्ठ</string>
-    <string name="extensionStoresScreen.deleteStore.body">क्या आप एक्सटेंशन स्टोर \"%1$s\" (%2$s) को हटाना चाहते हैं?</string>
     <string name="pref_vertical_navigator">वर्टिकल चैप्टर नेविगेटर का उपयोग करें</string>
     <string name="downloading_with_progress">डाउनलोड हो रहा है… (%d%%)</string>
     <string name="extensionStoresScreen.addStore.processing">प्रोसेसिंग…</string>
@@ -615,7 +592,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">क्या आप नीचे दिए गए एक्सटेंशन स्टोर को जोड़ना चाहते हैं?</string>
     <string name="action.addExtensionStore">एक्सटेंशन स्टोर जोड़ें</string>
     <string name="pref_webtoon_vertical_navigator_on_left">वर्टिकल नेविगेटर को बाईं ओर रखें</string>
-    <string name="extensionStoresScreen.deleteStore.title">एक्सटेंशन स्टोर हटाएँ</string>
     <string name="theme_tokyonight">टोक्यो नाइट</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">यह एक्सटेंशन स्टोर पहले से मौजूद है</string>
     <string name="pref_vertical_navigator_height">वर्टिकल नेविगेटर की ऊँचाई</string>

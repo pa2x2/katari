@@ -2,7 +2,6 @@ package eu.kanade.presentation.library.components
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,16 +32,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.Keep
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.entryCoverScale
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.columnCount
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariSpacing
@@ -108,7 +111,7 @@ internal fun LazyGridScope.libraryPinnedGridItems(
         itemContent(
             libraryItem,
             Modifier
-                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                .then(itemMotion(fades = false))
                 .semantics { stateDescription = pinnedStateDescription },
         )
     }
@@ -143,7 +146,7 @@ internal fun LazyListScope.libraryPinnedListItems(
             key = LIBRARY_PINNED_HEADER_KEY,
             contentType = "library_pinned_header",
         ) {
-            RowGroupItem(position = RowGroupPosition.First, modifier = Modifier.animateItem()) {
+            RowGroupItem(position = RowGroupPosition.First, modifier = itemMotion()) {
                 LibraryPinnedHeading(items.size, Modifier.padding(horizontal = KatariTheme.spacing.xs))
             }
         }
@@ -155,7 +158,7 @@ internal fun LazyListScope.libraryPinnedListItems(
             val pinnedStateDescription = stringResource(MR.strings.label_pinned)
             RowGroupItem(
                 position = if (index == items.lastIndex) RowGroupPosition.Last else RowGroupPosition.Middle,
-                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                modifier = itemMotion(fades = false),
                 continuesAbove = index == 0,
             ) {
                 itemContent(libraryItem, Modifier.semantics { stateDescription = pinnedStateDescription })
@@ -184,24 +187,26 @@ internal fun LibraryPinnedGridShelf(
                 val resolvedColumns = columns.columnCount(contentWidth, CommonEntryItemDefaults.GridHorizontalSpacer)
                 val hasOverflow = items.sumOf { it.gridSpan(resolvedColumns) } > resolvedColumns
                 val itemWidth = gridItemWidth(contentWidth, resolvedColumns, hasOverflow)
-                LazyRow(
-                    modifier = Modifier.shelfInputIsolation(),
-                    contentPadding = PaddingValues(horizontal = SHELF_HORIZONTAL_PADDING),
-                    horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
-                ) {
-                    items(items, key = { libraryPinnedItemKey(it) }) { item ->
-                        val span = item.gridSpan(resolvedColumns)
-                        val pinnedStateDescription = stringResource(MR.strings.label_pinned)
-                        itemContent(
-                            item,
-                            Modifier
-                                .width(
-                                    itemWidth * span +
-                                        CommonEntryItemDefaults.GridHorizontalSpacer * (span - 1),
-                                )
-                                .animateItem(placementSpec = null)
-                                .semantics { stateDescription = pinnedStateDescription },
-                        )
+                OneTabStop {
+                    LazyRow(
+                        modifier = Modifier.shelfInputIsolation(),
+                        contentPadding = PaddingValues(horizontal = SHELF_HORIZONTAL_PADDING),
+                        horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
+                    ) {
+                        items(items, key = { libraryPinnedItemKey(it) }) { item ->
+                            val span = item.gridSpan(resolvedColumns)
+                            val pinnedStateDescription = stringResource(MR.strings.label_pinned)
+                            itemContent(
+                                item,
+                                Modifier
+                                    .width(
+                                        itemWidth * span +
+                                            CommonEntryItemDefaults.GridHorizontalSpacer * (span - 1),
+                                    )
+                                    .then(itemMotion(moves = false))
+                                    .semantics { stateDescription = pinnedStateDescription },
+                            )
+                        }
                     }
                 }
             }
@@ -222,20 +227,22 @@ internal fun LibraryPinnedListShelf(
                 val contentWidth = (maxWidth - SHELF_HORIZONTAL_PADDING * 2).coerceAtLeast(KatariTheme.sizes.none)
                 val preferredWidth = LibraryMetrics.pinnedShelfRowWidth * entryCoverScale()
                 val itemWidth = listShelfItemWidth(contentWidth, items.size, preferredWidth)
-                LazyRow(
-                    modifier = Modifier.shelfInputIsolation(),
-                    contentPadding = PaddingValues(horizontal = SHELF_HORIZONTAL_PADDING),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                ) {
-                    items(items, key = { libraryPinnedItemKey(it) }) { item ->
-                        val pinnedStateDescription = stringResource(MR.strings.label_pinned)
-                        itemContent(
-                            item,
-                            Modifier
-                                .width(itemWidth)
-                                .animateItem(placementSpec = null)
-                                .semantics { stateDescription = pinnedStateDescription },
-                        )
+                OneTabStop {
+                    LazyRow(
+                        modifier = Modifier.shelfInputIsolation(),
+                        contentPadding = PaddingValues(horizontal = SHELF_HORIZONTAL_PADDING),
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                    ) {
+                        items(items, key = { libraryPinnedItemKey(it) }) { item ->
+                            val pinnedStateDescription = stringResource(MR.strings.label_pinned)
+                            itemContent(
+                                item,
+                                Modifier
+                                    .width(itemWidth)
+                                    .then(itemMotion(moves = false))
+                                    .semantics { stateDescription = pinnedStateDescription },
+                            )
+                        }
                     }
                 }
             }

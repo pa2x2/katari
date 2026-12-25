@@ -25,8 +25,10 @@ import java.util.stream.Collectors;
 public class FakePackageManager extends PackageManager {
     // The only package Katari's desktop host lets extensions see is the app itself; extensions are not installed packages.
     private final PackageInfo hostPackage;
+    private final AndroidCompatEnvironment environment;
 
     public FakePackageManager(AndroidCompatEnvironment environment) {
+        this.environment = environment;
         hostPackage = new PackageInfo();
         hostPackage.packageName = environment.getPackageName();
         hostPackage.versionName = environment.getVersionName();
@@ -346,12 +348,13 @@ public class FakePackageManager extends PackageManager {
 
     @Override
     public boolean hasSystemFeature(String name) {
-        return false;
+        return hasSystemFeature(name, 0);
     }
 
     @Override
     public boolean hasSystemFeature(String name, int version) {
-        return false;
+        // Android's features are of version 0 unless they declare one, and the web view's declares none
+        return FEATURE_WEBVIEW.equals(name) && version <= 0 && environment.getWebPages().isOffered();
     }
 
     @Override

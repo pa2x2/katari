@@ -78,8 +78,6 @@
     <string name="ext_trust">Förtroende</string>
     <string name="ext_untrusted">Opålitlig</string>
     <string name="action_uninstall">Avinstallera</string>
-    <string name="untrusted_extension">Opålitligt tillägg</string>
-    <string name="untrusted_extension_message">Ett skadligt tillägg kan läsa lagrade inloggningsuppgifter eller köra arbiträr kod. \n \nGenom att lita på detta tillägg accepterar du dessa risker.</string>
     <string name="pref_show_page_number">Visa sidnummer</string>
     <string name="pref_crop_borders">Beskär kanter</string>
     <string name="pref_custom_brightness">Anpassad ljusstyrka</string>
@@ -154,7 +152,6 @@
     <string name="show_chapter_number">Kapitelnummer</string>
     <string name="sort_by_source">Efter källa</string>
     <string name="download_unread">Olästa</string>
-    <string name="confirm_delete_chapters">Är du säker på att du vill radera valda kapitel?</string>
     <string name="completed">Färdig</string>
     <string name="title">Titel</string>
     <string name="error_category_exists">En kategori med detta namn finns redan!</string>
@@ -174,7 +171,6 @@
     <string name="transition_no_next">Det finns inget mer kapitel</string>
     <string name="transition_no_previous">Det finns inget tidigare kapitel</string>
     <string name="transition_pages_loading">Laddar sidor…</string>
-    <string name="transition_pages_error">Misslyckades att ladda sidor: %1$s</string>
     <string name="migration_dialog_what_to_include">Välj data som ska inkluderas</string>
     <string name="action_copy">Kopiera</string>
     <string name="notification_cover_update_failed">Misslyckades att uppdatera omslag</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Bakåt</string>
     <string name="action_webview_forward">Framåt</string>
     <string name="action_refresh">Uppdatera</string>
-    <string name="ext_obsolete">Obsolet</string>
     <string name="pref_date_format">Datumformat</string>
     <string name="paused">Pausad</string>
     <string name="label_more">Mer</string>
@@ -278,7 +273,6 @@
     <string name="tapping_inverted_horizontal">Horisontell</string>
     <string name="tapping_inverted_none">Ingen</string>
     <string name="loader_not_implemented_error">Källan hittades inte</string>
-    <string name="unknown_author">Okänd författare</string>
     <string name="requires_app_restart">Kräver omstart av appen för att börja gälla</string>
     <string name="label_network">Nätverk</string>
     <string name="action_disable">Inaktivera</string>
@@ -298,11 +292,8 @@
     <string name="action_set_as_default">Ange som standard</string>
     <string name="also_set_chapter_settings_for_library">Gäller även alla artiklar i biblioteket</string>
     <string name="chapter_settings">Kapitelinställningar</string>
-    <string name="manga_from_library">Från biblioteket</string>
-    <string name="pref_incognito_mode_summary">Pausar läshistoriken</string>
     <string name="pref_incognito_mode">Inkognitoläge</string>
     <string name="pref_clear_history">Rensa historik</string>
-    <string name="clear_history_confirmation">Är du säker? All historik kommer att försvinna.</string>
     <string name="clear_history_completed">Historiken har tagits bort</string>
     <string name="action_search_settings">Sök inställningar</string>
     <string name="action_next_page">Nästa sida</string>
@@ -344,7 +335,6 @@
     <string name="automatic_background">Automatisk</string>
     <string name="notification_incognito_text">Inaktivera inkognitoläge</string>
     <string name="cancel_all_for_series">Avbryt alla för denna serie</string>
-    <string name="error_no_match">Ingen matchning hittad</string>
     <string name="source_unsupported">Källan stöds inte</string>
     <string name="unread">Oläst</string>
     <string name="date">Datum</string>
@@ -415,13 +405,10 @@
     <string name="pref_clear_webview_data">Rensa data från WebView</string>
     <string name="webview_data_deleted">WebView-data rensas</string>
     <string name="action_close">Stäng</string>
-    <string name="action_sort_last_manga_update">Senaste uppdateringskontroll</string>
     <string name="action_sort_unread_count">Antal olästa</string>
     <string name="source_empty_screen">Ingen källa hittad</string>
     <string name="pref_reset_viewer_flags_error">Kunde inte återställa läsarinställningarna</string>
     <string name="pref_reset_viewer_flags">Återställ läsinställningarna per serie</string>
-    <string name="pref_reset_viewer_flags_summary">Återställer läsläge och orientering för alla serier</string>
-    <string name="pref_reset_viewer_flags_success">Återställning av läsarens inställningar</string>
     <string name="network_not_metered">Endast på nät utan mätning</string>
     <string name="empty_screen">Det här är pinsamt</string>
     <string name="not_installed">Inte installerad</string>
@@ -429,12 +416,9 @@
     <string name="theme_lavender">Lavendel</string>
     <string name="description_placeholder">Ingen beskrivning</string>
     <string name="pref_app_language">Appspråk</string>
-    <string name="delete_category_confirmation">Vill du radera kategorin \"%s\"?</string>
     <string name="internal_error">Interntfel: Kontrollera kraschloggar för ytterligare information</string>
-    <string name="delete_category">Ta bort kategori</string>
     <string name="pref_user_agent_string">Standardsträng för användaragent</string>
     <string name="pref_reset_user_agent_string">Återställ standardsträngen för användaragent</string>
-    <string name="action_remove_everything">Ta bort allt</string>
     <string name="appwidget_updates_description">Se dina nyligen uppdaterade biblioteksartiklar</string>
     <string name="appwidget_unavailable_locked">Widget är inte tillgänglig när applåset är aktiverat</string>
     <string name="update_already_running">En uppdatering pågår redan</string>
@@ -442,7 +426,6 @@
     <string name="are_you_sure">Är du säker?</string>
     <string name="updates_last_update_info">Biblioteket uppdaterades senast: %s</string>
     <string name="popular">Populära</string>
-    <string name="remove_manga">Du är på väg att ta bort \"%s\" från ditt bibliotek</string>
     <string name="download_ahead">Ladda ner i förväg</string>
     <string name="theme_tidalwave">Tidvattenvåg</string>
     <string name="pref_reader_summary">Läsläge, skärmvisning, navigering</string>
@@ -452,7 +435,6 @@
     <string name="action_search_hint">Sök…</string>
     <string name="pref_backup_summary">Manuell och automatisk säkerhetskopiering, lagringsutrymme</string>
     <string name="invalid_location">Ogiltig plats: %s</string>
-    <string name="pref_browse_summary">Källor, tillägg, global sökning</string>
     <string name="crash_screen_restart_application">Starta om applikationen</string>
     <string name="crash_screen_title">Hoppsan!</string>
     <string name="label_stats">Statistik</string>
@@ -521,11 +503,9 @@
     <string name="onboarding_permission_install_apps_description">För att installera källtillägg.</string>
     <string name="onboarding_permission_notifications_description">Få aviseringar om biblioteksuppdateringar och mer.</string>
     <string name="onboarding_permission_action_grant">Bevilja</string>
-    <string name="manga_interval_expected_update">Nya kapitel förväntas att släppas varje \"%1$s\", kontrollerar varje \"%2$s\".</string>
     <string name="onboarding_storage_help_info">Osäker på vad du ska välja då du uppdaterar från en äldre version? Se lagerhanteringsguiden för mer information.</string>
     <string name="onboarding_storage_help_action">Lagerhanteringsguide</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Återkalla tillförlitliga okända tillägg</string>
     <string name="manga_interval_expected_update_soon">Snart</string>
     <string name="manga_interval_custom_amount">Anpassad uppdateringsfrekvens:</string>
     <string name="pref_webtoon_disable_zoom_out">Inaktivera utzoomning</string>
@@ -555,7 +535,6 @@
     <string name="onboarding_permission_analytics">Tillåt insamling av användningsdata</string>
     <string name="pref_telemetry">Användningsdata och kraschloggar</string>
     <string name="non_library_settings">Alla färdiglästa artiklar</string>
-    <string name="pref_incognito_mode_extension_summary">Pausa tilläggets läshistorik</string>
     <string name="telemetry_summary">Att skicka kraschloggar och användningsdata tillåter oss att identifiera och korrigera fel, förbättra prestanda samt göra framtida uppdateringar mer relevanta till dina behov</string>
     <string name="theme_monochrome">Monokrom</string>
     <string name="export">Exportera</string>
@@ -568,7 +547,6 @@
     <string name="action_edit_notes">Redigera anteckningar</string>
     <string name="action_webview_close_tab">Stäng flik</string>
     <string name="theme_catppuccin">Catppuccin</string>
-    <string name="pref_display_images_description">Rendera bilder i mangabeskrivningar</string>
     <string name="pref_behavior">Beteende</string>
     <string name="pref_disallow_non_ascii_filenames">Förbjud icke-ASCII-filnamn</string>
     <string name="storage_failed_to_create_directory">Misslyckades med att skapa katalog: %s</string>
@@ -612,8 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Bearbetar…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depåindex-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Vill du lägga till nedan tilläggsdepå?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Ta bort tilläggsdepå</string>
-    <string name="extensionStoresScreen.deleteStore.body">Vill du ta bort följande tilläggsdepå: \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placera navigatorn på vänster sida</string>
     <string name="pref_hardware_bitmap_threshold_summary">Om läsaren laddar en tom bild, minska stegvis tröskelvärdet.\nVal: %s</string>
     <string name="pref_hardware_bitmap_threshold_default">Standard (%d)</string>

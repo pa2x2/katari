@@ -36,6 +36,7 @@ internal class EntryMergeBackupRestoreParticipation(
             member.position,
         )
         if (target == identity) {
+            group.swappedWith = member.swappedWith?.withLocalSourceKey(event.session.sourceKeys)
             group.members.removeAll { it.identity == target }
             group.members += EntryMergeBackupGroupMember(
                 target,
@@ -58,6 +59,7 @@ internal class EntryMergeBackupRestoreParticipation(
                 EntryMergeBackupGroup(
                     it.target,
                     it.members.toList(),
+                    it.swappedWith,
                 )
             },
         )
@@ -87,6 +89,7 @@ private data class PendingGroup(
     val target: EntryMergeBackupIdentity,
     val members: MutableList<EntryMergeBackupGroupMember>,
     val titles: MutableMap<EntryMergeBackupIdentity, String> = linkedMapOf(),
+    var swappedWith: EntryMergeBackupIdentity? = null,
 ) {
     /** The merged entry's title, or, when the backup lacks it, the titles that were merged into it. */
     fun name(): String = titles[target] ?: titles.values.joinToString()

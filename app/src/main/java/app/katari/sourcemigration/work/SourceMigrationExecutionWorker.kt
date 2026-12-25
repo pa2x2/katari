@@ -28,7 +28,6 @@ class SourceMigrationExecutionWorker(
                 runningInForeground = true
             }
         }
-        ensureForegroundWhenScreenIsHidden()
         return runner.run(sessionId, ::ensureForegroundWhenScreenIsHidden).toResult()
     }
 

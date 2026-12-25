@@ -1,6 +1,5 @@
 package app.katari.translation.ui.presentation.content
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import app.katari.icons.materialsymbols.rounded.OpenInFull
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.CardStyle
 import app.katari.presentation.kit.surface.PaneDivider
@@ -192,13 +192,7 @@ private fun LanguagePill(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .fillMaxHeight()
-                    .then(
-                        if (onChoose != null) {
-                            Modifier.clickable(onClickLabel = onChooseLabel, role = Role.Button, onClick = onChoose)
-                        } else {
-                            Modifier
-                        },
-                    )
+                    .pressable(onClick = onChoose, onClickLabel = onChooseLabel, role = Role.Button)
                     .padding(
                         start = spacing.m,
                         end = if (onChoose != null) spacing.xs else spacing.m,
@@ -237,7 +231,7 @@ private fun SpeechSegment(
     Box(
         modifier = Modifier
             .fillMaxHeight()
-            .clickable(role = Role.Button, onClick = { onSpeechToggle(target) })
+            .pressable(onClick = { onSpeechToggle(target) }, role = Role.Button)
             .padding(horizontal = KatariTheme.spacing.m),
         contentAlignment = Alignment.Center,
     ) {
@@ -252,16 +246,11 @@ private fun EngineLabel(
 ) {
     Row(
         modifier = Modifier
-            .then(
-                if (onChangeEngine != null) {
-                    Modifier.clickable(
-                        onClickLabel = stringResource(MR.strings.translation_choose_engine),
-                        role = Role.Button,
-                        onClick = onChangeEngine,
-                    )
-                } else {
-                    Modifier
-                },
+            .pressable(
+                onClick = onChangeEngine,
+                onClickLabel = stringResource(MR.strings.translation_choose_engine),
+                role = Role.Button,
+                edgeToEdge = true,
             )
             .padding(vertical = KatariTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,

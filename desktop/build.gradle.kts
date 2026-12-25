@@ -20,7 +20,7 @@ plugins {
 
 // The desktop app's own version, released and tagged `desktop-v<version>` apart from the Android app's. The release
 // workflow reads it from this line.
-version = "1.11.1"
+version = "1.12.0"
 
 val generateDesktopBuildInfo = tasks.register<GenerateDesktopBuildInfoTask>("generateDesktopBuildInfo") {
     packageName.set("app.katari.desktop.application")
@@ -65,8 +65,9 @@ tasks.processResources {
     from(generateDesktopIcon)
 }
 
-// Libraries resolved without a POM, in licences/: tools/libarchive and tools/libmpv write the entries of libarchive,
-// libmpv and what they build in; the rest, such as the fonts the UI kit bundles, are written by hand
+// Libraries resolved without a POM, in licences/: tools/libmpv writes the entries of libmpv and what it builds in, and
+// .github/renovate/pin-checksums.sh brings those of libarchive and what it builds in up to date; the rest, such as the
+// fonts the UI kit bundles, are written by hand
 aboutLibraries {
     collect {
         configPath.set(layout.projectDirectory.dir("licences"))
@@ -83,6 +84,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.features.entryInteractions)
     implementation(projects.features.entryInteractions.host)
+    implementation(projects.features.entryTranslationUi)
     implementation(projects.sources.entrySourceApi)
     implementation(projects.features.entryViewerSettingsUi)
     implementation(projects.sources.extensionRuntime)
@@ -140,10 +142,7 @@ dependencies {
     implementation(libs.icu4j)
     implementation(libs.xmlutil.core)
     implementation(libs.xmlutil.serialization)
-    // The native libraries the app's modules call, built for the system the app is packaged for, x86_64 Linux:
-    // libarchive with its compression libraries built in, so archives open whatever the system has, as Android does
-    // with its own build, and libmpv, built from the same sources as the Android add-on's
-    runtimeOnly(libs.libarchive.linux.x64)
+    // libmpv for the system the app is packaged for, x86_64 Linux, built from the same sources as the Android add-on's
     runtimeOnly(libs.libmpv.linux.x64)
 
     testImplementation(libs.bundles.test)

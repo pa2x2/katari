@@ -5,6 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
@@ -52,11 +55,13 @@ class GlobalSearchViewModel(
     @Assisted initialQuery: String,
     @Assisted initialExtensionFilter: String?,
     @Assisted entryType: EntryType?,
+    @Assisted asksEverySource: Boolean,
     private val extensionPackages: SourceExtensionPackages,
     private val networkToLocalEntry: NetworkToLocalEntry,
     private val getEntry: GetEntry,
     private val preferences: SourcePreferences,
     private val catalogueFeature: EntryCatalogueFeature,
+    private val network: NetworkConnectivity,
     libraryPreferences: LibraryPreferences,
 ) : ViewModel() {
 
@@ -64,7 +69,12 @@ class GlobalSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialQuery: String, initialExtensionFilter: String?, entryType: EntryType?): GlobalSearchViewModel
+        fun create(
+            initialQuery: String,
+            initialExtensionFilter: String?,
+            entryType: EntryType?,
+            asksEverySource: Boolean,
+        ): GlobalSearchViewModel
     }
 
     /** The cover size of the results' shelves: Browse's. */
@@ -92,6 +102,7 @@ class GlobalSearchViewModel(
 
     private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
+    private val highestContentRating = preferences.highestContentRating.get()
     private val pinnedSources = preferences.pinnedSources.get()
 
     private var lastQuery: String? = null
@@ -116,8 +127,8 @@ class GlobalSearchViewModel(
         }
 
         if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
-            if (extensionFilter != null) {
-                // Use the custom extension filter instead of the pinned/all toggle.
+            if (extensionFilter != null || asksEverySource) {
+                // The extension filter takes the place of the pinned/all toggle.
                 setSourceFilter(SourceFilter.All)
             } else {
                 search()
@@ -197,7 +208,10 @@ class GlobalSearchViewModel(
         if (query.isNullOrBlank()) return
 
         val sameQuery = this.lastQuery == query
-        if (sameQuery && this.lastSourceFilter == sourceFilter && this.lastShownType == shownType) return
+        val nothingFailed = state.value.items.values.none { it is GlobalSearchItemResult.Error }
+        if (sameQuery && this.lastSourceFilter == sourceFilter && this.lastShownType == shownType && nothingFailed) {
+            return
+        }
 
         this.lastQuery = query
         this.lastSourceFilter = sourceFilter
@@ -219,7 +233,9 @@ class GlobalSearchViewModel(
             if (sameQuery) {
                 val existingResults = state.value.items
                 updateItems(
-                    sources.associateWith { existingResults[it] ?: GlobalSearchItemResult.Loading },
+                    sources.associateWith {
+                        existingResults[it] as? GlobalSearchItemResult.Success ?: GlobalSearchItemResult.Loading
+                    },
                 )
             } else {
                 updateItems(
@@ -233,19 +249,28 @@ class GlobalSearchViewModel(
                         return@async
                     }
 
-                    try {
-                        val items = withContext(coroutineDispatcher) {
-                            searchSource(source, query)
-                        }
-
-                        updateItem(source, GlobalSearchItemResult.Success(items), generation)
-                    } catch (e: Exception) {
-                        updateItem(source, GlobalSearchItemResult.Error(e), generation)
-                    }
+                    ask(source, query, generation)
                 }
             }
                 .awaitAll()
         }
+    }
+
+    /** Asks [source], which failed, for the current search again. */
+    fun retry(source: EntryCatalogueSourceInfo) {
+        val query = lastQuery ?: return
+        val generation = searchGeneration.get()
+        updateItem(source, GlobalSearchItemResult.Loading, generation)
+        viewModelScope.launchIO { ask(source, query, generation) }
+    }
+
+    private suspend fun ask(source: EntryCatalogueSourceInfo, query: String, generation: Long) {
+        val result = try {
+            GlobalSearchItemResult.Success(withContext(coroutineDispatcher) { searchSource(source, query) })
+        } catch (e: Exception) {
+            GlobalSearchItemResult.Error(e, offline = network.connectionProblem(e) == ConnectionProblem.Offline)
+        }
+        updateItem(source, result, generation)
     }
 
     private suspend fun searchSource(source: EntryCatalogueSourceInfo, query: String): List<GlobalSearchItem> {
@@ -253,6 +278,7 @@ class GlobalSearchViewModel(
             is EntryCatalogueSearchResult.Success ->
                 result.entries
                     .let { networkToLocalEntry(it) }
+                    .filter { it.isRatedWithin(highestContentRating) }
                     .map(::GlobalSearchItem)
             is EntryCatalogueSearchResult.Unavailable -> emptyList()
             is EntryCatalogueSearchResult.Failed -> throw result.cause
@@ -300,6 +326,10 @@ class GlobalSearchViewModel(
         val nothingFound: Boolean = progress == total &&
             shownResults.values.any { it is GlobalSearchItemResult.Success } &&
             shownResults.values.none { it is GlobalSearchItemResult.Success && !it.isEmpty }
+
+        /** Whatever went out to the network failed because there is none, which is said once rather than by each source. */
+        val offline: Boolean = items.values.filterIsInstance<GlobalSearchItemResult.Error>()
+            .let { failures -> failures.isNotEmpty() && failures.all { it.offline } }
         val pinnedFilterHasNoSources: Boolean = sourceFilter == SourceFilter.PinnedOnly && !hasPinnedSources
     }
 }
@@ -307,8 +337,10 @@ class GlobalSearchViewModel(
 sealed interface GlobalSearchItemResult {
     data object Loading : GlobalSearchItemResult
 
+    /** [offline] is whether the device had no network when the source was asked. */
     data class Error(
         val throwable: Throwable,
+        val offline: Boolean,
     ) : GlobalSearchItemResult
 
     data class Success(

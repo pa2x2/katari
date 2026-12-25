@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
@@ -31,12 +32,10 @@ import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.UpdateEntry
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.asEntryCover
-import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
-import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
 
 @AssistedInject
@@ -46,7 +45,6 @@ class EntryCoverViewModel(
     private val coverExport: EntryCoverExport,
     private val coverDocuments: EntryCoverDocuments,
     private val coverCache: CoverCache,
-    private val entryRepository: EntryRepository,
     private val updateEntry: UpdateEntry,
 ) : ViewModel() {
 
@@ -173,16 +171,32 @@ class EntryCoverViewModel(
 
     fun deleteCustomCover(context: PlatformContext) {
         viewModelScope.launchIO {
-            try {
+            val deleted = try {
+                val picture = coverCache.getCustomCoverFile(entryId).readBytes()
                 coverCache.deleteCustomCover(entryId)
-                val _ = entryRepository.update(
-                    entryRepository.getEntryById(entryId)!!
-                        .copy(coverLastModified = Instant.now().toEpochMilli()),
-                )
-                notifyCoverUpdated(context)
+                val _ = updateEntry.awaitUpdateCoverLastModified(entryId)
+                picture
             } catch (e: Exception) {
                 notifyFailedCoverUpdate(context, e)
+                return@launchIO
             }
+            val undone = snackbarHostState.showSnackbar(
+                context.stringResource(MR.strings.custom_cover_deleted),
+                actionLabel = context.stringResource(MR.strings.action_undo),
+                duration = SnackbarDuration.Long,
+            )
+            if (undone) restoreCustomCover(context, deleted)
+        }
+    }
+
+    private suspend fun restoreCustomCover(context: PlatformContext, picture: ByteArray) {
+        // One picked while Undo still showed stays
+        if (coverCache.hasCustomCover(entryId)) return
+        try {
+            coverCache.setCustomCoverToCache(entryId, picture.inputStream())
+            val _ = updateEntry.awaitUpdateCoverLastModified(entryId)
+        } catch (e: Exception) {
+            notifyFailedCoverUpdate(context, e)
         }
     }
 

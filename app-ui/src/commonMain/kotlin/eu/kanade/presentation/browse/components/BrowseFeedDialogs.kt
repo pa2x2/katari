@@ -21,12 +21,17 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/**
+ * Asks for the name of a source's saved search. How a feed of it puts its titles in order is asked with [forFeeds] only,
+ * and otherwise stays [initialChronological].
+ */
 @Composable
 fun BrowseFeedNameDialog(
     title: StringResource,
     confirmLabel: StringResource,
     initialValue: String = "",
     initialChronological: Boolean = true,
+    forFeeds: Boolean = true,
     duplicateName: (String) -> Boolean,
     onDismissRequest: () -> Unit,
     onConfirm: (String, Boolean) -> Unit,
@@ -56,12 +61,14 @@ fun BrowseFeedNameDialog(
                 isError = isDuplicate,
             )
 
-            ToggleRow(
-                title = stringResource(MR.strings.browse_feed_chronological),
-                subtitle = stringResource(MR.strings.browse_feed_chronological_summary),
-                checked = chronological,
-                onCheckedChange = { chronological = it },
-            )
+            if (forFeeds) {
+                ToggleRow(
+                    title = stringResource(MR.strings.browse_feed_chronological),
+                    subtitle = stringResource(MR.strings.browse_feed_chronological_summary),
+                    checked = chronological,
+                    onCheckedChange = { chronological = it },
+                )
+            }
         }
     }
 }

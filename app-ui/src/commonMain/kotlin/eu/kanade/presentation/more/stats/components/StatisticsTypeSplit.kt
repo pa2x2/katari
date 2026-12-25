@@ -15,11 +15,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import app.katari.presentation.kit.content.LegendSwatch
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsType
 import eu.kanade.tachiyomi.source.entry.EntryType
 

@@ -11,13 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import app.katari.coverlayout.DisplayModes
 import app.katari.coverlayout.labelRes
+import app.katari.entry.ui.library.visualName
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.layout.labelRes
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.library.grouping.LibraryGroupingSheet
 import eu.kanade.presentation.library.grouping.libraryGroupingSummary
 import eu.kanade.presentation.library.grouping.showLibraryGroupingTabsLabel
@@ -133,7 +133,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
                             stringResource(MR.strings.action_bookmark),
                         LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_seen),
+                            stringResource(MR.strings.action_mark_as_read),
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
@@ -147,7 +147,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
                             stringResource(MR.strings.action_bookmark),
                         LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_seen),
+                            stringResource(MR.strings.action_mark_as_read),
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
@@ -213,7 +213,7 @@ class SettingsLibraryScreen : SearchableSettings() {
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.unreadBadge,
-                title = stringResource(MR.strings.action_display_unseen_badge),
+                title = stringResource(MR.strings.action_display_unread_badge),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.localBadge,
@@ -230,6 +230,14 @@ class SettingsLibraryScreen : SearchableSettings() {
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.mergedBadge,
                 title = stringResource(MR.strings.merged_entries),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = libraryPreferences.lengthBadge,
+                title = stringResource(MR.strings.action_display_length_badge),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = libraryPreferences.ratingBadge,
+                title = stringResource(MR.strings.rating),
             ),
         ),
     )

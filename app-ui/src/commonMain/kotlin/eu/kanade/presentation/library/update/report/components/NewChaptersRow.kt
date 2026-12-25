@@ -20,6 +20,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -45,12 +46,10 @@ internal fun NewChaptersRow(
         ReportRow(
             entry = entry,
             title = entry.title,
-            subtitle = item.withRecheck(
-                single?.name ?: pluralStringResource(
-                    MR.plurals.library_updates_new_chapters,
-                    item.status.newChapters,
-                    item.status.newChapters,
-                ),
+            subtitle = single?.let(entry::nameOf) ?: pluralStringResource(
+                entry.type.entryTypePresentation().updateNotification.childGeneric,
+                item.status.newChapters,
+                item.status.newChapters,
             ),
             sourceName = sourceName,
             onClick = { if (single != null) onOpenChapter(entry, single) else onClickEntry(entry) },
@@ -69,12 +68,10 @@ internal fun NewChaptersRow(
                 TonedText(
                     spans = listOfNotNull(
                         TonedSpan(
-                            item.withRecheck(
-                                pluralStringResource(
-                                    entry.type.entryTypePresentation().childCountPlural,
-                                    chapters.size,
-                                    chapters.size.toString(),
-                                ),
+                            pluralStringResource(
+                                entry.type.entryTypePresentation().childCountPlural,
+                                chapters.size,
+                                chapters.size.toString(),
                             ),
                         ),
                         sourceName?.let { TonedSpan(it) },

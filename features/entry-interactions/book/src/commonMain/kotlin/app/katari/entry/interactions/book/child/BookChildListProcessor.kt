@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.child
 
 import app.katari.entry.interactions.book.state.hasPartialBookProgress
+import app.katari.entry.interactions.child.EntryChildListRequest
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
@@ -28,12 +29,9 @@ internal class BookChildListProcessor(
         reading: MergedReading,
     ): List<EntryChapter> = chapters.sortedForReading(entry, reading, memberIds)
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> = chapters.sortedForMergedDisplay(entry, reading, memberIds)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> = with(request) {
+        chapters.sortedForMergedDisplay(entry, reading, memberIds, allChapters)
+    }
 
     override fun progressLabels(request: EntryChildProgressRequest): Flow<Map<Long, EntryChildProgressLabel>> {
         val stateFlows = request.memberIds.distinct().map(entryProgressRepository::getByEntryIdAsFlow)
@@ -53,6 +51,7 @@ internal class BookChildListProcessor(
                     EntryChildProgressLabel.Resource(
                         resource = MR.strings.book_chapter_progress,
                         args = listOf((progression * 100).roundToInt().coerceIn(0, 100)),
+                        fraction = progression.toFloat().coerceIn(0f, 1f),
                     )
                 } ?: EntryChildProgressLabel.Resource(MR.strings.label_started)
                 chapter.id to label

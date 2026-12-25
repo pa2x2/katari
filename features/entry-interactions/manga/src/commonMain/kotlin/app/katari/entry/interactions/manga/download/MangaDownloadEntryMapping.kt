@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.download
 
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadIdentity
 import app.katari.entry.interactions.download.EntryDownloadPhase
 import app.katari.entry.interactions.download.EntryDownloadPresentation
@@ -11,6 +12,8 @@ import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.nameOf
+import tachiyomi.i18n.*
 
 internal fun List<MangaDownload>.toMangaEntryDownloadQueueGroups(): List<EntryDownloadQueueGroup> {
     return groupBy { it.source.id }
@@ -32,6 +35,7 @@ internal fun MangaDownload.toEntryDownloadStatus(): EntryDownloadStatus {
         progress = progress,
         entryId = entry.id,
         sourceId = entry.source,
+        failure = shownFailure(status),
     )
 }
 
@@ -40,12 +44,11 @@ internal fun MangaDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
     val pagesSnapshot = pages
     val progressSnapshot = totalProgress
     val downloadedImagesSnapshot = downloadedImages
-    val failureSnapshot = failure
     return EntryDownloadQueueItem(
         identity = EntryDownloadIdentity.from(entry, chapter),
         state = statusSnapshot.toEntryDownloadState(),
         title = entry.title,
-        subtitle = chapter.name,
+        subtitle = entry.nameOf(chapter),
         dateUpload = chapter.dateUpload,
         chapterNumber = chapter.chapterNumber,
         progress = progressSnapshot,
@@ -58,9 +61,15 @@ internal fun MangaDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
             } else {
                 EntryDownloadProgress.None
             },
-            failure = failureSnapshot.takeIf { statusSnapshot == DownloadState.ERROR },
+            failure = shownFailure(statusSnapshot),
         ),
     )
+}
+
+// Stopping a run fails the downloads it was on without a reason of their own
+private fun MangaDownload.shownFailure(status: DownloadState): EntryDownloadFailure? = when (status) {
+    DownloadState.ERROR -> failure ?: EntryDownloadFailure.Known(MR.strings.download_notifier_unknown_error)
+    else -> null
 }
 
 private fun DownloadState.toEntryDownloadPhase(): EntryDownloadPhase = when (this) {

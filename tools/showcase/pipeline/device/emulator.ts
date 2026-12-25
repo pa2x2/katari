@@ -46,6 +46,9 @@ export async function bootShowcaseEmulator(): Promise<Device> {
     [
       "-avd", AVD,
       "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-wipe-data",
+      // avdmanager gives every AVD 2 GB, of which upscaling a picture alone takes 1.8 (features/enhancement, tileEdge):
+      // Android then kills the app now and then, as it did on CI. The phone the profile is of has 8 GB.
+      "-memory", "4096",
       // System services keep the time zone they boot with.
       "-timezone", "Etc/UTC",
       // Software rendering, as runners have no GPU. The other software modes break apps: the legacy GLES translator

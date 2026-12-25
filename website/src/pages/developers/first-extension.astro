@@ -1,0 +1,344 @@
+---
+import Callout from "../../guide/Callout.astro";
+import { libraryVersion, sdk } from "../../developers/sdk.ts";
+import GuidePage from "../../guide/GuidePage.astro";
+import Path from "../../guide/Path.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+import { leavesSite } from "../../site/links.ts";
+
+const settings = `
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}
+
+rootProject.name = "xkcd"
+`;
+
+const properties = `
+android.useAndroidX=true
+kotlin.stdlib.default.dependency=false
+`;
+
+const wrapper = `
+gradle wrapper --gradle-version 9.9.4
+`;
+
+const build = `
+plugins {
+    id("com.android.application") version "${libraryVersion("android-gradle")}"
+    id("org.jetbrains.kotlin.plugin.serialization") version "${libraryVersion("kotlin-gradle")}"
+}
+
+android {
+    namespace = "org.example.katari.xkcd"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "org.example.katari.xkcd"
+        minSdk = 31
+        targetSdk = 36
+        versionCode = 1
+        versionName = "${sdk.family}.0"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    compileOnly("${sdk.dependency}")
+}
+`;
+
+const manifest = `
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="tachiyomi.extension" />
+
+    <application
+        android:allowBackup="false"
+        android:label="Katari: xkcd">
+
+        <meta-data
+            android:name="tachiyomi.extension.class"
+            android:value=".Xkcd" />
+    </application>
+</manifest>
+`;
+
+const listOnly = `
+package org.example.katari.xkcd
+
+import eu.kanade.tachiyomi.source.entry.EntryFilterList
+import eu.kanade.tachiyomi.source.entry.EntryImageHttpSource
+import eu.kanade.tachiyomi.source.entry.EntryMedia
+import eu.kanade.tachiyomi.source.entry.EntryPageResult
+import eu.kanade.tachiyomi.source.entry.EntryRefresh
+import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.SEntry
+import eu.kanade.tachiyomi.source.entry.SEntryChapter
+
+class Xkcd : EntryImageHttpSource() {
+    override val id = 5917273640281937465L
+    override val name = "xkcd"
+    override val lang = "en"
+    override val baseUrl = "https://xkcd.com"
+
+    override suspend fun getPopularContent(page: Int): EntryPageResult<SEntry> {
+        val comic = SEntry.create().apply {
+            url = "/archive/"
+            title = "xkcd"
+            thumbnailUrl = "https://imgs.xkcd.com/comics/compiling.png"
+            type = EntryType.MANGA
+        }
+        return EntryPageResult(listOf(comic), hasNextPage = false)
+    }
+
+    override suspend fun getLatestUpdates(page: Int) = getPopularContent(page)
+
+    override suspend fun getSearchContent(
+        page: Int,
+        query: String,
+        filters: EntryFilterList,
+    ) = getPopularContent(page)
+
+    override suspend fun refresh(
+        entry: SEntry,
+        existingChapters: List<SEntryChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ) = EntryRefresh(entry, existingChapters)
+
+    override suspend fun getMedia(
+        chapter: SEntryChapter,
+        selection: PlaybackSelection,
+    ) = EntryMedia.ImagePages(emptyList())
+}
+`;
+
+const install = `
+./gradlew installDebug
+`;
+
+const whole = `
+package org.example.katari.xkcd
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.entry.EntryFilterList
+import eu.kanade.tachiyomi.source.entry.EntryImageHttpSource
+import eu.kanade.tachiyomi.source.entry.EntryImagePage
+import eu.kanade.tachiyomi.source.entry.EntryMedia
+import eu.kanade.tachiyomi.source.entry.EntryPageResult
+import eu.kanade.tachiyomi.source.entry.EntryRefresh
+import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.SEntry
+import eu.kanade.tachiyomi.source.entry.SEntryChapter
+import eu.kanade.tachiyomi.source.entry.util.asJsoup
+import org.jsoup.nodes.Document
+
+class Xkcd : EntryImageHttpSource() {
+    override val id = 5917273640281937465L
+    override val name = "xkcd"
+    override val lang = "en"
+    override val baseUrl = "https://xkcd.com"
+
+    private suspend fun fetch(path: String): Document =
+        client.newCall(GET(baseUrl + path, headers)).awaitSuccess().asJsoup()
+
+    override suspend fun getPopularContent(page: Int): EntryPageResult<SEntry> {
+        val comic = SEntry.create().apply {
+            url = "/archive/"
+            title = "xkcd"
+            thumbnailUrl = "https://imgs.xkcd.com/comics/compiling.png"
+            type = EntryType.MANGA
+        }
+        return EntryPageResult(listOf(comic), hasNextPage = false)
+    }
+
+    override suspend fun getLatestUpdates(page: Int) = getPopularContent(page)
+
+    override suspend fun getSearchContent(
+        page: Int,
+        query: String,
+        filters: EntryFilterList,
+    ) = getPopularContent(page)
+
+    override suspend fun refresh(
+        entry: SEntry,
+        existingChapters: List<SEntryChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): EntryRefresh {
+        val archive = fetch(entry.url)
+        val details = entry.copy().apply {
+            author = "Randall Munroe"
+            description = "A webcomic with one strip to a chapter."
+        }
+        val chapters = archive.select("#middleContainer > a").map { link ->
+            SEntryChapter.create().apply {
+                url = link.attr("href")
+                name = link.text()
+                number = link.attr("href").trim('/')
+            }
+        }
+        return EntryRefresh(details, chapters)
+    }
+
+    override suspend fun getMedia(
+        chapter: SEntryChapter,
+        selection: PlaybackSelection,
+    ): EntryMedia {
+        val images = fetch(chapter.url).select("#comic img")
+        val pages = images.mapIndexed { index, image ->
+            EntryImagePage(index, imageUrl = image.absUrl("src"))
+        }
+        return EntryMedia.ImagePages(pages)
+    }
+}
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="first-extension"
+  lead="Build an extension that reads the webcomic xkcd. You see it in Katari after the first version, then add the chapters."
+>
+  <Task id="need" title="What you need">
+    <ul>
+      <li>JDK 21, <a href="https://gradle.org/install/" {...leavesSite()}>Gradle</a>, and the Android SDK, with its folder in <code>ANDROID_HOME</code>.</li>
+      <li>A phone or emulator with Android 12 or newer and the newest Katari installed, connected so that <code>adb devices</code> lists it.</li>
+      <li>Some Kotlin. You don't need to know Android.</li>
+    </ul>
+  </Task>
+
+  <Task id="project" title="Create the project">
+    <ol>
+      <li>
+        Make a folder named <code>xkcd</code> with these two files:
+        <Snippet file="settings.gradle.kts" lang="kotlin" code={settings} />
+        <Snippet file="gradle.properties" lang="properties" code={properties} />
+      </li>
+      <li>
+        In that folder, add the Gradle wrapper, so the project always builds with the same Gradle:
+        <Snippet lang="shell" code={wrapper} />
+      </li>
+      <li>
+        Add the build file. It names the extension's package and version, and the SDK it is built with:
+        <Snippet file="build.gradle.kts" lang="kotlin" code={build} />
+      </li>
+      <li>
+        Add the manifest. The feature marks the app as an extension, and the <code>meta-data</code> names the class you write next:
+        <Snippet file="src/main/AndroidManifest.xml" lang="xml" code={manifest} />
+      </li>
+    </ol>
+    <p><a href="/developers/project/">Set up a project</a> explains each line. You don't need it to go on.</p>
+  </Task>
+
+  <Task id="list" title="Show a title">
+    <p>
+      Write the source. This minimal version lists one title, xkcd itself, and leaves the chapters for later:
+    </p>
+    <Snippet file="src/main/kotlin/Xkcd.kt" lang="kotlin" code={listOnly} />
+    <ul>
+      <li>
+        <code>id</code> is how Katari knows the source. In an extension you publish, make it a random number of your own and
+        <a href="/developers/source/#source-id">never change it</a>.
+      </li>
+      <li>
+        <code>getPopularContent</code> returns one page of titles. A title's <code>url</code> leaves out the domain, and
+        <code>type</code> says that it is a comic.
+      </li>
+      <li>Search has nothing to look through on a site with one comic, so it returns the same list.</li>
+    </ul>
+  </Task>
+
+  <Task id="install" title="See it in Katari">
+    <ol>
+      <li>In the <code>xkcd</code> folder, build the extension and install it:<Snippet lang="shell" code={install} /></li>
+      <li>
+        In Katari, open <Path>Browse › Extensions</Path>. The extension is listed as <strong>Untrusted</strong>, because no store you
+        added signed it.
+      </li>
+      <li>Tap its shield, then <strong>Trust</strong>.</li>
+      <li>Open <Path>Browse › Sources</Path> and select <strong>xkcd</strong>. The title is there with its cover.</li>
+    </ol>
+    <p>If you open the title, Katari says <strong>No chapters found</strong>. That is the next step.</p>
+    <p>
+      If the extension is under <strong>Not loaded</strong> with another label, or isn't listed, see
+      <a href="/developers/not-loaded/">When an extension doesn't load</a>.
+    </p>
+  </Task>
+
+  <Task id="chapters" title="Add the chapters and their pages">
+    <p>
+      Replace the file with this one. <code>refresh</code> now reads the chapters, <code>getMedia</code> reads a chapter's pages, and
+      <code>fetch</code> loads a page of the site for both:
+    </p>
+    <Snippet file="src/main/kotlin/Xkcd.kt" lang="kotlin" code={whole} />
+    <p>Install it again with <code>./gradlew installDebug</code>, open xkcd in Katari and pull down to refresh. Select a chapter to read it.</p>
+    <p>
+      Katari says a chapter is missing, because xkcd has no strip 404. A few strips are interactive and have no picture, so they have no
+      pages. And every chapter has today's date, since this source doesn't give one.
+    </p>
+
+    <Topic id="how-it-works" title="How it reads the site">
+      <ul>
+        <li>
+          <code>asJsoup()</code> turns the response into a <a href="https://jsoup.org/" {...leavesSite()}>Jsoup</a> document, and <code>select</code> finds
+          elements in it with CSS selectors.
+        </li>
+        <li>
+          xkcd's archive page links every strip, newest first, which is the order Katari wants. Each link becomes a chapter with an
+          address, a name and a number.
+        </li>
+        <li>A strip's page has its picture inside <code>#comic</code>. Katari downloads the picture from the address you give.</li>
+      </ul>
+      <p>
+        To find selectors for another site, open its page in a browser, right-click what you want and choose Inspect. Then check them
+        against the page's source: a script may have added what you see.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="next" title="Add what your site needs">
+    <table class="terms">
+      <thead>
+        <tr><th>To</th> <th>Read</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>List many titles, page by page, and search them</td> <td><a href="/developers/source/#listings">List and search titles</a></td></tr>
+        <tr><td>Give chapters their release dates</td> <td><a href="/developers/source/#chapters">List the chapters</a></td></tr>
+        <tr><td>Return novels or video</td> <td><a href="/developers/books/">Novels and books</a>, <a href="/developers/video/">Video</a></td></tr>
+        <tr><td>Slow down requests, or use an account</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
+        <tr><td>Read a site that shows nothing without its scripts</td> <td><a href="/developers/web-pages/">Sites that need scripts</a></td></tr>
+        <tr><td>Give the extension to other people</td> <td><a href="/developers/store/">Publish an extension store</a></td></tr>
+      </tbody>
+    </table>
+    <Callout label="Before you publish">
+      <p>
+        Some choices can't be changed once people have the extension, such as its package name and a source's ID.
+        <a href="/developers/changes/#never-change">What must never change</a> lists them.
+      </p>
+    </Callout>
+  </Task>
+</GuidePage>

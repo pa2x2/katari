@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.chapterwork
 
 import app.katari.entry.interactions.chapterwork.queue.EntryChapterWorkFailureCodec
+import app.katari.entry.interactions.chapterwork.queue.isLackOfDownload
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkConditions
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkController
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkRunner
@@ -10,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -96,8 +98,8 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     /**
-     * Queues [chapters] to be worked on with [setup]. Chapters not downloaded yet wait for their download, which must
-     * already be queued; when [startNow] is set they go ahead of the rest of the queue.
+     * Queues [chapters] to be worked on with [setup]. Chapters not downloaded yet wait for their download, which the
+     * caller queues; when [startNow] is set they go ahead of the rest of the queue.
      */
     suspend fun enqueue(entry: Entry, chapters: List<EntryChapter>, setup: String, startNow: Boolean) {
         if (!isApplicable(entry.type) || chapters.isEmpty()) return
@@ -118,24 +120,25 @@ internal class DefaultEntryChapterWorkFeature(
                     queuedAt = clock(),
                 )
             }
-        if (downloaded.isNotEmpty()) work.start()
     }
 
     override suspend fun enqueueWithCurrentSettings(entry: Entry, chapters: List<EntryChapter>) {
-        if (!isApplicable(entry.type) || chapters.isEmpty()) return
-        when (val setup = handler.currentSetup(entry)) {
-            is EntryChapterWorkSetup.Ready -> enqueue(entry, chapters, setup.setup, startNow = false)
-            EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
-                kind.id,
-                entry.id,
-                chapters.map { it.id },
-                QueuedChapterWork.State.Failed,
-                setup = null,
-                first = false,
-                queuedAt = clock(),
-                failure = EntryChapterWorkFailureCodec.encode(EntryChapterWorkFailure.SetupRequired),
-            )
-            EntryChapterWorkSetup.Off -> Unit
+        if (!isApplicable(entry.type)) return
+        chapters.groupBy(EntryChapter::language).forEach { (language, group) ->
+            when (val setup = handler.currentSetup(entry, language)) {
+                is EntryChapterWorkSetup.Ready -> enqueue(entry, group, setup.setup, startNow = false)
+                is EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
+                    kind.id,
+                    entry.id,
+                    group.map { it.id },
+                    QueuedChapterWork.State.Failed,
+                    setup = null,
+                    first = false,
+                    queuedAt = clock(),
+                    failure = EntryChapterWorkFailureCodec.encode(setup.failure),
+                )
+                EntryChapterWorkSetup.Off -> Unit
+            }
         }
     }
 
@@ -145,22 +148,23 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun retry(chapterIds: List<Long>) {
-        val failed = repository.getAll().filter {
-            it.kind == kind.id && it.chapterId in chapterIds && it.state == QueuedChapterWork.State.Failed
+        val failed = repository.getByChapters(chapterIds).filter {
+            it.kind == kind.id && it.state == QueuedChapterWork.State.Failed
         }
-        var ready = false
-        val setups = mutableMapOf<Long, EntryChapterWorkSetup>()
+        val setups = mutableMapOf<Pair<Long, String?>, EntryChapterWorkSetup>()
         failed.forEach { item ->
-            val entry = entries.getEntryById(item.entryId)
+            val entry = entries.getEntryById(item.entryId, item.profileId)
             val chapter = chapters.getChapterById(item.chapterId)
             if (entry == null || chapter == null) {
                 repository.delete(kind.id, listOf(item.chapterId))
                 return@forEach
             }
             // The frozen setup stopped working, so the chapter is worked on with what the settings resolve to now.
-            val setup = if (item.needsSetup()) {
-                val current = setups.getOrPut(entry.id) { handler.currentSetup(entry) }
-                (current as? EntryChapterWorkSetup.Ready)?.setup ?: return@forEach
+            val setup = if (item.setupStoppedWorking()) {
+                val current = setups.getOrPut(entry.id to chapter.language) {
+                    handler.currentSetup(entry, chapter.language)
+                }
+                (current as? EntryChapterWorkSetup.Ready)?.setup ?: item.setup ?: return@forEach
             } else {
                 null
             }
@@ -185,9 +189,15 @@ internal class DefaultEntryChapterWorkFeature(
             }
             // A chapter whose download failed or went away is downloaded again before it is worked on.
             if (!downloaded) download.download(entry, listOf(chapter))
-            ready = ready || downloaded
         }
-        if (ready) work.start()
+    }
+
+    override suspend fun retryFailed() {
+        retry(
+            repository.subscribeFailed().first()
+                .filter { it.kind == kind.id && !EntryChapterWorkFailureCodec.decode(it.failure).isLackOfDownload }
+                .map { it.chapterId },
+        )
     }
 
     override suspend fun undoneDownloads(entry: Entry): List<EntryChapter> {
@@ -199,8 +209,13 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun cancel(chapterIds: List<Long>) {
+        val cancelled = repository.getAll().filter { it.kind == kind.id && it.chapterId in chapterIds }
         repository.delete(kind.id, chapterIds)
         runner.stop(kind, chapterIds)
+        cancelled.groupBy(QueuedChapterWork::entryId, QueuedChapterWork::chapterId).forEach { (entryId, ids) ->
+            val entry = entries.getEntryById(entryId) ?: return@forEach
+            handler.discardUnfinished(entry, ids.mapNotNull { chapters.getChapterById(it) })
+        }
     }
 
     override suspend fun cancelAll() {
@@ -212,8 +227,11 @@ internal class DefaultEntryChapterWorkFeature(
         handler.deleteResults(entry, chapters)
     }
 
-    private fun QueuedChapterWork.needsSetup(): Boolean =
-        setup == null || EntryChapterWorkFailureCodec.decode(failure) == EntryChapterWorkFailure.SetupRequired
+    private fun QueuedChapterWork.setupStoppedWorking(): Boolean = setup == null ||
+        when (EntryChapterWorkFailureCodec.decode(failure)) {
+            EntryChapterWorkFailure.SetupRequired, is EntryChapterWorkFailure.TranslationEngineFailed -> true
+            else -> false
+        }
 
     private fun QueuedChapterWork.status(active: EntryChapterWorkRunner.Active?) = when (state) {
         QueuedChapterWork.State.WaitingForDownload -> EntryChapterWorkStatus.WaitingForDownload

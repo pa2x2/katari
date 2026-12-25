@@ -25,9 +25,18 @@ interface EntryDownloadRuntimeFeature {
 
     fun start()
     fun pause()
+
+    /**
+     * Lets the downloads in the queue now go over any network, also while downloads are limited to Wi-Fi. Ones queued
+     * later wait as before.
+     */
+    fun allowAnyNetworkForQueue()
     fun clearQueue()
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
     fun reorderEntry(type: EntryType, entryId: Long, moveToTop: Boolean)
+
+    /** Tries the failed downloads among [items] again; other failed downloads stay failed. */
+    fun retry(items: List<EntryDownloadQueueItem>)
     fun cancelQueued(items: List<EntryDownloadQueueItem>)
     fun cancelQueued(type: EntryType, childId: Long): EntryDownloadStatus?
 
@@ -62,5 +71,23 @@ data class EntryDownloadRuntimeState(
     val queue: List<EntryDownloadQueueGroup> = emptyList(),
     val isInitializing: Boolean = false,
     val isRunning: Boolean = false,
+    /** Whether the user paused the queue since the app started. */
     val isPaused: Boolean = false,
-)
+    /** Whether the queue goes as soon as it can, also while it waits; false while the user has it stopped. */
+    val isRequested: Boolean = true,
+    /** What keeps queued downloads waiting; null while all of them may go, and while the user has them stopped. */
+    val hold: EntryDownloadHold? = null,
+) {
+    /** What the whole queue waits for; null while any of it may go, and while the user has it stopped. */
+    val waitingFor: EntryDownloadWait?
+        get() = hold?.takeIf { it.holdsAll }?.waitingFor
+}
+
+/** Keeps every queued download waiting for [waitingFor] but the [exempt] ones, such as those let over any network. */
+data class EntryDownloadHold(
+    val waitingFor: EntryDownloadWait,
+    val exempt: Set<EntryDownloadIdentity> = emptySet(),
+) {
+    val holdsAll: Boolean
+        get() = exempt.isEmpty()
+}

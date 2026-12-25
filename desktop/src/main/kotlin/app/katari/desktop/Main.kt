@@ -4,20 +4,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.application
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.desktop.application.AppRelaunch
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.installation.systemAppInstallation
 import app.katari.desktop.application.instance.InstanceClaim
-import app.katari.desktop.application.instance.InstanceRequest
 import app.katari.desktop.application.instance.SingleInstance
 import app.katari.desktop.application.instance.systemSingleInstance
 import app.katari.desktop.application.launch.LaunchArguments
 import app.katari.desktop.application.launch.LaunchLinks
 import app.katari.desktop.application.useCNumberFormat
 import app.katari.desktop.crash.CrashReportArgument
-import app.katari.desktop.crash.CrashReportWindowContent
+import app.katari.desktop.crash.CrashReportWindow
 import app.katari.desktop.crash.RelaunchCrashPresenter
 import app.katari.desktop.di.DesktopGraph
 import app.katari.desktop.di.createDesktopGraph
@@ -35,8 +35,6 @@ import app.katari.desktop.window.WindowThreadFreezes
 import app.katari.telemetry.TelemetryHost
 import app.katari.ui.host.AppProcessStart
 import coil3.SingletonImageLoader
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Path
 import kotlin.concurrent.thread
@@ -99,6 +97,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     AppProcessStart.startTelemetry(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME))
     launch.logIgnored()
     AppProcessStart.runAppUpgradeMigrations(graph)
+    AppProcessStart.startSourceLanguageRecord(graph)
     AppProcessStart.startSync(graph)
     // Before anything starts AWT, which fixes the window toolkit for the run
     graph.displayBackend.start()
@@ -122,15 +121,18 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.loginStart.start()
     if (launch.startsInTray) graph.mainWindowVisibility.startInTray()
     graph.appUpdateTrayNotification.start()
-    runWindow(graph, laterLaunches = instance.requests) {
-        HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
-            graph.windowAnimePlayer.Host(navigator)
-            DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController)
+    runWindow(graph) {
+        KatariWindow(graph, laterLaunches = instance.requests) {
+            HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
+                graph.windowAnimePlayer.Host(navigator)
+                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController)
+            }
+            // They wait in the destinations until the home has started, as a later launch's do
+            LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }
+            // Once the window is up: the watch posts to the window thread, which would start AWT before the display
+            // backend
+            LaunchedEffect(Unit) { WindowThreadFreezes.watch() }
         }
-        // They wait in the destinations until the home has started, as a later launch's do
-        LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }
-        // Once the window is up: the watch posts to the window thread, which would start AWT before the display backend
-        LaunchedEffect(Unit) { WindowThreadFreezes.watch() }
     }
     graph.classDataArchive.stop()
     graph.appTray.close()
@@ -146,19 +148,16 @@ private fun startCrashReport(graph: DesktopGraph, report: Path) {
     graph.displayBackend.start()
     // The debug info lists the extensions that misbehave, which loads them once logs are dumped
     graph.prepareExtensionHost()
-    runWindow(graph, laterLaunches = emptyFlow()) { CrashReportWindowContent(report, graph.appRestart) }
+    runWindow(graph) { CrashReportWindow(graph, report) }
 }
 
-/**
- * Shows [content] in the app's window until the window closes or the app is asked to restart, bringing the window
- * forward and opening what they open for each of [laterLaunches].
- */
-private fun runWindow(graph: DesktopGraph, laterLaunches: Flow<InstanceRequest>, content: @Composable () -> Unit) {
+/** Shows [window] until it closes or the app is asked to restart. */
+private fun runWindow(graph: DesktopGraph, window: @Composable ApplicationScope.() -> Unit) {
     application(exitProcessOnExit = false) {
         val restartRequested by graph.appRestart.isRequested.collectAsState()
         LaunchedEffect(restartRequested) {
             if (restartRequested) exitApplication()
         }
-        KatariWindow(graph, laterLaunches, content)
+        window()
     }
 }

@@ -35,38 +35,51 @@ fun Entry.mergedMembersForDisplay(memberIds: List<Long>): List<Long> =
 private fun Entry.mergedMembersForReading(memberIds: List<Long>): List<Long> =
     if (!mergedBySource && sortDescending()) memberIds.asReversed() else memberIds
 
-/** [this] chapters in the order the chapter list shows them: one per chapter in a versions merge, else title by title. */
+/**
+ * [this] chapters in the order the chapter list shows them: one per chapter in a versions merge, else title by title.
+ * [complete] is every chapter the titles have, when [this] leaves some out, so hiding chapters moves none of the rest.
+ */
 fun List<EntryChapter>.sortedForMergedDisplay(
     entry: Entry,
     reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     return when (reading.kind) {
-        MergeKind.VERSIONS -> versionedForDisplay(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
+        MergeKind.VERSIONS -> versionedForDisplay(entry, mergedEntryIds, reading, complete).map(VersionedChapter::shown)
         MergeKind.PARTS -> sortedByMemberAndGroup(
             memberIds = entry.mergedMembersForDisplay(mergedEntryIds),
             comparator = getChapterSort(entry),
             descending = entry.sortDescending(),
+            complete = complete,
         )
     }
 }
 
 /**
  * [this] chapters in the order they are read, oldest first: a versions merge reads each chapter once
- * ([versionedForReading]); parts are read title by title.
+ * ([versionedForReading]); parts are read title by title, each chapter in one language ([inOneLanguageEach]).
+ * [complete] is every chapter the titles have, when [this] leaves some out, so leaving out the copy that would be read
+ * brings no other language's in.
  */
 fun List<EntryChapter>.sortedForReading(
     entry: Entry,
     reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     return when (reading.kind) {
         MergeKind.VERSIONS -> versionedForReading(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
-        MergeKind.PARTS -> sortedByMemberAndGroup(
-            memberIds = entry.mergedMembersForReading(mergedEntryIds),
-            comparator = getChapterSort(entry, sortDescending = false),
-            descending = false,
-        )
+        MergeKind.PARTS -> {
+            val read = complete.sortedByMemberAndGroup(
+                memberIds = entry.mergedMembersForReading(mergedEntryIds),
+                comparator = getChapterSort(entry, sortDescending = false),
+                descending = false,
+            ).inOneLanguageEach(reading.language)
+            if (complete === this) return read
+            val ids = mapTo(hashSetOf(), EntryChapter::id)
+            read.filter { it.id in ids }
+        }
     }
 }
 
@@ -74,11 +87,13 @@ private fun List<EntryChapter>.sortedByMemberAndGroup(
     memberIds: List<Long>,
     comparator: (EntryChapter, EntryChapter) -> Int,
     descending: Boolean,
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     val chapterComparator = Comparator(comparator)
-    if (memberIds.size <= 1) return sortedByGroup(chapterComparator, descending)
-    return groupedByMergedMember(memberIds).flatMap { (_, chapters) ->
-        chapters.sortedByGroup(chapterComparator, descending)
+    if (memberIds.size <= 1) return sortedByGroup(chapterComparator, descending, complete)
+    val completeByMember = complete.groupBy(EntryChapter::entryId)
+    return groupedByMergedMember(memberIds).flatMap { (memberId, chapters) ->
+        chapters.sortedByGroup(chapterComparator, descending, completeByMember.getValue(memberId))
     }
 }
 
@@ -93,11 +108,11 @@ fun List<EntryChapter>.groupedByMergedMember(
 
 /**
  * [this] chapters with one copy of each number per title, as a viewer set to skip duplicates reads them: [current]
- * itself, else the copy from its scanlator, else the first.
+ * itself, else the copy from the same scanlators, else the first of those sharing the most scanlators with it.
  */
 fun List<EntryChapter>.withoutDuplicateNumbers(current: EntryChapter): List<EntryChapter> =
     groupBy { it.entryId to it.numberKey }.values.map { copies ->
         copies.find { it.id == current.id }
-            ?: copies.find { it.scanlator == current.scanlator }
-            ?: copies.first()
+            ?: copies.find { it.scanlators == current.scanlators }
+            ?: copies.maxBy { copy -> copy.scanlators.count(current.scanlators::contains) }
     }

@@ -4,14 +4,14 @@ import app.katari.core.platform.PlatformContext
 import app.katari.domain.extension.model.ExtensionStore
 import app.katari.domain.extension.model.StoreListings
 import app.katari.domain.extension.repository.ExtensionStoreRepository
-import app.katari.missingextensions.model.CantInstall
 import app.katari.missingextensions.model.MissingExtension
 import app.katari.missingextensions.model.NeededSource
-import app.katari.missingextensions.model.cantInstall
 import app.katari.missingextensions.model.missingExtensions
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
 import eu.kanade.tachiyomi.extension.kind.ExtensionCompatibility
+import eu.kanade.tachiyomi.extension.missing.CantInstall
+import eu.kanade.tachiyomi.extension.missing.cantInstall
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.source.sourceVisualName
 import tachiyomi.domain.source.identity.SourceIdentity

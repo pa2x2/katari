@@ -25,6 +25,8 @@ internal class MangaReaderScreenHost(
     /** Closes the reader when its chapter couldn't open. */
     val onClose: () -> Unit,
     val onOpenEntry: () -> Unit,
+    /** Leaves the reader for another title, picked at the end of the one it shows. */
+    val onOpenRelated: (entryId: Long) -> Unit,
     val onOpenWebView: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
     /** The reader's own settings screen, from the settings sheet's menu. */
     val onOpenDefaultSettings: () -> Unit,

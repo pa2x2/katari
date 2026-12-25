@@ -86,8 +86,6 @@
     <string name="ext_malformed_message">A aquesta extensió li manca informació necessària perquè l’aplicació la pugui carregar.</string>
     <string name="ext_load_failed_message">Aquesta extensió ha provocat un error en carregar-la, de manera que cap de les seves fonts està disponible.</string>
     <string name="action_uninstall">Desinstal·la</string>
-    <string name="untrusted_extension">Extensió que no és de confiança</string>
-    <string name="untrusted_extension_message">Les extensions malicioses poden llegir qualsevol credencial d’inici de sessió desada o executar codi arbitrari.\n\nSi confieu en aquesta extensió, accepteu aquests riscos.</string>
     <string name="pref_show_page_number">Mostra el número de pàgina</string>
     <string name="pref_crop_borders">Retalla les vores</string>
     <string name="pref_custom_brightness">Brillantor personalitzada</string>
@@ -162,7 +160,6 @@
     <string name="show_chapter_number">Número de capítol</string>
     <string name="sort_by_source">Per font</string>
     <string name="download_unread">Els no llegits</string>
-    <string name="confirm_delete_chapters">Esteu segur que voleu suprimir els capítols seleccionats?</string>
     <string name="completed">Completats</string>
     <string name="title">Títol</string>
     <string name="error_category_exists">Ja hi ha una categoria amb aquest nom!</string>
@@ -182,7 +179,6 @@
     <string name="transition_no_next">No hi ha capítol següent</string>
     <string name="transition_no_previous">No hi ha capítol anterior</string>
     <string name="transition_pages_loading">S’estan carregant les pàgines…</string>
-    <string name="transition_pages_error">No s’han pogut carregar les pàgines: %1$s</string>
     <string name="migration_dialog_what_to_include">Seleccioneu les dades a incloure</string>
     <string name="action_copy">Copia</string>
     <string name="notification_cover_update_failed">No s’ha pogut actualitzar la portada</string>
@@ -207,7 +203,6 @@
     <string name="action_back">Endarrere</string>
     <string name="action_webview_forward">Endavant</string>
     <string name="action_refresh">Actualitza</string>
-    <string name="ext_obsolete">Òrfena</string>
     <string name="pref_date_format">Format de data</string>
     <string name="paused">Pausat</string>
     <string name="label_more">Més</string>
@@ -283,7 +278,6 @@
     <string name="tapping_inverted_horizontal">En horitzontal</string>
     <string name="tapping_inverted_none">Cap</string>
     <string name="loader_not_implemented_error">No s’ha trobat la font</string>
-    <string name="unknown_author">Autor desconegut</string>
     <string name="action_global_search_query">Cerca «%1$s» globalment</string>
     <string name="whats_new">Novetats</string>
     <string name="requires_app_restart">Cal reiniciar l’aplicació perquè tingui efecte</string>
@@ -307,9 +301,6 @@
     <string name="chapter_settings">Configuració dels capítols</string>
     <string name="share_page_info">%1$s: %2$s, pàgina %3$d</string>
     <string name="action_search_settings">Configuració de la cerca</string>
-    <string name="manga_from_library">De la biblioteca</string>
-    <string name="clear_history_confirmation">N’esteu segur? Es perdrà tot l’historial.</string>
-    <string name="pref_incognito_mode_summary">Pausa l’historial de lectura</string>
     <string name="pref_incognito_mode">Mode d’incògnit</string>
     <string name="pref_clear_history">Suprimeix l’historial</string>
     <string name="clear_history_completed">S’ha buidat l’historial</string>
@@ -330,7 +321,6 @@
     <string name="pref_dual_page_split">Divideix les pàgines amples</string>
     <string name="pref_dual_page_invert_summary">Si la ubicació de les pàgines amples dividides no encaixa amb la direcció de lectura</string>
     <string name="pref_dual_page_invert">Inverteix la ubicació de la divisió de pàgines</string>
-    <string name="error_no_match">No s’ha trobat cap coincidència</string>
     <string name="source_unsupported">La font no està suportada</string>
     <string name="unread">No llegit</string>
     <string name="clipboard_copy_error">No s’ha pogut copiar al porta-retalls</string>
@@ -425,10 +415,7 @@
     <string name="action_close">Tanca</string>
     <string name="source_empty_screen">No s’ha trobat cap font</string>
     <string name="action_sort_unread_count">Nombre de no llegits</string>
-    <string name="action_sort_last_manga_update">Darrera comprovació d’actualitzacions</string>
     <string name="pref_reset_viewer_flags">Restableix les opcions del lector per sèrie</string>
-    <string name="pref_reset_viewer_flags_summary">Restableix el mode de lectura i l’orientació de totes les sèries</string>
-    <string name="pref_reset_viewer_flags_success">S’han restablert tota la configuració del lector</string>
     <string name="pref_reset_viewer_flags_error">No s’ha pogut restablir la configuració del lector</string>
     <string name="empty_screen">Ostres, que estrany</string>
     <string name="ext_content_warning_safe">Segura</string>
@@ -440,8 +427,6 @@
     <string name="custom_cover">Portada personalitzada</string>
     <string name="not_installed">No instal·lat</string>
     <string name="pref_app_language">Llengua de l’aplicació</string>
-    <string name="delete_category_confirmation">Voleu eliminar la categoria «%s»?</string>
-    <string name="delete_category">Elimina la categoria</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="description_placeholder">Sense descripció</string>
     <string name="internal_error">Error intern: Reviseu els registres de fallades per a més informació</string>
@@ -449,7 +434,6 @@
     <string name="pref_reset_user_agent_string">Restableix la cadena d’agent d’usuari per defecte</string>
     <string name="appwidget_unavailable_locked">El widget no està disponible quan hi ha activat el blocatge de l’aplicació</string>
     <string name="appwidget_updates_description">Vegeu els elements de la biblioteca actualitzats recentment</string>
-    <string name="action_remove_everything">Elimina-ho tot</string>
     <string name="update_already_running">Ja s’està executant una actualització</string>
     <string name="theme_tidalwave">Tsunami</string>
     <string name="are_you_sure">N’esteu segur?</string>
@@ -463,9 +447,7 @@
     <string name="unknown_title">Títol desconegut</string>
     <string name="updates_last_update_info_just_now">Ara mateix</string>
     <string name="download_ahead">Baixa per avançat</string>
-    <string name="pref_browse_summary">Fonts, extensions i cerca global</string>
     <string name="crash_screen_restart_application">Reinicia l’aplicació</string>
-    <string name="remove_manga">Suprimireu «%s» de la vostra biblioteca</string>
     <string name="action_search_hint">Cerca…</string>
     <string name="updates_last_update_info">Biblioteca actualitzada per darrera vegada: %s</string>
     <string name="download_notifier_cache_renewal">S’estan comprovant les baixades</string>
@@ -534,11 +516,9 @@
     <string name="onboarding_permission_install_apps_description">Per a instal·lar extensions de fonts.</string>
     <string name="onboarding_permission_notifications_description">Rebeu notificacions quan hi hagi actualitzacions de la biblioteca i més.</string>
     <string name="onboarding_permission_action_grant">Permet</string>
-    <string name="manga_interval_expected_update">S’ha previst que se’n publicaran nous capítols d’aquí a %1$s, es comprova cada %2$s.</string>
     <string name="onboarding_storage_help_action">Guia d’emmagatzematge</string>
     <string name="onboarding_storage_help_info">Heu actualitzat d’una versió més antiga i no sabeu què heu de seleccionar? Consulteu la guia d’emmagatzematge per a més informació.</string>
     <string name="theme_nord">Nòrdic</string>
-    <string name="ext_revoke_trust">Revoca les extensions de confiança desconegudes</string>
     <string name="manga_interval_expected_update_soon">Aviat</string>
     <string name="manga_interval_custom_amount">Freqüència d’actualització personalitzada:</string>
     <string name="file_picker_uri_permission_unsupported">No s’ha pogut obtenir accés persistent a la carpeta. És possible que l’aplicació es comporti de manera inesperada.</string>
@@ -570,7 +550,6 @@
     <string name="pref_allowed_content_warnings">Advertències de contingut permeses</string>
     <string name="pref_apply_content_warnings_to_installed">Aplica-ho també a les extensions instal·lades</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quan està desactivat, les extensions que ja havíeu instal·lat es continuaran carregant i actualitzant independentment de les advertències</string>
-    <string name="pref_incognito_mode_extension_summary">Pausa l’historial de lectura per a aquesta extensió</string>
     <string name="ext_confirm_remove">Voleu eliminar l’extensió?</string>
     <string name="remove_private_extension_message">Segur que voleu eliminar l’extensió «%s»?</string>
     <string name="export">Exporta</string>
@@ -583,7 +562,6 @@
     <string name="action_edit_notes">Edita les notes</string>
     <string name="action_webview_close_tab">Tanca la pestanya</string>
     <string name="theme_catppuccin">Gatputxino</string>
-    <string name="pref_display_images_description">Renderitza les imatges a les descripcions dels mangues</string>
     <string name="pref_behavior">Comportament</string>
     <string name="pref_disallow_non_ascii_filenames">No permetis noms de fitxer que no siguin ASCII</string>
     <string name="storage_failed_to_create_download_directory">No s’ha pogut crear el directori de baixada</string>
@@ -629,8 +607,6 @@
     <string name="extensionStoresScreen.addStore.processing">S’està processant…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l’índex del magatzem</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Voleu afegir el magatzem d’extensions següent?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Suprimeix el magatzem d’extensions</string>
-    <string name="extensionStoresScreen.deleteStore.body">Voleu suprimir el magatzem d’extensions «%1$s» (%2$s)?</string>
     <string name="pref_vertical_navigator">Utilitza el navegador de capítols vertical a</string>
     <string name="pref_vertical_navigator_height">Alçada del navegador vertical</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Posa el navegador vertical al costat esquerre</string>

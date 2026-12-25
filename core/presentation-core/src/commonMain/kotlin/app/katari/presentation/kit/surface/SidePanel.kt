@@ -15,7 +15,8 @@ import app.katari.presentation.kit.window.surfaceWidths
  * A card docked to the side of the screen over video or pages, such as a player's episode list. It keeps the look of
  * [FloatingPanel]; its width grows with the window's class, from wide enough for list rows on a phone to more room for
  * its tabs and rows in a desktop window, while the viewer keeps most of the window. Placement, height and the shade
- * behind it belong to the caller. Row group cards on it take a lighter fill, as on a sheet.
+ * behind it belong to the caller. Row group cards on it take a lighter fill, as on a sheet. A modal one, with the shade
+ * and a title row, is an `OverlayDrawer`.
  */
 @Composable
 fun SidePanel(

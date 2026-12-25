@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.CoverRow

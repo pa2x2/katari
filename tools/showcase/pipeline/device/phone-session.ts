@@ -24,6 +24,7 @@ import { COMPARE_PICTURE_NAME, writeComparePicture } from "./compare-picture.ts"
 import { atRealTime, pinShowcaseClock, useRealClock } from "./device-clock.ts";
 import { awaitIdle } from "./device-idle.ts";
 import { bootShowcaseEmulator, SHOWCASE_SERIAL, shutDown } from "./emulator.ts";
+import { writeExtensionStore } from "./extension-store.ts";
 import { CAPTURE_DIRECTORY, FAILURE_DIRECTORY, READY_SIGNAL, runInstrumentation } from "./instrumentation.ts";
 import { installMpvAddon } from "./mpv-addon.ts";
 import { installOfflineTranslator, startOfflineTranslator } from "./offline-translator.ts";
@@ -216,6 +217,7 @@ export class PhoneSession {
       // Without it, the extension list opens with a banner asking for it.
       device.shell(`appops set ${APP_ID} REQUEST_INSTALL_PACKAGES allow`);
       device.adb("install", "-r", this.options.extensionApk);
+      writeExtensionStore(this.options.served, this.options.extensionApk);
       device.adb("install", "-r", "-t", this.options.captureApk);
       if (this.scenes.translates) {
         await installOfflineTranslator(device);
@@ -234,6 +236,8 @@ export class PhoneSession {
     await timed("restoring the seed", () => runInstrumentation(device, APP_ID, "SeedRestore", { seedUri }));
     if (this.scenes.translates) {
       // Text recognition is the slowest work a scene waits for, and the restore may have set the system to work again.
+      // The app is left on More, whose mascot never stops moving, which alone would keep the device from ever settling.
+      device.forceStop(APP_ID);
       await timed("waiting for the device to settle", () => awaitIdle(device));
       await timed("readying on-page translation", () =>
         atRealTime(device, () => runInstrumentation(device, APP_ID, "translation.TranslationSetup")),

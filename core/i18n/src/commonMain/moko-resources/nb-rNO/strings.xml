@@ -76,7 +76,6 @@
     <string name="ext_trust">Tillit</string>
     <string name="ext_untrusted">Ubetrodd</string>
     <string name="action_uninstall">Avinstaller</string>
-    <string name="untrusted_extension">Ubetrodd utvidelse</string>
     <string name="pref_show_page_number">Vis sidenummer</string>
     <string name="pref_keep_screen_on">Behold skjerm på</string>
     <string name="navigation">Navigasjon</string>
@@ -154,7 +153,6 @@
     <string name="show_chapter_number">Kapittelnummer</string>
     <string name="sort_by_source">Etter kilde</string>
     <string name="download_unread">Ulest</string>
-    <string name="confirm_delete_chapters">Er du sikker på at du vil slette de valgte kapitlene?</string>
     <string name="completed">Fullført</string>
     <string name="title">Tittel</string>
     <string name="error_category_exists">En kategori ved dette navnet finnes allerede!</string>
@@ -173,14 +171,12 @@
     <string name="transition_no_next">Det finnes ikke flere kapittel</string>
     <string name="transition_no_previous">Det er ikke noe tidligere kapittel</string>
     <string name="transition_pages_loading">Laster inn sider…</string>
-    <string name="transition_pages_error">Klarte ikke å laste inn sider: %1$s</string>
     <string name="migration_dialog_what_to_include">Velg data å inkludere</string>
     <string name="action_copy">Kopier</string>
     <string name="notification_cover_update_failed">Klarte ikke å oppdatere omslag</string>
     <string name="channel_common">Vanlig</string>
     <string name="filter_mode_screen">Skjerm</string>
     <string name="label_help">Hjelp</string>
-    <string name="untrusted_extension_message">Skadelige utvidelser kan lese alle lagrede innloggingsdetaljer eller kjøre vilkårlig kode. \n \nVed å godta denne utvidelsen, aksepterer du disse risikoene.</string>
     <string name="pager_viewer">Sider</string>
     <string name="confirm_set_image_as_cover">Bruk dette bildet som omslag?</string>
     <string name="notification_first_add_to_library">Legg til oppføringen i biblioteket ditt før du gjør dette</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Tilbake</string>
     <string name="action_webview_forward">Fram</string>
     <string name="action_refresh">Gjenoppfrisk</string>
-    <string name="ext_obsolete">Foreldet</string>
     <string name="pref_date_format">Datoformat</string>
     <string name="paused">Pauset</string>
     <string name="label_more">Mer</string>
@@ -255,7 +250,6 @@
     <string name="tapping_inverted_horizontal">vannrett</string>
     <string name="tapping_inverted_none">Ingen</string>
     <string name="loader_not_implemented_error">Kilden ikke funnet</string>
-    <string name="unknown_author">Ukjent forfatter</string>
     <string name="local_source_help_guide">Lokal kildeguide</string>
     <string name="downloaded_only_summary">Filtrerer alle oppføringer i biblioteket ditt</string>
     <string name="check_for_updates">Se etter oppdateringer</string>
@@ -303,11 +297,8 @@
     <string name="action_previous_page">Forrige side</string>
     <string name="file_picker_error">Ingen app for filvelging funnet</string>
     <string name="migration_help_guide">Veiledning for kilde-flytting</string>
-    <string name="clear_history_confirmation">Er du sikker? All historikk vil gå tapt.</string>
     <string name="clear_history_completed">Historikken er slettet</string>
     <string name="pref_clear_history">Slett historikk</string>
-    <string name="manga_from_library">Fra biblioteket</string>
-    <string name="pref_incognito_mode_summary">Setter lesehistorikken på pause</string>
     <string name="pref_incognito_mode">Inkognitomodus</string>
     <string name="pref_dump_crash_logs_summary">Lagrer feillogger i en fil som kan sendes til utviklerne</string>
     <string name="edge_nav">Kant</string>
@@ -381,7 +372,6 @@
     <string name="theme_strawberrydaiquiri">Jordbær-Daiquiri</string>
     <string name="theme_midnightdusk">Midnattsskumring</string>
     <string name="theme_greenapple">Grønt eple</string>
-    <string name="error_no_match">Ingen treff funnet</string>
     <string name="notification_incognito_text">Skru av inkognito-modus</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installer og start Shizuku for å bruke det som utvidelsesinstallatør.</string>
@@ -416,11 +406,9 @@
     <string name="pref_clear_webview_data">Slett WebView data</string>
     <string name="webview_data_deleted">WebView data slettet</string>
     <string name="empty_screen">Vel, dette er pinlig</string>
-    <string name="pref_browse_summary">Kilder, utvidelser, globalt søk</string>
     <string name="pref_backup_summary">Manuelle &amp; automatiske sikkerhetskopier</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="network_not_metered">Bare på nettverk uten datamåling</string>
-    <string name="pref_reset_viewer_flags_success">Alle leserinnstillinger tilbakestilt</string>
     <string name="unknown_title">Ukjent tittel</string>
     <string name="invalid_location">Ugyldig plassering: %s</string>
     <string name="crash_screen_restart_application">Start applikasjonen på nytt</string>
@@ -428,22 +416,16 @@
     <string name="pref_reset_viewer_flags">Tilbakestill leserinnstillinger per serie</string>
     <string name="theme_tidalwave">Tidevannsbølge</string>
     <string name="are_you_sure">Er du sikker?</string>
-    <string name="remove_manga">Du er i ferd med å fjerne \"%s\" fra biblioteket ditt</string>
     <string name="download_ahead">Last ned i forkant</string>
     <string name="pref_reset_user_agent_string">Tilbakestill standard streng for brukeragent</string>
-    <string name="action_sort_last_manga_update">Siste oppdateringssjekk</string>
     <string name="pref_reset_viewer_flags_error">Kunne ikke tilbakestille leserinnstillingene</string>
     <string name="multi_lang">Multi</string>
-    <string name="pref_reset_viewer_flags_summary">Tilbakestiller lesemodus og orientering for alle serier</string>
     <string name="action_sort_unread_count">Antall uleste</string>
-    <string name="delete_category_confirmation">Ønsker du å slette kategorien \"%s\"?</string>
-    <string name="delete_category">Slett kategori</string>
     <string name="internal_error">InternalError: Sjekk krasjlogger for mer informasjon</string>
     <string name="crash_screen_title">Oops!</string>
     <string name="pref_app_language">Appspråk</string>
     <string name="description_placeholder">Ingen beskrivelse</string>
     <string name="action_search_hint">Søk…</string>
-    <string name="action_remove_everything">Fjern alt</string>
     <string name="custom_cover">Egendefinert omslag</string>
     <string name="popular">Populært</string>
     <string name="appwidget_updates_description">Se de nylig oppdaterte biblotekoppføringene dine</string>
@@ -515,7 +497,6 @@
     <string name="no_location_set">Ingen lagringsplassering angitt</string>
     <string name="onboarding_storage_folder_info">Velg en mappe der %1$s vil lagre kapittelnedlastinger, sikkerhetskopier og mer. \n \nEn dedikert mappe anbefales.</string>
     <string name="onboarding_storage_selected_folder">Valgt mappe: %s</string>
-    <string name="manga_interval_expected_update">Nye kapitler forventes om omtrent %1$s, sjekker omtrent hver %2$s.</string>
     <string name="onboarding_permission_notifications">Tillat varslinger</string>
     <string name="onboarding_permission_install_apps">Tillat å installere apper</string>
     <string name="manga_interval_custom_amount">Egendefinert oppdateringsfrekvens:</string>
@@ -527,7 +508,6 @@
     <string name="onboarding_storage_help_action">Lagringsguiden</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Snart</string>
-    <string name="ext_revoke_trust">Fjern tilliten til ukjente utvidelser</string>
     <string name="label_upcoming">Kommende</string>
     <string name="action_add_anyway">Legg til likevel</string>
 </resources>

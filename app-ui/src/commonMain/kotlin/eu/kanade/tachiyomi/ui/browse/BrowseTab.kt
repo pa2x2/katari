@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
 import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.sourcesTab
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.collections.immutable.persistentListOf
@@ -45,8 +46,14 @@ data object BrowseTab : Tab {
         navigator.push(GlobalSearchScreen())
     }
 
-    /** Browse pages that other screens can open directly, in the order of its tabs. */
-    enum class Page { Sources, Extensions }
+    /** What of Browse other screens can open directly, each on the tab at [tabIndex]. */
+    enum class Page(internal val tabIndex: Int) {
+        Sources(0),
+
+        /** The sheet over the sources in which they are turned on and off. */
+        SourceFilters(0),
+        Extensions(1),
+    }
 
     private val switchToPageChannel = Channel<Page>(1, BufferOverflow.DROP_OLDEST)
 
@@ -59,9 +66,10 @@ data object BrowseTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val extensionsViewModel = metroViewModel<ExtensionsViewModel>()
         var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+        var showSourceFilters by rememberSaveable { mutableStateOf(false) }
 
         val tabs = persistentListOf(
-            sourcesTab(),
+            sourcesTab(showFilters = showSourceFilters, onShowFiltersChange = { showSourceFilters = it }),
             extensionsTab(extensionsViewModel),
             migrateSourceTab(),
         )
@@ -77,7 +85,7 @@ data object BrowseTab : Tab {
                 placeholder = stringResource(MR.strings.action_search_all_sources),
                 onSearch = { query ->
                     searchQuery = null
-                    navigator.push(GlobalSearchScreen(query))
+                    navigator.push(searchScreen(query))
                 },
             ),
             // Sources and extensions wrap their groups into columns where the window has room
@@ -86,7 +94,10 @@ data object BrowseTab : Tab {
         )
         LaunchedEffect(state) {
             switchToPageChannel.receiveAsFlow()
-                .collectLatest { page -> state.scrollToPage(page.ordinal) }
+                .collectLatest { page ->
+                    state.scrollToPage(page.tabIndex)
+                    if (page == Page.SourceFilters) showSourceFilters = true
+                }
         }
 
         val contentReadiness = LocalHomeContentReadiness.current

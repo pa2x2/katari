@@ -7,7 +7,8 @@ import kotlinx.serialization.json.Json
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
+import tachiyomi.domain.entry.model.downloadSetting
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -59,6 +60,10 @@ internal class AnimeDownloadStore(
         nextOrder = 0
     }
 
+    /**
+     * The stored downloads whose episode still exists. Fails when the database can't be read: the queue is written back
+     * from what this returns, so counting them as gone would delete them.
+     */
     suspend fun restore(): List<AnimeDownload> {
         val objects = backend.values()
             .mapNotNull { (_, value) -> (value as? String)?.let(::deserialize) }
@@ -68,9 +73,7 @@ internal class AnimeDownloadStore(
             .mapNotNull { stored -> stored.profileId?.let { it to stored.animeId } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (profileId, entryIds) ->
-                runCatching { entryRepository.getEntriesByIds(entryIds, profileId) }
-                    .getOrDefault(emptyList())
-                    .associateBy(Entry::id)
+                entryRepository.getEntriesByIds(entryIds, profileId).associateBy(Entry::id)
             }
 
         val legacyEntries = mutableMapOf<Long, Entry?>()
@@ -79,7 +82,7 @@ internal class AnimeDownloadStore(
                 entriesByProfile[obj.profileId]?.get(obj.animeId)
             } else {
                 legacyEntries.getOrPut(obj.animeId) {
-                    runCatching { entryRepository.getEntryById(obj.animeId) }.getOrNull()
+                    entryRepository.getEntryById(obj.animeId)
                 }
             }
             if (
@@ -90,7 +93,7 @@ internal class AnimeDownloadStore(
                 return@mapNotNull null
             }
 
-            val episode = runCatching { entryChapterRepository.getChapterById(obj.episodeId) }.getOrNull()
+            val episode = entryChapterRepository.getChapterById(obj.episodeId)
                 ?.takeIf { it.entryId == entry.id }
                 ?: return@mapNotNull null
 
@@ -104,7 +107,7 @@ internal class AnimeDownloadStore(
                     streamKey = obj.streamKey,
                     subtitleKey = obj.subtitleKey,
                     audioKey = obj.audioKey,
-                    qualityMode = obj.qualityMode.toQualityMode(),
+                    quality = PreferredHeight.ofDownloadSetting(obj.qualityMode),
                     updatedAt = obj.updatedAt,
                 ),
             )
@@ -128,7 +131,7 @@ internal class AnimeDownloadStore(
                 streamKey = download.preferences.streamKey,
                 subtitleKey = download.preferences.subtitleKey,
                 audioKey = download.preferences.audioKey,
-                qualityMode = download.preferences.qualityMode.toDatabaseValue(),
+                qualityMode = download.preferences.quality.downloadSetting,
                 updatedAt = download.preferences.updatedAt,
                 order = order,
             ),
@@ -184,15 +187,3 @@ private data class AnimeDownloadObject(
     val updatedAt: Long,
     val order: Int,
 )
-
-private fun VideoDownloadQualityMode.toDatabaseValue(): String = when (this) {
-    VideoDownloadQualityMode.BEST -> "best"
-    VideoDownloadQualityMode.BALANCED -> "balanced"
-    VideoDownloadQualityMode.DATA_SAVING -> "data_saving"
-}
-
-private fun String.toQualityMode(): VideoDownloadQualityMode = when (this) {
-    "best" -> VideoDownloadQualityMode.BEST
-    "data_saving" -> VideoDownloadQualityMode.DATA_SAVING
-    else -> VideoDownloadQualityMode.BALANCED
-}

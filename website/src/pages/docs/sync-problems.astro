@@ -1,0 +1,226 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
+import Path from "../../guide/Path.astro";
+import PlatformLabel from "../../guide/PlatformLabel.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage
+  manual="docs"
+  slug="sync-problems"
+  lead="Find out why a device is empty or behind, and what each message on the Sync page asks you to do."
+>
+  <Task id="empty" title="A new device is empty after you sign in">
+    <p>Open <Path>Settings › Sync</Path> on that device and look at the first line:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>It says</th> <th>What to do</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Downloading your library</strong></td>
+          <td>Wait. A large library can take several minutes.</td>
+        </tr>
+        <tr>
+          <td><strong>First download waits for Wi-Fi</strong>, or for an unmetered network</td>
+          <td>Connect to one, or <a href="/docs/choosing-what-syncs/#networks">let sync use this network</a>.</td>
+        </tr>
+        <tr>
+          <td><strong>Choose how this device joins your account</strong></td>
+          <td>Select <strong>Continue setting up</strong> and answer the questions.</td>
+        </tr>
+        <tr>
+          <td><strong>Not syncing</strong></td>
+          <td>This device only backs up. Turn on <strong>Sync</strong> under <strong>Use this server for</strong>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <Topic id="missing-profile" title="Only one profile is missing">
+      <p>
+        Open <Path>Settings › Sync › What syncs</Path> and turn the profile on. It may be waiting for your answer, or be turned off for this
+        device.
+      </p>
+    </Topic>
+
+    <Topic id="missing-extensions" title="Titles are there but don't open">
+      <p>
+        Their extensions aren't installed here. Open <strong>Install extensions for your titles</strong> on the Sync page and install them.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="progress" title="Whose progress wins after reading on two devices">
+    <p>
+      The place you read last wins, not the one furthest in. It doesn't matter which device was offline or synced first.
+    </p>
+    <table class="terms">
+      <thead>
+        <tr><th>If you</th> <th>After syncing</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Read different chapters on each device</td> <td>All of them are marked read on every device</td></tr>
+        <tr><td>Read the same chapter on both</td> <td>It opens where you read last, even if the other device was further</td></tr>
+        <tr><td>Finished a chapter on one and only opened it on the other</td> <td>It stays marked read</td></tr>
+        <tr><td>Marked a chapter read on one and unread on the other</td> <td>The mark you made last stays</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Episodes and books work the same way. Katari compares the devices' clocks, so let every device set its time automatically.
+    </p>
+  </Task>
+
+  <Task id="status" title="What the message on the Sync page means">
+    <p>Changes you make while sync is stopped are kept on the device. None of these messages loses your library.</p>
+
+    <Topic id="status-wait" title="Messages that clear by themselves">
+      <table class="terms">
+        <thead>
+          <tr><th>The Sync page says</th> <th>What happens</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Offline</strong>, or <strong>Can't reach</strong> the server</td>
+            <td>Changes sync once the server answers. If it lasts, check your connection and whether the server is running.</td>
+          </tr>
+          <tr>
+            <td><strong>Sync didn't finish</strong></td>
+            <td>Katari tries again shortly.</td>
+          </tr>
+          <tr>
+            <td><strong>Catching the server up</strong></td>
+            <td>The server went back to an older copy, and this device is sending what it is missing. Let it finish.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="status-device" title="Messages you can fix on the device">
+      <table class="terms">
+        <thead>
+          <tr><th>The Sync page says</th> <th>What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Syncing paused</strong></td>
+            <td>Turn off <strong>Pause syncing</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Changes wait for Wi-Fi</strong>, or for an unmetered network</td>
+            <td>Connect to one, or <a href="/docs/choosing-what-syncs/#networks">let sync use this network</a>.</td>
+          </tr>
+          <tr>
+            <td>Synced changes <strong>wait: a device's clock is off</strong></td>
+            <td>Set the time automatically on every device. The changes apply once the clocks agree.</td>
+          </tr>
+          <tr>
+            <td><strong>Update Katari</strong>, or changes <strong>wait for a Katari update</strong></td>
+            <td>Another device or the server is newer. Update Katari here, with <strong>Check for updates</strong> where the page offers it.</td>
+          </tr>
+          <tr>
+            <td><strong>Sign in again to keep syncing</strong>, or <strong>This device was removed</strong></td>
+            <td>Select <strong>Sign in again</strong>. Until then the device keeps everything and works on its own.</td>
+          </tr>
+          <tr>
+            <td><strong>Can't read this device's sync sign-in</strong><PlatformLabel platform="Android" /></td>
+            <td>Sync tries again by itself. If it keeps failing, restart the device.</td>
+          </tr>
+          <tr>
+            <td><strong>Can't read this device's sync sign-in</strong><PlatformLabel platform="Linux" /></td>
+            <td>Select <strong>Unlock the keyring</strong>, or start your keyring if it isn't running.</td>
+          </tr>
+          <tr>
+            <td><strong>Sync failed</strong></td>
+            <td>
+              Select <strong>Sync now</strong>. If it keeps failing, update Katari, then
+              <a href="/docs/troubleshooting/#report">report it</a> with the crash logs.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="status-server" title="Messages for whoever runs the server">
+      <table class="terms">
+        <thead>
+          <tr><th>The Sync page says</th> <th>What to ask for</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>The server <strong>needs a server update</strong></td>
+            <td>
+              They <a href="/docs/sync-server/#update">update the server</a>. Syncing then goes on by itself, or at once with
+              <strong>Check again</strong>.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Your sync server was reset</strong></td>
+            <td>
+              They set it up again. If they give you an account, select <strong>Sign in again</strong>. If they send an invite, select
+              <strong>Scan a code</strong>, or <strong>Enter a code</strong> on Linux. This device then fills the server in.
+            </td>
+          </tr>
+          <tr>
+            <td>Your account <strong>was disabled</strong></td>
+            <td>They enable it again, and syncing goes on by itself.</td>
+          </tr>
+          <tr>
+            <td><strong>Live updates aren't working</strong></td>
+            <td>They let WebSockets through the server's <a href="/docs/sync-server/#https">reverse proxy</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Covers or fonts too large for the server</strong></td>
+            <td>They raise the upload limit of the server or its proxy. Katari offers the files again a day later.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="late" title="Changes from another device arrive late">
+    <ul>
+      <li>
+        Check that the Sync page says <strong>Live</strong> after the account. Without it, changes come when you open Katari and every few
+        minutes.
+      </li>
+      <li>To sync at once, press and hold the sync status icon, at the top of the Library or at the foot of the sidebar.</li>
+      <li>
+        While Katari is closed, an Android phone syncs on a schedule and a computer not at all. To change that, see
+        <a href="/docs/choosing-what-syncs/#when">Choose when Katari syncs</a>.
+      </li>
+    </ul>
+  </Task>
+
+  <Task id="questions" title="Katari says a question needs your answer">
+    <p>
+      The same thing was changed on two devices, and only you know which is right. Select <strong>Review and answer</strong> on the Sync
+      page. Katari keeps both until you do.
+    </p>
+    <Options>
+      <Option name="Migrated on two devices">
+        You moved a title to a different source on each. Choose which one stays in your library.
+      </Option>
+      <Option name="Notes edited on two devices">
+        The later notes show for now. Choose <strong>Keep these</strong> for one version, or <strong>Keep both</strong>.
+      </Option>
+      <Option name="A profile was deleted">
+        One device deleted a profile while another still used it. Choose <strong>Keep profile</strong>, or delete it.
+      </Option>
+    </Options>
+  </Task>
+
+  <Task id="missing-files" title="Some covers or fonts are missing">
+    <p>
+      Connect to Wi-Fi, or on Linux to a network that isn't metered. Covers, fonts, subtitles and upscalers wait for one unless
+      <a href="/docs/choosing-what-syncs/#networks">you allow other networks</a>.
+    </p>
+    <p>
+      If the Sync page says <strong>Covers or fonts not on the server</strong>, the device that added them couldn't upload them, or the
+      server lost them. If they are too large, <a href="#status-server">whoever runs the server</a> can raise the
+      limit. Katari asks for the files again a day later.
+    </p>
+  </Task>
+</GuidePage>

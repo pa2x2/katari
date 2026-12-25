@@ -1,0 +1,168 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const domain = `
+override val baseUrl = "https://newcomics.example"
+`;
+
+const migrator = `
+class ExampleComicsMigrators : SourceMigrators {
+    override fun createMigrators(): List<SourceMigrator> =
+        listOf(NameOnlyAddresses())
+}
+
+// The site changed /comic/1234-name to /comic/name
+class NameOnlyAddresses : SourceMigrator {
+    override val version = 1
+    override val sourceId = 4316702938517726312L
+    private val number = Regex("/comic/[0-9]+-")
+
+    override suspend fun migrate(
+        entries: List<SourceMigrator.Entry>,
+    ): List<SEntry?> =
+        entries.map { old ->
+            val address = old.entry.url.replace(number, "/comic/")
+            if (address == old.entry.url) {
+                null
+            } else {
+                SEntry.create().apply { url = address }
+            }
+        }
+}
+`;
+
+const manifest = `
+<meta-data
+    android:name="tachiyomix.migratorClass"
+    android:value=".ExampleComicsMigrators" />
+`;
+
+const joined = `
+// The Portuguese source became part of the source with sourceId
+class PortugueseTitles : SourceMigrator {
+    override val version = 2
+    override val sourceId = 4316702938517726312L
+    override val fromSourceIds = setOf(7213094417702155803L)
+
+    override suspend fun migrate(
+        entries: List<SourceMigrator.Entry>,
+    ): List<SEntry?> =
+        entries.map { old ->
+            if (old.sourceId == sourceId) {
+                null
+            } else {
+                SEntry.create().apply { url = old.entry.url }
+            }
+        }
+}
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="changes"
+  lead="Users' libraries, presets and settings point at names you choose. Know which ones have to stay, and move the titles when the site's addresses can't."
+>
+  <Task id="never-change" title="What must never change">
+    <p>Once people have your extension, keep all of these as they are:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>Keep</th> <th>If you change it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="/developers/project/#application-id"><code>applicationId</code></a></td> <td>It installs as a second extension, and the first gets no more updates.</td></tr>
+        <tr><td><a href="/developers/store/#sign">The signing key</a></td> <td>Updates don't install. Every user has to uninstall the extension and install it again.</td></tr>
+        <tr>
+          <td><a href="/developers/source/#source-id">A source's <code>id</code></a></td>
+          <td>Library titles are left without a source. If you never set one, keep the source's name, <code>lang</code> and <code>versionId</code>.</td>
+        </tr>
+        <tr><td><a href="/developers/fields/#title-url">A title's <code>url</code></a></td> <td>Library titles keep the old one, and your lists show the same title as another. If the site changed it, <a href="#moving">move them</a>.</td></tr>
+        <tr>
+          <td><a href="/developers/fields/#chapter-url">A chapter's <code>url</code></a></td>
+          <td>Katari finds the chapter again by its name or number. One it can't find counts as new and unread.</td>
+        </tr>
+        <tr><td><a href="/developers/chapter-lists/#group-keys">A chapter group's <code>key</code></a></td> <td>Sections the user closed open again.</td></tr>
+        <tr><td><a href="/developers/filters/#presets">The IDs of filters and their choices</a></td> <td>Saved presets need repair.</td></tr>
+        <tr><td><a href="/developers/feeds/#feeds">A feed's <code>id</code></a></td> <td>Feeds that users added count as no longer offered.</td></tr>
+        <tr><td><a href="/developers/capabilities/#settings">The keys of settings</a></td> <td>Users lose what they chose.</td></tr>
+        <tr><td><a href="/developers/books/#chapter">The IDs of a book's resources</a></td> <td>Readers lose their place.</td></tr>
+        <tr><td><a href="#moving-again">A published migrator</a></td> <td>Titles that went through it aren't offered to it again.</td></tr>
+      </tbody>
+    </table>
+    <p>A source's name can change if you set its <code>id</code>. So can its <code>baseUrl</code>.</p>
+  </Task>
+
+  <Task id="new-domain" title="The site moved to a new domain">
+    <p>If only the domain changed, change <code>baseUrl</code> and release an update. Library titles follow, since you stored their addresses without it:</p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={domain} />
+  </Task>
+
+  <Task id="moving" title="The site changed its titles' addresses">
+    <p>Titles in libraries still have the old address. Tell Katari the new one with a <code>SourceMigrator</code>:</p>
+    <ol>
+      <li>
+        Write the migrator, and a class that lists it. It returns the title with its new <code>url</code>, or null for one that stays:
+        <Snippet lang="kotlin" file="ExampleComicsMigrators.kt" code={migrator} />
+      </li>
+      <li>
+        Name the class that lists them in the manifest, inside <code>&lt;application&gt;</code>:
+        <Snippet lang="xml" file="src/main/AndroidManifest.xml" code={manifest} />
+      </li>
+      <li>
+        Release the update. Katari moves the titles once it is installed, with their reading progress and downloads, and notifies the user
+        which ones moved.
+      </li>
+    </ol>
+    <p>Return one result for each title, in the order you were given them.</p>
+
+    <Topic id="moving-again" title="When the addresses change again">
+      <p>
+        Add a second migrator with <code>version</code> 2, and never touch the first. Keep returning both, since a user who skipped a
+        release still needs the first one.
+      </p>
+    </Topic>
+
+    <Topic id="when-migrators-run" title="When Katari runs migrators">
+      <ul>
+        <li>After the extension is installed or updated, and when the app starts. Each title goes through every version once, in order.</li>
+        <li>After a backup is restored. Its titles are offered again, so return null for one that already has its new address.</li>
+        <li>If <code>migrate</code> throws, the titles stay as they were until the app starts again.</li>
+      </ul>
+    </Topic>
+  </Task>
+
+  <Task id="joining-sources" title="Several sources became one">
+    <p>
+      Write a migrator that names the old sources in <code>fromSourceIds</code>, and Katari offers it their titles too. Add it to
+      <code>createMigrators()</code>, and set that up as for <a href="#moving">new addresses</a>. Here it is the extension's second one:
+    </p>
+    <Snippet lang="kotlin" file="ExampleComicsMigrators.kt" code={joined} />
+    <p>
+      Katari leaves out a source that another installed extension provides. Titles that end up the same, or the same as one already in the
+      library, are joined: a chapter read in either stays read, and their categories are combined.
+    </p>
+  </Task>
+
+  <Task id="source-migrator" title="Every member of SourceMigrator">
+    <Members>
+      <Member id="migrator-version" signature="val version: Int" required>
+        Starts at 1 and grows with every migrator you add, across all of the extension's sources.
+      </Member>
+      <Member id="migrator-source-id" signature="val sourceId: Long" required>
+        The source the titles move into, which must be one of the extension's own. Its own titles are always offered.
+      </Member>
+      <Member id="migrator-from-source-ids" signature="val fromSourceIds: Set<Long>">
+        Other sources whose titles move into it, such as ones the extension no longer has. Empty until you override it.
+      </Member>
+      <Member id="migrator-migrate" signature="suspend fun migrate(entries: List<Entry>): List<SEntry?>" required>
+        Each <code>Entry</code> has a <code>sourceId</code> and the title as <code>entry</code>. Of the title you return, only
+        <code>url</code> is needed.
+      </Member>
+    </Members>
+  </Task>
+</GuidePage>

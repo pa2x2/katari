@@ -4,20 +4,26 @@ import app.katari.extension.runtime.jvm.apk.DesktopExtensionPackage
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.createDirectories
-import kotlin.io.path.deleteIfExists
+import kotlin.io.path.getLastModifiedTime
+import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.time.measureTime
 
 /**
  * The jars apks were converted to, in [root]: `<package>/<apk SHA-256>-<converter version>.jar`, so a changed apk or a
- * new converter gets a new jar and an unchanged one is converted once. A jar is written to a temporary file and moved
- * into place, so a conversion cut short leaves nothing that looks finished; converting a package's jar removes the
- * package's older ones. The folder is a cache: anything deleted from it is converted again when next needed.
+ * new converter gets a new jar and an unchanged one is converted once. A jar is written in a temporary folder and moved
+ * into place, so a conversion cut short leaves nothing that looks finished. The temporary folder is each conversion's
+ * own, as the crash screen's process may convert the same apk while the app does: each then moves a whole jar into
+ * place. Converting a package's jar removes the package's older ones. The folder is a cache: anything deleted from it
+ * is converted again when next needed.
  */
 class ConvertedJarCache(private val root: Path) {
 
@@ -31,31 +37,44 @@ class ConvertedJarCache(private val root: Path) {
         synchronized(locks.computeIfAbsent(jar) { Any() }) {
             if (jar.isRegularFile()) return jar
             directory.createDirectories()
-            val partial = directory.resolve("${jar.fileName}.part")
-            partial.deleteIfExists()
+            // The converter's libraries put temporary files of their own beside what they write, so they need a folder
+            val conversion = Files.createTempDirectory(directory, "converting-")
             try {
-                val took = measureTime { DexConversion.convert(extensionPackage.apk, partial) }
+                val converted = conversion.resolve(jar.fileName)
+                val took = measureTime { DexConversion.convert(extensionPackage.apk, converted) }
                 logcat(LogPriority.INFO) {
                     "Converted ${extensionPackage.packageName} in ${took.inWholeMilliseconds} ms"
                 }
-                // The temporary file is in the same folder, so the move is a rename
-                Files.move(partial, jar, StandardCopyOption.ATOMIC_MOVE)
+                // The temporary folder is inside the jar's, so the move is a rename
+                Files.move(converted, jar, StandardCopyOption.ATOMIC_MOVE)
             } finally {
-                partial.deleteIfExists()
+                conversion.toFile().deleteRecursively()
             }
             directory.listDirectoryEntries()
-                .filter { it != jar && !it.fileName.toString().endsWith(".part") }
-                .forEach { it.deleteIfExists() }
+                .filter { it != jar && !it.mayBeConverting() }
+                .forEach { it.toFile().deleteRecursively() }
             return jar
         }
     }
 
     /** Removes every jar of [packageName], once it's uninstalled. */
     fun remove(packageName: String) {
-        val directory = packageDirectory(packageName)
-        if (!Files.isDirectory(directory)) return
-        directory.listDirectoryEntries().forEach { it.deleteIfExists() }
-        directory.deleteIfExists()
+        packageDirectory(packageName).toFile().deleteRecursively()
+    }
+
+    /**
+     * Whether this is the temporary folder of a conversion another process may still be at. One a killed process left
+     * behind can't be told from it but by its age.
+     */
+    private fun Path.mayBeConverting(): Boolean {
+        if (!isDirectory()) return false
+        val changedAt = try {
+            getLastModifiedTime().toInstant()
+        } catch (_: NoSuchFileException) {
+            // Its conversion just ended
+            return true
+        }
+        return changedAt > Instant.now() - LONGEST_CONVERSION
     }
 
     private fun packageDirectory(packageName: String): Path {
@@ -65,6 +84,8 @@ class ConvertedJarCache(private val root: Path) {
     }
 
     private companion object {
+        val LONGEST_CONVERSION: Duration = Duration.ofHours(1)
+
         val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
     }
 }

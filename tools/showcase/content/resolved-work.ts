@@ -1,5 +1,5 @@
 /** A work from sources.ts as its resolver describes it: its metadata and where each of its files is downloaded from. */
-import type { CoverDefinition, EntryType, License, PlayedStretch, VideoVersion } from "./source-definitions.ts";
+import type { CoverDefinition, EntryType, License, PlayedStretch, VideoVersion, WorkAbout } from "./source-definitions.ts";
 
 export interface ResolvedChapter {
   number: number;
@@ -32,9 +32,10 @@ export interface ResolvedWork {
   language: string;
   license: License;
   attribution: string;
+  about?: WorkAbout;
   cover: ResolvedCover;
   chapters: ResolvedChapter[];
 }
 
 /** What a resolver works out; sources.ts gives the rest. */
-export type ResolvedContent = Omit<ResolvedWork, "id" | "source" | "cover">;
+export type ResolvedContent = Omit<ResolvedWork, "id" | "source" | "about" | "cover">;

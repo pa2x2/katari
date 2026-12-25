@@ -32,6 +32,7 @@ import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoNumber
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
@@ -100,7 +101,7 @@ internal class DownloadCache(
     private val rootDownloadsDirMutex = Mutex()
 
     @Volatile
-    private var rootDownloadsDir = RootDirectory(storageManager.getDownloadsDirectory())
+    private var rootDownloadsDir = RootDirectory()
 
     init {
         // Attempt to read cache file
@@ -389,9 +390,7 @@ internal class DownloadCache(
             val sourceDirNames = sources.associate { it.id to provider.getSourceDirNames(it) }
 
             rootDownloadsDirMutex.withLock {
-                val updatedRootDir = RootDirectory(storageManager.getDownloadsDirectory())
-
-                val folders = updatedRootDir.dir?.listFiles().orEmpty()
+                val folders = storageManager.getDownloadsDirectory()?.listFiles().orEmpty()
                     .filter { it.isDirectory && !it.name.isNullOrBlank() }
                     .associateByTo(sortedMapOf(String.CASE_INSENSITIVE_ORDER)) { it.name!! }
                 legacySourceDirRenames(folders.keys, sourceDirNames.values).forEach { (legacyName, currentName) ->
@@ -416,7 +415,7 @@ internal class DownloadCache(
                     .awaitAll()
                     .toMap()
 
-                updatedRootDir.sourceDirs = foldersBySource.mapValues { (_, sourceFolders) ->
+                val sourceDirs = foldersBySource.mapValues { (_, sourceFolders) ->
                     // Entries in the current folder take the place of same-named ones in the legacy folder
                     val mangaDirs = sourceFolders.asReversed()
                         .flatMap { mangaDirsByFolder.getValue(it.name!!.lowercase()).toList() }
@@ -424,7 +423,7 @@ internal class DownloadCache(
                     SourceDirectory(sourceFolders.first(), mangaDirs)
                 }
 
-                rootDownloadsDir = updatedRootDir
+                rootDownloadsDir = RootDirectory(sourceDirs)
             }
 
             _isInitializing.emit(false)
@@ -511,10 +510,11 @@ internal class DownloadCache(
 /**
  * Class to store the files under the root downloads directory.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private class RootDirectory(
-    @Contextual
-    val dir: StorageFile?,
+    // Number 1 held the downloads folder in index files written before
+    @ProtoNumber(2)
     @Volatile
     var sourceDirs: Map<Long, SourceDirectory> = mapOf(),
 )

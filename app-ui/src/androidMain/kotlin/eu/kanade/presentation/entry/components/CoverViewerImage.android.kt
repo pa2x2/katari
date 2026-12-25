@@ -11,13 +11,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.updatePadding
+import app.katari.presentation.kit.pointer.pressable
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.size.Size
 import com.github.chrisbanes.photoview.PhotoView
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 // Pinching and double-tapping zoom through PhotoView.
 @Composable
@@ -28,7 +28,7 @@ internal actual fun CoverViewerImage(data: Any?, contentPadding: PaddingValues, 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .clickableNoIndication(onClick = onClick),
+            .pressable(onClick = onClick, ripple = false),
     ) {
         AndroidView(
             factory = {

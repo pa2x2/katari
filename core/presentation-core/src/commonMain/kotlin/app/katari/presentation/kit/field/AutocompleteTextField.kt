@@ -3,7 +3,6 @@ package app.katari.presentation.kit.field
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.OutlinedTextField
@@ -41,6 +40,7 @@ fun AutocompleteTextField(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                 .typingFocus()
                 .then(modifier),
+            textStyle = fieldTextStyle(),
             label = label?.let { { Text(it) } },
             isError = isError,
             trailingIcon = trailingIcon,
@@ -48,11 +48,6 @@ fun AutocompleteTextField(
             keyboardActions = keyboardActions,
             singleLine = true,
         )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) },
-            modifier = Modifier.exposedDropdownSize(matchAnchorWidth = true),
-            content = suggestions,
-        )
+        FieldMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }, content = suggestions)
     }
 }

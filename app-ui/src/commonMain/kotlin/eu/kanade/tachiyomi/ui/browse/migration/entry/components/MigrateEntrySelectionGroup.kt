@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.ui.browse.migration.entry.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.entryCoverScale
@@ -23,7 +28,6 @@ import app.katari.presentation.kit.list.treeBranch
 import app.katari.presentation.kit.list.treeStem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.migration.entry.models.MigrationEntrySelectionAvailability
 import eu.kanade.tachiyomi.ui.browse.migration.entry.models.MigrationEntrySelectionGroup
@@ -116,7 +120,12 @@ fun MigrateEntrySelectionGroup(
             },
         )
 
-        AnimatedVisibility(visible = expanded) {
+        val motion = KatariTheme.motion
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(motion.move()) + fadeIn(motion.fade()),
+            exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
+        ) {
             Column {
                 children.forEachIndexed { index, member ->
                     MigrationEntryTreeChild(

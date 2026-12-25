@@ -19,6 +19,7 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import tachiyomi.data.library.update.entryUpdateStatus
 import tachiyomi.data.library.update.libraryUpdateRun
+import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 
 /**
@@ -60,7 +61,10 @@ object LibraryUpdateKind : SyncedKind<LibraryUpdatePayload>(
         val statuses = reads.database.entry_update_statusQueries
             .getDecidedSince(profileId, run.startedAt, ::entryUpdateStatus)
             .awaitAsList()
-        val update = SyncedLibraryUpdate.of(reads.device, LibraryUpdateRunSummary.of(run, statuses))
+        val update = SyncedLibraryUpdate.of(
+            reads.device,
+            LibraryUpdateRunSummary(run, LibraryUpdateOutcomeCounts.of(statuses)),
+        )
         return LocalRead.Found(
             key = RecordKeys.derive(name, profileUuid),
             parents = listOf(RecordRef(ProfileKind, ProfileKind.ref(profileUuid))),

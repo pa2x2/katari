@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAndroidSystemTranslationPlatformTest {
     @Test
-    fun `a regional request can use a language-only capability but not another region's`() = runTest {
+    fun `a regional request uses the language-only capability`() = runTest {
         val bridge = FakeBridge(
             capabilities = listOf(capability("en", "pl")),
             translator = FakeTranslator(AndroidTranslationManagerResult.Success("Cześć")),
@@ -27,9 +27,6 @@ class DefaultAndroidSystemTranslationPlatformTest {
         bridge.createdPair shouldBe ("en" to "pl")
         bridge.closedRegistrations shouldBe 1
         bridge.translator?.destroyed shouldBe true
-
-        DefaultAndroidSystemTranslationPlatform(FakeBridge(listOf(capability("pt-BR", "en"))))
-            .inspect(pair("pt-PT", "en")) shouldBe AndroidSystemTranslationInspection.UnsupportedPair
     }
 
     @Test

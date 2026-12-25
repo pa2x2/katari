@@ -9,8 +9,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.CheckBoxOutlineBlank
@@ -35,7 +39,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * while disabled, such as to explain or fix why. With [onOpen], the setting also has a page of its own, such as a sync
  * area's list of settings: an arrow says the row opens it, and only the switch, set apart by a line, turns it on and
  * off. [setting] is the setting the row turns on and off, whose mark the app shows after the title ([SettingMarks]).
- * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes. [subtitleTone] and
+ * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes; before the arrow of
+ * [onOpen], also a button for something else of the setting's, such as a source's settings. [subtitleTone] and
  * [iconAlert] are as on [SettingsRow], for a subtitle that reports a state, such as a backup destination's last failure.
  */
 @Composable
@@ -68,6 +73,7 @@ fun ToggleRow(
             leading = leading,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    preview?.invoke()
                     Icon(
                         MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                         contentDescription = null,
@@ -79,7 +85,15 @@ fun ToggleRow(
                             .padding(end = KatariTheme.spacing.l)
                             .height(KatariTheme.sizes.icon + KatariTheme.spacing.s),
                     )
-                    Switch(checked, onCheckedChange = onCheckedChange, enabled = enabled)
+                    Switch(
+                        checked,
+                        onCheckedChange = onCheckedChange,
+                        modifier = Modifier.semantics {
+                            contentDescription =
+                                title
+                        },
+                        enabled = enabled,
+                    )
                 }
             },
             titleSuffix = titleSuffix,
@@ -90,7 +104,7 @@ fun ToggleRow(
     }
     SettingsRow(
         title = title,
-        modifier = modifier,
+        modifier = modifier.semantics { toggleableState = ToggleableState(checked) },
         subtitle = subtitle,
         subtitleTone = subtitleTone,
         icon = icon,
@@ -150,7 +164,8 @@ fun ChoiceRow(
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier.dialogSelectionFill(selected),
+        modifier = modifier.semantics { this.selected = selected },
+        chosen = selected,
         subtitle = subtitle,
         leading = {
             RadioButton(selected, onClick = null, enabled = enabled)
@@ -176,14 +191,17 @@ fun CheckRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleTone: ContentTone = ContentTone.Inherit,
     enabled: Boolean = true,
     avatar: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier.dialogSelectionFill(checked),
+        modifier = modifier.semantics { toggleableState = ToggleableState(checked) },
+        chosen = checked,
         subtitle = subtitle,
+        subtitleTone = subtitleTone,
         leading = {
             Checkbox(checked, onCheckedChange = null, enabled = enabled)
             avatar?.invoke()
@@ -202,6 +220,7 @@ fun TriStateRow(
     state: TriState,
     onStateChange: ((TriState) -> Unit)?,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     enabled: Boolean = true,
 ) {
     val stateText = stringResource(
@@ -214,9 +233,9 @@ fun TriStateRow(
     val interactive = enabled && onStateChange != null
     SettingsRow(
         title = title,
-        modifier = modifier
-            .dialogSelectionFill(state != TriState.DISABLED)
-            .semantics { stateDescription = stateText },
+        modifier = modifier.semantics { stateDescription = stateText },
+        chosen = state != TriState.DISABLED,
+        subtitle = subtitle,
         // An X box rather than Material's dash, so "excluded" does not read as "partly selected".
         leading = {
             Icon(

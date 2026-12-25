@@ -16,6 +16,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.TileGrid
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.surface.DashboardTile
@@ -30,7 +31,6 @@ import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.recapPeriodTitle
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 import java.time.format.DateTimeFormatter
 
 /** Years as banners in the recap's colours, then each year's finished months as tiles with their time. */

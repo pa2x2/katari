@@ -12,9 +12,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.content.drawingStyle
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
 import eu.kanade.presentation.more.stats.recap.motion.RECAP_GROW_MILLIS
 import eu.kanade.presentation.more.stats.recap.motion.ambientWave

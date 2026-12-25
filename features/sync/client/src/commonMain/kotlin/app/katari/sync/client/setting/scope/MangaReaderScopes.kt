@@ -33,6 +33,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_auto_scroll",
         "reader_tool_layout",
         "reader_auto_scroll_speed",
+        "reader_chapter_music",
+        "reader_music_volume",
         "reader_page_text_translation_overlay",
         "pref_grayscale",
         "pref_inverted_colors",

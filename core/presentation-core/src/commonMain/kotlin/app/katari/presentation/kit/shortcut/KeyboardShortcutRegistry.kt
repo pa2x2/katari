@@ -3,6 +3,7 @@ package app.katari.presentation.kit.shortcut
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.input.key.Key
@@ -10,6 +11,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import app.katari.presentation.kit.focus.FocusRoot
 
 /**
  * The keyboard shortcuts of one window, as declared by whatever is composed in it, and the keys the window hands over
@@ -26,16 +28,25 @@ class KeyboardShortcutRegistry {
     internal val rootLayer = ShortcutLayer()
     private val layers = mutableListOf(rootLayer)
     private val registrations = mutableListOf<ShortcutRegistration>()
-    private val typingFields = mutableSetOf<Any>()
+    private val typingFields = mutableStateSetOf<Any>()
     private var held: HeldKey? = null
 
     /** The shortcuts the list shows while it is open, as they were when it opened; null while it is closed. */
     internal var listed by mutableStateOf<List<KeyboardShortcut>?>(null)
         private set
 
-    /** Hand the window's key events here once its content has had them, so a focused control keeps its own keys. */
+    /** Whether one of the window's text fields is being typed in. */
+    val isTyping: Boolean get() = typingFields.isNotEmpty()
+
+    /**
+     * Hand the window's key events here once its content has had them, so a focused control keeps its own keys. An
+     * arrow or Page Down no shortcut takes moves focus in what is on top ([FocusRoot]).
+     */
     fun onKeyEvent(event: KeyEvent): Boolean = when (event.type) {
-        KeyEventType.KeyDown -> trigger(event.toKeyPress(), canHold = true)
+        KeyEventType.KeyDown -> {
+            val press = event.toKeyPress()
+            trigger(press, canHold = true) || (!isTyping && layers.last().focus?.onKey(press) == true)
+        }
         KeyEventType.KeyUp -> release(event.key)
         else -> false
     }
@@ -91,7 +102,7 @@ class KeyboardShortcutRegistry {
             down.startHolding()
             return true
         }
-        val typing = typingElsewhere || typingFields.isNotEmpty()
+        val typing = typingElsewhere || isTyping
         val registration = registrations.lastOrNull { registration ->
             registration.canRun() &&
                 (!typing || registration.shortcut.whileTyping) &&
@@ -183,7 +194,10 @@ class KeyboardShortcutRegistry {
 /** Null where the platform has no keyboard shortcuts. */
 val LocalKeyboardShortcuts = staticCompositionLocalOf<KeyboardShortcutRegistry?> { null }
 
-internal class ShortcutLayer
+internal class ShortcutLayer {
+    /** Moves focus in the layer's window on the keys none of its shortcuts take; null where the layer has no focus. */
+    var focus: FocusRoot? = null
+}
 
 /**
  * One declaration of [shortcut], updated as the declaring composable recomposes. With [onHoldChange], holding the key

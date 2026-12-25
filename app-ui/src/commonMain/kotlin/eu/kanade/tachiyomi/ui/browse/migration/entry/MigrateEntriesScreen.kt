@@ -20,13 +20,16 @@ import app.katari.icons.materialsymbols.automirroredrounded.ArrowForward
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarTitle
@@ -44,8 +47,6 @@ import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import kotlinx.coroutines.flow.collectLatest
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 data class MigrateEntriesScreen(
     private val sourceId: Long,
@@ -223,7 +224,7 @@ private fun MigrateEntriesContent(
         ) { index, group ->
             RowGroupItem(
                 position = RowGroupPosition.of(index, state.visibleGroups.size),
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
             ) {
                 MigrateEntrySelectionGroup(
                     group = group,

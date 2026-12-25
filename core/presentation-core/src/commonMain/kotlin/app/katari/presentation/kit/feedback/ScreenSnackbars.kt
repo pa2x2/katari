@@ -25,17 +25,17 @@ internal class ScreenSnackbars(
      */
     val shown: SnackbarHostState?
         get() {
-            val ownSnackbar = own?.currentSnackbarData
+            val ownSnackbar = own?.material?.currentSnackbarData
             return when {
-                ownSnackbar != null && ownSnackbar.visuals.duration != SnackbarDuration.Indefinite -> own
-                messages?.currentSnackbarData != null -> messages
+                ownSnackbar != null && ownSnackbar.visuals.duration != SnackbarDuration.Indefinite.material -> own
+                messages?.material?.currentSnackbarData != null -> messages
                 ownSnackbar != null -> own
                 else -> own ?: messages
             }
         }
 
     val isShowing: Boolean
-        get() = shown?.currentSnackbarData != null
+        get() = shown?.material?.currentSnackbarData != null
 }
 
 /**

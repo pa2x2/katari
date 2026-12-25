@@ -3,6 +3,11 @@ package eu.kanade.presentation.more.settings.screen.browse
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
+import app.katari.core.platform.network.repeatedCauses
 import app.katari.domain.extension.interactor.AddExtensionStore
 import app.katari.domain.extension.interactor.GetExtensionStores
 import app.katari.domain.extension.interactor.RemoveExtensionStore
@@ -13,6 +18,10 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.tachiyomi.extension.ExtensionManagement
+import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.extension.store.isServedBy
+import eu.kanade.tachiyomi.network.HttpException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +32,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.connectionProblemMessage
+import tachiyomi.i18n.platform.stringResource
+import javax.net.ssl.SSLException
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
@@ -34,6 +48,9 @@ class ExtensionStoresViewModel(
     private val addExtensionStore: AddExtensionStore,
     private val removeExtensionStore: RemoveExtensionStore,
     private val updateExtensionStores: UpdateExtensionStores,
+    private val network: NetworkConnectivity,
+    private val context: PlatformContext,
+    private val extensions: ExtensionManagement,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<ExtensionStoreDialog?>(null)
@@ -51,6 +68,7 @@ class ExtensionStoresViewModel(
      * Reads the store at [indexUrl] and adds it, or asks first when it doesn't sign its extensions.
      */
     fun createRepo(indexUrl: String) {
+        val address = extensionStoreAddress(indexUrl)
         viewModelScope.launch {
             dialog.update {
                 when (it) {
@@ -59,7 +77,7 @@ class ExtensionStoresViewModel(
                     else -> it
                 }
             }
-            addExtensionStore.fetch(indexUrl)
+            addExtensionStore.fetch(address)
                 .onSuccess { store ->
                     if (store.signingKey == null) {
                         dialog.update { ExtensionStoreDialog.ConfirmUnsigned(store) }
@@ -67,21 +85,30 @@ class ExtensionStoresViewModel(
                         add(store)
                     }
                 }
-                .onFailure { throwable ->
+                .onFailure { error ->
+                    val message = storeProblemMessage(address, error)
                     dialog.update {
                         when (it) {
-                            is ExtensionStoreDialog.Create -> it.copy(
-                                processing = false,
-                                errorMessage = throwable.message ?: "unknown error",
-                            )
-                            is ExtensionStoreDialog.Confirm -> it.copy(
-                                processing = false,
-                                errorMessage = throwable.message ?: "unknown error",
-                            )
+                            is ExtensionStoreDialog.Create -> it.copy(processing = false, errorMessage = message)
+                            is ExtensionStoreDialog.Confirm -> it.copy(processing = false, errorMessage = message)
                             else -> it
                         }
                     }
                 }
+        }
+    }
+
+    /** Anything that answered and couldn't be read is no store. */
+    private fun storeProblemMessage(address: String, error: Throwable): String {
+        val host = address.toHttpUrlOrNull()?.host
+        val connection = network.connectionProblem(error, requestedHost = host)
+        return when {
+            connection != null -> context.connectionProblemMessage(connection)
+            // Also a site without https, which an address typed without it is tried with
+            error.repeatedCauses().any { it is SSLException } ->
+                context.connectionProblemMessage(ConnectionProblem.Unreachable(host))
+            error is HttpException -> context.stringResource(MR.strings.extensionStoresScreen_addStore_nothingThere)
+            else -> context.stringResource(MR.strings.extensionStoresScreen_addStore_notAStore)
         }
     }
 
@@ -103,12 +130,20 @@ class ExtensionStoresViewModel(
         }
     }
 
-    /**
-     * Deletes the given repo from the database
-     */
-    fun deleteRepo(baseUrl: String) {
+    /** Asks before deleting [store], saying what happens to the extensions only it vouches for. */
+    fun askToDelete(store: ExtensionStore) {
         viewModelScope.launchIO {
-            removeExtensionStore(baseUrl)
+            val otherStores = getExtensionStores.get().filter { it.indexUrl != store.indexUrl }
+            val served = extensions.installed()
+                .filter { extension -> extension.isServedBy(store) && otherStores.none(extension::isServedBy) }
+            showDialog(ExtensionStoreDialog.Delete(store, served))
+        }
+    }
+
+    fun delete(request: ExtensionStoreDialog.Delete, uninstallExtensions: Boolean) {
+        viewModelScope.launchIO {
+            removeExtensionStore(request.store.indexUrl)
+            if (uninstallExtensions) request.extensions.forEach(extensions::uninstall)
         }
     }
 
@@ -130,7 +165,9 @@ class ExtensionStoresViewModel(
 
 sealed class ExtensionStoreDialog {
     data class Create(val processing: Boolean = false, val errorMessage: String? = null) : ExtensionStoreDialog()
-    data class Delete(val store: ExtensionStore) : ExtensionStoreDialog()
+
+    /** [extensions] are the installed ones that lose their updates with [store]. */
+    data class Delete(val store: ExtensionStore, val extensions: List<Extension.Installed>) : ExtensionStoreDialog()
 
     /** The store was read and doesn't sign its extensions, so adding it is the user's agreement to run them. */
     data class ConfirmUnsigned(val store: ExtensionStore) : ExtensionStoreDialog()

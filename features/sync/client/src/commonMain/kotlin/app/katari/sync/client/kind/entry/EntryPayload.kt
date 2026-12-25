@@ -4,6 +4,9 @@ import app.katari.sync.client.payload.SourceMemo
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.payload.SyncedFile
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -44,6 +47,45 @@ data class EntryPayload(
     @ProtoNumber(16) val returned: Stamped<Boolean> = Stamped(false, Stamped.UNKNOWN_EDIT),
     /** Set when the source makes the entry of other titles of its own; null for any other entry. */
     @ProtoNumber(17) val sourceMerge: EntrySourceMerge? = null,
+    /**
+     * The source's content rating, by `EntryContentRating`'s order (0 Everyone to 3 Adults). Outside [metadata], which
+     * devices that don't know it rewrite without it; null when unknown or when the device that wrote the record didn't
+     * know ratings.
+     */
+    @ProtoNumber(18) val contentRating: Int? = null,
+    /**
+     * The source's suggested reading mode, by `EntryReadingMode`'s order (0 right to left, 1 left to right, 2 long
+     * strip). Outside [metadata] for the same reason as [contentRating]; null when unknown or when the writing device
+     * didn't know suggestions.
+     */
+    @ProtoNumber(19) val suggestedReadingMode: Int? = null,
+    /**
+     * The other names the source gives the entry. Outside [metadata] for the same reason as [contentRating]; empty when
+     * it gives none or when the writing device didn't know them.
+     */
+    @ProtoNumber(20) val alternativeTitles: List<String> = emptyList(),
+    /**
+     * The language the source says the entry is in, and the one it was first published in, as tags. Outside [metadata]
+     * for the same reason as [contentRating]; null when unknown or when the writing device didn't know languages.
+     */
+    @ProtoNumber(21) val language: String? = null,
+    @ProtoNumber(22) val originalLanguage: String? = null,
+    /**
+     * What the source's users think of the entry, what else the source says about it and its pages on other sites, whose
+     * fields are numbered in the order the SDK declares them. Outside [metadata] for the same reason as [contentRating];
+     * null or empty when there are none or when the writing device didn't know them. The source's counts of its readers
+     * don't travel, since they change by the hour and every refresh brings them.
+     */
+    @ProtoNumber(23) val rating: EntryRating? = null,
+    @ProtoNumber(24) val facts: List<EntryFact> = emptyList(),
+    @ProtoNumber(25) val links: List<EntryLink> = emptyList(),
+    /**
+     * Whether the source says the entry is always one chapter; null when the writing device didn't know such entries.
+     * Outside [metadata], where a device that doesn't know the field would drop it.
+     */
+    @ProtoNumber(30) val singleChapter: Boolean? = null,
+    /** The source's length as `entries.length` stores it, such as `888000ms` or `9p`; null when unknown. */
+    @ProtoNumber(31) val length: String? = null,
 )
 
 /**

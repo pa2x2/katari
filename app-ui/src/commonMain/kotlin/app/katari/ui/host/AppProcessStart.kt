@@ -47,12 +47,19 @@ object AppProcessStart {
     }
 
     /**
-     * Starts sending the crash reports and usage statistics the user allows, in builds that carry telemetry. A crash
-     * before it goes unreported, so it runs as soon as the graph is built.
+     * Starts sending the crash reports, usage statistics and installation count the user allows, in builds that carry
+     * telemetry. A crash before it goes unreported, so it runs as soon as the graph is built.
      */
     @HostEntryPoint
     fun startTelemetry(graph: AppProcessGraph, host: TelemetryHost) {
-        Telemetry.start(host, graph.privacyPreferences, graph.preferenceStore, graph.appStateReader, graph.appScope)
+        Telemetry.start(
+            host = host,
+            preferences = graph.privacyPreferences,
+            store = graph.preferenceStore,
+            appState = graph.appStateReader,
+            setupFinished = graph.onboardingPreferences.shownOnboardingFlow,
+            scope = graph.appScope,
+        )
     }
 
     /** Run as the graph is built, before anything else reads from it, since anything may copy or back up a profile. */
@@ -93,6 +100,18 @@ object AppProcessStart {
                 preference.set(versionCode)
             },
         )
+    }
+
+    /**
+     * Keeps the database's copy of the languages each profile uses sources in, once the upgrade migrations have moved
+     * the settings it is copied from.
+     */
+    @HostEntryPoint
+    fun startSourceLanguageRecord(graph: AppProcessGraph) {
+        Migrator.scope.launch {
+            val _ = Migrator.await()
+            graph.sourceLanguageRecord.start(graph.appScope)
+        }
     }
 
     /**

@@ -1,4 +1,5 @@
 import app.katari.gradle.extensions.desktop
+import app.katari.gradle.libarchive.libarchiveLibrary
 
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
@@ -27,7 +28,6 @@ kotlin {
         }
         getByName("desktopMain") {
             dependencies {
-                // libarchive itself comes with the app, which picks the build for the system it is packaged for
                 implementation(libs.jna)
             }
         }
@@ -37,3 +37,5 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 }
+
+libarchiveLibrary()

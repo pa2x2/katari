@@ -29,6 +29,9 @@ interface StorageFile {
 
     fun exists(): Boolean
 
+    /** Whether the app may change the file, or add files to the folder. */
+    fun canWrite(): Boolean
+
     /** In bytes; 0 where the file is missing or the storage doesn't know. */
     fun length(): Long
 
@@ -59,6 +62,13 @@ interface StorageFile {
      * rename failed. Callers carry on with the returned file: whether this one follows the rename differs by storage.
      */
     fun renameTo(name: String): StorageFile?
+
+    /**
+     * Moves the file or folder into [folder], a folder of the same storage, under the name [name]. Returns it there, or
+     * null where the move failed or the name was taken, with this one left in place. Callers carry on with the returned
+     * file.
+     */
+    fun moveTo(folder: StorageFile, name: String): StorageFile?
 
     /** Deletes the file, or the folder and everything in it. */
     fun delete(): Boolean

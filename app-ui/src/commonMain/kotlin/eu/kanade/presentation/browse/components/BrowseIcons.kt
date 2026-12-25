@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.entry.ui.cover.coverErrorPainter
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.Dangerous
 import app.katari.presentation.kit.content.Icon
@@ -17,7 +18,6 @@ import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.surface.LetterTile
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.ui.resources.Res
-import app.katari.ui.resources.cover_error
 import app.katari.ui.resources.ic_default_source
 import app.katari.ui.resources.ic_local_source
 import coil3.compose.AsyncImage
@@ -85,7 +85,7 @@ fun ExtensionIcon(
                 model = rememberTrimmedIconRequest(extension.iconUrl),
                 contentDescription = null,
                 placeholder = rememberArtworkPlaceholder(),
-                error = painterResource(Res.drawable.cover_error),
+                error = coverErrorPainter(),
                 modifier = Modifier.fillMaxSize(),
             )
             is Extension.Loaded -> InstalledIcon(

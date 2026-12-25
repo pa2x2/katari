@@ -39,7 +39,6 @@
     <string name="action_sort_alpha">அகரவரிசை</string>
     <string name="action_sort_count">மொத்த உள்ளீடுகள்</string>
     <string name="action_sort_last_read">கடைசியாக படித்தார்</string>
-    <string name="action_sort_last_manga_update">கடைசி புதுப்பிப்பு சோதனை</string>
     <string name="action_sort_unread_count">படிக்காத எண்ணிக்கை</string>
     <string name="action_sort_random">சீரற்ற</string>
     <string name="action_search">தேடல்</string>
@@ -84,7 +83,6 @@
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
     <string name="pref_clear_history">வரலாற்றை அழிக்கவும்</string>
     <string name="appwidget_unavailable_locked">பயன்பாட்டு பூட்டு இயக்கப்பட்டால் விட்செட் கிடைக்கவில்லை</string>
-    <string name="remove_manga">உங்கள் நூலகத்திலிருந்து \"%s\" ஐ அகற்ற உள்ளீர்கள்</string>
     <string name="exception_http">Http %d, வெப்வியூவில் வலைத்தளத்தைப் பாருங்கள்</string>
     <string name="exception_offline">இணைய இணைப்பு இல்லை</string>
     <string name="exception_unknown_host">%s ஐ அடைய முடியவில்லை</string>
@@ -100,8 +98,6 @@
     <string name="action_bookmark">புக்மார்க்கு அத்தியாயம்</string>
     <string name="action_remove_bookmark">Unbookmark அத்தியாயம்</string>
     <string name="action_move_category">வகைகளை அமைக்கவும்</string>
-    <string name="delete_category_confirmation">\"%s\" என்ற வகையை நீக்க விரும்புகிறீர்களா?</string>
-    <string name="delete_category">வகையை நீக்கு</string>
     <string name="action_delete">நீக்கு</string>
     <string name="action_update_library">நூலகத்தைப் புதுப்பிக்கவும்</string>
     <string name="action_enable_all">அனைத்தையும் இயக்கு</string>
@@ -124,7 +120,6 @@
     <string name="action_next_chapter">அடுத்த அத்தியாயம்</string>
     <string name="action_retry">மீண்டும் முயற்சிக்கவும்</string>
     <string name="action_remove">அகற்று</string>
-    <string name="action_remove_everything">எல்லாவற்றையும் அகற்றவும்</string>
     <string name="action_copy_link">இணைப்பை நகலெடுக்கவும்</string>
     <string name="action_open_in_web_view">வெப்வியூவில் திறக்கவும்</string>
     <string name="action_display_show_tabs">வகை தாவல்களைக் காட்டு</string>
@@ -184,7 +179,6 @@
     <string name="onboarding_permission_install_apps_description">மூல நீட்டிப்புகளை நிறுவ.</string>
     <string name="onboarding_permission_action_grant">மானியம்</string>
     <string name="pref_reader_summary">படித்தல் பயன்முறை, காட்சி, வழிசெலுத்தல்</string>
-    <string name="pref_browse_summary">ஆதாரங்கள், நீட்டிப்புகள், உலகளாவிய தேடல்</string>
     <string name="pref_backup_summary">கையேடு மற்றும் தானியங்கி காப்புப்பிரதிகள், சேமிப்பு இடம்</string>
     <string name="pref_category_theme">கருப்பொருள்</string>
     <string name="pref_app_theme">பயன்பாட்டு கருப்பொருள்</string>
@@ -249,7 +243,6 @@
     <string name="ext_updates_pending">புதுப்பிப்புகள் நிலுவையில் உள்ளன</string>
     <string name="action_update">புதுப்பிப்பு</string>
     <string name="ext_update_all">அனைத்தையும் புதுப்பிக்கவும்</string>
-    <string name="ext_obsolete">வழக்கற்றுப்போன</string>
     <string name="ext_pending">நிலுவையில் உள்ளது</string>
     <string name="ext_downloading">பதிவிறக்குகிறது</string>
     <string name="ext_installing">நிறுவுகிறது</string>
@@ -259,7 +252,6 @@
     <string name="action_uninstall">நிறுவல் நீக்க</string>
     <string name="ext_confirm_remove">நீட்டிப்பை அகற்றவா?</string>
     <string name="ext_app_info">பயன்பாட்டு செய்தி</string>
-    <string name="untrusted_extension">நம்பத்தகாத நீட்டிப்பு</string>
     <string name="remove_private_extension_message">\"%s\" நீட்டிப்பை அகற்ற விரும்புகிறீர்களா?</string>
     <string name="extension_api_error">கிடைக்கக்கூடிய நீட்டிப்புகளைப் பெறத் தவறிவிட்டது</string>
     <string name="ext_install_service_notif">நீட்டிப்பை நிறுவுதல்…</string>
@@ -267,8 +259,6 @@
     <string name="ext_installer_legacy">மரபு</string>
     <string name="ext_installer_shizuku_stopped">சிசுகு ஓடவில்லை</string>
     <string name="ext_installer_shizuku_unavailable_dialog">சிசுகுவை நீட்டிப்பு நிறுவியாகப் பயன்படுத்த சிசுகுவை நிறுவி தொடங்கவும்.</string>
-    <string name="ext_revoke_trust">நம்பகமான அறியப்படாத நீட்டிப்புகளைத் திரும்பப் பெறுங்கள்</string>
-    <string name="untrusted_extension_message">தீங்கிழைக்கும் நீட்டிப்புகள் சேமிக்கப்பட்ட உள்நுழைவு நற்சான்றிதழ்களைப் படிக்கலாம் அல்லது தன்னிச்சையான குறியீட்டை இயக்கலாம்.\n\n இந்த நீட்டிப்பை நம்புவதன் மூலம், இந்த அபாயங்களை நீங்கள் ஏற்றுக்கொள்கிறீர்கள்.</string>
     <string name="pref_dual_page_split">பரந்த பக்கங்களைப் பிரிக்கவும்</string>
     <string name="pref_dual_page_invert">பிளவு பக்க வேலைவாய்ப்பு தலைகீழ்</string>
     <string name="pref_dual_page_invert_summary">பிளவு அகலமான பக்கங்களின் இடம் வாசிப்பு திசையுடன் பொருந்தவில்லை என்றால்</string>
@@ -410,8 +400,6 @@
     <string name="webview_data_deleted">வெப்வியூ தரவு அழிக்கப்பட்டது</string>
     <string name="pref_refresh_library_covers">நூலக அட்டைகளைப் புதுப்பிக்கவும்</string>
     <string name="pref_reset_viewer_flags">ஒவ்வொரு தொடர் வாசகர் அமைப்புகளையும் மீட்டமைக்கவும்</string>
-    <string name="pref_reset_viewer_flags_summary">அனைத்து தொடர்களின் வாசிப்பு முறை மற்றும் நோக்குநிலையை மீட்டமைக்கிறது</string>
-    <string name="pref_reset_viewer_flags_success">அனைத்து வாசகர் அமைப்புகளும் மீட்டமைக்கப்படுகின்றன</string>
     <string name="pref_reset_viewer_flags_error">வாசகர் அமைப்புகளை மீட்டமைக்க முடியவில்லை</string>
     <string name="pref_dump_crash_logs_summary">டெவலப்பர்களுடன் பகிர்வதற்காக பிழை பதிவுகளை ஒரு கோப்பில் சேமிக்கிறது</string>
     <string name="label_background_activity">பின்னணி செயல்பாடு</string>
@@ -420,15 +408,12 @@
     <string name="check_for_updates">புதுப்பிப்புகளை சரிபார்க்கவும்</string>
     <string name="label_downloaded_only">பதிவிறக்கம் மட்டுமே</string>
     <string name="pref_incognito_mode">மறைநிலை பயன்முறை</string>
-    <string name="pref_incognito_mode_summary">வரலாற்றைப் படிப்பதை இடைநிறுத்துகிறது</string>
-    <string name="pref_incognito_mode_extension_summary">நீட்டிப்புக்கு படித்தல் வரலாற்றை இடைநிறுத்துங்கள்</string>
     <string name="notification_incognito_text">மறைநிலை பயன்முறையை முடக்கு</string>
     <string name="downloaded_only_summary">உங்கள் நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளையும் வடிகட்டுகிறது</string>
     <string name="username">பயனர்பெயர்</string>
     <string name="password">கடவுச்சொல்</string>
     <string name="unknown_error">தெரியாத பிழை</string>
     <string name="updating_category">வகை புதுப்பித்தல்</string>
-    <string name="manga_from_library">நூலகத்திலிருந்து</string>
     <string name="tabs_header">தாவல்கள்</string>
     <string name="no_results_found">முடிவுகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="local_source">உள்ளக மூல</string>
@@ -444,7 +429,6 @@
     <string name="date">திகதி</string>
     <string name="ongoing">நடந்து கொண்டிருக்கிறது</string>
     <string name="unknown">தெரியவில்லை</string>
-    <string name="unknown_author">தெரியாத ஆசிரியர்</string>
     <string name="licensed">உரிமம்</string>
     <string name="publishing_finished">வெளியீடு முடிந்தது</string>
     <string name="unknown_title">தெரியாத தலைப்பு</string>
@@ -460,7 +444,6 @@
     <string name="snack_add_to_library">நூலகத்தில் சேர்க்கவா?</string>
     <string name="description_placeholder">விளக்கம் இல்லை</string>
     <string name="display_mode_chapter">அத்தியாயம் %1$s</string>
-    <string name="manga_interval_expected_update">புதிய அத்தியாயங்கள் சுமார் %1$s இல் வெளியிடப்படும் என்று கணிக்கப்பட்டுள்ளது, ஒவ்வொரு %2$s ஐச் சுற்றி உள்ளது.</string>
     <string name="manga_interval_expected_update_null">இந்த மங்கா முடிந்தது, அல்லது கணிக்கப்பட்ட வெளியீட்டு தேதி இல்லை.</string>
     <string name="manga_interval_expected_update_soon">விரைவில்</string>
     <string name="manga_interval_custom_amount">தனிப்பயன் புதுப்பிப்பு அதிர்வெண்:</string>
@@ -474,7 +457,6 @@
     <string name="cover_saved">கவர் சேமிக்கப்பட்டது</string>
     <string name="error_saving_cover">கவர் சேமிக்கும் பிழை</string>
     <string name="error_sharing_cover">பிழை பகிர்வு கவர்</string>
-    <string name="confirm_delete_chapters">தேர்ந்தெடுக்கப்பட்ட அத்தியாயங்களை நீக்க விரும்புகிறீர்களா?</string>
     <string name="chapter_settings">அத்தியாயம் அமைப்புகள்</string>
     <string name="confirm_set_chapter_settings">இந்த அமைப்புகளை இயல்புநிலையாக சேமிக்க விரும்புகிறீர்களா?</string>
     <string name="also_set_chapter_settings_for_library">எனது நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளுக்கும் பொருந்தும்</string>
@@ -488,7 +470,6 @@
     <string name="unread">படிக்காதது</string>
     <string name="title">தலைப்பு</string>
     <string name="source_unsupported">சான்று ஆதரிக்கப்படவில்லை</string>
-    <string name="error_no_match">போட்டி எதுவும் கிடைக்கவில்லை</string>
     <string name="error_category_exists">இந்த பெயருடன் ஒரு வகை ஏற்கனவே உள்ளது!</string>
     <string name="picture_saved">படம் சேமிக்கப்பட்டது</string>
     <string name="error_saving_picture">படம் சேமிப்பதில் பிழை</string>
@@ -507,13 +488,11 @@
     <string name="transition_no_next">அடுத்த அத்தியாயம் இல்லை</string>
     <string name="transition_no_previous">முந்தைய அத்தியாயம் எதுவும் இல்லை</string>
     <string name="transition_pages_loading">பக்கங்களை ஏற்றுகிறது…</string>
-    <string name="transition_pages_error">பக்கங்களை ஏற்றுவதில் தோல்வி: %1$s</string>
     <string name="page_list_empty_error">பக்கங்கள் எதுவும் கிடைக்கவில்லை</string>
     <string name="loader_not_implemented_error">சான்று கிடைக்கவில்லை</string>
     <string name="clear_history_completed">வரலாறு நீக்கப்பட்டது</string>
     <string name="updating_library">நூலகம் புதுப்பித்தல்</string>
     <string name="update_already_running">ஒரு புதுப்பிப்பு ஏற்கனவே இயங்குகிறது</string>
-    <string name="clear_history_confirmation">நீங்கள் உறுதியாக இருக்கிறீர்களா? எல்லா வரலாற்றும் இழக்கப்படும்.</string>
     <string name="source_empty_screen">எந்த மூலமும் கிடைக்கவில்லை</string>
     <string name="crash_screen_title">அச்சச்சோ!</string>
     <string name="crash_screen_restart_application">விண்ணப்பத்தை மறுதொடக்கம் செய்யுங்கள்</string>
@@ -599,7 +578,6 @@
     <string name="storage_failed_to_create_directory">கோப்பகத்தை உருவாக்குவதில் தோல்வி: %s</string>
     <string name="storage_failed_to_create_download_directory">பதிவிறக்க கோப்பகத்தை உருவாக்குவதில் தோல்வி</string>
     <string name="action_webview_close_tab">தாவலை மூடு</string>
-    <string name="pref_display_images_description">மங்கா விளக்கங்களில் படங்களை வழங்கவும்</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII அல்லாத கோப்பு பெயர்களை அனுமதிக்க வேண்டாம்</string>
     <string name="pref_download_concurrent_sources">ஒரே நேரத்தில் மூல பதிவிறக்கங்கள்</string>
     <string name="pref_download_concurrent_pages">ஒரே நேரத்தில் பக்க பதிவிறக்கங்கள்</string>

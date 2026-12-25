@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.ArrowUpward
@@ -21,7 +22,9 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.surface.Pill
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.Preference
@@ -58,11 +61,15 @@ fun SliderRow(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                RowTitle(title, mark.titleSuffix)
+                DimmedContent(!enabled) { RowTitle(title, mark.titleSuffix, Modifier.saidBySlider()) }
                 if (subtitle != null) Text(subtitle, role = TextRole.Supporting)
             }
             mark.reset?.invoke()
-            Pill(valueText)
+            Pill(
+                text = valueText,
+                modifier = Modifier.saidBySlider(),
+                container = if (enabled) SurfaceContainer.High else SurfaceContainer.Disabled,
+            )
         }
         Slider(
             value = value,
@@ -72,12 +79,16 @@ fun SliderRow(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
             },
+            contentDescription = title,
+            valueDescription = valueText,
             enabled = enabled,
             valueRange = valueRange,
             steps = steps,
         )
     }
 }
+
+private fun Modifier.saidBySlider() = clearAndSetSemantics {}
 
 /** A sort option; [descending] null means the list is not sorted by it. */
 @Composable
@@ -122,7 +133,8 @@ fun InfoRow(
  * A row whose body is laid out by the caller across the row's width, such as a segmented choice, a pair of buttons or a
  * playground, under an optional [title]. It keeps the inset of the rows beside it, inside a row group card or not.
  * [supportingText] says what the current choice does under the body, such as whether a series' new chapters download;
- * [supportingTone] marks it, such as a warning that the choice can't take effect.
+ * [supportingTone] marks it, such as a warning that the choice can't take effect. [setting] is the setting the body
+ * picks, whose mark the app shows after the title ([SettingMarks]).
  */
 @Composable
 fun ControlRow(
@@ -130,15 +142,18 @@ fun ControlRow(
     title: String? = null,
     supportingText: String? = null,
     supportingTone: ContentTone = ContentTone.Secondary,
+    setting: Preference<*>? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val mark = rememberRowSettingMark(setting, title.orEmpty(), LocalRowDensity.current.titleRole, suffix = null)
     Column(
         modifier = modifier
+            .then(mark.rowModifier)
             .fillMaxWidth()
             .padding(horizontal = LocalRowInset.current, vertical = KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
     ) {
-        if (title != null) Text(title, role = LocalRowDensity.current.titleRole)
+        if (title != null) MarkedTitleLine(title, mark)
         content()
         if (supportingText != null) Text(supportingText, role = TextRole.Supporting, tone = supportingTone)
     }

@@ -9,11 +9,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.BookDocumentTextPresentation
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerLocation
+import app.katari.entry.interactions.book.document.reader.BookDocumentVisibleItemLayout
+import app.katari.entry.interactions.book.document.reader.resolveViewerItem
 import tachiyomi.domain.entry.model.EntryChapter
 
 /** Actual visible text lines, measured where the block-based reading-progress estimator only interpolates. */
@@ -21,11 +24,18 @@ internal class BookDocumentViewportGeometry {
     var viewport by mutableStateOf<LayoutCoordinates?>(null)
     val texts = mutableStateMapOf<String, BookDocumentViewportText>()
 
+    /**
+     * What starts the viewport: its first line, or the picture above that line while at least half of it is in view.
+     * [layouts] are the items in view, of all [dataset] holds.
+     */
     fun firstLocation(
-        items: List<BookDocumentViewerItem<EntryChapter>>,
+        dataset: List<BookDocumentViewerItem<EntryChapter>>,
+        layouts: List<BookDocumentVisibleItemLayout>,
+        viewportStartOffset: Int,
         includeViewportEnd: Boolean = false,
     ): BookDocumentViewerLocation<EntryChapter>? {
         val viewport = viewport?.takeIf { it.isAttached } ?: return null
+        val items = layouts.mapNotNull { it.resolveViewerItem(dataset) }
         val visibleTexts = texts.values.mapNotNull { text ->
             val belongsToVisibleBlock = items.any { item ->
                 item is BookDocumentViewerItem.Block && item.section.key == text.sectionKey &&
@@ -37,15 +47,24 @@ internal class BookDocumentViewportGeometry {
             if (top + layout.size.height <= 0 || top >= viewport.size.height) return@mapNotNull null
             Triple(text, top, layout)
         }
-        val first = visibleTexts.minByOrNull { it.second } ?: return null
-        val (text, top, layout) = first
-        val section = items.asSequence().filterIsInstance<BookDocumentViewerItem.Block<EntryChapter>>()
-            .firstOrNull { it.section.key == text.sectionKey }?.section ?: return null
-        val line = layout.getLineForVerticalPosition((-top).coerceAtLeast(0f))
-        val displayOffset = layout.getLineStart(line)
-        val sourceOffset = displayOffset - text.presentation.insertedOffsets.count { it < displayOffset }
+        val first = layouts.firstNotNullOfOrNull { layout ->
+            (layout.resolveViewerItem(dataset) as? BookDocumentViewerItem.Block)?.let { layout to it }
+        }
+        val picture = first?.takeIf { (layout, block) ->
+            block.content.content.startsWithPicture() && layout.offset + layout.size / 2 >= viewportStartOffset
+        }?.second
+        val (section, position) = if (picture != null) {
+            picture.section to BookDocumentPosition(picture.content.id, 0)
+        } else {
+            val (text, top, layout) = visibleTexts.minByOrNull { it.second } ?: return null
+            val section = items.asSequence().filterIsInstance<BookDocumentViewerItem.Block<EntryChapter>>()
+                .firstOrNull { it.section.key == text.sectionKey }?.section ?: return null
+            val line = layout.getLineForVerticalPosition((-top).coerceAtLeast(0f))
+            val displayOffset = layout.getLineStart(line)
+            val sourceOffset = displayOffset - text.presentation.insertedOffsets.count { it < displayOffset }
+            section to section.document.document.positionAtLogicalOffset(text.logicalStart + sourceOffset)
+        }
         val document = section.document.document
-        val position = document.positionAtLogicalOffset(text.logicalStart + sourceOffset)
         val endProgression = if (includeViewportEnd) {
             visibleTexts.filter { it.first.sectionKey == section.key }.maxByOrNull { it.second }?.let { last ->
                 val (lastText, lastTop, lastLayout) = last
@@ -78,6 +97,13 @@ internal class BookDocumentViewportGeometry {
             top + layout.getLineTop(layout.getLineForOffset(text.presentation.start(offset)))
         }
     }
+}
+
+private fun BookDocumentBlockContent.startsWithPicture(): Boolean = when (this) {
+    is BookDocumentBlockContent.Figure -> true
+    is BookDocumentBlockContent.SideBySide -> items.first().body.blocks.firstOrNull()?.content?.startsWithPicture() ==
+        true
+    else -> false
 }
 
 internal class BookDocumentViewportText(

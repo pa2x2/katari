@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.browse.feed.SourceFeedLoader
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.source.local.io.LocalSourceFileSystem
 
 /** Graph services the browse composables and their long-press settings read outside a view model. */
 interface BrowseGraph {
@@ -24,6 +25,7 @@ interface BrowseGraph {
     val entryImmersiveFeature: EntryImmersiveFeature
     val entryMigrationFeature: EntryMigrationFeature
     val entryOpenFeature: EntryOpenFeature
+    val localSourceFileSystem: LocalSourceFileSystem
     val profileManager: ProfileManager
     val profileSourcePreferences: ProfileSourcePreferences
     val sourceManager: SourceManager

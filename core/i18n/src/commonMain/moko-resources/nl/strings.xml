@@ -110,7 +110,6 @@
     <string name="show_chapter_number">Hoofdstuknummer</string>
     <string name="sort_by_source">Op bron</string>
     <string name="download_unread">Ongelezen</string>
-    <string name="confirm_delete_chapters">Weet je zeker dat je de geselecteerde hoofdstukken wilt verwijderen?</string>
     <string name="completed">Voltooid</string>
     <string name="title">Titel</string>
     <string name="error_category_exists">Er bestaat al een categorie met deze naam!</string>
@@ -167,8 +166,6 @@
     <string name="ext_trust">Vertrouwen</string>
     <string name="ext_untrusted">Niet vertrouwd</string>
     <string name="action_uninstall">Verwijderen</string>
-    <string name="untrusted_extension">Niet vertrouwde extensie</string>
-    <string name="untrusted_extension_message">Kwaadaardige extensies kunnen alle opgeslagen inloggegevens uitlezen of arbitraire code uitvoeren. \n \nDoor deze extensie te vertrouwen accepteer je deze risico\'s.</string>
     <string name="pager_viewer">Gepagineerd</string>
     <string name="double_tap_anim_speed_0">Geen animatie</string>
     <string name="double_tap_anim_speed_normal">Normaal</string>
@@ -182,7 +179,6 @@
     <string name="transition_no_next">Er is geen volgend hoofdstuk</string>
     <string name="transition_no_previous">Er is geen vorig hoofdstuk</string>
     <string name="transition_pages_loading">Pagina\'s aan het laden…</string>
-    <string name="transition_pages_error">Fout bij het laden van pagina\'s : %1$s</string>
     <string name="migration_dialog_what_to_include">Selecteer data om mee te nemen</string>
     <string name="action_copy">Kopiëren</string>
     <string name="action_open_in_web_view">Openen in WebView</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Terugkeren</string>
     <string name="action_webview_forward">Vooruit</string>
     <string name="action_refresh">Vernieuwen</string>
-    <string name="ext_obsolete">Verweesd</string>
     <string name="pref_date_format">Datumformaat</string>
     <string name="paused">Gepauzeerd</string>
     <string name="label_more">Meer</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Verticaal</string>
     <string name="tapping_inverted_horizontal">Horizontaal</string>
     <string name="tapping_inverted_none">Niet omkeren</string>
-    <string name="unknown_author">Onbekende auteur</string>
     <string name="action_global_search_query">Overal zoeken naar \"%1$s\"</string>
     <string name="whats_new">Wat is er nieuw</string>
     <string name="pref_category_reading_mode">Leesmodus</string>
@@ -299,11 +293,8 @@
     <string name="chapter_settings">Hoofdstukinstellingen</string>
     <string name="share_page_info">%1$s: %2$s, pagina %3$d</string>
     <string name="action_search_settings">Zoekinstellingen</string>
-    <string name="manga_from_library">Uit de bibliotheek</string>
-    <string name="pref_incognito_mode_summary">Pauzeert leesgeschiedenis</string>
     <string name="pref_incognito_mode">Incognitomodus</string>
     <string name="pref_clear_history">Geschiedenis wissen</string>
-    <string name="clear_history_confirmation">Weet je dit zeker? Alle geschiedenis zal verloren gaan.</string>
     <string name="clear_history_completed">Geschiedenis verwijderd</string>
     <string name="action_next_page">Volgende pagina</string>
     <string name="action_previous_page">Vorige pagina</string>
@@ -344,7 +335,6 @@
     <string name="pref_reader_actions">Acties</string>
     <string name="pref_grayscale">Grijstinten</string>
     <string name="cancel_all_for_series">Alles annuleren voor deze serie</string>
-    <string name="error_no_match">Geen overeenkomst gevonden</string>
     <string name="source_unsupported">Bron wordt niet ondersteund</string>
     <string name="unread">Ongelezen</string>
     <string name="date">Datum</string>
@@ -413,10 +403,6 @@
     <string name="pref_clear_webview_data">WebView-gegevens wissen</string>
     <string name="internal_error">InternalError: Bekijk de crash logs voor meer informatie</string>
     <string name="theme_lavender">Lavendel</string>
-    <string name="action_sort_last_manga_update">Laatst gecontroleerd op updates</string>
-    <string name="action_remove_everything">Alles verwijderen</string>
-    <string name="delete_category_confirmation">Wenst u categorie \"%s\" te verwijderen?</string>
-    <string name="delete_category">Categorie verwijderen</string>
     <string name="action_close">Sluiten</string>
     <string name="theme_tidalwave">Vloedgolf</string>
     <string name="disabled_nav">Uitgeschakeld</string>
@@ -433,16 +419,13 @@
     <string name="action_not_now">Niet nu</string>
     <string name="action_open_random_manga">Willekeurige openen</string>
     <string name="pref_reader_summary">Leesmodus, weergave, navigatie</string>
-    <string name="pref_browse_summary">Bronnen, extensies, globaal zoeken</string>
     <string name="pref_backup_summary">Handmatige &amp; automatische back-ups, opslagruimte</string>
-    <string name="pref_reset_viewer_flags_success">Alle leesinstellingen teruggezet naar de standaardwaarden</string>
     <string name="pref_reset_viewer_flags_error">Kon leesinstellingen niet terugzetten naar standaardwaarden</string>
     <string name="popular">Populair</string>
     <string name="download_notifier_cache_renewal">Downloads worden gecontroleerd</string>
     <string name="pref_skip_dupe_chapters">Dubbele hoofdstukken overslaan</string>
     <string name="are_you_sure">Weet je het zeker?</string>
     <string name="description_placeholder">Geen beschrijving</string>
-    <string name="pref_reset_viewer_flags_summary">Zet de instellingen voor de leesmodus en het draaitype terug naar de standaardwaarden voor alle series</string>
     <string name="error_user_agent_string_invalid">Ongeldige user agent</string>
     <string name="unknown_title">Onbekende titel</string>
     <string name="appwidget_unavailable_locked">Widget niet beschikbaar wanneer app-vergrendeling aan staat</string>
@@ -479,7 +462,6 @@
     <string name="create_backup_file_error">Kon een backup-bestand niet creëren</string>
     <string name="library_sync_complete">Bibliotheeksynchronisatie beëindigd</string>
     <string name="hour_short">%du</string>
-    <string name="remove_manga">U staat op het punt om \"%s\" te verwijderen uit uw bibliotheek</string>
     <string name="seconds_short">%ds</string>
     <string name="update_check_open">Open op GitHub</string>
     <string name="exception_offline">Geen internet verbinding</string>
@@ -505,7 +487,6 @@
     <string name="action_apply">Toepassen</string>
     <string name="pref_onboarding_guide">Onboardinggids</string>
     <string name="action_copy_link">Link kopiëren</string>
-    <string name="ext_revoke_trust">Vertrouwde onbekende extensies intrekken</string>
     <string name="pref_flash_style_black">Zwart</string>
     <string name="action_sort_random">Willekeurig</string>
     <string name="onboarding_storage_action_select">Selecteer een map</string>
@@ -546,13 +527,10 @@
     <string name="no_scanlators_found">Geen scanlators gevonden</string>
     <string name="action_view_upcoming">Toekomstige Updates Bekijken</string>
     <string name="upcoming_calendar_prev">Vorige Maand</string>
-    <string name="manga_interval_expected_update">Nieuwe hoofdstukken zijn geschat om uit te komen in ongeveer %1$s. Word ongeveer elke %2$s gecontroleerd.</string>
-    <string name="pref_incognito_mode_extension_summary">Pauseer leesgeschiedenis voor extensie</string>
     <string name="pref_behavior">Gedrag</string>
     <string name="action_notes">Notities</string>
     <string name="action_edit_notes">Notities bewerken</string>
     <string name="theme_monochrome">Monochroom</string>
-    <string name="pref_display_images_description">Geef afbeeldingen weer in mangabeschrijvingen</string>
     <string name="pref_disallow_non_ascii_filenames">Verbied niet-ASCII-bestandsnamen</string>
     <string name="storage_failed_to_create_download_directory">Downloadmap kon niet worden aangemaakt</string>
     <string name="storage_failed_to_create_directory">Map kon niet worden aangemaakt: %s</string>
@@ -612,8 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Aan het verwerken…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Winkelindex-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Wil je onderstaande extensiewinkel toevoegen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Extensiewinkel verwijderen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Wil je de extensiewinkel \"%1$s\" (%2$s) verwijderen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Plaats verticale navigator aan de linkerkant</string>
     <string name="pref_hardware_bitmap_threshold">Aangepaste hardware bitmapdrempel</string>
     <string name="pref_hardware_bitmap_threshold_default">Standaard (%d)</string>

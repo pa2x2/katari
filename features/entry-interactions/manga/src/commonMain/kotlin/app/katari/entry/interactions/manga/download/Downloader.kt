@@ -5,13 +5,16 @@ import app.katari.core.image.decode.imageFileExtension
 import app.katari.core.image.decode.imageFileFormat
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadSetting
+import app.katari.entry.interactions.download.EntryDownloadWarning
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.download.model.MangaDownloadPage
+import app.katari.entry.interactions.manga.download.music.ChapterMusicDownload
+import app.katari.entry.interactions.manga.download.music.ChapterMusicManifest
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import app.katari.platform.presentation.platformPresentation
 import eu.kanade.tachiyomi.network.HttpException
@@ -74,6 +77,7 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -106,8 +110,8 @@ internal class Downloader(
      */
     private val _queueState = MutableStateFlow<List<MangaDownload>>(emptyList())
     val queueState = _queueState.asStateFlow()
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
+    private val _warnings = MutableSharedFlow<EntryDownloadWarning>(replay = 16, extraBufferCapacity = 16)
+    val warnings = _warnings.asSharedFlow()
 
     // Held by every start and stop, which come from the main thread, the download worker and the download jobs, so
     // a download job's check of the current run can't interleave with another caller's start or stop
@@ -120,6 +124,9 @@ internal class Downloader(
     private var canceledJob: Job? = null
     private val _isRunningFlow = MutableStateFlow(false)
     val isRunningFlow = _isRunningFlow.asStateFlow()
+
+    // Counts retries: a failed download is queued again in place, which the queue's own flow doesn't tell the run
+    private val requeues = MutableStateFlow(0)
     private val initialized = CompletableDeferred<Unit>()
 
     /**
@@ -148,24 +155,40 @@ internal class Downloader(
      * Starts the downloader. It doesn't do anything if it's already running or there isn't anything
      * to download.
      *
+     * @param only the ids of the chapters this run may download, with the others left queued; null for all.
      * @return true if the downloader is started, false otherwise.
      */
-    fun start(): Boolean {
+    fun start(only: Set<Long>? = null): Boolean {
         synchronized(runLock) {
             if (isRunning || queueState.value.isEmpty()) {
                 return false
             }
 
-            val pending = queueState.value.filter { it.status == DownloadState.QUEUE }
+            val pending = queueState.value.filter { it.status == DownloadState.QUEUE && it.isIn(only) }
             if (pending.isEmpty()) return false
 
             isPaused = false
 
             _isRunningFlow.value = true
-            launchDownloaderJob()
+            launchDownloaderJob(only)
 
             return pending.isNotEmpty()
         }
+    }
+
+    /**
+     * Queues those of [chapterIds] that failed again. Their pages are asked for anew, as the links of the failed
+     * attempt may have expired; the images it saved are kept.
+     */
+    fun requeueFailed(chapterIds: Collection<Long>) {
+        val failed = queueState.value.filter { it.status == DownloadState.ERROR && it.chapter.id in chapterIds }
+        if (failed.isEmpty()) return
+        failed.forEach { download ->
+            download.pages = null
+            download.failure = null
+            download.status = DownloadState.QUEUE
+        }
+        requeues.update { it + 1 }
     }
 
     /**
@@ -221,7 +244,7 @@ internal class Downloader(
     /**
      * Prepares the subscriptions to start downloading.
      */
-    private fun launchDownloaderJob() {
+    private fun launchDownloaderJob(only: Set<Long>?) {
         if (isRunning) return
 
         val previousJob = canceledJob
@@ -234,11 +257,12 @@ internal class Downloader(
             val activeDownloadsFlow = combine(
                 queueState,
                 downloadPreferences.parallelSourceLimit.changes(),
-            ) { a, b -> a to b }.transformLatest { (queue, parallelCount) ->
+                requeues,
+            ) { queue, parallelCount, _ -> queue to parallelCount }.transformLatest { (queue, parallelCount) ->
                 while (true) {
                     val activeDownloads = queue.asSequence()
                         // Ignore completed downloads, leave them in the queue
-                        .filter { it.status.value <= DownloadState.DOWNLOADING.value }
+                        .filter { it.status.value <= DownloadState.DOWNLOADING.value && it.isIn(only) }
                         .groupBy { it.source }
                         .toList()
                         .take(parallelCount)
@@ -278,7 +302,7 @@ internal class Downloader(
 
                     val sourcesToStart = activeSources.filter { it !in sourceJobs }
                     sourcesToStart.forEach { source ->
-                        sourceJobs[source] = launchSourceJob(source, downloadJobs, owner)
+                        sourceJobs[source] = launchSourceJob(source, downloadJobs, owner, only)
                     }
                 }
             }
@@ -304,22 +328,23 @@ internal class Downloader(
         source: UnifiedSource,
         downloadJobs: MutableMap<MangaDownload, Job>,
         owner: Job,
+        only: Set<Long>?,
     ) = launchIO {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
         while (true) {
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
-            val download = queueState
+            val download = combine(queueState, requeues) { queue, _ -> queue }
                 .map { queue ->
                     queue.firstOrNull {
                         it.source == source &&
                             (it.status == DownloadState.QUEUE || it.status == DownloadState.DOWNLOADING) &&
-                            it !in downloadJobs
+                            it !in downloadJobs && it.isIn(only)
                     }
                 }
                 .filterNotNull()
                 .first()
             val pagesStarted = CompletableDeferred<Unit>()
-            val job = launchDownloadJob(download, owner, slots, pagesStarted)
+            val job = launchDownloadJob(download, owner, only, slots, pagesStarted)
             downloadJobs[download] = job
             job.invokeOnCompletion { downloadJobs.remove(download, job) }
             // Removed from the queue before the job was registered, so the removal check above missed it
@@ -332,6 +357,7 @@ internal class Downloader(
     private fun CoroutineScope.launchDownloadJob(
         download: MangaDownload,
         owner: Job,
+        only: Set<Long>?,
         slots: Semaphore,
         pagesStarted: CompletableDeferred<Unit>,
     ) = launch(Dispatchers.IO + SourcePreferenceProfile.of(download.entry.profileId)) {
@@ -342,13 +368,13 @@ internal class Downloader(
             if (download.status == DownloadState.DOWNLOADED) {
                 removeFromQueue(download)
             }
-            if (areAllDownloadsFinished()) {
+            if (areAllDownloadsFinished(only)) {
                 stopIfCurrent(owner)
             }
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
-            reportError(download = download)
+            download.failure = EntryDownloadFailure.Raised(e, download.entry.source)
             // Still queued when it failed before its pages, and the queue runner would start it again at once
             download.status = DownloadState.ERROR
             stopIfCurrent(owner)
@@ -452,17 +478,14 @@ internal class Downloader(
         pagesStarted: CompletableDeferred<Unit>,
     ) {
         val mangaDir = provider.getEntryDir(download.entry.downloadFolderTitle, download.source).getOrElse {
-            reportError(EntryDownloadMessage.Resource(MR.strings.download_notifier_storage_error), download)
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error)
             download.status = DownloadState.ERROR
             return
         }
 
         val availSpace = mangaDir.availableBytes()
         if (availSpace != -1L && availSpace < MIN_DISK_SPACE) {
-            reportError(
-                EntryDownloadMessage.Resource(MR.strings.download_notifier_insufficient_storage),
-                download,
-            )
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_insufficient_storage)
             download.status = DownloadState.ERROR
             return
         }
@@ -487,7 +510,7 @@ internal class Downloader(
         }
 
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX) ?: run {
-            reportError(EntryDownloadMessage.Resource(MR.strings.download_notifier_storage_error), download)
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error)
             download.status = DownloadState.ERROR
             return
         }
@@ -508,6 +531,7 @@ internal class Downloader(
                         index,
                         page.url,
                         page.imageUrl,
+                        page.musicKey,
                     )
                 }
                 download.pages = reIndexedPages
@@ -535,6 +559,13 @@ internal class Downloader(
                 return
             }
 
+            ChapterMusicDownload.write(
+                pages = pageList,
+                pageName = { page -> pageFileName(page, download) },
+                source = download.source.requireEntryImageSource(),
+                dir = tmpDir,
+            )
+
             createComicInfoFile(
                 tmpDir,
                 download.entry,
@@ -555,7 +586,7 @@ internal class Downloader(
             if (error is CancellationException) throw error
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
-            reportError(download = download)
+            download.failure = EntryDownloadFailure.Raised(error, download.entry.source)
             download.status = DownloadState.ERROR
         }
     }
@@ -572,8 +603,7 @@ internal class Downloader(
             page.imageUrl = download.source.requireEntryImageSource().getImageUrl(page.toEntryImagePage())
         }
 
-        val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
-        val filename = "%0${digitCount}d".format(Locale.ENGLISH, page.number)
+        val filename = pageFileName(page, download)
 
         // Try to find the image file
         val imageFile = tmpDir.listFiles()?.firstOrNull {
@@ -600,24 +630,15 @@ internal class Downloader(
             currentCoroutineContext().ensureActive()
             // Leave this page undownloaded and go on with the remaining ones
             page.progress = 0
-            reportError(download = download)
+            logcat(LogPriority.ERROR, e) { "Failed to download page ${page.number} of ${download.chapter.name}" }
+            download.failure = EntryDownloadFailure.Raised(e, download.entry.source)
         }
     }
 
-    private fun reportError(
-        message: EntryDownloadMessage = EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
-        download: MangaDownload? = null,
-    ) {
-        download?.failure = message
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.MANGA,
-                entryIdentity = download?.entry?.let(EntryDownloadEntryIdentity::from),
-                title = download?.entry?.title,
-                subtitle = download?.chapter?.name,
-                message = message,
-            ),
-        )
+    /** The name of [page]'s image file without its extension, zero-padded so the files sort in reading order. */
+    private fun pageFileName(page: MangaDownloadPage, download: MangaDownload): String {
+        val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
+        return "%0${digitCount}d".format(Locale.ENGLISH, page.number)
     }
 
     private fun reportWarning(
@@ -625,7 +646,7 @@ internal class Downloader(
         timeoutMillis: Long? = null,
         helpUrl: String? = null,
     ) {
-        _events.tryEmit(EntryDownloadEvent.Warning(message, timeoutMillis, helpUrl))
+        _warnings.tryEmit(EntryDownloadWarning(message, timeoutMillis, helpUrl))
     }
 
     /**
@@ -744,6 +765,7 @@ internal class Downloader(
             val fileName = it.name.orEmpty()
             when {
                 fileName in listOf(COMIC_INFO_FILE, NOMEDIA_FILE) -> false
+                ChapterMusicManifest.isChapterMusicFile(fileName) -> false
                 fileName.endsWith(".tmp") -> false
                 // Only count the first split page and not the others
                 fileName.contains("__") && !fileName.substringAfter("__").startsWith("001.") -> false
@@ -855,7 +877,7 @@ internal class Downloader(
             entry,
             chapter,
             categories,
-            source.name,
+            source,
         )
 
         // Remove the old file
@@ -869,9 +891,11 @@ internal class Downloader(
     /**
      * Returns true if all the queued downloads are in DOWNLOADED or ERROR state.
      */
-    private fun areAllDownloadsFinished(): Boolean {
-        return queueState.value.none { it.status.value <= DownloadState.DOWNLOADING.value }
+    private fun areAllDownloadsFinished(only: Set<Long>?): Boolean {
+        return queueState.value.none { it.status.value <= DownloadState.DOWNLOADING.value && it.isIn(only) }
     }
+
+    private fun MangaDownload.isIn(only: Set<Long>?): Boolean = only == null || chapter.id in only
 
     private fun addAllToQueue(downloads: List<MangaDownload>) {
         _queueState.update { queue ->

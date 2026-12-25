@@ -9,6 +9,7 @@ data class QueuedChapterWork(
     val kind: String,
     val chapterId: Long,
     val entryId: Long,
+    val profileId: Long,
     val position: Long,
     val state: State,
     val failure: String?,

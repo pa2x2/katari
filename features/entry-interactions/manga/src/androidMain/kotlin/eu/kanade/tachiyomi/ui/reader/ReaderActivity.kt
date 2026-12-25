@@ -58,13 +58,14 @@ import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboa
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.entryChildWebViewActions
+import app.katari.entry.interactions.source.openEntry
+import app.katari.entry.interactions.source.openRelatedEntry
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.presentation.kit.feedback.ScreenMessagesHost
 import app.katari.telemetry.NamedScreen
-import app.katari.text.recognition.api.host.openTextRecognitionPipelineChoice
-import app.katari.translation.api.host.openTranslationSettings
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
@@ -166,8 +167,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private val viewer: Viewer? get() = if (::controller.isInitialized) controller.viewer.value as Viewer? else null
     private var appliedRuntimeSettings: ReaderRuntimeSettings? = null
 
-    val isNavigatingFromControls: Boolean get() = controller.isNavigatingFromControls
-
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
      */
@@ -210,7 +209,10 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         )
         val host = screenHost(activityGraph)
         views.composeOverlay.setReaderComposeContent {
-            ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            // The activity is no navigation screen, which would bring messages of its own
+            ScreenMessagesHost {
+                ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            }
         }
 
         dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())
@@ -256,6 +258,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         onNavigateUp = onBackPressedDispatcher::onBackPressed,
         onClose = ::finish,
         onOpenEntry = ::openMangaScreen,
+        onOpenRelated = ::openRelatedEntry,
         onOpenWebView = ::launchChapterWebViewAction,
         onOpenDefaultSettings = { openViewerSettings(MangaReaderSettings.PROVIDER_ID) },
         textLayer = { menuVisible, menuBounds ->
@@ -263,8 +266,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
                 controller = controller,
                 menuVisible = menuVisible,
                 menuBounds = menuBounds,
-                onChoosePipeline = ::openTextRecognitionPipelineChoice,
-                onOpenTranslationSettings = ::openTranslationSettings,
                 openLink = rememberEntryInteractionLinkOpening(),
                 clipboard = rememberEntryInteractionTextClipboard(),
             )
@@ -398,9 +399,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     private fun openMangaScreen() {
-        viewModel.manga?.id?.let { id ->
-            startActivity(mangaEntryIntent(id))
-        }
+        viewModel.manga?.id?.let(::openEntry)
     }
 
     private fun launchChapterWebViewAction(
@@ -412,8 +411,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     // What the viewers report and ask for, passed on to the controller
-
-    internal fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) = controller.onPageSelected(page, facing)
 
     internal fun onPageTextSurfacesChanged() = controller.onPageTextSurfacesChanged()
 

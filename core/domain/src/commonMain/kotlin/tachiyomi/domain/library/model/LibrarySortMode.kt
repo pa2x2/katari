@@ -26,17 +26,30 @@ data class LibrarySort(
 
         data object Alphabetical : Type(0b00000000)
         data object LastRead : Type(0b00000100)
-        data object LastUpdate : Type(0b00001000)
         data object UnreadCount : Type(0b00001100)
         data object TotalChapters : Type(0b00010000)
         data object LatestChapter : Type(0b00010100)
         data object ChapterFetchDate : Type(0b00011000)
         data object DateAdded : Type(0b00011100)
+        data object Rating : Type(0b00100000)
         data object Random : Type(0b00111100)
 
+        /** The direction the sort starts in when chosen. */
+        val firstDirection: Direction
+            get() = when (this) {
+                Alphabetical, Random -> Direction.Ascending
+                LastRead, UnreadCount, TotalChapters, LatestChapter, ChapterFetchDate, DateAdded, Rating ->
+                    Direction.Descending
+            }
+
         companion object {
+            // Last update check, a second sort in ChapterFetchDate's order, which stored choices still name
+            private const val LAST_UPDATE_CHECK_FLAG = 0b00001000L
+
             fun valueOf(flag: Long): Type {
-                return types.find { type -> type.flag == flag and type.mask } ?: default.type
+                return types.find { type -> type.flag == flag and type.mask }
+                    ?: ChapterFetchDate.takeIf { flag and it.mask == LAST_UPDATE_CHECK_FLAG }
+                    ?: default.type
             }
         }
     }
@@ -94,12 +107,12 @@ data class LibrarySort(
             setOf(
                 Type.Alphabetical,
                 Type.LastRead,
-                Type.LastUpdate,
                 Type.UnreadCount,
                 Type.TotalChapters,
                 Type.LatestChapter,
                 Type.ChapterFetchDate,
                 Type.DateAdded,
+                Type.Rating,
                 Type.Random,
             )
         }
@@ -125,12 +138,13 @@ data class LibrarySort(
                 val type = when (values[0]) {
                     "ALPHABETICAL" -> Type.Alphabetical
                     "LAST_READ" -> Type.LastRead
-                    "LAST_MANGA_UPDATE" -> Type.LastUpdate
                     "UNREAD_COUNT" -> Type.UnreadCount
                     "TOTAL_CHAPTERS" -> Type.TotalChapters
                     "LATEST_CHAPTER" -> Type.LatestChapter
-                    "CHAPTER_FETCH_DATE" -> Type.ChapterFetchDate
+                    // LAST_MANGA_UPDATE was a second sort in the same order
+                    "CHAPTER_FETCH_DATE", "LAST_MANGA_UPDATE" -> Type.ChapterFetchDate
                     "DATE_ADDED" -> Type.DateAdded
+                    "RATING" -> Type.Rating
                     "RANDOM" -> Type.Random
                     else -> Type.Alphabetical
                 }
@@ -154,12 +168,12 @@ data class LibrarySort(
         val type = when (type) {
             Type.Alphabetical -> "ALPHABETICAL"
             Type.LastRead -> "LAST_READ"
-            Type.LastUpdate -> "LAST_MANGA_UPDATE"
             Type.UnreadCount -> "UNREAD_COUNT"
             Type.TotalChapters -> "TOTAL_CHAPTERS"
             Type.LatestChapter -> "LATEST_CHAPTER"
             Type.ChapterFetchDate -> "CHAPTER_FETCH_DATE"
             Type.DateAdded -> "DATE_ADDED"
+            Type.Rating -> "RATING"
             Type.Random -> "RANDOM"
         }
         val direction = if (direction == Direction.Ascending) "ASCENDING" else "DESCENDING"

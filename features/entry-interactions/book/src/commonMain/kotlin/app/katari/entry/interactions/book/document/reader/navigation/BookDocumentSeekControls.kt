@@ -65,10 +65,11 @@ internal fun BookDocumentSeekControls(
     val sectionIndex = sections.indexOfFirst { it.key == snapshot.section.key }
     val previous = state.sectionStep(snapshot.section, forward = false)
     val next = state.sectionStep(snapshot.section, forward = true)
-    val sectionTitle = if (sections.size > 1) {
-        stringResource(MR.strings.book_navigation_section, sectionIndex + 1, sections.size)
-    } else {
-        stringResource(MR.strings.book_navigation_chapter_position)
+    val steps = !state.singleTitle || sections.size > 1
+    val sectionTitle = when {
+        sections.size > 1 -> stringResource(MR.strings.book_navigation_section, sectionIndex + 1, sections.size)
+        steps -> stringResource(MR.strings.book_navigation_chapter_position)
+        else -> null
     }
     val commit: (Float) -> Unit = { value ->
         seekState.beginSeek(value)
@@ -82,15 +83,33 @@ internal fun BookDocumentSeekControls(
     val navigator = @Composable {
         ReaderPositionNavigator(
             type = if (rtl) ReaderPageNavigatorType.HORIZONTAL_RTL else ReaderPageNavigatorType.HORIZONTAL_LTR,
-            onNextSection = { next?.let(onNavigate) },
+            onNextSection = {
+                next?.let(onNavigate)
+                Unit
+            }.takeIf { steps },
             nextSectionEnabled = next != null,
-            onPreviousSection = { previous?.let(onNavigate) },
+            onPreviousSection = {
+                previous?.let(onNavigate)
+                Unit
+            }.takeIf { steps },
             previousSectionEnabled = previous != null,
             value = value,
             valueRange = snapshot.range,
             steps = if (snapshot.paged) (snapshot.pagePositions.size - 2).coerceAtLeast(0) else 0,
             formatValue = { if (snapshot.paged) it.roundToInt().toString() else "${it.roundToInt()}%" },
             endLabel = if (snapshot.paged) snapshot.pagePositions.size.toString() else "100%",
+            contentDescription = if (snapshot.paged) {
+                stringResource(MR.strings.page)
+            } else {
+                stringResource(MR.strings.percentage)
+            },
+            describeValue = {
+                if (snapshot.paged) {
+                    stringResource(MR.strings.position_of_count, it.roundToInt(), snapshot.pagePositions.size)
+                } else {
+                    stringResource(MR.strings.percent, it.roundToInt())
+                }
+            },
             onValueChange = { draft = it },
             onValueChangeFinished = commit,
             onValueChangeCancelled = { draft = null },
@@ -149,7 +168,7 @@ internal fun BookDocumentSeekControls(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 overlays()
-                ThumbLabel(sectionTitle, if (rtl) 1f - fraction else fraction, track)
+                sectionTitle?.let { ThumbLabel(it, if (rtl) 1f - fraction else fraction, track) }
             }
         },
         position = navigator,

@@ -1,16 +1,21 @@
 package eu.kanade.tachiyomi.ui.security
 
+import androidx.activity.viewModels
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModel
 
 internal sealed interface BiometricAuthenticationResult {
     data object Success : BiometricAuthenticationResult
 
     data class Error(val message: CharSequence) : BiometricAuthenticationResult
+
+    /** The prompt never got to ask, or the activity it asked over has gone. */
+    data object Abandoned : BiometricAuthenticationResult
 }
 
 /**
@@ -30,7 +35,7 @@ internal class BiometricAuthenticationController(
     private lateinit var prompt: BiometricPrompt
     private var pendingPromptInfo: BiometricPrompt.PromptInfo? = null
     private var resultHandler: ((BiometricAuthenticationResult) -> Unit)? = null
-    private var sessionActive = false
+    private val session by activity.viewModels<Session>()
 
     private val callback = object : BiometricPrompt.AuthenticationCallback() {
         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
@@ -50,11 +55,11 @@ internal class BiometricAuthenticationController(
         promptInfo: BiometricPrompt.PromptInfo,
         resultHandler: ((BiometricAuthenticationResult) -> Unit)? = null,
     ): Boolean {
-        if (sessionActive) return false
+        if (session.isActive) return false
 
-        sessionActive = true
+        session.isActive = true
         this.resultHandler = resultHandler
-        BiometricAuthentication.isAuthenticating = true
+        BiometricAuthentication.authenticating(true)
 
         if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             prompt.authenticate(promptInfo)
@@ -62,6 +67,16 @@ internal class BiometricAuthenticationController(
             pendingPromptInfo = promptInfo
         }
         return true
+    }
+
+    /** Closes the prompt, which then reports its result as if the user had closed it. */
+    fun cancel() {
+        if (pendingPromptInfo == null) {
+            prompt.cancelAuthentication()
+        } else {
+            pendingPromptInfo = null
+            onAuthenticationResult(BiometricAuthenticationResult.Abandoned)
+        }
     }
 
     override fun onCreate(owner: LifecycleOwner) {
@@ -74,9 +89,27 @@ internal class BiometricAuthenticationController(
         pendingPromptInfo = null
     }
 
+    override fun onDestroy(owner: LifecycleOwner) {
+        val abandoned = resultHandler
+        resultHandler = null
+        if (session.isActive && !activity.isChangingConfigurations) {
+            // The result can no longer arrive, and without one the app lock would wait for this session for good
+            prompt.cancelAuthentication()
+            endSession()
+        }
+        abandoned?.invoke(BiometricAuthenticationResult.Abandoned)
+    }
+
+    private fun endSession() {
+        session.isActive = false
+        BiometricAuthentication.authenticating(false)
+    }
+
     private fun onAuthenticationResult(result: BiometricAuthenticationResult) {
-        sessionActive = false
-        BiometricAuthentication.isAuthenticating = false
+        // The prompt reports before its fragment has left; another prompt shown until then would close with it
+        val fragments = activity.supportFragmentManager
+        if (!fragments.isDestroyed) fragments.executePendingTransactions()
+        endSession()
 
         val handler = resultHandler
         resultHandler = null
@@ -85,5 +118,10 @@ internal class BiometricAuthenticationController(
         } else {
             onUnclaimedResult(result)
         }
+    }
+
+    /** Whether a prompt of this activity is up; kept while a configuration change recreates the activity. */
+    class Session : ViewModel() {
+        var isActive = false
     }
 }

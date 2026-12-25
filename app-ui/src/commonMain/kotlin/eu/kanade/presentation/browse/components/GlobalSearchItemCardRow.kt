@@ -9,13 +9,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchItem
 import tachiyomi.domain.entry.model.EntryCover
@@ -39,20 +41,25 @@ fun GlobalSearchItemCardRow(
         return
     }
 
-    LazyRow(
-        contentPadding = PaddingValues(KatariTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-    ) {
-        items(titles) { initialItem ->
-            val item by getItem(initialItem)
-            GlobalSearchItemCard(
-                item = item,
-                sourceItemOrientation = sourceItemOrientation,
-                coverSize = coverSize,
-                showsTypeBadge = showsTypeBadge,
-                onClick = { onClick(item) },
-                onLongClick = { onLongClick(item) },
-            )
+    val marks = remember(titles, showsTypeBadge) {
+        CatalogCoverMarks.of(titles.map(GlobalSearchItem::entry), showsTypeBadge)
+    }
+    OneTabStop {
+        LazyRow(
+            contentPadding = PaddingValues(KatariTheme.spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        ) {
+            items(titles) { initialItem ->
+                val item by getItem(initialItem)
+                GlobalSearchItemCard(
+                    item = item,
+                    sourceItemOrientation = sourceItemOrientation,
+                    coverSize = coverSize,
+                    marks = marks,
+                    onClick = { onClick(item) },
+                    onLongClick = { onLongClick(item) },
+                )
+            }
         }
     }
 }
@@ -62,7 +69,7 @@ private fun GlobalSearchItemCard(
     item: GlobalSearchItem,
     sourceItemOrientation: EntryItemOrientation,
     coverSize: CoverSize,
-    showsTypeBadge: Boolean,
+    marks: CatalogCoverMarks,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -72,9 +79,7 @@ private fun GlobalSearchItemCard(
             titleMaxLines = 3,
             coverData = item.toEntryCover(),
             coverType = sourceItemOrientation.toGridCoverType(),
-            coverBadgeEnd = {
-                CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
-            },
+            coverBadgeEnd = { CatalogBadges(item.entry, marks) },
             coverAlpha = if (item.favorite) {
                 CommonEntryItemDefaults.BrowseFavoriteCoverAlpha
             } else {

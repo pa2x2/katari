@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.ui.extension.ExtensionTrustDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.missingextensions.ui.MissingExtensionsNotice
@@ -24,8 +25,11 @@ import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListHeader
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
@@ -36,9 +40,9 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.components.ContentTypeFilterSummary
 import eu.kanade.presentation.browse.components.ExtensionInstallErrorDialog
 import eu.kanade.presentation.browse.components.ExtensionItem
+import eu.kanade.presentation.browse.components.ExtensionMenuItems
 import eu.kanade.presentation.browse.components.ExtensionNotLoadedDialog
 import eu.kanade.presentation.browse.components.ExtensionTorrentListingDialog
-import eu.kanade.presentation.browse.components.ExtensionTrustDialog
 import eu.kanade.presentation.browse.components.ExtensionUnsupportedSdkListingDialog
 import eu.kanade.presentation.browse.components.FilterSummaryPill
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
@@ -49,7 +53,6 @@ import eu.kanade.tachiyomi.ui.browse.extension.ExtensionUiModel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun ExtensionScreen(
@@ -205,6 +208,12 @@ private fun ExtensionContent(
     var notLoadedState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
     var torrentListingState by remember { mutableStateOf<Extension.Available?>(null) }
     var unsupportedSdkListingState by remember { mutableStateOf<Extension.Available?>(null) }
+    val openInfo = { extension: Extension.Installed ->
+        when (extension) {
+            is Extension.Loaded -> onOpenExtension(extension)
+            is Extension.NotLoaded -> notLoadedState = extension
+        }
+    }
     val onInstallListing = { extension: Extension.Available ->
         when {
             extension.isTorrent -> torrentListingState = extension
@@ -260,7 +269,7 @@ private fun ExtensionContent(
                 when (header) {
                     is ExtensionUiModel.Header.Resource -> RowGroupHeader(
                         text = stringResource(header.textRes),
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                         actions = if (header.textRes == MR.strings.ext_updates_pending) {
                             {
                                 Button(
@@ -274,7 +283,7 @@ private fun ExtensionContent(
                     )
                     is ExtensionUiModel.Header.Text -> RowGroupHeader(
                         text = header.text,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     )
                 }
             }
@@ -284,50 +293,52 @@ private fun ExtensionContent(
                 contentType = { "item" },
                 key = { it.key },
             ) { item ->
-                ExtensionItem(
-                    item = item,
-                    onClickItem = {
-                        when (it) {
-                            is Extension.Available -> onInstallListing(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
-                            }
-                        }
+                ContextMenuBox(
+                    menu = { close ->
+                        ExtensionMenuItems(
+                            extension = item.extension,
+                            onInstall = {
+                                close()
+                                onInstallListing(it)
+                            },
+                            onOpenInfo = {
+                                close()
+                                openInfo(it)
+                            },
+                            onUninstall = {
+                                close()
+                                onLongClickItem(it)
+                            },
+                        )
                     },
-                    onLongClickItem = onLongClickItem,
-                    onClickItemSecondaryAction = {
-                        when (it) {
-                            is Extension.Available -> onOpenWebView(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
+                    enabled = item.installStep.isCompleted(),
+                ) {
+                    ExtensionItem(
+                        item = item,
+                        onClickItem = {
+                            when (it) {
+                                is Extension.Available -> onInstallListing(it)
+                                is Extension.Installed -> openInfo(it)
                             }
-                        }
-                    },
-                    onClickItemCancel = onClickItemCancel,
-                    onClickItemShowPrompt = onShowInstallPrompt,
-                    onClickItemError = { installErrorState = it },
-                    onClickItemAction = {
-                        when (it) {
-                            is Extension.Available -> onInstallListing(it)
-                            is Extension.Loaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
-                                } else {
-                                    onOpenExtension(it)
-                                }
+                        },
+                        onLongClickItem = onLongClickItem,
+                        onClickItemSecondaryAction = {
+                            when (it) {
+                                is Extension.Available -> onOpenWebView(it)
+                                is Extension.Installed -> openInfo(it)
                             }
-                            is Extension.NotLoaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
-                                } else {
-                                    notLoadedState = it
-                                }
+                        },
+                        onClickItemCancel = onClickItemCancel,
+                        onClickItemShowPrompt = onShowInstallPrompt,
+                        onClickItemError = { installErrorState = it },
+                        onClickItemAction = {
+                            when (it) {
+                                is Extension.Available -> onInstallListing(it)
+                                is Extension.Installed -> if (it.hasUpdate) onUpdateExtension(it) else openInfo(it)
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }
@@ -335,14 +346,8 @@ private fun ExtensionContent(
         val dismiss = { notLoadedState = null }
         if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
             ExtensionTrustDialog(
-                onClickConfirm = {
-                    onTrustExtension(extension)
-                    dismiss()
-                },
-                onClickDismiss = {
-                    onUninstallExtension(extension)
-                    dismiss()
-                },
+                extension = extension,
+                onTrust = { onTrustExtension(extension) },
                 onDismissRequest = dismiss,
             )
         } else {

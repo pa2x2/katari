@@ -22,7 +22,7 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.addon.MpvAddonPackage
@@ -45,6 +45,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun MpvAddonSettingsRow(
     addon: MpvAddon,
     installation: MpvAddonInstallation,
+    /** What the page showing the row offers the add-on for, said until it is installed. */
+    purpose: String,
     onRestart: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -59,7 +61,7 @@ internal fun MpvAddonSettingsRow(
         if (needsOffer && install.offer == null && install.status == MpvAddonInstallStatus.Idle) installation.lookUp()
     }
 
-    val row = mpvAddonRow(context, addonState, install, installation, onRestart)
+    val row = mpvAddonRow(context, addonState, install, installation, purpose, onRestart)
     SettingsRow(
         title = stringResource(MR.strings.mpv_addon),
         modifier = Modifier.preferenceHighlight(),
@@ -84,7 +86,7 @@ internal fun MpvAddonSettingsRow(
         },
         below = (install.status as? MpvAddonInstallStatus.Downloading)?.let { downloading ->
             {
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     progress = downloading.progress?.let { progress -> { progress } },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -114,6 +116,7 @@ private fun mpvAddonRow(
     addonState: MpvAddonState,
     install: MpvAddonInstallState,
     installation: MpvAddonInstallation,
+    purpose: String,
     onRestart: () -> Unit,
 ): RowContent {
     val downloadSize = install.offer?.let { Formatter.formatShortFileSize(context, it.downloadBytes) }
@@ -150,9 +153,9 @@ private fun mpvAddonRow(
         MpvAddonInstallStatus.LookingUp, MpvAddonInstallStatus.Idle, MpvAddonInstallStatus.Installed -> Unit
     }
     return when (addonState) {
-        MpvAddonState.Unknown -> RowContent(stringResource(MR.strings.mpv_addon_summary), null)
+        MpvAddonState.Unknown -> RowContent(purpose, null)
         MpvAddonState.NotInstalled -> RowContent(
-            listOfNotNull(stringResource(MR.strings.mpv_addon_summary), downloadSize).joinToString(" · "),
+            listOfNotNull(purpose, downloadSize).joinToString(" · "),
             RowAction.Labelled(stringResource(MR.strings.action_install), installation::install),
         )
         is MpvAddonState.Installed -> when {

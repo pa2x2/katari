@@ -7,9 +7,12 @@ import app.katari.entry.interactions.download.configuration.backup.DefaultEntryD
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupFeature
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupParticipant
 import app.katari.entry.interactions.download.host.EntryDownloadSourceAccessResolver
+import app.katari.entry.interactions.download.host.EntryOtherProfiles
 import app.katari.entry.interactions.download.host.SourceManagerEntryDownloadSourceAccessResolver
+import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import app.katari.entry.interactions.download.maintenance.merge.EntryDownloadMergeParticipant
 import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMigrationParticipant
+import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMoveMigrationParticipant
 import app.katari.entry.interactions.durable.EntryDurableParticipant
 import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.merge.consequence.EntryMergeDurableEvent
@@ -35,20 +38,41 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.storage.service.StorageManager
 
 @ContributesTo(AppScope::class)
 @BindingContainer
 object EntryDownloadBindings {
     @Provides
     @SingleIn(AppScope::class)
+    internal fun conditions(
+        interactions: EntryInteractions,
+        workController: EntryDownloadWorkController,
+        downloadPreferences: DownloadPreferences,
+        network: NetworkConnectivity,
+        storage: StorageManager,
+        @AppCoroutineScope scope: CoroutineScope,
+    ): EntryDownloadConditions = EntryDownloadConditions(
+        queue = interactions.download.queueState,
+        workController = workController,
+        downloadPreferences = downloadPreferences,
+        network = network,
+        storage = storage,
+        scope = scope + Dispatchers.Default,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun runtimeCoordinator(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
+        conditions: EntryDownloadConditions,
         chapterRepository: EntryChapterRepository,
         @AppCoroutineScope scope: CoroutineScope,
     ): EntryDownloadRuntimeCoordinator = DefaultEntryDownloadRuntimeFeature(
         applicableTypes = downloadProcessors.keys,
         interaction = interactions.download,
+        conditions = conditions,
         chapterRepository = chapterRepository,
         scope = scope + Dispatchers.Default,
     )
@@ -79,12 +103,10 @@ object EntryDownloadBindings {
     @Provides
     internal fun run(
         downloads: EntryDownloadRuntimeCoordinator,
-        downloadPreferences: DownloadPreferences,
-        network: NetworkConnectivity,
+        conditions: EntryDownloadConditions,
     ): EntryDownloadRun = EntryDownloadRun(
         downloads = downloads,
-        downloadPreferences = downloadPreferences,
-        network = network,
+        conditions = conditions,
     )
 
     @Provides
@@ -125,6 +147,7 @@ object EntryDownloadBindings {
         getCategories: GetCategories,
         getEntryWithChapters: GetEntryWithChapters,
         entryRepository: EntryRepository,
+        shared: SharedEntryDownloads,
         interactions: EntryInteractions,
         globalLibraryPreferences: GlobalLibraryPreferences,
     ): EntryDownloadLifecycleFeature = DefaultEntryDownloadLifecycleFeature(
@@ -134,6 +157,7 @@ object EntryDownloadBindings {
         getCategories = getCategories,
         getEntryWithChapters = getEntryWithChapters,
         entryRepository = entryRepository,
+        shared = shared,
         downloads = interactions.download,
         globalLibraryPreferences = globalLibraryPreferences,
     )
@@ -159,15 +183,27 @@ object EntryDownloadBindings {
     )
 
     @Provides
+    internal fun sharedDownloads(
+        entryRepository: EntryRepository,
+        chapterRepository: EntryChapterRepository,
+    ): SharedEntryDownloads = SharedEntryDownloads(entryRepository, chapterRepository)
+
+    @Provides
     @SingleIn(AppScope::class)
     internal fun maintenanceFeature(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
+        runtime: EntryDownloadRuntimeFeature,
         ownership: EntryMergeDownloadOwnershipProjection,
+        shared: SharedEntryDownloads,
+        otherProfiles: EntryOtherProfiles,
     ): EntryDownloadMaintenanceFeature = DefaultEntryDownloadMaintenanceFeature(
         types = downloadProcessors.keys,
         interaction = interactions.download,
+        runtime = runtime,
         ownership = ownership,
+        shared = shared,
+        otherProfiles = otherProfiles,
     )
 
     @Provides
@@ -175,6 +211,15 @@ object EntryDownloadBindings {
     internal fun migrationDurableParticipant(
         feature: () -> EntryDownloadMaintenanceFeature,
     ): EntryDurableParticipant<EntryMigrationDurableEvent> = EntryDownloadMigrationParticipant(feature)
+
+    @Provides
+    @IntoSet
+    internal fun migrationMoveDurableParticipant(
+        feature: () -> EntryDownloadMaintenanceFeature,
+        entryRepository: EntryRepository,
+        chapterRepository: EntryChapterRepository,
+    ): EntryDurableParticipant<EntryMigrationDurableEvent> =
+        EntryDownloadMoveMigrationParticipant(feature, entryRepository, chapterRepository)
 
     @Provides
     @IntoSet

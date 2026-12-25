@@ -13,6 +13,8 @@ import androidx.compose.ui.draw.clip
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -31,13 +33,21 @@ fun MenuPill(
     leading: (@Composable () -> Unit)? = null,
     label: @Composable RowScope.() -> Unit,
 ) {
+    val shape = KatariTheme.shapes.full
     Surface(
         modifier = modifier
             .heightIn(min = KatariTheme.sizes.touchTarget)
-            .clip(KatariTheme.shapes.full)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel),
+            .clip(shape)
+            .clickTarget()
+            .combinedClickable(
+                interactionSource = null,
+                indication = framedRipple(focusRingShape = shape),
+                onLongClickLabel = onLongClickLabel,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
         container = SurfaceContainer.SecondaryContainer,
-        shape = KatariTheme.shapes.full,
+        shape = shape,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs),

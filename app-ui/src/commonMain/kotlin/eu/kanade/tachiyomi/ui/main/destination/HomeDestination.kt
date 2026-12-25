@@ -29,6 +29,14 @@ sealed interface HomeDestination {
     @Serializable
     data class Entry(val profileId: Long, val entryId: Long) : HomeDestination
 
+    /** The details page a viewer leaves for, of the title it shows, over the screen the viewer was opened from. */
+    @Serializable
+    data class ViewedEntry(val entryId: Long) : HomeDestination
+
+    /** A title picked at the end of the one a viewer showed, opened as a tap in a list opens it. */
+    @Serializable
+    data class RelatedEntry(val entryId: Long) : HomeDestination
+
     /**
      * A chapter or episode in its reader or player, over the page of [entryId], the entry the library shows; for a
      * merged entry, [ownerEntryId] is the title the chapter comes from. [HomeChapterOpener] opens the chapter.
@@ -41,9 +49,16 @@ sealed interface HomeDestination {
         val chapterId: Long,
     ) : HomeDestination
 
-    /** The queues, in whichever profile the home shows: they list every profile's work. */
+    /** The queues, on the downloads, in whichever profile the home shows: these cover every profile. */
     @Serializable
     data object Queues : HomeDestination
+
+    /**
+     * The queues, on the background work whose kind has the id [kindId]. Each profile has its own; a null [profileId]
+     * is whichever profile the home shows.
+     */
+    @Serializable
+    data class ChapterWorkQueue(val kindId: String, val profileId: Long?) : HomeDestination
 
     @Serializable
     data class StatisticsRecap(val profileId: Long, val period: StatisticsRecapPeriod) : HomeDestination
@@ -75,6 +90,10 @@ sealed interface HomeDestination {
     /** The settings' first page, in whichever profile the home shows. */
     @Serializable
     data object Settings : HomeDestination
+
+    /** The About page, in whichever profile the home shows. */
+    @Serializable
+    data object About : HomeDestination
 
     /** A source's own settings, in whichever profile the home shows. */
     @Serializable

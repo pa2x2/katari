@@ -17,7 +17,9 @@ private const val MIN_SINGLE_TOKEN_LENGTH = 4
 
 interface MergeSearchTarget {
     val mergeSearchTitle: String
-    val mergeSearchableTitle: String
+
+    /** Every name the target can be found by. */
+    val mergeSearchableTitles: List<String>
 }
 
 fun <T : MergeSearchTarget> rankMergeTargets(
@@ -49,12 +51,10 @@ internal fun normalizeForSearch(value: String): String {
 }
 
 private fun MergeSearchTarget.searchScore(queryVariants: List<String>): Double {
-    val title = normalizeForSearch(mergeSearchTitle)
-    val searchable = normalizeForSearch(mergeSearchableTitle)
-    val haystacks = buildList {
-        if (title.isNotBlank()) add(title)
-        if (searchable.isNotBlank() && searchable != title) add(searchable)
-    }
+    val haystacks = (listOf(mergeSearchTitle) + mergeSearchableTitles)
+        .map(::normalizeForSearch)
+        .filter(String::isNotBlank)
+        .distinct()
 
     return haystacks.maxOfOrNull { haystack ->
         scoreQueryVariants(queryVariants, haystack)

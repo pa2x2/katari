@@ -129,7 +129,6 @@
     <string name="information_no_recent">Pas de mises à jour récentes</string>
     <string name="information_empty_library">Votre bibliothèque est vide</string>
     <string name="download_notifier_downloader_title">Téléchargement</string>
-    <string name="confirm_delete_chapters">Supprimer les chapitres sélectionnés ?</string>
     <string name="sort_by_source">Par source</string>
     <string name="updating_category">Mise à jour de la catégorie</string>
     <string name="action_undo">Annuler</string>
@@ -163,8 +162,6 @@
     <string name="ext_installing">En cours d\'installation</string>
     <string name="ext_installed">Installée</string>
     <string name="action_uninstall">Désinstaller</string>
-    <string name="untrusted_extension">Extension non reconnue</string>
-    <string name="untrusted_extension_message">Une extension malveillante pourrait lire n\'importe quel identifiant de connexion stocké ou exécuter un code arbitraire. \n \nEn faisant confiance à cette extension, vous acceptez ces risques.</string>
     <string name="double_tap_anim_speed_0">Sans animation</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
     <string name="double_tap_anim_speed_fast">Rapide</string>
@@ -183,7 +180,6 @@
     <string name="transition_no_next">C\'était le dernier chapitre</string>
     <string name="transition_no_previous">Il n\'y a pas de chapitre précédent</string>
     <string name="transition_pages_loading">Chargement des pages…</string>
-    <string name="transition_pages_error">Échec du chargement des pages : %1$s</string>
     <string name="action_copy">Copier</string>
     <string name="action_open_in_web_view">Ouvrir dans WebView</string>
     <string name="pref_skip_read_chapters">Passer les chapitres marqués comme lus</string>
@@ -200,7 +196,6 @@
     <string name="action_back">Précédent</string>
     <string name="action_webview_forward">Suivant</string>
     <string name="action_refresh">Actualiser</string>
-    <string name="ext_obsolete">Obsolète</string>
     <string name="paused">En pause</string>
     <string name="label_more">Plus</string>
     <string name="action_view_chapters">Voir les chapitres</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Vertical</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
     <string name="tapping_inverted_none">Non</string>
-    <string name="unknown_author">Auteur inconnu</string>
     <string name="whats_new">Quoi de neuf</string>
     <string name="action_global_search_query">Rechercher « %1$s » partout</string>
     <string name="action_sort_date_added">Date ajoutée</string>
@@ -297,10 +291,7 @@
     <string name="also_set_chapter_settings_for_library">S\'applique également à toutes les séries de ma bibliothèque</string>
     <string name="action_set_as_default">Appliquer par défaut</string>
     <string name="share_page_info">%1$s : %2$s, page %3$d</string>
-    <string name="manga_from_library">De la bibliothèque</string>
     <string name="action_search_settings">Rechercher les paramètres</string>
-    <string name="pref_incognito_mode_summary">Suspend l\'historique de lecture</string>
-    <string name="clear_history_confirmation">Êtes-vous sûr(e) ? Tout l\'historique sera effacé.</string>
     <string name="pref_incognito_mode">Mode navigation privée</string>
     <string name="pref_clear_history">Effacer l\'historique</string>
     <string name="clear_history_completed">Historique supprimé</string>
@@ -341,7 +332,6 @@
     <string name="pref_create_folder_per_manga">Enregistrer les pages dans des dossiers séparés</string>
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_grayscale">Niveaux de gris</string>
-    <string name="error_no_match">Aucune correspondance trouvée</string>
     <string name="source_unsupported">La source n\'est pas prise en charge</string>
     <string name="unread">Non lu</string>
     <string name="date">Date</string>
@@ -415,12 +405,9 @@
     <string name="pref_clear_webview_data">Effacer les données WebView</string>
     <string name="webview_data_deleted">Données WebView effacées</string>
     <string name="action_close">Fermer</string>
-    <string name="action_sort_last_manga_update">Dernière vérification des mises à jour</string>
     <string name="action_sort_unread_count">Nombre de non-lus</string>
     <string name="source_empty_screen">Aucune source trouvée</string>
     <string name="pref_reset_viewer_flags">Réinitialiser les paramètres du lecteur par série</string>
-    <string name="pref_reset_viewer_flags_summary">Réinitialise le mode de lecture et l\'orientation de toutes les séries</string>
-    <string name="pref_reset_viewer_flags_success">Paramètres du lecteur réinitialisés</string>
     <string name="pref_reset_viewer_flags_error">Impossible de réinitialiser les paramètres du lecteur</string>
     <string name="empty_screen">Eh bien, c\'est gênant</string>
     <string name="network_not_metered">Uniquement sur réseau illimité</string>
@@ -429,12 +416,9 @@
     <string name="pref_app_language">Langue de l\'application</string>
     <string name="description_placeholder">Aucune description</string>
     <string name="theme_lavender">Lavande</string>
-    <string name="delete_category">Effacer catégorie</string>
-    <string name="delete_category_confirmation">Souhaitez-vous supprimer la catégorie « %s » ?</string>
     <string name="internal_error">ErreurInterne : Consultez vos rapports de plantage pour plus d\'informations</string>
     <string name="pref_reset_user_agent_string">Réinitialiser la liste d\'agents utilisateurs</string>
     <string name="pref_user_agent_string">Liste d\'agents utilisateurs par défaut</string>
-    <string name="action_remove_everything">Tout retirer</string>
     <string name="appwidget_updates_description">Voir les séries de votre bibliothèque récemment mises à jour</string>
     <string name="appwidget_unavailable_locked">Le Widget n\'est pas disponible lorsque l\'application est verrouillée</string>
     <string name="update_already_running">Une mise à jour est déjà en cours</string>
@@ -444,12 +428,10 @@
     <string name="popular">Populaire</string>
     <string name="multi_lang">Multiple</string>
     <string name="updates_last_update_info">Dernière mise à jour de la bibliothèque le : %s</string>
-    <string name="remove_manga">Vous êtes sur le point de retirer « %s » de votre bibliothèque</string>
     <string name="action_search_hint">Recherche…</string>
     <string name="crash_screen_title">Oups !</string>
     <string name="pref_backup_summary">Sauvegardes manuelles et automatiques</string>
     <string name="crash_screen_restart_application">Redémarrer l\'application</string>
-    <string name="pref_browse_summary">Sources, extensions, recherche globale</string>
     <string name="pref_reader_summary">Mode de lecture, affichage, navigation</string>
     <string name="invalid_location">Emplacement invalide : %s</string>
     <string name="error_user_agent_string_invalid">Chaîne d\'agent utilisateur invalide</string>
@@ -514,12 +496,10 @@
     <string name="onboarding_storage_folder_info">Sélectionnez un dossier où %1$s stockera les chapitres téléchargés, les sauvegardes et plus encore. \n \nUn dossier dédié est recommandé.</string>
     <string name="onboarding_storage_selected_folder">Dossier sélectionné : %s</string>
     <string name="onboarding_storage_action_select">Sélectionnez un dossier</string>
-    <string name="manga_interval_expected_update">De nouveaux chapitres sont prédits dans environ %1$s, mise à jour prévu tous les %2$s.</string>
     <string name="exclude_scanlators">Exclure la team de scantrad</string>
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>
     <string name="manga_interval_custom_amount">Fréquence de mise à jour personnalisé :</string>
-    <string name="ext_revoke_trust">Révoquer les extensions provenant d\'un répertoire additionnel</string>
     <string name="manga_interval_expected_update_soon">Bientôt</string>
     <string name="theme_nord">Nord</string>
     <string name="action_create">Créer</string>
@@ -571,7 +551,6 @@
     <string name="storage_failed_to_create_directory">Impossible de créer le répertoire : %s</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Supprimer les téléchargements de la série actuelle après la migration</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Masquer les séries qui ne sont pas similaire</string>
-    <string name="pref_incognito_mode_extension_summary">Mettre en pause l\'historique de lecture pour cette extension</string>
     <string name="possible_duplicates_title">Doublon possible</string>
     <string name="notes_placeholder">J\'ai apprécié la partie où…</string>
     <string name="migrationConfigScreen.selectedHeader">Sélectionné</string>
@@ -598,7 +577,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Copier maintenant</string>
     <string name="migrationListScreen.exitDialogTitle">Arrêter de migrer ?</string>
     <string name="action_stop">Arrêter</string>
-    <string name="pref_display_images_description">Rendre les images dans les descriptions de mangas</string>
     <string name="action_webview_close_tab">Fermer l\'onglet</string>
     <string name="pref_disallow_non_ascii_filenames">Interdire les noms de fichiers non ASCII</string>
     <string name="pref_download_concurrent_sources">Téléchargements simultanés de sources</string>
@@ -611,8 +589,6 @@
     <string name="extensionStoresScreen.addStore.processing">Mise en place…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l\'index du magasin</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Souhaitez-vous ajouter le magasin d\'extension ci-dessous ?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Retirer le magasin d\'extension</string>
-    <string name="extensionStoresScreen.deleteStore.body">Souhaitez-vous retirer le magasin d\'extension \"%1$s\" (%2$s) ?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placer le menu de navigation à gauche</string>
     <string name="download_bookmarked">Mis en favoris</string>
     <string name="pref_hardware_bitmap_threshold_default">Par défaut (%d)</string>

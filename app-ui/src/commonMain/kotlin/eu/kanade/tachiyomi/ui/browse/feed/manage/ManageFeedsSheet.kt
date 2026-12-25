@@ -48,6 +48,7 @@ import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
+import eu.kanade.presentation.browse.components.reason
 import eu.kanade.tachiyomi.ui.browse.feed.UnavailableFeedSource
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 import kotlinx.coroutines.launch
@@ -114,10 +115,14 @@ internal fun ManageFeedsSheet(
                 contentPadding = PaddingValues(vertical = KatariTheme.spacing.s),
             ) {
                 itemsIndexed(items = shownFeeds, key = { _, shown -> shown.feed.id }) { index, shown ->
+                    val reorder = ReorderPosition(index, shownFeeds.size) { to ->
+                        onReorder(shown.feed.id, shownFeeds[to].feed.id)
+                    }
                     ReorderableRowGroupItem(
                         state = reorderableState,
                         key = shown.feed.id,
                         position = RowGroupPosition.of(index, shownFeeds.size),
+                        reorder = reorder,
                     ) {
                         ManageFeedRow(
                             feed = shown.feed,
@@ -129,9 +134,7 @@ internal fun ManageFeedsSheet(
                             onToggle = { onToggle(shown.feed.id, it) },
                             onRename = { onRename(shown.feed) },
                             onRemove = { removeFeed(shown.feed.id) },
-                            position = ReorderPosition(index, shownFeeds.size) { to ->
-                                onReorder(shown.feed.id, shownFeeds[to].feed.id)
-                            },
+                            position = reorder,
                         )
                     }
                 }
@@ -192,7 +195,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                     null
                 }
                 is UnavailableFeedSource.TurnedOff ->
-                    TonedSpan(turnedOffText(unavailable), tone = ContentTone.Warning, keepWhole = true)
+                    TonedSpan(unavailable.turnedOff.reason(), tone = ContentTone.Warning, keepWhole = true)
                 is UnavailableFeedSource.NotInstalled -> notInstalledFix?.state
             },
             leading = {
@@ -200,7 +203,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ReorderHandle(Modifier.draggableHandle(), position = position)
+                    ReorderHandle(Modifier.draggableHandle())
                     LocalAppUiGraph.current.sourceRows.Icon(
                         source = source,
                         size = LogoSize.Compact,
@@ -226,10 +229,10 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                         style = ButtonStyle.Text,
                         size = ButtonSize.Small,
                     )
-                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.install?.let { install ->
+                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.action?.let { action ->
                         Button(
-                            label = stringResource(MR.strings.action_install),
-                            onClick = install,
+                            label = action.label,
+                            onClick = action.onClick,
                             style = ButtonStyle.Text,
                             size = ButtonSize.Small,
                         )
@@ -240,11 +243,6 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
         )
     }
 }
-
-@Composable
-private fun turnedOffText(unavailable: UnavailableFeedSource.TurnedOff): String = stringResource(
-    if (unavailable.turnedOff.sourceOff) MR.strings.source_turned_off else MR.strings.source_language_turned_off,
-)
 
 @Composable
 private fun ManageFeedMenuItems(

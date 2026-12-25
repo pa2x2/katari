@@ -46,8 +46,9 @@ internal fun ColumnScope.ItemMenuItems(
     }
 }
 
+/** [action] in a menu, where its choices open beside it. [pick] runs what was picked. */
 @Composable
-private fun ItemActionMenuItem(action: ItemAction, pick: (() -> Unit) -> Unit) {
+internal fun ItemActionMenuItem(action: ItemAction, pick: (() -> Unit) -> Unit = { it() }) {
     if (action.choices.isEmpty()) {
         DropdownMenuItem(label = action.label, onClick = { pick(action.onClick) }, icon = action.icon)
     } else {

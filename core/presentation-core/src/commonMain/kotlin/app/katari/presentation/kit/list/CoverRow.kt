@@ -17,7 +17,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.entryCoverScale
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.FocusPlaceKind
+import app.katari.presentation.kit.pointer.clickTarget
+import app.katari.presentation.kit.selection.secondaryClickAsLongClick
+import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -33,12 +36,15 @@ enum class CoverRowSlot { Book, Wide, Still }
 /**
  * A row led by an entry's cover, such as an update or a history item. [cover] draws the image filling the thumbnail
  * slot; in a [CoverRowSlot.Wide] slot, it draws a book cover at the slot's height and a wide one at its width. [lines]
- * are the title and details beside it, and [trailing] is an action at the end. [leading] sits before the cover, such
- * as a title's rank.
+ * are the title and details beside it, and [trailing] is an action at the end. [leading] sits before the cover, such as
+ * a title's rank.
  *
  * A [nested] row continues the row above it, such as a chapter of an expanded group: it sits tighter, though never
  * lower than a touch target, so each one stays easy to hit. Without a [cover] its lines start where the cover rows'
  * lines do; with one, such as the chapter's still, it leads the row as on any other.
+ *
+ * Entries to choose between by their cover, such as a migration's candidates or a title's possible duplicates, go
+ * through [coverChoiceItems] instead.
  */
 @Composable
 fun CoverRow(
@@ -61,10 +67,12 @@ fun CoverRow(
                 .then(
                     if (onClick != null || onLongClick != null) {
                         Modifier
-                            .clickCursor()
+                            .secondaryClickAsLongClick(onLongClick)
+                            .clickTarget(place = FocusPlaceKind.ListItem)
+                            .selectionWords(selected)
                             .combinedClickable(onLongClick = onLongClick, onClick = { onClick?.invoke() })
                     } else {
-                        Modifier
+                        Modifier.focusableToReorder()
                     },
                 )
                 .then(if (nested) Modifier.heightIn(min = KatariTheme.sizes.touchTarget) else Modifier)

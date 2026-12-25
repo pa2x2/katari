@@ -47,6 +47,7 @@ fun EnhancementStatusRow(
     if (approving && models != null) {
         ModelArtifactDownloadApprovalDialog(
             artifacts = models.toDownload,
+            purpose = MR.strings.models_enhance_pictures,
             onApprove = {
                 approving = false
                 onDownload(it)

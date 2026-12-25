@@ -2,33 +2,35 @@ package eu.kanade.tachiyomi.ui.download.notification
 
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadErrorNotification
+import app.katari.entry.interactions.download.EntryDownloadFailure
+import app.katari.entry.interactions.download.EntryDownloadFailureNotification
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
+import app.katari.profiles.core.ProfileManager
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
-import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import kotlin.time.Duration.Companion.seconds
 
 class PostedEntryDownloadNotificationsTest {
 
     @Test
-    fun `hidden notification content does not expose entry or child titles`() {
+    fun `a download names nothing where its own profile hides notification content`() = runTest {
         val poster = RecordingPoster()
-        val securityPreferences = SecurityPreferences(InMemoryPreferenceStore())
-        securityPreferences.hideNotificationContent.set(true)
         val notifications = PostedEntryDownloadNotifications(
             context = object : PlatformContext() {},
             notifications = poster,
-            securityPreferences = securityPreferences,
+            profileManager = profileManager(hidingProfileId = 7L),
+            failureMessages = mockk(),
             scope = CoroutineScope(Job()),
         )
 
@@ -41,11 +43,14 @@ class PostedEntryDownloadNotificationsTest {
                 current = 25,
             ),
         )
-        notifications.showError(
-            EntryDownloadErrorNotification(
-                destination = null,
-                title = "Private entry",
-                message = "Private failure",
+        notifications.showFailures(
+            listOf(
+                EntryDownloadFailureNotification(
+                    destination = EntryDownloadEntryIdentity(7L, EntryType.BOOK, 42L),
+                    title = "Private entry",
+                    child = "Private child",
+                    failure = EntryDownloadFailure.Raised(IllegalStateException("Private failure"), sourceId = 1L),
+                ),
             ),
         )
 
@@ -73,7 +78,7 @@ class PostedEntryDownloadNotificationsTest {
 
         notifications.showProgress(progress(current = 9))
         notifications.showProgress(progress(current = 10))
-        notifications.showPaused()
+        notifications.showPaused(setOf(7L))
         delay(PAST_INTERVAL)
 
         poster.posted.values.map { it.title } shouldBe listOf("Paused")
@@ -82,9 +87,16 @@ class PostedEntryDownloadNotificationsTest {
     private fun notifications(poster: RecordingPoster, scope: CoroutineScope) = PostedEntryDownloadNotifications(
         context = object : PlatformContext() {},
         notifications = poster,
-        securityPreferences = SecurityPreferences(InMemoryPreferenceStore()),
+        profileManager = profileManager(hidingProfileId = null),
+        failureMessages = mockk(),
         scope = scope,
     )
+
+    private fun profileManager(hidingProfileId: Long?) = mockk<ProfileManager> {
+        every { hidesNotificationContent(any()) } answers { firstArg<Long>() == hidingProfileId }
+        every { activeProfileId } returns 7L
+        coEvery { notificationLabel(any()) } returns null
+    }
 
     private fun progress(current: Int) = EntryDownloadProgressNotification(
         destination = EntryDownloadEntryIdentity(7L, EntryType.BOOK, 42L),

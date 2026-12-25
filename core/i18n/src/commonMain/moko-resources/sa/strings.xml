@@ -145,7 +145,6 @@
     <string name="exclude">वर्जयतु - %s</string>
     <string name="include">संयोजयतु - %s</string>
     <string name="ext_updates_pending">करणीयनवीकरणानि सन्ति</string>
-    <string name="ext_obsolete">लुप्तम्</string>
     <string name="ext_downloading">अवतारयति</string>
     <string name="ext_installing">प्रतिष्ठापयति</string>
     <string name="ext_installed">प्रतिष्ठापितम्</string>
@@ -154,7 +153,6 @@
     <string name="ext_install_service_notif">विस्तारं प्रतिष्ठापयति …</string>
     <string name="ext_installer_legacy">क्रमगतम्</string>
     <string name="pref_library_update_refresh_metadata">प्रदत्तांशं स्वयञ्चालितं नवीकरोतु</string>
-    <string name="untrusted_extension">अविश्वस्तविस्तारः</string>
     <string name="extension_api_error">विस्तारसूच्याः प्राप्तिः अनुत्तीर्णा</string>
     <string name="ext_trust">विश्वासः</string>
     <string name="ext_update_all">सर्वाणि नवीकरोतु</string>
@@ -336,10 +334,8 @@
     <string name="local_source">स्थानीयमूलम्</string>
     <string name="last_used_source">गतोपयुक्तम्</string>
     <string name="local_filter_order_by">क्रमेण</string>
-    <string name="unknown_author">अज्ञातलेखकः</string>
     <string name="chapter_settings">अध्यायसमायोजनानि</string>
     <string name="notification_incognito_text">प्रच्छन्ननामदशां अशक्तं करोतु</string>
-    <string name="manga_from_library">ग्रन्थालयात् माङ्गा</string>
     <string name="no_results_found">फलितानि न लभ्यानि</string>
     <string name="local_invalid_format">अध्यायसंरूपम् अनाप्तम्</string>
     <string name="picture_saved">चित्रं रक्षितम्</string>
@@ -366,8 +362,6 @@
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
     <string name="error_saving_cover">मुखचित्ररक्षणे दोषः</string>
     <string name="error_sharing_cover">मुखचित्रप्रसारणे दोषः</string>
-    <string name="pref_incognito_mode_summary">पठनचरित्रं विरमिष्यति</string>
-    <string name="error_no_match">समः न लभ्यः</string>
     <string name="migration_help_guide">मूलस्य सङ्क्रमणमार्गदर्शनम्</string>
     <string name="action_global_search_query">\"%1$s\" कृते सार्वत्रिकेण अवेक्षताम्</string>
     <string name="source_not_installed">मूलं न प्रतिष्ठापितम् - %1$s</string>
@@ -384,7 +378,6 @@
     <string name="requires_app_restart">प्रभावयितुम् अनुप्रयोगस्य पुनःप्रारम्भः आवश्यकः</string>
     <string name="decode_image_error">चित्रस्य आरोहणं न अशक्नोत्</string>
     <string name="clipboard_copy_error">अंशफलकान्ते प्रतिलेखनम् अनुत्तीर्णम्</string>
-    <string name="transition_pages_error">पुटानाम् आरोहणम् अनुत्तीर्णम् - %1$s</string>
     <string name="copied_to_clipboard">प्रतिलेखः अंशफलकान्ते कृतः - \n%1$s</string>
     <string name="file_picker_error">सञ्चिकाग्राही अनुप्रयोगः न लभ्यः</string>
     <string name="no_pinned_sources">अग्रिमस्थकृतमूलानि तव न सन्ति</string>
@@ -392,11 +385,9 @@
     <string name="information_cloudflare_bypass_failure">क्लौड्-फ़्लेर्व्यवस्थायाः अतिक्रमणम् अनुत्तीर्णम्</string>
     <string name="pref_verbose_logging_summary">संविधावृत्तलेखं प्रति अतिविस्तीर्णवृत्तलेखान् मुद्रयतु (अनुप्रयोगप्रवृत्तिम् अल्पयति)</string>
     <string name="also_set_chapter_settings_for_library">अपि मम ग्रन्थालये सर्वाभ्यः माङ्गाभ्यः आचरतु</string>
-    <string name="clear_history_confirmation">त्वं निश्चितं किम् ? चरित्रं सर्वं लुप्तं भविष्यति।</string>
     <string name="information_webview_outdated">इतोऽपि उत्तमतरसङ्गतिं प्रप्तुं कृपया वेब्-व्यू-अनुप्रयोगं नवीकरोतु</string>
     <string name="downloaded_only_summary">तव ग्रन्थालये सर्वाः माङ्गाः शोधनीकरोति</string>
     <string name="pref_clear_database_summary">तव ग्रन्थालये न रक्षितानां माङ्गानां चरित्रं नाशय</string>
-    <string name="confirm_delete_chapters">त्वं निश्चितरूपेण सङ्गृहीतान् अध्यायान् नाशयितुम् इच्छसि किम् ?</string>
     <string name="pref_dump_crash_logs_summary">व्युत्पादकेभ्यः प्रसारयितुं दोषदत्तम् एकस्यां सञ्चिकायां रक्षति</string>
     <string name="confirm_set_chapter_settings">इमानि समायोजनानि प्राथमिकानि इव रक्षितुं त्वं निश्चितं किम्</string>
     <string name="cache_delete_error">काष्वस्तु मार्जयति सति एकः दोषः भूतः</string>

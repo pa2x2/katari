@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.download
 
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import eu.kanade.tachiyomi.source.entry.EntryType
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -26,8 +27,8 @@ class AnimeDownloadStoreTest {
     fun `restores queue order and preferences for their persisted profiles`() = runTest {
         val profileOneEntry = anime(id = 1L, profileId = 10L)
         val profileTwoEntry = anime(id = 2L, profileId = 20L)
-        val first = download(profileTwoEntry, episodeId = 22L, quality = VideoDownloadQualityMode.BEST)
-        val second = download(profileOneEntry, episodeId = 11L, quality = VideoDownloadQualityMode.DATA_SAVING)
+        val first = download(profileTwoEntry, episodeId = 22L, quality = PreferredHeight.Highest)
+        val second = download(profileOneEntry, episodeId = 11L, quality = PreferredHeight.Near(1080))
         store().addAll(listOf(first, second))
 
         coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(profileOneEntry)
@@ -38,9 +39,9 @@ class AnimeDownloadStoreTest {
         val restored = store().restore()
 
         restored.map { it.episode.id } shouldContainExactly listOf(22L, 11L)
-        restored.map { it.preferences.qualityMode } shouldContainExactly listOf(
-            VideoDownloadQualityMode.BEST,
-            VideoDownloadQualityMode.DATA_SAVING,
+        restored.map { it.preferences.quality } shouldContainExactly listOf(
+            PreferredHeight.Highest,
+            PreferredHeight.Near(1080),
         )
         restored.map { it.anime.profileId } shouldContainExactly listOf(20L, 10L)
     }
@@ -79,6 +80,15 @@ class AnimeDownloadStoreTest {
         restored.preferences.dubKey shouldBe "dub"
     }
 
+    // The manager writes the queue back from what is restored, so an empty list here deletes every queued episode
+    @Test
+    fun `fails rather than restoring an empty queue when the database can't be read`() = runTest {
+        store().addAll(listOf(download(anime(id = 1L, profileId = 10L), episodeId = 1L)))
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } throws IllegalStateException("Can't be opened")
+
+        shouldThrow<IllegalStateException> { store().restore() }
+    }
+
     private fun store() = AnimeDownloadStore(
         backend = backend,
         json = Json,
@@ -96,7 +106,7 @@ class AnimeDownloadStoreTest {
     private fun download(
         entry: Entry,
         episodeId: Long,
-        quality: VideoDownloadQualityMode = VideoDownloadQualityMode.BALANCED,
+        quality: PreferredHeight = PreferredHeight.DownloadDefault,
     ): AnimeDownload {
         return AnimeDownload(
             anime = entry,
@@ -106,7 +116,7 @@ class AnimeDownloadStoreTest {
                 dubKey = "dub-$episodeId",
                 streamKey = "stream-$episodeId",
                 subtitleKey = "subtitle-$episodeId",
-                qualityMode = quality,
+                quality = quality,
                 updatedAt = episodeId,
             ),
         )

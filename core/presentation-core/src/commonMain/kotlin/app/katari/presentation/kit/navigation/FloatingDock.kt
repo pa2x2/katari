@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.KatariSizes
@@ -61,7 +63,7 @@ enum class DockPlacement { Bottom, Side, Sidebar }
  * the room on its start side and keeps its FAB and snackbars clear of it, for as long as the dock shows. It shows while
  * [dockVisible] holds and the content shown, or the screen shown when a navigator swaps them in [DockedScreen]s, hides
  * no docks: content that fills the window, a [FullWindowContent], hides them by itself, and a selection hides a
- * floating one ([HideDocksForSelection]).
+ * floating one ([HideDocksForSelection]). The app has one; screens don't add docks of their own.
  */
 @Composable
 fun FloatingDockHost(
@@ -103,21 +105,22 @@ fun FloatingDockHost(
             content = content,
         )
         CompositionLocalProvider(LocalEndDockSelections provides endSelections) {
+            val motion = KatariTheme.motion
             when (placement) {
                 DockPlacement.Bottom -> AnimatedVisibility(
                     visible = shown,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
+                    enter = slideInVertically(motion.move()) { it } + fadeIn(motion.fade()),
+                    exit = slideOutVertically(motion.move()) { it } + fadeOut(motion.fade()),
                 ) { dock() }
                 DockPlacement.Side, DockPlacement.Sidebar -> AnimatedVisibility(
                     visible = shown,
                     modifier = Modifier.align(
                         if (placement == DockPlacement.Side) Alignment.CenterStart else Alignment.TopStart,
                     ),
-                    enter = slideInHorizontally { -it } + fadeIn(),
-                    exit = slideOutHorizontally { -it } + fadeOut(),
-                ) { dock() }
+                    enter = slideInHorizontally(motion.move()) { -it } + fadeIn(motion.fade()),
+                    exit = slideOutHorizontally(motion.move()) { -it } + fadeOut(motion.fade()),
+                ) { FocusArea(besidePage = true) { dock() } }
             }
         }
     }
@@ -163,31 +166,33 @@ fun FloatingDock(
             contentColor = KatariTheme.colors.onSurface,
             shadowElevation = DockElevation,
         ) {
-            when (placement) {
-                DockPlacement.Bottom -> Row(
-                    modifier = Modifier
-                        .padding(DockPadding)
-                        .selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BottomDockScope(this).content()
-                    if (actions.isNotEmpty()) {
-                        VerticalDivider(Modifier.height(DockActionsDividerLength))
-                        actions.forEach { ActionButton(it) }
+            OneTabStop {
+                when (placement) {
+                    DockPlacement.Bottom -> Row(
+                        modifier = Modifier
+                            .padding(DockPadding)
+                            .selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BottomDockScope(this).content()
+                        if (actions.isNotEmpty()) {
+                            VerticalDivider(Modifier.height(DockActionsDividerLength))
+                            actions.forEach { ActionButton(it) }
+                        }
                     }
-                }
-                DockPlacement.Side, DockPlacement.Sidebar -> Column(
-                    modifier = Modifier
-                        .padding(DockPadding)
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    SideDockScope(this).content()
-                    if (actions.isNotEmpty()) {
-                        HorizontalDivider(Modifier.width(DockActionsDividerLength))
-                        actions.forEach { ActionButton(it) }
+                    DockPlacement.Side, DockPlacement.Sidebar -> Column(
+                        modifier = Modifier
+                            .padding(DockPadding)
+                            .selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        SideDockScope(this).content()
+                        if (actions.isNotEmpty()) {
+                            HorizontalDivider(Modifier.width(DockActionsDividerLength))
+                            actions.forEach { ActionButton(it) }
+                        }
                     }
                 }
             }

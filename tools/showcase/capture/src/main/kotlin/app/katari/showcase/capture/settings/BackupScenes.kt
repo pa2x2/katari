@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class BackupScenes {
-    /** The guide walks through the settings group and its sensitive settings box, which end the screen. */
+    /** The guide walks through the settings group which ends the screen. */
     @Test
     fun createBackup() {
         openProfile("Personal")
@@ -28,7 +28,7 @@ class BackupScenes {
         do {
             val more = options.scroll(Direction.DOWN, 1f, SCROLL_PX_PER_SECOND)
         } while (more)
-        val _ = find(By.textStartsWith("Include sensitive settings"))
+        val _ = find(By.text("Source settings"))
         capture("create-backup")
     }
 

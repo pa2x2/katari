@@ -1,25 +1,20 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.theme.ContentTone
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverData
 
 /**
@@ -44,12 +39,13 @@ fun UpdatesBaseUiItem(
     modifier: Modifier = Modifier,
     onClickCover: (() -> Unit)? = null,
     preview: (@Composable (Modifier) -> Unit)? = null,
-    subtitle: @Composable RowScope.(tone: ContentTone) -> Unit,
+    previewAspectRatio: Float? = null,
+    subtitle: @Composable (tone: ContentTone) -> Unit,
     trailing: (@Composable () -> Unit)? = null,
     nested: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
-    val textTone = if (read) ContentTone.Disabled else ContentTone.Inherit
+    val textTone = if (read) ContentTone.Done else ContentTone.Inherit
 
     CoverRow(
         cover = when {
@@ -58,7 +54,9 @@ fun UpdatesBaseUiItem(
                     ChapterPreview(
                         preview = preview,
                         onClick = onClickCover,
+                        contentDescription = title,
                         modifier = Modifier.fillMaxWidth(),
+                        aspectRatio = previewAspectRatio,
                         cover = if (nested) {
                             null
                         } else {
@@ -79,6 +77,7 @@ fun UpdatesBaseUiItem(
                     EntryCover.Book(
                         modifier = Modifier.fillMaxSize(),
                         data = coverData,
+                        contentDescription = title,
                         frame = CoverFrame.Thumbnail,
                         onClick = onClickCover,
                     )
@@ -116,11 +115,6 @@ fun UpdatesBaseUiItem(
             )
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            subtitle(textTone)
-        }
+        subtitle(textTone)
     }
 }

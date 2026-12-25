@@ -85,7 +85,6 @@
     <string name="ext_installed">Instalita</string>
     <string name="ext_installing">Instalata</string>
     <string name="ext_downloading">Elŝutata</string>
-    <string name="ext_obsolete">Orfa</string>
     <string name="action_update">Ĝisdatigi</string>
     <string name="exclude">Ekskluzivi: %s</string>
     <string name="include">Inkluzivi: %s</string>
@@ -175,7 +174,6 @@
     <string name="channel_progress">Progreso</string>
     <string name="chapters_numbered">Ĉapitroj %1$s</string>
     <string name="action_copy">Kopii</string>
-    <string name="clear_history_confirmation">Ĉu vi certas? La tuta historio estos forigota.</string>
     <string name="clear_history_completed">Historio viŝita</string>
     <string name="pref_clear_history">Viŝi historion</string>
     <string name="recent_manga_time">Ĉap. %1$s - %2$s</string>
@@ -198,7 +196,6 @@
     <string name="no_chapters_error">Neniu ĉapitro trovita</string>
     <string name="action_set_as_default">Agordi kiel defaŭlta</string>
     <string name="chapter_settings">Ĉapitraj agordoj</string>
-    <string name="confirm_delete_chapters">Ĉu vi certas, ke vi volas forigi elektitajn ĉapitrojn?</string>
     <string name="download_unread">Nelegitaj</string>
     <string name="sort_by_source">Laŭ fonto</string>
     <string name="show_chapter_number">Ĉapitra numero</string>
@@ -212,7 +209,6 @@
     <string name="manga_info_collapse">Malpli</string>
     <string name="manga_info_expand">Pli</string>
     <string name="remove_from_library">Forigi el biblioteko</string>
-    <string name="unknown_author">Nekonata aŭtoro</string>
     <string name="unknown">Nekonata</string>
     <string name="ongoing">Daŭranta</string>
     <string name="no_pinned_sources">Vi ne havas alpinglitajn fontojn</string>
@@ -224,7 +220,6 @@
     <string name="other_source">Aliaj</string>
     <string name="no_results_found">Neniu rezulto trovita</string>
     <string name="tabs_header">Langetoj</string>
-    <string name="manga_from_library">De biblioteko</string>
     <string name="unknown_error">Nekonata eraro</string>
     <string name="label_downloaded_only">Nur elŝutitaj</string>
     <string name="licenses">Malfermitkodaj permesiloj</string>
@@ -296,7 +291,6 @@
     <string name="rotation_portrait">Vertikala</string>
     <string name="rotation_landscape">Horizontala</string>
     <string name="pref_grayscale">Grizoskalo</string>
-    <string name="untrusted_extension">Malfidinda etendaĵo</string>
     <string name="charging">Dum ŝargado</string>
     <string name="lock_when_idle">Ŝlosi kiam senokupa</string>
     <string name="pref_dark_theme_pure_black">Klara nigra reĝimo</string>
@@ -349,18 +343,15 @@
     <string name="label_downloaded">Elŝutitaj</string>
     <string name="action_filter_interval_custom">Tajlorita ĝisdatiga ofteco</string>
     <string name="action_copy_to_clipboard">Kopii al tondujo</string>
-    <string name="delete_category">Forigi kategorion</string>
     <string name="onboarding_storage_folder_info">Elektu dosierujon kie %1$s konservos ĉapitrajn elŝutojn, savkopiojn, kaj aliajn. \n\nDediĉita dosierujo estas rekomendata.</string>
     <string name="onboarding_storage_selected_folder">Elektita dosierujo: %s</string>
     <string name="action_not_now">Ne nun</string>
     <string name="language">Lingvo</string>
     <string name="onboarding_storage_action_select">Elekti dosierujon</string>
     <string name="action_search_hint">Serĉi…</string>
-    <string name="delete_category_confirmation">Ĉu vi volas forigi la kategorion \"%s\"?</string>
     <string name="action_apply">Apliki</string>
     <string name="action_close">Fermi</string>
     <string name="action_ok">Bone</string>
-    <string name="action_remove_everything">Forigi ĉion</string>
     <string name="onboarding_action_skip">Preterpasi</string>
     <string name="selected">Elektitaj</string>
     <string name="not_selected">Ne elektitaj</string>
@@ -410,14 +401,12 @@
     <string name="pref_relative_format">Relativaj tempindikoj</string>
     <string name="scanlator">Skantradukisto</string>
     <string name="action_show_manga">Montri elementon</string>
-    <string name="pref_browse_summary">Fontoj, etendaĵoj, ĉiea serĉo</string>
     <string name="label_upcoming">Baldaŭa</string>
     <string name="onboarding_permission_install_apps_description">Por instali etendaĵojn de fontoj.</string>
     <string name="pref_onboarding_guide">Komencanta gvidilo</string>
     <string name="action_sort_unread_count">Nombro de nelegitaj</string>
     <string name="action_bar_up_description">Rulumi supren</string>
     <string name="action_sort_count">Elementoj entute</string>
-    <string name="action_sort_last_manga_update">Lasta kontrolo de ĝisdatigoj</string>
     <string name="action_display_cover_only_grid">Nur-kovrila krado</string>
     <string name="internal_error">InternalError: Kontrolu prikolapsajn protokolojn por pliaj informoj</string>
     <string name="onboarding_storage_help_info">Ĉu vi ĝisdatigas de pli malnova versio kaj ne certas kion elekti? Kontrolu la konservejan gvidilon por pliaj informoj.</string>
@@ -456,7 +445,6 @@
     <string name="ext_confirm_remove">Ĉu forigi etendaĵon?</string>
     <string name="remove_private_extension_message">Ĉu vi vere volas forigi etendaĵon \"%s\"?</string>
     <string name="ext_installer_shizuku_stopped">Shizuku ne ruliĝas</string>
-    <string name="untrusted_extension_message">Malicaj etendaĵoj povas legi ĉiujn el konservitaj ensalutiloj aŭ plenumi arbitran kodon.\n\nFidante ĉi tiun etendaĵon, vi akceptas tiujn riskojn.</string>
     <string name="multi_lang">Plur</string>
     <string name="ext_app_info">Pri apo</string>
     <string name="extension_api_error">Malsukcesis akiri etendaĵan liston</string>
@@ -467,7 +455,6 @@
     <string name="pref_flash_style_black">Nigro</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instali kaj lanĉi Shizuku-n por uzi Shizuku-n kiel etendaĵa instalilo.</string>
     <string name="pref_page_rotate_invert">Inversigi orientiĝon de turnitaj larĝaj paĝoj</string>
-    <string name="ext_revoke_trust">Eksvalidigi fidindajn nekonatajn etendaĵojn</string>
     <string name="pref_show_reading_mode_summary">Koncize montri aktualan reĝimon kiam legilo estas malfermita</string>
     <string name="pref_dual_page_invert">Inversigi lokadon de dividitaj paĝoj</string>
     <string name="pref_dual_page_invert_summary">Se la lokado de la dividitaj larĝaj paĝoj ne kongruas kun lega direkto</string>
@@ -515,9 +502,7 @@
     <string name="pref_dump_crash_logs_summary">Konservas protokolojn pri eraroj dosieren por kunigi kun la programistoj</string>
     <string name="label_background_activity">Fona aktiveco</string>
     <string name="pref_clear_webview_data">Viŝi datumojn de WebView</string>
-    <string name="pref_reset_viewer_flags_success">Restarigo de ĉiuj legilaj agordoj</string>
     <string name="requires_app_restart">Devigas restartigi apon por efektiviĝi</string>
-    <string name="pref_reset_viewer_flags_summary">Restarigas legadan reĝimon kaj orientiĝon de ĉiuj serioj</string>
     <string name="pref_invalidate_download_cache">Reindeksi elŝutojn</string>
     <string name="download_cache_invalidated">Rekreado de indekso de elŝutoj</string>
     <string name="pref_clear_database_summary">Forigi historion de elementoj ne konservitaj en biblioteko</string>
@@ -540,8 +525,6 @@
     <string name="library_list">Biblioteka listo</string>
     <string name="library_exported">Biblioteko eksportita</string>
     <string name="clear_database_text">Vi forigos elementojn el la datumbazo</string>
-    <string name="pref_incognito_mode_summary">Paŭzigas legadan historion</string>
-    <string name="pref_incognito_mode_extension_summary">Paŭzigas legadan historion por etendaĵo</string>
     <string name="downloaded_only_summary">Filtras ĉiujn elementojn en via biblioteko</string>
     <string name="local_source_help_guide">Gvidilo pri lokaj fontoj</string>
     <string name="author">Aŭtoro</string>
@@ -551,15 +534,12 @@
     <string name="cancelled">Rezignita</string>
     <string name="on_hiatus">En hiato</string>
     <string name="copied_to_clipboard_plain">Kopiita al tondujo</string>
-    <string name="manga_interval_expected_update">Novaj ĉapitroj prognozataj eldoni post ĉirkaŭ %1$s, kontrolas ĉirkaŭ ĉiu %2$s.</string>
     <string name="manga_interval_expected_update_null">Ĉi tiu mangao estas aŭ finita, aŭ ne havas prognozatan eldonotan daton.</string>
     <string name="manga_interval_custom_amount">Propra ĝisdatiga ofteco:</string>
     <string name="custom_cover">Propra kovrilo</string>
     <string name="exclude_scanlators">Ekskluzivi skantradukistojn</string>
     <string name="no_scanlators_found">Neniu skantradukisto trovita</string>
-    <string name="error_no_match">Neniu kongruo trovita</string>
     <string name="error_saving_picture">Eraro konservante bildon</string>
-    <string name="transition_pages_error">Malsukcesis ŝargi paĝojn: %1$s</string>
     <string name="update_already_running">Ĝisdatigado jam funkcias</string>
     <string name="updates_last_update_info">Biblioteko laste ĝisdatigita: %s</string>
     <string name="action_view_upcoming">Vidi venontajn ĝisdatigojn</string>
@@ -592,7 +572,6 @@
     <string name="download_notifier_cache_renewal">Kontrolado de elŝutoj</string>
     <string name="appwidget_updates_description">Vidi vian laste ĝisdatigitaj elementoj</string>
     <string name="appwidget_unavailable_locked">Fenestraĵo nedisponebla kiam apa ŝloso estas ŝaltita</string>
-    <string name="remove_manga">Vi forigos \"%s\" el via biblioteko</string>
     <string name="exception_http">HTTP %d, kontrolu retejon per WebView</string>
     <string name="exception_offline">Sen interreta konekto</string>
     <string name="notes_placeholder">Mi ĝuis kiam…</string>
@@ -623,7 +602,6 @@
     <string name="migrationListScreen.exitDialogTitle">Ĉu haltigi migradon?</string>
     <string name="action_stop">Haltigi</string>
     <string name="theme_catppuccin">Katpuĉino</string>
-    <string name="pref_display_images_description">Montri bildojn en mangaaj priskriboj</string>
     <string name="pref_disallow_non_ascii_filenames">Malpermesi ne-ASCII-dosiernomojn</string>
     <string name="action_webview_close_tab">Fermi langeton</string>
     <string name="pref_download_concurrent_sources">Kunrulaj elŝutoj de fontoj</string>
@@ -637,8 +615,6 @@
     <string name="extensionStoresScreen.addStore.processing">Traktado…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Indeksa URL de etendaĵejo</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Ĉu vi volas aldoni la jenan etendaĵejon?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Forigi etendaĵejon</string>
-    <string name="extensionStoresScreen.deleteStore.body">Ĉu vi volas forigi la etendaĵejon \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Loki vertikalan navigilon ĉe la maldekstra flanko</string>
     <string name="theme_tokyonight">Tokia nokto</string>
     <string name="downloading_with_progress">Elŝutado… (%d%%)</string>

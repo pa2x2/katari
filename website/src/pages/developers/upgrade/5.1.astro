@@ -2,6 +2,7 @@
 import GuidePage from "../../../guide/GuidePage.astro";
 import Snippet from "../../../guide/Snippet.astro";
 import Task from "../../../guide/Task.astro";
+import Topic from "../../../guide/Topic.astro";
 
 // This page moves extensions from one release to the next, so it names both versions itself rather than following the
 // newest SDK as the other extension pages do.
@@ -54,35 +55,49 @@ const signIn = `
 >
   <Task id="when" title="Decide when to move">
     <p>
-      Katari 3.14.0 and desktop 1.11.0 load extensions built with 5.0 and 5.1 alike. Older Katari loads only 5.0 and hides an extension
-      built with 5.1 from its store list, so the people who haven't updated Katari don't get that release.
+      Katari 3.14.0 and desktop 1.11.0 load extensions built with 5.0 and 5.1 alike. Older Katari loads only 5.0 and lists an extension
+      built with 5.1 as <strong>Unsupported SDK</strong>, which can't be installed or updated to, so the people who haven't updated Katari
+      don't get that release.
     </p>
     <p>
-      Move when you want <a href="/developers/feeds/">Feeds</a> or <a href="/developers/source/#sign-in">Signing in</a>. An extension
-      that uses neither can stay on 5.0.
+      Move when you want <a href="/developers/feeds/">feeds</a> of the site's own or want to
+      <a href="/developers/requests/#sign-in">ask the user to sign in</a>. An extension that uses neither can stay on 5.0.
     </p>
   </Task>
 
   <Task id="build" title="Build against 5.1">
-    <p>
-      SDK 5.1 is built with Kotlin 2.5, and the Kotlin 2.3 that 5.0 extensions use can't read it: the build stops at
-      <code>incompatible version of Kotlin</code>. Move to Android Gradle Plugin 9.5.3, which compiles Kotlin itself, and drop the
-      Kotlin Android plugin and its <code>kotlin</code> block, since the JVM target now comes from <code>compileOptions</code>. The
-      serialization plugin at 2.5.0 sets which Kotlin compiles the project, as
-      <a href="/developers/project/#gradle">Gradle files</a> describes.
-    </p>
-    <p>
-      Move the SDK to <code>sdk-5.1.1</code> and start the release count over at <code>5.1.0</code>, as
-      <a href="/developers/project/#versions">Version numbers</a> describes. Release builds against <code>sdk-5.1.0</code> fail with
-      Android Gradle Plugin 9, which can't find <code>image-decoder-android</code>.
-    </p>
+    <p>Change the build file, and start the release count over at <code>5.1.0</code>:</p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
     <p>Android Gradle Plugin 9.5 needs Gradle 9.6 or newer, so move the wrapper as well:</p>
     <Snippet lang="shell" code={wrapper} />
     <p>
       In your store's index, set the extension's <code>extensionLib</code> to <code>"5.1"</code> along with its new version, as
-      <a href="/developers/store/#index">The index</a> describes.
+      <a href="/developers/store/#extension-fields">Fields of an extension</a> describes.
     </p>
+    <p>
+      <a href="/developers/project/#gradle">Add the Gradle files</a> and
+      <a href="/developers/project/#versions">Number your releases</a> say more about each entry.
+    </p>
+
+    <Topic id="kotlin-version" title="“incompatible version of Kotlin”">
+      <p>
+        The build stops with this while the serialization plugin is older than 2.5.0. SDK 5.1 is built with Kotlin 2.5, which the Kotlin
+        2.3 of 5.0 extensions can't read, and this plugin sets which Kotlin compiles the project.
+      </p>
+    </Topic>
+
+    <Topic id="kotlin-plugin" title="The Kotlin Android plugin goes away">
+      <p>
+        Android Gradle Plugin 9 compiles Kotlin itself. Remove the plugin and its <code>kotlin</code> block. The JVM target now comes from
+        <code>compileOptions</code>.
+      </p>
+    </Topic>
+
+    <Topic id="image-decoder" title="Release builds can't find image-decoder-android">
+      <p>
+        This happens with <code>sdk-5.1.0</code> and Android Gradle Plugin 9. Use <code>sdk-5.1.1</code>.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="compile-errors" title="Fix what no longer compiles">
@@ -90,19 +105,21 @@ const signIn = `
   </Task>
 
   <Task id="new" title="Use what 5.1 adds">
-    <h3>Ask the user to sign in</h3>
-    <p>
-      A source that told the user to log in through an error message can throw <code>SignInRequiredException</code> instead. Katari
-      then offers <strong>Sign in</strong> wherever the error shows, opens the page in WebView and tries again once the user comes back.
-      More in <a href="/developers/source/#sign-in">Signing in</a>.
-    </p>
-    <Snippet lang="kotlin" code={signIn} diff />
+    <Topic id="sign-in" title="Ask the user to sign in">
+      <p>
+        A source that told the user to log in through an error message can throw <code>SignInRequiredException</code> instead. Katari
+        then offers <strong>Sign in</strong> wherever the error shows, opens the page in WebView and tries again once the user comes back.
+        More in <a href="/developers/requests/#sign-in">Ask the user to sign in</a>.
+      </p>
+      <Snippet lang="kotlin" code={signIn} diff />
+    </Topic>
 
-    <h3>Offer feeds of the source's own</h3>
-    <p>
-      A site with its own lists of new releases or follows can offer them through <code>EntryFeedSource</code>. Katari pages them by item,
-      so they stay complete however far the user scrolls. More in <a href="/developers/feeds/">Feeds</a>.
-    </p>
+    <Topic id="feeds" title="Offer feeds of the source's own">
+      <p>
+        A site with its own lists of new releases or follows can offer them through <code>EntryFeedSource</code>. Katari pages them by item,
+        so they stay complete however far the user scrolls. More in <a href="/developers/feeds/">Feeds</a>.
+      </p>
+    </Topic>
   </Task>
 
   <p>

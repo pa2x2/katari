@@ -43,8 +43,9 @@ data class EntryScanlatorFilterState(
     val availableScanlators: Set<String>,
     val excludedScanlators: Set<String>,
 ) {
-    val active: Boolean
-        get() = availableScanlators.any(excludedScanlators::contains)
+    /** How many scanlators are hidden; an exclusion no chapter credits any more hides nothing. */
+    val hiddenCount: Int
+        get() = availableScanlators.count(excludedScanlators::contains)
 }
 
 sealed interface EntryScanlatorFilterStateResult {

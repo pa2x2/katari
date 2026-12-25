@@ -113,19 +113,19 @@ private class MediaToolbarMeasurePolicy(
 
         return layout(rowWidth, height) {
             var start = 0
-            var end = rowWidth
+            // Placed in order from there on, as Tab goes through them in the order they are placed in
+            var trailingStart = rowWidth - measured.indices.filter { slots[it].trailing }
+                .let { trailing -> trailing.sumOf { measured[it].width } + gapPx * (trailing.size - 1) }
             measured.forEachIndexed { index, placeable ->
                 if (!slots[index].trailing && placeable.width > 0) {
                     placeable.placeRelative(start, (height - placeable.height) / 2)
                     start += placeable.width + gapPx
                 }
             }
-            measured.indices.reversed().forEach { index ->
-                val placeable = measured[index]
+            measured.forEachIndexed { index, placeable ->
                 if (slots[index].trailing) {
-                    end -= placeable.width
-                    placeable.placeRelative(end, (height - placeable.height) / 2)
-                    end -= gapPx
+                    placeable.placeRelative(trailingStart, (height - placeable.height) / 2)
+                    trailingStart += placeable.width + gapPx
                 }
             }
         }

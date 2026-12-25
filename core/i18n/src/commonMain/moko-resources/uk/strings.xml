@@ -78,8 +78,6 @@
     <string name="ext_trust">Довірений</string>
     <string name="ext_untrusted">Ненадійне</string>
     <string name="action_uninstall">Видалити</string>
-    <string name="untrusted_extension">Ненадійне розширення</string>
-    <string name="untrusted_extension_message">Шкідливе розширення може зчитувати будь-які збережені облікові дані для входу або виконати довільний код. \n \nДовіряючи цьому розширенню, ви приймаєте ці ризики.</string>
     <string name="pref_show_page_number">Показувати номер сторінки</string>
     <string name="pref_crop_borders">Обрізати поля</string>
     <string name="pref_custom_brightness">Користувацька яскравість</string>
@@ -154,7 +152,6 @@
     <string name="show_chapter_number">Номер розділу</string>
     <string name="sort_by_source">За каталогом</string>
     <string name="download_unread">Непрочитані</string>
-    <string name="confirm_delete_chapters">Ви впевнені, що бажаєте видалити вибрані розділи?</string>
     <string name="completed">Завершене</string>
     <string name="title">Заголовок</string>
     <string name="error_category_exists">Категорія з таким іменем вже існує!</string>
@@ -174,7 +171,6 @@
     <string name="transition_no_next">Наступної частини немає</string>
     <string name="transition_no_previous">Попередньої частини немає</string>
     <string name="transition_pages_loading">Завантаження сторінок…</string>
-    <string name="transition_pages_error">Не вдалось завантажити сторінки %1$s</string>
     <string name="migration_dialog_what_to_include">Виберіть включені дані</string>
     <string name="action_copy">Копіювати</string>
     <string name="notification_cover_update_failed">Не вдалось оновити обкладинку</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Оновити</string>
-    <string name="ext_obsolete">Застарілий</string>
     <string name="pref_date_format">Формат дати</string>
     <string name="paused">Призупинено</string>
     <string name="label_more">Ще</string>
@@ -279,7 +274,6 @@
     <string name="tapping_inverted_vertical">Вертикально</string>
     <string name="tapping_inverted_horizontal">Горизонтально</string>
     <string name="tapping_inverted_none">Нічого</string>
-    <string name="unknown_author">Невідомий автор</string>
     <string name="requires_app_restart">Потрібен перезапуск застосунку, щоб зміни вступили в дію</string>
     <string name="label_network">Мережа</string>
     <string name="whats_new">Що новенького</string>
@@ -298,12 +292,9 @@
     <string name="also_set_chapter_settings_for_library">Також застосувати для усіх записів в моїй бібліотеці</string>
     <string name="confirm_set_chapter_settings">Ви впевнені, що бажаєте зберегти ці налаштування як основні?</string>
     <string name="chapter_settings">Налаштування розділу</string>
-    <string name="manga_from_library">З бібліотеки</string>
     <string name="action_search_settings">Налаштування пошуку</string>
-    <string name="pref_incognito_mode_summary">Призупиняє історію читання</string>
     <string name="pref_incognito_mode">Режим інкогніто</string>
     <string name="pref_clear_history">Очистити історію</string>
-    <string name="clear_history_confirmation">Ви впевнені? Всю історію буде втрачено.</string>
     <string name="clear_history_completed">Історію видалено</string>
     <string name="action_next_page">Наступна сторінка</string>
     <string name="action_previous_page">Попередня сторінка</string>
@@ -344,7 +335,6 @@
     <string name="notification_incognito_text">Вимкнути режим інкогніто</string>
     <string name="automatic_background">Авто</string>
     <string name="cancel_all_for_series">Скасувати для усієї серії</string>
-    <string name="error_no_match">Збігів не знайдено</string>
     <string name="source_unsupported">Джерело не підтримується</string>
     <string name="unread">Не прочитане</string>
     <string name="error_sharing_cover">Помилка відправлення обкладинки</string>
@@ -409,13 +399,10 @@
     <string name="empty_backup_error">Немає елементів у бібліотеці для резервування</string>
     <string name="webview_data_deleted">Дані WebView очищені</string>
     <string name="pref_clear_webview_data">Очистити дані WebView</string>
-    <string name="action_sort_last_manga_update">Остання перевірка оновлень</string>
     <string name="action_sort_unread_count">Кількість непрочитаного</string>
-    <string name="pref_reset_viewer_flags_summary">Скидує режим читання та орієнтацію всіх серій</string>
     <string name="theme_lavender">Лаванда</string>
     <string name="description_placeholder">Без опису</string>
     <string name="pref_reset_viewer_flags">Скинути налаштування читалки для кожної серії</string>
-    <string name="pref_reset_viewer_flags_success">Скидання всіх налаштувань</string>
     <string name="custom_cover">Користувацька обкладинка</string>
     <string name="pref_reset_viewer_flags_error">Не вдалось скинути налаштування</string>
     <string name="empty_screen">Йой, трапилась халепа</string>
@@ -430,23 +417,18 @@
     <string name="action_close">Закрити</string>
     <string name="update_check_open">Відкрити на GitHub</string>
     <string name="internal_error">InternalError: Перевірте журнал халеп задля додаткової інформації</string>
-    <string name="delete_category_confirmation">Чи бажаєте ви видалити категорію \"%s\"?</string>
-    <string name="delete_category">Видалити категорію</string>
     <string name="appwidget_updates_description">Переглянути нещодавно оновлені записи бібліотеки</string>
     <string name="appwidget_unavailable_locked">Віджет не доступний при ввімкненому блокуванні застосунку</string>
     <string name="pref_user_agent_string">Типовий user agent</string>
-    <string name="action_remove_everything">Видалити все</string>
     <string name="pref_reset_user_agent_string">Скинути типовий user agent</string>
     <string name="multi_lang">Багатомовне</string>
     <string name="updates_last_update_info">Останнє оновлення бібліотеки: %s</string>
     <string name="download_ahead">Завантажувати наперед</string>
-    <string name="remove_manga">Ви збираєтесь видалити \"%s\" з вашої бібліотеки</string>
     <string name="theme_tidalwave">Приливна Хвиля</string>
     <string name="are_you_sure">Ви впевнені?</string>
     <string name="update_already_running">Оновлення вже розпочато</string>
     <string name="popular">Популярне</string>
     <string name="pref_reader_summary">Режим читання, відображення, навігація</string>
-    <string name="pref_browse_summary">Джерела, розширення, глобальний пошук</string>
     <string name="pref_backup_summary">Ручне та автоматичне резервування, сховище</string>
     <string name="crash_screen_title">Ой!</string>
     <string name="crash_screen_restart_application">Перезапустити застосунок</string>
@@ -507,7 +489,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Використання батареї на фоні</string>
     <string name="onboarding_permission_notifications">Дозвіл на сповіщення</string>
     <string name="onboarding_permission_notifications_description">Отримувати сповіщення про оновлення бібліотек та інше.</string>
-    <string name="manga_interval_expected_update">Нові розділи передбачено будуть випущені приблизно в %1$s, перевіряючи кожні %2$s.</string>
     <string name="onboarding_storage_help_info">Оновлюєтесь з попередньої версії і не впевнені яку обрати? Перегляньте гайд по сховищу для додаткової інформації.</string>
     <string name="onboarding_storage_help_action">Гайд по сховищу</string>
     <string name="manga_interval_custom_amount">Своя частота оновлення:</string>
@@ -516,7 +497,6 @@
     <string name="pref_storage_location">Місце сховища</string>
     <string name="onboarding_permission_action_grant">Отримати</string>
     <string name="manga_interval_expected_update_soon">Незабаром</string>
-    <string name="ext_revoke_trust">Скинути довірені невідомі розширення</string>
     <string name="selected">Обрано</string>
     <string name="not_selected">Не обрано</string>
     <string name="action_menu_overflow_description">Більше опцій</string>
@@ -559,7 +539,6 @@
     <string name="pref_flash_style_black">Чорний</string>
     <string name="library_exported">Бібліотеку експортовано</string>
     <string name="possible_duplicates_title">Можливі копії</string>
-    <string name="pref_incognito_mode_extension_summary">Призупинити історію читання для розширення</string>
     <string name="file_picker_uri_permission_unsupported">Не вдалося отримати постійний доступ до теки. Програма може поводитися непередбачувано.</string>
     <string name="notes_placeholder">Сподобалась частина, де…</string>
     <string name="upcoming_guide">Інструкції до наступних розділів</string>
@@ -570,7 +549,6 @@
     <string name="library_list">Список бібліотеки</string>
     <string name="action_webview_close_tab">Закрити вкладку</string>
     <string name="theme_catppuccin">Catppuccin</string>
-    <string name="pref_display_images_description">Рендерити зображення в описах манґи</string>
     <string name="pref_hardware_bitmap_threshold">Користувацький поріг апаратного растра</string>
     <string name="pref_hardware_bitmap_threshold_summary">Якщо читалка завантажує порожнє зображення, поступово зменшувати поріг.\nВибрано: %s</string>
     <string name="pref_hardware_bitmap_threshold_default">За замовчуванням (%d)</string>

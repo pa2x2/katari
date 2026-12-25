@@ -43,6 +43,10 @@ class EntryDownloadRuntimeFeatureTest {
         return DefaultEntryDownloadRuntimeFeature(
             applicableTypes = setOf(EntryType.BOOK),
             interaction = DefaultEntryInteractions(downloadProcessors = mapOf(EntryType.BOOK to processor)).download,
+            conditions = mockk {
+                every { requested } returns flowOf(true)
+                every { hold } returns flowOf(null)
+            },
             chapterRepository = mockk(),
             scope = scope,
         )
@@ -54,7 +58,7 @@ class EntryDownloadRuntimeFeatureTest {
             every { isInitializing } returns flowOf(false)
             every { isRunning } returns flowOf(true)
             every { queueState } returns queue
-            every { events } returns emptyFlow()
+            every { warnings } returns emptyFlow()
             every { updates() } returns emptyFlow()
         }
     }

@@ -41,11 +41,11 @@ internal fun LibrarySortPage(
             LibrarySort.Type.Alphabetical,
             LibrarySort.Type.TotalChapters.takeIf { progressSummaryAvailable },
             LibrarySort.Type.LastRead.takeIf { progressSummaryAvailable },
-            LibrarySort.Type.LastUpdate,
             LibrarySort.Type.UnreadCount.takeIf { progressSummaryAvailable },
             LibrarySort.Type.LatestChapter,
             LibrarySort.Type.ChapterFetchDate,
             LibrarySort.Type.DateAdded,
+            LibrarySort.Type.Rating,
             LibrarySort.Type.Random,
         ).map { it.label to it }
     }
@@ -77,18 +77,10 @@ internal fun LibrarySortPage(
                         title = stringResource(titleRes),
                         descending = sortDescending.takeIf { sortingMode == mode },
                         onClick = {
-                            val isTogglingDirection = sortingMode == mode
                             val direction = when {
-                                isTogglingDirection -> if (sortDescending) {
-                                    LibrarySort.Direction.Ascending
-                                } else {
-                                    LibrarySort.Direction.Descending
-                                }
-                                else -> if (sortDescending) {
-                                    LibrarySort.Direction.Descending
-                                } else {
-                                    LibrarySort.Direction.Ascending
-                                }
+                                sortingMode != mode -> mode.firstDirection
+                                sortDescending -> LibrarySort.Direction.Ascending
+                                else -> LibrarySort.Direction.Descending
                             }
                             viewModel.setSort(category, mode, direction)
                         },

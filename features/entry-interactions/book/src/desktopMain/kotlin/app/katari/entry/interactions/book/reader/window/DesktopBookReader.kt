@@ -68,19 +68,19 @@ internal class DesktopBookReader(
         // Kept by the screen showing the reader, which leaves composition while a screen opened over it shows. A
         // window's reader never outlives the app, so nothing is restored into it.
         val retainedSessions = viewModel { BookDocumentReaderSessionViewModel(SavedStateHandle()) }
-        var opened by remember(request) { mutableStateOf<OpenedBook?>(null) }
+        var opened by remember(request) {
+            // Back from a screen opened over it, the reader takes up its retained sessions as Android's recreated
+            // activity does, without going through the open flow again
+            val retained = OpenedBook(BookReaderRequest(request.entryId, request.chapterId), sessionToken = null)
+                .takeIf { retainedSessions.currentSession() != null }
+            mutableStateOf(retained)
+        }
         ViewerFullScreen(LocalWindowFullScreen.current) {
             val book = opened
-            when {
-                // Back from a screen opened over it, the reader takes up its retained sessions as Android's recreated
-                // activity does, without opening the book again.
-                book != null || retainedSessions.currentSession() != null -> Reader(
-                    book ?: OpenedBook(BookReaderRequest(request.entryId, request.chapterId), sessionToken = null),
-                    retainedSessions,
-                    context,
-                    latestNavigation,
-                )
-                else -> OpenFlow(request, context, latestNavigation) { opened = it }
+            if (book != null) {
+                Reader(book, retainedSessions, context, latestNavigation)
+            } else {
+                OpenFlow(request, context, latestNavigation) { opened = it }
             }
         }
     }
@@ -137,10 +137,13 @@ internal class DesktopBookReader(
                     webViewActions = webViewActions.offered,
                     showMessage = { message -> messages.show(message) },
                     onClose = navigation::close,
+                    onOpenEntry = { navigation.openEntry(book.request.entryId) },
+                    onOpenRelated = navigation::openRelatedEntry,
                     onChildWebViewAction = { action, resolution, title ->
                         webViewActions.perform(context, action, resolution, title)
                     },
                     onOpenDefaultSettings = navigation::openReaderSettings,
+                    onOpenTextRules = navigation::openTextRules,
                     onReopen = {
                         reopening.value = true
                         generation++
@@ -171,7 +174,7 @@ internal class DesktopBookReader(
             )
             ReportScreenTitle(
                 controller.readerState?.let { state ->
-                    "${state.entryTitle} · ${state.window.current.name}"
+                    if (state.singleTitle) state.entryTitle else "${state.entryTitle} · ${state.window.current.name}"
                 },
             )
             val state = controller.readerState
@@ -198,7 +201,7 @@ internal class DesktopBookReader(
 /** The chapter the reader opens, and the session the open flow prepared for it, claimed with [sessionToken]. */
 private data class OpenedBook(val request: BookReaderRequest, val sessionToken: String?)
 
-/** Set as the reader reopens for new text rules, which saved where it was already. */
+/** Set as the reader reopens for changed text rules, which saved where it was already. */
 private class ReopenFlag {
     var value = false
 }

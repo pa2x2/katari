@@ -12,6 +12,7 @@ import app.katari.video.engine.spi.tracks.VideoTrack
 import app.katari.video.engine.spi.tracks.VideoTrackGroup
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
+import app.katari.video.engine.spi.tracks.externalAudioPosition
 
 internal fun Tracks.toVideoTracks(): VideoTracks = VideoTracks(
     groups.map { group ->
@@ -63,10 +64,17 @@ internal fun TrackSelectionParameters.with(selection: VideoTrackSelection, track
 
 internal fun TrackSelectionParameters.with(selection: AudioTrackSelection, tracks: Tracks): TrackSelectionParameters {
     val builder = buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO)
-    if (selection is AudioTrackSelection.Group) {
-        val group = tracks.groups.getOrNull(selection.groupIndex)
-        val supported = group?.let { (0 until it.length).filter(it::isTrackSupported) }.orEmpty()
-        tracks.override(selection.groupIndex, supported)?.let(builder::setOverrideForType)
+    val groupIndex = when (selection) {
+        AudioTrackSelection.Default -> null
+        is AudioTrackSelection.Group -> selection.groupIndex
+        is AudioTrackSelection.External -> tracks.groups.indexOfFirst { group ->
+            group.type == C.TRACK_TYPE_AUDIO &&
+                externalAudioPosition(group.getTrackFormat(0).id) == selection.position
+        }
+    }
+    groupIndex?.let(tracks.groups::getOrNull)?.let { group ->
+        val supported = (0 until group.length).filter(group::isTrackSupported)
+        tracks.override(groupIndex, supported)?.let(builder::setOverrideForType)
     }
     return builder.build()
 }

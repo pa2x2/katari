@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.layout
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -12,10 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
+import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * [content], a lazy grid scrolled by [state], with the scrollbar of a window worked with a mouse at its end edge,
@@ -80,16 +86,18 @@ private fun ScrollbarOverlay(
 /**
  * [content], a row scrolled sideways by [state], with a scrollbar along its bottom edge in a window worked with a
  * mouse, where the vertical wheel scrolls the row too (see [verticalWheelScrollsRow]). [modifier] places the row in its
- * parent and [content] is handed what it must apply to itself, as the scrollbar needs a frame around the row. A touch
- * window gets [content] with [modifier] as it is.
+ * parent and [content] is handed what it must apply to itself, as the scrollbar needs a frame around the row. The
+ * scrollbar sits under the row: [ownMargin] is the room the row already leaves under what it holds. A touch window gets
+ * [content] with [modifier] as it is.
  */
 @Composable
 internal fun HorizontalScrollbarFrame(
     state: LazyListState,
     modifier: Modifier,
+    ownMargin: Dp = KatariTheme.sizes.none,
     content: @Composable (Modifier) -> Unit,
 ) {
-    HorizontalScrollbarOverlay(state, modifier, scrollbar = { source, modifier ->
+    HorizontalScrollbarOverlay(state, modifier, ownMargin, scrollbar = { source, modifier ->
         RowScrollbar(state, source, modifier)
     }, content = content)
 }
@@ -99,9 +107,10 @@ internal fun HorizontalScrollbarFrame(
 internal fun HorizontalScrollbarFrame(
     state: ScrollState,
     modifier: Modifier,
+    ownMargin: Dp = KatariTheme.sizes.none,
     content: @Composable (Modifier) -> Unit,
 ) {
-    HorizontalScrollbarOverlay(state, modifier, scrollbar = { source, modifier ->
+    HorizontalScrollbarOverlay(state, modifier, ownMargin, scrollbar = { source, modifier ->
         RowScrollbar(state, source, modifier)
     }, content = content)
 }
@@ -110,30 +119,43 @@ internal fun HorizontalScrollbarFrame(
 private fun HorizontalScrollbarOverlay(
     state: ScrollableState,
     modifier: Modifier,
+    ownMargin: Dp,
     scrollbar: @Composable (MutableInteractionSource, Modifier) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    if (!LocalWindowHasMouse.current) {
-        content(modifier)
-        return
-    }
-    val reveal = rememberScrollbarReveal(state)
-    Box(
-        modifier = modifier.verticalWheelScrollsRow(state).revealsScrollbar(reveal),
-        propagateMinConstraints = true,
-    ) {
-        content(Modifier)
-        Box(modifier = Modifier.matchParentSize()) {
-            scrollbar(
-                reveal.interactionSource,
-                Modifier
-                    .scrollbarReveal(reveal)
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth(),
-            )
+    // The bars a list around the row keeps clear of are over its top and bottom, not beside the row
+    CompositionLocalProvider(LocalBringIntoViewSpec provides RowBringIntoViewSpec) {
+        if (!LocalWindowHasMouse.current) {
+            content(modifier)
+            return@CompositionLocalProvider
+        }
+        val reveal = rememberScrollbarReveal(state)
+        Box(
+            modifier = modifier.verticalWheelScrollsRow(state).revealsScrollbar(reveal),
+            propagateMinConstraints = true,
+        ) {
+            // A row too short to scroll has no scrollbar to keep clear of
+            val scrolls = state.canScrollForward || state.canScrollBackward
+            // A row may leave more room of its own than the scrollbar takes
+            val missingRoom = (RowScrollbarRoom - ownMargin).coerceAtLeast(0.dp)
+            content(if (scrolls) Modifier.padding(bottom = missingRoom) else Modifier)
+            Box(modifier = Modifier.matchParentSize()) {
+                scrollbar(
+                    reveal.interactionSource,
+                    Modifier
+                        .scrollbarReveal(reveal)
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(),
+                )
+            }
         }
     }
 }
+
+private object RowBringIntoViewSpec : BringIntoViewSpec
+
+// A row's scrollbar with the gap around it
+private val RowScrollbarRoom = 12.dp
 
 /**
  * A desktop scrollbar, dragged or clicked to scroll, which reports the pointer resting on it and dragging it through

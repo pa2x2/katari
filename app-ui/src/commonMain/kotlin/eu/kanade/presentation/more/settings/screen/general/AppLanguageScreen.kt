@@ -14,7 +14,7 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChoiceRow
-import app.katari.presentation.kit.list.RowGroupGap
+import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -75,7 +75,12 @@ class AppLanguageScreen : Screen() {
             }
             RowList(contentPadding = contentPadding) {
                 rowGroupItems(systemDefault, key = Language::langTag) { LanguageRow(it, currentLanguage, onSelect) }
-                item { RowGroupGap() }
+                item {
+                    RowGroupNote(
+                        text = stringResource(MR.strings.app_language_translated_share, AppTranslatedPercent),
+                        showIcon = true,
+                    )
+                }
                 rowGroupItems(languages, key = Language::langTag) { LanguageRow(it, currentLanguage, onSelect) }
             }
         }

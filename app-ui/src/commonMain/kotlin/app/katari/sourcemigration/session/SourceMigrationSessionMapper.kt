@@ -42,6 +42,7 @@ internal fun Source_migration_sessions.toDomain(
         completedAt = completed_at,
         groups = groups,
         items = items,
+        extensionName = extension_name,
     )
 }
 
@@ -105,6 +106,7 @@ internal fun Source_migration_items.toDomain(): SourceMigrationSessionItem {
         errorCode = error_code,
         errorMessage = error_message,
         updatedAt = updated_at,
+        joinsSeries = joins_series,
     )
 }
 

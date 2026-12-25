@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import app.katari.sync.ui.download.LocalDownloadElsewhere
 import app.katari.sync.ui.download.label
@@ -26,19 +27,24 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The bar of actions on selected chapters or episodes, as an entry's chapter list and Updates show it. */
+/**
+ * The bar of actions on selected chapters or episodes, as an entry's chapter list and Updates show it. [overEndPane] says
+ * the list is the end one of two panes.
+ */
 @Composable
 fun EntryBottomActionMenu(
     visible: Boolean,
     actions: SelectionActions,
     modifier: Modifier = Modifier,
+    overEndPane: Boolean = false,
 ) {
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
+        enter = expandVertically(motion.move(), expandFrom = Alignment.Bottom),
+        exit = shrinkVertically(motion.move(), shrinkTowards = Alignment.Bottom),
     ) {
-        SelectionActionBar(actions = actions, modifier = modifier)
+        SelectionActionBar(actions = actions, modifier = modifier, overEndPane = overEndPane)
     }
 }
 
@@ -62,6 +68,7 @@ fun chapterSelectionActions(
     onMarkPreviousAsReadClicked: (() -> Unit)? = null,
     onDownloadClicked: (() -> Unit)? = null,
     onDeleteClicked: (() -> Unit)? = null,
+    deletesSeveral: Boolean = false,
     workActions: List<ItemAction> = emptyList(),
     workOverflow: List<ItemAction> = emptyList(),
     downloadElsewhere: DownloadElsewhereRequest? = null,
@@ -88,7 +95,7 @@ fun chapterSelectionActions(
         },
     ) + workActions + listOfNotNull(
         onDeleteClicked?.let {
-            ItemAction(stringResource(MR.strings.action_delete), MaterialSymbols.Rounded.Delete, it)
+            ItemAction(stringResource(deleteDownloadsLabel(deletesSeveral)), MaterialSymbols.Rounded.Delete, it)
         },
     )
     val elsewhere = LocalDownloadElsewhere.current

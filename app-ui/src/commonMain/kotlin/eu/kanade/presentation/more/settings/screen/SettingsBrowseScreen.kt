@@ -16,10 +16,14 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.presentation.entry.components.label
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.browse.longpress.browseLongPressPrioritySummary
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.SingleTitlesScreen
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.labelRes
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -68,6 +72,7 @@ class SettingsBrowseScreen : SearchableSettings() {
             getBrowseBehaviorGroup(
                 customPreferences = customPreferences,
                 onOpenLongPressActions = { navigator.push(BrowseLongPressActionsScreen()) },
+                onOpenSingleTitles = { navigator.push(SingleTitlesScreen()) },
             ),
             getPreviewGroup(
                 settings = entryPreviewFeature.settings,
@@ -124,6 +129,21 @@ class SettingsBrowseScreen : SearchableSettings() {
                         }
                     },
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = sourcePreferences.highestContentRating,
+                    entries = EntryContentRating.entries.associateWith { it.label() },
+                    title = stringResource(MR.strings.pref_highest_content_rating),
+                    onValueChanged = { newValue ->
+                        if (newValue > sourcePreferences.highestContentRating.get()) {
+                            authentication.authenticate(
+                                context = context,
+                                title = context.stringResource(MR.strings.pref_highest_content_rating),
+                            )
+                        } else {
+                            true
+                        }
+                    },
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = sourcePreferences.applyContentWarningsToInstalled,
                     title = stringResource(MR.strings.pref_apply_content_warnings_to_installed),
@@ -148,8 +168,10 @@ class SettingsBrowseScreen : SearchableSettings() {
     private fun getBrowseBehaviorGroup(
         customPreferences: CustomPreferences,
         onOpenLongPressActions: () -> Unit,
+        onOpenSingleTitles: () -> Unit,
     ): Preference.PreferenceGroup {
         val storedPriority by customPreferences.browseLongPressActionPriority.collectAsState()
+        val singleTitleOpening by customPreferences.singleTitleOpening.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_behavior),
@@ -157,9 +179,16 @@ class SettingsBrowseScreen : SearchableSettings() {
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(platformPresentation.browseLongPressPriorityLabel),
                     subtitle = browseLongPressPrioritySummary(storedPriority),
-                    isProfileSpecific = true,
+                    storedPreference = customPreferences.browseLongPressActionPriority,
                     opensPage = true,
                     onClick = onOpenLongPressActions,
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.single_titles),
+                    subtitle = stringResource(singleTitleOpening.labelRes),
+                    storedPreference = customPreferences.singleTitleOpening,
+                    opensPage = true,
+                    onClick = onOpenSingleTitles,
                 ),
             ),
         )

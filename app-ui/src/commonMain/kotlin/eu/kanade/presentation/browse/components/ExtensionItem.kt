@@ -46,7 +46,7 @@ internal fun ExtensionItem(
     onClickItemSecondaryAction: (Extension) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (extension, installStep) = item
+    val (extension, installStep, sourcesTurnedOff) = item
     val store = when (extension) {
         is Extension.Available -> extension.store
         is Extension.Installed -> extension.store
@@ -70,7 +70,7 @@ internal fun ExtensionItem(
         },
         onClick = { onClickItem(extension) },
         onLongClick = { onLongClickItem(extension) },
-        below = { ExtensionItemDetails(extension = extension, installStep = installStep) },
+        below = { ExtensionItemDetails(extension, installStep, sourcesTurnedOff) },
     )
 }
 
@@ -84,7 +84,12 @@ internal fun ExtensionItemIcon(
     installStep: InstallStep,
 ) {
     val idle = installStep.isCompleted()
-    val iconShown by animateFloatAsState(targetValue = if (idle) 1f else 0f, label = "iconShown")
+    val motion = KatariTheme.motion
+    val iconShown by animateFloatAsState(
+        targetValue = if (idle) 1f else 0f,
+        animationSpec = motion.fade(),
+        label = "iconShown",
+    )
     Box(contentAlignment = Alignment.Center) {
         // Stays laid out while hidden, so the row keeps its height and the indicator its size
         LocalAppUiGraph.current.sourceRows.ExtensionIcon(
@@ -95,8 +100,8 @@ internal fun ExtensionItemIcon(
         AnimatedVisibility(
             visible = !idle,
             modifier = Modifier.matchParentSize(),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
         ) {
             LoadingIndicator(modifier = Modifier.fillMaxSize())
         }
@@ -108,6 +113,7 @@ internal fun ExtensionItemIcon(
 private fun ExtensionItemDetails(
     extension: Extension,
     installStep: InstallStep,
+    sourcesTurnedOff: Boolean,
 ) {
     val compatibility = LocalAppUiGraph.current.extensionCompatibility
     val details = buildList {
@@ -150,6 +156,7 @@ private fun ExtensionItemDetails(
         },
         (extension as? Extension.Loaded)?.sourceConflicts?.takeIf { it.isNotEmpty() }
             ?.let { MR.strings.ext_source_conflict to ContentTone.Warning },
+        (MR.strings.ext_sources_turned_off to ContentTone.Secondary).takeIf { sourcesTurnedOff },
         (MR.strings.ext_not_signed to ContentTone.Secondary).takeIf { extension.isFile },
         extension.contentWarning.label?.takeIf { it.onRows }?.let { it.title to it.tone },
     )

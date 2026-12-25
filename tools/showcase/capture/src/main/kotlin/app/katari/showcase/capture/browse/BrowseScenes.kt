@@ -5,7 +5,9 @@ package app.katari.showcase.capture.browse
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.HomeTab
+import app.katari.showcase.capture.ShowcaseDevice.appId
 import app.katari.showcase.capture.ShowcaseDevice.capture
+import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
 import app.katari.showcase.capture.ShowcaseDevice.enterText
 import app.katari.showcase.capture.ShowcaseDevice.find
@@ -13,7 +15,9 @@ import app.katari.showcase.capture.ShowcaseDevice.pressKeyboardAction
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.scrollToTop
 import app.katari.showcase.capture.ShowcaseDevice.settle
+import app.katari.showcase.capture.ShowcaseDevice.shell
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.cover
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
@@ -33,8 +37,8 @@ class BrowseScenes {
         pressKeyboardAction()
         tap(By.text("All"))
         // Sources move to the top as their results arrive, so the list settles once the slowest ones are in.
-        find(By.text("Sintel"))
-        scrollTo(By.textStartsWith("The War of the Worlds"))
+        find(cover("Sintel"))
+        scrollTo(By.descStartsWith("The War of the Worlds"))
         settle()
         // The results' top, then one held drag past the film to the comics in both languages and the books under them;
         // where a swipe stopped differs from run to run.
@@ -47,10 +51,23 @@ class BrowseScenes {
     @Test
     fun extensions() {
         openProfile("Personal")
+        addExtensionStore()
         openTab(HomeTab.Browse)
         tap(By.text("Extensions"))
         find(By.text("Showcase"))
+        find(By.text(STORE_NAME))
         capture("extensions")
+    }
+
+    /** Adds the store the showcase extension counts as coming from, by its link, as people add theirs. */
+    private fun addExtensionStore() {
+        shell(
+            "am start -a android.intent.action.VIEW -d katari://extension-store?url=$STORE_INDEX " +
+                "-n $appId/eu.kanade.tachiyomi.ui.main.MainActivity",
+        )
+        tap(By.text("Add"))
+        find(By.text(STORE_NAME))
+        device.pressBack()
     }
 
     @Test
@@ -65,5 +82,9 @@ class BrowseScenes {
     private companion object {
         // Of the screen's height: the film's source goes under the filter chips and the next source takes its place.
         const val RESULTS_FRAMING = 0.32f
+
+        // tools/showcase/pipeline/device/extension-store.ts, on the content server.
+        const val STORE_INDEX = "http://127.0.0.1:8571/extension-store.json"
+        const val STORE_NAME = "Showcase extensions"
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -27,6 +28,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
+import tachiyomi.domain.entry.model.DuplicateMatchReason
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -84,7 +86,7 @@ fun MergeTargetPickerSheet(
                         rowGroupItems(likely, key = { "likely-${it.target.id}" }) { match ->
                             MergeTargetRow(
                                 entry = match.target.entry,
-                                reasons = match.reasons.map { it.label(entryType) },
+                                reasons = match.reasons,
                                 onClick = { onSelectTarget(match.target.id) },
                             )
                         }
@@ -108,7 +110,7 @@ fun MergeTargetPickerSheet(
 @Composable
 private fun MergeTargetRow(
     entry: MergeEditorEntry,
-    reasons: List<String>,
+    reasons: List<DuplicateMatchReason>,
     onClick: () -> Unit,
 ) {
     CoverRow(
@@ -135,7 +137,7 @@ private fun MergeTargetRow(
         )
         if (reasons.isNotEmpty()) {
             Text(
-                text = reasons.joinToString(" · "),
+                text = reasons.label(),
                 role = TextRole.Supporting,
                 tone = ContentTone.Primary,
                 maxLines = 1,

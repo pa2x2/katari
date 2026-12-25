@@ -1,20 +1,27 @@
 package app.katari.presentation.kit.list
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.selection.secondaryClick
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.Preference
 
 /**
  * What the app shows after the title of a row that edits a setting, such as whether the setting syncs. Rows given the
- * setting they edit ([SettingsRow], [ToggleRow], [SliderRow], [StepperRow], [ChipsRow]) draw it on their title's line,
- * in Settings and in the readers' and players' sheets alike; where the app provides none, they show their title alone.
+ * setting they edit ([SettingsRow], [ToggleRow], [SliderRow], [StepperRow], [ChipsRow], [ControlRow],
+ * [ThemeChoiceRow]) draw it on their title's line, as do the headers of groups, sheets, drawers and app bars given one,
+ * in Settings and wherever else a setting is changed; where the app provides none, they show their title alone.
  * A mark opens what it stands for, such as the setting's sync choice; a right-click anywhere on the row opens it too.
  */
 interface SettingMarks {
@@ -41,6 +48,19 @@ internal class RowSettingMark(
     val rowModifier: Modifier,
     val reset: (@Composable () -> Unit)?,
 )
+
+/** [title] with its row's [mark] after it, and at its end the button that drops an overriding value. */
+@Composable
+internal fun MarkedTitleLine(title: String, mark: RowSettingMark, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.weight(1f)) { RowTitle(title, mark.titleSuffix) }
+        mark.reset?.invoke()
+    }
+}
 
 /**
  * [suffix] followed by [setting]'s marks, for a title in [role]'s text: the dot of a value of its own here, then the

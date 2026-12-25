@@ -18,17 +18,19 @@ import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.sampleProgress
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.entry.DownloadAction
+import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryDownloadChoices
 import eu.kanade.presentation.entry.components.toChoices
+import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
@@ -41,15 +43,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
-import logcat.LogPriority
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
-import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
@@ -69,11 +70,13 @@ class EntryChapterDownloads(
     @Assisted private val members: EntryMembers,
     @Assisted private val selection: EntryChapterSelection,
     @Assisted private val library: EntryLibraryModel,
+    @Assisted private val deletion: ChapterDeletion,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
     private val entryDownloadOptionsFeature: EntryDownloadOptionsFeature,
     private val entryRepository: EntryRepository,
     private val olderChapters: EntryOlderChapters,
+    private val failureMessages: DownloadFailureMessages,
 ) {
 
     @AssistedFactory
@@ -86,17 +89,22 @@ class EntryChapterDownloads(
             members: EntryMembers,
             selection: EntryChapterSelection,
             library: EntryLibraryModel,
+            deletion: ChapterDeletion,
         ): EntryChapterDownloads
     }
 
     private val optionsSheetState = MutableStateFlow<EntryDownloadOptionsSheet?>(null)
     val optionsSheet: StateFlow<EntryDownloadOptionsSheet?> = optionsSheetState.asStateFlow()
 
-    private var optionsReloadJob: Job? = null
+    /** Lists the open sheet's options, for as long as more becomes known about them. */
+    private var optionsJob: Job? = null
 
     // Progress ticks often, so only the download indicators that read it recompose instead of every tick rebuilding
     // the chapter list
     private val downloadProgress = mutableStateMapOf<Long, Int>()
+
+    // Worded as it arrives, since the words can depend on the connection there was then
+    private val downloadFailures = mutableStateMapOf<Long, String>()
 
     private val isFavorited: Boolean
         get() = state.loaded?.entry?.favorite ?: false
@@ -115,6 +123,9 @@ class EntryChapterDownloads(
     }
 
     fun progress(chapterId: Long): Int = downloadProgress[chapterId] ?: 0
+
+    /** Why the chapter's download failed; null unless it did. */
+    fun failure(chapterId: Long): String? = downloadFailures[chapterId]
 
     /** [chapters] of [entry] or its members as list items, with their download states. */
     suspend fun chapterItems(chapters: List<EntryChapter>, entry: Entry): List<EntryChapterList.Item> {
@@ -141,7 +152,7 @@ class EntryChapterDownloads(
                 activeDownload != null -> activeDownload.state
                 else -> EntryDownloadState.NOT_DOWNLOADED
             }
-            activeDownload?.let(::updateDownloadProgress)
+            activeDownload?.let(::updateDownloadDetails)
 
             EntryChapterList.Item(
                 chapter = chapter,
@@ -162,36 +173,36 @@ class EntryChapterDownloads(
         }
 
         optionsSheetState.value = EntryDownloadOptionsSheet(items = items, startNow = startNow, choices = null)
-        scope.launchIO {
-            when (
-                val resolution = entryDownloadOptionsFeature.resolve(
-                    context,
-                    loaded.entry,
-                    items.first().chapter,
-                    selection = null,
-                )
-            ) {
-                is EntryDownloadOptionsResolution.Resolved -> optionsSheetState.update { sheet ->
-                    if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
-                    sheet.copy(choices = resolution.options.toChoices())
-                }
-                EntryDownloadOptionsResolution.ContextuallyUnavailable,
-                EntryDownloadOptionsResolution.Inapplicable,
-                -> {
-                    var stillCurrent = false
-                    optionsSheetState.update { sheet ->
+        optionsJob?.cancel()
+        optionsJob = scope.launchIO {
+            entryDownloadOptionsFeature.resolve(
+                context,
+                items.first().entry,
+                items.first().chapter,
+                selection = null,
+            ).collect { resolution ->
+                when (resolution) {
+                    is EntryDownloadOptionsResolution.Resolved -> optionsSheetState.update { sheet ->
                         if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
-                        stillCurrent = true
-                        null
+                        sheet.listing(resolution.options, reload = null)
                     }
-                    if (stillCurrent) queue(items, startNow)
+                    EntryDownloadOptionsResolution.ContextuallyUnavailable,
+                    EntryDownloadOptionsResolution.Inapplicable,
+                    -> {
+                        var stillCurrent = false
+                        optionsSheetState.update { sheet ->
+                            if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
+                            stillCurrent = true
+                            null
+                        }
+                        if (stillCurrent) queue(items, startNow)
+                    }
                 }
             }
         }
     }
 
     fun selectOption(groupKey: String, optionKey: String?) {
-        val entry = state.loaded?.entry ?: return
         var listing: Pair<EntryDownloadOptionsSheet, EntryDownloadChoices.Reload>? = null
         optionsSheetState.update { sheet ->
             val choices = sheet?.choices ?: return@update sheet
@@ -200,21 +211,20 @@ class EntryChapterDownloads(
             sheet.copy(choices = picked)
         }
         val (sheet, reload) = listing ?: return
-        optionsReloadJob?.cancel()
-        optionsReloadJob = scope.launchIO {
-            val resolution = entryDownloadOptionsFeature.resolve(
+        optionsJob?.cancel()
+        optionsJob = scope.launchIO {
+            entryDownloadOptionsFeature.resolve(
                 context,
-                entry,
+                sheet.items.first().entry,
                 sheet.items.first().chapter,
                 EntryDownloadOptionSelection(reload.picks),
-            )
-            // The sheet opened with options, so getting none now means the source couldn't list them.
-            val options = (resolution as? EntryDownloadOptionsResolution.Resolved)?.options
-                ?: EntryDownloadOptions(groups = emptyList(), listingFailed = true)
-            optionsSheetState.update { current ->
-                val choices = current?.choices
-                if (current?.items != sheet.items || choices?.reload != reload) return@update current
-                current.copy(choices = choices.reloaded(options))
+            ).collect { resolution ->
+                // The sheet opened with options, so getting none now means the source couldn't list them.
+                val options = (resolution as? EntryDownloadOptionsResolution.Resolved)?.options
+                    ?: EntryDownloadOptions(groups = emptyList(), listingFailed = true)
+                optionsSheetState.update { current ->
+                    if (current == null || current.items != sheet.items) current else current.listing(options, reload)
+                }
             }
         }
     }
@@ -227,6 +237,7 @@ class EntryChapterDownloads(
     }
 
     fun dismissOptions() {
+        optionsJob?.cancel()
         optionsSheetState.value = null
     }
 
@@ -235,13 +246,8 @@ class EntryChapterDownloads(
         action: ChapterDownloadAction,
     ) {
         when (action) {
-            ChapterDownloadAction.START -> {
+            ChapterDownloadAction.START, ChapterDownloadAction.RETRY -> {
                 start(items, false)
-                if (items.any { it.downloadState == EntryDownloadState.ERROR }) {
-                    val _ = entryDownloadActionFeature.retry(
-                        items.map { EntryDownloadActionRequest.forEntry(it.entry) },
-                    )
-                }
             }
             ChapterDownloadAction.START_NOW -> {
                 start(items, true)
@@ -251,7 +257,7 @@ class EntryChapterDownloads(
                 cancel(chapterId)
             }
             ChapterDownloadAction.DELETE -> {
-                delete(items.map { it.chapter })
+                deletion.deleteDownloads(items.toWorkItems())
             }
         }
     }
@@ -264,8 +270,8 @@ class EntryChapterDownloads(
     }
 
     /** The chapters [action] picks for another device to download, whether or not this device has them. */
-    suspend fun chaptersElsewhere(action: DownloadAction): List<EntryChapter> =
-        bulkCandidates(action) { true }.map(EntryChapterList.Item::chapter)
+    suspend fun chaptersElsewhere(action: DownloadAction): List<EntryChapterList.Item> =
+        bulkCandidates(action) { true }
 
     private suspend fun bulkCandidates(
         action: DownloadAction,
@@ -283,6 +289,7 @@ class EntryChapterDownloads(
                 action = bulkAction,
                 sourceIds = loaded.chapters.mapTo(mutableSetOf(loaded.entry.source)) { it.entry.source },
                 visibleCandidates = candidateItems.map(EntryChapterList.Item::chapter),
+                allChapters = loaded.unfilteredChapters,
                 memberEntryIds = loaded.memberIds,
                 reading = loaded.reading,
             ),
@@ -290,20 +297,6 @@ class EntryChapterDownloads(
         if (result !is EntryBulkDownloadResolutionResult.Candidates) return emptyList()
         val itemsByChapterId = candidateItems.associateBy { it.chapter.id }
         return result.chapters.mapNotNull { itemsByChapterId[it.id] }
-    }
-
-    fun delete(chapters: List<EntryChapter>) {
-        scope.launchNonCancellable {
-            try {
-                chapters.groupBy { it.entryId }
-                    .forEach { (memberEntryId, memberChapters) ->
-                        val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                        val _ = entryDownloadActionFeature.delete(entry, memberChapters)
-                    }
-            } catch (e: Throwable) {
-                logcat(LogPriority.ERROR, e)
-            }
-        }
     }
 
     private fun queue(
@@ -325,12 +318,12 @@ class EntryChapterDownloads(
 
             if (!isFavorited && !loaded.hasPromptedToAddBefore) {
                 state.update { it.copy(hasPromptedToAddBefore = true) }
-                val result = snackbarHostState.showSnackbar(
+                val picked = snackbarHostState.showSnackbar(
                     message = context.stringResource(MR.strings.snack_add_to_library),
                     actionLabel = context.stringResource(MR.strings.action_add),
                     withDismissAction = true,
                 )
-                if (result == SnackbarResult.ActionPerformed && !isFavorited) {
+                if (picked && !isFavorited) {
                     library.toggleFavorite()
                 }
             }
@@ -358,7 +351,13 @@ class EntryChapterDownloads(
         state.update { it.copy(entry = entry, chapters = chapters).rebuildChapterPresentation() }
     }
 
-    private fun updateDownloadProgress(download: EntryDownloadStatus) {
+    private fun updateDownloadDetails(download: EntryDownloadStatus) {
+        val failure = download.failure
+        if (failure != null) {
+            downloadFailures[download.chapterId] = failureMessages.message(context, failure)
+        } else {
+            downloadFailures.remove(download.chapterId)
+        }
         if (download.state == EntryDownloadState.DOWNLOADING) {
             downloadProgress[download.chapterId] = download.progress
         } else {
@@ -367,14 +366,15 @@ class EntryChapterDownloads(
     }
 
     private fun updateDownloadState(download: EntryDownloadStatus) {
-        updateDownloadProgress(download)
+        updateDownloadDetails(download)
         state.update { loaded ->
             val item = loaded.chapter(download) ?: return@update loaded
             if (item.downloadState == download.state) return@update loaded
             val updatedItem = item.copy(downloadState = download.state)
             loaded.updateChapterItems(
                 items = listOf(updatedItem),
-                rebuildPresentation = loaded.entry.downloadedFilter != TriState.DISABLED &&
+                rebuildPresentation =
+                EntryChapterFilters(loaded.entry, loaded.downloadedOnly).downloaded != TriState.DISABLED &&
                     item.isDownloaded != updatedItem.isDownloaded,
             )
         }
@@ -386,7 +386,17 @@ data class EntryDownloadOptionsSheet(
     val items: List<EntryChapterList.Item>,
     val startNow: Boolean,
     val choices: EntryDownloadChoices?,
-)
+) {
+    /**
+     * The sheet with [options], listed for its opening or for [reload]. They come again as more is known about them,
+     * which the picks made meanwhile outlast; a pick that lists the options anew leaves them out.
+     */
+    fun listing(options: EntryDownloadOptions, reload: EntryDownloadChoices.Reload?): EntryDownloadOptionsSheet = when {
+        choices == null -> copy(choices = options.toChoices())
+        choices.reload != null && choices.reload != reload -> this
+        else -> copy(choices = choices.reloaded(options))
+    }
+}
 
 private fun DownloadAction.toEntryBulkDownloadAction(): EntryBulkDownloadAction {
     return when (this) {

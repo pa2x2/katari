@@ -9,8 +9,10 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import app.katari.entry.ui.cover.toLibraryGridCoverType
+import app.katari.entry.ui.grid.EntryCompactGridItem
 import app.katari.presentation.kit.layout.CoverSizing
-import eu.kanade.presentation.entry.components.toLibraryGridCoverType
+import app.katari.presentation.kit.list.itemMotion
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
@@ -32,6 +34,7 @@ internal fun LibraryCompactGrid(
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
     order: LibraryPageOrder?,
+    end: (@Composable () -> Unit)?,
 ) {
     val gridState = rememberLazyGridState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
@@ -49,6 +52,7 @@ internal fun LibraryCompactGrid(
         columns = columns,
         sizing = sizing,
         contentPadding = contentPadding,
+        end = end,
     ) {
         libraryPinnedGridItems(
             items = pinnedItems,
@@ -85,9 +89,9 @@ internal fun LibraryCompactGrid(
             LibraryCompactGridEntry(
                 libraryItem = libraryItem,
                 modifier = if (displaySettings.pinnedDisplayStyle == LibraryPinnedDisplayStyle.TonalGroup) {
-                    Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    itemMotion(fades = false)
                 } else {
-                    Modifier.animateItem(placementSpec = null)
+                    itemMotion(moves = false)
                 },
                 showTitle = showTitle,
                 selection = selection,
@@ -116,7 +120,8 @@ internal fun LibraryCompactGridEntry(
         modifier = modifier.libraryItemPointer(libraryItem, selection, clicks),
         isSelected = libraryItem.key in selection,
         selectionMode = selection.isNotEmpty(),
-        title = libraryItem.title.takeIf { showTitle },
+        title = libraryItem.title,
+        showsTitle = showTitle,
         coverData = libraryItem.entry.asEntryCover(),
         coverType = libraryItem.sourceItemOrientation.toLibraryGridCoverType(),
         coverContentScale = if (useFitCover) ContentScale.Fit else ContentScale.Crop,

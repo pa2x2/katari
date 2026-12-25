@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isLockedAt
+import kotlin.time.Clock
 
 internal class EntryDownloadInteractionDispatch(
     private val processors: Map<EntryType, EntryDownloadProcessor>,
@@ -33,13 +35,12 @@ internal class EntryDownloadInteractionDispatch(
         return processors.values.map { it.updates() }.merged()
     }
 
-    override fun events(): Flow<EntryDownloadEvent> {
-        return processors.values.map { it.events }.merged()
-    }
+    override fun warnings(): Flow<EntryDownloadWarning> = processors.values.map { it.warnings }.merged()
 
     override suspend fun hasPendingDownloads(): Boolean = processors.values.any { it.hasPendingDownloads() }
 
-    override suspend fun runDownloadsUntilIdle() = runEntryDownloadQueuesUntilIdle(processors.values)
+    override suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>?) =
+        runEntryDownloadQueuesUntilIdle(processors.values, only)
 
     override fun startDownloads() {
         paused.value = false
@@ -80,6 +81,15 @@ internal class EntryDownloadInteractionDispatch(
         processors.requireProcessor("download", entryType).reorderSeries(entryId, moveToTop)
     }
 
+    override fun retryDownloads(items: List<EntryDownloadQueueItem>) {
+        items.groupBy(EntryDownloadQueueItem::entryType)
+            .forEach { (type, typedItems) ->
+                processors.requireProcessor("download", type)
+                    .retryDownloads(typedItems.map(EntryDownloadQueueItem::childId))
+            }
+        paused.value = false
+    }
+
     override fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>) {
         items.groupBy { it.entryType }
             .forEach { (type, typedItems) ->
@@ -89,13 +99,13 @@ internal class EntryDownloadInteractionDispatch(
 
     override suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean) {
         val processor = processors.requireProcessor("download", entry.type)
-        processor.queue(entry, chapters, autoStart)
+        processor.queue(entry, chapters.withoutLocked(), autoStart)
         if (autoStart) paused.value = false
     }
 
     override suspend fun download(entry: Entry, chapters: List<EntryChapter>, startNow: Boolean) {
         val processor = processors.requireProcessor("download", entry.type)
-        processor.download(entry, chapters, startNow)
+        processor.download(entry, chapters.withoutLocked(), startNow)
         paused.value = false
     }
 
@@ -106,16 +116,16 @@ internal class EntryDownloadInteractionDispatch(
         startNow: Boolean,
     ) {
         val processor = optionsProcessors.requireProcessor("download options", entry.type)
-        processor.downloadWithOptions(entry, chapters, selection, startNow)
+        processor.downloadWithOptions(entry, chapters.withoutLocked(), selection, startNow)
         paused.value = false
     }
 
-    override suspend fun resolveDownloadOptions(
+    override fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions? {
+    ): Flow<EntryDownloadOptions>? {
         val processor = optionsProcessors[entry.type] ?: return null
         return processor.resolveDownloadOptions(context, entry, chapter, selection)
     }
@@ -125,7 +135,8 @@ internal class EntryDownloadInteractionDispatch(
         candidates: List<EntryChapter>?,
     ): List<EntryChapter> {
         val processor = bulkCandidateProcessors.requireProcessor("bulk download candidates", entry.type)
-        return processor.resolveBulkDownloadCandidatePool(entry, candidates)
+        // Before a bulk action counts its chapters, so a locked one doesn't take an open one's place
+        return processor.resolveBulkDownloadCandidatePool(entry, candidates).withoutLocked()
     }
 
     override suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {
@@ -159,8 +170,9 @@ internal class EntryDownloadInteractionDispatch(
         return processor.getDownloadedChapterIds(entry, chapters)
     }
 
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) {
-        processors[entry.type]?.moveRenamedDownload(entry, former, chapter)
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        require(from.type == to.type) { "Downloads can't move between entry types" }
+        processors[from.type]?.moveDownloads(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {
@@ -204,4 +216,10 @@ internal class EntryDownloadInteractionDispatch(
     override fun cancelQueuedDownload(entryType: EntryType, chapterId: Long): EntryDownloadStatus? {
         return processors[entryType]?.cancelQueuedDownload(chapterId)
     }
+}
+
+/** Every way of queuing downloads comes here: a locked chapter can't be downloaded until it opens. */
+private fun List<EntryChapter>.withoutLocked(): List<EntryChapter> {
+    val now = Clock.System.now().toEpochMilliseconds()
+    return filterNot { it.isLockedAt(now) }
 }

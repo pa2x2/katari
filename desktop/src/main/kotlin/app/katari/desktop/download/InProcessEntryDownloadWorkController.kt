@@ -10,6 +10,7 @@ import app.katari.entry.interactions.download.EntryDownloadWorkController.Compan
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.work.WorkOutcome
@@ -26,12 +27,14 @@ class InProcessEntryDownloadWorkController(
     private val run: () -> EntryDownloadRun,
     preferenceStore: PreferenceStore,
 ) : EntryDownloadWorkController, ResumableWork {
-    private val requested = preferenceStore.getBoolean(Preference.appStateKey(REQUESTED_KEY), true)
+    private val requestedPreference = preferenceStore.getBoolean(Preference.appStateKey(REQUESTED_KEY), true)
+
+    override val requested: Flow<Boolean> = requestedPreference.changes()
 
     override val kinds: Set<String> = setOf(WORK_NAME)
 
     override fun start() {
-        requested.set(true)
+        requestedPreference.set(true)
         // Requests arriving after the running pass has made its final check for more run after it.
         work.enqueue(
             WORK_NAME,
@@ -44,12 +47,12 @@ class InProcessEntryDownloadWorkController(
     }
 
     override fun stop() {
-        requested.set(false)
+        requestedPreference.set(false)
         work.cancel(WORK_NAME)
     }
 
     override fun resumeIfRequested() {
-        if (requested.get()) start()
+        if (requestedPreference.get()) start()
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {

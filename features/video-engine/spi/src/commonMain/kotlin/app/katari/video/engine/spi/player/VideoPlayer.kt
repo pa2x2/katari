@@ -58,7 +58,11 @@ interface VideoPlayer {
 
     fun setSpeed(speed: Float)
 
-    /** The player's own volume, from 0 (silent) to 1, under the device's. */
+    /**
+     * The player's own volume, from 0 (silent) to 1 (as recorded), under the device's. It is a level on mpv's volume
+     * scale, as a desktop volume slider has: the sound's amplitude is [volumeAmplitude] of it, so a level heard as half
+     * as loud sits near the middle.
+     */
     fun setVolume(volume: Float)
 
     /**
@@ -111,6 +115,14 @@ interface VideoPlayer {
     fun placePicture(scale: Double, offsetX: Double, offsetY: Double)
 
     /**
+     * Where [VideoPlayerCapabilities.drawsSubtitles], shows the lines that rest at the bottom among the subtitles the
+     * player draws itself higher by [share] of the height they are laid over: the fitted picture's, or the output's
+     * once the picture is placed larger than it. Lines their file places elsewhere, such as signs, stay. It holds until
+     * changed, and 0 puts them back.
+     */
+    fun raiseSubtitles(share: Double)
+
+    /**
      * Where [VideoPlayerCapabilities.pictureShaders], runs the user [shaders] over the picture from now on, in order;
      * empty runs none.
      */
@@ -119,5 +131,8 @@ interface VideoPlayer {
     companion object {
         const val NO_VOLUME_BOOST_PERCENT = 100
         const val MAX_VOLUME_BOOST_PERCENT = 150
+
+        /** The amplitude a [setVolume] level plays at, for an engine whose own volume is a plain amplitude. */
+        fun volumeAmplitude(level: Float): Float = level * level * level
     }
 }

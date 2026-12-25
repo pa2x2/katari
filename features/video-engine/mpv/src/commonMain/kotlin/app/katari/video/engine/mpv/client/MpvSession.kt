@@ -29,6 +29,9 @@ interface MpvSession {
  * [MpvEventListener] on mpv's event thread.
  */
 interface MpvSessionHost : MpvEventListener {
+    /** False for a player with sound only, whose session sets up nothing to draw with. */
+    val showsPictures: Boolean
+
     /**
      * Gets ready for the instance, such as by starting what it plays from; false when it can't run, which ends the
      * session with [failedToStart].

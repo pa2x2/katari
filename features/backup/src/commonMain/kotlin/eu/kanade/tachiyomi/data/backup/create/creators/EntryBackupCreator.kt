@@ -156,7 +156,7 @@ class EntryBackupCreator(
             ?.name
             ?.lowercase()
         entryObject.mergeMemberExpanded = expanded
-        entryObject.expandedChapterGroups = expandedGroups.map { it.groupKey.orEmpty() }
+        entryObject.expandedChapterGroups = expandedGroups.map(ChapterGroupId::storedKey)
 
         if (options.chapters && chapters.isNotEmpty()) {
             entryObject.chapters = chapters.map { it.toBackupChapter() }

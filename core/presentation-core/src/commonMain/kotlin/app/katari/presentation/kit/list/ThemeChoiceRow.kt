@@ -30,18 +30,24 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.domain.ui.model.AppTheme
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The app themes to pick from, each drawn as a small screen in its own colours. [themes] are the ones this device
- * offers; [amoled] draws dark variants on pure black, as they will look once chosen.
+ * offers; [amoled] draws dark variants on pure black, as they will look once chosen. [title] names the choice above
+ * them, where something else in the card is chosen too, and [setting] is the setting they pick, whose mark the app shows
+ * after it ([SettingMarks]).
  */
 @Composable
 fun ThemeChoiceRow(
@@ -50,35 +56,70 @@ fun ThemeChoiceRow(
     amoled: Boolean,
     onSelect: (AppTheme) -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
+    setting: Preference<*>? = null,
+) {
+    val verticalPadding = LocalRowDensity.current.verticalPadding
+    if (title == null) {
+        ThemePreviews(themes, selected, amoled, onSelect, modifier.padding(top = verticalPadding))
+        return
+    }
+    val mark = rememberRowSettingMark(setting, title, LocalRowDensity.current.titleRole, suffix = null)
+    Column(
+        modifier = modifier
+            .then(mark.rowModifier)
+            .padding(top = verticalPadding),
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+    ) {
+        MarkedTitleLine(title, mark, Modifier.padding(horizontal = LocalRowInset.current))
+        ThemePreviews(themes, selected, amoled, onSelect)
+    }
+}
+
+@Composable
+private fun ThemePreviews(
+    themes: List<AppTheme>,
+    selected: AppTheme,
+    amoled: Boolean,
+    onSelect: (AppTheme) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    HorizontalScrollbarFrame(
-        state = listState,
-        modifier = modifier.padding(vertical = LocalRowDensity.current.verticalPadding),
-    ) { rowModifier ->
-        LazyRow(
-            modifier = rowModifier,
+    val verticalPadding = LocalRowDensity.current.verticalPadding
+    OneTabStop(modifier) {
+        HorizontalScrollbarFrame(
             state = listState,
-            contentPadding = PaddingValues(horizontal = LocalRowInset.current),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        ) {
-            items(items = themes, key = { it.name }) { theme ->
-                Column(
-                    modifier = Modifier.width(ThemePreviewWidth),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                ) {
-                    KatariTheme(appTheme = theme, amoled = amoled) {
-                        ThemePreview(selected = theme == selected, onClick = { onSelect(theme) })
+            modifier = Modifier,
+            ownMargin = verticalPadding,
+        ) { rowModifier ->
+            LazyRow(
+                modifier = rowModifier,
+                state = listState,
+                contentPadding = PaddingValues(
+                    start = LocalRowInset.current,
+                    end = LocalRowInset.current,
+                    bottom = verticalPadding,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            ) {
+                items(items = themes, key = { it.name }) { theme ->
+                    Column(
+                        modifier = Modifier.width(ThemePreviewWidth),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                    ) {
+                        KatariTheme(appTheme = theme, amoled = amoled) {
+                            ThemePreview(selected = theme == selected, onClick = { onSelect(theme) })
+                        }
+                        Text(
+                            text = theme.titleRes?.let { stringResource(it) }.orEmpty(),
+                            modifier = Modifier.fillMaxWidth(),
+                            role = TextRole.Body,
+                            tone = ContentTone.Secondary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            minLines = 2,
+                        )
                     }
-                    Text(
-                        text = theme.titleRes?.let { stringResource(it) }.orEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                        role = TextRole.Body,
-                        tone = ContentTone.Secondary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        minLines = 2,
-                    )
                 }
             }
         }
@@ -105,8 +146,14 @@ private fun ThemePreview(
             .padding(PreviewFrameWidth)
             .clip(RoundedCornerShape(PreviewInnerCorner))
             .background(colors.background)
-            .clickCursor()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .clickTarget(place = selectedPlace(selected))
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = framedRipple(focusRingShape = RoundedCornerShape(PreviewInnerCorner)),
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
     ) {
         Row(
             modifier = Modifier

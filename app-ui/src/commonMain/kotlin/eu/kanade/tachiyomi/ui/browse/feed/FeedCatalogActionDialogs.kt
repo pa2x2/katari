@@ -1,16 +1,17 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
@@ -24,6 +25,7 @@ internal fun Screen.FeedCatalogActionDialogs(
     snackbarHostState: SnackbarHostState,
 ) {
     MergeWithSheets(viewModel.mergeWith, snackbarHostState)
+    CategoryEditReturnEffect(viewModel.categoryEditReturn)
     val onDismissRequest = viewModel::dismissDialog
     when (dialog) {
         is CatalogViewModel.Dialog.EntryPreview -> {
@@ -43,10 +45,10 @@ internal fun Screen.FeedCatalogActionDialogs(
         is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
         CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
         is CatalogViewModel.Dialog.RemoveEntry -> {
-            RemoveMangaDialog(
+            LibraryRemovalDialog(
+                removal = dialog.removal,
                 onDismissRequest = onDismissRequest,
-                onConfirm = { viewModel.changeFavorite(dialog.entry) },
-                mangaToRemove = dialog.entry,
+                onConfirm = { removeDownloads -> viewModel.removeFromLibrary(dialog.removal, removeDownloads) },
             )
         }
         is CatalogViewModel.Dialog.DuplicateEntry -> {
@@ -64,8 +66,12 @@ internal fun Screen.FeedCatalogActionDialogs(
         is CatalogViewModel.Dialog.ChangeEntryCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
+                added = dialog.added,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = { navigator.push(CategoryScreen()) },
+                onEditCategories = { picked ->
+                    viewModel.leaveToEditCategories(dialog.entry, picked)
+                    navigator.push(CategoryScreen())
+                },
                 onConfirm = { include, _ ->
                     viewModel.addFavorite(dialog.entry, include)
                 },

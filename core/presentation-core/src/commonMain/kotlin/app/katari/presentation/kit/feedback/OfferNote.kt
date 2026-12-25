@@ -18,6 +18,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -55,13 +56,19 @@ fun OfferNote(
             },
             words = {
                 Column {
-                    Text(text = heading, role = TextRole.Supporting)
-                    Text(text = text, role = TextRole.Body)
+                    Text(text = heading, role = TextRole.ItemTitle)
+                    Text(text = text, role = TextRole.Supporting)
                 }
             },
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(label = actionLabel, onClick = onAction, style = ButtonStyle.Text, size = ButtonSize.Small)
+                    Button(
+                        label = actionLabel,
+                        onClick = onAction,
+                        modifier = Modifier.firstKeyTakesOffer(),
+                        style = ButtonStyle.Text,
+                        size = ButtonSize.Small,
+                    )
                     IconButton(
                         icon = MaterialSymbols.Rounded.Close,
                         contentDescription = stringResource(MR.strings.action_close),

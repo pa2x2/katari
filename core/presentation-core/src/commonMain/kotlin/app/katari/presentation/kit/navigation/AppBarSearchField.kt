@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -27,8 +26,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.field.SearchFieldFrame
-import app.katari.presentation.kit.field.rememberQueryTextFieldState
+import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
+import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.field.searchFieldTextStyle
+import app.katari.presentation.kit.field.showSoftKeyboard
+import app.katari.presentation.kit.focus.LocalFocusRoot
+import app.katari.presentation.kit.focus.upAndDownLeave
 import app.katari.presentation.kit.layout.RowListMaxWidth
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -36,9 +39,6 @@ import app.katari.presentation.kit.shortcut.typingFocus
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
-import tachiyomi.presentation.core.util.runOnEnterKeyPressed
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * The search field in a [SearchToolbar] or [SearchAppBar]. Enter, or the keyboard's search key, runs [onSearch] with a
@@ -62,21 +62,24 @@ internal fun AppBarSearchField(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val focusRoot = LocalFocusRoot.current
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
 
     fun searchAndClearFocus(byPhysicalKey: Boolean) {
         if (query.isBlank()) return
         onSearch(query)
-        focusManager.clearFocus()
         keyboardController?.hide()
-        // Without a touch, Android hands the focus on to the first item, the back button, which the Enter's key-up or
-        // the next Enter would press, so it moves on to the next one. The keyboard's Search key leaves it cleared: under
-        // a touch the next item is the field itself, and focusing it would open the keyboard again.
-        if (byPhysicalKey) focusManager.moveFocus(FocusDirection.Next)
+        if (byPhysicalKey) {
+            // While the results are still on their way the field keeps focus, and Down goes to them. Cleared, Android
+            // would hand it to the back button, which the Enter's key-up would press.
+            val _ = focusRoot?.focusFound()
+        } else {
+            focusManager.clearFocus()
+        }
     }
 
-    val state = rememberQueryTextFieldState(query, onQueryChange)
+    val state = rememberSyncedTextFieldState(query, onQueryChange)
     val shortcutKeys = shortcut?.keys?.firstOrNull()?.takeIf { LocalKeyboardShortcuts.current != null && !focused }
 
     BasicTextField(
@@ -87,6 +90,7 @@ internal fun AppBarSearchField(
             .fillMaxWidth()
             .focusRequester(focusRequester)
             .typingFocus()
+            .upAndDownLeave()
             .then(
                 if (onStepMatch != null) {
                     Modifier.onPreviewKeyEvent { event ->
@@ -128,3 +132,21 @@ internal fun AppBarSearchField(
 // The field keeps this much of the bar; the actions beside it fold into ⋮ to leave it. The field's icon, padding and
 // clear button take most of it, so on the narrowest phones the query shows a few characters at a time.
 internal val SearchFieldMinWidth = 160.dp
+
+private fun Modifier.runOnEnterKeyPressed(action: () -> Unit): Modifier = this.onPreviewKeyEvent {
+    when (it.key) {
+        Key.Enter, Key.NumPadEnter -> {
+            // Physical keyboards generate two event types:
+            // - KeyDown when the key is pressed
+            // - KeyUp when the key is released
+            if (it.type == KeyEventType.KeyDown) {
+                action()
+                true
+            } else {
+                false
+            }
+        }
+
+        else -> false
+    }
+}

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.book.document.reader.paging
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
@@ -10,6 +11,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthPx
 import app.katari.entry.interactions.book.document.reader.box.boxedVerticalPx
+import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.floats.floatContentWidthPx
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
 import app.katari.presentation.kit.theme.KatariTheme
@@ -87,6 +89,7 @@ internal class BookDocumentPageTextMeasurer(
                 typography,
                 width,
                 continuesParagraph = fragment.start > 0,
+                hangingRoom = (slices.hangingRoomEm(block) * emDp).dp.toSp(),
             )
             val layout = measured.layout
             val spacing = typography.blockSpacing(

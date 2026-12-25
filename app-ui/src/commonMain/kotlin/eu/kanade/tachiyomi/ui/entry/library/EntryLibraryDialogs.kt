@@ -3,13 +3,14 @@ package eu.kanade.tachiyomi.ui.entry.library
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.entry.components.SetIntervalDialog
-import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import eu.kanade.presentation.library.LibraryRemovalDialog
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 
 /**
  * Shows [model]'s dialog; [onOpenEntry] opens another entry, [onEditCategories] the category settings and [onMerge]
@@ -18,10 +19,12 @@ import tachiyomi.domain.entry.model.Entry
 @Composable
 fun EntryLibraryDialogs(
     model: EntryLibraryModel,
+    expectedRelease: ExpectedRelease?,
     onOpenEntry: (Long) -> Unit,
     onEditCategories: () -> Unit,
     onMerge: (entry: Entry, duplicate: Entry) -> Unit,
 ) {
+    CategoryEditReturnEffect(model.categoryEditReturn)
     val current by model.dialog.collectAsStateWithLifecycle()
     val onDismissRequest = { model.dismiss() }
     when (val dialog = current) {
@@ -29,8 +32,12 @@ fun EntryLibraryDialogs(
         is EntryLibraryDialog.ChangeCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
+                added = dialog.added,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = onEditCategories,
+                onEditCategories = { picked ->
+                    model.leaveToEditCategories(dialog.entry, picked)
+                    onEditCategories()
+                },
                 onConfirm = { include, _ ->
                     model.moveEntryToCategoriesAndAddToLibrary(dialog.entry, include)
                 },
@@ -47,21 +54,10 @@ fun EntryLibraryDialogs(
             )
         }
         is EntryLibraryDialog.RemoveFromLibrary -> {
-            RemoveMangaDialog(
+            LibraryRemovalDialog(
+                removal = dialog.removal,
                 onDismissRequest = onDismissRequest,
-                onConfirm = model::removeFromLibrary,
-                mangaToRemove = dialog.entry,
-            )
-        }
-        is EntryLibraryDialog.RemoveMergedEntry -> {
-            DeleteLibraryEntriesDialog(
-                entryCount = 1,
-                mergedEntries = listOf(dialog.mergedEntry),
-                offersDownloadedItems = dialog.offersDownloadedItems,
-                onDismissRequest = onDismissRequest,
-                onConfirm = { deleteEntry, deleteChapter ->
-                    model.removeMergedEntry(dialog.members, deleteEntry, deleteChapter)
-                },
+                onConfirm = { removeDownloads -> model.removeFromLibrary(dialog.removal, removeDownloads) },
             )
         }
         is EntryLibraryDialog.Migrate -> {
@@ -77,7 +73,7 @@ fun EntryLibraryDialogs(
         is EntryLibraryDialog.SetFetchInterval -> {
             SetIntervalDialog(
                 interval = dialog.entry.fetchInterval,
-                nextUpdate = dialog.entry.expectedNextUpdate,
+                release = expectedRelease,
                 entryType = dialog.entry.type,
                 onDismissRequest = onDismissRequest,
                 onValueChanged = { interval: Int -> model.setFetchInterval(dialog.entry, interval) }

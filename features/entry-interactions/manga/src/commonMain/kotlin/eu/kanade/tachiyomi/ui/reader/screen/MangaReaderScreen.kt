@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,8 +33,13 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
+import app.katari.entry.ui.downloads.DeleteDownloadResultsDialog
+import app.katari.entry.ui.downloads.DownloadResultWording
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -41,8 +48,12 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
+import app.katari.presentation.kit.focus.ViewerBarsFocus
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
@@ -54,6 +65,7 @@ import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import eu.kanade.presentation.reader.appbars.mangaReaderToolItems
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.MangaReaderSettingsPanel
+import eu.kanade.tachiyomi.data.database.models.numberLabel
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupErrorScreen
@@ -77,6 +89,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
 private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHost) {
     val viewModel = controller.viewModel
     val state by viewModel.state.collectAsState()
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val messages = rememberScreenMessages()
     val signIn = rememberEntrySignIn(
         openWebView = { signIn: EntrySignInPage ->
@@ -85,14 +98,26 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         onSignedIn = controller::retryAfterSignIn,
     )
     SideEffect { controller.signIn = signIn }
+    val openLockedChapter = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
+    SideEffect { controller.openLockedChapter = openLockedChapter }
     val menuBounds = remember { ReaderMenuBounds() }
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)
+    val retry by rememberUpdatedState(stringResource(MR.strings.action_retry))
     LaunchedEffect(controller) {
         controller.notices.collect { notice ->
             when (notice) {
                 is MangaReaderNotice.Resource -> messages.show(notice.message)
-                is MangaReaderNotice.Text -> messages.show(notice.message)
+                is MangaReaderNotice.Text -> messages.show(
+                    message = notice.message,
+                    long = notice.onRetry != null,
+                    action = notice.onRetry?.let { MessageAction(retry, it) },
+                )
             }
         }
     }
@@ -104,6 +129,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         is ReaderStartupState.Failed -> {
             ReaderStartupErrorScreen(
                 failure = startup,
+                singleTitle = singleTitle?.displayTitle,
                 onRetry = viewModel::retryInitialChapter,
                 onClose = host.onClose,
                 onSignIn = signIn,
@@ -126,21 +152,34 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
-    val toolLayout by viewModel.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(MangaReaderTool.catalogue, toolLayout, viewModel.toolLayout::set)
+    val bars = rememberViewerBarsFocus(
+        visible = state.menuVisible,
+        tabLabel = stringResource(MR.strings.reader_shortcut_go_through_menu),
+        onShow = { controller.setMenuVisibility(true) },
+        onHide = { controller.setMenuVisibility(false) },
+    )
+    DisposableEffect(controller, bars) {
+        controller.keyboardOnMenu = bars::held
+        onDispose { controller.keyboardOnMenu = { false } }
+    }
+    val tools = rememberViewerToolsState(MangaReaderTool.catalogue, viewModel.toolLayout)
 
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state)
         ContentOverlay(settings, state)
         EInkRefreshHost(controller.eInkRefresh)
-        AppBars(controller, host, settings, state, effectiveReadingMode, tools, menuBounds)
+        AppBars(controller, host, settings, state, effectiveReadingMode, tools, bars, menuBounds)
         host.textLayer?.invoke(state.menuVisible, menuBounds)
         // Under the controls while they show, which cover where it sits
         val offer = state.progressOffer
         if (offer != null && !state.menuVisible) {
             ProgressOfferNote(
                 deviceName = offer.deviceName,
-                place = stringResource(MR.strings.sync_handoff_position_page, offer.chapterName, offer.pageIndex + 1),
+                place = if (singleTitle == null) {
+                    stringResource(MR.strings.sync_handoff_position_page, offer.chapterName, offer.pageIndex + 1)
+                } else {
+                    stringResource(MR.strings.chapter_progress, offer.pageIndex + 1)
+                },
                 onGoThere = controller::goToProgressOffer,
                 onDismiss = viewModel::dismissProgressOffer,
                 modifier = Modifier
@@ -149,6 +188,8 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                     .padding(KatariTheme.spacing.l),
             )
         }
+        // After the messages, so Tab goes to theirs first, as it does to what is on the pages
+        ViewerBarsTabStop(bars)
         MangaReaderSettingsPanel(
             visible = state.dialog is ReaderViewModel.Dialog.Settings,
             initialSection = (state.dialog as? ReaderViewModel.Dialog.Settings)?.section,
@@ -168,6 +209,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
+    ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
     val onDismissRequest = viewModel::closeDialog
     when (val dialog = state.dialog) {
         is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))
@@ -191,14 +233,20 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                 ReaderPageActionsDialog(onDismissRequest, viewModel::setAsCover, onCopy, onShare, onSave)
             }
         }
+        is ReaderViewModel.Dialog.DeleteTranslation -> DeleteDownloadResultsDialog(
+            wording = DownloadResultWording.Translations,
+            name = dialog.name,
+            count = 1,
+            titles = 1,
+            sharing = dialog.sharing,
+            onDismissRequest = onDismissRequest,
+            onConfirm = { viewModel.deleteStoredTranslation(dialog.chapter) },
+        )
         null -> Unit
     }
 }
 
-/**
- * The screen's messages over everything the reader draws, clear of the bottom menu while it shows. Where the screen
- * has no messages of its own, as in Android's reader activity, they are toasts and this draws nothing.
- */
+/** The screen's messages over everything the reader draws, clear of the bottom menu while it shows. */
 @Composable
 private fun ReaderMessages(menuVisible: Boolean, menuBounds: ReaderMenuBounds) {
     var bottom by remember { mutableFloatStateOf(0f) }
@@ -267,6 +315,7 @@ private fun AppBars(
     state: ReaderViewModel.State,
     effectiveReadingMode: ReadingMode,
     tools: ViewerToolsState<MangaReaderTool>,
+    bars: ViewerBarsFocus,
     menuBounds: ReaderMenuBounds,
 ) {
     val viewModel = controller.viewModel
@@ -281,6 +330,7 @@ private fun AppBars(
     val showAutoScrollToggle = autoScrollFeatureEnabled.effectiveValue && viewer?.supportsAutoScroll() == true
 
     val textState by viewModel.textSession.state.collectAsState()
+    val music by viewModel.chapterMusic.state.collectAsState()
     val upscalingPreset by settings.pictureEnhancement.preset.state.collectAsState()
     val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
@@ -288,7 +338,11 @@ private fun AppBars(
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
     val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
 
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
+    val isSeries = singleTitle == null
     val toolItems = mangaReaderToolItems(
+        singleTitle = singleTitle,
+        onToggleLibrary = viewModel.singleTitle::toggleLibrary,
         bookmarked = state.bookmarked,
         onToggleBookmarked = viewModel::toggleChapterBookmark,
         readingMode = ReadingMode.fromPreference(viewModel.getMangaReadingMode(resolveDefault = false)),
@@ -301,9 +355,12 @@ private fun AppBars(
         autoScrollAvailable = showAutoScrollToggle,
         autoScrollActive = controller.isAutoScrollRunning,
         onClickAutoScroll = controller::toggleAutoScroll,
+        musicOffered = music.offered,
+        musicOn = music.on,
+        onClickMusic = viewModel.chapterMusic::toggle,
         onClickChapterNavigation = viewModel::openChapterNavigationDialog,
         textTranslationActive = textState.active,
-        onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
+        onClickTextTranslation = controller::toggleTextTranslation
             .takeIf { host.textLayer != null },
         upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
         upscalingPage = upscalingPage,
@@ -323,14 +380,15 @@ private fun AppBars(
         mangaTitle = mangaTitle,
         chapterTitle = viewerSubtitle(
             title = mangaTitle,
-            name = chapter?.name,
-            number = chapter?.chapter_number?.toDouble() ?: -1.0,
+            name = chapter?.name?.takeIf { isSeries },
+            number = chapter?.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
         navigateUp = host.onNavigateUp,
         onClickTopAppBar = host.onOpenEntry,
         tools = tools,
         toolItems = toolItems,
+        bars = bars,
 
         chapterNavigatorType = when {
             !verticalNavigator && effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT ->
@@ -340,9 +398,9 @@ private fun AppBars(
             else -> ChapterNavigatorType.VERTICAL_RIGHT
         },
         verticalNavigatorHeight = verticalNavigatorHeight.effectiveValue / 100f,
-        onNextChapter = controller::loadNextChapter,
+        onNextChapter = controller::loadNextChapter.takeIf { isSeries },
         enabledNext = state.viewerChapters?.next != null,
-        onPreviousChapter = controller::loadPreviousChapter,
+        onPreviousChapter = controller::loadPreviousChapter.takeIf { isSeries },
         enabledPrevious = state.viewerChapters?.previous != null,
         currentPage = state.currentPage,
         totalPages = state.totalPages,

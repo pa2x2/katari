@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -22,13 +21,13 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.server.shownAddress
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.util.rememberCurrentTime
 import eu.kanade.presentation.util.toCountdownString
-import kotlinx.coroutines.delay
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /**
  * Link a device (D027): a QR code for a phone to scan and the same code with the server's address for typing on a
@@ -40,13 +39,11 @@ internal fun LinkDeviceDialog(onDismissRequest: () -> Unit) {
     val model = metroViewModel<LinkDeviceViewModel>()
     val state by model.code.collectAsState()
     LaunchedEffect(Unit) { model.newCode() }
-    val now by produceState(Clock.System.now().toEpochMilliseconds()) {
-        while (true) {
-            delay(1.seconds)
-            value = Clock.System.now().toEpochMilliseconds()
-        }
-    }
     val shown = state as? LinkDeviceViewModel.LinkCodeState.Shown
+    val now = rememberCurrentTime(
+        every = 1.seconds,
+        since = Instant.fromEpochMilliseconds(shown?.expiresAtMillis ?: 0),
+    ).toEpochMilliseconds()
     val expired = shown != null && now >= shown.expiresAtMillis
 
     Dialog(

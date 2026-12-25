@@ -3,7 +3,6 @@ package eu.kanade.presentation.entry.components.preview
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +30,7 @@ import app.katari.icons.materialsymbols.roundedfilled.BrokenImage
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
@@ -53,6 +53,15 @@ enum class PreviewSizeUi {
     MEDIUM,
     LARGE,
     EXTRA_LARGE,
+    ;
+
+    internal val tileWidth: Dp
+        get() = when (this) {
+            SMALL -> EntryMetrics.previewTileSmall
+            MEDIUM -> EntryMetrics.previewTileMedium
+            LARGE -> EntryMetrics.previewTileLarge
+            EXTRA_LARGE -> EntryMetrics.previewTileExtraLarge
+        }
 }
 
 private val PreviewGridSpacing = KatariTheme.spacing.m
@@ -61,14 +70,7 @@ internal fun previewGridColumnCount(
     size: PreviewSizeUi,
     availableWidth: Dp,
 ): Int {
-    val preferredTileWidth = when (size) {
-        PreviewSizeUi.SMALL -> EntryMetrics.previewTileSmall
-        PreviewSizeUi.MEDIUM -> EntryMetrics.previewTileMedium
-        PreviewSizeUi.LARGE -> EntryMetrics.previewTileLarge
-        PreviewSizeUi.EXTRA_LARGE -> EntryMetrics.previewTileExtraLarge
-    }
-
-    return ((availableWidth + PreviewGridSpacing) / (preferredTileWidth + PreviewGridSpacing))
+    return ((availableWidth + PreviewGridSpacing) / (size.tileWidth + PreviewGridSpacing))
         .toInt()
         .coerceAtLeast(1)
 }
@@ -109,8 +111,9 @@ internal fun PreviewGrid(
     }
 }
 
+/** One page of a preview, loaded once it shows; a tap opens the entry there. */
 @Composable
-private fun EntryPreviewTile(
+internal fun EntryPreviewTile(
     previewPage: PreviewPage,
     chapterId: Long?,
     onPageLoad: (Int) -> Unit,

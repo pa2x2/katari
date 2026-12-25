@@ -18,6 +18,7 @@ internal fun mangaReaderReadingDefinitions(
             key = MangaReaderSettings.READING_MODE_KEY,
             preference = preferences.defaultReadingMode,
             validate = { value -> ReadingMode.entries.any { it.flagValue == value } },
+            suggest = ::suggestedReadingMode,
         ),
         orientation = entryInt(
             key = MangaReaderSettings.ORIENTATION_KEY,
@@ -37,9 +38,11 @@ internal fun mangaReaderReadingDefinitions(
         pageTurn = entryValue("page_transitions", preferences.pageTurn, PageTurn.codec),
         loadAheadOnlyOverWifi = profileBoolean("load_ahead_only_over_wifi", preferences.loadAheadOnlyOverWifi),
         readWithLongTap = entryBoolean("read_with_long_tap", preferences.readWithLongTap),
-        skipRead = profileBoolean("skip_read", preferences.skipRead),
-        skipFiltered = profileBoolean("skip_filtered", preferences.skipFiltered),
-        skipDuplicate = profileBoolean("skip_duplicate", preferences.skipDupe),
+        skipRead = entryBoolean("skip_read", preferences.skipRead),
+        skipFiltered = entryBoolean("skip_filtered", preferences.skipFiltered),
+        skipDuplicate = entryBoolean("skip_duplicate", preferences.skipDupe),
         folderPerManga = profileBoolean("folder_per_manga", preferences.folderPerManga),
+        chapterMusic = entryBoolean("chapter_music", preferences.chapterMusic),
+        musicVolume = entryInt("music_volume", preferences.musicVolume, validate = { it in 0..100 }),
     )
 }

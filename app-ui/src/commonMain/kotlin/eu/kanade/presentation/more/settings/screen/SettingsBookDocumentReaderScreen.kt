@@ -66,6 +66,9 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         val theme = remember(provider, binder) {
             binder.bind(provider.themeSetting).asProfilePreference()
         }
+        val publisherStyles = remember(provider, binder) {
+            binder.bind(provider.publisherStylesSetting).asProfilePreference()
+        }
         val textSize = remember(provider, binder) {
             binder.bind(provider.textSizeSetting).asProfilePreference()
         }
@@ -196,6 +199,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                             }
                         },
                         title = stringResource(MR.strings.pref_category_theme),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = publisherStyles,
+                        title = stringResource(MR.strings.book_document_reader_publisher_styles),
+                        subtitle = stringResource(MR.strings.book_document_reader_publisher_styles_summary),
                     ),
                 ),
             ),
@@ -345,6 +353,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         } else {
                             pluralStringResource(MR.plurals.book_text_rules_count, textRules.size, textRules.size)
                         },
+                        storedPreference = provider.textRules,
                         opensPage = true,
                         onClick = { navigator.push(BookTextRulesScreen()) },
                     ),

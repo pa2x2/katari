@@ -113,7 +113,6 @@
     <string name="show_chapter_number">Номер на главата</string>
     <string name="sort_by_source">По източник</string>
     <string name="download_unread">Непрочетени</string>
-    <string name="confirm_delete_chapters">Сигурни ли сте, че искате да изтриете избраните глави?</string>
     <string name="completed">Завършена</string>
     <string name="title">Заглавие</string>
     <string name="chapters">Глави</string>
@@ -167,8 +166,6 @@
     <string name="ext_trust">Потвърдени</string>
     <string name="ext_untrusted">Непотвърдени</string>
     <string name="action_uninstall">Деинсталирай</string>
-    <string name="untrusted_extension">Непотвърдено разширение</string>
-    <string name="untrusted_extension_message">Следното разширение имаше непотвърден сертификат и не беше активирано. \n \nЗлонамереното разширение може да види всичката информация за вход в системата на Katari или да компилира неблагонадежден код. \n \nПотвърждавайки този сертификат, вие приемате тези рискове.</string>
     <string name="double_tap_anim_speed_0">Без анимация</string>
     <string name="double_tap_anim_speed_normal">Нормална</string>
     <string name="double_tap_anim_speed_fast">Бързо</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">Няма повече глави</string>
     <string name="transition_no_previous">Няма предишна глава</string>
     <string name="transition_pages_loading">Зареждане на страниците…</string>
-    <string name="transition_pages_error">Не бяха заредени успешно: %1$s страници</string>
     <string name="action_open_in_web_view">Отвори в WebView</string>
     <string name="pref_skip_read_chapters">Пропускай прочетените глави</string>
     <string name="pref_color_filter_mode">Режим на цветовия филтър</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Напред</string>
     <string name="action_refresh">Обнови</string>
-    <string name="ext_obsolete">Остарял</string>
     <string name="pref_date_format">Формат на датата</string>
     <string name="paused">На пауза</string>
     <string name="secure_screen">Сигурност</string>
@@ -284,7 +279,6 @@
     <string name="channel_errors">Грешки</string>
     <string name="channel_complete">Готово</string>
     <string name="channel_progress">Прогрес</string>
-    <string name="unknown_author">Неизвестен автор</string>
     <string name="no_pinned_sources">Нямате отметнати източници</string>
     <string name="action_global_search_query">Търси „%1$s“ глобално</string>
     <string name="whats_new">Какво е новото</string>
@@ -304,7 +298,6 @@
     <string name="label_default">По подразбиране</string>
     <string name="restore_miui_warning">Съхраняването/възстановяването може да не функционира правилно, ако MIUI Optimization е изключено.</string>
     <string name="pref_incognito_mode">Инкогнито режим</string>
-    <string name="pref_incognito_mode_summary">Не записва история, докато трае режимът</string>
     <string name="local_filter_order_by">Нареди по</string>
     <string name="chapter_settings">Настройки за главите</string>
     <string name="action_start_downloading_now">Започни изтеглянето сега</string>
@@ -365,7 +358,6 @@
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
     <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
-    <string name="manga_from_library">Манга от библиотеката</string>
     <string name="clipboard_copy_error">Не можа да се копира върху клипборда</string>
     <string name="cover_saved">Корицата запазена</string>
     <string name="confirm_set_chapter_settings">Сигурни ли сте, че искате да наложите тези настройки?</string>
@@ -373,7 +365,6 @@
     <string name="action_set_as_default">Направи по подразбиране</string>
     <string name="pref_clear_history">Изчисти историята</string>
     <string name="clear_history_completed">Историята изтрита</string>
-    <string name="clear_history_confirmation">Напълно ли сте сигурен? Всичката ви история ще бъде загубена.</string>
     <string name="migration_help_guide">Наръчник за мигриране между източници</string>
     <string name="file_picker_error">Не бе намерено приложение за подбор на файлове</string>
     <string name="getting_started_guide">Първи стъпки</string>
@@ -393,7 +384,6 @@
     <string name="error_saving_cover">Грешка при запазването на корицата</string>
     <string name="error_sharing_cover">Грешка при споделянето на корицата</string>
     <string name="source_unsupported">Източникът не се поддържа</string>
-    <string name="error_no_match">Не е намерено съвпадение</string>
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
     <string name="database_clean">Нищо за почистване</string>
     <string name="ext_update_all">Обнови всички</string>
@@ -401,7 +391,6 @@
     <string name="update_72hour">На всеки 3 дена</string>
     <string name="action_show_manga">Покажи манга</string>
     <string name="action_display_cover_only_grid">Решетка само с корици</string>
-    <string name="delete_category_confirmation">Искате ли да изтриете категорията \"%s\"?</string>
     <string name="internal_error">InternalError: Провери записите за крашове за повече информация</string>
     <string name="error_saving_picture">Грешка при запазването на изображението</string>
     <string name="update_already_running">Обновява се</string>
@@ -410,7 +399,6 @@
     <string name="crash_screen_title">Опаа!</string>
     <string name="description_placeholder">Няма описание</string>
     <string name="empty_backup_error">Няма заглавия в библиотеката за резервно копие</string>
-    <string name="pref_reset_viewer_flags_summary">Нулирай режима на четене и ориентацията на всички поредици</string>
     <string name="are_you_sure">Сигурни ли сте?</string>
     <string name="popular">Популярни</string>
     <string name="updates_last_update_info">Последно обновяване на библиотеката: %s</string>
@@ -424,7 +412,6 @@
     <string name="pref_landscape_zoom">Увеличи пейзажно изображение</string>
     <string name="download_ahead">Предстоящо изтегляне</string>
     <string name="appwidget_updates_description">Виж наскоро обновената манга</string>
-    <string name="action_sort_last_manga_update">Последно обновяване</string>
     <string name="pref_clear_webview_data">Изчисти данните на WebView</string>
     <string name="empty_screen">Това е неудобно</string>
     <string name="cancelled">Отменена</string>
@@ -434,19 +421,14 @@
     <string name="action_move_to_top_all_for_series">Премести поредицата най-горе</string>
     <string name="theme_lavender">Лавандула</string>
     <string name="pref_app_language">Език на приложението</string>
-    <string name="delete_category">Изтрий категория</string>
     <string name="webview_data_deleted">Данните на WebView изчистени</string>
     <string name="pref_reset_viewer_flags_error">Настройките на четеца не можаха да бъдат нулирани</string>
-    <string name="action_remove_everything">Премахни всичко</string>
     <string name="on_hiatus">Прекъсната за неопределен период</string>
     <string name="custom_cover">Корица по избор</string>
     <string name="action_search_hint">Търсене…</string>
     <string name="disabled_nav">Деактивирано</string>
-    <string name="remove_manga">Искате да премахнете \"%s\" от библиотеката си</string>
     <string name="action_close">Затвори</string>
-    <string name="pref_reset_viewer_flags_success">Всички настройки на четеца нулирани</string>
     <string name="pref_reader_summary">Режим на четене, показване, навигация</string>
-    <string name="pref_browse_summary">Източници, разширения, глобално търсене</string>
     <string name="pref_backup_summary">Ръчно и автоматично създаване на бекъп</string>
     <string name="multi_lang">Мулти</string>
     <string name="pref_navigate_pan">Увеличи широките изображения при натискане</string>
@@ -488,7 +470,6 @@
     <string name="action_next">Следващ</string>
     <string name="pref_hide_in_library_items">Скрий манги, които са вече в библиотеката</string>
     <string name="source_settings">Настройки на източници</string>
-    <string name="manga_interval_expected_update">Нови глави предвидени да бъдат качени след около %1$s, проверяване около всеки %2$s.</string>
     <string name="upcoming_calendar_prev">Предишен месец</string>
     <string name="ext_confirm_remove">Премахни разширение?</string>
     <string name="action_menu_overflow_description">Още настройки</string>
@@ -551,7 +532,6 @@
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_tokyonight">Токийска нощ</string>
     <string name="pref_relative_format">Относителни времеви отпечатъци</string>
-    <string name="pref_display_images_description">Изобразяване на изображения в описанията на манга</string>
     <string name="pref_security">Сигурност</string>
     <string name="pref_telemetry">Анализи и записи от сривове</string>
     <string name="telemetry_summary">Изпращането на записи от сривове и данни за анализ ще ни позволи да откриваме и отстраняваме проблеми, да подобряваме производителността и да правим бъдещите актуализации по-съобразени с вашите нужди.</string>

@@ -17,6 +17,8 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
         "display_language_badge",
         "display_entry_type_badge",
         "display_merged_badge",
+        "display_length_badge",
+        "display_rating_badge",
         "library_show_updates_count",
         "default_category",
         "display_category_tabs",
@@ -61,6 +63,7 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "default_chapter_filter_by_downloaded",
             "default_chapter_filter_by_bookmarked",
             "default_chapter_filter_by_filler",
+            "default_chapter_filter_by_locked",
             "default_chapter_show_previews",
             "default_chapter_sort_by_source_or_number",
             "default_chapter_display_by_name_or_number",
@@ -90,15 +93,6 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
     // DuplicatePreferences
     person(
         "extended_duplicate_detection_enabled",
-        "extended_duplicate_detection_minimum_match_score",
-        "extended_duplicate_detection_description_weight",
-        "extended_duplicate_detection_author_weight",
-        "extended_duplicate_detection_artist_weight",
-        "extended_duplicate_detection_cover_weight",
-        "extended_duplicate_detection_genre_weight",
-        "extended_duplicate_detection_status_weight",
-        "extended_duplicate_detection_chapter_count_weight",
-        "extended_duplicate_detection_title_weight",
         "extended_duplicate_detection_title_exclusion_patterns",
     )
 
@@ -117,8 +111,10 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "pref_filter_updates_excluded_sources",
         )
     }
-    person(
-        "pref_filter_upcoming_included_categories",
-        "pref_filter_upcoming_excluded_categories",
-    )
+    menu(MenuSettings.UPCOMING_CATEGORIES) {
+        person(
+            "pref_filter_upcoming_included_categories",
+            "pref_filter_upcoming_excluded_categories",
+        )
+    }
 }

@@ -1,6 +1,11 @@
 package tachiyomi.data.entry
 
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +48,20 @@ object EntryMapper {
             mergedBySource = entry.merged_by_source,
             downloadTitle = entry.download_title,
             backgroundUrl = entry.background_url,
+            contentRating = entry.content_rating,
+            suggestedReadingMode = entry.suggested_reading_mode,
+            alternativeTitles = entry.alternative_titles,
+            language = entry.language,
+            originalLanguage = entry.original_language,
+            singleChapter = entry.single_chapter,
+            length = entry.length,
+            ratingScore = entry.rating_score,
+            ratingVotes = entry.rating_votes,
+            views = entry.views,
+            likes = entry.likes,
+            followers = entry.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
     }
 
@@ -77,6 +96,20 @@ object EntryMapper {
         mergedBySource: Boolean,
         downloadTitle: String?,
         backgroundUrl: String?,
+        contentRating: Long?,
+        suggestedReadingMode: Long?,
+        alternativeTitles: List<String>,
+        language: String?,
+        originalLanguage: String?,
+        singleChapter: Boolean,
+        length: String?,
+        ratingScore: Long?,
+        ratingVotes: Long?,
+        views: Long?,
+        likes: Long?,
+        followers: Long?,
+        facts: List<EntryFact>,
+        links: List<EntryLink>,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -107,6 +140,17 @@ object EntryMapper {
         mergedBySource = mergedBySource,
         downloadTitle = downloadTitle,
         backgroundUrl = backgroundUrl,
+        contentRating = contentRating?.toEntryContentRating(),
+        suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
+        alternativeTitles = alternativeTitles,
+        language = language,
+        originalLanguage = originalLanguage,
+        singleChapter = singleChapter,
+        length = length?.toEntryLength(),
+        rating = ratingScore?.let { EntryRating(it.toInt(), ratingVotes?.toInt()) },
+        counts = EntryCounts(views, likes, followers),
+        facts = facts,
+        links = links,
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {
@@ -118,7 +162,6 @@ object EntryMapper {
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapter_number,
-            scanlator = chapter.scanlator,
             dateUpload = chapter.date_upload,
             dateFetch = chapter.date_fetch,
             sourceOrder = chapter.source_order,
@@ -129,6 +172,16 @@ object EntryMapper {
             groupKey = chapter.group_key,
             groupPosition = chapter.group_position,
             dateText = chapter.date_text,
+            hasMusic = chapter.has_music,
+            scanlators = chapter.scanlators,
+            previewAspectRatio = chapter.preview_aspect_ratio,
+            access = chapter.access,
+            unlockAt = chapter.unlock_at,
+            note = chapter.note,
+            numberText = chapter.number_text,
+            language = chapter.language,
+            views = chapter.views,
+            likes = chapter.likes,
         )
     }
 
@@ -141,7 +194,6 @@ object EntryMapper {
         read: Boolean,
         bookmark: Boolean,
         chapterNumber: Double,
-        scanlator: String?,
         dateUpload: Long,
         dateFetch: Long,
         sourceOrder: Long,
@@ -152,24 +204,41 @@ object EntryMapper {
         groupKey: String?,
         groupPosition: Long?,
         dateText: String?,
+        hasMusic: Boolean,
+        scanlators: List<String>,
+        previewAspectRatio: Float?,
+        access: Long,
+        unlockAt: Long?,
+        note: String?,
+        numberText: String?,
+        language: String?,
+        views: Long?,
+        likes: Long?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
         url = url,
         name = name,
-        scanlator = scanlator,
+        scanlators = scanlators,
+        language = language,
         read = read,
         bookmark = bookmark,
         chapterNumber = chapterNumber,
+        numberText = numberText,
         sourceOrder = sourceOrder,
         dateFetch = dateFetch,
         dateUpload = dateUpload,
         memo = memo,
         summary = summary,
         previewUrl = previewUrl,
+        previewAspectRatio = previewAspectRatio,
         kind = ChapterKind.fromCode(kind.toInt()),
         groupKey = groupKey,
         groupPosition = groupPosition?.toInt(),
         dateText = dateText,
+        hasMusic = hasMusic,
+        access = chapterAccess(access, unlockAt),
+        note = note,
+        counts = ChapterCounts(views, likes),
     )
 }

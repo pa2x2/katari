@@ -12,15 +12,9 @@ import dev.zacsweers.metro.Multibinds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 
 /**
  * The database every platform opens the same way. Each platform's graph adds the [SqlDriver] for its own database
@@ -50,20 +44,7 @@ interface DatabaseBindings {
 
         @Provides
         @SingleIn(AppScope::class)
-        fun database(driver: SqlDriver): Database = Database(
-            driver = driver,
-            entriesAdapter = Entries.Adapter(
-                genreAdapter = StringListColumnAdapter,
-                update_strategyAdapter = UpdateStrategyColumnAdapter,
-                memoAdapter = MemoColumnAdapter,
-            ),
-            chaptersAdapter = Chapters.Adapter(
-                memoAdapter = MemoColumnAdapter,
-            ),
-            historyAdapter = History.Adapter(
-                last_readAdapter = DateColumnAdapter,
-            ),
-        )
+        fun database(driver: SqlDriver): Database = createDatabase(driver)
 
         @Provides
         @SingleIn(AppScope::class)

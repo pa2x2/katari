@@ -72,6 +72,18 @@ internal class PermissionStep(
                             )
                         },
                         {
+                            val installationCountPref = privacyPreferences.installationCount
+                            val installationCount by installationCountPref.collectAsState()
+                            PermissionSwitch(
+                                title = stringResource(MR.strings.onboarding_permission_installation_count),
+                                subtitle = stringResource(
+                                    MR.strings.onboarding_permission_installation_count_description,
+                                ),
+                                granted = installationCount,
+                                onToggleChange = installationCountPref::set,
+                            )
+                        },
+                        {
                             val analyticsPref = privacyPreferences.analytics
                             val analytics by analyticsPref.collectAsState()
                             PermissionSwitch(
@@ -108,7 +120,7 @@ internal class PermissionStep(
                     Button(
                         label = stringResource(MR.strings.onboarding_permission_action_grant),
                         onClick = onButtonClick,
-                        style = ButtonStyle.Outlined,
+                        style = ButtonStyle.Tonal,
                     )
                 }
             },

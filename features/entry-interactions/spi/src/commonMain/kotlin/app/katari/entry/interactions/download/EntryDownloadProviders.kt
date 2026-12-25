@@ -3,6 +3,7 @@ package app.katari.entry.interactions.download
 import app.katari.core.platform.PlatformContext
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -21,7 +22,8 @@ interface EntryDownloadProcessor {
      * a mutable media queue and its transfer signals without losing progress-only changes.
      */
     val queueState: Flow<List<EntryDownloadQueueGroup>>
-    val events: Flow<EntryDownloadEvent>
+    val warnings: Flow<EntryDownloadWarning>
+        get() = emptyFlow()
 
     fun updates(): Flow<EntryDownloadStatus>
 
@@ -31,10 +33,16 @@ interface EntryDownloadProcessor {
     /**
      * Awaits queue restoration and drains queued work. May run again within the same worker when
      * more work arrives; failed items stay failed until an explicit start requests their retry.
+     *
+     * @param only the chapter ids it may download, with other queued work left waiting; null for all.
      */
-    suspend fun runDownloadsUntilIdle()
+    suspend fun runDownloadsUntilIdle(only: Set<Long>? = null)
 
+    /** Starts the queue, trying every failed download again. */
     fun startDownloads()
+
+    /** Tries those of [chapterIds] that failed again, also while others run; other failed downloads stay failed. */
+    fun retryDownloads(chapterIds: Collection<Long>)
     fun pauseDownloads()
     fun clearQueue()
     fun invalidateCache()
@@ -53,7 +61,8 @@ interface EntryDownloadProcessor {
 
     /**
      * Adds work and starts processing it. When [startNow] is true, the new work is promoted ahead of
-     * other pending work without interrupting an active download.
+     * other pending work without interrupting an active download. Those of [chapters] that failed before are tried
+     * again, while other failed downloads stay failed.
      */
     suspend fun download(entry: Entry, chapters: List<EntryChapter>, startNow: Boolean)
     suspend fun delete(entry: Entry, chapters: List<EntryChapter>)
@@ -72,10 +81,11 @@ interface EntryDownloadProcessor {
     fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
     /**
-     * Moves the download of [chapter] of [entry] stored under the name [former], the chapter as it was before its
-     * name, scanlator or URL changed, gives it to the name the chapter has now. Does nothing when it has none there.
+     * Moves the download of each of [moves] from [from] to [to], the same entry where only its chapters changed. A
+     * chapter without a download is passed over, and one already downloaded where it moves to keeps that download, with
+     * the former one deleted. A download that can't be moved stays where it is.
      */
-    suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter)
+    suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>)
 
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
@@ -106,13 +116,16 @@ interface EntryDownloadOptionsProcessor {
         startNow: Boolean,
     )
 
-    /** [selection] lists the options for these picks in place of the saved ones; null lists the saved ones. */
-    suspend fun resolveDownloadOptions(
+    /**
+     * [selection] lists the options for these picks in place of the saved ones; null lists the saved ones. The same
+     * options come again as more is known about them, such as their sizes.
+     */
+    fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions?
+    ): Flow<EntryDownloadOptions>
 }
 
 interface EntryBulkDownloadCandidateProcessor {

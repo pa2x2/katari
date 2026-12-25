@@ -94,8 +94,6 @@
     <string name="ext_content_warning_nsfw_description">이 확장 앱의 소스는 주로 18세 이상 컨텐츠로 구성되어 있습니다.</string>
     <string name="information_webview_crashed">WebView가 정지되어 페이지가 닫혔습니다</string>
     <string name="action_uninstall">삭제</string>
-    <string name="untrusted_extension">신뢰할 수 없는 확장 앱</string>
-    <string name="untrusted_extension_message">일부 악의적인 확장 앱은 Katari에 저장된 로그인 정보를 읽거나 임의의 코드를 실행할 수도 있습니다. \n \n이 확장 앱을 신뢰하면 이러한 위험에 노출될 수 있습니다.</string>
     <string name="pref_show_page_number">페이지 번호 표시</string>
     <string name="pref_crop_borders">모서리 자르기</string>
     <string name="pref_custom_brightness">밝기 변경</string>
@@ -152,7 +150,6 @@
     <string name="show_chapter_number">회차 번호</string>
     <string name="sort_by_source">소스 기준</string>
     <string name="download_unread">읽지 않은 회차</string>
-    <string name="confirm_delete_chapters">선택된 회차를 삭제하시겠습니까?</string>
     <string name="title">제목</string>
     <string name="snack_add_to_library">서재에 추가합니까?</string>
     <string name="picture_saved">사진 저장됨</string>
@@ -170,7 +167,6 @@
     <string name="transition_no_next">다음 화가 없습니다</string>
     <string name="transition_no_previous">이전 화가 없습니다</string>
     <string name="transition_pages_loading">페이지 로딩중…</string>
-    <string name="transition_pages_error">페이지 로딩 실패: %1$s</string>
     <string name="notification_cover_update_failed">표지 업데이트 실패</string>
     <string name="information_no_downloads">다운로드 없음</string>
     <string name="information_no_recent">최근 업데이트 없음</string>
@@ -270,7 +266,6 @@
     <string name="automatic_background">자동</string>
     <string name="kindlish_nav">Kindle식</string>
     <string name="pref_cutout_short">빈 공간 채우기</string>
-    <string name="unknown_author">작가 미상</string>
     <string name="pref_category_reading_mode">읽기 모드</string>
     <string name="whats_new">업데이트 내역</string>
     <string name="last_used_source">마지막으로 사용</string>
@@ -284,7 +279,6 @@
     <string name="pref_webtoon_side_padding">모서리 여백</string>
     <string name="ext_app_info">앱 정보</string>
     <string name="getting_started_guide">초기 설정 도움말</string>
-    <string name="pref_incognito_mode_summary">읽은 내역의 기록을 일시 정지합니다</string>
     <string name="action_enable_all">모두 활성화</string>
     <string name="vertical_plus_viewer">간격이 있는 긴 스트립</string>
     <string name="none">없음</string>
@@ -337,7 +331,6 @@
     <string name="ext_update_all">전부 업데이트</string>
     <string name="pref_dump_crash_logs_summary">개발자와 공유할 수 있는 오류 로그 파일을 생성합니다</string>
     <string name="share_page_info">%1$s: %2$s, %3$d페이지</string>
-    <string name="clear_history_confirmation">계속하시겠습니까? 모든 기록이 삭제됩니다.</string>
     <string name="disabled_nav">비활성화</string>
     <string name="tabs_header">탭</string>
     <string name="pinned_sources">핀 설정됨</string>
@@ -362,12 +355,10 @@
     <string name="ext_installer_legacy">레거시</string>
     <string name="pref_refresh_library_covers">서재 표지 새로고침</string>
     <string name="chapter_not_found">회차를 찾을 수 없습니다</string>
-    <string name="error_no_match">결과가 없습니다</string>
     <string name="action_start">시작</string>
     <string name="action_start_downloading_now">지금 다운로드 시작</string>
     <string name="ext_installer_pref">인스톨러</string>
     <string name="ext_installer_shizuku_stopped">Shizuku가 실행 중이 아닙니다</string>
-    <string name="manga_from_library">서재에서</string>
     <string name="publishing_finished">출판 완료</string>
     <string name="unread">읽지 않음</string>
     <string name="cancelled">중단</string>
@@ -381,7 +372,6 @@
     <string name="action_newest">최신 순</string>
     <string name="pref_category_theme">테마</string>
     <string name="theme_midnightdusk">황혼</string>
-    <string name="ext_obsolete">연결된 스토어 없음</string>
     <string name="no_results_found">검색 결과가 없습니다</string>
     <string name="pref_dual_page_invert_summary">넓은 페이지 분할 시 배치가 읽는 방향과 다를 경우</string>
     <string name="action_display_show_tabs">카테고리 탭 보이기</string>
@@ -430,24 +420,18 @@
     <string name="update_check_open">GitHub에서 열기</string>
     <string name="error_saving_picture">이미지 저장 오류</string>
     <string name="source_empty_screen">출처를 찾을 수 없습니다</string>
-    <string name="action_sort_last_manga_update">마지막으로 업데이트한 날짜순</string>
     <string name="action_sort_unread_count">읽지 않은 항목 개수순</string>
     <string name="action_close">닫기</string>
     <string name="pref_clear_webview_data">WebView 데이터 지우기</string>
     <string name="webview_data_deleted">WebView 데이터 삭제됨</string>
-    <string name="pref_reset_viewer_flags_summary">모든 시리즈의 읽기 모드와 화면 방향 초기화</string>
     <string name="pref_app_language">앱 언어</string>
     <string name="not_installed">설치되지 않음</string>
     <string name="theme_lavender">라벤더</string>
     <string name="network_not_metered">무제한 네트워크에서만</string>
-    <string name="delete_category_confirmation">\"%s\" 카테고리를 삭제하시겠습니까?</string>
-    <string name="delete_category">카테고리 삭제</string>
     <string name="internal_error">내부 오류: 더 자세한 정보를 보고 싶으면 충돌 로그를 확인하세요</string>
     <string name="description_placeholder">요약 없음</string>
     <string name="empty_screen">와...이거 좀 어색하네</string>
     <string name="custom_cover">맞춤 표지</string>
-    <string name="action_remove_everything">모두 제거</string>
-    <string name="pref_reset_viewer_flags_success">모든 뷰어 설정을 초기화했습니다</string>
     <string name="pref_user_agent_string">기본 사용자 에이전트 문자열</string>
     <string name="pref_reset_user_agent_string">기본 사용자 에이전트 문자열 초기화</string>
     <string name="pref_reset_viewer_flags_error">뷰어 설정을 초기화 할 수 없습니다</string>
@@ -458,13 +442,11 @@
     <string name="update_already_running">업데이트가 이미 실행 중입니다</string>
     <string name="download_ahead">미리 다운로드</string>
     <string name="multi_lang">다언어</string>
-    <string name="remove_manga">서재에서 \"%s\"을(를) 제거하려고 합니다</string>
     <string name="updates_last_update_info">마지막 서재 업데이트: %s</string>
     <string name="popular">인기</string>
     <string name="are_you_sure">정말로 실행합니까?</string>
     <string name="action_search_hint">검색…</string>
     <string name="pref_reader_summary">읽기 모드, 디스플레이, 탐색</string>
-    <string name="pref_browse_summary">소스, 확장 기능, 전체 검색</string>
     <string name="pref_backup_summary">수동 및 자동 백업</string>
     <string name="crash_screen_title">앗!</string>
     <string name="crash_screen_restart_application">애플리케이션 재시작</string>
@@ -511,7 +493,6 @@
     <string name="app_settings">앱 설정</string>
     <string name="onboarding_permission_install_apps_description">확장 앱 설치를 위해 필요합니다.</string>
     <string name="onboarding_permission_notifications_description">서재 업데이트 등의 알림을 보냅니다.</string>
-    <string name="manga_interval_expected_update">새 회차는 약 %1$s 후에 출시될 것으로 예상되며, 매 %2$s마다 확인됩니다.</string>
     <string name="no_scanlators_found">스캔레이터가 발견되지 않았습니다</string>
     <string name="onboarding_permission_notifications">알림 권한</string>
     <string name="exclude_scanlators">스캔레이터 제외</string>
@@ -524,7 +505,6 @@
     <string name="onboarding_storage_help_action">저장공간 가이드</string>
     <string name="pref_storage_location">저장공간 위치</string>
     <string name="onboarding_permission_install_apps">앱 다운로드 권한</string>
-    <string name="ext_revoke_trust">신뢰한 알수없는 확장 앱 신뢰 취소</string>
     <string name="manga_interval_custom_amount">사용자 지정 업데이트 빈도:</string>
     <string name="manga_interval_expected_update_soon">곧 출시</string>
     <string name="onboarding_action_finish">시작하기</string>
@@ -557,7 +537,6 @@
     <string name="onboarding_permission_analytics_description">익명화된 사용 데이터를 전송하여 앱 기능 개선에 기여합니다.</string>
     <string name="theme_catppuccin">캣푸친(Catppuccin)</string>
     <string name="theme_monochrome">모노크롬</string>
-    <string name="pref_display_images_description">만화 설명에 이미지를 렌더링합니다</string>
     <string name="pref_security">보안</string>
     <string name="pref_telemetry">분석 및 크래시 로그</string>
     <string name="telemetry_summary">크래시 로그와 분석 데이터를 전송하면, 문제를 식별 및 해결하며, 성능을 개선하고, 향후 업데이트를 사용자 요구사항에 더 적합하게 만들 수 있습니다</string>
@@ -578,7 +557,6 @@
     <string name="library_list">라이브러리 목록</string>
     <string name="library_exported">라이브러리 내보냄</string>
     <string name="clear_database_text">데이터베이스에서 항목을 삭제하려 합니다</string>
-    <string name="pref_incognito_mode_extension_summary">확장 앱 읽기 기록 중지</string>
     <string name="author">저자</string>
     <string name="artist">아티스트</string>
     <string name="possible_duplicates_title">중복 가능</string>
@@ -632,8 +610,6 @@
     <string name="extensionStoresScreen.addStore.processing">진행 중…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">스토어 인덱스 URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">아래 확장 앱 스토어를 추가하시겠습니까?</string>
-    <string name="extensionStoresScreen.deleteStore.title">확장 앱 스토어 제거</string>
-    <string name="extensionStoresScreen.deleteStore.body">확장 앱 스토어 \"%1$s\"(%2$s)을(를) 제거하시겠습니까?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">왼쪽에 세로 네비게이터 배치</string>
     <string name="pref_vertical_navigator">세로 챕터 탐색기 사용</string>
     <string name="pref_vertical_navigator_height">세로 탐색기 높이</string>

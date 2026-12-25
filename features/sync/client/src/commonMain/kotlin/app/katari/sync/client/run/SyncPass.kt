@@ -1,6 +1,7 @@
 package app.katari.sync.client.run
 
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.account.Disconnection
 import app.katari.sync.client.apply.IncomingRecords
 import app.katari.sync.client.connection.SyncConnection
@@ -110,6 +111,7 @@ class SyncPass(
     private val changeRule: ChangeTransferRule,
     private val fileRule: FileTransferRule,
     private val deviceChoices: DeviceChoices,
+    private val devices: DeviceDirectory,
     // Taken after the first run that synced: a listener may send messages, and sending needs the runs that need this
     private val syncedListeners: Lazy<Set<SyncedListener>>,
 ) {
@@ -157,6 +159,7 @@ class SyncPass(
         handOff.checking(request.entriesFirst.filterNot { it in handOff.checks.value })
         if (!network.current().hasNetwork) {
             handOff.unreachable(request.entriesFirst)
+            devices.forgetConnected()
             return SyncOutcome.OFFLINE
         }
         val token = try {
@@ -252,6 +255,7 @@ class SyncPass(
         // One that answered earlier in the run is unreachable from now, not from a run before
         if (client.answered) connection.reached(synced = false)
         connection.unreachable()
+        devices.forgetConnected()
         return SyncOutcome.UNREACHABLE
     }
 

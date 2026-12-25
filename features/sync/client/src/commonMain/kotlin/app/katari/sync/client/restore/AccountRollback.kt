@@ -29,6 +29,7 @@ class AccountRollback(private val handler: DatabaseHandler) {
             deleteCategories(profileIds)
             deleteMerges(profileIds)
             deleteExcludedScanlators(profileIds)
+            deleteLanguageChoices(profileIds)
             deleteUpdateModes(profileIds)
             deleteViewerSettings(profileIds)
             deleteDownloadPreferences(profileIds)

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tachiyomi.domain.entry.model.nameOf
 
 /**
  * One run of the chapter work queue in the background, as each platform's work starts it: it works until no kind has
@@ -44,7 +45,12 @@ class EntryChapterWorkRun internal constructor(
                 when {
                     active != null -> Progress(
                         active.kind,
-                        EntryChapterWorkNotificationChapter(active.entry.title, active.chapter.name, active.progress),
+                        EntryChapterWorkNotificationChapter(
+                            profileId = active.entry.profileId,
+                            entryTitle = active.entry.title,
+                            chapterName = active.entry.nameOf(active.chapter),
+                            progress = active.progress,
+                        ),
                         waiting = null,
                     )
                     else -> {

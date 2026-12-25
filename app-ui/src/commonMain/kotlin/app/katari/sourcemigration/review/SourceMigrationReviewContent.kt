@@ -14,11 +14,14 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryMapping
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryMergedGroup
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryProgress
 import app.katari.sourcemigration.review.components.SourceMigrationExecutionProgress
+import app.katari.sourcemigration.review.components.SourceMigrationExtensionMove
 import app.katari.sourcemigration.review.components.SourceMigrationReviewFilters
 import app.katari.sourcemigration.review.components.SourceMigrationReviewMapping
 import app.katari.sourcemigration.review.components.SourceMigrationReviewMergedGroup
@@ -73,6 +76,7 @@ internal fun SourceMigrationReviewContent(
                     completed = finished,
                     total = session.items.size,
                     paused = session.stage == SourceMigrationSessionStage.DISCOVERY_PAUSED,
+                    waitingForNetwork = state.isOffline,
                 )
             }
         }
@@ -99,6 +103,12 @@ internal fun SourceMigrationReviewContent(
             )
         }
 
+        if (state.visibleGroups.any { group -> group.mappings.any { it.hasJoined } }) {
+            item(key = "joined-note") {
+                RowGroupNote(stringResource(MR.strings.series_moved_joined_note))
+            }
+        }
+
         if (discoveryActive) {
             item(key = "replacements-header") {
                 RowGroupHeader(text = stringResource(MR.strings.sourceMigrationReview_replacementsHeader))
@@ -113,7 +123,7 @@ internal fun SourceMigrationReviewContent(
             key = { _, group -> group.id },
         ) { index, group ->
             val position = positions[index]
-            Column(Modifier.animateItem()) {
+            Column(itemMotion()) {
                 if (index > 0 && position != RowGroupPosition.Middle && position != RowGroupPosition.Last) {
                     RowGroupGap()
                 }
@@ -147,6 +157,12 @@ internal fun SourceMigrationReviewContent(
                                         onSourceDetailsClick = onSourceDetailsClick,
                                         onTargetDetailsClick = onTargetDetailsClick,
                                         onTargetClick = onTargetClick,
+                                    )
+                                } else if (session.extensionName != null) {
+                                    SourceMigrationExtensionMove(
+                                        mapping = mapping,
+                                        onFormerClick = onSourceDetailsClick,
+                                        onSeriesClick = onTargetDetailsClick,
                                     )
                                 } else {
                                     SourceMigrationReviewMapping(

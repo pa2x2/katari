@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.source.MangaContentRatingLimit
+import eu.kanade.tachiyomi.source.entry.ContentRatingLimit
 import eu.kanade.tachiyomi.source.entry.EntryPreferenceProvider
 import eu.kanade.tachiyomi.source.entry.webpage.WebPages
 import kotlinx.serialization.json.Json
@@ -39,6 +41,12 @@ class MetroInjektRegistrar(
 
         // The SDK's webPage helper asks it for a WebPageSource's pages
         WebPages::class.java to { graph().webPages },
+
+        // The SDK's highestContentRating asks it for the active profile's limit
+        ContentRatingLimit::class.java to { graph().contentRatingLimit },
+
+        // tachiyomix's AppInfo.getMaxContentRating asks it for the same limit
+        MangaContentRatingLimit::class.java to { graph().mangaContentRatingLimit },
     )
 
     override fun <R : Any> getInstance(forType: Type): R = getInstanceOrNull(forType)

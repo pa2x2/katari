@@ -237,7 +237,7 @@ export const chapters: Chapter[] = [
         docs: ["docs/statistics/"],
         title: "Your year, as a story",
         text: "Every month and every year gets a recap that plays like a story.",
-        highlights: ["The titles you spent the most time with, your longest streak, and the hour you read most", "Share it as a picture"],
+        highlights: ["The titles you spent the most time with, your longest streak, and the hour you read most", "Share it as a picture on Android"],
         shots: [
           { kind: "clip", src: recapClip, poster: recapTop, label: "The year's recap playing as a story, page by page", caption: "The recap plays as a story", keep: [6, 96] },
           { kind: "still", image: recapShare, alt: "The year's recap as a picture to share", caption: "Shared as a picture" },

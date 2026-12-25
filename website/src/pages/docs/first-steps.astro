@@ -2,56 +2,152 @@
 import globalSearch from "../../captures/global-search.png";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
+import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="docs" slug="first-steps" lead="Katari comes empty. Here is how to go from setup to the first title in your library.">
+<GuidePage manual="docs" slug="first-steps" lead="Katari comes empty: you add where manga, books and video come from. Add an extension, find a title, and put it in your library.">
   <Task id="extension-store" title="Add extensions">
     <p>
-      Titles come from sources, and sources come in extensions. Add an extension store under <Path>Browse › Extensions › ⋮ › Extension
-      stores</Path>, then install the extensions you want from <Path>Browse › Extensions</Path>.
-      <a href="/docs/extension-stores/">Extension stores</a> walks through both, and what to do when an extension shows as
-      <strong>Untrusted</strong>.
+      Your library is empty until you add an extension. Each one brings sources, the sites and services that titles come from. You get
+      extensions from an extension store, which is a web address you add.
+    </p>
+    <ol>
+      <li>Open <Path>Browse › Extensions</Path>, then <Path>⋮ › Extension stores</Path>.</li>
+      <li>Select <strong>Add</strong>, paste the store's address, and select <strong>Add</strong>.</li>
+      <li>Go back to <strong>Extensions</strong> and select the download button beside each extension you want.</li>
+    </ol>
+    <p>
+      Katari doesn't make or recommend any store, so you find an address yourself. Add only ones you trust. If an extension shows as <strong>Untrusted</strong>, see
+      <a href="/docs/extension-stores/#trust">Trust an extension</a>.
     </p>
   </Task>
 
   <Task id="find" title="Find something to read or watch" shot={{ image: globalSearch, alt: "One search finding comics, books and a film", caption: "Global search" }}>
-    <ul>
-      <li><strong>Sources</strong> lists every installed source. Open one to browse it.</li>
-      <li>
-        <strong>Feeds</strong> follows a source's <strong>Popular</strong> or <strong>Latest</strong> list, a filtered search saved as a
-        preset, or a feed the source offers itself, such as its new releases, and remembers where you stopped. Turn the Feeds tab on as
-        <a href="#tabs">below</a>, then add a feed with <strong>+</strong> there.
-      </li>
-      <li>To search every source at once, type in the search field at the top of <strong>Browse</strong>.</li>
-    </ul>
+    <p>
+      If you know the name, search for it at the top of <strong>Browse</strong>. The search starts with the sources you pinned. Select
+      <strong>All</strong> to look in the rest.
+    </p>
+    <p>To look around instead, open a source in <Path>Browse › Sources</Path>.</p>
+
+    <Fragment slot="topics">
+      <Topic id="source-languages" title="A source is missing from the list">
+        <p>
+          <strong>Sources</strong> shows only the languages you have on, at first English and your device's language. Select the filter button
+          to turn on others.
+        </p>
+      </Topic>
+
+      <Topic id="web-address" title="Open a title from its web address">
+        <p>Paste the address into the search at the top of <strong>Browse</strong>. It opens when one of your sources is for that site.</p>
+        <p><PlatformLabel platform="Android" lead />You can also share a link from another app to Katari.</p>
+      </Topic>
+
+      <Topic id="feeds" title="Follow what a source adds">
+        <p>
+          A feed follows a source's <strong>Popular</strong> or <strong>Latest</strong> list and remembers where you stopped. It can also follow a
+          filtered search you saved as a preset, or a feed the source offers itself, such as its new releases.
+        </p>
+        <p>To add one, <a href="#tabs">show the Feeds tab</a> and select <strong>+</strong> there.</p>
+      </Topic>
+
+      <Topic id="single-titles" title="Open films and books straight away">
+        <p>
+          Some titles are always one chapter or episode, such as films, books and galleries. Under
+          <Path>Settings › Browse › Single titles</Path>, choose <strong>Open the content</strong> or <strong>Open the details</strong>, for all
+          sources or for one.
+        </p>
+      </Topic>
+
+      <Topic id="content-rating" title="Hide adult titles">
+        <p>
+          Pick a limit under <Path>Settings › Browse › Highest content rating</Path>. Titles rated above it disappear from catalogs, feeds and
+          search. Titles their source doesn't rate still show.
+        </p>
+      </Topic>
+    </Fragment>
   </Task>
 
   <Task id="library" title="Add it to your library">
     <ol>
-      <li>Open a title and select <strong>Add to library</strong>. It now reads <strong>In library</strong>.</li>
-      <li>If you have categories, Katari asks which ones to put it in.</li>
+      <li>Open a title and select <strong>Add to library</strong>. The button now reads <strong>In library</strong>.</li>
+      <li>If you have categories, pick the ones to put it in.</li>
     </ol>
     <p>
-      To skip the question, pick a category under <Path>Settings › Library › Default category</Path>. New chapters, episodes and books
-      of everything in your library arrive in the <strong>Updates</strong> tab; <a href="/docs/library-updates/">Library
-      updates</a> explains when Katari checks.
+      New chapters, episodes and books of the titles in your library arrive in the <strong>Updates</strong> tab. Katari checks when you ask, or
+      <a href="/docs/library-updates/#schedule">on a schedule you set</a>.
     </p>
+
+    <Topic id="default-category" title="Stop Katari asking for a category">
+      <p>Pick one under <Path>Settings › Library › Default category</Path>.</p>
+    </Topic>
+
+    <Topic id="duplicates" title="Katari says you already have a title">
+      <p>
+        It has the same name as one in your library, or one of that title's other names. To find more duplicates, turn on
+        <strong>Also compare descriptions and authors</strong> under <Path>Settings › Browse › Duplicate detection</Path>.
+      </p>
+      <p>To keep both copies as one, <a href="/docs/merged-entries/">merge them</a>.</p>
+    </Topic>
+
+    <Topic id="remove" title="Remove a title">
+      <p>
+        Select <strong>In library</strong>. Katari asks first, and a box there also deletes the title's downloads. Downloads that another
+        profile has too are kept.
+      </p>
+    </Topic>
   </Task>
 
-  <Task id="tabs" title="Show the Feeds, Translator, Statistics and Switch tabs">
+  <Task id="title-page" title="Use a title's page">
     <p>
-      Katari starts with Library, Updates, History, Browse and More. Feeds, Translator, Statistics and Switch are hidden at first, and Switch
-      only appears once you have two or more profiles.
+      The page has the description under <strong>About</strong>, and the list to read or watch under <strong>Chapters</strong> or
+      <strong>Episodes</strong>. A wide window shows both side by side.
+    </p>
+    <p>
+      Your notes and the <a href="/docs/statistics/#title">time you spent</a> on the title are there too. So are its genres, rating, links to other
+      sites and related titles, when the source gives them.
+    </p>
+
+    <Topic id="locked" title="Read a locked chapter">
+      <p>
+        A locked chapter says <strong>Locked</strong> or when it unlocks. To unlock it on its site, select it, then
+        <strong>Open in WebView</strong>. It doesn't count as unread while it is locked.
+      </p>
+    </Topic>
+
+    <Topic id="chapter-languages" title="Show chapters in other languages">
+      <p>
+        When a source mixes languages, the list starts with the ones you use sources in. The line under the chapter count says how many
+        chapters are hidden. Select it to choose the languages.
+      </p>
+    </Topic>
+
+    <Topic id="other-names" title="Show a title under another name">
+      <p>
+        Select the other names under the title to open <strong>Also known as</strong>. There you can copy a name or search for it. For a title in
+        your library, <strong>Set as display name</strong> uses that name instead.
+      </p>
+    </Topic>
+
+    <Topic id="volumes" title="Fold or select a whole volume">
+      <p>Select a volume to fold it away. Press and hold it to select all its chapters.</p>
+    </Topic>
+  </Task>
+
+  <Task id="tabs" title="Choose the tabs on the home screen">
+    <p>
+      Feeds, Translator, Statistics and Switch are hidden at first. Switch appears only once you have two or more
+      <a href="/docs/profiles/">profiles</a>.
     </p>
     <ol>
       <li>Open <Path>Settings › Appearance › Home screen tabs</Path>.</li>
-      <li>Press and hold a destination, or drag it with the mouse on Linux, and drop it where you want it.</li>
+      <li>Press and hold a tab, or drag it with the mouse on Linux, and drop it where you want it.</li>
       <li>Select <strong>Save</strong>.</li>
     </ol>
     <p>
-      Five tabs fit. Tabs you put under <strong>Overflow</strong> open from <strong>Menu</strong>, which then takes the
-      fifth place. More can't be hidden.
+      Five tabs fit. If you put more under <strong>Overflow</strong>, they open from <strong>Menu</strong>, which takes the fifth place. You
+      can't hide the <strong>More</strong> tab. A wide window lists every tab in a sidebar instead, without a limit.
     </p>
   </Task>
 </GuidePage>

@@ -49,7 +49,7 @@ internal class TranslatorViewModel(
     feature: TranslationFeature,
     private val hostActions: TranslationHostActions,
     ttsFeature: TtsFeature,
-    private val languagePreferences: TranslatorLanguagePreferences,
+    val languagePreferences: TranslatorLanguagePreferences,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -179,6 +179,9 @@ internal class TranslatorViewModel(
         eventChannel.trySend(TranslatorEvent.SwapUnavailable)
     }
 
+    /** Looks at the engines again, as one may have been set up in another app or on another screen. */
+    fun onResume() = coordinator.onResume()
+
     fun retry() = controller.retry()
 
     fun execute() = controller.execute()
@@ -244,9 +247,8 @@ internal class TranslatorViewModel(
         viewModelScope.launch {
             controller.state.collect { session ->
                 mutableState.update { it.copy(session = session) }
-                session.displayedSessionResult()?.let {
-                    speechController.stopIfOwnerChanged(it.speechTargets())
-                }
+                // Nothing left to read aloud leaves no button to stop it with either
+                speechController.stopIfOwnerChanged(session.displayedSessionResult()?.speechTargets().orEmpty())
             }
         }
     }

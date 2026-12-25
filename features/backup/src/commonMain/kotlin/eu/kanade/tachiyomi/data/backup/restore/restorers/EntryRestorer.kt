@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupEntry
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.compatibility.featureStatesWithLegacyFallback
 import eu.kanade.tachiyomi.data.backup.models.compatibility.normalizeLegacyViewerFlags
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
@@ -144,16 +145,8 @@ class EntryRestorer(
         if (backupEntry.mergeMemberExpanded) {
             mergedMemberExpansionRepository.setExpanded(entry.id, expanded = true)
         }
-        backupEntry.expandedChapterGroups.forEach { groupKey ->
-            chapterGroupExpansionRepository.setExpanded(
-                ChapterGroupId(
-                    entry.id,
-                    groupKey.ifEmpty {
-                        null
-                    },
-                ),
-                expanded = true,
-            )
+        backupEntry.expandedChapterGroups.forEach { key ->
+            chapterGroupExpansionRepository.setExpanded(ChapterGroupId.fromStoredKey(entry.id, key), expanded = true)
         }
         entryBackupFeature.restore(
             session = session,
@@ -341,6 +334,19 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         status = details.status,
         thumbnailUrl = details.thumbnailUrl,
         backgroundUrl = details.backgroundUrl ?: dbEntry.backgroundUrl ?: backgroundUrl,
+        contentRating = details.contentRating ?: dbEntry.contentRating ?: contentRating,
+        suggestedReadingMode = details.suggestedReadingMode ?: dbEntry.suggestedReadingMode ?: suggestedReadingMode,
+        alternativeTitles = details.alternativeTitles.ifEmpty {
+            dbEntry.alternativeTitles.ifEmpty { alternativeTitles }
+        },
+        language = details.language ?: dbEntry.language ?: language,
+        originalLanguage = details.originalLanguage ?: dbEntry.originalLanguage ?: originalLanguage,
+        singleChapter = details.singleChapter,
+        length = details.length ?: dbEntry.length ?: length,
+        rating = details.rating ?: dbEntry.rating ?: rating,
+        counts = details.counts,
+        facts = details.facts.ifEmpty { dbEntry.facts.ifEmpty { facts } },
+        links = details.links.ifEmpty { dbEntry.links.ifEmpty { links } },
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,
@@ -397,4 +403,5 @@ internal fun restoredChapters(
     }
 }
 
-private fun EntryChapter.forComparison() = copy(id = 0L, entryId = 0L, dateFetch = 0L, dateUpload = 0L)
+private fun EntryChapter.forComparison() =
+    copy(id = 0L, entryId = 0L, dateFetch = 0L, dateUpload = 0L, counts = ChapterCounts())

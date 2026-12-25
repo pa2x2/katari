@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.migration.search
 
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.entry.interactions.migration.EntryMigrationFeature
@@ -29,6 +30,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 @AssistedInject
 class MigrateSearchViewModel(
     @Assisted val subject: EntryMigrationSubject,
+    @Assisted sourceIds: List<Long>?,
     private val entryRepository: EntryRepository,
     private val sourcePreferences: SourcePreferences,
     private val migration: EntryMigrationFeature,
@@ -36,6 +38,7 @@ class MigrateSearchViewModel(
     extensionPackages: SourceExtensionPackages,
     networkToLocalEntry: NetworkToLocalEntry,
     getEntry: GetEntry,
+    network: NetworkConnectivity,
     libraryPreferences: LibraryPreferences,
 ) : SearchViewModel(
     extensionPackages = extensionPackages,
@@ -43,6 +46,7 @@ class MigrateSearchViewModel(
     getEntry = getEntry,
     preferences = sourcePreferences,
     catalogueFeature = catalogueFeature,
+    network = network,
     libraryPreferences = libraryPreferences,
 ) {
 
@@ -50,10 +54,10 @@ class MigrateSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(subject: EntryMigrationSubject): MigrateSearchViewModel
+        fun create(subject: EntryMigrationSubject, sourceIds: List<Long>?): MigrateSearchViewModel
     }
 
-    private val migrationSources by lazy { sourcePreferences.migrationSources.get() }
+    private val migrationSources by lazy { sourceIds ?: sourcePreferences.migrationSources.get() }
     private var entryType: eu.kanade.tachiyomi.source.entry.EntryType? = null
 
     override val sortComparator = { map: Map<EntryCatalogueSourceInfo, SearchItemResult> ->
@@ -80,6 +84,11 @@ class MigrateSearchViewModel(
     override fun getEnabledSources(): List<EntryCatalogueSourceInfo> {
         val sourcesById = catalogueFeature.sources().associateBy { it.id }
         return migrationSources.mapNotNull(sourcesById::get)
+    }
+
+    /** The entry's other names, as long as its title is what's searched for rather than something typed instead. */
+    override fun fallbackQueries(query: String): List<String> {
+        return state.value.from?.takeIf { it.title == query }?.alternativeTitles.orEmpty()
     }
 
     override fun filterSearchResults(entries: List<Entry>): List<Entry> {

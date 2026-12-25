@@ -31,11 +31,17 @@ internal class EntryMergeBackupCoordinator(
         val membershipByEntry = profile.memberships()
             .flatMap { membership -> membership.orderedEntryIds.filter(requested::contains).map { it to membership } }
             .toMap()
-        val targets = profile.entries(membershipByEntry.values.map { it.targetEntryId }.distinct())
-            .associateBy(Entry::id)
+        val named = membershipByEntry.values.flatMap { listOfNotNull(it.targetEntryId, it.swappedEntryId) }
+        val namedEntries = profile.entries(named.distinct()).associateBy(Entry::id)
         return membershipByEntry.mapNotNull { (entryId, membership) ->
-            val target = targets[membership.targetEntryId] ?: return@mapNotNull null
-            entryId to EntryMergeBackupMember(target.backupIdentity(), membership.orderedEntryIds.indexOf(entryId))
+            val target = namedEntries[membership.targetEntryId] ?: return@mapNotNull null
+            entryId to EntryMergeBackupMember(
+                target = target.backupIdentity(),
+                position = membership.orderedEntryIds.indexOf(entryId),
+                swappedWith = membership.swappedEntryId.takeIf { entryId == target.id }
+                    ?.let(namedEntries::get)
+                    ?.backupIdentity(),
+            )
         }
             .toMap()
     }
@@ -94,6 +100,7 @@ internal class EntryMergeBackupCoordinator(
                         expectedGroups = expectedGroups,
                         targetEntryId = target.id,
                         orderedEntryIds = orderedEntryIds,
+                        swappedEntryId = resolved.firstOrNull { it.first.identity == group.swappedWith }?.second?.id,
                     ),
                 )
             ) {

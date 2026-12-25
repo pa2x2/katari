@@ -166,7 +166,7 @@ class ChapterListPartsSyncTest {
     fun `groups declared across parts keep their reading order`() = runTest {
         val store = Store(emptyList())
         fun grouped(range: IntProgression, group: (Int) -> String) = sourceChapters(range).onEach {
-            it.group = group(it.chapterNumber.toInt())
+            it.group = group(it.number!!.toInt())
         }
         val volume = { number: Int -> "v${(number - 1) / 10 + 1}" }
         val source = PartsSource(
@@ -221,7 +221,7 @@ class ChapterListPartsSyncTest {
         SEntryChapter.create().apply {
             url = "/$number"
             name = "Chapter $number"
-            chapterNumber = number.toDouble()
+            this.number = number.toString()
             dateUpload = 1L
         }
     }
@@ -288,6 +288,10 @@ class ChapterListPartsSyncTest {
             entryChapterListWalkRepository = walks,
             sourceManager = sourceManager(source),
             walkLocks = walkLocks,
+            errorMessages = mockk {
+                every { message(any(), any(), any()) } answers { secondArg<Throwable>().message!! }
+            },
+            context = mockk(),
         )
 
         private fun sourceManager(source: PartsSource): SourceManager = mockk { every { get(1L) } returns source }

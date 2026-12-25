@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
@@ -17,6 +19,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.entry.updates.EntryRuleModeRow
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
@@ -35,11 +38,14 @@ fun LibraryUpdatesSheet(
     newChapters: List<EntryNewChapterSharedChoice>,
     downloadSetNote: StringResource?,
     chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
+    newChapterSetups: NewChapterWorkSetups,
+    onSetUpWork: (EntryChapterWorkKind) -> Unit,
     onUpdateModeSelected: (EntryRuleMode) -> Unit,
     onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val presentation = entries.map(Entry::type).selectionEntryTypePresentation()
+    val missingSetups by newChapterSetups.missing.collectAsState()
     Popover(anchor = null, onDismissRequest = onDismissRequest) {
         Column {
             SheetHeader(title = pluralStringResource(MR.plurals.library_updates_title, entries.size, entries.size))
@@ -69,6 +75,12 @@ fun LibraryUpdatesSheet(
                                 enabled = turnedOffNote == null,
                             )
                         }
+                        val kind = work?.feature?.kind
+                        if (kind != null && kind in missingSetups) {
+                            row(key = "${kind.id}-setup") {
+                                newChapterSetups.MissingRow(kind, onSetUp = { onSetUpWork(kind) })
+                            }
+                        }
                     }
                 }
                 if (updateMode == null || newChapters.any { it.mode == null }) {
@@ -79,5 +91,6 @@ fun LibraryUpdatesSheet(
                 RowGroupGap()
             }
         }
+        newChapterSetups.Overlay()
     }
 }

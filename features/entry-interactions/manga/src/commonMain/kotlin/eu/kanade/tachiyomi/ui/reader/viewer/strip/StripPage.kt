@@ -68,6 +68,7 @@ internal fun StripPage(
     val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
+    viewer.tapZones.FollowPage(page, drawn = shown != null)
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
     val previewSize = progressive?.metadata?.let { IntSize(it.width, it.height) }
         ?: previewImage?.let { IntSize(it.width, it.height) }
@@ -102,6 +103,7 @@ internal fun StripPage(
                     StripPageImage(
                         image = image,
                         layout = shown.layout,
+                        preview = preview.image,
                         width = width,
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
@@ -124,6 +126,7 @@ internal fun StripPage(
                 is PageImage.Animated -> AnimatedPageImage(
                     image = image,
                     layout = shown.layout,
+                    preview = preview.image,
                     displayProfile = DisplayProfile.bytes,
                     visibility = animationVisibility,
                     onFailed = contentState::fail,

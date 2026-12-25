@@ -249,10 +249,11 @@ public final class Bitmap {
         BufferedImage img = image;
 
         ImageWriteParam param = writer.getDefaultWriteParam();
-        if ("jpg".equals(formatString)) {
+        if (!"png".equals(formatString)) {
             param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
             param.setCompressionQuality(qualityFloat);
-
+        }
+        if ("jpg".equals(formatString)) {
             img = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
             img.getGraphics().drawImage(image, 0, 0, null);
         }

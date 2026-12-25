@@ -13,13 +13,18 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 
 /**
  * Fades each edge of content scrolled by [state] along [orientation] that more content is hidden past, over [fade], so
  * the item cut there reads as one of several to scroll to rather than a clipped one, such as a row of tabs or the
  * destinations of a sidebar in a short window.
  */
-internal fun Modifier.fadeScrolledEdges(state: ScrollableState, orientation: Orientation, fade: Dp): Modifier = this
+internal fun Modifier.fadeScrolledEdges(
+    state: ScrollableState,
+    orientation: Orientation,
+    fade: Dp = ScrolledEdgeFade,
+): Modifier = this
     // Offscreen, so the fade takes away the content's own pixels rather than darkening what lies behind it
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
@@ -54,3 +59,6 @@ internal fun Modifier.fadeScrolledEdges(state: ScrollableState, orientation: Ori
             )
         }
     }
+
+/** How far a row fades at an edge more of it is hidden past, such as a row of tabs or chips. */
+internal val ScrolledEdgeFade = 40.dp

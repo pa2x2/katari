@@ -12,20 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.icons.materialsymbols.rounded.PlayArrow
-import app.katari.icons.materialsymbols.roundedfilled.Pause
-import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -35,15 +29,18 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.navigation.AppBar
-import app.katari.presentation.kit.progress.LinearProgressIndicator
-import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.helpLabel
 import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
+import eu.kanade.tachiyomi.ui.queues.QueueMainAction
+import eu.kanade.tachiyomi.ui.queues.QueueMainButton
+import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
+import eu.kanade.tachiyomi.ui.queues.queueMenu
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -55,18 +52,25 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
     val paused by model.paused.collectAsStateWithLifecycle()
     val presentation = model.presentation
     val queue = rows.orEmpty()
+    val failed = queue.filter { it.status is EntryChapterWorkStatus.Failed }
+    val mainAction = when {
+        queue.isEmpty() -> null
+        failed.size == queue.size -> QueueMainAction.RetryAll
+        paused -> QueueMainAction.Resume
+        else -> QueueMainAction.Pause
+    }
     return TabContent(
         titleRes = presentation.queueTitle,
         badgeNumber = queue.size.takeIf { it > 0 },
         actions = if (queue.isEmpty()) {
             emptyList()
         } else {
-            listOf(
-                AppBar.OverflowAction(
-                    title = stringResource(MR.strings.action_cancel_all),
-                    onClick = model::cancelAll,
-                    icon = MaterialSymbols.Rounded.Cancel,
-                ),
+            queueMenu(
+                hasFailed = failed.isNotEmpty(),
+                mainAction = mainAction,
+                onRetryFailed = { model.retry(failed) },
+                onRemoveFailed = { model.cancel(failed) },
+                onCancelAll = model::cancelAll,
             )
         },
         content = { contentPadding, _ ->
@@ -79,7 +83,7 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
                     )
                 } else {
                     RowList(
-                        // Room for the Pause button over the end of the list.
+                        // Room for the button over the end of the list.
                         contentPadding = PaddingValues(
                             top = contentPadding.calculateTopPadding() + KatariTheme.spacing.s,
                             bottom = contentPadding.calculateBottomPadding() +
@@ -96,21 +100,22 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
                                     else -> waiting?.let { stringResource(presentation.waitingLabel(it)) }
                                 },
                                 onStartNow = { model.startNow(row) },
-                                onRetry = { model.retry(row) },
-                                onCancel = { model.cancel(row) },
+                                onRetry = { model.retry(listOf(row)) },
+                                onCancel = { model.cancel(listOf(row)) },
                             )
                         }
                     }
                 }
-                if (queue.isNotEmpty()) {
-                    FloatingActionButton(
-                        label = stringResource(if (paused) MR.strings.action_resume else MR.strings.action_pause),
-                        icon = if (paused) {
-                            MaterialSymbols.RoundedFilled.PlayArrow
-                        } else {
-                            MaterialSymbols.RoundedFilled.Pause
+                mainAction?.let { action ->
+                    QueueMainButton(
+                        action = action,
+                        onClick = {
+                            when (action) {
+                                QueueMainAction.Pause -> model.pause()
+                                QueueMainAction.Resume -> model.resume()
+                                QueueMainAction.RetryAll -> model.retry(failed)
+                            }
                         },
-                        onClick = { if (paused) model.resume() else model.pause() },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(contentPadding)
@@ -125,7 +130,7 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
 
 /**
  * One queued chapter. A queued chapter shows [held] instead of its status while the queue is paused or waits for a
- * charger or Wi-Fi.
+ * charger or a network.
  */
 @Composable
 private fun QueueRow(
@@ -150,16 +155,13 @@ private fun QueueRow(
             )
         },
         below = {
-            Text(
-                text = "${row.chapter.name} · $statusText",
-                role = TextRole.Supporting,
-                tone = if (status is EntryChapterWorkStatus.Failed) ContentTone.Error else ContentTone.Inherit,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+            QueueRowStatus(
+                text = listOfNotNull(row.entry.nameOf(row.chapter), statusText).joinToString(" · "),
+                failed = status is EntryChapterWorkStatus.Failed,
             )
             if (status is EntryChapterWorkStatus.Working) {
                 val progress = status.progress
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                     progress = if (progress.total > 0) {
                         { progress.done.toFloat() / progress.total }
@@ -183,9 +185,8 @@ private fun RowActions(
     var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (status is EntryChapterWorkStatus.Failed) {
-            val setupRequired = status.failure == EntryChapterWorkFailure.SetupRequired
             Button(
-                label = stringResource(if (setupRequired) MR.strings.action_fix else MR.strings.action_retry),
+                label = stringResource(status.failure.helpLabel),
                 onClick = onRetry,
                 style = ButtonStyle.Text,
             )

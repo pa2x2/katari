@@ -21,29 +21,26 @@ class PreferenceBackupCreator(
     private val profileStore: ProfileStore,
 ) {
 
-    fun createApp(includePrivatePreferences: Boolean): List<BackupPreference> {
+    fun createApp(): List<BackupPreference> {
         return preferenceStores.sharedPreferences().toBackupPreferences()
-            .withPrivatePreferences(includePrivatePreferences)
     }
 
-    suspend fun createSource(includePrivatePreferences: Boolean): List<BackupSourcePreferences> {
-        return createSource(profileStore.currentProfileId, includePrivatePreferences)
+    suspend fun createSource(): List<BackupSourcePreferences> {
+        return createSource(profileStore.currentProfileId)
     }
 
-    fun createApp(profileId: Long, includePrivatePreferences: Boolean): List<BackupPreference> {
+    fun createApp(profileId: Long): List<BackupPreference> {
         return preferenceStores.profilePreferences(profileId)
             .toBackupPreferences()
-            .withPrivatePreferences(includePrivatePreferences)
     }
 
-    suspend fun createSource(profileId: Long, includePrivatePreferences: Boolean): List<BackupSourcePreferences> {
+    suspend fun createSource(profileId: Long): List<BackupSourcePreferences> {
         return sourcePreferenceStores.sourceKeys()
             .map { localKey ->
                 val snapshot = sourcePreferenceStores.read(profileId, localKey)
                 BackupSourcePreferences(
                     sourceKey = snapshot.fileName,
-                    prefs = snapshot.values.toBackupPreferences()
-                        .withPrivatePreferences(includePrivatePreferences),
+                    prefs = snapshot.values.toBackupPreferences(),
                     sourceId = localKey,
                 )
             }
@@ -53,7 +50,7 @@ class PreferenceBackupCreator(
     @Suppress("UNCHECKED_CAST")
     private fun Map<String, *>.toBackupPreferences(): List<BackupPreference> {
         return this
-            .filterKeys { !Preference.isAppState(it) }
+            .filterKeys { !Preference.isAppState(it) && !Preference.isPrivate(it) }
             .mapNotNull { (key, value) ->
                 when (value) {
                     is Int -> BackupPreference(key, IntPreferenceValue(value))
@@ -68,11 +65,4 @@ class PreferenceBackupCreator(
                 }
             }
     }
-
-    private fun List<BackupPreference>.withPrivatePreferences(include: Boolean) =
-        if (include) {
-            this
-        } else {
-            this.filter { !Preference.isPrivate(it.key) }
-        }
 }

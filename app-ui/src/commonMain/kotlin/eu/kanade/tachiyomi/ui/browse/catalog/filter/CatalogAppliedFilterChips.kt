@@ -1,12 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.catalog
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -15,10 +9,10 @@ import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.ArrowUpward
 import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.Remove
+import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.InputChip
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChangeKind
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChangeLabel
@@ -40,13 +34,7 @@ internal fun CatalogAppliedFilterChips(
     onOpenFilters: (FilterChangeLabel) -> Unit,
     onRemove: (FilterChangeLabel) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KatariTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    ChipRow(wrap = false) {
         if (unused) {
             Text(
                 text = stringResource(MR.strings.filter_chips_unused_with_query),

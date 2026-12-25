@@ -51,7 +51,7 @@ internal class WelcomeStep(
             row {
                 ChoiceRow(
                     title = stringResource(MR.strings.onboarding_start_backup),
-                    subtitle = stringResource(MR.strings.onboarding_start_backup_summary, appName),
+                    subtitle = stringResource(MR.strings.onboarding_start_backup_summary),
                     selected = start == OnboardingStart.Backup,
                     onClick = { onStartChange(OnboardingStart.Backup) },
                 )

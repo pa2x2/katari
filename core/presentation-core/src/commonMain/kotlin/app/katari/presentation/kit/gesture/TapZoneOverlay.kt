@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.style
 import tachiyomi.i18n.*
@@ -49,7 +49,7 @@ fun TapZoneOverlay(zones: List<TapZone>, visible: Boolean, modifier: Modifier = 
                     modifier = Modifier
                         .offset(maxWidth * zone.left, maxHeight * zone.top)
                         .size(maxWidth * (zone.right - zone.left), maxHeight * (zone.bottom - zone.top))
-                        .background(zone.role.color),
+                        .background(zone.role.color.copy(alpha = OVERLAY_ALPHA)),
                     contentAlignment = Alignment.Center,
                 ) {
                     ZoneLabel(stringResource(zone.role.label))
@@ -76,11 +76,11 @@ private fun ZoneLabel(text: String) {
 
 internal val TapZoneRole.color: Color
     get() = when (this) {
-        TapZoneRole.Menu -> Color(0xCC95818D)
-        TapZoneRole.Previous -> Color(0xCCFF7733)
-        TapZoneRole.Next -> Color(0xCC84E296)
-        TapZoneRole.Left -> Color(0xCC7D1128)
-        TapZoneRole.Right -> Color(0xCCA6CFD5)
+        TapZoneRole.Menu -> Color(0xFF95818D)
+        TapZoneRole.Previous -> Color(0xFFFF7733)
+        TapZoneRole.Next -> Color(0xFF84E296)
+        TapZoneRole.Left -> Color(0xFF7D1128)
+        TapZoneRole.Right -> Color(0xFFA6CFD5)
     }
 
 internal val TapZoneRole.label
@@ -91,6 +91,9 @@ internal val TapZoneRole.label
         TapZoneRole.Left -> MR.strings.nav_zone_left
         TapZoneRole.Right -> MR.strings.nav_zone_right
     }
+
+// Light enough that the page still shows through
+private const val OVERLAY_ALPHA = .33f
 
 private const val FADE_MILLIS = 1000
 private const val OUTLINE_WIDTH = 8f

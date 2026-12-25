@@ -57,7 +57,6 @@
     <string name="display_mode_chapter">Rozdział %1$s</string>
     <string name="error">Błąd</string>
     <string name="download_unread">Pobierz nieprzeczytane</string>
-    <string name="confirm_delete_chapters">Czy na pewno chcesz usunąć wybrane rozdziały?</string>
     <string name="completed">Ukończone</string>
     <string name="title">Tytuł</string>
     <string name="error_category_exists">Kategoria o takiej nazwie już istnieje!</string>
@@ -172,8 +171,6 @@
     <string name="action_update">Aktualizuj</string>
     <string name="ext_trust">Ufaj</string>
     <string name="ext_untrusted">Niezaufane</string>
-    <string name="untrusted_extension">Niezaufane rozszerzenie</string>
-    <string name="untrusted_extension_message">To rozszerzenie było podpisane niezaufanym certyfikatem i nie zostało aktywowane. \n \nZłośliwe rozszerzenie może odczytać dane logowania albo uruchomić złośliwy kod. \n \nUfając temu rozszerzeniu akceptujesz to zagrożenie.</string>
     <string name="migration_dialog_what_to_include">Zaznacz dane do zawarcia</string>
     <string name="pager_viewer">Widok stron</string>
     <string name="source_not_installed">Nie zainstalowano źródła: %1$s</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">Brak następnego rozdziału</string>
     <string name="transition_no_previous">Nie ma wcześniejszych rozdziałów</string>
     <string name="transition_pages_loading">Ładowanie stron…</string>
-    <string name="transition_pages_error">Nie udało się załadować stron: %1$s</string>
     <string name="action_open_in_web_view">Otwórz używając WebView</string>
     <string name="pref_skip_read_chapters">Pomiń rozdziały ozn. jako przeczytane</string>
     <string name="pref_color_filter_mode">Tryb mieszania kolorów</string>
@@ -199,7 +195,6 @@
     <string name="migration_selection_prompt">Wybierz źródło, z którego chcesz migrować</string>
     <string name="action_webview_forward">Dalej</string>
     <string name="action_refresh">Odśwież</string>
-    <string name="ext_obsolete">Przestarzałe</string>
     <string name="pref_date_format">Format daty</string>
     <string name="paused">Wstrzymane</string>
     <string name="vertical_plus_viewer">Pionowo z przerwami</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Wertykalnie</string>
     <string name="tapping_inverted_horizontal">Horyzontalnie</string>
     <string name="tapping_inverted_none">Brak</string>
-    <string name="unknown_author">Nieznany autor</string>
     <string name="action_global_search_query">Szukaj \"%1$s\" globalnie</string>
     <string name="whats_new">Co nowego</string>
     <string name="pref_category_reading_mode">Tryb czytania</string>
@@ -302,11 +296,8 @@
     <string name="confirm_set_chapter_settings">Jesteś pewien, że chcesz zapisać te ustawienia jako domyślne?</string>
     <string name="chapter_settings">Ustawienia rozdziałów</string>
     <string name="no_pinned_sources">Nie masz podpiętych źródeł</string>
-    <string name="manga_from_library">Z biblioteki</string>
-    <string name="pref_incognito_mode_summary">Wstrzymuje zapisywanie do historii czytania</string>
     <string name="pref_incognito_mode">Tryb incognito</string>
     <string name="pref_clear_history">Wyczyść historię</string>
-    <string name="clear_history_confirmation">Jesteś pewien? CAŁA historia zostanie usunięta.</string>
     <string name="clear_history_completed">Historia usunięta</string>
     <string name="file_picker_error">Nie znaleziono aplikacji do przeglądania plików</string>
     <string name="pref_dump_crash_logs_summary">Zapisuje logi błędów do pliku do udostępnienia programistom</string>
@@ -337,7 +328,6 @@
     <string name="rotation_landscape">Poziomo</string>
     <string name="rotation_portrait">Pionowo</string>
     <string name="notification_incognito_text">Wyłącz tryb incognito</string>
-    <string name="error_no_match">Nie znaleziono pasującego wyniku</string>
     <string name="source_unsupported">Źródło nie jest wspierane</string>
     <string name="unread">Nieprzeczytane</string>
     <string name="rotation_type">Orientacja ekranu</string>
@@ -410,7 +400,6 @@
     <string name="action_move_to_top_all_for_series">Przenieś serię na górę</string>
     <string name="action_sort_unread_count">Ilość nieprzeczytanych</string>
     <string name="update_check_open">Otwórz na GitHubie</string>
-    <string name="pref_reset_viewer_flags_success">Reset wszystkich ustawień czytnika</string>
     <string name="not_installed">Niezainstalowane</string>
     <string name="theme_lavender">Lawenda</string>
     <string name="pref_app_language">Język aplikacji</string>
@@ -420,21 +409,16 @@
     <string name="error_saving_picture">Błąd podczas zapisywania obrazka</string>
     <string name="pref_clear_webview_data">Wyczyść dane WebView</string>
     <string name="webview_data_deleted">Dane WebView wyczyszczone</string>
-    <string name="action_sort_last_manga_update">Ostatnia aktualizacja</string>
     <string name="description_placeholder">Brak opisu</string>
     <string name="source_empty_screen">Nie znaleziono źródła</string>
     <string name="empty_screen">Cóż, to troszkę niezręczne</string>
     <string name="custom_cover">Niestandardowa okładka</string>
     <string name="network_not_metered">Tylko na nielimitowanych połączeniach</string>
     <string name="pref_reset_viewer_flags">Resetowanie ustawień czytników serii</string>
-    <string name="pref_reset_viewer_flags_summary">Resetuje tryb czytania i orientację wszystkich serii</string>
     <string name="rotation_reverse_portrait">Do góry nogami</string>
     <string name="pref_user_agent_string">Domyślny user agent string</string>
     <string name="pref_reset_user_agent_string">Zresetuj domyślny user agent string</string>
-    <string name="delete_category_confirmation">Czy chcesz usunąć kategorię \"%s\"?</string>
-    <string name="delete_category">Usuń kategorię</string>
     <string name="internal_error">InternalError: sprawdź log błędów po więcej informacji</string>
-    <string name="action_remove_everything">Usuń wszystko</string>
     <string name="update_already_running">Aktualizacja już trwa</string>
     <string name="theme_tidalwave">Tsunami</string>
     <string name="download_ahead">Pobierz z wyprzedzeniem</string>
@@ -444,13 +428,11 @@
     <string name="multi_lang">Wielojęzyczne</string>
     <string name="popular">Popularne</string>
     <string name="updates_last_update_info">Biblioteka ostatnio aktualizowana: %s</string>
-    <string name="remove_manga">Zamierzasz usunąć \"%s\" ze swojej biblioteki</string>
     <string name="label_stats">Statystyki</string>
     <string name="label_started">Rozpoczęte</string>
     <string name="label_downloaded">Pobrane</string>
     <string name="pref_reader_summary">Tryb czytania, wyświetl, nawigacja</string>
     <string name="invalid_location">Nieprawidłowa lokalizacja: %s</string>
-    <string name="pref_browse_summary">Źródła, rozszerzenia, globalne wyszukiwanie</string>
     <string name="pref_backup_summary">Manualna &amp; automatyczna kopia</string>
     <string name="unknown_title">Nieznany tytuł</string>
     <string name="updates_last_update_info_just_now">Przed chwilą</string>
@@ -491,7 +473,6 @@
     <string name="action_move_to_bottom_all_for_series">Przenieś serię na dół</string>
     <string name="relative_time_span_never">Nigdy</string>
     <string name="onboarding_storage_action_select">Wybierz folder</string>
-    <string name="manga_interval_expected_update">Następna aktualizacja spodziewana za około %1$s, sprawdzanie co %2$s.</string>
     <string name="onboarding_permission_notifications">Uprawnienia powiadomień</string>
     <string name="action_menu_overflow_description">Więcej opcji</string>
     <string name="scanlator">Scanlator</string>
@@ -521,7 +502,6 @@
     <string name="onboarding_storage_help_info">Aktualizujesz ze starszej wersji i nie jesteś pewien co wybrać? Zobacz na przewodnik po pamięci.</string>
     <string name="onboarding_storage_folder_info">Wybierz folder gdzie %1$s będzie zapisywał pobrane rozdziały, kopie zapasowe i inne. \n \nZalecany jest dedykowany folder.</string>
     <string name="onboarding_storage_selected_folder">Wybrany folder:%s</string>
-    <string name="ext_revoke_trust">Unieważnij zaufanie nieznanym rozszerzeniom</string>
     <string name="no_location_set">Brak ustawionej ścieżki pamięci</string>
     <string name="pref_storage_location">Miejsce przechowywania danych</string>
     <string name="action_create">Utwórz</string>
@@ -556,12 +536,10 @@
     <string name="telemetry_summary">Przesyłanie dzienników awarii i danych użytkowania pozwoli nam na zidentyfikowanie i naprawę błędów, poprawę wydajności oraz dopasowanie przyszłych wersji aplikacji do twoich potrzeb</string>
     <string name="non_library_settings">Wszystkie przeczytane wpisy</string>
     <string name="upcoming_guide">Przewodnik nadchodzących aktualizacji</string>
-    <string name="pref_incognito_mode_extension_summary">Wstrzymaj historię dla rozszerzenia</string>
     <string name="action_notes">Notatki</string>
     <string name="action_edit_notes">Edytuj notatki</string>
     <string name="action_webview_close_tab">Zamknij kartę</string>
     <string name="theme_monochrome">Monochromatyczny</string>
-    <string name="pref_display_images_description">Wyświetlaj obrazy w opisach mang</string>
     <string name="storage_failed_to_create_download_directory">Nie udało się utworzyć folderu pobierania</string>
     <string name="storage_failed_to_create_directory">Nie udało się utworzyć folderu: %s</string>
     <string name="export">Eksportuj</string>

@@ -1,5 +1,7 @@
 package app.katari.missingextensions.model
 
+import eu.kanade.tachiyomi.extension.missing.CantInstall
+import eu.kanade.tachiyomi.extension.missing.cantInstall
 import eu.kanade.tachiyomi.extension.model.Extension
 
 /**

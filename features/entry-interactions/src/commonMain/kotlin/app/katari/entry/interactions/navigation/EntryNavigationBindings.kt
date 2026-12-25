@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -37,6 +38,7 @@ object EntryNavigationBindings {
         childOwnership: EntryChildOwnershipResolutionPort,
         chapterRepository: EntryChapterRepository,
         progressRepository: EntryProgressRepository,
+        languageRepository: EntryLanguageRepository,
         libraryPreferences: LibraryPreferences,
         downloadRuntime: EntryDownloadRuntimeFeature,
         openFeature: EntryOpenFeature,
@@ -47,6 +49,7 @@ object EntryNavigationBindings {
             childOwnership = childOwnership,
             chapterRepository = chapterRepository,
             progressRepository = progressRepository,
+            languageRepository = languageRepository,
             chapterVisibility = EntryContinueChapterVisibility(libraryPreferences, downloadRuntime),
         ),
         openFeature = openFeature,

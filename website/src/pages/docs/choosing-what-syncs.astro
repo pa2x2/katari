@@ -1,0 +1,166 @@
+---
+import Callout from "../../guide/Callout.astro";
+import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
+import Path from "../../guide/Path.astro";
+import PlatformAnswers from "../../guide/PlatformAnswers.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage
+  manual="docs"
+  slug="choosing-what-syncs"
+  lead="Keep a setting, a profile or a whole kind of data on one device, and pick when and over which network it syncs."
+>
+  <Task id="kinds" title="Leave out a kind of data">
+    <ol>
+      <li>Open <Path>Settings › Sync › What syncs</Path>.</li>
+      <li>Turn off what this device should keep to itself.</li>
+    </ol>
+    <p>
+      You can switch reading history, statistics, categories, covers, fonts and other data, and the settings of each area of Settings. The
+      choice is this device's alone. <strong>Library and reading progress</strong> always syncs.
+    </p>
+
+    <Topic id="logins" title="Sign-ins and passwords">
+      <p>
+        Sign-ins, API keys, cookies and the app lock never sync. A login that an extension keeps in its own settings does. To keep those
+        here, turn off <strong>Extension settings</strong>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="one-setting" title="Keep one setting on this device">
+    <ol>
+      <li>Find the setting. A cloud after its name means it syncs, and a phone or computer means it stays here.</li>
+      <li>Select that mark, or right-click the setting on Linux.</li>
+      <li>Turn off <strong>Sync this setting</strong>.</li>
+    </ol>
+    <p>The marks also show in the menus of the reader, the player and the library.</p>
+
+    <Topic id="many-settings" title="Change several at once">
+      <p>
+        Select the cloud button at the top of a Settings screen. Every setting on it then has a switch for whether it syncs.
+      </p>
+    </Topic>
+
+    <Topic id="menus" title="Sorting, filters and saved feeds">
+      <p>
+        These sync in groups, such as <strong>Library sort</strong> or <strong>Updates filters</strong>, each with one mark in its menu.
+      </p>
+      <p>
+        While <strong>Saved feeds</strong> syncs, a feed opens where you left it on another device. Your devices also show the feed you
+        last picked on any of them.
+      </p>
+    </Topic>
+
+    <Topic id="title-settings" title="Settings you changed for one title">
+      <p>
+        They sync only while the setting itself syncs. To keep them all here, turn off <strong>Title choices</strong> under
+        <Path>What syncs</Path>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="changed-elsewhere" title="Undo a setting another device changed">
+    <ol>
+      <li>Select <strong>Review</strong> in the message that names the change, or open <Path>Settings › Sync › Changed on other devices</Path>.</li>
+      <li>Select <strong>Keep mine</strong> beside the change.</li>
+      <li>Choose how far that goes:</li>
+    </ol>
+    <Options>
+      <Option name="Keep only on this device">Brings back the value here and stops syncing that setting on this device.</Option>
+      <Option name="Keep on every device">Brings back the value here and sends it to your other devices.</Option>
+    </Options>
+    <p>
+      <strong>Keep all mine</strong> does the same for the whole list. A change stays listed for 14 days, and a dot on the sync status icon
+      marks the ones you haven't looked at.
+    </p>
+  </Task>
+
+  <Task id="profiles" title="Keep a profile off this device">
+    <Callout label="Deletes its downloads here" tone="warning">
+      <p>
+        Katari removes the profile from this device, with its downloads and the settings kept only here. The profile stays in your account
+        and on your other devices.
+      </p>
+    </Callout>
+    <ol>
+      <li>Open <Path>Settings › Profiles</Path> and the profile's <strong>⋮</strong> menu.</li>
+      <li>Turn off <strong>Sync this profile</strong>.</li>
+    </ol>
+    <p>
+      To bring the profile back, turn it on under <Path>Settings › Sync › What syncs</Path>. Those downloads and settings don't come back.
+      The default profile always syncs.
+    </p>
+
+    <Topic id="new-profiles" title="Decide on new profiles yourself">
+      <p>
+        A profile you make on another device comes here by itself. To be asked first, turn on
+        <strong>Ask before a new profile comes here</strong> under <Path>Settings › Sync › What syncs</Path>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="when" title="Choose when Katari syncs">
+    <p>While Katari is open, changes sync as they happen.</p>
+    <PlatformAnswers>
+      <Fragment slot="android">
+        <p>
+          While it is closed, it syncs every 30 minutes at first. Under <Path>Settings › Sync</Path>, change that with
+          <strong>Sync mode</strong>, or turn off <strong>Sync in the background</strong>.
+        </p>
+        <p>
+          <strong>Instant</strong> stays connected, so changes arrive at once. It shows a notification, which you can hide, and asks to run
+          without battery optimization.
+        </p>
+      </Fragment>
+      <p slot="linux">
+        Nothing syncs once Katari quits. While it runs, <strong>Sync on a schedule</strong> under <Path>Settings › Sync</Path> also syncs
+        every so often, in case live updates fail.
+      </p>
+    </PlatformAnswers>
+  </Task>
+
+  <Task id="networks" title="Choose which networks sync uses">
+    <p>These switches are under <Path>Settings › Sync</Path>. Pick your app:</p>
+    <PlatformAnswers>
+      <Fragment slot="android">
+        <p>
+          Library, progress and settings sync on any network. To hold them for Wi-Fi, turn off
+          <strong>Use mobile data for changes</strong>.
+        </p>
+        <p>
+          Covers, fonts, subtitles, upscalers and the first download wait for Wi-Fi. To let them through, turn on
+          <strong>Use mobile data for covers, fonts, subtitles, models and first download</strong>.
+        </p>
+      </Fragment>
+      <Fragment slot="linux">
+        <p>
+          Library, progress and settings sync on any network. To hold them for an unmetered one, turn off
+          <strong>Use metered networks for changes</strong>.
+        </p>
+        <p>
+          Covers, fonts, subtitles, upscalers and the first download wait for an unmetered network. To let them through, turn on
+          <strong>Use metered networks for covers, fonts, subtitles, models and first download</strong>. The system decides which networks are
+          metered.
+        </p>
+      </Fragment>
+    </PlatformAnswers>
+    <p>Opening a title checks its progress on any network.</p>
+  </Task>
+
+  <Task id="extensions" title="Install the same extensions on every device">
+    <p>
+      Extensions don't install themselves on your other devices. Open <strong>Install extensions for your titles</strong> on the Sync page
+      and install the ones listed.
+    </p>
+    <p>
+      The list also offers extensions you installed or uninstalled on another device, and so do the Library and
+      <Path>Browse › Extensions</Path>. To stop those offers, turn off <strong>Installed extensions</strong> under
+      <Path>Settings › Sync › What syncs</Path>.
+    </p>
+  </Task>
+</GuidePage>

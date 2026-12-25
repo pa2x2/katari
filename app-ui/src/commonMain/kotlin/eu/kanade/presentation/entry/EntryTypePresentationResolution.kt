@@ -3,8 +3,10 @@ package eu.kanade.presentation.entry
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
+import app.katari.presentation.kit.list.ChapterStateLabels
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.presentation.core.i18n.stringResource
 
 typealias EntryTypePresentation = app.katari.entry.interactions.presentation.EntryTypePresentation
 
@@ -31,3 +33,10 @@ fun Iterable<EntryType>.selectionEntryTypePresentation(feature: EntryTypePresent
 fun Iterable<EntryType>.selectionEntryTypePresentation(): EntryTypePresentation {
     return selectionEntryTypePresentation(LocalAppUiGraph.current.entryTypePresentationFeature)
 }
+
+@Composable
+@ReadOnlyComposable
+fun EntryTypePresentation.chapterStateLabels() = ChapterStateLabels(
+    read = stringResource(consumedIndicatorLabel),
+    unread = stringResource(unconsumedIndicatorLabel),
+)

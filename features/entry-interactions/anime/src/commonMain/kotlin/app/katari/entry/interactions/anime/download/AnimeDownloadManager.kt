@@ -1,12 +1,8 @@
 package app.katari.entry.interactions.anime.download
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadFailure
-import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
-import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -16,10 +12,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -56,9 +50,6 @@ internal class AnimeDownloadManager(
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
 
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
-
     private var processorJob: Job? = null
     private var activeDownloadJob: Job? = null
     private val queueMutationLock = Any()
@@ -85,10 +76,16 @@ internal class AnimeDownloadManager(
         }
     }
 
-    fun startDownloads() {
+    /** Starts the queue, trying every failed download again. */
+    fun startDownloads() = startDownloads(queueState.value.map { it.episode.id })
+
+    /** Starts the queue, trying those of [episodeIds] that failed again; other failed downloads stay failed. */
+    fun startDownloads(episodeIds: Collection<Long>) {
         if (queueState.value.isEmpty()) return
         queueState.value.forEach { download ->
+            val staysFailed = download.status == AnimeDownload.State.ERROR && download.episode.id !in episodeIds
             if (
+                !staysFailed &&
                 download.status != AnimeDownload.State.DOWNLOADED &&
                 download.status != AnimeDownload.State.RESOLVING &&
                 download.status != AnimeDownload.State.DOWNLOADING
@@ -112,7 +109,7 @@ internal class AnimeDownloadManager(
                 },
             ),
         )
-        startDownloads()
+        startDownloads(episodeIds)
     }
 
     fun pauseDownloads() {
@@ -254,37 +251,6 @@ internal class AnimeDownloadManager(
         }
     }
 
-    /**
-     * Moves [episode]'s download stored under the name [former] gives it, the episode as it was before its name or URL
-     * changed, to the name it has now. When it is also downloaded under the new name, as when it was downloaded again
-     * after the change, that download stays and the former one is deleted.
-     */
-    suspend fun moveRenamedEpisode(anime: Entry, former: EntryChapter, episode: EntryChapter) {
-        withIOContext {
-            val source = sourceManager.getOrStub(anime.source)
-            val animeDir = provider.findAnimeDir(anime.downloadFolderTitle, source) ?: return@withIOContext
-            val formerDownload = provider.getValidEpisodeDirNames(former.name, former.url)
-                .firstNotNullOfOrNull(animeDir::findFile)
-                ?: return@withIOContext
-            val formerName = checkNotNull(formerDownload.name) { "Episode download has no name" }
-            val currentNames = provider.getValidEpisodeDirNames(episode.name, episode.url)
-            if (formerName in currentNames) return@withIOContext
-
-            if (currentNames.any { animeDir.findFile(it) != null }) {
-                if (formerDownload.delete()) cache.removeEpisodeDirs(setOf(formerName), anime)
-                return@withIOContext
-            }
-
-            val name = provider.getEpisodeDirName(episode.name, episode.url)
-            if (!provider.renameEpisodePackage(animeDir, formerName, name)) {
-                logcat(LogPriority.ERROR) { "Failed to move renamed episode download: $formerName" }
-                return@withIOContext
-            }
-            cache.removeEpisodeDirs(setOf(formerName), anime)
-            cache.addEpisode(name, animeDir, anime)
-        }
-    }
-
     fun isEpisodeDownloaded(
         episodeName: String,
         episodeUrl: String,
@@ -384,7 +350,8 @@ internal class AnimeDownloadManager(
         return queueState.value.any { it.status == AnimeDownload.State.QUEUE }
     }
 
-    suspend fun runDownloadsUntilIdle() {
+    /** @param only the ids of the episodes it may download; null for all. */
+    suspend fun runDownloadsUntilIdle(only: Set<Long>? = null) {
         initialized.await()
         if (queueState.value.isEmpty()) return
         val processorToken = Any()
@@ -392,7 +359,9 @@ internal class AnimeDownloadManager(
         _isRunning.value = true
         try {
             while (_isRunning.value) {
-                val next = queueState.value.firstOrNull { it.status == AnimeDownload.State.QUEUE } ?: break
+                val next = queueState.value.firstOrNull {
+                    it.status == AnimeDownload.State.QUEUE && (only == null || it.episode.id in only)
+                } ?: break
                 try {
                     activeDownload = ActiveDownload(next.episode.id, processorToken)
                     val failure = coroutineScope {
@@ -413,7 +382,6 @@ internal class AnimeDownloadManager(
                         next.progress = 0
                         next.failure = failure
                         next.status = AnimeDownload.State.ERROR
-                        reportError(next)
                     }
                 } catch (e: CancellationException) {
                     if (queueState.value.any { it.episode.id == next.episode.id }) {
@@ -425,12 +393,9 @@ internal class AnimeDownloadManager(
                 } catch (e: Throwable) {
                     logcat(LogPriority.ERROR, e) { "Failed to download ${next.anime.title} - ${next.episode.name}" }
                     next.progress = 0
-                    next.failure = AnimeDownloadFailure(
-                        reason = AnimeDownloadFailure.Reason.UNKNOWN,
-                        message = e.message ?: e::class.simpleName,
-                    )
+                    val failure = AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, e)
+                    next.failure = failure
                     next.status = AnimeDownload.State.ERROR
-                    reportError(next)
                 } finally {
                     if (activeDownload?.processorToken === processorToken) {
                         activeDownload = null
@@ -464,19 +429,6 @@ internal class AnimeDownloadManager(
                 }
             }
         }
-    }
-
-    private fun reportError(download: AnimeDownload) {
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.ANIME,
-                entryIdentity = EntryDownloadEntryIdentity.from(download.anime),
-                title = download.anime.title,
-                subtitle = download.episode.name,
-                message = download.failure?.toEntryDownloadMessage()
-                    ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
-            ),
-        )
     }
 
     companion object {

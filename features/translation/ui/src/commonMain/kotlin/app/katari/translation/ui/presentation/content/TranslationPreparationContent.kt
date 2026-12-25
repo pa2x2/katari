@@ -13,7 +13,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.ContentButton
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -25,6 +25,10 @@ import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationTargetChoiceReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
+import app.katari.translation.ui.presentation.engine.TranslationEngineHelp
+import app.katari.translation.ui.presentation.engine.actionLabel
+import app.katari.translation.ui.presentation.engine.hint
+import app.katari.translation.ui.presentation.engine.message
 import app.katari.translation.ui.presentation.language.TranslationLanguageChipPair
 import app.katari.translation.ui.presentation.language.TranslationLanguageSuggestionChips
 import app.katari.translation.ui.session.language.TranslationLanguageSuggestions
@@ -92,13 +96,15 @@ internal fun PreparationContent(
             DocumentationAction(preparation.presentation.documentationUrl, onExternalAction, compact)
         }
         is TranslationPreparation.SystemSetupRequired -> {
-            SessionMessage(preparation.reason.message(), compact)
+            SessionMessage(preparation.reason.message(preparation.presentation.engineName), compact)
+            if (!compact) preparation.reason.hint()?.let { SessionMessage(it, compact = false) }
             SessionActionButton(
-                label = stringResource(MR.strings.label_settings),
+                label = stringResource(preparation.reason.actionLabel),
                 onClick = {
                     onExternalAction(TranslationSessionExternalAction.OpenSetup(preparation.engine))
                 },
             )
+            ChangeEngineAction(onExternalAction)
             DocumentationAction(preparation.presentation.documentationUrl, onExternalAction, compact)
         }
         is TranslationPreparation.SetupInProgress -> {
@@ -106,12 +112,12 @@ internal fun PreparationContent(
             val progress = preparation.progress
             val total = progress?.total
             if (progress != null && total != null && total > 0) {
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
                     progress = { progress.completed.toFloat() / total.toFloat() },
                 )
             } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                WavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
         }
         is TranslationPreparation.SourceUndetermined -> {
@@ -220,11 +226,13 @@ internal fun PreparationContent(
                 )
                 return
             }
+            val unusable = preparation.reason as? TranslationUnavailableReason.EngineUnavailable
+            if (unusable != null) {
+                EngineFailureContent(unusable.failure, onRetry, onExternalAction, compact)
+                return
+            }
             SessionMessage(preparation.reason.message(), compact)
-            SessionActionButton(
-                label = stringResource(MR.strings.action_retry),
-                onClick = onRetry,
-            )
+            EngineTroubleActions(TranslationEngineHelp.Retry.label, onRetry, onExternalAction)
         }
         is TranslationPreparation.Rejected -> {
             SessionMessage(preparation.reason.message(), compact)
@@ -288,15 +296,6 @@ private fun TargetSuggestions(
         moreLabel = stringResource(MR.strings.translation_language_more),
         onSelect = onSelectTarget,
         onMore = { onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) },
-    )
-}
-
-@Composable
-private fun ChangeEngineAction(onExternalAction: (TranslationSessionExternalAction) -> Unit) {
-    Button(
-        label = stringResource(MR.strings.translation_change_engine),
-        onClick = { onExternalAction(TranslationSessionExternalAction.ChooseEngine) },
-        style = ButtonStyle.Text,
     )
 }
 

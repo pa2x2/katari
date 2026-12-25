@@ -1,13 +1,12 @@
 package eu.kanade.tachiyomi.ui.video.player
 
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.ownConnectionProblem
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.video.engine.spi.player.VideoPlayerError
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
-import java.net.ConnectException
-import java.net.NoRouteToHostException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 /**
  * Why an episode couldn't open or stopped playing, grouped by what the viewer can do about it. [details] keeps the
@@ -18,6 +17,8 @@ internal data class VideoPlayerProblem(
     val details: String? = null,
     /** The sign-in page of a source that answers only once the person signs in, which the screens offer instead. */
     val signIn: EntrySignInPage? = null,
+    /** The episode's source under [Cause.SourceMissing], which the screens offer to bring back. */
+    val missingSource: ViewedMissingSource? = null,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the
@@ -30,10 +31,10 @@ internal data class VideoPlayerProblem(
         val offersWebView: Boolean = true,
         val switchHelps: Boolean = false,
     ) {
-        Offline(MR.strings.anime_problem_offline, MR.strings.anime_problem_offline_explanation, offersWebView = false),
+        Offline(MR.strings.exception_offline, MR.strings.anime_problem_offline_explanation, offersWebView = false),
         Unreachable(MR.strings.anime_problem_unreachable, MR.strings.anime_problem_unreachable_explanation),
         TimedOut(
-            MR.strings.anime_problem_timed_out,
+            MR.strings.exception_source_timed_out,
             MR.strings.anime_problem_timed_out_explanation,
             switchHelps = true,
         ),
@@ -107,10 +108,11 @@ internal fun VideoPlayerError.toProblem(): VideoPlayerProblem = VideoPlayerProbl
     }.distinct().joinToString(separator = "\n"),
 )
 
-private fun networkCause(error: Throwable): VideoPlayerProblem.Cause? = when (error) {
-    is UnknownHostException, is ConnectException, is NoRouteToHostException -> VideoPlayerProblem.Cause.Unreachable
-    is SocketTimeoutException -> VideoPlayerProblem.Cause.TimedOut
-    else -> null
+private fun networkCause(error: Throwable): VideoPlayerProblem.Cause? = when (error.ownConnectionProblem()) {
+    ConnectionProblem.Offline -> VideoPlayerProblem.Cause.Offline
+    is ConnectionProblem.Unreachable -> VideoPlayerProblem.Cause.Unreachable
+    ConnectionProblem.TimedOut -> VideoPlayerProblem.Cause.TimedOut
+    null -> null
 }
 
 private fun Throwable.describe(): String =

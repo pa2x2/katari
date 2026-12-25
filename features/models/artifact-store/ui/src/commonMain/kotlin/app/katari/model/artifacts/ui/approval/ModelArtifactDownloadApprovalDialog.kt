@@ -20,6 +20,7 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.net.URI
@@ -28,10 +29,13 @@ import java.net.URISyntaxException
 /**
  * Discloses size, license, and origin of [artifacts] and turns the user's confirmation into download approvals.
  * This is the only way hosts should obtain a [ModelArtifactDownloadApproval].
+ *
+ * @param purpose what the models do where they are asked for, and what leaves the device then.
  */
 @Composable
 fun ModelArtifactDownloadApprovalDialog(
     artifacts: List<ModelArtifactDescriptor>,
+    purpose: StringResource,
     onApprove: (List<ModelArtifactDownloadApproval>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -51,7 +55,7 @@ fun ModelArtifactDownloadApprovalDialog(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
         ) {
-            Text(stringResource(MR.strings.model_artifacts_approval_message), role = TextRole.Body)
+            Text(stringResource(purpose), role = TextRole.Body)
             artifacts.forEach { artifact -> ArtifactDisclosure(artifact) }
             Text(
                 text = stringResource(

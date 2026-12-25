@@ -34,6 +34,7 @@ import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSli
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxDecoration
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.frame
+import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.box.margins
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
@@ -215,6 +216,7 @@ private fun SideBySideItem(
                     onExternalLinkClick = onExternalLinkClick,
                     spacing = typography.blockSpacing(nested, body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:$index:${nested.id.value}",
+                    hangingRoomEm = slices.hangingRoomEm(nested),
                     modifier = Modifier.bookDocumentBoxes(slices, styling, emDp, itemSurface),
                 )
             }

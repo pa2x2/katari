@@ -23,13 +23,17 @@ dependencies {
     // The pages extensions' web views run on, which the host hands over with the environment
     api(projects.core.common)
 
+    // The app's decoder and encoder, which app.katari.extension.compat.image offers ImageIO
+    implementation(projects.core.image)
+
     implementation(libs.icu4j)
     implementation(libs.jsoup)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.logcat)
     implementation(libs.rxJava)
 
-    // ImageIO plugins for what BitmapFactory decodes on Android and the JDK can't: CMYK and Adobe JPEGs, and WebP
+    // ImageIO plugins for what BitmapFactory decodes on Android and the JDK can't: CMYK and Adobe JPEGs, and WebP.
+    // AVIF, HEIF, JPEG XL and writing WebP come from app.katari.extension.compat.image.
     runtimeOnly(libs.bundles.twelvemonkeys.imageio)
 
     compileOnly(libs.androidx.annotation)

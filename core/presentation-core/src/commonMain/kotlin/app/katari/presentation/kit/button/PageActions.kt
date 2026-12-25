@@ -14,7 +14,7 @@ data class PageAction(val label: String, val onClick: () -> Unit, val icon: Imag
 
 /**
  * The ways on from a page that explains something before the person starts, such as setting up a feature, stacked
- * under its row group cards and as wide as they are: [main] filled, each of [others] outlined below it.
+ * under its row group cards and as wide as they are: [main] filled, each of [others] tonal below it.
  */
 @Composable
 fun PageActions(main: PageAction, modifier: Modifier = Modifier, others: List<PageAction> = emptyList()) {
@@ -30,7 +30,7 @@ fun PageActions(main: PageAction, modifier: Modifier = Modifier, others: List<Pa
                 label = action.label,
                 onClick = action.onClick,
                 modifier = Modifier.fillMaxWidth(),
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = action.icon,
             )
         }

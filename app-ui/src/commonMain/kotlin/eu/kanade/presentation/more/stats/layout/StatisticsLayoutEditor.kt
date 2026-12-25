@@ -2,9 +2,11 @@ package eu.kanade.presentation.more.stats.layout
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -46,6 +48,11 @@ import tachiyomi.domain.statistics.model.StatisticsCardLayout
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/**
+ * Customises one tab of Statistics, along with the daily goal and the recap notifications. Every change counts at once
+ * through the callbacks; what is drawn here is kept beside them, so a dragged card follows without waiting for the
+ * stored layout to come back.
+ */
 @Composable
 internal fun StatisticsLayoutEditor(
     initial: StatisticsCardLayout,
@@ -53,18 +60,30 @@ internal fun StatisticsLayoutEditor(
     initialRecapNotifications: StatsRecapNotifications,
     isOverview: Boolean,
     onDismiss: () -> Unit,
-    onSave: (StatisticsCardLayout, goalMinutes: Int, StatsRecapNotifications) -> Unit,
+    onLayoutChange: (StatisticsCardLayout) -> Unit,
+    onGoalMinutesChange: (Int) -> Unit,
+    onRecapNotificationsChange: (StatsRecapNotifications) -> Unit,
 ) {
-    var draft by remember { mutableStateOf(initial) }
+    var layout by remember { mutableStateOf(initial) }
     var goalMinutes by remember { mutableIntStateOf(initialGoalMinutes) }
     var recapNotifications by remember { mutableStateOf(initialRecapNotifications) }
     val cards = statisticsCards(isOverview)
-    fun sectionCards(group: StatisticsCardGroup) = draft.order.filter { it in cards && it.group == group }
+    fun sectionCards(group: StatisticsCardGroup) = layout.order.filter { it in cards && it.group == group }
+
+    fun change(changed: StatisticsCardLayout) {
+        layout = changed
+        onLayoutChange(changed)
+    }
+
+    fun change(changed: StatsRecapNotifications) {
+        recapNotifications = changed
+        onRecapNotificationsChange(changed)
+    }
 
     // Cards only move within their section, so drags and the grip's moves resolve against it.
     fun moveWithinSection(card: StatisticsCard, target: StatisticsCard) {
         if (card.group != target.group) return
-        draft = draft.move(card, draft.order.indexOf(target) - draft.order.indexOf(card))
+        change(layout.move(card, layout.order.indexOf(target) - layout.order.indexOf(card)))
     }
     val listState = rememberLazyListState()
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
@@ -91,30 +110,36 @@ internal fun StatisticsLayoutEditor(
                     }
                     itemsIndexed(section, key = { _, card -> card.id }) { index, card ->
                         val label = stringResource(card.label())
-                        val shown = card !in draft.hidden
+                        val shown = card !in layout.hidden
+                        val moves = section.size > 1
                         ReorderableRowGroupItem(
                             state = reorderState,
                             key = card.id,
                             position = RowGroupPosition.of(index, section.size),
+                            reorder = ReorderPosition(index, section.size) { to ->
+                                moveWithinSection(card, section[to])
+                            },
                         ) {
                             SettingsRow(
                                 title = label,
-                                modifier = Modifier.dragsWithMouse(this@ReorderableRowGroupItem),
+                                modifier = Modifier.dragsWithMouse(this@ReorderableRowGroupItem, enabled = moves),
                                 subtitle = card.availabilityHint()?.let { stringResource(it) },
                                 leading = {
-                                    ReorderHandle(
-                                        modifier = Modifier.draggableHandle(),
-                                        contentDescription = stringResource(MR.strings.statistics_reorder),
-                                        position = ReorderPosition(index, section.size) { to ->
-                                            moveWithinSection(card, section[to])
-                                        },
-                                    )
+                                    if (moves) {
+                                        ReorderHandle(
+                                            modifier = Modifier.draggableHandle(),
+                                            contentDescription = stringResource(MR.strings.statistics_reorder),
+                                        )
+                                    } else {
+                                        // Keeps the title in line with the cards that have a handle
+                                        Spacer(Modifier.size(KatariTheme.sizes.icon))
+                                    }
                                 },
                                 trailing = { Switch(checked = shown, onCheckedChange = null) },
                                 role = Role.Switch,
                                 onClick = {
-                                    val hidden = if (shown) draft.hidden + card else draft.hidden - card
-                                    draft = draft.copy(hidden = hidden)
+                                    val hidden = if (shown) layout.hidden + card else layout.hidden - card
+                                    change(layout.copy(hidden = hidden))
                                 },
                             )
                         }
@@ -128,7 +153,13 @@ internal fun StatisticsLayoutEditor(
                 }
                 item(key = "daily-goal") {
                     RowGroupItem(position = RowGroupPosition.First) {
-                        DailyGoalSetting(goalMinutes = goalMinutes, onGoalMinutesChange = { goalMinutes = it })
+                        DailyGoalSetting(
+                            goalMinutes = goalMinutes,
+                            onGoalMinutesChange = {
+                                goalMinutes = it
+                                onGoalMinutesChange(it)
+                            },
+                        )
                     }
                 }
                 item(key = "monthly-recap") {
@@ -137,7 +168,7 @@ internal fun StatisticsLayoutEditor(
                             label = stringResource(MR.strings.statistics_monthly_recap),
                             summary = stringResource(platformPresentation.monthlyRecapSummary),
                             enabled = recapNotifications.monthly,
-                            onEnabledChange = { recapNotifications = recapNotifications.copy(monthly = it) },
+                            onEnabledChange = { change(recapNotifications.copy(monthly = it)) },
                         )
                     }
                 }
@@ -147,19 +178,17 @@ internal fun StatisticsLayoutEditor(
                             label = stringResource(MR.strings.statistics_yearly_recap),
                             summary = stringResource(MR.strings.statistics_yearly_recap_summary),
                             enabled = recapNotifications.yearly,
-                            onEnabledChange = { recapNotifications = recapNotifications.copy(yearly = it) },
+                            onEnabledChange = { change(recapNotifications.copy(yearly = it)) },
                         )
                     }
                 }
             }
             SheetActions(
-                confirm = DialogAction(
-                    stringResource(MR.strings.action_save),
-                    onClick = { onSave(draft, goalMinutes, recapNotifications) },
-                ),
+                confirm = null,
                 neutral = DialogAction(
                     stringResource(MR.strings.statistics_reset_layout),
-                    onClick = { draft = StatisticsCardLayout() },
+                    onClick = { change(StatisticsCardLayout()) },
+                    enabled = layout != StatisticsCardLayout(),
                 ),
             )
         }

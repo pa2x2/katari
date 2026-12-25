@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.missingsource.MissingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Public
@@ -16,8 +17,9 @@ import tachiyomi.presentation.core.i18n.stringResource as mokoStringResource
 
 /**
  * Says why a book reader couldn't open a chapter. [sourceName] is set when [message] is the source's own, such as a
- * chapter it keeps locked; [onOpenWebView] leads to the source's page for it, and is the main way on when available.
- * A source that answers only once the person signs in gives [signIn], which [onSignIn] opens in its place.
+ * chapter it keeps locked; [onOpenWebView] leads to the source's page for it, after trying again with [onRetry].
+ * A source that answers only once the person signs in gives [signIn], which [onSignIn] opens in its place; a missing
+ * one is brought back by [fix], after which the chapter opens by itself.
  */
 @Composable
 internal fun BookReaderFailureScreen(
@@ -30,10 +32,13 @@ internal fun BookReaderFailureScreen(
     onOpenWebView: (() -> Unit)? = null,
     signIn: EntrySignInPage? = null,
     onSignIn: ((EntrySignInPage) -> Unit)? = null,
+    fix: MissingSourceFix? = null,
 ) {
     WaitsOnUser()
     val bookCannotOpen = reason == BookFailureReason.PROCESSOR_UNAVAILABLE ||
         reason == BookFailureReason.FORMAT_UNSUPPORTED
+    // A book that is always one chapter opens from a list, with no page of its own behind it
+    val isSingleTitle = heading != null && heading.chapterName == null
     val actions = buildList {
         if (signIn != null) {
             onSignIn?.let { open ->
@@ -45,23 +50,32 @@ internal fun BookReaderFailureScreen(
                     ),
                 )
             }
-        } else {
+        }
+        fix?.action?.let(::add)
+        onRetry?.takeIf { fix == null }?.let {
+            add(ProblemAction(mokoStringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh))
+        }
+        if (signIn == null) {
             onOpenWebView?.let {
                 add(ProblemAction(mokoStringResource(MR.strings.action_web_view), it, MaterialSymbols.Rounded.Public))
             }
         }
-        onRetry?.let {
-            add(ProblemAction(mokoStringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh))
+        if (isEmpty() || fix != null) {
+            add(
+                ProblemAction(
+                    stringResource(if (isSingleTitle) MR.strings.action_close else MR.strings.book_reader_back_to_book),
+                    onClose,
+                ),
+            )
         }
-        if (isEmpty()) add(ProblemAction(stringResource(MR.strings.book_reader_back_to_book), onClose))
     }
     ProblemScreen(
-        heading = if (bookCannotOpen) {
-            stringResource(MR.strings.book_reader_failure_book)
-        } else {
-            mokoStringResource(MR.strings.transition_chapter_failed)
+        heading = when {
+            bookCannotOpen -> stringResource(MR.strings.book_reader_failure_book)
+            isSingleTitle -> stringResource(MR.strings.open_failed_named, heading.bookTitle)
+            else -> stringResource(MR.strings.transition_chapter_failed)
         },
-        message = signIn?.let { mokoStringResource(MR.strings.sign_in_to, it.sourceName) } ?: message,
+        message = signIn?.let { mokoStringResource(MR.strings.sign_in_to, it.sourceName) } ?: fix?.message ?: message,
         navigateUp = onClose,
         actions = actions,
         title = heading?.bookTitle,

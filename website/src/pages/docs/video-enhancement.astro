@@ -1,9 +1,9 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import WideShots from "../../guide/WideShots.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 import { leavesSite } from "../../site/links.ts";
@@ -12,17 +12,20 @@ import { leavesSite } from "../../site/links.ts";
 <GuidePage
   manual="docs"
   slug="video-enhancement"
-  lead="The player can upscale and sharpen anime as it plays, with shaders that run on your device's graphics chip."
+  lead="Make anime sharper as it plays, with Anime4K or a shader of your own."
 >
-  <Task id="series" title="Upscale a series' episodes">
+  <Task id="series" title="Sharpen a series' episodes">
+    <p>
+      <PlatformLabel platform="Android" lead />Install the <a href="/docs/video/#mpv-addon">mpv add-on</a> first. Everything on this page needs it.
+    </p>
     <ol>
       <li>While an episode plays, open the player's settings and go to the <strong>Picture</strong> tab.</li>
-      <li>Under <strong>Upscaling</strong>, pick <strong>Anime4K</strong>.</li>
-      <li>The first time, the tab says how big the shaders' download is. Select <strong>Download</strong> and approve it.</li>
+      <li>Under <strong>Upscaling</strong>, pick <strong>Anime4K</strong>. Leave it off for 3D animation, which it turns into flat shapes.</li>
+      <li>The first time, select <strong>Download</strong> and approve it. The tab says how big it is.</li>
     </ol>
     <p>
-      Changes show at once. The choice stays with the series, along with <strong>Scaling filter</strong> and <strong>Sharpening</strong>
-      below it. A line under the choices says how the video is scaled, such as <strong>720p shown at 1080p · ×1.5</strong>.
+      You see the change at once, and the choice stays with the series. A line under the choices says how much larger the video is drawn, such
+      as <strong>720p shown at 1080p · ×1.5</strong>.
     </p>
     <WideShots
       shots={[
@@ -34,12 +37,19 @@ import { leavesSite } from "../../site/links.ts";
         },
       ]}
     />
+
+    <Topic id="scaling-filter" title="Lighter ways to sharpen any video">
+      <p>
+        <strong>Scaling filter</strong> and <strong>Sharpening</strong>, below the upscaling, ask less of your device and suit any video.
+        <strong>FSR 1</strong> keeps edges crisper than <strong>Standard</strong> when the video is drawn larger than it is.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="anime4k" title="Pick Anime4K's mode and strength">
     <p>
-      <a href="https://github.com/bloc97/Anime4K" {...leavesSite()}>Anime4K</a> restores lines and upscales drawn anime. It repaints 3D
-      CG as flat shapes, so leave it off for those series. Its <strong>Mode</strong> suits the source:
+      The best <strong>Mode</strong> for <a href="https://github.com/bloc97/Anime4K" {...leavesSite()}>Anime4K</a> depends on the video. It is
+      <strong>A</strong> at first.
     </p>
     <table class="terms">
       <thead>
@@ -49,70 +59,68 @@ import { leavesSite } from "../../site/links.ts";
         <tr><td><strong>A</strong></td> <td data-label="For">Most 1080p anime, and older 720p and SD anime: heavy blur, smeared compression</td></tr>
         <tr><td><strong>B</strong></td> <td data-label="For">Most 720p anime, and 1080p shrunk to 720p: little blur, some ringing</td></tr>
         <tr><td><strong>C</strong></td> <td data-label="For">Clean pictures with no damage, such as a film shrunk to 480p</td></tr>
-        <tr><td><strong>A+A</strong>, <strong>B+B</strong>, <strong>C+A</strong></td> <td data-label="For">Like A, B or C, sharper. Made for ×2 or more</td></tr>
+        <tr><td><strong>A+A</strong>, <strong>B+B</strong>, <strong>C+A</strong></td> <td data-label="For">Like A, B or C, sharper. Made for videos drawn at ×2 or more</td></tr>
       </tbody>
     </table>
     <p>
-      A doubled mode on a video shown at less than ×2 says so under the choices. <strong>Strength</strong> goes from
-      <strong>Small</strong>, the lightest work for the graphics chip, to <strong>Ultra large</strong>, the sharpest. Anime4K starts at mode A
-      with Small on Android and Medium on Linux.
+      <strong>Strength</strong> goes from <strong>Small</strong>, the lightest work for your device, to <strong>Ultra large</strong>, the
+      sharpest. It is Small at first on Android and Medium on Linux.
+    </p>
+  </Task>
+
+  <Task id="frames" title="When the video stutters or lags">
+    <p>In the <strong>Picture</strong> tab of the player's settings, try something lighter, in this order:</p>
+    <ol>
+      <li>A single mode instead of a doubled one, such as <strong>A</strong> instead of <strong>A+A</strong>.</li>
+      <li>A lower <strong>Strength</strong>.</li>
+      <li><strong>Scaling filter</strong> and <strong>Sharpening</strong> alone, with upscaling off.</li>
+    </ol>
+    <p>When frames keep dropping, the player suggests a lighter choice once. It never switches by itself.</p>
+  </Task>
+
+  <Task id="mpv" title="When the choices are greyed out">
+    <p>
+      <PlatformLabel platform="Android" lead />Only mpv can upscale or sharpen. Install the
+      <a href="/docs/video/#mpv-addon">mpv add-on</a>. If you have it, set <strong>Player</strong> to <strong>Auto</strong> in the
+      <strong>Source</strong> tab of the player's settings. Katari then plays a series you upscale or sharpen in mpv.
+    </p>
+    <p>
+      <PlatformLabel platform="Linux" lead />The player is drawing without the graphics chip, so it plays the video as it is.
     </p>
   </Task>
 
   <Task
     id="defaults"
-    title="Choose what every series starts with"
+    title="Sharpen every series"
     shot={{ image: plannedCapture("video-enhancement-settings.png"), alt: "Settings for upscaling, the scaling filter and sharpening of videos in the player", caption: "Video enhancement" }}
   >
     <p>
-      Under <strong>Videos in the player</strong> in <Path>Settings › Video enhancement</Path>, <strong>Upscaling</strong>, its mode and
-      strength, <strong>Scaling filter</strong> and <strong>Sharpening</strong> set what a series uses until you change it in the Picture tab.
-      Upscaling starts <strong>Off</strong>.
+      Set <strong>Upscaling</strong> under <strong>Videos in the player</strong> in <Path>Settings › Video enhancement</Path>. The scaling
+      filter and sharpening for every series are there too.
     </p>
-    <p>
-      <strong>Scaling filter</strong> and <strong>Sharpening</strong> are lighter than upscaling and suit any video. <strong>FSR 1</strong>
-      keeps edges crisper than <strong>Standard</strong> when the video is shown larger than it is.
-    </p>
-  </Task>
-
-  <Task id="mpv" title="Upscaling plays in mpv" platform="Android">
-    <p>
-      Only mpv can upscale or sharpen, so it needs the <a href="/docs/video/#mpv-addon">mpv add-on</a>. With <strong>Player</strong> on
-      <strong>Auto</strong>, a series that upscales, uses a scaling filter or sharpens plays in mpv, and the row says
-      <strong>Auto is using mpv: the built-in player can't upscale or sharpen.</strong> Picking one while the built-in player plays reopens
-      the episode in mpv at the same moment.
-    </p>
-    <p>
-      With <strong>Built-in</strong> picked, or without the add-on, the choices are greyed out and say why.
-    </p>
-  </Task>
-
-  <Task id="frames" title="When the video stutters">
-    <p>
-      If the graphics chip can't keep up and frames keep dropping for a while, the player says so once for that choice and offers a lighter
-      one, such as <strong>Anime4K · A+A · Large drops frames here.</strong> with <strong>Use A</strong>. A doubled mode drops to its single
-      mode first, then one strength down. The player never switches by itself.
-    </p>
-    <Callout label="Linux without a graphics chip">
-      <p>When the player draws without the graphics chip, upscaling, the scaling filter and sharpening are greyed out and the video plays as it is.</p>
-    </Callout>
+    <p>A series you changed in the player keeps its own choice.</p>
   </Task>
 
   <Task id="your-shaders" title="Add your own shaders">
+    <ol>
+      <li>In <Path>Settings › Video enhancement</Path>, select <strong>Add a model</strong> under <strong>Your upscalers</strong>.</li>
+      <li>Pick an mpv <code>.glsl</code> shader file. It joins the <strong>Upscaling</strong> choices.</li>
+    </ol>
     <p>
-      <strong>Add a model</strong>, under <strong>Your upscalers</strong> in <Path>Settings › Video enhancement</Path>, takes an mpv
-      <code>.glsl</code> shader file. It joins the Upscaling choices under <strong>Your upscalers</strong>, and syncs to your other devices
-      like the <a href="/docs/image-enhancement/#your-upscalers">models you add for pages</a>.
+      With sync, it comes to your other devices unless <strong>Upscaling models</strong> is off in
+      <a href="/docs/choosing-what-syncs/#kinds">what syncs</a>. Without sync, add the file on each.
     </p>
-    <p>Katari refuses a shader it could never run, and says why:</p>
-    <ul>
-      <li>It has no <code>//!HOOK</code> line.</li>
-      <li>It has settings of its own, written as <code>//!PARAM</code>.</li>
-      <li>One of its passes reads more textures than the player can.</li>
-    </ul>
-    <p>
-      <PlatformLabel platform="Android" lead />A shader that uses compute shaders runs only on a computer. On a phone it stays in the list,
-      greyed out, with the reason.
-    </p>
+
+    <Topic id="refused-shaders" title="When a shader can't be used">
+      <p>Katari says why when it refuses one. The shader either:</p>
+      <ul>
+        <li>has no <code>//!HOOK</code> line,</li>
+        <li>has settings of its own, written as <code>//!PARAM</code>, or</li>
+        <li>reads more textures in one pass than the player can.</li>
+      </ul>
+      <p>
+        <PlatformLabel platform="Android" lead />Compute shaders run only on a computer. On a phone such a shader stays in the list, greyed out.
+      </p>
+    </Topic>
   </Task>
 </GuidePage>

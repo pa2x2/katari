@@ -1,25 +1,15 @@
 package app.katari.presentation.kit.list
 
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
@@ -47,8 +37,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Where a row stands among the [count] rows of a reorderable list it can move between, and how it moves: [onMove]
- * takes the index it moves to. The row's [ReorderHandle], its menu ([ReorderMenuItems]) and screen readers move it
- * through it, as dragging does.
+ * takes the index it moves to. The keyboard, the row's menu ([ReorderMenuItems]) and screen readers move it through it,
+ * as dragging does.
  */
 @Immutable
 class ReorderPosition(
@@ -61,19 +51,14 @@ class ReorderPosition(
  * The grip a row in a reorderable list is dragged by, such as a category in Categories or a download in the queue.
  * [modifier] carries the list's drag handling; in a window worked with a mouse the grip shows the move cursor, so it
  * reads as something to drag rather than a plain icon. It takes an icon's room in the row, and a touch reaches it over
- * the standard touch target around it.
+ * the standard touch target around it. Use it instead of a drag icon of your own.
  *
- * With [position] the grip also moves the row without dragging: it takes keyboard focus, where Alt with ↑ or ↓ moves
- * the row one place and Alt with Home or End to the top or bottom, and screen readers offer the same moves.
+ * In a [ReorderableRowGroupItem] given its place in the list, screen readers offer to move the row up, down and to
+ * either end. The keyboard moves it from the row itself, so it never stops at the grip.
  */
 @Composable
-fun ReorderHandle(
-    modifier: Modifier = Modifier,
-    contentDescription: String? = null,
-    position: ReorderPosition? = null,
-) {
-    val moves = position?.let { reorderMoves(it) }
-    val interactionSource = remember { MutableInteractionSource() }
+fun ReorderHandle(modifier: Modifier = Modifier, contentDescription: String? = null) {
+    val moves = LocalReorderPosition.current?.let { reorderMoves(it) }
     Icon(
         imageVector = MaterialSymbols.Rounded.DragHandle,
         contentDescription = contentDescription,
@@ -83,29 +68,14 @@ fun ReorderHandle(
                 if (moves == null) {
                     Modifier
                 } else {
-                    Modifier
-                        .semantics {
-                            customActions = moves.map { move ->
-                                CustomAccessibilityAction(move.label) {
-                                    move.run()
-                                    true
-                                }
+                    Modifier.semantics {
+                        customActions = moves.map { move ->
+                            CustomAccessibilityAction(move.label) {
+                                move.run()
+                                true
                             }
                         }
-                        .onKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown || !event.isAltPressed) return@onKeyEvent false
-                            val target = when (event.key) {
-                                Key.DirectionUp -> position.index - 1
-                                Key.DirectionDown -> position.index + 1
-                                Key.MoveHome -> 0
-                                Key.MoveEnd -> position.count - 1
-                                else -> return@onKeyEvent false
-                            }
-                            if (target in 0..<position.count && target != position.index) position.onMove(target)
-                            true
-                        }
-                        .indication(interactionSource, LocalIndication.current)
-                        .focusable(interactionSource = interactionSource)
+                    }
                 },
             ),
         tone = ContentTone.Secondary,
@@ -183,15 +153,13 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
     val down = stringResource(MR.strings.action_move_down)
     val top = stringResource(MR.strings.action_move_to_top)
     val bottom = stringResource(MR.strings.action_move_to_bottom)
-    val homeKey = stringResource(MR.strings.key_home)
-    val endKey = stringResource(MR.strings.key_end)
     return buildList {
         if (position.index > 0) {
             add(
                 ReorderMove(
                     up,
                     MaterialSymbols.Rounded.KeyboardArrowUp,
-                    ShortcutKeys.Chord(Key.DirectionUp, "↑", alt = true),
+                    ShortcutKeys.Chord.of(Key.DirectionUp, alt = true),
                 ) {
                     position.onMove(position.index - 1)
                 },
@@ -202,7 +170,7 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
                 ReorderMove(
                     down,
                     MaterialSymbols.Rounded.KeyboardArrowDown,
-                    ShortcutKeys.Chord(Key.DirectionDown, "↓", alt = true),
+                    ShortcutKeys.Chord.of(Key.DirectionDown, alt = true),
                 ) {
                     position.onMove(position.index + 1)
                 },
@@ -213,7 +181,7 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
                 ReorderMove(
                     top,
                     MaterialSymbols.Rounded.VerticalAlignTop,
-                    ShortcutKeys.Chord(Key.MoveHome, homeKey, alt = true),
+                    ShortcutKeys.Chord.of(Key.MoveHome, alt = true),
                 ) {
                     position.onMove(0)
                 },
@@ -224,7 +192,7 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
                 ReorderMove(
                     bottom,
                     MaterialSymbols.Rounded.VerticalAlignBottom,
-                    ShortcutKeys.Chord(Key.MoveEnd, endKey, alt = true),
+                    ShortcutKeys.Chord.of(Key.MoveEnd, alt = true),
                 ) {
                     position.onMove(last)
                 },

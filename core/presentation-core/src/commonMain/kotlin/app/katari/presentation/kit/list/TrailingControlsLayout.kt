@@ -36,6 +36,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * the row's end than the controls, which sit closer because their own touch padding stands in for the rest, where
  * nothing follows it: stacked above the controls, or [below] under them. [leadingAtFirstLine] puts [leading] level with
  * the top of the words' first line rather than centred, as a notice's icon beside a message of several lines.
+ * [stackedAtStart] starts the controls with the text when they move under it, for a trailing part that is text itself.
  */
 @Composable
 internal fun TrailingControlsLayout(
@@ -50,6 +51,7 @@ internal fun TrailingControlsLayout(
     belowUnderTrailing: Boolean = false,
     fillsWidth: Boolean = true,
     stackedGap: Dp = KatariTheme.spacing.s,
+    stackedAtStart: Boolean = false,
     textMargin: Dp = KatariTheme.sizes.none,
     textEndInset: Dp = KatariTheme.sizes.none,
     leadingAtFirstLine: Boolean = false,
@@ -115,7 +117,10 @@ internal fun TrailingControlsLayout(
                     val leadingTop = text.firstLineTop(textTop, leadingAtFirstLine)
                     placeLeading(leadingPlaceables, leadingGapPx, topHeight, leadingTop)
                     text.place(this, textStart, textTop)
-                    trailingPlaceable.placeRelative(width - trailingPlaceable.width, height - trailingPlaceable.height)
+                    trailingPlaceable.placeRelative(
+                        x = if (stackedAtStart) textStart else width - trailingPlaceable.width,
+                        y = height - trailingPlaceable.height,
+                    )
                 }
             } else {
                 val trailingPlaceable = trailingMeasurable?.measure(

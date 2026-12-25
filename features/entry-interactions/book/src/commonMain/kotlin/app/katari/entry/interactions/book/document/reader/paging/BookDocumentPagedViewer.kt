@@ -73,6 +73,7 @@ internal fun BookDocumentPagedViewer(
     onExternalLinkClick: (String) -> Unit,
     onScrollStarted: () -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onReaderTap: () -> Unit,
     pageFooter: @Composable (BookReaderProgress.Page?) -> Unit,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
@@ -82,7 +83,7 @@ internal fun BookDocumentPagedViewer(
         pageTurn, eInkRefresh, volumeKeys, invertVolumeKeys, chromeVisible, keys,
         chapterEnd,
         onLocation, onChapterBoundaryReached, onChapterEndObservation, onScrollStarted, onUserScrollStarted,
-        onViewportLocation,
+        onReadOn, onViewportLocation,
     )
     val pager = navigation.pager
     val vertical = mode == BookDocumentReadingMode.PAGED_VERTICAL

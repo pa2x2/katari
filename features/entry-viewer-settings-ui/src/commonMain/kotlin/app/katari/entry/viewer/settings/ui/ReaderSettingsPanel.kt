@@ -18,7 +18,6 @@ import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.list.SettingsRow
@@ -41,7 +40,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * group, so they share its card, and a section only they fill shows them on its own. [sharedSettingDetails] adds what the open entry shows with a shared
  * setting, and [snackbarHostState] shows messages about changes made in the panel, such as the Undo after Reset. It opens at [initialSection] when
  * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows. A row ending the Controls
- * section's last card leads to arranging the reader's tools on its bars, which [onArrangeTools] starts.
+ * section's last card leads to arranging the reader's tools on its bars, which [onArrangeTools] starts. [menuItems] are
+ * the reader's own items for the panel's menu, which close it as they are picked.
  */
 @Composable
 fun ReaderSettingsPanel(
@@ -56,10 +56,13 @@ fun ReaderSettingsPanel(
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
     onArrangeTools: () -> Unit,
+    /** Names everything this reader opens, whose tools the panel's row arranges, such as "For every manga". */
+    arrangeToolsReach: String,
     initialSection: ReaderSettingsSection? = null,
     onSectionShown: ((ReaderSettingsSection) -> Unit)? = null,
     sharedSettingDetails: Map<ReaderSharedSettingId, ReaderSharedSettingDetails> = emptyMap(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    menuItems: @Composable (close: () -> Unit) -> Unit = {},
     content: @Composable ColumnScope.(section: ReaderSettingsSection, sharedRows: RowGroupScope.() -> Unit) -> Unit,
 ) {
     val sharedSettings = remember(sharedSettingsRegistry, capabilities, settingsSurfaceId) {
@@ -95,19 +98,20 @@ fun ReaderSettingsPanel(
                     },
                     icon = MaterialSymbols.Rounded.Settings,
                 )
+                menuItems(close)
                 DropdownMenuItem(
                     label = stringResource(MR.strings.viewer_settings_reset),
                     onClick = {
                         close()
                         coroutineScope.launch {
                             val restore = clearEntryOverrides(overridable)
-                            val result = snackbarHostState.showSnackbar(
+                            val picked = snackbarHostState.showSnackbar(
                                 resetMessage,
                                 actionLabel = undoLabel,
                                 // An action would otherwise keep it up until dismissed
                                 duration = SnackbarDuration.Long,
                             )
-                            if (result == SnackbarResult.ActionPerformed) restore()
+                            if (picked) restore()
                         }
                     },
                     icon = MaterialSymbols.Rounded.RestartAlt,
@@ -128,6 +132,7 @@ fun ReaderSettingsPanel(
                     row(key = ARRANGE_TOOLS_ROW_KEY) {
                         SettingsRow(
                             title = stringResource(MR.strings.viewer_tools_arrange),
+                            subtitle = arrangeToolsReach,
                             icon = MaterialSymbols.Rounded.Edit,
                             onClick = onArrangeTools,
                         )

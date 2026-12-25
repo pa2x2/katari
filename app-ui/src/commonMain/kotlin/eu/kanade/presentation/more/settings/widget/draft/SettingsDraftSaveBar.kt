@@ -7,11 +7,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.BottomActionBar
-import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.navigation.ScreenAction
+import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -24,28 +24,19 @@ fun SettingsDraftSaveBar(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut(),
+        enter = slideInVertically(motion.move()) { it } + fadeIn(motion.fade()),
+        exit = slideOutVertically(motion.move()) { it } + fadeOut(motion.fade()),
         modifier = modifier,
     ) {
-        BottomActionBar {
-            Text(
-                text = stringResource(MR.strings.settings_draft_unsaved_changes),
-                modifier = Modifier.weight(1f),
-                role = TextRole.ItemTitle,
-            )
-            Button(
-                label = stringResource(MR.strings.action_discard),
-                onClick = onDiscard,
-                style = ButtonStyle.Text,
-            )
-            Button(
-                label = stringResource(MR.strings.action_save),
-                onClick = onSave,
-                enabled = saveEnabled,
-            )
-        }
+        BottomActionBar(
+            message = stringResource(MR.strings.settings_draft_unsaved_changes),
+            actions = listOf(
+                ScreenAction(stringResource(MR.strings.action_discard), onDiscard, ButtonStyle.Text),
+                ScreenAction(stringResource(MR.strings.action_save), onSave, enabled = saveEnabled),
+            ),
+        )
     }
 }

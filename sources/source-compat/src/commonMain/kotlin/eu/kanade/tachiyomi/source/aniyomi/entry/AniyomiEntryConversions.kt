@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.aniyomi.entry
 
+import app.katari.core.common.chapter.ChapterNumberText
 import eu.kanade.tachiyomi.animesource.model.AnimeUpdateStrategy
 import eu.kanade.tachiyomi.animesource.model.AnimesPage
 import eu.kanade.tachiyomi.animesource.model.FetchType
@@ -63,7 +64,7 @@ internal fun SEpisode.toSEntryChapter(): SEntryChapter = SEntryChapter.create().
     it.url = url
     it.name = name
     it.dateUpload = date_upload
-    it.chapterNumber = episode_number.toDouble()
+    it.number = ChapterNumberText.of(episode_number.toDouble()) ?: SEntryChapter.UNKNOWN_NUMBER
     it.scanlator = scanlator
     it.summary = summary?.takeIf(String::isNotBlank)
     it.previewUrl = preview_url?.takeIf(String::isNotBlank)
@@ -75,7 +76,7 @@ internal fun SEntryChapter.toSEpisode(): SEpisode = SEpisode.create().also {
     it.url = url
     it.name = name
     it.date_upload = dateUpload
-    it.episode_number = chapterNumber.toFloat()
+    it.episode_number = ChapterNumberText.toDecimal(number)?.toFloat() ?: -1f
     it.scanlator = scanlator
     it.summary = summary
     it.preview_url = previewUrl

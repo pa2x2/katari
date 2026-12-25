@@ -1,13 +1,12 @@
 package app.katari.entry.interactions.anime.child
 
 import app.katari.entry.interactions.anime.state.durationMs
-import app.katari.entry.interactions.anime.state.hasPartialAnimeProgress
-import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.interactions.anime.state.placeIn
+import app.katari.entry.interactions.child.EntryChildListRequest
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
 import app.katari.entry.interactions.runtime.EntryChildProgressProcessor
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
@@ -32,13 +31,8 @@ internal class AnimeChildListProcessor(
         return chapters.sortedForReading(entry, reading, memberIds)
     }
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> {
-        return chapters.sortedForMergedDisplay(entry, reading, memberIds)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> = with(request) {
+        chapters.sortedForMergedDisplay(entry, reading, memberIds, allChapters)
     }
 
     override fun progressLabels(request: EntryChildProgressRequest): Flow<Map<Long, EntryChildProgressLabel>> {
@@ -51,24 +45,19 @@ internal class AnimeChildListProcessor(
         }
 
         return combine(stateFlows) { statesByMember ->
-            val playbackStateByChapterId = statesByMember
-                .flatMap { it }
-                .associateBy { it.chapterId }
+            val playbackStates = statesByMember.flatMap { it }
+            val playbackStateByChapterId = playbackStates.associateBy { it.chapterId }
 
             request.chapters.mapNotNull { episode ->
-                if (episode.read) return@mapNotNull null
-
                 val playbackState = playbackStateByChapterId[episode.id] ?: return@mapNotNull null
-                if (!playbackState.hasPartialAnimeProgress) return@mapNotNull null
+                if (episode.read != playbackState.completed) return@mapNotNull null
+                val placeMs = playbackState.placeIn(playbackStates)
+                if (placeMs <= 0L) return@mapNotNull null
 
-                val position = formatPlaybackTimestamp(playbackState.positionMs)
-                val label = if (playbackState.durationMs > 0L) {
-                    EntryChildProgressLabel.Text("$position / ${formatPlaybackTimestamp(playbackState.durationMs)}")
-                } else {
-                    EntryChildProgressLabel.Text(position)
-                }
-
-                episode.id to label
+                episode.id to EntryChildProgressLabel.Playback(
+                    positionMs = placeMs,
+                    durationMs = playbackState.durationMs.takeIf { it > 0L },
+                )
             }.toMap()
         }
     }

@@ -59,7 +59,7 @@ internal fun ColorScheme.withReadingPalette(palette: ReadingPalette): ColorSchem
         primaryContainer = palette.accent.compositeOver(palette.background, alpha = 0.16f),
         onPrimaryContainer = palette.foreground,
         // Actions on inverse surfaces, such as snackbar actions, sit on the foreground colour.
-        inversePrimary = palette.accent.takeIf { it.contrastWith(palette.foreground) >= MINIMUM_ACTION_CONTRAST }
+        inversePrimary = palette.accent.takeIf { it.contrastWith(palette.foreground) >= TEXT_CONTRAST }
             ?: palette.background,
         secondary = palette.accent,
         onSecondary = palette.background,
@@ -97,12 +97,4 @@ internal fun ColorScheme.withReadingPalette(palette: ReadingPalette): ColorSchem
 private fun Color.compositeOver(background: Color, alpha: Float): Color =
     copy(alpha = alpha).compositeOver(background)
 
-internal fun Color.contrastWith(other: Color): Float {
-    val lighter = maxOf(luminance(), other.luminance())
-    val darker = minOf(luminance(), other.luminance())
-    return (lighter + 0.05f) / (darker + 0.05f)
-}
-
-/** WCAG's minimum contrast for normal-size text. */
-private const val MINIMUM_ACTION_CONTRAST = 4.5f
 private const val DARK_BACKGROUND_LUMINANCE = 0.5f

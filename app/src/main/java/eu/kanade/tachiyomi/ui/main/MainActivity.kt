@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.app.ActivityManager
 import android.app.assist.AssistContent
 import android.content.Intent
 import android.os.Bundle
@@ -23,10 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
+import app.katari.android.lock.AppLockAware
 import app.katari.appupdate.ui.AppUpdatePrompt
 import app.katari.presentation.kit.feedback.AppMessagesHost
 import app.katari.presentation.kit.feedback.isLight
@@ -44,8 +47,8 @@ import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
-import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication.authenticate
@@ -61,7 +64,7 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-class MainActivity : BaseActivity() {
+class MainActivity : BaseActivity(), AppLockAware {
 
     private val securityPreferences by lazy { appGraph.securityPreferences }
     private val profileManager by lazy { appGraph.profileManager }
@@ -77,11 +80,8 @@ class MainActivity : BaseActivity() {
 
     private var navigator: Navigator? = null
     private var newIntentHandling: Job? = null
-    private var allowAppUnlockPrompt = true
-
-    init {
-        registerSecureActivity(this) { allowAppUnlockPrompt }
-    }
+    override var allowsAppUnlock = true
+        private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isFreshLaunch = savedInstanceState == null
@@ -103,12 +103,14 @@ class MainActivity : BaseActivity() {
             shouldShowPickerOnLaunch = hasUnresolvedStartupDecision,
         )
         homeLaunch = HomeLaunchState(isCompleted = savedStartupCompleted)
-        allowAppUnlockPrompt = startupRestorationDecision.allowAppUnlockPrompt
+        allowsAppUnlock = startupRestorationDecision.allowAppUnlockPrompt
 
         super.onCreate(savedInstanceState)
+        registerSecureScreen()
 
         // Do not let the launcher create a new activity http://stackoverflow.com/questions/16283079
         if (!isTaskRoot) {
+            openInOwnWindow()
             finish()
             return
         }
@@ -186,8 +188,9 @@ class MainActivity : BaseActivity() {
         }
 
         suspend fun completeStartupProfileSelection(profileId: Long) {
-            allowAppUnlockPrompt = true
+            allowsAppUnlock = true
             profileManager.setActiveProfile(profileId)
+            activeProfileLock.release()
             activity.intent = Intent(activity.intent).apply {
                 action = Intent.ACTION_MAIN
                 data = null
@@ -230,7 +233,7 @@ class MainActivity : BaseActivity() {
                 requiresProfileUnlock = requiresProfileUnlock,
                 shouldSkipProfileAuth = shouldSkipProfileAuth,
             )
-            allowAppUnlockPrompt = startupDecision.allowAppUnlockPrompt
+            allowsAppUnlock = startupDecision.allowAppUnlockPrompt
             pendingAuthProfileId = startupDecision.pendingAuthProfile?.id
             startupGateState = startupDecision.state
             if (
@@ -239,7 +242,7 @@ class MainActivity : BaseActivity() {
                 requiresProfileUnlock &&
                 shouldSkipProfileAuth
             ) {
-                activity.requestAppUnlock()
+                appGraph.appLockPrompt.ask()
             }
         }
 
@@ -256,11 +259,11 @@ class MainActivity : BaseActivity() {
                     requiresProfileUnlock = requiresProfileUnlock,
                     shouldSkipProfileAuth = shouldSkipProfileAuth,
                 )
-                allowAppUnlockPrompt = startupDecision.allowAppUnlockPrompt
+                allowsAppUnlock = startupDecision.allowAppUnlockPrompt
                 pendingAuthProfileId = startupDecision.pendingAuthProfile?.id
                 startupGateState = startupDecision.state
                 if (profile != null && requiresProfileUnlock && shouldSkipProfileAuth) {
-                    activity.requestAppUnlock()
+                    appGraph.appLockPrompt.ask()
                 }
             }
         }
@@ -280,7 +283,7 @@ class MainActivity : BaseActivity() {
                 if (selectedProfileId != null) {
                     completeStartupProfileSelection(selectedProfileId)
                 } else {
-                    allowAppUnlockPrompt = true
+                    allowsAppUnlock = true
                 }
                 pendingAuthProfileId = null
                 pendingSelectedProfileId = null
@@ -300,6 +303,12 @@ class MainActivity : BaseActivity() {
                 startupGateState == ProfileStartupGateState.Authenticating
             ) {
                 ready = true
+            }
+            // Nothing asks for the unlock of a profile without one, so opening it is what lets it go
+            if (startupGateState == ProfileStartupGateState.Ready &&
+                !profileManager.profileRequiresUnlock(profileManager.activeProfileId)
+            ) {
+                activeProfileLock.release()
             }
         }
 
@@ -333,7 +342,7 @@ class MainActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_STARTUP_COMPLETED, homeLaunch.isCompleted)
-        outState.putBoolean(STATE_ALLOW_APP_UNLOCK_PROMPT, allowAppUnlockPrompt)
+        outState.putBoolean(STATE_ALLOW_APP_UNLOCK_PROMPT, allowsAppUnlock)
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {
@@ -363,9 +372,18 @@ class MainActivity : BaseActivity() {
         profilePendingIntent.store(intent)
         val navigator = navigator ?: return
         if (homeLaunch.isCompleted) {
-            newIntentHandling?.cancel()
+            val previousHandling = newIntentHandling
+            previousHandling?.cancel()
+            // The intent may be for another profile, which asks for its own unlock instead of the open one's
+            allowsAppUnlock = false
             newIntentHandling = lifecycleScope.launch {
-                profilePendingIntent.consume()?.let { val _ = handleIntentAction(it, navigator, isLaunch = false) }
+                previousHandling?.join()
+                allowsAppUnlock = false
+                try {
+                    profilePendingIntent.consume()?.let { val _ = handleIntentAction(it, navigator, isLaunch = false) }
+                } finally {
+                    allowAppUnlock()
+                }
             }
         }
     }
@@ -381,7 +399,7 @@ class MainActivity : BaseActivity() {
                 ?.let(::SourceMigrationSessionId)
                 ?: return false
             val session = sourceMigrationSessionStore.get(sessionId) ?: return false
-            if (session.stage.isTerminal) return false
+            if (!session.opensReview) return false
             intent.putExtra(Constants.PROFILE_EXTRA, session.profileId)
         }
         when (routeIntentToProfile(intent)) {
@@ -390,24 +408,57 @@ class MainActivity : BaseActivity() {
             IntentProfileRouting.REJECTED -> return false
         }
         appGraph.notificationPoster.withdrawAnswered(intent)
-        if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) {
-            // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
-            // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.
-            if (isLaunch) {
-                NotificationReceiver.routedChildEntryId(intent)?.let { entryId ->
-                    openHomeDestination(navigator, HomeDestination.Entry(profileManager.activeProfileId, entryId))
-                }
-            }
+        val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
+        if (destination !is HomeDestination.Chapter) {
+            openHomeDestination(navigator, destination)
             return true
         }
-        val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
-        openHomeDestination(navigator, destination)
+        // The chapter opens in a screen of its own, which would come up over the unlock and end it
+        allowAppUnlock()
+        activeProfileLock.awaitOpen()
+        // An app started only to open a chapter would leave its viewer for the Library; it leaves for the chapter's
+        // entry instead. An app already open keeps the screen the viewer opens over.
+        if (isLaunch) openHomeDestination(navigator, destination)
+        openChapter(destination)
         return true
     }
 
-    // A tab opens only once the home's screen takes it, which the launch's remaining work doesn't wait for
+    /**
+     * Without a window of its own the app opens in the one another of its screens started, such as inside the small
+     * window of a video left playing in picture-in-picture.
+     */
+    private fun openInOwnWindow() {
+        val windows = getSystemService<ActivityManager>()?.appTasks.orEmpty()
+            .filter { it.taskInfo?.baseIntent?.component == componentName }
+        if (windows.any { it.taskInfo?.baseActivity != null }) return
+        // Left in Recents by a window closed with Back, beside which this one would be a second
+        windows.forEach(ActivityManager.AppTask::finishAndRemoveTask)
+        startActivity(
+            Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+        )
+    }
+
+    private fun allowAppUnlock() {
+        allowsAppUnlock = true
+        appGraph.appLockPrompt.ask()
+    }
+
+    // A search waits for the profile's unlock, which the launch's remaining work doesn't wait for
     private fun openHomeDestination(navigator: Navigator, destination: HomeDestination) {
-        lifecycleScope.launch { navigator.openHomeDestination(destination) }
+        lifecycleScope.launch {
+            // A link can open its chapter by itself
+            if (destination is HomeDestination.Search) activeProfileLock.awaitOpen()
+            navigator.openHomeDestination(destination)
+        }
+    }
+
+    private fun openChapter(chapter: HomeDestination.Chapter) {
+        lifecycleScope.launch {
+            // From this activity, so the viewer joins its task and not the one a playing picture-in-picture video has
+            if (!appGraph.homeChapterOpener.open(this@MainActivity, chapter)) {
+                appGraph.appMessages.show(stringResource(MR.strings.error))
+            }
+        }
     }
 
     private suspend fun routeIntentToProfile(intent: Intent): IntentProfileRouting {
@@ -420,10 +471,11 @@ class MainActivity : BaseActivity() {
             ?: return IntentProfileRouting.REJECTED
         if (profileManager.profileRequiresAuthNow(profileId)) {
             if (!authenticateProfile(profile)) return IntentProfileRouting.REJECTED
-            activeProfileLock.unlocked(profileId)
+            profileManager.markProfileAuthenticated(profileId)
         }
         profilePendingIntent.store(intent)
         profileManager.setActiveProfile(profileId)
+        activeProfileLock.release()
         return IntentProfileRouting.SWITCHED
     }
 

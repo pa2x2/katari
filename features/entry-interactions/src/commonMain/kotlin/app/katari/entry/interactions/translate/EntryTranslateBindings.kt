@@ -26,7 +26,7 @@ object EntryTranslateBindings {
         translate = interactions.translate,
         languages = languages,
         preferences = preferences,
-        engines = { hostActions().knownEngines },
+        usesNetwork = { hostActions().usesNetwork(it) },
     )
 
     @Provides

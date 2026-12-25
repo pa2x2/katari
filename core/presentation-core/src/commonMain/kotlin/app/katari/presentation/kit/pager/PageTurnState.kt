@@ -271,6 +271,7 @@ class PageTurnState internal constructor(val pager: PagerState) {
     }
 }
 
+/** The state of a [BookPager] over [pager], which turns its pages as leaves from code. */
 @Composable
 fun rememberPageTurnState(pager: PagerState): PageTurnState = remember(pager) { PageTurnState(pager) }
 

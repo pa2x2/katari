@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.entry.chapterwork
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
@@ -42,6 +41,7 @@ class ChapterWork(
     @Composable
     fun Overlays() {
         kinds.forEach { it.queueing.Overlay() }
+        host.deletion.Overlay()
     }
 
     private fun statusesOf(
@@ -70,20 +70,21 @@ class ChapterWork(
                 ChapterWorkAction.START_AGAIN, ChapterWorkAction.DOWNLOAD_AND_START -> queueing.queue(items)
                 ChapterWorkAction.START_NOW -> host.scope.launch { feature.startNow(ids) }
                 ChapterWorkAction.CANCEL -> host.scope.launch { feature.cancel(ids) }
-                ChapterWorkAction.RETRY -> {
-                    // Chapters that failed for want of setup are queued afresh, where the user fixes what blocks them.
-                    val (needSetup, others) = items.partition { item ->
-                        (statuses[item.id] as? EntryChapterWorkStatus.Failed)?.failure ==
-                            EntryChapterWorkFailure.SetupRequired
-                    }
-                    if (needSetup.isNotEmpty()) queueing.queue(needSetup)
-                    if (others.isNotEmpty()) host.scope.launch { feature.retry(others.map { it.id }) }
-                }
-                ChapterWorkAction.DELETE_RESULTS -> host.scope.launch {
-                    items.groupBy { it.entry }.forEach { (entry, group) ->
-                        feature.deleteResults(entry, group.map { it.chapter })
-                    }
-                }
+                ChapterWorkAction.RETRY ->
+                    items
+                        .groupBy { (statuses[it.id] as? EntryChapterWorkStatus.Failed)?.failure?.help }
+                        .forEach { (help, group) ->
+                            when (help) {
+                                ChapterWorkFailureHelp.QueueAfresh -> queueing.queue(group)
+                                is ChapterWorkFailureHelp.SetUpEngine -> queueing.retryOnceSetUp(group, help.engine)
+                                ChapterWorkFailureHelp.Retry, null ->
+                                    host.scope.launch { feature.retry(group.map { it.id }) }
+                            }
+                        }
+                ChapterWorkAction.DELETE_RESULTS -> host.deletion.askResults(
+                    items.filter { statuses[it.id] == EntryChapterWorkStatus.Done },
+                    presentation,
+                )
             }
         }
     }

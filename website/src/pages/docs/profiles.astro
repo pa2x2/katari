@@ -4,93 +4,127 @@ import profiles from "../../captures/profiles.png";
 import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
-import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage
   manual="docs"
   slug="profiles"
-  lead="Each profile has its own library, history and statistics, for sharing Katari with others or for keeping collections apart."
+  lead="Share Katari with others or keep collections apart. Each profile has its own library, history and statistics."
 >
   <Task id="add" title="Add a profile">
     <ol>
       <li>Open <Path>Settings › Profiles</Path>.</li>
-      <li>Select <strong>+</strong> (<strong>Add profile</strong>), give it a <strong>Name</strong>, and confirm.</li>
+      <li>Select <strong>+</strong>, give the profile a name, and confirm.</li>
+      <li>Switch to it and turn on the sources it should use in <strong>Browse</strong>. They are all off at first.</li>
     </ol>
-    <p>On the same screen, each profile's <strong>⋮</strong> menu has <strong>Rename</strong>, and <strong>Archive</strong> puts away the ones you don't use.</p>
+
+    <Topic id="rename" title="Rename or hide a profile">
+      <p>
+        On the same screen, open the profile's <strong>⋮</strong> menu. <strong>Archive</strong> hides a profile and keeps everything in it.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="switch" title="Switch profiles" shot={{ image: profiles, alt: "Choosing between two profiles", caption: "Select profile" }}>
-    <ul>
-      <li>
-        Once there are two or more profiles, the active profile's picture sits at the end of the top bar on Library, Updates, History and
-        Browse, and a card for it heads <strong>More</strong>. Either one opens <strong>Switch profile</strong>, which lists every profile and
-        marks the locked ones.
-      </li>
-      <li>With <strong>Choose profile on launch</strong> on, as it is from the start, Katari asks every time it opens.</li>
-      <li>
-        A <strong>Switch</strong> tab can also sit among the tabs; add it under
-        <Path>Settings › Appearance › Home screen tabs</Path>.
-      </li>
-    </ul>
     <p>
-      Switching back to a profile returns to the tab you left it on. Library updates and downloads already running stay
-      with the profile that started them.
+      Select your profile's picture, then the profile to switch to. The picture is at the end of the top bar, or at the foot of the sidebar
+      in a wide window. It appears once you have two profiles.
     </p>
+    <p>
+      Library updates and downloads that are already running stay with the profile that started them.
+    </p>
+
+    <Fragment slot="topics">
+    <Topic id="on-launch" title="Stop Katari asking when it opens">
+      <p>Turn off <strong>Choose profile on launch</strong> under <Path>Settings › Profiles</Path>.</p>
+    </Topic>
+
+    <Topic id="profile-tab" title="Switch from a tab">
+      <p>
+        Add a tab named after your profile under <Path>Settings › Appearance › Home screen tabs</Path>. The sidebar of a wide window doesn't
+        show it.
+      </p>
+    </Topic>
+    </Fragment>
   </Task>
 
-  <Task id="kept-apart" title="What a profile keeps apart" shot={{ image: libraryFamily, alt: "The Family profile's library of children's classics", caption: "Another profile's library" }}>
-    <table>
-      <thead>
-        <tr><th>Each profile has its own</th> <th>All profiles share</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Library, categories, history and statistics, and library update schedule and rules</td> <td>The storage folder and downloads</td></tr>
-        <tr><td>Library display, reader and appearance settings</td> <td>Backups</td></tr>
-        <tr><td>Source settings and feeds</td> <td>Networking and privacy settings</td></tr>
-        <tr><td>Translation, text recognition and text-to-speech choices</td> <td>Extension stores and downloaded models</td></tr>
-        <tr><td>Its startup screen and its lock</td> <td>Auto-translate settings for downloads</td></tr>
-      </tbody>
-    </table>
-    <Callout label="Until a restart">
+  <Task id="kept-apart" title="What each profile has of its own" shot={{ image: libraryFamily, alt: "The Family profile's library of children's classics", caption: "Another profile's library" }}>
+    <p>Each profile has its own:</p>
+    <ul>
+      <li>library, categories, history and statistics</li>
+      <li>schedule and rules for library updates</li>
+      <li>library display, reader and appearance settings</li>
+      <li>source settings and feeds</li>
+      <li>translation, text recognition and text-to-speech choices</li>
+      <li>startup screen and lock</li>
+    </ul>
+    <p>All profiles share:</p>
+    <ul>
+      <li>the storage folder, downloads and backups</li>
+      <li>extension stores and downloaded models</li>
+      <li>settings that translate downloads by themselves</li>
+      <li>network settings, crash logs and usage data</li>
+    </ul>
+
+    <Topic slot="topics" id="until-restart" title="A source uses another profile's setting">
       <p>
-        Some extensions read a setting, such as the site address, only once. Changing it takes effect after Katari restarts, and until
-        then every profile uses the old value.
+        Some extensions read a setting, such as the site address, only once. Restart Katari after you change it or switch profiles.
       </p>
-    </Callout>
+    </Topic>
   </Task>
 
   <Task id="lock" title="Lock a profile">
+    <p>
+      Katari has no PIN or password of its own. It asks for your phone's screen lock, so set one up first, or for your password on a
+      computer.
+    </p>
     <ol>
       <li>Switch to the profile and open <Path>Settings › Security and privacy</Path>.</li>
-      <li>Turn on <strong>Require unlock</strong>, then pick how soon it locks again under <strong>Lock when idle</strong>.</li>
+      <li>Turn on <strong>Require unlock</strong>.</li>
+      <li>Under <strong>Lock when idle</strong>, pick how soon it locks again.</li>
     </ol>
     <p>
-      The idle time starts when you leave Katari or switch to another profile. Katari asks again whenever it starts, and with
-      <strong>Never</strong> switching to the profile asks only the first time after that. <strong>Require unlock</strong> only shows
-      on phones with a screen lock.
+      The time counts from when you leave Katari or switch to another profile. With <strong>Never</strong>, the profile stays open until
+      Katari restarts.
     </p>
-    <p>
-      <PlatformLabel platform="Linux" lead />Unlocking asks for the password you sign in to the computer with, or for a finger on the fingerprint reader where
-      the computer has one with your finger enrolled. The idle time also
-      counts while Katari is minimized or the screen is locked. If Katari can't check that password, Security and privacy says
-      <strong>Profile lock isn't available</strong>.
-    </p>
+
+    <Topic id="lock-linux" title="Unlocking on a computer" platform="Linux">
+      <p>
+        Katari asks for the password you sign in to the computer with. If the computer has a fingerprint reader that knows your finger, you
+        can use that.
+      </p>
+      <p>
+        Time while Katari is minimized or the screen is locked counts too. If the setting says
+        <strong>Profile lock isn't available</strong>, Katari can't check your password on this computer.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="move" title="Move titles to another profile">
     <ol>
       <li>In the library, select the titles, then choose <Path>More › Move to profile</Path>.</li>
-      <li>Pick the profile, unlocking it if it asks, and a category there.</li>
-      <li>If the other profile already has a title, choose to overwrite it, remove yours, or leave it.</li>
+      <li>Pick the profile and a category there. A locked profile asks to be unlocked.</li>
+      <li>
+        If the other profile already has a title, Katari shows how far each copy is. Keep that copy, replace it with yours, or choose
+        <strong>Don't move it</strong>.
+      </li>
     </ol>
   </Task>
 
   <Task id="delete" title="Delete a profile">
-    <p>Archive it first; an archived profile's <strong>⋮</strong> menu has <strong>Delete</strong>. Deleting removes everything in that profile for good.</p>
-    <Callout label="Can't archive">
-      <p>The profile you're using and the Default profile can't be archived.</p>
+    <p>To keep what is in it, choose <strong>Archive</strong> instead.</p>
+    <Callout label="Can't be undone" tone="warning">
+      <p>
+        The profile's library, history, statistics and settings are deleted for good, and on your other devices too if it syncs. Downloads
+        that another profile also has stay.
+      </p>
     </Callout>
+    <ol>
+      <li>Open <Path>Settings › Profiles</Path> and the profile's <strong>⋮</strong> menu.</li>
+      <li>Select <strong>Delete</strong> and confirm.</li>
+    </ol>
+    <p>The default profile can't be archived or deleted.</p>
   </Task>
 </GuidePage>

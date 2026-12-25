@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -43,13 +44,14 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsTrendPoint
 import eu.kanade.presentation.more.stats.data.StatsType
 import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.filterNotNull
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
@@ -174,37 +176,28 @@ internal fun StatisticsTrendChart(
     }
     val maximum = durationAxis.maximumMillis
 
-    LaunchedEffect(scrollableState, pointSpacingPx, navigationPending) {
-        snapshotFlow { scrollableState.isScrollInProgress }
-            .collect { isScrolling ->
-                if (
-                    isScrolling ||
-                    navigationPending ||
-                    pendingNavigation != null ||
-                    pointSpacingPx <= 0f
-                ) {
-                    return@collect
-                }
-                val settled = settleTrendOffset(
-                    offsetPx = plotOffsetPx,
-                    pointSpacingPx = pointSpacingPx,
-                    olderBucketCount = if (canNavigateOlder) visibleStartIndex else 0,
-                    newerBucketCount = if (canNavigateNewer) {
-                        maximumVisibleStartIndex - visibleStartIndex
-                    } else {
-                        0
-                    },
-                )
-                if (settled.bucketShift != 0) {
-                    pendingNavigation = PendingTrendNavigation(
-                        sourceWindowStart = points.firstOrNull()?.bucketStartDate,
-                        requestedBucketShift = settled.bucketShift,
-                        restingOffsetBuckets = settled.bucketShift +
-                            settled.residualOffsetPx / pointSpacingPx,
-                    )
-                    onNavigateByBuckets(settled.bucketShift)
-                }
-            }
+    // Read through this, so that a scroll settles against the window shown when it ends: the effect outlives several
+    val settle by rememberUpdatedState { offsetPx: Float ->
+        val settled = settleTrendOffset(
+            offsetPx = offsetPx,
+            pointSpacingPx = pointSpacingPx,
+            olderBucketCount = if (canNavigateOlder) visibleStartIndex else 0,
+            newerBucketCount = if (canNavigateNewer) maximumVisibleStartIndex - visibleStartIndex else 0,
+        )
+        if (settled.bucketShift != 0) {
+            pendingNavigation = PendingTrendNavigation(
+                sourceWindowStart = currentWindowStart,
+                requestedBucketShift = settled.bucketShift,
+                restingOffsetBuckets = settled.bucketShift + settled.residualOffsetPx / pointSpacingPx,
+            )
+            onNavigateByBuckets(settled.bucketShift)
+        }
+    }
+    LaunchedEffect(scrollStateKey, navigationPending) {
+        if (navigationPending) return@LaunchedEffect
+        snapshotFlow { plotOffsetPx.takeUnless { scrollableState.isScrollInProgress || pendingNavigation != null } }
+            .filterNotNull()
+            .collect { settle(it) }
     }
     val activityLabel = stringResource(MR.strings.statistics_activity)
     val selectedPoint = points.getOrNull(selectedIndex)
@@ -333,7 +326,15 @@ internal fun StatisticsTrendChart(
                         dataHorizontalInset + pointSpacing * (index - visibleStartIndex)
                     }
 
-                    clipRect(horizontalInset, plotTop, size.width - horizontalInset, plotBottom) {
+                    // Bars stand closer together than the inset is wide on a phone, so clipping at the inset alone would
+                    // show the bar next to the range too. The plot can rest between two days, and the clip with it.
+                    val barsInset = dataHorizontalInset - pointSpacing / 2f
+                    clipRect(
+                        left = (barsInset + axisOffsetPx).coerceAtLeast(horizontalInset),
+                        top = plotTop,
+                        right = (size.width - barsInset + axisOffsetPx).coerceAtMost(size.width - horizontalInset),
+                        bottom = plotBottom,
+                    ) {
                         translate(left = displayedPlotOffsetPx) {
                             displayedNavigationPoints.forEachIndexed { index, point ->
                                 if (point.isTracked) return@forEachIndexed
@@ -383,7 +384,10 @@ internal fun StatisticsTrendChart(
                                     drawPath(bar, color = chartColors.seriesFill(typeColors.getValue(type.type)))
                                 }
                             }
-
+                        }
+                    }
+                    clipRect(horizontalInset, plotTop, size.width - horizontalInset, plotBottom) {
+                        translate(left = displayedPlotOffsetPx) {
                             if (selectedIndex in points.indices) {
                                 val selected = points[selectedIndex]
                                 val selectedNavigationIndex = navigationPoints.indexOfFirst {

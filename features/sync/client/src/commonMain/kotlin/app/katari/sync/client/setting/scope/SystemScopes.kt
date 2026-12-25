@@ -8,7 +8,7 @@ package app.katari.sync.client.setting.scope
 internal val SystemScopes = PreferenceScopeTable {
     device(DeviceBound.DIAGNOSTICS, "redact_sensitive_headers", "verbose_logging")
     device(DeviceBound.NETWORK, "doh_provider", "default_user_agent")
-    device(DeviceBound.DIAGNOSTICS, "crashlytics", "analytics")
+    device(DeviceBound.DIAGNOSTICS, "crashlytics", "installation_count", "analytics")
     device(DeviceBound.HARDWARE, "progressive_image_loading")
     device(DeviceBound.APP, "app_update_check_on_launch", "app_update_channel")
     device(DeviceBound.HARDWARE, "pref_hardware_bitmap_threshold")

@@ -9,7 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -22,9 +25,12 @@ import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.presentation.more.settings.screen.browse.extensionStoreAddress
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -38,8 +44,7 @@ fun ExtensionStoreCreateDialog(
     val state = rememberTextFieldState()
     val storeAlreadyExists by remember(storeIndexUrls) {
         derivedStateOf {
-            val indexUrl = state.text.toString()
-            storeIndexUrls.contains(indexUrl)
+            extensionStoreAddress(state.text.toString()) in storeIndexUrls
         }
     }
 
@@ -51,7 +56,7 @@ fun ExtensionStoreCreateDialog(
         confirm = DialogAction(
             label = stringResource(addLabel(processing)),
             onClick = { onCreate(state.text.toString()) },
-            enabled = !processing && state.text.isNotEmpty() && !storeAlreadyExists,
+            enabled = !processing && state.text.isNotBlank() && !storeAlreadyExists,
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
     ) {
@@ -78,21 +83,38 @@ fun ExtensionStoreCreateDialog(
 @Composable
 fun ExtensionStoreDeleteDialog(
     onDismissRequest: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (uninstallExtensions: Boolean) -> Unit,
     storeName: String,
-    storeIndexUrl: String,
+    extensionCount: Int,
 ) {
-    ConfirmDialog(
-        title = stringResource(MR.strings.extensionStoresScreen_deleteStore_title),
-        text = stringResource(MR.strings.extensionStoresScreen_deleteStore_body, storeName, storeIndexUrl),
-        confirmLabel = stringResource(MR.strings.action_delete),
-        onConfirm = {
-            onDelete()
-            onDismissRequest()
-        },
+    var uninstallExtensions by rememberSaveable { mutableStateOf(false) }
+    Dialog(
         onDismissRequest = onDismissRequest,
-        destructive = true,
+        title = stringResource(MR.strings.delete_named_title, storeName),
         icon = MaterialSymbols.Rounded.Delete,
+        confirm = DialogAction(
+            label = stringResource(MR.strings.action_delete),
+            onClick = {
+                onDelete(uninstallExtensions)
+                onDismissRequest()
+            },
+            destructive = true,
+        ),
+        dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
+        content = if (extensionCount == 0) {
+            null
+        } else {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                    Text(pluralStringResource(MR.plurals.extension_store_delete_kept, extensionCount, extensionCount))
+                    CheckRow(
+                        title = pluralStringResource(MR.plurals.extension_store_delete_uninstall, extensionCount),
+                        checked = uninstallExtensions,
+                        onCheckedChange = { uninstallExtensions = it },
+                    )
+                }
+            }
+        },
     )
 }
 

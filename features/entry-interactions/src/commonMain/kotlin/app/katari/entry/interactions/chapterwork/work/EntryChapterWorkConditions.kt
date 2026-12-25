@@ -16,8 +16,8 @@ import tachiyomi.domain.entry.model.QueuedChapterWork
 import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
 
 /**
- * Whether each kind may work now under its own pause, charging and Wi-Fi rules, or what it waits for. A kind's Wi-Fi
- * rule holds that kind while any of its queued chapters would send data over the network.
+ * Whether each kind may work now under its own pause, charging and Wi-Fi rules, or what it waits for. A missing network
+ * or Wi-Fi holds a kind while any of its queued chapters would send data over the network.
  */
 internal class EntryChapterWorkConditions(
     power: PowerSource,
@@ -29,21 +29,23 @@ internal class EntryChapterWorkConditions(
         flowOf(emptyMap())
     } else {
         val pluggedIn = power.isPluggedIn()
-        val wifi = network.state().map { it.countsAsWifi }.distinctUntilChanged()
+        val connected = network.state().distinctUntilChanged()
         val queue = repository.subscribeAll()
         combine(
             handlers.map { handler ->
                 val preferences = handler.preferences
                 combine(
                     pluggedIn,
-                    wifi,
+                    connected,
                     preferences.onlyWhileCharging.values(),
                     preferences.onlyOverWifi?.values() ?: flowOf(false),
                     combine(preferences.queuePaused.values(), queue.map { handler.needsNetwork(it) }, ::Pair),
-                ) { pluggedIn, wifi, onlyWhileCharging, onlyOverWifi, (paused, needsNetwork) ->
+                ) { pluggedIn, network, onlyWhileCharging, onlyOverWifi, (paused, needsNetwork) ->
                     val waiting = when {
                         onlyWhileCharging && !pluggedIn -> EntryChapterWorkWaiting.Charger
-                        onlyOverWifi && needsNetwork && !wifi -> EntryChapterWorkWaiting.Wifi
+                        !needsNetwork -> null
+                        onlyOverWifi && !network.countsAsWifi -> EntryChapterWorkWaiting.Wifi
+                        !network.hasNetwork -> EntryChapterWorkWaiting.Network
                         else -> null
                     }
                     handler.kind to State(paused, waiting)
@@ -71,9 +73,9 @@ internal class EntryChapterWorkConditions(
         .map { all -> all.mapNotNull { (kind, state) -> state.waiting?.let { kind to it } }.toMap() }
         .distinctUntilChanged()
 
-    private fun EntryChapterWorkHandler.needsNetwork(items: List<QueuedChapterWork>): Boolean = items.any { item ->
-        item.kind == kind.id && item.state == QueuedChapterWork.State.Queued && item.setup?.let(::usesNetwork) == true
-    }
+    private suspend fun EntryChapterWorkHandler.needsNetwork(items: List<QueuedChapterWork>): Boolean = items
+        .filter { it.kind == kind.id && it.state == QueuedChapterWork.State.Queued }
+        .any { item -> item.setup?.let { usesNetwork(it) } == true }
 
     private data class State(val paused: Boolean, val waiting: EntryChapterWorkWaiting?)
 }

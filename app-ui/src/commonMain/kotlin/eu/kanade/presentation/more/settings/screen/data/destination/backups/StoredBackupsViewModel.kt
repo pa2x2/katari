@@ -58,6 +58,11 @@ class StoredBackupsViewModel(
         reload(destinationId)
     }
 
+    /** Drops what was listed of a destination that is no longer set up, so it is listed again once it is. */
+    fun forget(destinationId: String) {
+        loads.update { it - destinationId }
+    }
+
     fun reload(destinationId: String) {
         val destination = destinations[destinationId] ?: return
         loads.update { it + (destinationId to BackupListLoad.Loading) }

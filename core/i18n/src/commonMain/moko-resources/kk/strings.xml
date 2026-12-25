@@ -33,7 +33,6 @@
     <string name="nav_zone_right">Оң</string>
     <string name="left_to_right_viewer">Бет (солдан оңға қарай)</string>
     <string name="nav_zone_next">Келесі</string>
-    <string name="action_sort_last_manga_update">Соңғы жаңартпа тексеруі</string>
     <string name="action_sort_unread_count">Оқылмаған тарауы</string>
     <string name="action_display_list">Тізім</string>
     <string name="secure_screen">Қолданба экранын қорғау</string>
@@ -193,10 +192,7 @@
     <string name="pref_library_update_refresh_metadata_summary">Кітапхананы жаңарту кезінде жаңа мұқаба мен мәліметтерді тексеру</string>
     <string name="ext_updates_pending">Жаңартулар күтілуде</string>
     <string name="ext_update_all">Барлығын жаңарту</string>
-    <string name="ext_obsolete">Ескірген</string>
     <string name="ext_app_info">Қолданба туралы</string>
-    <string name="untrusted_extension">Сенімсіз кеңейту</string>
-    <string name="untrusted_extension_message">Бұл кеңейту сенімсіз сертификатпен қол қойылған және іске қосылмаған. \n \nЗиянды кеңейту Katari-де сақталған кез келген кіру тіркелгі деректерін оқуы немесе еркін кодты орындауы мүмкін. \n \nОсы сертификатқа сену арқылы сіз осы қауіп-қатерді қабылдайсыз.</string>
     <string name="ext_install_service_notif">Кеңейту орнатылуда…</string>
     <string name="in_library">Кітапханада</string>
     <string name="completed">Аяқталған</string>
@@ -205,12 +201,9 @@
     <string name="pref_category_reading">Оқылуда</string>
     <string name="recent_manga_time">Тарау %1$s - %2$s</string>
     <string name="pref_skip_read_chapters">Оқылды деп белгіленген тарауларды өткізіп жіберу</string>
-    <string name="delete_category_confirmation">«%s» деген санатты жойғыңыз келеді ме?</string>
-    <string name="delete_category">Санатты жою</string>
     <string name="internal_error">Ішкі қателік: Қосымша ақпарат алу үшін қателіктер тіркеуін тексеріңіз</string>
     <string name="theme_lavender">Лаванда</string>
     <string name="pref_skip_filtered_chapters">Сүзілген тарауларлы өткізіп жіберу</string>
-    <string name="action_remove_everything">Барлығын жою</string>
     <string name="filter_mode_overlay">Қабаттасу</string>
     <string name="filter_mode_multiply">Көбейту</string>
     <string name="filter_mode_screen">Экран</string>
@@ -288,7 +281,6 @@
     <string name="pref_read_with_volume_keys_inverted">Теріс дыбыс пернелері</string>
     <string name="tapping_inverted_none">Жоқ</string>
     <string name="pager_viewer">Беттеп</string>
-    <string name="pref_incognito_mode_summary">Оқу тарихын тоқтатады</string>
     <string name="backup_created">Сақтық көшірме құрылды</string>
     <string name="restore_completed">Қалпына келтіру дайын</string>
     <string name="pref_user_agent_string">Әдепкі қалпы бойынша user agent</string>
@@ -321,7 +313,6 @@
     <string name="restoring_backup">Сақтық көшірмесін қалпына келтіру</string>
     <string name="backup_in_progress">Сақтық көшірмесі әлдеқашан орындалуда</string>
     <string name="pref_reset_viewer_flags_error">Оқыма баптауы қалпына келтірілмеді</string>
-    <string name="pref_reset_viewer_flags_success">Оқыманың барлық баптауы қалпына келді</string>
     <string name="whats_new">Не жаңалық</string>
     <string name="restoring_backup_error">Сақтық көшірмесін қалпына келтіру сәтсіз өтті</string>
     <string name="pref_dns_over_https">DNS арқылы HTTPS (DoH)</string>
@@ -336,17 +327,14 @@
     <string name="local_source_help_guide">Локал дереккөзді қолдану нұсқаулығы</string>
     <string name="other_source">Басқа</string>
     <string name="pref_reset_viewer_flags">Оқыма баптауын әрбір туынды үшін қалпына келтіру</string>
-    <string name="pref_reset_viewer_flags_summary">Барлық туындылар үшін оқу режимі мен бағдарын қалпына келтіреді</string>
     <string name="label_background_activity">Аялық белсенділік</string>
     <string name="label_downloaded_only">Жүктелгенді ғана</string>
     <string name="password">Құпиясөз</string>
     <string name="updating_category">Санатты жаңартып жатырмыз</string>
-    <string name="manga_from_library">Кітапханадан</string>
     <string name="no_results_found">Нәтиже жоқ</string>
     <string name="local_source">Локал дереккөз</string>
     <string name="last_used_source">Ақырғы қолданылған</string>
     <string name="unknown">Белгісіз</string>
-    <string name="unknown_author">Белгісіз автор</string>
     <string name="licensed">Лицензаланған</string>
     <string name="on_hiatus">Үзілісте</string>
     <string name="pref_restore_backup">Сақтық көшірмеден қайтару</string>
@@ -374,16 +362,13 @@
     <string name="updating_library">Кітапхана жаңаруда</string>
     <string name="updates_last_update_info">Кітапхананың ақырғы жаңаруы: %s</string>
     <string name="loader_not_implemented_error">Дереккөз табылмады</string>
-    <string name="error_no_match">Ұқсастық табылмады</string>
     <string name="source_unsupported">Дереккөз қолжетімсіз</string>
     <string name="error_saving_picture">Сурет сақталмады</string>
     <string name="transition_next">Келесі:</string>
-    <string name="clear_history_confirmation">Сенімдісіз бе? Бар тарих жоғалады.</string>
     <string name="source_empty_screen">Дереккөз табылмады</string>
     <string name="notification_cover_update_failed">Мұқаба жаңартылмады</string>
     <string name="channel_complete">Аяқталды</string>
     <string name="pref_reader_summary">Оқу түрі, көрсету, навигация</string>
-    <string name="pref_browse_summary">Дереккөздер, кеңейтулер, ауқымды іздеу</string>
     <string name="manga_info_collapse">Азырақ</string>
     <string name="description_placeholder">Сипаттамасыз</string>
     <string name="manga_cover">Мұқаба</string>
@@ -419,7 +404,6 @@
     <string name="action_previous_page">Алдыңғы бет</string>
     <string name="action_next_page">Келесі бет</string>
     <string name="appwidget_updates_description">Жақында кітапханада жаңартылған жазбаларды қарау</string>
-    <string name="remove_manga">\"%s\"ті кітапханадан жойғай тұрсыз</string>
     <string name="channel_errors">Қателіктер</string>
     <string name="title">Атауы</string>
     <string name="transition_pages_loading">Беттер жүктелуде…</string>
@@ -436,7 +420,6 @@
     <string name="custom_cover">Жеке мұқаба</string>
     <string name="getting_started_guide">Қолдана бастау нұсқаулығы</string>
     <string name="sort_by_source">Дереккөз бойынша</string>
-    <string name="confirm_delete_chapters">Таңдалған тараулардың жойылуын қалайсыз ба?</string>
     <string name="migration_help_guide">Дереккөздерді тасымалдау нұсқаулары</string>
     <string name="download_notifier_download_paused">Жүктеулер тоқтатылды</string>
     <string name="appwidget_unavailable_locked">Биометриялық бұғаттау қосылып тұрғанда виджет қолжетімді емес</string>
@@ -450,7 +433,6 @@
     <string name="page_list_empty_error">Беттер табылмады</string>
     <string name="transition_no_next">Келесі тарау жоқ</string>
     <string name="transition_no_previous">Алдыңғы тарау жоқ</string>
-    <string name="transition_pages_error">Беттер жүктелінбеді: %1$s</string>
     <string name="unknown_title">Атауы белгісіз</string>
     <string name="invalid_location">Жарамсыз орын: %s</string>
     <string name="updates_last_update_info_just_now">Жаңа ғана</string>

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +19,11 @@ import app.katari.entry.interactions.book.document.reader.paging.paginationGroup
 import app.katari.entry.interactions.book.document.reader.paging.paginationWindow
 import app.katari.entry.interactions.book.document.reader.paging.pairedIntoSpreads
 import app.katari.entry.interactions.book.document.reader.paging.withoutResolvedBoundaries
+import app.katari.entry.interactions.book.document.reader.search.BookDocumentMatchClearance
+import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentMatchClearance
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
@@ -52,6 +56,7 @@ internal fun BookDocumentModeViewport(
     onExternalLinkClick: (String) -> Unit,
     onScrollStarted: () -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onReaderTap: () -> Unit,
     mode: BookDocumentReadingMode,
     pageLayout: ReaderPageLayout,
@@ -85,7 +90,7 @@ internal fun BookDocumentModeViewport(
             currentChapter, currentChapterId, window, loadedSections, loadStates, navigationRequest, textSizePercent,
             chapterEnd, onLocation, onChapterBoundaryReached, onTransitionRetry, onChapterEndObservation,
             onAnchorMissing, onInternalLinkClick,
-            onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
+            onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReadOn, onReaderTap,
             chromeVisible = chromeVisible,
             keys = keys,
             animatesMoves = pageTurn != PageTurn.OFF,
@@ -122,10 +127,12 @@ internal fun BookDocumentModeViewport(
             visibleItems
         }
         val transitionDisplayMode = LocalBookDocumentChapterTransitionMode.current
-        val pageItems = remember(windowItems, transitionDisplayMode, loadStates, loadedSections) {
+        val singleTitle = LocalBookDocumentSingleTitleEnd.current != null
+        val pageItems = remember(windowItems, transitionDisplayMode, loadStates, loadedSections, singleTitle) {
             windowItems.withoutResolvedBoundaries(
                 transitionDisplayMode,
                 loadedSections.keys,
+                singleTitle,
                 loadStates::get,
             )
         }
@@ -155,7 +162,7 @@ internal fun BookDocumentModeViewport(
                         chapterEnd,
                         pagedLocationChanged, onChapterBoundaryReached, onTransitionRetry, onChapterEndObservation,
                         onInternalLinkClick,
-                        onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
+                        onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReadOn, onReaderTap,
                         onViewportLocation = observeViewport,
                         pageFooter = pageFooter,
                     )
@@ -164,10 +171,14 @@ internal fun BookDocumentModeViewport(
         }
         val showsSpread = mode.isHorizontallyPaged && pageLayout == ReaderPageLayout.AUTOMATIC &&
             currentWindowLayout().usesTwoPanes
-        if (showsSpread) {
-            PageSpread(modifier) { paged(this, Modifier) }
-        } else {
-            paged(null, modifier)
+        val matchClearance = remember { BookDocumentMatchClearance() }
+        val pageModifier = modifier.then(matchClearance.pageModifier())
+        CompositionLocalProvider(LocalBookDocumentMatchClearance provides matchClearance) {
+            if (showsSpread) {
+                PageSpread(pageModifier) { paged(this, Modifier) }
+            } else {
+                paged(null, pageModifier)
+            }
         }
     }
 }

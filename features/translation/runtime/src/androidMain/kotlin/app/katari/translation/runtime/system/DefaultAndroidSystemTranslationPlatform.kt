@@ -4,12 +4,12 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.language.TranslationLanguagePair
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
+import app.katari.translation.api.language.closestTo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
-import java.util.Locale
 
 internal class DefaultAndroidSystemTranslationPlatform(
     private val bridge: AndroidTranslationManagerBridge?,
@@ -24,17 +24,7 @@ internal class DefaultAndroidSystemTranslationPlatform(
             "Android translation service is unavailable",
         )
         return try {
-            val pairs = manager.capabilities()
-                .asSequence()
-                .filter { it.state != AndroidSystemCapabilityState.Unavailable }
-                .mapNotNull { capability ->
-                    val source = LanguageTag.parse(capability.sourceLanguageTag)
-                        ?: return@mapNotNull null
-                    val target = LanguageTag.parse(capability.targetLanguageTag)
-                        ?: return@mapNotNull null
-                    if (source == target) null else TranslationLanguagePair(source, target)
-                }
-                .toSet()
+            val pairs = manager.offeredPairs().keys
             if (pairs.isEmpty()) {
                 TranslationLanguageSupportInspection.Unavailable(
                     "Android reported no supported translation language pairs",
@@ -117,6 +107,8 @@ internal class DefaultAndroidSystemTranslationPlatform(
                             AndroidSystemPlatformExecution.Success(translated.translatedText)
                         AndroidTranslationManagerResult.ContextUnsupported ->
                             AndroidSystemPlatformExecution.ContextUnsupported
+                        AndroidTranslationManagerResult.NoTranslation ->
+                            AndroidSystemPlatformExecution.NoTranslation
                         is AndroidTranslationManagerResult.Failed ->
                             AndroidSystemPlatformExecution.Failed(translated.reason)
                     }
@@ -171,15 +163,20 @@ internal class DefaultAndroidSystemTranslationPlatform(
     private suspend fun AndroidTranslationManagerBridge.selectCapability(
         pair: AndroidSystemTranslationPair,
     ): AndroidTranslationManagerCapability? {
-        val capabilities = capabilities()
-        return capabilities.firstOrNull { capability ->
-            capability.sourceLanguageTag.equals(pair.source.value, ignoreCase = true) &&
-                capability.targetLanguageTag.equals(pair.target.value, ignoreCase = true)
-        } ?: capabilities.firstOrNull { capability ->
-            capability.sourceLanguageTag.matchesRequested(pair.source.value) &&
-                capability.targetLanguageTag.matchesRequested(pair.target.value)
-        }
+        val offered = offeredPairs()
+        return offered.keys.closestTo(pair.source, pair.target)?.let(offered::getValue)
     }
+
+    private suspend fun AndroidTranslationManagerBridge.offeredPairs():
+        Map<TranslationLanguagePair, AndroidTranslationManagerCapability> =
+        capabilities()
+            .filter { it.state != AndroidSystemCapabilityState.Unavailable }
+            .mapNotNull { capability ->
+                val source = LanguageTag.parse(capability.sourceLanguageTag) ?: return@mapNotNull null
+                val target = LanguageTag.parse(capability.targetLanguageTag) ?: return@mapNotNull null
+                if (source == target) null else TranslationLanguagePair(source, target) to capability
+            }
+            .toMap()
 
     private fun AndroidTranslationManagerBridge.toInspection(
         capability: AndroidTranslationManagerCapability,
@@ -192,14 +189,5 @@ internal class DefaultAndroidSystemTranslationPlatform(
     ): Boolean {
         return sourceLanguageTag.equals(other.sourceLanguageTag, ignoreCase = true) &&
             targetLanguageTag.equals(other.targetLanguageTag, ignoreCase = true)
-    }
-
-    private fun String.matchesRequested(requestedTag: String): Boolean {
-        if (equals(requestedTag, ignoreCase = true)) return true
-        val offered = Locale.forLanguageTag(this)
-        val requested = Locale.forLanguageTag(requestedTag)
-        return offered.language.equals(requested.language, ignoreCase = true) &&
-            offered.script.isEmpty() &&
-            offered.country.isEmpty()
     }
 }

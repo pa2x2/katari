@@ -10,7 +10,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.more.stats.top.StatisticsTopTitlesScreenContent
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -29,6 +29,7 @@ data class StatisticsTopTitlesScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val viewModel = assistedMetroViewModel<StatisticsTopTitlesViewModel, StatisticsTopTitlesViewModel.Factory> {
             create(typeName, startLocalDate, endLocalDate)
         }
@@ -49,7 +50,7 @@ data class StatisticsTopTitlesScreen(
                 totalDurationMillis = totalDurationMillis,
                 paddingValues = paddingValues,
                 onLoadMore = viewModel::loadMore,
-                onEntryClick = { navigator.push(EntryScreen(it)) },
+                onEntryClick = { opener.open(it) },
             )
         }
     }

@@ -10,13 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -28,6 +23,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.lineHeight
 import app.katari.presentation.kit.field.PlainTextField
+import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.PaneDivider
@@ -123,21 +119,8 @@ private fun TranslationSourcePane(
             .padding(KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
-        val state = rememberTextFieldState(text)
-        val currentText by rememberUpdatedState(text)
-        val currentOnTextChange by rememberUpdatedState(onTextChange)
-        LaunchedEffect(text) {
-            if (state.text.toString() != text) {
-                state.edit { replace(0, length, text) }
-            }
-        }
-        LaunchedEffect(state) {
-            snapshotFlow { state.text.toString() }.collect {
-                if (it != currentText) currentOnTextChange(it)
-            }
-        }
         PlainTextField(
-            state = state,
+            state = rememberSyncedTextFieldState(text, onTextChange),
             placeholder = placeholder,
             modifier = Modifier.fillMaxWidth(),
             role = WORKBENCH_TEXT_ROLE,
@@ -183,15 +166,23 @@ private fun TranslationOutputPane(
             .padding(KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
-        // Sized in lines of the source pane's text, so both panes line up at any font scale.
+        // Sized in lines of the source pane's text, so both panes line up at any font scale. What a translation still
+        // needs, or why it failed, shows whole with its buttons.
+        val minHeight = lineHeight * WORKBENCH_PANE_MINIMUM_LINES
+        val showsOnlyText = session is TranslationSessionState.Success || session.isTranslationInProgress()
+        val scrollState = rememberScrollState()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(
-                    min = lineHeight * WORKBENCH_PANE_MINIMUM_LINES,
-                    max = lineHeight * WORKBENCH_PANE_MAXIMUM_LINES,
-                )
-                .verticalScroll(rememberScrollState()),
+                .then(
+                    if (showsOnlyText) {
+                        Modifier
+                            .heightIn(min = minHeight, max = lineHeight * WORKBENCH_PANE_MAXIMUM_LINES)
+                            .verticalScroll(scrollState)
+                    } else {
+                        Modifier.heightIn(min = minHeight)
+                    },
+                ),
         ) {
             val active = session as? TranslationSessionState.Active
             if (active == null) {

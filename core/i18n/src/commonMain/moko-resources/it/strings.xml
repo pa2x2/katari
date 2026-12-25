@@ -110,7 +110,6 @@
     <string name="show_chapter_number">Numero del capitolo</string>
     <string name="sort_by_source">Per fonte</string>
     <string name="download_unread">Non letti</string>
-    <string name="confirm_delete_chapters">Sei sicuro di voler eliminare i capitoli selezionati?</string>
     <string name="completed">Completato</string>
     <string name="title">Titolo</string>
     <string name="chapters">Capitoli</string>
@@ -162,8 +161,6 @@
     <string name="ext_trust">Attendibile</string>
     <string name="ext_untrusted">Non attendibile</string>
     <string name="action_uninstall">Disinstalla</string>
-    <string name="untrusted_extension">Estensione non attendibile</string>
-    <string name="untrusted_extension_message">Le estensioni dannose possono leggere le credenziali di accesso memorizzate o eseguire codice arbitrario. \n \nFidandoti di questa estensione, accetti questi rischi.</string>
     <string name="pager_viewer">Per pagina</string>
     <string name="double_tap_anim_speed_0">Senza animazione</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">Nessun capitolo successivo</string>
     <string name="transition_no_previous">Nessun capitolo precedente</string>
     <string name="transition_pages_loading">Caricamento pagine…</string>
-    <string name="transition_pages_error">Caricamento pagine fallito: %1$s</string>
     <string name="action_open_in_web_view">Apri in WebView</string>
     <string name="pref_skip_read_chapters">Salta i capitoli segnati come letti</string>
     <string name="filter_mode_screen">Schermo</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Indietro</string>
     <string name="action_webview_forward">Avanti</string>
     <string name="action_refresh">Aggiorna</string>
-    <string name="ext_obsolete">Orfana</string>
     <string name="pref_date_format">Formato data</string>
     <string name="paused">In pausa</string>
     <string name="label_more">Altro</string>
@@ -275,7 +270,6 @@
     <string name="tapping_inverted_horizontal">Orizzontale</string>
     <string name="tapping_inverted_none">Nessuno</string>
     <string name="loader_not_implemented_error">Fonte non trovata</string>
-    <string name="unknown_author">Autore sconosciuto</string>
     <string name="whats_new">Le novità</string>
     <string name="requires_app_restart">Richiesto riavvio dell\'app per applicare le modifiche</string>
     <string name="label_network">Rete</string>
@@ -299,11 +293,8 @@
     <string name="confirm_set_chapter_settings">Sei sicuro di voler salvare queste impostazioni come predefinite?</string>
     <string name="chapter_settings">Impostazioni del capitolo</string>
     <string name="action_search_settings">Ricerca impostazioni</string>
-    <string name="manga_from_library">Dalla libreria</string>
-    <string name="pref_incognito_mode_summary">Sospendi cronologia di lettura</string>
     <string name="pref_incognito_mode">Modalità incognito</string>
     <string name="pref_clear_history">Svuota cronologia</string>
-    <string name="clear_history_confirmation">Sei sicuro? Tutta la cronologia verrà persa.</string>
     <string name="clear_history_completed">Cronologia cancellata</string>
     <string name="action_next_page">Pagina successiva</string>
     <string name="action_previous_page">Pagina precedente</string>
@@ -344,7 +335,6 @@
     <string name="pref_create_folder_per_manga">Salva pagine in cartelle separate</string>
     <string name="pref_reader_actions">Azioni</string>
     <string name="pref_grayscale">Scala di grigi</string>
-    <string name="error_no_match">Nessun risultato trovato</string>
     <string name="local_filter_order_by">Ordina per</string>
     <string name="chapter_not_found">Capitolo non trovato</string>
     <string name="source_unsupported">Fonte non supportata</string>
@@ -417,10 +407,7 @@
     <string name="action_close">Chiudi</string>
     <string name="source_empty_screen">Nessuna fonte trovata</string>
     <string name="action_sort_unread_count">Conteggio non letti</string>
-    <string name="action_sort_last_manga_update">Ultimo aggiornamento</string>
-    <string name="pref_reset_viewer_flags_summary">Reimposta la modalità di lettura e l\'orientamento per tutte le serie</string>
     <string name="pref_reset_viewer_flags">Reimposta le opzioni del lettore per ogni serie</string>
-    <string name="pref_reset_viewer_flags_success">Ripristinate tutte le opzioni del lettore</string>
     <string name="pref_reset_viewer_flags_error">Impossibile ripristinare le opzioni del lettore</string>
     <string name="empty_screen">Beh, questo è imbarazzante</string>
     <string name="ext_content_warning_safe">Sicuro</string>
@@ -435,11 +422,8 @@
     <string name="description_placeholder">Nessuna descrizione</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="internal_error">Errore Interno: Controllare i registri dei crash per ulteriori informazioni</string>
-    <string name="delete_category_confirmation">Vuoi eliminare la categoria «%s»?</string>
-    <string name="delete_category">Elimina categoria</string>
     <string name="pref_reset_user_agent_string">Ripristina la stringa «user agent» del browser</string>
     <string name="pref_user_agent_string">Stringa «user agent» del browser</string>
-    <string name="action_remove_everything">Rimuovi tutto</string>
     <string name="appwidget_unavailable_locked">Widget non disponibile quando il blocco app è attivo</string>
     <string name="appwidget_updates_description">Vedi le voci aggiornate di recente</string>
     <string name="update_already_running">È già in corso un aggiornamento</string>
@@ -448,10 +432,8 @@
     <string name="are_you_sure">Sei sicuro?</string>
     <string name="multi_lang">Multiple</string>
     <string name="updates_last_update_info">Ultimo aggiornamento libreria: %s</string>
-    <string name="remove_manga">Stai per rimuovere «%s» dalla tua libreria</string>
     <string name="popular">Popolare</string>
     <string name="action_search_hint">Ricerca…</string>
-    <string name="pref_browse_summary">Fonti, estensioni, ricerca globale</string>
     <string name="pref_reader_summary">Modalità di lettura, aspetto, navigazione</string>
     <string name="pref_backup_summary">Backup manuali e automatici, spazio di archiviazione</string>
     <string name="crash_screen_title">Ops!</string>
@@ -531,8 +513,6 @@
     <string name="manga_interval_custom_amount">Frequenza di aggiornamento personalizzata:</string>
     <string name="onboarding_storage_help_info">Sti aggiornando da una vecchia versione e non sai cosa selezionare? Consulta la guida all\'archiviazione per info.</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Revoca le estensioni sconosciute affidabili</string>
-    <string name="manga_interval_expected_update">Si prevede che i nuovi capitoli saranno rilasciati tra circa %1$s, con controlli ogni %2$s.</string>
     <string name="action_add_anyway">Aggiungere comunque</string>
     <string name="pref_display_profile">Profilo di visualizzazione personalizzato</string>
     <string name="pref_webtoon_disable_zoom_out">Disattiva zoom indietro</string>
@@ -580,7 +560,6 @@
     <string name="pref_behavior">Comportamento</string>
     <string name="library_list">Lista libreria</string>
     <string name="library_exported">Libreria esportata</string>
-    <string name="pref_incognito_mode_extension_summary">Metti in pausa la cronologia di lettura per l\'estensione</string>
     <string name="possible_duplicates_title">Possibili duplicati</string>
     <string name="theme_catppuccin">Gattuccino</string>
     <string name="migrationConfigScreen.selectNoneLabel">Annulla selezione</string>
@@ -594,7 +573,6 @@
     <string name="storage_failed_to_create_directory">Creazione della cartella %s fallita</string>
     <string name="notes_placeholder">Mi è piaciuta la parte dove…</string>
     <string name="action_webview_close_tab">Chiudi scheda</string>
-    <string name="pref_display_images_description">Renderizza immagini nella descrizioni dei manga</string>
     <string name="pref_disallow_non_ascii_filenames">Non consentire nomi di file non ASCII</string>
     <string name="pref_download_concurrent_sources">Download da fonti simultanee</string>
     <string name="pref_download_concurrent_pages">Download da pagine simultanee</string>

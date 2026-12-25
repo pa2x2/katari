@@ -23,6 +23,7 @@ class ComicInfoXmlTest {
               <Penciller>David Revoy</Penciller>
               <Genre>Fantasy, Comedy, Adventure</Genre>
               <Web>/pepper-carrot-ja/6</Web>
+              <LanguageISO>ja</LanguageISO>
               <Year>2015</Year>
               <Month>3</Month>
               <Day>28</Day>
@@ -40,6 +41,7 @@ class ComicInfoXmlTest {
             title = ComicInfo.Title("第6話"),
             series = ComicInfo.Series("ペッパー＆キャロット"),
             number = ComicInfo.Number("6"),
+            volume = null,
             summary = ComicInfo.Summary("カオサの見習い魔女ペッパーと相棒の猫キャロットが、魔法の世界エレヴァで騒動を巻き起こす。"),
             writer = ComicInfo.Writer("David Revoy"),
             penciller = ComicInfo.Penciller("David Revoy"),
@@ -51,6 +53,8 @@ class ComicInfoXmlTest {
             genre = ComicInfo.Genre("Fantasy, Comedy, Adventure"),
             tags = null,
             web = ComicInfo.Web("/pepper-carrot-ja/6"),
+            language = ComicInfo.LanguageIso("ja"),
+            manga = null,
             year = ComicInfo.Year(2015),
             month = ComicInfo.Month(3),
             day = ComicInfo.Day(28),

@@ -12,6 +12,7 @@ import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.telemetry.AppStateReader
 import app.katari.upgrade.MigrationGraph
 import dev.zacsweers.metro.Multibinds
+import eu.kanade.domain.base.OnboardingPreferences
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -20,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.InstalledProfilePreferenceOwner
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.data.Database
+import tachiyomi.data.source.language.SourceLanguageRecord
 import tachiyomi.domain.source.service.SourceManager
 
 /** What [AppProcessStart] reads from the graph of the platform it starts. */
@@ -30,6 +32,7 @@ interface AppProcessGraph : MigrationGraph {
     val appBuild: AppBuild
     val networkPreferences: NetworkPreferences
     val privacyPreferences: PrivacyPreferences
+    val onboardingPreferences: OnboardingPreferences
 
     val logDestinations: LogDestinations
     val networkHelper: NetworkHelper
@@ -44,6 +47,7 @@ interface AppProcessGraph : MigrationGraph {
     val automaticChecks: AutomaticChecks
     val installedExtensionLog: InstalledExtensionLog
     val appStateReader: AppStateReader
+    val sourceLanguageRecord: SourceLanguageRecord
 
     /**
      * Profile copy and backup derive preference ownership from every registered owner, so owners register at startup

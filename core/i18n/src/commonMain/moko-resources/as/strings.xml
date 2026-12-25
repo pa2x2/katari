@@ -22,7 +22,6 @@
     <string name="charging">চাৰ্জিং কৰোঁতে</string>
     <string name="default_category">ডিফল্ট শ্ৰেণী</string>
     <string name="all">সকলো</string>
-    <string name="ext_obsolete">অচল</string>
     <string name="ext_installer_pref">ইন্সটলাৰ</string>
     <string name="ext_installer_legacy">লিগাচি</string>
     <string name="pref_show_navigation_mode_summary">পাঠক খোলোঁতে চমুকৈ দেখুৱাওক</string>
@@ -78,7 +77,6 @@
     <string name="action_sort_alpha">বৰ্ণানুক্ৰমিকভাৱে</string>
     <string name="action_sort_count">মুঠ প্ৰৱিষ্টি</string>
     <string name="action_sort_last_read">শেষ পঢ়া</string>
-    <string name="action_sort_last_manga_update">শেষ আপডেট পৰীক্ষা</string>
     <string name="action_sort_unread_count">অপঠিত গণনা</string>
     <string name="action_sort_date_added">যোগ কৰা তাৰিখ</string>
     <string name="action_search">সন্ধান কৰক</string>
@@ -103,8 +101,6 @@
     <string name="action_add_category">শ্ৰেণী যোগ কৰক</string>
     <string name="action_edit_categories">শ্ৰেণীসমূহ সম্পাদনা কৰক</string>
     <string name="action_move_category">শ্ৰেণীসমূহ নিৰ্ধাৰণ কৰক</string>
-    <string name="delete_category_confirmation">আপুনি \"%s\" শ্ৰেণী মচিব খোজে নেকি?</string>
-    <string name="delete_category">শ্ৰেণী মচক</string>
     <string name="action_edit_cover">কভাৰ সম্পাদনা কৰক</string>
     <string name="action_view_chapters">অধ্যায়সমূহ চাওক</string>
     <string name="action_pause">বিৰতি দিয়ক</string>
@@ -113,7 +109,6 @@
     <string name="action_retry">পুনৰ চেষ্টা কৰক</string>
     <string name="action_remove">আঁতৰাওক</string>
     <string name="action_copy_to_clipboard">ক্লিপব\'ৰ্ডলৈ কপি কৰক</string>
-    <string name="action_remove_everything">সকলো আঁতৰাওক</string>
     <string name="action_start">আৰম্ভ কৰক</string>
     <string name="action_resume">পুনৰ আৰম্ভ কৰক</string>
     <string name="action_copy_link">লিংক কপি কৰক</string>
@@ -180,7 +175,6 @@
     <string name="pref_category_reader">পাঠক</string>
     <string name="downloads">ডাউনলোড</string>
     <string name="pref_reader_summary">পঢ়াৰ মোড, প্ৰদৰ্শন, নেভিগেশ্বন</string>
-    <string name="pref_browse_summary">উৎস, এক্সটেনশ্বন, বিশ্বব্যাপী সন্ধান</string>
     <string name="pref_backup_summary">হস্তচালিত আৰু স্বয়ংক্ৰিয় বেকআপ, সংৰক্ষণ স্থান</string>
     <string name="pref_category_theme">থিম</string>
     <string name="pref_app_theme">এপ থিম</string>
@@ -238,12 +232,9 @@
     <string name="ext_untrusted">অবিশ্বাসিত</string>
     <string name="action_uninstall">আনইন্সটল কৰক</string>
     <string name="ext_app_info">এপ তথ্য</string>
-    <string name="untrusted_extension">অবিশ্বাসিত এক্সটেনশ্বন</string>
     <string name="extension_api_error">উপলব্ধ এক্সটেনশ্বন অনাত বিফল</string>
-    <string name="untrusted_extension_message">দুৰ্ভাৱপূৰ্ণ এক্সটেনশ্বনে সংৰক্ষিত যিকোনো লগইন প্ৰমাণপত্ৰ পঢ়িব পাৰে বা ইচ্ছামত কোড কাৰ্যকৰী কৰিব পাৰে।\n\nএই এক্সটেনশ্বন বিশ্বাস কৰি, আপুনি এই বিপদসমূহ গ্ৰহণ কৰে।</string>
     <string name="ext_install_service_notif">এক্সটেনশ্বন ইন্সটল কৰি আছে…</string>
     <string name="ext_installer_shizuku_stopped">Shizuku চলি থকা নাই</string>
-    <string name="ext_revoke_trust">বিশ্বাসিত অজ্ঞাত এক্সটেনশ্বনৰ বিশ্বাস বাতিল কৰক</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Shizuku ব্যৱহাৰ কৰিবলৈ Shizuku ইন্সটল আৰু আৰম্ভ কৰক এক্সটেনশ্বন ইন্সটলাৰ হিচাপে।</string>
     <string name="pref_dual_page_split">বহল পৃষ্ঠা বিভক্ত কৰক</string>
     <string name="pref_dual_page_invert">বিভক্ত পৃষ্ঠা স্থান বিপৰীত কৰক</string>
@@ -377,8 +368,6 @@
     <string name="webview_data_deleted">WebView তথ্য খালী কৰা হৈছে</string>
     <string name="pref_refresh_library_covers">পুথিভঁৰাল কভাৰ ৰিফ্ৰেচ কৰক</string>
     <string name="pref_reset_viewer_flags">প্ৰতি-শৃংখলা পাঠক ছেটিং ৰিছেট কৰক</string>
-    <string name="pref_reset_viewer_flags_summary">সকলো শৃংখলাৰ পঢ়াৰ মোড আৰু অভিমুখ ৰিছেট কৰে</string>
-    <string name="pref_reset_viewer_flags_success">সকলো পাঠক ছেটিং ৰিছেট কৰা হৈছে</string>
     <string name="pref_reset_viewer_flags_error">পাঠক ছেটিং ৰিছেট কৰিব পৰা নগ\'ল</string>
     <string name="pref_dump_crash_logs_summary">বিকাশকৰ্তাৰ সৈতে শ্বেয়াৰ কৰিবলৈ ত্ৰুটি লগ এটা ফাইলত সাঁচে</string>
     <string name="label_background_activity">পৃষ্ঠভূমি কাৰ্য্যকলাপ</string>
@@ -393,13 +382,11 @@
     <string name="label_downloaded_only">কেৱল ডাউনলোড কৰা</string>
     <string name="notification_incognito_text">ইনকগনিটো মোড নিষ্ক্ৰিয় কৰক</string>
     <string name="pref_incognito_mode">ইনকগনিটো মোড</string>
-    <string name="pref_incognito_mode_summary">পঢ়াৰ ইতিহাস বিৰাম দিয়ে</string>
     <string name="downloaded_only_summary">আপোনাৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টি ফিল্টাৰ কৰে</string>
     <string name="username">ব্যৱহাৰকাৰী নাম</string>
     <string name="password">পাছৱাৰ্ড</string>
     <string name="unknown_error">অজ্ঞাত ত্ৰুটি</string>
     <string name="updating_category">শ্ৰেণী আপডেট কৰি আছে</string>
-    <string name="manga_from_library">পুথিভঁৰালৰ পৰা</string>
     <string name="tabs_header">টেবসমূহ</string>
     <string name="no_results_found">কোনো ফলাফল পোৱা নগ\'ল</string>
     <string name="local_source">স্থানীয় উৎস</string>
@@ -423,7 +410,6 @@
     <string name="date">তাৰিখ</string>
     <string name="ongoing">চলি থকা</string>
     <string name="unknown">অজ্ঞাত</string>
-    <string name="unknown_author">অজ্ঞাত লেখক</string>
     <string name="on_hiatus">বিৰতিৰ মাজত</string>
     <string name="add_to_library">পুথিভঁৰাললৈ যোগ কৰক</string>
     <string name="remove_from_library">পুথিভঁৰালৰ পৰা আঁতৰাওক</string>
@@ -437,7 +423,6 @@
     <string name="snack_add_to_library">পুথিভঁৰাললৈ যোগ কৰিব নেকি?</string>
     <string name="description_placeholder">কোনো বিৱৰণ নাই</string>
     <string name="display_mode_chapter">অধ্যায় %1$s</string>
-    <string name="manga_interval_expected_update">%1$sৰ ভিতৰত নতুন অধ্যায় মুক্তি পাব বুলি অনুমান কৰা হৈছে, প্ৰতি %2$s ত পৰীক্ষা কৰি আছে।</string>
     <string name="manga_interval_expected_update_soon">শীঘ্ৰে</string>
     <string name="manga_interval_custom_amount">কাষ্টম আপডেট কম্পনাংক:</string>
     <string name="manga_interval_expected_update_null">এই মাংগা সম্পূৰ্ণ হৈছে, বা কোনো অনুমানিত মুক্তি তাৰিখ নাই।</string>
@@ -451,7 +436,6 @@
     <string name="cover_saved">কভাৰ সাঁচি থোৱা হৈছে</string>
     <string name="error_saving_cover">কভাৰ সাঁচোঁতে ত্ৰুটি</string>
     <string name="error_sharing_cover">কভাৰ শ্বেয়াৰ কৰোঁতে ত্ৰুটি</string>
-    <string name="confirm_delete_chapters">আপুনি নিৰ্বাচিত অধ্যায়বোৰ মচিব বিচাৰে নেকি?</string>
     <string name="chapter_settings">অধ্যায় ছেটিংছ</string>
     <string name="confirm_set_chapter_settings">আপুনি এই ছেটিংছবোৰ ডিফল্ট হিচাপে সাঁচিব বিচাৰে নেকি?</string>
     <string name="also_set_chapter_settings_for_library">মোৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টিতো প্ৰয়োগ কৰক</string>
@@ -465,7 +449,6 @@
     <string name="paused">বিৰাম দিয়া</string>
     <string name="title">শিৰোনাম</string>
     <string name="source_unsupported">উৎস সমৰ্থিত নহয়</string>
-    <string name="error_no_match">কোনো মিল পোৱা নগ\'ল</string>
     <string name="error_category_exists">এই নামৰ এটা শ্ৰেণী ইতিমধ্যে আছে!</string>
     <string name="picture_saved">ছবি সাঁচি থোৱা হৈছে</string>
     <string name="error_saving_picture">ছবি সাঁচোঁতে ত্ৰুটি</string>
@@ -485,7 +468,6 @@
     <string name="transition_no_previous">পূৰ্বৰ অধ্যায় নাই</string>
     <string name="page_list_empty_error">কোনো পৃষ্ঠা পোৱা নগ\'ল</string>
     <string name="transition_pages_loading">পৃষ্ঠা ল\'ড কৰি আছে…</string>
-    <string name="transition_pages_error">পৃষ্ঠা ল\'ড কৰিবলৈ বিফল: %1$s</string>
     <string name="loader_not_implemented_error">উৎস পোৱা নগ\'ল</string>
     <string name="updating_library">পুথিভঁৰাল আপডেট কৰি আছে</string>
     <string name="update_already_running">এটা আপডেট ইতিমধ্যে চলি আছে</string>
@@ -499,7 +481,6 @@
     <string name="recent_manga_time">অ. %1$s - %2$s</string>
     <string name="pref_clear_history">ইতিহাস খালী কৰক</string>
     <string name="clear_history_completed">ইতিহাস মচা হৈছে</string>
-    <string name="clear_history_confirmation">আপুনি নিশ্চিত নেকি? সকলো ইতিহাস হেৰাই যাব।</string>
     <string name="source_empty_screen">কোনো উৎস পোৱা নগ\'ল</string>
     <string name="action_copy">নকল</string>
     <string name="empty_screen">ওহো, এইটো অদ্ভুত</string>
@@ -540,7 +521,6 @@
     <string name="action_previous_page">পূৰ্বৰ পৃষ্ঠা</string>
     <string name="appwidget_updates_description">আপোনাৰ শেহতীয়াকৈ আপডেট কৰা পুথিভঁৰাল প্ৰৱিষ্টি চাওক</string>
     <string name="appwidget_unavailable_locked">এপ লক সক্ষম থাকোঁতে উইজেট উপলব্ধ নহয়</string>
-    <string name="remove_manga">আপুনি আপোনাৰ পুথিভঁৰালৰ পৰা \"%s\" আঁতৰাবলৈ ওলাইছে</string>
     <string name="action_next_page">পৰৱৰ্তী পৃষ্ঠা</string>
     <string name="exception_offline">ইণ্টাৰনেট সংযোগ নাই</string>
     <string name="exception_unknown_host">%s লৈ পৌঁছাব পৰা নগ\'ল</string>
@@ -556,7 +536,6 @@
     <string name="onboarding_permission_crash_reports">ক্ৰেশ লগ পঠিয়াওক</string>
     <string name="ext_confirm_remove">এক্সটেনশ্বন আঁতৰাওক?</string>
     <string name="remove_private_extension_message">আপুনি সঁচাকৈয়ে \"%s\" এক্সটেনশ্বন আঁতৰাব বিচাৰে নেকি?</string>
-    <string name="pref_incognito_mode_extension_summary">এক্সটেনশ্বনৰ বাবে পঢ়াৰ ইতিহাস বিৰাম দিয়ে</string>
     <string name="theme_monochrome">মোন\'ক্ৰম</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>
@@ -564,7 +543,6 @@
     <string name="action_edit_notes">টোকা সম্পাদনা কৰক</string>
     <string name="action_webview_close_tab">টেব বন্ধ কৰক</string>
     <string name="theme_catppuccin">কেটপুকিন</string>
-    <string name="pref_display_images_description">মাংগা বিৱৰণীত ছবি ৰেণ্ডাৰ কৰক</string>
     <string name="pref_behavior">ব্যৱহাৰ</string>
     <string name="pref_disallow_non_ascii_filenames">অ-ASCII ফাইলনাম অনুমতি নিদিয়ক</string>
     <string name="storage_failed_to_create_download_directory">ডাউনলোড ডিৰেক্টৰী সৃষ্টি কৰিবলৈ বিফল</string>

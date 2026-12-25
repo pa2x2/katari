@@ -12,6 +12,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.picture.LocalBookDocumentPictureExport
 import app.katari.entry.interactions.book.document.reader.rules.BookDocumentHideTextDialog
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentOpenLockedChapter
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSignIn
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderLoadingScreen
@@ -21,8 +22,12 @@ import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -43,7 +48,16 @@ internal fun BookDocumentReaderContent(
         }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
         onSignedIn = controller::retryAfterSignIn,
     )
-    CompositionLocalProvider(LocalBookDocumentSignIn provides signIn) {
+    val openLockedChapter = rememberChildUnlocking(
+        unlocking = dependencies.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
+    CompositionLocalProvider(
+        LocalBookDocumentSignIn provides signIn,
+        LocalBookDocumentOpenLockedChapter provides openLockedChapter,
+    ) {
         ProvideReadingSessionReport(controller.sessionReport) {
             BookDocumentReaderSurface(controller, host, dependencies)
         }
@@ -86,29 +100,30 @@ private fun BookDocumentReaderSurface(
                             selectionCoordinator = controller.selectionCoordinator,
                             keys = controller.keys,
                             eInkRefresh = controller.eInkRefresh,
+                            singleTitle = controller.singleTitle,
                             host = host,
                             dependencies = dependencies,
                             onLocation = coordinator::onLocation,
                             onViewportLocation = controller.jumpHistory::observe,
                             jumpHistory = controller.jumpHistory,
                             onReturn = controller::returnToJumpOrigin,
+                            onReadAgain = coordinator::startOver,
                             onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onChapterEndObservation = coordinator::onChapterEndObservation,
-                            onNavigationSelected = { target ->
-                                focusManager.clearFocus(force = true)
-                                controller.selectNavigationTarget(target)
-                            },
+                            onNavigationSelected = controller::selectNavigationTarget,
                             onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
-                            onSearchClosed = { returnTo ->
-                                returnTo?.let { coordinator.selectNavigationTarget(it, rememberOrigin = false) }
+                            onBookSearchResultSelected = { target ->
+                                focusManager.clearFocus(force = true)
+                                coordinator.selectNavigationTarget(target, rememberOrigin = false)
                             },
                             onChromeToggle = controller::toggleChrome,
-                            onChromeHide = { controller.setChromeVisible(false) },
+                            onChromeVisibleChange = controller::setChromeVisible,
                             onUserScrollStarted = {
                                 controller.dismissProgressOffer()
                                 coordinator.onUserScrollStarted()
                             },
+                            onReadOn = controller.jumpHistory::readOn,
                             onNavigationVisibilityChange = controller::setNavigationVisible,
                             onSettingsVisibilityChange = controller::setSettingsVisible,
                             onChildWebViewAction = controller::launchChildWebViewAction,
@@ -132,6 +147,7 @@ private fun BookDocumentReaderSurface(
             }
         }
         BookDocumentReaderDialogs(controller)
+        ViewedSingleTitleRequests(controller.singleTitle, host.onOpenEntry, host.onOpenRelated)
     }
 }
 
@@ -145,18 +161,20 @@ private fun BookDocumentReaderFailure(
     val webView = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureWebView) }
     val signIn = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureSignIn) }
     val heading by produceState<BookReaderChapterHeading?>(null) { value = controller.loadFailureHeading() }
+    val fix = surface.missingSource?.let { missingSourceFix(it, onFixed = controller::retryOpen) }
     BookReaderFailureScreen(
         reason = surface.reason,
         message = surface.message,
         heading = heading,
         onClose = host.onClose,
         onRetry = controller::retryOpen.takeIf { surface.canRetry },
-        sourceName = sourceChapter?.sourceName,
+        sourceName = sourceChapter?.sourceName?.takeIf { sourceChapter.inSourceWords },
         onOpenWebView = webView?.let {
             { controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, it) }
         },
         signIn = signIn,
         onSignIn = LocalBookDocumentSignIn.current,
+        fix = fix,
     )
 }
 

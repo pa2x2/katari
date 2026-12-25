@@ -40,6 +40,12 @@ internal class BookDocumentSearchMarks(
             }
         }
     }
+
+    /** Where the match being shown starts in the same [length] characters, counted from [start]; null elsewhere. */
+    fun currentStartWithin(sectionKey: String, start: Int, length: Int): Int? = current
+        ?.takeIf { it.sectionKey == sectionKey }
+        ?.let { it.match.start - start }
+        ?.takeIf { it in 0..<length }
 }
 
 internal val LocalBookDocumentSearchMarks = compositionLocalOf<BookDocumentSearchMarks?> { null }

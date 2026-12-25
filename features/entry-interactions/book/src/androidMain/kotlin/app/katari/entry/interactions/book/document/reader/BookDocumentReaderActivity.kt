@@ -26,6 +26,9 @@ import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.runtime.registerEntryInteractionSecureScreen
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
 import app.katari.entry.interactions.source.entryChildWebViewActions
+import app.katari.entry.interactions.source.openEntry
+import app.katari.entry.interactions.source.openRelatedEntry
+import app.katari.entry.viewer.settings.navigation.openBookTextRules
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
@@ -56,24 +59,28 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         registerEntryInteractionSecureScreen(activityGraph.readerBasePreferences, activityGraph.securityPreferences)
         val dependencies = metroGraph<BookReaderGraph>().bookReaderDependencies
         val chapterWebViewActions = entryChildWebViewActions()
+        val request = BookReaderRequest(
+            entryId = intent.getLongExtra(EXTRA_ENTRY_ID, -1L),
+            chapterId = intent.getLongExtra(EXTRA_CHAPTER_ID, -1L),
+        )
         val host = BookDocumentReaderHost(
             context = this,
             webViewActions = chapterWebViewActions.offered,
             showMessage = { message -> toast(message) },
             onClose = ::finish,
+            onOpenEntry = { openEntry(request.entryId) },
+            onOpenRelated = ::openRelatedEntry,
             onChildWebViewAction = { action, resolution, title ->
                 runCatching { chapterWebViewActions.perform(this, action, resolution, title) }
                     .onFailure { error -> logcat(LogPriority.ERROR, error) { "Failed to launch BOOK source action" } }
             },
             onOpenDefaultSettings = { openViewerSettings(BookDocumentReaderSettingsProvider.PROVIDER_ID) },
+            onOpenTextRules = { openBookTextRules() },
             onReopen = ::recreate,
             onTranslationPopupBoundsChanged = selectionActionModeAvoidance::updateBounds,
         )
         controller = BookDocumentReaderController(
-            request = BookReaderRequest(
-                entryId = intent.getLongExtra(EXTRA_ENTRY_ID, -1L),
-                chapterId = intent.getLongExtra(EXTRA_CHAPTER_ID, -1L),
-            ),
+            request = request,
             sessionToken = intent.getStringExtra(EXTRA_SESSION_TOKEN),
             retainedSessions = retainedSessions,
             dependencies = dependencies,
@@ -93,11 +100,11 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
             },
         )
         readerContent.setEntryInteractionContent {
-            // Back returns to where a link was followed from first, as the desktop's mouse back and Alt+← do. Composed
-            // first, so whatever is open over the book closes before it.
+            // Until the reader reads on, back returns to where a link was followed from instead of leaving the book.
+            // Composed first, so whatever is open over the book closes before it.
             NavigationBackHandler(
                 state = rememberNavigationEventState(NavigationEventInfo.None),
-                isBackEnabled = controller.returnsFromJump,
+                isBackEnabled = controller.backReturnsFromJump,
                 onBackCompleted = controller::returnToJumpOrigin,
             )
             BookDocumentReaderContent(controller, host, dependencies)

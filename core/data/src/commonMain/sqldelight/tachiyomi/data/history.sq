@@ -50,23 +50,26 @@ ON H.chapter_id = C._id
 WHERE C.url = :chapterUrl
 AND C._id = H.chapter_id;
 
-resetHistoryById:
-UPDATE history
-SET last_read = 0
-WHERE _id = :historyId;
-
+-- History shows a merged entry as one row, so all of its titles are reset with the one the row names
 resetHistoryByEntryId:
 UPDATE history
 SET last_read = 0
-WHERE _id IN (
-    SELECT H._id
-    FROM entries AS ENT
-    INNER JOIN chapters AS C
-    ON ENT._id = C.entry_id
-    INNER JOIN history AS H
-    ON C._id = H.chapter_id
-    WHERE ENT._id = :entryId
+WHERE entry_id = :entryId
+OR entry_id IN (
+    SELECT MEMBER.entry_id
+    FROM merged_entries OWNER
+    JOIN merged_entries MEMBER
+    ON MEMBER.profile_id = OWNER.profile_id
+    AND MEMBER.target_entry_id = OWNER.target_entry_id
+    WHERE OWNER.entry_id = :entryId
 );
+
+-- Takes every title off the History list and keeps the time read, which Statistics counts
+resetAllHistory:
+UPDATE history
+SET last_read = 0
+WHERE last_read IS NOT 0
+AND entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 removeAllHistory:
 DELETE FROM history
@@ -74,7 +77,8 @@ WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 removeResettedHistory:
 DELETE FROM history
-WHERE last_read = 0;
+WHERE last_read = 0
+AND time_read = 0;
 
 upsertUpdate:
 UPDATE history
@@ -112,3 +116,32 @@ WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 deleteByProfile:
 DELETE FROM history
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
+
+libraryLastRead:
+SELECT
+    entries._id AS entryId,
+    -- Joining history to every chapter is the slowest part of the query, and only entries that leave out
+    -- scanlators or languages need the chapters
+    coalesce(
+        CASE WHEN EXISTS (
+            SELECT 0 FROM excluded_scanlators
+            WHERE excluded_scanlators.profile_id = entries.profile_id
+            AND excluded_scanlators.entry_id = entries._id
+        )
+        OR EXISTS (SELECT 0 FROM hidden_entry_languages WHERE hidden_entry_languages.entry_id = entries._id)
+        THEN (
+            SELECT max(history.last_read)
+            FROM history
+            JOIN chapters
+            ON chapters._id = history.chapter_id
+            WHERE history.entry_id = entries._id
+            AND NOT EXISTS (SELECT 0 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+            AND (chapters.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
+        )
+        ELSE (SELECT max(history.last_read) FROM history WHERE history.entry_id = entries._id)
+        END,
+        0
+    ) AS lastRead
+FROM entries
+WHERE entries.profile_id = :profileId
+AND entries.favorite = 1;

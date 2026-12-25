@@ -8,6 +8,7 @@ import app.katari.showcase.capture.HomeTab
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.cover
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
@@ -22,7 +23,7 @@ class FeedScenes {
         tap(By.text("Add feed"))
         tap(By.text("Project Gutenberg"))
         tap(By.text("Popular"))
-        find(By.text("Treasure Island"))
+        find(cover("Treasure Island"))
         capture("feed")
     }
 }

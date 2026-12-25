@@ -2,20 +2,22 @@ package eu.kanade.tachiyomi.data.backup.destination
 
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Folder
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.create.BackupFileNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.DocumentUri
+import tachiyomi.domain.storage.service.StorageLocationState
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.*
 import java.io.FileNotFoundException
@@ -36,22 +38,37 @@ class StorageLocationDestination(
     override val icon = MaterialSymbols.Rounded.Folder
     override val needsNetwork: Boolean = false
 
-    override fun place(): Flow<BackupDestinationPlace> = storageManager.changes
-        .onStart { emit(Unit) }
-        .map {
-            storageManager.getAutomaticBackupsDirectory()
-                ?.let { BackupDestinationPlace.Ready(it.displayablePath, link = it.uri) }
-                ?: BackupDestinationPlace.NeedsSetup(MR.strings.no_location_set)
-        }
+    override fun place(): Flow<BackupDestinationPlace> = storageManager.locationStates()
+        .map(::placeIn)
+        .distinctUntilChanged()
         .flowOn(Dispatchers.IO)
+
+    private fun placeIn(state: StorageLocationState): BackupDestinationPlace {
+        val folder = if (state == StorageLocationState.Ready) storageManager.getAutomaticBackupsDirectory() else null
+        return if (folder != null) {
+            BackupDestinationPlace.Ready(folder.displayablePath, link = folder.uri)
+        } else {
+            BackupDestinationPlace.NeedsSetup(
+                reason = problemOf(state),
+                isProblem = state != StorageLocationState.NotPicked,
+                action = MR.strings.action_choose_folder,
+            )
+        }
+    }
+
+    /** Why no backup can go there. A location that is ready yet has no backup folder doesn't let one be made. */
+    private fun problemOf(state: StorageLocationState): StringResource = when (state) {
+        StorageLocationState.NotPicked -> MR.strings.no_location_set
+        StorageLocationState.Gone -> MR.strings.backup_folder_gone
+        StorageLocationState.ReadOnly, StorageLocationState.Ready -> MR.strings.backup_folder_read_only
+    }
 
     // A folder on the device always holds the device's state as it is, once there is one: until a storage location is
     // picked, which a new install's first automatic backup can run before, a backup would only be made to fail.
     override suspend fun readiness(): BackupReadiness = withContext(Dispatchers.IO) {
-        if (storageManager.getAutomaticBackupsDirectory() != null) {
-            BackupReadiness.Ready
-        } else {
-            BackupReadiness.Waiting(MR.strings.no_location_set)
+        when (val place = placeIn(storageManager.locationState())) {
+            is BackupDestinationPlace.Ready -> BackupReadiness.Ready
+            is BackupDestinationPlace.NeedsSetup -> BackupReadiness.Waiting(place.reason)
         }
     }
 

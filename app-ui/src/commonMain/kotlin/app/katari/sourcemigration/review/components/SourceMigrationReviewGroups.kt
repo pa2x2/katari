@@ -1,6 +1,5 @@
 package app.katari.sourcemigration.review.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +20,7 @@ import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupNote
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -107,8 +107,8 @@ internal fun SourceMigrationReviewMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
-            thumbnailUrl = item.sourceThumbnailUrl,
+            title = mapping.sourceTitle,
+            cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,19 +128,12 @@ internal fun SourceMigrationReviewMapping(
             },
         )
 
-        Icon(
-            imageVector = MaterialSymbols.Rounded.ArrowDownward,
-            contentDescription = null,
-            modifier = Modifier
-                .padding(start = KatariTheme.spacing.l)
-                .size(KatariTheme.sizes.iconSmall),
-            tone = ContentTone.Secondary,
-        )
+        SourceMigrationMappingArrow()
 
         if (item.targetTitle != null) {
             SourceMigrationEntryListItem(
                 title = item.targetTitle,
-                thumbnailUrl = item.targetThumbnailUrl,
+                cover = mapping.targetCover,
                 onClick = onTargetClick?.let { onClick ->
                     { onClick(item.sourceEntryId) }
                 },
@@ -156,11 +149,7 @@ internal fun SourceMigrationReviewMapping(
         } else {
             Row(
                 modifier = Modifier
-                    .then(
-                        onTargetClick?.let { onClick ->
-                            Modifier.clickable { onClick(item.sourceEntryId) }
-                        } ?: Modifier,
-                    )
+                    .pressable(onClick = onTargetClick?.let { onClick -> { onClick(item.sourceEntryId) } })
                     .fillMaxWidth()
                     .padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
@@ -181,14 +170,27 @@ internal fun SourceMigrationReviewMapping(
     }
 }
 
+/** Leads from an entry down to the one it moves to. */
+@Composable
+internal fun SourceMigrationMappingArrow() {
+    Icon(
+        imageVector = MaterialSymbols.Rounded.ArrowDownward,
+        contentDescription = null,
+        modifier = Modifier
+            .padding(start = KatariTheme.spacing.l)
+            .size(KatariTheme.sizes.iconSmall),
+        tone = ContentTone.Secondary,
+    )
+}
+
 @Composable
 private fun SourceMigrationNotSelectedMember(
     member: SourceMigrationReviewMember,
     onDetailsClick: (entryId: Long) -> Unit,
 ) {
     SourceMigrationEntryListItem(
-        title = member.member.title,
-        thumbnailUrl = member.member.thumbnailUrl,
+        title = member.title,
+        cover = member.cover,
         dimmed = true,
         supportingText = member.sourceName,
         trailingContent = {

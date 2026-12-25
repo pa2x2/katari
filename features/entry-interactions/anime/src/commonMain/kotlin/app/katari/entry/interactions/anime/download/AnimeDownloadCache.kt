@@ -35,6 +35,7 @@ import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoNumber
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
@@ -88,7 +89,7 @@ internal class AnimeDownloadCache(
     private val rootDownloadsDirMutex = Mutex()
 
     @Volatile
-    private var rootDownloadsDir = AnimeRootDirectory(storageManager.getDownloadsDirectory())
+    private var rootDownloadsDir = AnimeRootDirectory()
 
     init {
         initJob = scope.launch {
@@ -170,6 +171,11 @@ internal class AnimeDownloadCache(
     }
 
     suspend fun addEpisode(episodeDirName: String, animeFolder: StorageFile, anime: Entry) {
+        addEpisodes(setOf(episodeDirName), animeFolder, anime)
+    }
+
+    suspend fun addEpisodes(episodeDirNames: Set<String>, animeFolder: StorageFile, anime: Entry) {
+        if (episodeDirNames.isEmpty()) return
         rootDownloadsDirMutex.withLock {
             var sourceDir = rootDownloadsDir.sourceDirs[anime.source]
             if (sourceDir == null) {
@@ -186,7 +192,7 @@ internal class AnimeDownloadCache(
                 sourceDir.animeDirs += animeDirName to animeDir
             }
 
-            animeDir.episodeDirs += episodeDirName
+            animeDir.episodeDirs += episodeDirNames
         }
 
         notifyChanges()
@@ -246,9 +252,7 @@ internal class AnimeDownloadCache(
             }
 
             rootDownloadsDirMutex.withLock {
-                val updatedRootDir = AnimeRootDirectory(storageManager.getDownloadsDirectory())
-
-                val folders = updatedRootDir.dir?.listFiles().orEmpty()
+                val folders = storageManager.getDownloadsDirectory()?.listFiles().orEmpty()
                     .filter { it.isDirectory && !it.name.isNullOrBlank() }
                     .associateByTo(sortedMapOf(String.CASE_INSENSITIVE_ORDER)) { it.name!! }
                 legacySourceDirRenames(folders.keys, sourceDirNames.values).forEach { (legacyName, currentName) ->
@@ -273,7 +277,7 @@ internal class AnimeDownloadCache(
                     .awaitAll()
                     .toMap()
 
-                updatedRootDir.sourceDirs = foldersBySource.mapValues { (_, sourceFolders) ->
+                val sourceDirs = foldersBySource.mapValues { (_, sourceFolders) ->
                     // Titles in the current folder take the place of same-named ones in the legacy folder
                     val animeDirs = sourceFolders.asReversed()
                         .flatMap { animeDirsByFolder.getValue(it.name!!.lowercase()).toList() }
@@ -281,7 +285,7 @@ internal class AnimeDownloadCache(
                     AnimeSourceDirectory(sourceFolders.first(), animeDirs)
                 }
 
-                rootDownloadsDir = updatedRootDir
+                rootDownloadsDir = AnimeRootDirectory(sourceDirs)
             }
 
             _isInitializing.emit(false)
@@ -346,10 +350,11 @@ internal class AnimeDownloadCache(
     }
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private class AnimeRootDirectory(
-    @Contextual
-    val dir: StorageFile?,
+    // Number 1 held the downloads folder in index files written before
+    @ProtoNumber(2)
     @Volatile
     var sourceDirs: Map<Long, AnimeSourceDirectory> = mapOf(),
 )

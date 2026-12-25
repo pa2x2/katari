@@ -23,6 +23,7 @@ interface EntryDownloadActionFeature {
         childCount: Int,
     ): EntryDownloadActionAvailability
 
+    /** Downloads [chapters], trying again those of them that failed. */
     suspend fun download(
         entry: Entry,
         chapters: List<EntryChapter>,
@@ -38,9 +39,6 @@ interface EntryDownloadActionFeature {
         request: EntryDownloadActionRequest,
         chapterId: Long,
     ): EntryDownloadCancellationResult
-
-    /** Restarts processing after a user retries selected failed downloads. */
-    fun retry(requests: List<EntryDownloadActionRequest>): EntryDownloadActionResult
 
     suspend fun resolveBulkDownloadCandidates(
         request: EntryBulkDownloadRequest,
@@ -69,6 +67,8 @@ data class EntryBulkDownloadRequest(
     val sourceIds: Set<Long> = setOf(entry.source),
     /** The currently visible children, or `null` when the type provider must load the candidate pool. */
     val visibleCandidates: List<EntryChapter>? = null,
+    /** Every chapter the filters may have left out of [visibleCandidates]; `null` when those are all there are. */
+    val allChapters: List<EntryChapter>? = null,
     val memberEntryIds: List<Long> = emptyList(),
     /** How a merged entry's titles are read, which orders Next; the library downloads each title as parts. */
     val reading: MergedReading = MergedReading.Parts,

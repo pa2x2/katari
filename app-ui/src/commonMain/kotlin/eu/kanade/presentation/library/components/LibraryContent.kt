@@ -19,9 +19,11 @@ import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.presentation.library.search.LibrarySearchResults
 import eu.kanade.presentation.library.search.LibrarySearchTips
 import eu.kanade.presentation.library.update.rememberAwaitingUpdateState
+import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
 import eu.kanade.tachiyomi.ui.library.LibraryPageTab
 import kotlinx.coroutines.launch
@@ -31,12 +33,13 @@ import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 
 @Composable
-fun SharedLibraryContent(
+internal fun SharedLibraryContent(
     pages: List<LibraryPage>,
     selection: Set<LibraryItemKey>,
     contentPadding: PaddingValues,
     currentPage: Int,
-    hasActiveFilters: Boolean,
+    filtering: LibraryFiltering,
+    hiddenTitleActions: HiddenTitleActions,
     showPageTabs: Boolean,
     showItemCounts: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
@@ -118,7 +121,9 @@ fun SharedLibraryContent(
             ) {
                 if (pages.isEmpty()) {
                     LibraryPageEmptyScreen(
-                        hasActiveFilters = hasActiveFilters,
+                        page = null,
+                        filtering = filtering,
+                        hiddenTitleActions = hiddenTitleActions,
                         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     )
                     return@PullRefresh
@@ -202,13 +207,14 @@ fun SharedLibraryContent(
 }
 
 @Composable
-fun LibraryContent(
+internal fun LibraryContent(
     pages: List<LibraryPage>,
     searchQuery: String?,
     selection: Set<LibraryItemKey>,
     contentPadding: PaddingValues,
     currentPage: Int,
-    hasActiveFilters: Boolean,
+    filtering: LibraryFiltering,
+    hiddenTitleActions: HiddenTitleActions,
     showPageTabs: Boolean,
     showItemCounts: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
@@ -229,7 +235,6 @@ fun LibraryContent(
     scrollToTopTarget: LibraryScrollToTopTarget,
     showSearchTips: Boolean,
     onSearchQueryChange: (String?) -> Unit,
-    onSeeAllSearchResults: (LibraryPage) -> Unit,
 ) {
     val pageClicks = LibraryPageClicks(
         onClick = { page, item ->
@@ -264,7 +269,8 @@ fun LibraryContent(
             pageClicks = pageClicks,
             onClickContinueReading = onContinueReadingClicked,
             isContinueReadingAvailable = isContinueReadingAvailable,
-            onSeeAll = onSeeAllSearchResults,
+            filtering = filtering,
+            hiddenTitleActions = hiddenTitleActions,
             onGlobalSearchClicked = onGlobalSearchClicked,
             scrollToTopTarget = scrollToTopTarget,
         )
@@ -277,7 +283,8 @@ fun LibraryContent(
             selection = selection,
             contentPadding = contentPadding,
             currentPage = currentPage,
-            hasActiveFilters = hasActiveFilters,
+            filtering = filtering,
+            hiddenTitleActions = hiddenTitleActions,
             showPageTabs = showPageTabs,
             showItemCounts = showItemCounts,
             onChangeCurrentPage = onChangeCurrentPage,
@@ -290,7 +297,8 @@ fun LibraryContent(
             LibraryPager(
                 state = pagerState,
                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                hasActiveFilters = hasActiveFilters,
+                filtering = filtering,
+                hiddenTitleActions = hiddenTitleActions,
                 selection = selection,
                 getPageForIndex = { page -> pages[page] },
                 getDisplayMode = getDisplayMode,

@@ -8,11 +8,15 @@ import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPres
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
 
 internal data class BookDocumentReaderState(
     val entryTitle: String,
+    /** Whether the title is always one chapter, which then goes unnamed. */
+    val singleTitle: Boolean = false,
     val readingOrder: BookChapterReadingOrder,
     val navigationPresentation: EntryReaderNavigationPresentation = EntryReaderNavigationPresentation(
         chapters = readingOrder.chapters,
@@ -23,7 +27,7 @@ internal data class BookDocumentReaderState(
     /** Kept here rather than read from [readingOrder], whose chapters don't change while the reader is open. */
     val bookmarkedChapterIds: Set<Long> = emptySet(),
     /** Titles of the groups the chapters belong to, which transitions into another group name. */
-    val chapterGroupTitles: Map<ChapterGroupId, String> = emptyMap(),
+    val chapterGroupTitles: Map<ChapterGroupId, ChapterGroupTitle> = emptyMap(),
     val entryCompleted: Boolean,
     val loadedSections: Map<Long, BookDocumentPublicationSections<EntryChapter>>,
     val publicationNavigation: Map<Long, List<BookNavigationItem>> = emptyMap(),
@@ -37,13 +41,20 @@ internal data class BookDocumentReaderState(
     val childWebView: EntryChildWebViewResolution.Available? = null,
     val navigationRequest: BookDocumentNavigationRequest? = null,
     val auxiliarySection: BookDocumentSection<EntryChapter>? = null,
-)
+) {
+    val hasOneChapter: Boolean
+        get() = readingOrder.chapters.size == 1
+}
 
 internal sealed interface BookDocumentChapterLoadState {
     data object Loading : BookDocumentChapterLoadState
 
     /** [signIn] is the sign-in page of a source that answers only once the person signs in. */
-    data class Failed(val message: String, val signIn: EntrySignInPage? = null) : BookDocumentChapterLoadState
+    data class Failed(
+        val message: String,
+        val signIn: EntrySignInPage? = null,
+        val missingSource: ViewedMissingSource? = null,
+    ) : BookDocumentChapterLoadState
 }
 
 internal data class BookDocumentChapterSelectionLoad(

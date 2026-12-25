@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.ui.video.player.posture.VideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.subtitle.videoSubtitleLayout
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -40,6 +41,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 internal fun VideoSubtitleEditorOverlay(
     draftAppearance: VideoSubtitleAppearance,
     keepInPicture: Boolean,
+    keepInPictureSetting: Preference<Boolean>,
     aspectRatio: Float?,
     framing: PictureFraming,
     subtitleKeepsOwnStyle: Boolean,
@@ -92,16 +94,18 @@ internal fun VideoSubtitleEditorOverlay(
                 .padding(end = KatariTheme.spacing.m, top = KatariTheme.spacing.m, bottom = KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val motion = KatariTheme.motion
             AnimatedVisibility(
                 // Out of the way while subtitles are dragged, as they may be dragged under it
                 visible = drawerExpanded && !dragging,
-                enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-                exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
+                enter = fadeIn(motion.fade()) + expandHorizontally(motion.move(), expandFrom = Alignment.End),
+                exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.move(), shrinkTowards = Alignment.End),
             ) {
                 VideoSubtitleEditorPanel(
                     appearance = normalizedAppearance,
                     subtitleKeepsOwnStyle = subtitleKeepsOwnStyle,
                     keepInPicture = keepInPicture,
+                    keepInPictureSetting = keepInPictureSetting,
                     onDraftChange = onDraftChange,
                     onKeepInPictureChange = onKeepInPictureChange,
                     onReset = onReset,

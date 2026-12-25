@@ -3,6 +3,8 @@ package app.katari.showcase.capture.reader
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.capture
+import app.katari.showcase.capture.ShowcaseDevice.find
+import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapToShow
 import app.katari.showcase.capture.openProfile
 import org.junit.Test
@@ -25,5 +27,17 @@ class ComicScenes {
         openComicEpisode()
         tapToShow(0.5f, 0.5f, By.desc("Reading mode"))
         capture("comic-menus")
+    }
+
+    /** The menus while their buttons are arranged, with the places off the bars between them. */
+    @Test
+    fun arrangeTools() {
+        openProfile("Personal")
+        openComicEpisode()
+        tapToShow(0.5f, 0.5f, By.desc("Reading mode"))
+        tap(By.desc("More"))
+        tap(By.text("Arrange tools"))
+        val _ = find(By.text("Not shown"))
+        capture("comic-arrange-tools")
     }
 }

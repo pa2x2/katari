@@ -11,13 +11,13 @@ import android.content.SharedPreferences
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.preference.PreferenceManager
 import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
+import app.katari.android.lock.AndroidAppPresence
 import app.katari.android.work.RetiredWorkerFactory
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -120,9 +121,14 @@ class App :
         val scope = graph.appScope
         // The device's own unlock screen, which the lock's prompt can open, sends the app to the background; that
         // isn't the user leaving
-        val isAway = ProcessLifecycleOwner.get().lifecycle.currentStateFlow
-            .map { !it.isAtLeast(Lifecycle.State.STARTED) && !BiometricAuthentication.isAuthenticating }
+        val presence = AndroidAppPresence()
+        registerActivityLifecycleCallbacks(presence)
+        val isAway = presence.isAway.map { it && !BiometricAuthentication.isAuthenticating.value }
         scope.launch { graph.activeProfileLock.holdAfterAbsence(isAway) }
+        graph.appLockPrompt.install(this, scope)
+        scope.launch(Dispatchers.Main) {
+            graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }
+        }
         AppProcessStart.startTelemetry(graph, TelemetryHost(this))
 
         LocalNetworkPermissionPrompter(this).install(scope)
@@ -176,7 +182,9 @@ class App :
         AppProcessStart.installLogging(graph)
 
         AppProcessStart.runAppUpgradeMigrations(graph)
+        AppProcessStart.startSourceLanguageRecord(graph)
         AppProcessStart.startSync(graph)
+        graph.releaseNotification.start()
     }
 
     private fun onCreateCrashProcess(process: String) {

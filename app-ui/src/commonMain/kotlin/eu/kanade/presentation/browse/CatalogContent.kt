@@ -13,12 +13,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.entry.ui.grid.EntryCompactGridItem
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
@@ -32,32 +38,32 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.CatalogBadges
+import eu.kanade.presentation.browse.components.CatalogCoverMarks
+import eu.kanade.presentation.browse.components.LocalFolderEmpty
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
-import eu.kanade.presentation.library.components.EntryCompactGridItem
 import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
+import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.domain.library.model.LibraryDisplayMode
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
+import tachiyomi.source.local.io.LocalFolderContents
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
 @Composable
@@ -77,6 +83,8 @@ fun CatalogContent(
     positionState: EntryImmersivePositionState? = null,
     /** The source the list comes from, which its errors name; null where it may come from several. */
     sourceId: Long? = null,
+    /** Local source's folder once it is known; null for every other source. */
+    localFolder: LocalFolderContents? = null,
 ) {
     val context = currentPlatformContext()
     val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
@@ -89,21 +97,23 @@ fun CatalogContent(
     LaunchedEffect(errorState) {
         if (catalogList.itemCount > 0 && errorState is LoadState.Error) {
             val signIn = errors.signIn(errorState.error)
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
                 actionLabel = context.coreStringResource(
                     if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
                 ),
                 duration = SnackbarDuration.Indefinite,
             )
-            when (result) {
-                SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> signIn?.invoke() ?: catalogList.retry()
+            if (picked) {
+                signIn?.invoke() ?: catalogList.retry()
+            } else {
+                snackbarHostState.dismissCurrent()
             }
         }
     }
 
-    if (catalogList.itemCount == 0 && catalogList.loadState.refresh is LoadState.Loading) {
+    val readsLocalFolder = sourceId == LOCAL_SOURCE_ID && localFolder == null
+    if (catalogList.itemCount == 0 && (readsLocalFolder || catalogList.loadState.refresh is LoadState.Loading)) {
         LoadingScreen(Modifier.padding(contentPadding))
         return
     }
@@ -139,7 +149,10 @@ fun CatalogContent(
                 )
             }
         }
-        if (errorState is LoadState.Error) {
+        // An empty page comes back as an error, so the folder is asked first
+        if (localFolder?.seriesDirectories?.isEmpty() == true) {
+            LocalFolderEmpty(Modifier.padding(contentPadding))
+        } else if (errorState is LoadState.Error) {
             ProblemContent(
                 message = getErrorMessage(errorState),
                 actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
@@ -157,9 +170,8 @@ fun CatalogContent(
     }
 
     val columns = coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
-    val badges: @Composable (CatalogListItem) -> Unit = { item ->
-        CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
-    }
+    val marks = CatalogCoverMarks(type = showsTypeBadge, series = catalogList.listsSingleTitles())
+    val badges: @Composable (CatalogListItem) -> Unit = { item -> CatalogBadges(item.entry, marks) }
     when (displayMode) {
         LibraryDisplayMode.ComfortableGrid -> CatalogComfortableGrid(
             catalogList = catalogList,
@@ -398,7 +410,8 @@ private fun CatalogCompactGrid(
             Box {
                 EntryCompactGridItem(
                     coverData = item.cover,
-                    title = item.title.takeIf { showTitles },
+                    title = item.title,
+                    showsTitle = showTitles,
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     coverType = sourceItemOrientation.toGridCoverType(),
@@ -456,4 +469,13 @@ internal fun catalogItemIndex(
     itemCount: Int,
 ): Int {
     return (lazyItemIndex - prependItemCount).coerceIn(0, (itemCount - 1).coerceAtLeast(0))
+}
+
+/** Whether what has loaded of the list has a title that is always one chapter. */
+@Composable
+fun LazyPagingItems<StateFlow<CatalogListItem?>>.listsSingleTitles(): Boolean {
+    val lists by remember(this) {
+        derivedStateOf { itemSnapshotList.items.any { it.value?.entry?.singleChapter == true } }
+    }
+    return lists
 }

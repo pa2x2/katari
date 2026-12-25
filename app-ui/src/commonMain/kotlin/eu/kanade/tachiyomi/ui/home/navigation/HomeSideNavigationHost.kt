@@ -32,11 +32,11 @@ fun HomeSideNavigationHost(
     modifier: Modifier = Modifier,
 ) {
     val tabSettings = rememberUpdatedState(rememberHomeTabSettings())
-    val state = remember(tabSettings) { HomeNavigationState(tabSettings) }
+    val currentSwitcher = rememberUpdatedState(LocalProfileSwitcher.current)
+    val state = remember(tabSettings, currentSwitcher) { HomeNavigationState(tabSettings, currentSwitcher) }
     val window = currentWindowLayout()
     val configuration = state.configuration
     val selectedTab = state.markedTab(navigator)
-    val profileSwitcher = LocalProfileSwitcher.current
     val shownEntryTypes = remember { ShownEntryTypes() }
     CompositionLocalProvider(LocalHomeNavigation provides state, LocalShownEntryTypes provides shownEntryTypes) {
         HomeShortcuts(navigator = navigator, state = state)
@@ -56,14 +56,14 @@ fun HomeSideNavigationHost(
                         placement = DockPlacement.Side,
                         itemModifier = { tab ->
                             // The switcher opened from this destination opens beside it
-                            val switcher = profileSwitcher
+                            val switcher = currentSwitcher.value
                             if (tab == HomeScreenTabs.Profiles && switcher != null) {
                                 Modifier.popoverAnchor(switcher.dockAnchor)
                             } else {
                                 Modifier
                             }
                         },
-                        actions = listOfNotNull(rememberDockSyncAction(navigator)),
+                        actions = listOfNotNull(rememberDockSyncAction(state, navigator)),
                     )
                 }
             },

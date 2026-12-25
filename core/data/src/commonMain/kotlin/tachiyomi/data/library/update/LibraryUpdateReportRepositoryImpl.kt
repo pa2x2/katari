@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import tachiyomi.data.ActiveProfileProvider
@@ -51,7 +52,10 @@ class LibraryUpdateReportRepositoryImpl(
     }
 
     override fun subscribeStatus(entryId: Long): Flow<EntryUpdateStatus?> {
-        return handler.subscribeToOneOrNull { entry_update_statusQueries.getByEntryId(entryId, ::entryUpdateStatus) }
+        return handler
+            .subscribeToOneOrNull { entry_update_statusQueries.getByEntryId(entryId, ::entryUpdateStatus) }
+            // An update writes one status after another, and each write reads this one again
+            .distinctUntilChanged()
     }
 
     override suspend fun getStatuses(): Map<Long, EntryUpdateStatus> {

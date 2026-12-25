@@ -129,7 +129,6 @@
     <string name="show_chapter_number">Nomor bab</string>
     <string name="sort_by_source">Sumber</string>
     <string name="download_unread">Belum dibaca</string>
-    <string name="confirm_delete_chapters">Yakin ingin menghapus bab yang dipilih?</string>
     <string name="completed">Selesai</string>
     <string name="title">Judul</string>
     <string name="error_category_exists">Kategori dengan nama ini sudah ada!</string>
@@ -165,8 +164,6 @@
     <string name="ext_trust">Percaya</string>
     <string name="ext_untrusted">Tidak terpercaya</string>
     <string name="action_uninstall">Lepas</string>
-    <string name="untrusted_extension">Ekstensi tidak terpercaya</string>
-    <string name="untrusted_extension_message">Ekstensi berbahaya dapat membaca semua kredensial login yang disimpan atau menjalankan kode berbahaya. \n \nDengan mempercayai sertifikat ekstensi ini, Anda menerima risiko ini.</string>
     <string name="double_tap_anim_speed_0">Tanpa animasi</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Cepat</string>
@@ -182,7 +179,6 @@
     <string name="transition_no_next">Tak ada bab selanjutnya</string>
     <string name="transition_no_previous">Tak ada bab sebelumnya</string>
     <string name="transition_pages_loading">Memuat halaman…</string>
-    <string name="transition_pages_error">Gagal memuat halaman: %1$s</string>
     <string name="action_open_in_web_view">Buka dalam WebView</string>
     <string name="pref_skip_read_chapters">Lewati bab yang sudah dibaca</string>
     <string name="pref_color_filter_mode">Mode saringan warna campur</string>
@@ -197,7 +193,6 @@
     <string name="action_back">Kembali</string>
     <string name="action_webview_forward">Teruskan</string>
     <string name="action_refresh">Muat ulang</string>
-    <string name="ext_obsolete">Terputus</string>
     <string name="pref_date_format">Format tanggal</string>
     <string name="action_view_chapters">Lihat bab</string>
     <string name="action_cancel_all">Batalkan semua</string>
@@ -279,7 +274,6 @@
     <string name="tapping_inverted_vertical">Tegak</string>
     <string name="tapping_inverted_horizontal">Mendatar</string>
     <string name="tapping_inverted_none">Tidak</string>
-    <string name="unknown_author">Penulis tidak diketahui</string>
     <string name="whats_new">Apa yang baru</string>
     <string name="action_global_search_query">Pencarian untuk \"%1$s\" secara global</string>
     <string name="pref_category_reading_mode">Mode membaca</string>
@@ -297,11 +291,8 @@
     <string name="chapter_settings">Pengaturan bab</string>
     <string name="share_page_info">%1$s: %2$s, halaman %3$d</string>
     <string name="action_search_settings">Cari pengaturan</string>
-    <string name="manga_from_library">Dari pustaka</string>
-    <string name="pref_incognito_mode_summary">Jeda riwayat membaca</string>
     <string name="pref_incognito_mode">Mode penyamaran</string>
     <string name="pref_clear_history">Hapus riwayat</string>
-    <string name="clear_history_confirmation">Apakah anda yakin? Semua riwayat akan terhapus.</string>
     <string name="clear_history_completed">Riwayat telah dihapus</string>
     <string name="action_next_page">Halaman selanjutnya</string>
     <string name="action_previous_page">Halaman sebelumnya</string>
@@ -335,7 +326,6 @@
     <string name="pref_category_auto_download">Unduh otomatis</string>
     <string name="notification_incognito_text">Matikan mode penyamaran</string>
     <string name="source_unsupported">Sumber tidak didukung</string>
-    <string name="error_no_match">Tidak ditemukan kecocokan</string>
     <string name="unread">Belum dibaca</string>
     <string name="rotation_landscape">Layar mendatar</string>
     <string name="rotation_portrait">Layar Tegak</string>
@@ -416,11 +406,8 @@
     <string name="webview_data_deleted">Data WebView telah dibersihkan</string>
     <string name="action_close">Tutup</string>
     <string name="source_empty_screen">Tidak ada sumber yang ditemukan</string>
-    <string name="action_sort_last_manga_update">Pembaruan terakhir</string>
     <string name="action_sort_unread_count">Jumlah belum dibaca</string>
-    <string name="pref_reset_viewer_flags_success">Atur ulang semua pengaturan pengguna</string>
     <string name="pref_reset_viewer_flags">Muat ulang pengaturan per-pengguna</string>
-    <string name="pref_reset_viewer_flags_summary">Atur ulang mode dan orientasi dari semua seri</string>
     <string name="empty_screen">Yah, ini aneh</string>
     <string name="pref_reset_viewer_flags_error">Tidak bisa mengatur ulang setelan pembaca</string>
     <string name="network_not_metered">Hanya di jaringan tanpa batasan</string>
@@ -429,24 +416,19 @@
     <string name="pref_app_language">Bahasa aplikasi</string>
     <string name="theme_lavender">Bunga Lavender</string>
     <string name="description_placeholder">Tidak ada deskripsi</string>
-    <string name="delete_category_confirmation">Apakah anda ingin menghapus kategori \"%s\"?</string>
     <string name="internal_error">InternalError: Periksa log kerusakan untuk informasi lebih lanjut</string>
-    <string name="delete_category">Hapus kategori</string>
     <string name="pref_user_agent_string">String agen pengguna default</string>
     <string name="pref_reset_user_agent_string">Setel ulang string agen pengguna default</string>
-    <string name="action_remove_everything">Hapus semua</string>
     <string name="appwidget_updates_description">Lihat entri pustaka Anda yang baru saja diperbarui</string>
     <string name="appwidget_unavailable_locked">Widget tidak tersedia saat kunci aplikasi diaktifkan</string>
     <string name="update_already_running">Pembaruan sudah berjalan</string>
     <string name="theme_tidalwave">Gelombang Pasang</string>
     <string name="download_ahead">Unduh di depan</string>
-    <string name="remove_manga">Kamu akan menghapus \"%s\" dari pustaka</string>
     <string name="updates_last_update_info">Pustaka terakhir diperbarui: %s</string>
     <string name="multi_lang">Semua</string>
     <string name="are_you_sure">Apa kamu yakin?</string>
     <string name="popular">Populer</string>
     <string name="action_search_hint">Cari…</string>
-    <string name="pref_browse_summary">Sumber, ekstensi, pencarian global</string>
     <string name="pref_reader_summary">Mode membaca, tampilan, navigasi</string>
     <string name="pref_backup_summary">Pencadangan manual &amp; otomatis, ruang penyimpanan</string>
     <string name="crash_screen_title">Ups!</string>
@@ -523,11 +505,9 @@
     <string name="onboarding_storage_selected_folder">Direktori yang dipilih: %s</string>
     <string name="onboarding_storage_help_action">Panduan penyimpanan</string>
     <string name="onboarding_storage_help_info">Memperbarui dari versi lama dan tak yakin harus pilih mana? lihat panduan penyimpanan untuk informasi lebih lanjut.</string>
-    <string name="manga_interval_expected_update">Bab baru diperkirakan akan dirils sekitar %1$s, diperiksa setiap sekitar %2$s.</string>
     <string name="manga_interval_custom_amount">Frekuensi pembaruan khusus:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Segera</string>
-    <string name="ext_revoke_trust">Cabut izin ekstensi tidak dikenal yang tepercaya</string>
     <string name="pref_webtoon_disable_zoom_out">Menonaktifkan zoom out</string>
     <string name="label_upcoming">Yang akan datang</string>
     <string name="action_add_anyway">Tambahkan saja</string>
@@ -556,7 +536,6 @@
     <string name="non_library_settings">Semua entri yang sudah dibaca</string>
     <string name="remove_private_extension_message">Apa anda yakin ingin menghapus ekstensi \"%s\"?</string>
     <string name="ext_confirm_remove">Hapus Ekstensi?</string>
-    <string name="pref_incognito_mode_extension_summary">Jeda riwayat membaca untuk ekstensi</string>
     <string name="theme_monochrome">Monokrom</string>
     <string name="export">Ekspor</string>
     <string name="library_list">Daftar pustaka</string>
@@ -568,7 +547,6 @@
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="pref_behavior">Perilaku</string>
     <string name="storage_failed_to_create_download_directory">Gagal membuat direktori unduhan</string>
-    <string name="pref_display_images_description">Render gambar dalam deskripsi manga</string>
     <string name="storage_failed_to_create_directory">Gagal membuat direktori: %s</string>
     <string name="clear_database_text">Anda akan menghapus entri dari database</string>
     <string name="possible_duplicates_title">Duplikat yang mungkin</string>
@@ -610,8 +588,6 @@
     <string name="extensionStoresScreen.addStore.alreadyExists">Ekstensi ini sudah ditambahkan</string>
     <string name="extensionStoresScreen.addStore.processing">Memproses…</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Apakah Anda ingin menambahkan ekstensi di bawah ini?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Hapus ekstensi</string>
-    <string name="extensionStoresScreen.deleteStore.body">Apakah Anda ingin menghapus ekstensi \"%1$s\" (%2$s)?</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Menyimpan indeks URL</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Letakkan navigator vertikal di sisi kiri</string>
     <string name="download_bookmarked">Ditandai</string>

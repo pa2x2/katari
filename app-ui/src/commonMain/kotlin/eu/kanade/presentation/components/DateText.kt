@@ -6,9 +6,11 @@ import androidx.compose.ui.platform.LocalLocale
 import app.katari.core.platform.currentPlatformContext
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.tachiyomi.util.lang.toRelativeString
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
@@ -27,6 +29,15 @@ fun relativeDateText(
     )
 }
 
+/** [localDate] in the date format the user picked, also where dates are shown relative to today. */
+@Composable
+fun absoluteDateText(localDate: LocalDate): String {
+    val locale = LocalLocale.current.platformLocale
+    val graph = LocalAppUiGraph.current
+    val dateFormat = remember(locale) { UiPreferences.dateFormat(graph.uiPreferences.dateFormat.get(), locale) }
+    return dateFormat.format(localDate.toJavaLocalDate())
+}
+
 @Composable
 fun relativeDateText(
     localDate: LocalDate?,
@@ -41,6 +52,7 @@ fun relativeDateText(
 
     return localDate?.toRelativeString(
         context = context,
+        today = LocalCurrentDate.current,
         relative = relativeTime,
         dateFormat = dateFormat,
     )

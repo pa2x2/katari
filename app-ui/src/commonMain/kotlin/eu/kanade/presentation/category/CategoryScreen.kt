@@ -9,11 +9,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -23,15 +25,17 @@ import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.category.components.CategoryListItem
 import eu.kanade.tachiyomi.ui.category.CategoryScreenState
+import kotlinx.coroutines.flow.first
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun CategoryScreen(
     state: CategoryScreenState.Success,
+    createdName: String?,
+    onCreatedShown: () -> Unit,
     onClickCreate: () -> Unit,
     onClickEdit: (Category) -> Unit,
     onClickDelete: (Category) -> Unit,
@@ -63,6 +67,8 @@ fun CategoryScreen(
 
         CategoryContent(
             categories = state.categories,
+            createdName = createdName,
+            onCreatedShown = onCreatedShown,
             lazyListState = lazyListState,
             paddingValues = paddingValues,
             onClickEdit = onClickEdit,
@@ -75,6 +81,8 @@ fun CategoryScreen(
 @Composable
 private fun CategoryContent(
     categories: List<Category>,
+    createdName: String?,
+    onCreatedShown: () -> Unit,
     lazyListState: LazyListState,
     paddingValues: PaddingValues,
     onClickEdit: (Category) -> Unit,
@@ -98,6 +106,16 @@ private fun CategoryContent(
         }
     }
 
+    LaunchedEffect(createdName, categories) {
+        if (createdName == null) return@LaunchedEffect
+        val index = categories.indexOfLast { it.name == createdName }
+        if (index < 0) return@LaunchedEffect
+        // The list lays the new row out a frame after it arrives
+        val _ = snapshotFlow { lazyListState.layoutInfo.totalItemsCount }.first { it > index }
+        lazyListState.animateScrollToItem(index)
+        onCreatedShown()
+    }
+
     RowList(
         modifier = Modifier.fillMaxSize(),
         state = lazyListState,
@@ -111,12 +129,12 @@ private fun CategoryContent(
                 state = reorderableState,
                 key = category.key,
                 position = RowGroupPosition.of(index, categoriesState.size),
+                reorder = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
             ) {
                 CategoryListItem(
                     category = category,
                     onEdit = { onClickEdit(category) },
                     onDelete = { onClickDelete(category) },
-                    position = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
                 )
             }
         }

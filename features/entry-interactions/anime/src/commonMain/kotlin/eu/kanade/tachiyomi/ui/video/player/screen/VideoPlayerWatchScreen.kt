@@ -23,11 +23,15 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
+import app.katari.presentation.kit.focus.viewerBars
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
@@ -42,21 +46,21 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettings
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSingleTitleEndScreen
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSubtitleEditorOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSafeContentPadding
-import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekPosition
 import eu.kanade.tachiyomi.ui.video.player.introtimes.Effect
 import eu.kanade.tachiyomi.ui.video.player.introtimes.introTimesServices
 import eu.kanade.tachiyomi.ui.video.player.introtimes.onlineMarkers
+import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPictureScene
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.playback.capturePlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import eu.kanade.tachiyomi.ui.video.player.posture.VideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
@@ -124,14 +128,22 @@ internal fun VideoPlayerWatchScreen(
         if (controlsPinned) ui.controlsVisible = true
     }
     val shouldHideChromeForSeekFeedback = ui.seekFeedbackState?.hidePlayerChrome == true
-    val hidePlayerChrome = (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode
+    // The problem screen covers the controls, which the keyboard would still go to
+    val problemShown = engine.problem != null
+    val hidePlayerChrome =
+        (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode || problemShown
     val nextEpisodeAvailable = current.nextChapterId != null
     val episodeOpening = current.episodeChange is VideoPlayerViewModel.EpisodeChange.Loading
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
+    val hasEndScreen = when {
+        nextEpisodeAvailable -> !isInPictureInPictureMode || pictureInPicture.drawsOwnWindow
+        // A picture-in-picture window has no room for what a finished title offers
+        else -> singleTitle != null && !isInPictureInPictureMode
+    }
     val endScreenVisible = ui.playbackSnapshot.playbackEnded &&
-        nextEpisodeAvailable &&
+        hasEndScreen &&
         !nextEpisode.endScreenDismissed &&
         !episodeOpening &&
-        (!isInPictureInPictureMode || pictureInPicture.drawsOwnWindow) &&
         !ui.subtitleEditorVisible
     val heldPlaybackSpeed = current.playback.sessionPlaybackSpeed.held.takeIf { temporarySpeedBoostActive }
     val effectivePlaybackSpeed = heldPlaybackSpeed ?: current.playback.sessionPlaybackSpeed
@@ -149,7 +161,7 @@ internal fun VideoPlayerWatchScreen(
             viewModel.playPreviousEpisode()
         }
     }
-    val onNextEpisode = {
+    val leaveForNextEpisode = { finished: Boolean ->
         if (current.canPlayNext) {
             temporarySpeedBoostActive = false
             nextEpisode.leaveEpisodeEnd(ui.playbackSnapshot.playbackEnded)
@@ -159,10 +171,11 @@ internal fun VideoPlayerWatchScreen(
             ui.subtitleEditorVisible = false
             ui.isScrubbing = false
             ui.controllerInteractionSequence += 1L
-            playback.flush()
+            if (finished) playback.finish() else playback.flush()
             viewModel.playNextEpisode()
         }
     }
+    val onNextEpisode = { leaveForNextEpisode(false) }
     SideEffect {
         mediaControls.onNextEpisode = onNextEpisode
         mediaControls.onPreviousEpisode = onPreviousEpisode
@@ -280,14 +293,20 @@ internal fun VideoPlayerWatchScreen(
         currentPlayer.seekTo(positionMs)
     }
     val skipCountdown = markerSkip.countdownFor(markerSkipMode, skipOffer)
-    markerSkip.Effects(mode = markerSkipMode, offer = skipOffer, ui = ui, seekTo = seekToPosition)
-    val skip = {
-        when {
-            skipOffer == null -> Unit
-            skipOffer.goesToNextEpisode -> onNextEpisode()
-            else -> seekToPosition(skipOffer.targetMs)
-        }
+    val takeSkip = { offer: VideoPlayerSkipOffer, leavesEpisode: Boolean ->
+        if (leavesEpisode) leaveForNextEpisode(true) else seekToPosition(offer.targetMs)
     }
+    // With auto-play off nothing but a press opens the next episode, so an automatic skip stops at the end screen
+    val autoSkipLeavesEpisode = autoPlayNext && skipOffer?.goesToNextEpisode == true
+    markerSkip.Effects(
+        mode = markerSkipMode,
+        offer = skipOffer,
+        leavesEpisode = autoSkipLeavesEpisode,
+        placeMs = current.watchedPlaceMs,
+        ui = ui,
+        onSkip = { offer -> takeSkip(offer, autoSkipLeavesEpisode) },
+    )
+    val skip: () -> Unit = { skipOffer?.let { takeSkip(it, it.goesToNextEpisode) } }
 
     DisposableEffect(brightness) {
         brightness.show()
@@ -318,8 +337,8 @@ internal fun VideoPlayerWatchScreen(
         mediaControls.attach(
             player = currentPlayer,
             metadata = VideoMetadata(
-                title = current.chapterName,
-                series = current.entryTitle,
+                title = current.episodeName ?: current.entryTitle,
+                series = current.entryTitle.takeIf { current.episodeName != null },
                 episodePreviewUrl = current.childWindow.current.previewUrl,
                 cover = current.entry.asEntryCover(),
             ),
@@ -339,9 +358,10 @@ internal fun VideoPlayerWatchScreen(
             currentPlayer.setPlayWhenReady(false)
             currentPlayer.seekTo(positionMs)
             // A paused player is ready once it shows the frame. The controls wait for that, as their coming up is how
-            // the showcase knows its still is ready: Play alone shows from the pause on, loaded or not.
+            // the showcase knows its still is ready: Play alone shows from the pause on, loaded or not. It is then at the
+            // frame's own time, which is up to a frame away from the one asked for.
             currentPlayer.state.first {
-                it.positionMs == positionMs && it.playback == VideoPlayerState.Playback.Ready
+                abs(it.positionMs - positionMs) <= LONGEST_FRAME_MS && it.playback == VideoPlayerState.Playback.Ready
             }
             if (!visit.controlsLocked) {
                 ui.controlsVisible = true
@@ -410,9 +430,22 @@ internal fun VideoPlayerWatchScreen(
     )
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
-    val toolLayout by host.preferences.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(PlayerTool.catalogue, toolLayout, host.preferences.toolLayout::set)
-    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging)
+    // Ahead of what opens over the picture, such as the settings, so Escape closes that first
+    val bars = rememberViewerBarsFocus(
+        visible = ui.controlsVisible && !problemShown,
+        tabLabel = stringResource(MR.strings.anime_shortcut_go_through_controls),
+        onShow = { registerControllerInteraction(true) },
+        onHide = { if (!controlsPinned) ui.controlsVisible = false },
+    )
+    val tools = rememberViewerToolsState(PlayerTool.catalogue, host.preferences.toolLayout)
+    VideoPlayerControlsAutoHide(
+        ui = ui,
+        controlsPinned = controlsPinned ||
+            bars.held ||
+            tools.arranging ||
+            tools.menuOpen ||
+            host.input.usesScreenReader(),
+    )
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)
@@ -468,10 +501,12 @@ internal fun VideoPlayerWatchScreen(
             registerControllerInteraction(false)
         },
         openEpisodes = {
-            temporarySpeedBoostActive = false
-            ui.settingsVisible = false
-            ui.episodesDrawerVisible = true
-            registerControllerInteraction(true)
+            if (current.listsEpisodes) {
+                temporarySpeedBoostActive = false
+                ui.settingsVisible = false
+                ui.episodesDrawerVisible = true
+                registerControllerInteraction(true)
+            }
         },
         dismissEpisodes = dismissEpisodes,
         skip = skip,
@@ -525,7 +560,8 @@ internal fun VideoPlayerWatchScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(SurfaceContainer.Media)
-            .videoPlayerPointerKind(ui),
+            .videoPlayerPointerKind(ui, bars)
+            .viewerBars(bars),
     ) {
         // Half-open on a table the picture, and the gestures on it, keep to the upper half
         val pictureArea = when (posture) {
@@ -564,12 +600,7 @@ internal fun VideoPlayerWatchScreen(
                     player = currentPlayer,
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
-                    title = videoPlayerWindowTitle(
-                        current.entryTitle,
-                        current.memberTitle,
-                        current.chapterName,
-                        current.childWindow.current.chapterNumber,
-                    ),
+                    title = inputTarget.title,
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(
@@ -595,6 +626,16 @@ internal fun VideoPlayerWatchScreen(
                         )
                     },
                 ),
+            )
+        } else if (singleTitle != null) {
+            VideoPlayerSingleTitleEndScreen(
+                visible = endScreenVisible,
+                single = viewModel.singleTitle,
+                onWatchAgain = { togglePlayback(false) },
+                onDismiss = { nextEpisode.endScreenDismissed = true },
+                // On a table the bar is on the other half
+                topBarReach = ui.barReach?.top?.takeUnless { controlsPinned } ?: 0,
+                modifier = pictureArea,
             )
         } else {
             nextEpisode.EndScreen(
@@ -624,6 +665,7 @@ internal fun VideoPlayerWatchScreen(
             skipCountdown = skipCountdown,
             onSkip = skip,
             tools = tools,
+            bars = bars,
         )
 
         VideoPlayerStatusOverlays(
@@ -638,7 +680,7 @@ internal fun VideoPlayerWatchScreen(
             endScreenVisible = endScreenVisible,
             seekStepSeconds = seekStepSeconds,
             markerSkip = markerSkip,
-            onUndoSkip = seekToPosition,
+            onSeek = seekToPosition,
             positionMs = { currentPlayer.currentPositionMs },
         )
 
@@ -646,11 +688,13 @@ internal fun VideoPlayerWatchScreen(
         progressOffer?.takeIf { !isInPictureInPictureMode && !inOwnWindow }?.let { offer ->
             ProgressOfferNote(
                 deviceName = offer.deviceName,
-                place = stringResource(
-                    MR.strings.list_pair,
-                    offer.episodeName,
-                    formatPlaybackTimestamp(offer.positionMs),
-                ),
+                place = formatPlaybackTimestamp(offer.positionMs).let { time ->
+                    if (current.listsEpisodes) {
+                        stringResource(MR.strings.list_pair, offer.episodeName, time)
+                    } else {
+                        time
+                    }
+                },
                 onGoThere = { viewModel.goToProgressOffer()?.let(seekToPosition) },
                 onDismiss = viewModel.progressOffers::dismiss,
                 // At the top, clear of the controls and subtitles at the bottom
@@ -660,6 +704,15 @@ internal fun VideoPlayerWatchScreen(
                     .padding(KatariTheme.spacing.l),
             )
         }
+
+        // After the messages, so Tab goes to theirs first
+        ViewerBarsTabStop(
+            bars,
+            enabled = !isInPictureInPictureMode &&
+                !ui.subtitleEditorVisible &&
+                !ui.startupOverlayVisible &&
+                !problemShown,
+        )
 
         VideoPlayerSettingsLayer(
             current = current,
@@ -690,3 +743,6 @@ internal fun VideoPlayerWatchScreen(
         )
     }
 }
+
+/** How long one frame may last: a film shows 24 a second, some video 20. */
+private const val LONGEST_FRAME_MS = 50L

@@ -62,7 +62,11 @@ fun MigrationConfigScreenSheet(
     var carriedOptions by rememberSaveable(stateSaver = CarriedOptionsSaver) { mutableStateOf(CARRIED_OPTIONS) }
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            SheetHeader(title = stringResource(MR.strings.migrationConfigScreen_optionsTitle))
+            // Any of the options stands for all of them, which sync or stay as one
+            SheetHeader(
+                title = stringResource(MR.strings.migrationConfigScreen_optionsTitle),
+                setting = preferences.migrationRemoveDownloads,
+            )
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
@@ -199,7 +203,8 @@ private fun PreferenceToggleRow(
 }
 
 /** What a migration can carry over, all chosen when the sheet opens. */
-private val CARRIED_OPTIONS = EntryMigrationOption.entries - EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS
+private val CARRIED_OPTIONS =
+    EntryMigrationOption.entries - EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS - EntryMigrationOption.SAME_SERIES
 
 private val CarriedOptionsSaver: Saver<List<EntryMigrationOption>, Any> = listSaver(
     save = { options -> options.map { it.name } },

@@ -1,6 +1,5 @@
 package eu.kanade.presentation.history
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +21,12 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
 import app.katari.presentation.kit.mascot.PonPose
@@ -33,6 +34,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchAppBar
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
@@ -40,6 +42,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.filter.HiddenBySourcesScreen
+import eu.kanade.presentation.filter.MoreHiddenBySourcesLine
 import eu.kanade.presentation.history.components.HistoryListItem
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.util.rememberTimeFormatter
@@ -59,8 +63,9 @@ fun HistoryScreen(
     onClickCover: (HistoryUiItem) -> Unit,
     canResume: (HistoryUiItem) -> Boolean,
     onClickResume: (HistoryUiItem) -> Unit,
-    onClickDelete: (HistoryItem) -> Unit,
+    onClickDelete: (HistoryUiItem) -> Unit,
     onDialogChange: (HistoryViewModel.Dialog?) -> Unit,
+    onShowSources: () -> Unit,
     syncAction: AppBar.Action?,
     /** The other device an item was last read on, null when it was this one. */
     otherReadingDevice: suspend (HistoryItem) -> String?,
@@ -95,10 +100,15 @@ fun HistoryScreen(
             if (it == null) {
                 LoadingScreen(Modifier.padding(contentPadding))
             } else if (it.isEmpty()) {
-                if (!state.searchQuery.isNullOrEmpty()) {
-                    NoResults(modifier = Modifier.padding(contentPadding))
-                } else {
-                    EmptyScreen(
+                when {
+                    state.fromHiddenSources > 0 -> HiddenBySourcesScreen(
+                        count = state.fromHiddenSources,
+                        onShowSources = onShowSources,
+                        modifier = Modifier.padding(contentPadding),
+                    )
+                    !state.searchQuery.isNullOrEmpty() ->
+                        FramedContent(Modifier.padding(contentPadding)) { NoResults() }
+                    else -> EmptyScreen(
                         stringRes = MR.strings.information_no_recent_history,
                         reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
@@ -108,6 +118,8 @@ fun HistoryScreen(
                 HistoryScreenContent(
                     history = it,
                     showsAll = state.searchQuery.isNullOrEmpty(),
+                    fromHiddenSources = state.fromHiddenSources,
+                    onShowSources = onShowSources,
                     dayDurations = dayDurations,
                     contentPadding = contentPadding,
                     onClickDay = onClickDay,
@@ -127,13 +139,15 @@ private fun HistoryScreenContent(
     history: List<HistoryUiModel>,
     /** The list is all of history, not a search's matches, so its end is where reading here began. */
     showsAll: Boolean,
+    fromHiddenSources: Int,
+    onShowSources: () -> Unit,
     dayDurations: Map<LocalDate, Long>,
     contentPadding: PaddingValues,
     onClickDay: (LocalDate) -> Unit,
     onClickCover: (HistoryUiItem) -> Unit,
     canResume: (HistoryUiItem) -> Boolean,
     onClickResume: (HistoryUiItem) -> Unit,
-    onClickDelete: (HistoryItem) -> Unit,
+    onClickDelete: (HistoryUiItem) -> Unit,
     otherReadingDevice: suspend (HistoryItem) -> String?,
 ) {
     val formatDuration = rememberStatisticsDurationFormatter()
@@ -161,8 +175,8 @@ private fun HistoryScreenContent(
                         RowGroupHeader(
                             text = relativeDateText(item.date),
                             modifier = Modifier
-                                .animateItem()
-                                .clickable(enabled = duration != null) { onClickDay(item.date) },
+                                .then(itemMotion())
+                                .pressable(onClick = { onClickDay(item.date) }.takeIf { duration != null }),
                             trailing = duration?.let {
                                 { Text(formatDuration(it), role = TextRole.Body, tone = ContentTone.Secondary) }
                             },
@@ -170,7 +184,7 @@ private fun HistoryScreenContent(
                     }
                     is HistoryUiModel.Item -> RowGroupItem(
                         position = positions[index] ?: RowGroupPosition.Alone,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     ) {
                         val historyItem = item.item.historyItem
                         val readOn by produceState<String?>(null, historyItem.history.chapterId, historyItem.readAt) {
@@ -186,16 +200,26 @@ private fun HistoryScreenContent(
                             } else {
                                 null
                             },
-                            onClickDelete = { onClickDelete(item.item.historyItem) },
+                            onClickDelete = { onClickDelete(item.item) },
                         )
                     }
+                }
+            }
+            if (fromHiddenSources > 0) {
+                item(key = "history-from-hidden-sources") {
+                    MoreHiddenBySourcesLine(
+                        count = fromHiddenSources,
+                        onShowSources = onShowSources,
+                        modifier = itemMotion()
+                            .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
+                    )
                 }
             }
             if (showsAll) {
                 item(key = "history-start") {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.l).animateItem(),
+                        modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.l).then(itemMotion()),
                     ) {
                         Pon(PonPose.Read, PonCut.SmallBust)
                     }
@@ -235,6 +259,7 @@ internal fun HistoryScreenPreviews(
             onClickResume = {},
             onClickDelete = {},
             onDialogChange = {},
+            onShowSources = {},
             syncAction = null,
             otherReadingDevice = { null },
         )

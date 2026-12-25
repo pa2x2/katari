@@ -135,7 +135,6 @@
     <string name="show_chapter_number">অধ্যায় নাম্বার</string>
     <string name="sort_by_source">উৎস অনুযায়ী</string>
     <string name="download_unread">অপঠিত</string>
-    <string name="confirm_delete_chapters">আপনি কি নিশ্চিত যে আপনি নির্বাচিত অধ্যায়গুলো মুছে ফেলতে চান?</string>
     <string name="completed">সম্পন্ন</string>
     <string name="title">শিরোনাম</string>
     <string name="error_category_exists">এই নামের একটি বিভাগ ইতিমধ্যে বিদ্যমান!</string>
@@ -167,8 +166,6 @@
     <string name="ext_trust">বিশ্বাস</string>
     <string name="ext_untrusted">অনির্ভরযোগ্য</string>
     <string name="action_uninstall">আন ইন্সটল</string>
-    <string name="untrusted_extension">অনির্ভর‍যোগ্য এক্সটেনশন</string>
-    <string name="untrusted_extension_message">ক্ষতিকর এক্সটেনশন সংরক্ষিত লগইন তথ্য পড়তে পারে বা ইচ্ছেমতো কোড চালাতে পারে।\n\nএই এক্সটেনশনটিকে বিশ্বাস করলে আপনি এসব ঝুঁকি মেনে নিচ্ছেন।</string>
     <string name="double_tap_anim_speed_0">এনিমেশন নেই</string>
     <string name="double_tap_anim_speed_normal">সাধারণ</string>
     <string name="double_tap_anim_speed_fast">দ্রুত</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">পরবর্তী কোন অধ্যায় নেই</string>
     <string name="transition_no_previous">কোন পূর্ববর্তী অধ্যায় নেই</string>
     <string name="transition_pages_loading">পৃষ্ঠা লোড হচ্ছে …</string>
-    <string name="transition_pages_error">পৃষ্ঠাগুলো লোড করতে ব্যর্থ হয়েছে: %1$s</string>
     <string name="action_open_in_web_view">WebView তে খুলুন</string>
     <string name="pref_skip_read_chapters">পঠিত অধ্যায়গুলো এড়িয়ে যান</string>
     <string name="pref_color_filter_mode">রঙ ফিল্টার মিশ্রন মোড</string>
@@ -199,7 +195,6 @@
     <string name="action_back">পেছনে</string>
     <string name="action_webview_forward">অগ্রবর্তী</string>
     <string name="action_refresh">রিফ্রেশ</string>
-    <string name="ext_obsolete">অচল</string>
     <string name="in_library">লাইব্রেরিতে আছে</string>
     <string name="add_to_library">লাইব্রেরিতে যুক্ত করুন</string>
     <string name="manga_info_expand">আরও</string>
@@ -287,15 +282,12 @@
     <string name="also_set_chapter_settings_for_library">এছাড়াও আমার সংগ্রহশালার মাঙ্গাতে প্রয়োগ করুন</string>
     <string name="chapter_settings">অধ্যায় সেটিংস</string>
     <string name="pref_refresh_library_covers">লাইব্রেরির কভারগুলো রিফ্রেশ</string>
-    <string name="unknown_author">অজানা লেখক</string>
     <string name="no_pinned_sources">আপনার কোন পিন করা উৎস নেই</string>
     <string name="local_source_help_guide">লোকাল সোর্স গাইড</string>
     <string name="action_global_search_query">\"%1$s\" সার্বজনীনভাবে খুঁজুন</string>
     <string name="last_used_source">সর্বশেষ ব্যবহৃত</string>
     <string name="tabs_header">ট্যাব গুলি</string>
-    <string name="manga_from_library">লাইব্রেরীর মাঙ্গা</string>
     <string name="downloaded_only_summary">লাইব্রেরির সব এন্ট্রি ফিল্টার হবে</string>
-    <string name="pref_incognito_mode_summary">পড়ার ইতিহাসে বিরতি দেয়</string>
     <string name="pref_incognito_mode">ছদ্মবেশী মোড</string>
     <string name="label_downloaded_only">শুধু ডাউনলোড</string>
     <string name="check_for_updates">সংস্করণ যাচাই</string>
@@ -303,7 +295,6 @@
     <string name="whats_new">নতুন কি</string>
     <string name="website">ওয়েবসাইট</string>
     <string name="pref_clear_history">ইতিহাস সাফ করুন</string>
-    <string name="clear_history_confirmation">আপনি নিশ্চিত? সব ইতিহাস মুছে যাবে।</string>
     <string name="clear_history_completed">ইতিহাস মুছে ফেলা হয়েছে</string>
     <string name="action_display_show_number_of_items">আইটেমের সংখ্যা প্রদর্শন করুন</string>
     <string name="action_next_page">পরের পৃষ্ঠা</string>
@@ -319,7 +310,6 @@
     <string name="action_asc">ঊর্ধ্বগামী</string>
     <string name="action_order_by_chapter_number">অধ্যায়ের নম্বর অনুসারে</string>
     <string name="action_order_by_upload_date">আপলোডের তারিখ অনুসারে</string>
-    <string name="error_no_match">পাওয়া যায়নি</string>
     <string name="source_unsupported">উৎস সমর্থিত নয়</string>
     <string name="unread">অপঠিত</string>
     <string name="error_sharing_cover">কভার শেয়ার করার সময় ত্রুটি</string>
@@ -402,14 +392,10 @@
     <string name="cancelled">বাতিল করা হয়েছে</string>
     <string name="on_hiatus">বিরতিতে রয়েছে</string>
     <string name="publishing_finished">সম্পূর্ণ প্রকাশিত</string>
-    <string name="action_sort_last_manga_update">সর্বশেষ হালনাগাদ চেক</string>
-    <string name="delete_category_confirmation">আপনি কি “%s” ক্যাটাগরিটি মুছে ফেলতে চান?</string>
     <string name="appwidget_updates_description">সম্প্রতি আপনার হালনাগাদকৃত মাঙ্গা দেখুন</string>
     <string name="are_you_sure">আপনি কি নিশ্চিত?</string>
     <string name="action_sort_unread_count">অপঠিত সংখ্যা</string>
-    <string name="action_remove_everything">সবকিছু মুছে ফেলুন</string>
     <string name="action_show_manga">লেখা দেখান</string>
-    <string name="delete_category">ক্যাটাগরি ডিলিট</string>
     <string name="theme_lavender">ল্যাভেণ্ডার</string>
     <string name="action_search_hint">খুঁজুন…</string>
     <string name="action_display_cover_only_grid">শুধু প্রচ্ছদসহ গ্রিড</string>
@@ -422,7 +408,6 @@
     <string name="pref_reader_summary">পঠনের ধরন, ডিসপ্লে,নেভিগেশন</string>
     <string name="pref_backup_summary">ম্যানুয়াল ও সয়ংক্রিয় ব্যাকআপ</string>
     <string name="action_copy_to_clipboard">ক্লিপবোর্ডে কপি করুন</string>
-    <string name="pref_reset_viewer_flags_success">সমস্ত পাঠক সেটিংস আবার</string>
     <string name="label_stats">পরিসংখ্যান</string>
     <string name="label_downloaded">ডাউনলোড হয়েছে</string>
     <string name="label_started">শুরু হয়েছে</string>
@@ -475,7 +460,6 @@
     <string name="theme_tidalwave">টাইডাল ওয়েভ</string>
     <string name="pref_relative_format">আপেক্ষিক সময়চিহ্ন</string>
     <string name="pref_relative_format_summary">\"%1$s\" এর পরিবর্তে \"%2$s\"</string>
-    <string name="pref_display_images_description">মাঙ্গা বিবরণে ছবি প্রদর্শন</string>
     <string name="pref_security">নিরাপত্তা</string>
     <string name="pref_telemetry">অ্যানালিটিক্স ও ক্র্যাশ লগস</string>
     <string name="telemetry_summary">ক্র্যাশ লগ ও অ্যানালিটিক্স পাঠালে আমরা সমস্যা খুঁজে বের করে ঠিক করতে পারব, কর্মক্ষমতা ভালো হবে, এবং ভবিষ্যৎ আপডেটগুলো আপনার কাজে লাগবে</string>
@@ -496,14 +480,12 @@
     <string name="pref_flash_style_black">কালো</string>
     <string name="pref_flash_style_white">সাদা</string>
     <string name="pref_flash_style_white_black">সাদা আর কালো</string>
-    <string name="pref_browse_summary">সোর্স, এক্সটেনশন, গ্লোবাল সার্চ</string>
     <string name="theme_catppuccin">ক্যাটপুচিন</string>
     <string name="theme_monochrome">মনোক্রোম</string>
     <string name="theme_nord">নর্ড</string>
     <string name="pref_disallow_non_ascii_filenames">নন‑ASCII ফাইলনেম নিষিদ্ধ</string>
     <string name="ext_confirm_remove">এক্সটেনশন সরাতে চান?</string>
     <string name="remove_private_extension_message">আপনি কি নিশ্চিত \"%s\" এক্সটেনশন সরাতে চান?</string>
-    <string name="ext_revoke_trust">অজানা এক্সটেনশনের ট্রাস্ট বাতিল</string>
     <string name="pref_page_rotate">চওড়া পেজ রোটেট করে ফিট হবে</string>
     <string name="pref_page_rotate_invert">রোটেট করা চওড়া পেজের অরিয়েন্টেশন উল্টানো হবে</string>
     <string name="pref_flash_duration">ফ্ল্যাশ সময়কাল</string>
@@ -550,9 +532,7 @@
     <string name="pref_user_agent_string">ডিফল্ট ইউজার এজেন্ট স্ট্রিং</string>
     <string name="error_user_agent_string_invalid">অবৈধ ইউজার এজেন্ট স্ট্রিং</string>
     <string name="pref_reset_viewer_flags">প্রতি সিরিজের রিডার সেটিংস রিসেট</string>
-    <string name="pref_reset_viewer_flags_summary">সব সিরিজের রিডিং মোড এবং অভিমুখ রিসেট</string>
     <string name="pref_reset_viewer_flags_error">রিডার সেটিংস রিসেট করা যায়নি</string>
-    <string name="pref_incognito_mode_extension_summary">এক্সটেনশনের জন্য রিডিং হিস্ট্রি বিরতি</string>
     <string name="description_placeholder">কোনও বর্ণনা নেই</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>

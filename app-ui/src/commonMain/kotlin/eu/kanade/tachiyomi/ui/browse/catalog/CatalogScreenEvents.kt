@@ -7,7 +7,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.i18n.platform.stringResource as contextStringResource
@@ -31,12 +30,12 @@ fun CatalogScreenEventsEffect(
         viewModel.events.collect { event ->
             when (event) {
                 CatalogViewModel.Event.SearchKeptUnappliedFilters -> {
-                    val result = snackbarHostState.showSnackbar(
+                    val picked = snackbarHostState.showSnackbar(
                         message = keptChangesMessage,
                         actionLabel = reviewLabel,
                         duration = SnackbarDuration.Long,
                     )
-                    if (result == SnackbarResult.ActionPerformed) viewModel.openFilterSheet()
+                    if (picked) viewModel.openFilterSheet()
                 }
                 is CatalogViewModel.Event.LockedInMerge -> snackbarHostState.showSnackbar(
                     context.contextStringResource(

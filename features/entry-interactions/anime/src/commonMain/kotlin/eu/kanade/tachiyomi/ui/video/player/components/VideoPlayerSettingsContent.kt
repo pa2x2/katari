@@ -15,9 +15,11 @@ import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
@@ -34,6 +36,9 @@ import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
 import eu.kanade.tachiyomi.ui.video.player.externalSubtitleOptions
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesState
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
+import eu.kanade.tachiyomi.ui.video.player.quality.qualityHeights
+import eu.kanade.tachiyomi.ui.video.player.quality.selectionFor
+import eu.kanade.tachiyomi.ui.video.player.quality.shownQuality
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import eu.kanade.tachiyomi.ui.video.player.resolvePreviewSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
@@ -84,9 +89,10 @@ private val VideoPlayerSettingsSection.page: VideoPlayerSettingsPage?
 
 /**
  * The player's settings for [title], in tabs. Speed, picture, playback quality, subtitles and audio change as soon as
- * they're tapped. Dub, server, stream and source quality each reload the stream, so on the Source page they collect into
- * a draft that Apply commits in one reload and Back drops; while a different dub or server is drafted, the options
- * offered are its own and a subtitle pick there joins the draft.
+ * they're tapped, a quality the playing stream lacks by loading another one at the same place. Dub, server, stream and
+ * source quality each reload the stream, so on the Source page they collect into a draft that Apply commits in one
+ * reload and Back drops, and the page's reset button leaves them all to Katari; while a different dub or server is
+ * drafted, the options offered are its own and a subtitle pick there joins the draft.
  */
 @Composable
 internal fun ColumnScope.VideoPlayerSettingsContent(
@@ -100,10 +106,12 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     extraDim: VideoPlayerBrightness?,
     /** The series' upscaling, scaling filter and sharpening, under the picture's own settings. */
     pictureEnhancement: @Composable () -> Unit,
-    onSelectAdaptiveQuality: (VideoAdaptiveQualityPreference) -> Unit,
+    onSelectQuality: (VideoAdaptiveQualityPreference) -> Unit,
     onSelectSubtitle: (VideoPlayerSubtitleSelection) -> Unit,
     onSelectAudioTrack: (String) -> Unit,
     onApplySource: (PlaybackSelection, VideoPlayerSubtitleSelection?) -> Unit,
+    /** Leaves the dub, server, stream and quality to Katari again, dropping the ones picked for the title. */
+    onUseAutomaticSource: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
     /** Starts arranging the player's tools on its bars, from a row ending the Playback tab. */
     onArrangeTools: () -> Unit,
@@ -184,6 +192,17 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
             onBack = {
                 cancelSource()
                 page = null
+            },
+            actions = {
+                IconButton(
+                    icon = MaterialSymbols.Rounded.RestartAlt,
+                    contentDescription = stringResource(MR.strings.anime_playback_source_automatic),
+                    onClick = {
+                        onUseAutomaticSource()
+                        onDismissRequest()
+                    },
+                    enabled = openingEpisodeName == null,
+                )
             },
         ) {
             Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
@@ -274,18 +293,14 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
         when (tab) {
             VideoPlayerSettingsTab.Playback -> {
                 VideoPlayerSpeedRow(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
-                if (playback.showsAdaptiveQualitySelector) {
-                    ChipsRow(title = stringResource(MR.strings.anime_playback_quality)) {
-                        playback.adaptiveQualities.forEach { option ->
-                            FilterChip(
-                                label = option.label,
-                                selected = option.preference == playback.currentAdaptiveQuality,
-                                onClick = { onSelectAdaptiveQuality(option.preference) },
-                            )
-                        }
-                    }
-                }
+                VideoPlaybackQualityRow(
+                    playback = playback,
+                    canAskSource = openingEpisodeName == null,
+                    onSelect = onSelectQuality,
+                )
                 markerSkip?.invoke()
+                // The rows in between have no card and bring their own space
+                if (playback.qualityHeights.isEmpty() && markerSkip == null) RowGroupGap()
                 RowGroup {
                     if (markerSkip != null && introTimes != null) {
                         row {
@@ -311,6 +326,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                     row {
                         SettingsRow(
                             title = stringResource(MR.strings.viewer_tools_arrange),
+                            subtitle = stringResource(MR.strings.viewer_setting_for_every_video),
                             onClick = onArrangeTools,
                         )
                     }
@@ -364,6 +380,34 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 }
                 if (engine != null) VideoPlayerEngineRow(choice = engine, onSelect = onSelectEngine)
             }
+        }
+    }
+}
+
+/**
+ * Auto and every height the site has for what plays. A height the playing stream lacks loads another one, which waits
+ * while the source can't be asked ([canAskSource]).
+ */
+@Composable
+private fun VideoPlaybackQualityRow(
+    playback: VideoPlaybackUiState,
+    canAskSource: Boolean,
+    onSelect: (VideoAdaptiveQualityPreference) -> Unit,
+) {
+    val heights = playback.qualityHeights
+    if (heights.isEmpty()) return
+    val selected = playback.shownQuality
+    val qualities = listOf(VideoAdaptiveQualityPreference.Auto) +
+        heights.map(VideoAdaptiveQualityPreference::SpecificHeight)
+    ChipsRow(title = stringResource(MR.strings.anime_playback_quality)) {
+        qualities.forEach { quality ->
+            FilterChip(
+                label = quality.heightOrNull()?.let { "${it}p" }
+                    ?: stringResource(MR.strings.anime_playback_quality_auto),
+                selected = quality == selected,
+                onClick = { if (quality != selected) onSelect(quality) },
+                enabled = canAskSource || quality == selected || playback.selectionFor(quality) == null,
+            )
         }
     }
 }

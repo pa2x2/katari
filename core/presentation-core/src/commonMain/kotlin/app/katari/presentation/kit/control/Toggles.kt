@@ -4,6 +4,8 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
+import app.katari.presentation.kit.focus.controlPlace
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -21,8 +23,9 @@ fun Switch(
     androidx.compose.material3.Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier,
+        modifier = modifier.controlPlace(enabled && onCheckedChange != null),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         colors = SwitchDefaults.colors(
             disabledCheckedTrackColor = colors.disabledSelectedContainer,
             disabledCheckedThumbColor = colors.onPrimary,
@@ -30,6 +33,7 @@ fun Switch(
     )
 }
 
+/** A bare checkbox, for where no row brings one. An item of a set where any number can be picked is a `CheckRow`. */
 @Composable
 fun Checkbox(
     checked: Boolean,
@@ -37,9 +41,19 @@ fun Checkbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.Checkbox(checked, onCheckedChange, modifier, enabled)
+    androidx.compose.material3.Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier.controlPlace(enabled && onCheckedChange != null),
+        enabled = enabled,
+        interactionSource = rememberControlInteractions(),
+    )
 }
 
+/**
+ * A bare checkbox with a third state, for where no row brings one. A filter that includes, excludes or ignores is a
+ * `TriStateRow`.
+ */
 @Composable
 fun TriStateCheckbox(
     state: ToggleableState,
@@ -47,9 +61,18 @@ fun TriStateCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.TriStateCheckbox(state, onClick, modifier, enabled)
+    androidx.compose.material3.TriStateCheckbox(
+        state,
+        onClick,
+        modifier.controlPlace(enabled && onClick != null),
+        enabled,
+        interactionSource = rememberControlInteractions(),
+    )
 }
 
+/**
+ * A bare radio button, for where no row brings one. An option of a set where only one can be chosen is a `ChoiceRow`.
+ */
 @Composable
 fun RadioButton(
     selected: Boolean,
@@ -57,5 +80,11 @@ fun RadioButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.RadioButton(selected, onClick, modifier, enabled)
+    androidx.compose.material3.RadioButton(
+        selected,
+        onClick,
+        modifier.controlPlace(enabled && onClick != null),
+        enabled,
+        interactionSource = rememberControlInteractions(),
+    )
 }

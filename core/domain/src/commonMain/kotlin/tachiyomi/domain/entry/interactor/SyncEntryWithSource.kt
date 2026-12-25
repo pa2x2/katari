@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
@@ -9,11 +10,16 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
+import tachiyomi.domain.entry.adapter.asStored
+import tachiyomi.domain.entry.adapter.otherThan
+import tachiyomi.domain.entry.adapter.storedFacts
+import tachiyomi.domain.entry.adapter.storedLinks
 import tachiyomi.domain.entry.adapter.toSEntry
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.ChapterListWalk
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -179,11 +185,22 @@ class SyncEntryWithSource(
                 status = tachiyomi.domain.entry.model.EntryStatus.from(networkEntry.status),
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
+                contentRating = networkEntry.contentRating ?: entry.contentRating,
+                suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
+                alternativeTitles = networkEntry.alternativeTitles.otherThan(updatedTitle ?: entry.title),
+                language = statedLanguage(networkEntry.language),
+                originalLanguage = statedLanguage(networkEntry.originalLanguage),
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,
                 memo = networkEntry.memo,
                 mergedBySource = if (mergedKindSettled) entry.mergedBySource else networkEntry.merged,
+                singleChapter = networkEntry.singleChapter,
+                length = networkEntry.length ?: entry.length,
+                rating = networkEntry.rating?.asStored(),
+                counts = networkEntry.counts.asStored(),
+                facts = networkEntry.facts.storedFacts(),
+                links = networkEntry.links.storedLinks(),
             )
         } else {
             entry
@@ -316,34 +333,42 @@ class SyncEntryWithSource(
         val olderChaptersPending = locked.olderChaptersPending
         if (olderChaptersPending) chapterListWalkScheduler.schedule(restart = false)
 
-        val visibleChapterIds = if (insertedChapters.isEmpty()) {
+        val visibleChapterIds = if (insertedChapters.isEmpty() && saved.opened.isEmpty()) {
             emptySet()
         } else {
-            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, applyScanlatorFilter = true)
+            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, leaveOutHidden = true)
                 .mapTo(mutableSetOf(), EntryChapter::id)
         }
-        // Back catalogue listed for the first time is no new release to report
+        // Back catalogue listed for the first time is no new release to report, and a locked chapter is none until it
+        // opens
         val reportableInsertedChapters = insertedChapters.filter {
-            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls
-        }
+            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls && it.access.isOpen
+        } + saved.opened.filter { it.id in visibleChapterIds }
 
         val hasChapterChanges =
             insertedChapters.isNotEmpty() || saved.updatedCount > 0 || chaptersToRemove.isNotEmpty()
-        var entryAfterChapterSync = if (hasChapterChanges) {
-            entryAfterMetadataSync.copy(lastUpdate = now)
-        } else {
-            entryAfterMetadataSync
+        val removedChapterIds = chaptersToRemove.toSet()
+        val removedChapterNumbers = locked.storedChapters
+            .filter { it.id in removedChapterIds && it.isRecognizedNumber }
+            .mapTo(mutableSetOf()) { it.numberKey }
+        // A first fetch lists the back catalogue, and chapters coming back under a removed number were out already
+        val foundRelease = existingChapters.isNotEmpty() &&
+            reportableInsertedChapters.any { !(it.isRecognizedNumber && it.numberKey in removedChapterNumbers) }
+        // The library's Latest item found order goes by this, so renamed and removed chapters leave it alone
+        var entryAfterChapterSync = when {
+            foundRelease -> entryAfterMetadataSync.copy(lastUpdate = now)
+            existingChapters.isEmpty() && insertedChapters.isNotEmpty() -> entryAfterMetadataSync.copy(
+                lastUpdate = if (listsBackCatalogue) {
+                    maxOf(entryAfterMetadataSync.lastUpdate, minOf(now, entryAfterMetadataSync.dateAdded))
+                } else {
+                    now
+                },
+            )
+            else -> entryAfterMetadataSync
         }
         val shouldUpdateFetchInterval = hasChapterChanges || manualFetch || entryAfterMetadataSync.fetchInterval == 0 ||
             (fetchWindow.first != 0L && entryAfterMetadataSync.nextUpdate < fetchWindow.first)
         if (shouldUpdateFetchInterval) {
-            val removedChapterIds = chaptersToRemove.toSet()
-            val removedChapterNumbers = locked.storedChapters
-                .filter { it.id in removedChapterIds && it.isRecognizedNumber }
-                .mapTo(mutableSetOf()) { it.numberKey }
-            // A first fetch lists the back catalogue, and chapters coming back under a removed number were out already
-            val foundRelease = existingChapters.isNotEmpty() &&
-                reportableInsertedChapters.any { !(it.isRecognizedNumber && it.numberKey in removedChapterNumbers) }
             val timeZone = TimeZoneContext.System.currentTimeZone()
             val withInterval = fetchInterval.update(
                 // Only a found release counts as the last update a custom interval is counted from

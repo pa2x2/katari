@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
+import app.katari.entry.ui.downloads.DownloadResultWording
+import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.presentation.more.settings.Preference
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * One kind of background work on downloaded chapters as the app shows it: its Download queue tab, its chapters' marks
@@ -43,12 +46,24 @@ interface ChapterWorkPresentation {
     /** Why a chapter failed when the failure names no reason of its own. */
     val failedReason: StringResource
 
+    /** Says how many chapters of this kind failed, formatted with the count. */
+    val failedCount: PluralsResource
+
     fun actionLabel(action: ChapterWorkAction): StringResource
+
+    /** How deleting this kind's results is asked about, alone or with their downloads. */
+    val resultWording: DownloadResultWording
 
     fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource
 
     /** Queueing for one screen, which settles with the user what blocks the work first. */
     fun queueing(host: ChapterWorkHost): ChapterWorkQueueing
+
+    /**
+     * What working on new chapters needs, on a screen living in [scope] where that is chosen; null for a kind that
+     * says itself what it lacks.
+     */
+    fun newChaptersSetup(scope: CoroutineScope): NewChapterWorkSetup?
 
     /** Titles the entry's own choice of whether this kind works on its new chapters, such as Translate new chapters. */
     val newChaptersTitle: StringResource

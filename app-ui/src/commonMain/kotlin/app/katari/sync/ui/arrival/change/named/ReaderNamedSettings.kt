@@ -16,9 +16,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The readers' settings changed only in the reader, read through the definitions the readers this platform has give
- * Settings: the manga reader's colour filter, long press, image enhancement and tools, the book reader's saved colours,
- * text rules, tools and publisher styles.
+ * The readers' settings no Settings row stores, read through the definitions the readers this platform has give
+ * Settings: the manga reader's brightness, long press, image enhancement and tools, the book reader's saved colours,
+ * text rules and tools; and the colour the manga reader's filter mixes, whose rows are titled after its parts.
  */
 internal fun readerNamedSettings(
     viewerSettings: EntryViewerSettingsFeature,
@@ -57,33 +57,15 @@ private fun mangaReader(
         switchSetting(
             MR.strings.pref_custom_brightness,
             profileStore.booleanPreference(colorFilter.customBrightness.profilePreference),
-        ),
+        ).changedAt(MR.strings.sync_setting_place_manga_reader),
         valueSetting(
-            MR.strings.pref_custom_brightness,
+            MR.strings.pref_custom_brightness_level,
             profileStore.intPreference(colorFilter.customBrightnessValue.profilePreference),
-        ) { it.toString() },
-        switchSetting(
-            MR.strings.pref_custom_color_filter,
-            profileStore.booleanPreference(colorFilter.colorFilter.profilePreference),
-        ),
+        ) { it.toString() }.changedAt(MR.strings.sync_setting_place_manga_reader),
         valueSetting(
             MR.strings.color_filter_color,
             profileStore.intPreference(colorFilter.colorFilterValue.profilePreference),
         ) { argb -> "#" + argb.toUInt().toString(HEX).padStart(ARGB_DIGITS, '0').uppercase() },
-        valueSetting(
-            MR.strings.pref_color_filter_mode,
-            profileStore.intPreference(colorFilter.colorFilterMode.profilePreference),
-        ) { mode ->
-            stringResource(MangaReaderSettings.ColorFilterMode.getOrNull(mode)?.first ?: MR.strings.label_default)
-        },
-        switchSetting(
-            MR.strings.pref_grayscale,
-            profileStore.booleanPreference(colorFilter.grayscale.profilePreference),
-        ),
-        switchSetting(
-            MR.strings.pref_inverted_colors,
-            profileStore.booleanPreference(colorFilter.invertedColors.profilePreference),
-        ),
         upscalingSetting(
             profileStore.stringPreference(manga.display.pictureEnhancement.preset.profilePreference),
             enhancement,
@@ -96,10 +78,11 @@ private fun mangaReader(
                 MangaReaderTool.catalogue::decode,
             ),
             MangaReaderTool::title,
-        ),
+        ).changedAt(MR.strings.sync_setting_place_manga_reader),
         // A platform that can't long press offers no such setting, so it has no name for it either
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             switchSetting(label, profileStore.booleanPreference(manga.reading.readWithLongTap.profilePreference))
+                .changedAt(MR.strings.sync_setting_place_manga_reader)
         },
     )
 }
@@ -118,7 +101,7 @@ private fun bookReader(book: BookDocumentReaderSettings, profileStore: ProfileSt
             val place = value.after.indexOf(colors).takeIf { it >= 0 } ?: value.before.indexOf(colors)
             stringResource(MR.strings.book_document_reader_theme_custom, place + 1)
         })
-    },
+    }.changedAt(MR.strings.sync_setting_place_book_reader),
     namedSetting(
         MR.strings.pref_book_text_rules,
         profileStore.objectPreference(book.textRules, BookTextRule::encodeList, BookTextRule::decodeList),
@@ -149,11 +132,7 @@ private fun bookReader(book: BookDocumentReaderSettings, profileStore: ProfileSt
             BookReaderTool.catalogue::decode,
         ),
         BookReaderTool::title,
-    ),
-    switchSetting(
-        MR.strings.book_document_reader_publisher_styles,
-        profileStore.booleanPreference(book.publisherStylesSetting.profilePreference),
-    ),
+    ).changedAt(MR.strings.sync_setting_place_book_reader),
 )
 
 private const val HEX = 16

@@ -2,12 +2,13 @@ package app.katari.presentation.kit.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -33,7 +34,9 @@ import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.TextField
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.pointer.clickTarget
+import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -149,8 +152,19 @@ fun NumberChoiceRow(
 private fun NumberCell(number: Int, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = KatariTheme.shapes.small
     val colors = KatariTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
+            .touchMargin(CellTouchMargin, CellTouchMargin)
+            .clickTarget()
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(CellTouchMargin)
             .height(CELL_HEIGHT)
             .clip(shape)
             .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHighest)
@@ -159,8 +173,7 @@ private fun NumberCell(number: Int, selected: Boolean, onClick: () -> Unit, modi
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .clickCursor()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .indication(interactionSource, framedRipple(focusRingShape = shape)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -182,3 +195,6 @@ private const val LONG_RUN = 60
 private const val STRETCH = 30
 
 private val CELL_HEIGHT = 40.dp
+
+// Half the gap between cells
+private val CellTouchMargin = 2.dp

@@ -25,6 +25,11 @@ interface EntryMergeBackupFeature {
 data class EntryMergeBackupMember(
     val target: EntryMergeBackupIdentity,
     val position: Int,
+    /**
+     * On the main title: the title it has swapped its own name, notes and settings with
+     * ([app.katari.entry.interactions.merge.host.EntryMergeMembershipSnapshot.swappedEntryId]).
+     */
+    val swappedWith: EntryMergeBackupIdentity? = null,
 )
 
 @Serializable
@@ -37,6 +42,8 @@ data class EntryMergeBackupIdentity(
 data class EntryMergeBackupGroup(
     val target: EntryMergeBackupIdentity,
     val members: List<EntryMergeBackupGroupMember>,
+    /** [EntryMergeBackupMember.swappedWith] of the main title. */
+    val swappedWith: EntryMergeBackupIdentity? = null,
 )
 
 data class EntryMergeBackupGroupMember(

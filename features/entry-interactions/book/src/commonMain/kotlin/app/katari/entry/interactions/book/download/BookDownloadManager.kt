@@ -4,12 +4,8 @@ import app.katari.entry.interactions.book.document.preparation.BookDocumentPrepa
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
 import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.download.model.BookDownloadFailure
-import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
-import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -56,8 +52,6 @@ internal class BookDownloadManager(
         get() = cache.packageUpdates
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
     private val statusUpdates = MutableSharedFlow<BookDownload>(
         extraBufferCapacity = UPDATE_BUFFER_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -94,10 +88,15 @@ internal class BookDownloadManager(
         }
     }
 
-    fun startDownloads() {
+    /** Starts the queue, trying every failed download again. */
+    fun startDownloads() = startDownloads(queueState.value.map { it.chapter.id })
+
+    /** Starts the queue, trying those of [chapterIds] that failed again; other failed downloads stay failed. */
+    fun startDownloads(chapterIds: Collection<Long>) {
         if (queueState.value.isEmpty()) return
         queueState.value.forEach { download ->
-            if (!download.status.isActive) {
+            val staysFailed = download.status == BookDownload.State.ERROR && download.chapter.id !in chapterIds
+            if (!staysFailed && !download.status.isActive) {
                 download.failure = null
                 download.status = BookDownload.State.QUEUE
                 statusUpdates.tryEmit(download)
@@ -164,7 +163,7 @@ internal class BookDownloadManager(
                 },
             ),
         )
-        startDownloads()
+        startDownloads(chapterIds)
     }
 
     fun removeFromQueue(chapterIds: Collection<Long>) {
@@ -200,14 +199,17 @@ internal class BookDownloadManager(
         return queueState.value.any { it.status == BookDownload.State.QUEUE }
     }
 
-    suspend fun runDownloads() {
+    /** @param only the ids of the chapters it may download; null for all. */
+    suspend fun runDownloads(only: Set<Long>? = null) {
         initialized.await()
         if (queueState.value.isEmpty()) return
         processorMutex.lock()
         _isRunning.value = true
         try {
             while (true) {
-                val next = queueState.value.firstOrNull { it.status == BookDownload.State.QUEUE } ?: break
+                val next = queueState.value.firstOrNull {
+                    it.status == BookDownload.State.QUEUE && (only == null || it.chapter.id in only)
+                } ?: break
                 activeChapterId = next.chapter.id
                 try {
                     val failure = coroutineScope {
@@ -237,7 +239,6 @@ internal class BookDownloadManager(
                         next.failure = failure
                         next.status = BookDownload.State.ERROR
                         statusUpdates.tryEmit(next)
-                        reportError(next)
                     }
                 } catch (error: CancellationException) {
                     if (queueState.value.any { it.chapter.id == next.chapter.id }) {
@@ -248,10 +249,10 @@ internal class BookDownloadManager(
                     continue
                 } catch (error: Exception) {
                     next.progress = 0
-                    next.failure = BookDownloadFailure(BookDownloadFailure.Reason.UNKNOWN, error.message)
+                    val failure = BookDownloadFailure(BookDownloadFailure.Reason.UNKNOWN, error = error)
+                    next.failure = failure
                     next.status = BookDownload.State.ERROR
                     statusUpdates.tryEmit(next)
-                    reportError(next)
                 } finally {
                     activeChapterId = null
                 }
@@ -260,19 +261,6 @@ internal class BookDownloadManager(
             _isRunning.value = false
             processorMutex.unlock()
         }
-    }
-
-    private fun reportError(download: BookDownload) {
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.BOOK,
-                entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
-                title = download.entry.title,
-                subtitle = download.chapter.name,
-                message = download.failure?.toEntryDownloadMessage()
-                    ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
-            ),
-        )
     }
 
     suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {

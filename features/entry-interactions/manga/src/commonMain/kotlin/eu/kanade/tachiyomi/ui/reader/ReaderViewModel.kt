@@ -13,20 +13,23 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
+import app.katari.entry.interactions.manga.reader.music.ReaderChapterMusic
+import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
-import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslationSetup
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTranslationLanguageStore
 import app.katari.entry.interactions.manga.state.mangaProgressState
@@ -47,11 +50,18 @@ import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
+import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
+import app.katari.entry.translation.ui.setup.EntryTranslateGroup
+import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
 import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -68,6 +78,8 @@ import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.TtsFeature
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
+import app.katari.video.engine.spi.VideoEngine
+import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.model.Page
@@ -88,7 +100,10 @@ import eu.kanade.tachiyomi.ui.reader.model.ref
 import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.unref
+import eu.kanade.tachiyomi.ui.reader.navigation.ChapterOpenException
 import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
+import eu.kanade.tachiyomi.ui.reader.progress.ChapterReadingTracker
+import eu.kanade.tachiyomi.ui.reader.progress.PageReading
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import eu.kanade.tachiyomi.ui.reader.startup.toReaderStartupFailure
@@ -108,6 +123,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -138,18 +154,24 @@ import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.download.model.DownloadSharing
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.model.heading
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
+import tachiyomi.domain.entry.service.areInSeveralLanguages
+import tachiyomi.domain.entry.service.readingPastLocks
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.entry.service.withoutDuplicateNumbers
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -162,6 +184,7 @@ import java.io.File
 import java.io.InputStream
 import java.time.Instant
 import kotlin.getValue
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -173,6 +196,8 @@ internal class ReaderViewModel(
     private val appContext: PlatformContext,
     private val sourceManager: SourceManager,
     private val webViewFeature: EntryWebViewFeature,
+    /** Takes an end page to the page at its source of a next chapter locked there. */
+    internal val childUnlocking: EntryChildUnlocking,
     private val mangaReaderSettings: MangaReaderSettings,
     private val getEntry: GetEntry,
     private val getEntryWithChapters: GetEntryWithChapters,
@@ -188,6 +213,7 @@ internal class ReaderViewModel(
     private val mediaSession: MangaMediaSessionProcessor,
     private val appScope: CoroutineScope,
     val downloadManager: DownloadManager,
+    private val downloadMaintenance: EntryDownloadMaintenanceFeature,
     private val downloadCache: DownloadCache,
     private val pageSessionLoader: ReaderPageSessionLoader,
     private val chapterTranslationStore: MangaChapterTranslationStore,
@@ -197,6 +223,8 @@ internal class ReaderViewModel(
     translationFeature: TranslationFeature,
     translationLanguagesFeature: EntryTranslationLanguagesFeature,
     translateFeature: EntryTranslateFeature,
+    translationSetups: EntryTranslateSetupController.Factory,
+    newChapterTranslationSetups: NewChapterTranslationSetup.Factory,
     newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
@@ -210,7 +238,12 @@ internal class ReaderViewModel(
     private val pageImageExport: ReaderImageExport,
     private val progressOffers: EntryProgressOffers,
     internal val sessionReport: ReadingSessionReport,
+    videoEngine: VideoEngine,
+    musicFocus: ReaderMusicFocus,
+    singleTitles: ViewedSingleTitles,
 ) : ViewModel() {
+
+    val singleTitle = singleTitles.start(viewModelScope)
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
 
@@ -289,12 +322,21 @@ internal class ReaderViewModel(
         onFailure = { eventChannel.trySend(Event.TranslationSpeechFailed(it)) },
     )
 
+    val chapterMusic = ReaderChapterMusic(
+        engine = videoEngine,
+        focus = musicFocus,
+        settings = settingsBindings.filterNotNull(),
+        speaking = textTranslationSpeech.state.map { it.phase != null },
+        scope = viewModelScope,
+    )
+
     /** Whether the series' new chapters are translated in the background, as the languages sheet sets it. */
     val translateNewChapters = MangaReaderTranslateNewChapters(
         scope = viewModelScope,
         series = series,
         newChapters = newChaptersFeature,
         translate = translateFeature,
+        setup = newChapterTranslationSetups.create(viewModelScope),
     )
 
     private val storedTranslations = MangaReaderStoredResults(
@@ -315,18 +357,36 @@ internal class ReaderViewModel(
             languages = textTranslation.hostCoordinator.languages,
             engineName = textTranslation::pageEngineName,
         ),
-        installPlatformModels = textRecognitionHostActions::installPlatformModels,
         scope = viewModelScope,
-        declaredLanguage = series
-            .map { it?.source }
-            .distinctUntilChanged()
-            .map { sourceId ->
-                val source = sourceId?.let(sourceManager::get) as? EntryCatalogueSource
-                declaredContentLanguage(source?.lang)
-            },
+        declaredLanguage = combine(series, state.map { it.currentChapter?.language }) { entry, chapterLanguage ->
+            entry?.let {
+                contentLanguage(it, chapterLanguage, (sourceManager.get(it.source) as? EntryCatalogueSource)?.lang)
+            }?.let(LanguageTag::parse)
+        },
         pageLanguage = textTranslation.pageLanguage,
+        network = networkConnectivity.state(),
         storedTranslation = { page -> storedTranslations.of(page.chapter) },
         work = { series.value?.let { mangaWorkContext(it.title, it.description) } },
+    )
+
+    /** What translating the pages still needs, asked for when it is turned on. */
+    val translationSetup = MangaReaderTranslationSetup(
+        scope = viewModelScope,
+        session = textSession,
+        controller = translationSetups.create(viewModelScope),
+        chapter = {
+            series.value?.let { entry ->
+                EntryTranslateGroup(
+                    entry = entry,
+                    language = state.value.currentChapter?.language,
+                    engine = textTranslation.hostCoordinator.languages.choices.value.engine,
+                )
+            }
+        },
+        onSettled = { group ->
+            textTranslation.hostCoordinator.languages.selectEngine(group.engine)
+            textTranslation.onResume()
+        },
     )
 
     /** Languages page text can be read in. */
@@ -349,9 +409,12 @@ internal class ReaderViewModel(
             .distinctUntilChanged()
             .onEach(textSession::setOverlay)
             .launchIn(viewModelScope)
-        // A download or disclosure accepted from the translate toolbar lets page translations continue.
+        // A download or disclosure accepted from the translation popup lets page translations continue.
         textTranslation.hostCoordinator.results
             .filter { it == TranslationHostActionResult.Completed || it == TranslationHostActionResult.ModelsReady }
+            .onEach { textSession.resume() }
+            .launchIn(viewModelScope)
+        translateNewChapters.setupFixes
             .onEach { textSession.resume() }
             .launchIn(viewModelScope)
     }
@@ -372,6 +435,13 @@ internal class ReaderViewModel(
     // Main thread only
     private var pendingProgress: PendingChapterProgress? = null
     private var pendingProgressSave: Job? = null
+
+    private val readingTracker = ChapterReadingTracker()
+
+    // The last page of a chapter reading has got to without finishing it: the controls went there, or its image isn't
+    // shown yet. Turning on past it finishes the chapter
+    private var unfinishedEnd: PendingChapterProgress? = null
+    private var finishOnceShown: Job? = null
 
     /**
      * The manga loaded in the reader. It can be null when instantiated for a short time.
@@ -422,16 +492,8 @@ internal class ReaderViewModel(
     private suspend fun loadChapterList(manga: Entry): List<ReaderChapter> {
         val entry = getEntry.await(manga.id)
             ?: throw ReaderLoadException("Entry ${manga.id} not found", canRetry = false)
-        val merged = getEntryWithChapters.awaitMerged(manga, applyScanlatorFilter = true)
+        val merged = getEntryWithChapters.awaitMerged(manga, leaveOutHidden = true, keptChapterId = chapterId)
         val chapters = merged.chapters
-            .let { filtered ->
-                // A chapter opened directly, like from a notification, is shown even if its scanlator is excluded
-                if (filtered.any { it.id == chapterId }) {
-                    filtered
-                } else {
-                    filtered + getAllEntryChapters(manga, applyScanlatorFilter = false).filter { it.id == chapterId }
-                }
-            }
         val mergedEntryIds = chapters.map { it.entryId }.distinct()
         val progressByChapterId = mergedEntryIds
             .flatMap { entryId -> entryProgressRepository.getByEntryId(entryId) }
@@ -478,9 +540,10 @@ internal class ReaderViewModel(
 
         val groupTitles = mergedEntryIds
             .flatMap { entryId -> entryChapterGroupRepository.getByEntryId(entryId) }
-            .associate { ChapterGroupId(it.entryId, it.key) to it.title }
+            .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
+        val severalLanguages = chapters.areInSeveralLanguages()
         return chaptersForReader
-            .sortedForReading(entry, reading, mergedEntryIds)
+            .sortedForReading(entry, reading, mergedEntryIds, complete = chapters)
             .run {
                 if (readerSettings.skipDuplicate.effectiveValue) withoutDuplicateNumbers(selectedChapter) else this
             }
@@ -491,14 +554,23 @@ internal class ReaderViewModel(
                     this
                 }
             }
-            .map { chapter ->
+            .readingPastLocks(Clock.System.now().toEpochMilliseconds()) { it.id == chapterId }
+            .map { (chapter, lockedAfter) ->
                 ReaderChapter(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
-                    group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
+                    group = chapter.groupKey?.let {
+                        ReaderChapterGroup(
+                            it,
+                            groupTitles[ChapterGroupId(chapter.entryId, it)] ?: ChapterGroupTitle.of(it, title = it),
+                        )
+                    },
                     openingTime = sessionReport.openingTime,
+                    lockedAfter = lockedAfter,
+                    showsLanguage = severalLanguages,
                 ).apply {
-                    requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
+                    savedPage = progressByChapterId[chapter.id].savedPage
+                    requestedPage = savedPage
                 }
             }
     }
@@ -547,6 +619,7 @@ internal class ReaderViewModel(
         saveChapterProgress()
         deletePendingChapters()
         textTranslationSpeech.close()
+        chapterMusic.close()
         textTranslation.close()
         val currentChapters = state.value.viewerChapters
         if (currentChapters != null) {
@@ -583,6 +656,7 @@ internal class ReaderViewModel(
                             canRetry = false,
                         )
                     sessionReport.sourceKnown(entry.source)
+                    val _ = singleTitle.open(entry)
                     if (!sourceManager.isInitialized.value) showStartupStep(ReaderStartupStep.LoadingExtensions)
                     sourceManager.isInitialized.first { it }
                     installViewerSettingBindings(entry)
@@ -639,12 +713,7 @@ internal class ReaderViewModel(
 
         pageIndex?.let { chapter.requestedPage = it.coerceIn(0, chapter.pages!!.lastIndex) }
 
-        val chapterPos = chapterList.indexOf(chapter)
-        val newChapters = ViewerChapters(
-            chapter,
-            chapterList.getOrNull(chapterPos - 1),
-            chapterList.getOrNull(chapterPos + 1),
-        )
+        val newChapters = viewerChaptersAround(chapter)
 
         withUIContext {
             mutableState.update {
@@ -660,6 +729,45 @@ internal class ReaderViewModel(
             }
         }
         return newChapters
+    }
+
+    private fun viewerChaptersAround(chapter: ReaderChapter): ViewerChapters {
+        val chapterPos = chapterList.indexOf(chapter)
+        return ViewerChapters(
+            chapter,
+            chapterList.getOrNull(chapterPos - 1),
+            chapterList.getOrNull(chapterPos + 1),
+        )
+    }
+
+    /**
+     * Lists the chapters again, as when the reader's settings changed which ones reading skips. The chapter being read
+     * stays, between its new neighbours; those listed before keep what they have loaded.
+     */
+    private suspend fun relistChapters() {
+        val manga = manga ?: return
+        val listed = chapterList.associateBy { it.chapter.id }
+        if (listed.isEmpty()) return
+        val relisted = try {
+            withIOContext { loadChapterList(manga) }
+        } catch (e: ReaderLoadException) {
+            // Such as when the series dropped the chapter meanwhile: reading goes on in the list as it was
+            logcat(LogPriority.ERROR, e) { "Failed to list the chapters again" }
+            return
+        }
+        chapterList = relisted.map { chapter ->
+            listed[chapter.chapter.id]?.also { it.lockedAfter = chapter.lockedAfter } ?: chapter
+        }
+        jumpHistory.returnTarget?.let { target ->
+            if (chapterList.none { it.chapter.id == target.chapterId }) jumpHistory.dismiss()
+        }
+        val current = getCurrentChapter() ?: return
+        val newChapters = viewerChaptersAround(current)
+        mutableState.update {
+            newChapters.ref()
+            it.viewerChapters?.unref()
+            it.copy(viewerChapters = newChapters)
+        }
     }
 
     /**
@@ -686,10 +794,13 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Called when the user explicitly moves to another chapter through the reader controls.
+     * Called when the user explicitly moves to another chapter through the reader controls, to its page [pageIndex].
+     * Returns the index of the page to show, or null when the reader has nothing to load it with.
+     *
+     * @throws ChapterOpenException when the chapter didn't load; [retry] is the move it offers to make again.
      */
-    private suspend fun loadAdjacent(chapter: ReaderChapter, pageIndex: Int? = null): Boolean {
-        val loader = loader ?: return false
+    private suspend fun openChapter(chapter: ReaderChapter, pageIndex: Int, retry: suspend () -> Int?): Int? {
+        val loader = loader ?: return null
 
         logcat { "Loading adjacent ${chapter.chapter.url}" }
 
@@ -698,13 +809,15 @@ internal class ReaderViewModel(
             withIOContext {
                 loadChapter(loader, chapter, pageIndex)
             }
-            return true
+            return chapter.requestedPage
         } catch (e: Throwable) {
             if (e is CancellationException) {
                 throw e
             }
             logcat(LogPriority.ERROR, e)
-            return false
+            val failed = appContext.stringResource(MR.strings.open_failed_named, chapter.chapter.name)
+            val canRetry = (e as? ReaderLoadException)?.canRetry ?: true
+            throw ChapterOpenException("$failed · ${e.message}", e, retry.takeIf { canRetry })
         } finally {
             mutableState.update { it.copy(isLoadingAdjacentChapter = false) }
         }
@@ -732,7 +845,7 @@ internal class ReaderViewModel(
             val dbChapter = chapter.chapter
             val isDownloaded = downloadManager.isChapterDownloaded(
                 dbChapter.name,
-                dbChapter.scanlator,
+                dbChapter.scanlators.joinedScanlators(),
                 dbChapter.url,
                 chapterManga.downloadFolderTitle,
                 chapterManga.source,
@@ -789,9 +902,9 @@ internal class ReaderViewModel(
     /**
      * Called every time a page changes on the reader. Used to mark the flag of chapters being
      * read, update tracking services, enqueue downloaded chapter deletion, and updating the active chapter if this
-     * [page]'s chapter is different from the currently active.
+     * [page]'s chapter is different from the currently active. [jumped] when the controls moved to the page.
      */
-    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) {
+    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null, jumped: Boolean = false) {
         pageEnhancement.onShown(page, facing)
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
@@ -808,7 +921,7 @@ internal class ReaderViewModel(
         readAhead.moveTo(lastShown, onlyOverWifi = readerSettings.loadAheadOnlyOverWifi.effectiveValue)
 
         showChapterPage(selectedChapter, page)
-        recordChapterProgress(selectedChapter, lastShown)
+        recordChapterProgress(selectedChapter, page, lastShown, jumped)
 
         if (selectedChapter == getCurrentChapter()) {
             prepareNextChapterIfNeeded((lastShown.index + 1).toDouble() / pages.size)
@@ -874,29 +987,92 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Saves the last page read, and marks the chapter read on its last page.
+     * Saves the last page read, and marks the chapter read once reading has got to its last page and that page shows.
      *
      * Completing a chapter is saved right away. Other page changes are saved once the reader settles on a page, or
      * when [saveChapterProgress] is called, so flipping through pages doesn't report progress on every page.
      */
-    private fun recordChapterProgress(readerChapter: ReaderChapter, page: Page) {
-        if (page.status is Page.State.Error) return
-        val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
+    private fun recordChapterProgress(
+        readerChapter: ReaderChapter,
+        firstShown: ReaderPage,
+        page: ReaderPage,
+        jumped: Boolean,
+    ) {
+        leaveUnfinishedEnd(readerChapter)
+        val current = getCurrentChapter()
+        val reading = readingTracker.onPagesShown(
+            chapterId = readerChapter.chapter.id,
+            first = firstShown.index,
+            last = page.index,
+            endPage = readerChapter.pages?.lastIndex ?: return,
+            savedPage = readerChapter.savedPage,
+            turnedBackInto = chapterList.indexOf(readerChapter) < chapterList.indexOf(current),
+            jumped = jumped,
+        )
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgress?.chapter != readerChapter) saveChapterProgress()
+        if (reading == PageReading.LOOKED_BACK || page.status is Page.State.Error) return
         pendingProgressSave?.cancel()
 
-        if (readerChapter.pages?.lastIndex == page.index) {
-            readerChapter.chapter.id?.let(sessionReport::finished)
-            pendingProgress = null
-            writeChapterProgress(progress)
-        } else {
-            pendingProgress = progress
-            pendingProgressSave = viewModelScope.launch {
-                delay(PROGRESS_SAVE_DELAY)
-                saveChapterProgress()
+        val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
+        if (reading == PageReading.END && page.status == Page.State.Ready) {
+            finishChapter(progress)
+            return
+        }
+        if (reading != PageReading.PLACE) {
+            unfinishedEnd = progress
+            if (reading == PageReading.END) {
+                finishOnceShown = viewModelScope.launch {
+                    page.statusFlow.first { it == Page.State.Ready }
+                    finishChapter(progress)
+                }
             }
         }
+        readerChapter.savedPage = if (readerChapter.chapter.read) 0 else page.index
+        pendingProgress = progress
+        pendingProgressSave = viewModelScope.launch {
+            delay(PROGRESS_SAVE_DELAY)
+            saveChapterProgress()
+        }
+    }
+
+    /** The reader got to [transition]; past the chapter's end, the chapter is finished however its last page was reached. */
+    fun onTransitionReached(transition: EntryChildTransition<ReaderChapter>) {
+        if (transition.direction == EntryChildDirection.NEXT && transition.from == unfinishedEnd?.chapter) {
+            finishPassedChapter()
+        }
+    }
+
+    // Turning on from a last page into the next chapter finishes its chapter; turning back or away doesn't
+    private fun leaveUnfinishedEnd(chapterShown: ReaderChapter) {
+        val unfinished = unfinishedEnd ?: return
+        if (chapterList.indexOf(chapterShown) > chapterList.indexOf(unfinished.chapter)) {
+            finishPassedChapter()
+        } else {
+            clearUnfinishedEnd()
+        }
+    }
+
+    private fun finishPassedChapter() {
+        val unfinished = unfinishedEnd ?: return
+        if (unfinished.page.status is Page.State.Error) clearUnfinishedEnd() else finishChapter(unfinished)
+    }
+
+    private fun clearUnfinishedEnd() {
+        unfinishedEnd = null
+        finishOnceShown?.cancel()
+        finishOnceShown = null
+    }
+
+    private fun finishChapter(progress: PendingChapterProgress) {
+        clearUnfinishedEnd()
+        progress.chapter.chapter.id?.let(sessionReport::finished)
+        progress.chapter.savedPage = 0
+        if (pendingProgress?.chapter == progress.chapter) {
+            pendingProgressSave?.cancel()
+            pendingProgress = null
+        }
+        writeChapterProgress(progress, completed = true)
     }
 
     /**
@@ -905,15 +1081,15 @@ internal class ReaderViewModel(
     fun saveChapterProgress() {
         val progress = pendingProgress ?: return
         pendingProgress = null
-        writeChapterProgress(progress)
+        writeChapterProgress(progress, completed = false)
     }
 
-    private fun writeChapterProgress(progress: PendingChapterProgress) {
+    private fun writeChapterProgress(progress: PendingChapterProgress, completed: Boolean) {
         // On the app scope so it's saved even when the reader is closing. Immediate, and the mutex is fair, so the
         // writes land in the order they were made even when one of them suspends longer.
         appScope.launch(Dispatchers.Main.immediate) {
             progressWrites.withLock {
-                withIOContext { updateChapterProgress(progress.chapter, progress.page, progress.observedAt) }
+                withIOContext { updateChapterProgress(progress, completed) }
             }
         }
     }
@@ -921,13 +1097,14 @@ internal class ReaderViewModel(
     /**
      * Reports the observed chapter progress. Shared Feature participants decide which consequences are allowed.
      */
-    private suspend fun updateChapterProgress(readerChapter: ReaderChapter, page: Page, timestamp: Long) {
-        val pageIndex = page.index
+    private suspend fun updateChapterProgress(progress: PendingChapterProgress, completed: Boolean) {
+        val readerChapter = progress.chapter
+        val page = progress.page
+        val timestamp = progress.observedAt
         val entryChapter = readerChapter.chapter.toDomainChapter()?.toEntryChapter() ?: return
         val visibleEntry = manga?.let { getEntry.await(it.id) } ?: return
-        val completed = readerChapter.pages?.lastIndex == pageIndex
         if (completed) {
-            readerChapter.chapter.read = true
+            readerChapter.markRead()
             chapterToDownload = null
         }
         val pageCount = readerChapter.pages?.size ?: return
@@ -939,7 +1116,7 @@ internal class ReaderViewModel(
                     entryId = entryChapter.entryId,
                     chapterId = entryChapter.id,
                     resourceKey = entryChapter.progressResourceKey,
-                    pageIndex = pageIndex.toLong(),
+                    pageIndex = page.index.toLong(),
                     pageCount = pageCount.toLong(),
                     completed = readerChapter.chapter.read,
                     locatorUpdatedAt = timestamp,
@@ -988,27 +1165,33 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Called from the activity to load and set the next chapter as active.
+     * Called from the activity to load and set the next chapter as active. Returns the index of the page to show, or
+     * null when there is nowhere to go, and throws a [ChapterOpenException] when it didn't load; so do the other ways
+     * to another chapter below.
      */
-    suspend fun loadNextChapter(): Boolean {
-        val nextChapter = state.value.viewerChapters?.next ?: return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(nextChapter) }
-    }
+    suspend fun loadNextChapter(): Int? = state.value.viewerChapters?.next?.let { jumpTo(it, pageIndex = 0) }
 
     /**
      * Called from the activity to load and set the previous chapter as active.
      */
-    suspend fun loadPreviousChapter(): Boolean {
-        val prevChapter = state.value.viewerChapters?.previous ?: return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(prevChapter) }
-    }
+    suspend fun loadPreviousChapter(): Int? = state.value.viewerChapters?.previous?.let { jumpTo(it, pageIndex = 0) }
 
     /** Opens a chapter chosen from the table of contents at its saved reading position. */
-    suspend fun loadNavigationChapter(chapterId: Long): Boolean {
-        val chapter = chapterList.firstOrNull { it.chapter.id == chapterId } ?: return false
-        if (chapter == getCurrentChapter()) return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(chapter) }
+    suspend fun loadNavigationChapter(chapterId: Long): Int? {
+        val chapter = chapterList.firstOrNull { it.chapter.id == chapterId } ?: return null
+        if (chapter == getCurrentChapter()) return null
+        // Read afresh, as the table of contents names the stored place, which another device may have moved
+        saveChapterProgress()
+        chapter.savedPage = progressWrites.withLock {
+            withIOContext { entryProgressRepository.getByChapterIds(listOf(chapterId)) }
+        }.firstOrNull().savedPage
+        return jumpTo(chapter, chapter.savedPage)
     }
+
+    private suspend fun jumpTo(chapter: ReaderChapter, pageIndex: Int): Int? =
+        jumpHistory.rememberSuccessfulJump {
+            openChapter(chapter, pageIndex, retry = { jumpTo(chapter, pageIndex) })
+        }
 
     /** Live status of the reader's navigable chapters, observed only while the table of contents is shown. */
     private fun observeChapterNavigation(): Flow<EntryReaderNavigationPresentation> = flow {
@@ -1022,7 +1205,12 @@ internal class ReaderViewModel(
     suspend fun returnToPreviousPosition(): Int? {
         val target = jumpHistory.returnTarget ?: return null
         val chapter = chapterList.firstOrNull { it.chapter.id == target.chapterId } ?: return null
-        if (chapter != getCurrentChapter() && !loadAdjacent(chapter, target.pageIndex)) return null
+        if (
+            chapter != getCurrentChapter() &&
+            openChapter(chapter, target.pageIndex, retry = ::returnToPreviousPosition) == null
+        ) {
+            return null
+        }
         val pageIndex = target.pageIndex.coerceIn(0, chapter.pages?.lastIndex ?: return null)
         jumpHistory.dismiss()
         return pageIndex
@@ -1049,9 +1237,7 @@ internal class ReaderViewModel(
         val offer = state.value.progressOffer ?: return null
         dismissProgressOffer()
         val chapter = chapterList.firstOrNull { it.chapter.id == offer.chapterId } ?: return null
-        if (chapter != getCurrentChapter()) {
-            if (!jumpHistory.rememberSuccessfulJump { loadAdjacent(chapter, offer.pageIndex) }) return null
-        }
+        if (chapter != getCurrentChapter()) return jumpTo(chapter, offer.pageIndex)
         return offer.pageIndex.coerceIn(0, chapter.pages?.lastIndex ?: return null)
     }
 
@@ -1095,7 +1281,7 @@ internal class ReaderViewModel(
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveReadingMode else state.readingModeOverride
+        return if (resolveDefault) state.effectiveReadingMode else state.seriesReadingMode
     }
 
     private var readingModeJob: Job? = null
@@ -1131,7 +1317,7 @@ internal class ReaderViewModel(
      */
     fun getMangaOrientation(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveOrientation else state.orientationOverride
+        return if (resolveDefault) state.effectiveOrientation else state.seriesOrientation
     }
 
     private var orientationJob: Job? = null
@@ -1182,9 +1368,9 @@ internal class ReaderViewModel(
             it.copy(
                 manga = entry,
                 effectiveReadingMode = readingMode.effectiveValue,
-                readingModeOverride = readingMode.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = readingMode.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
                 effectiveOrientation = orientation.effectiveValue,
-                orientationOverride = orientation.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = orientation.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
 
@@ -1197,6 +1383,13 @@ internal class ReaderViewModel(
             .drop(1)
             .distinctUntilChanged()
             .onEach(::updateOrientation)
+            .launchIn(viewModelScope)
+        combine(bindings.skipRead.state, bindings.skipFiltered.state, bindings.skipDuplicate.state) { skips ->
+            skips.map { it.effectiveValue }
+        }
+            .distinctUntilChanged()
+            .drop(1)
+            .onEach { relistChapters() }
             .launchIn(viewModelScope)
         bindings.prepareNextChapter.state
             .onEach { setting ->
@@ -1211,7 +1404,7 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveReadingMode = setting.effectiveValue,
-                readingModeOverride = setting.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = setting.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
             )
         }
     }
@@ -1220,13 +1413,16 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveOrientation = setting.effectiveValue,
-                orientationOverride = setting.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = setting.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
     }
 
-    private fun ResolvedViewerSetting<Int>.overrideOrDefault(default: Int): Int {
-        return if (source == ViewerSettingSource.ENTRY) entryOverride ?: default else default
+    /** The series' own value or its source's suggestion, which the reader's buttons show, else [default]. */
+    private fun ResolvedViewerSetting<Int>.seriesValueOrDefault(default: Int): Int = when (source) {
+        ViewerSettingSource.ENTRY -> entryOverride ?: default
+        ViewerSettingSource.SUGGESTION -> effectiveValue
+        ViewerSettingSource.PROCESSOR_DEFAULT, ViewerSettingSource.PROFILE -> default
     }
 
     /** Switches between drawing translations over pages and translating tapped text, for this manga. */
@@ -1237,9 +1433,22 @@ internal class ReaderViewModel(
         viewModelScope.launchIO { readerSettings.pageTextTranslationOverlay.updateEntry(enabled) }
     }
 
-    /** Deletes the stored translation of the chapter on screen, keeping its download, and processes its pages live. */
-    fun deleteStoredTranslation() {
+    /** Asks before the stored translation of the chapter on screen is deleted. */
+    fun askDeleteStoredTranslation() {
         val chapter = getCurrentChapter() ?: return
+        val entry = chapter.manga ?: manga ?: return
+        viewModelScope.launchIO {
+            val dialog = Dialog.DeleteTranslation(
+                chapter = chapter,
+                name = singleTitle.title.value?.displayTitle ?: chapter.chapter.name,
+                sharing = downloadMaintenance.sharing(listOf(entry)),
+            )
+            mutableState.update { it.copy(dialog = dialog) }
+        }
+    }
+
+    /** Deletes the stored translation of [chapter], keeping its download, and processes its pages live. */
+    fun deleteStoredTranslation(chapter: ReaderChapter) {
         viewModelScope.launchIO {
             storedTranslations.delete(chapter, chapterTranslationStore::delete)
             withUIContext { textSession.reloadStoredPages() }
@@ -1425,13 +1634,6 @@ internal class ReaderViewModel(
         }
     }
 
-    /**
-     * Loads chapters for [entryId], including merged member entries when present.
-     */
-    private suspend fun getAllEntryChapters(entry: Entry, applyScanlatorFilter: Boolean): List<EntryChapter> {
-        return getEntryWithChapters.awaitChapters(entry, applyScanlatorFilter = applyScanlatorFilter)
-    }
-
     @Immutable
     data class State(
         val startupState: ReaderStartupState = ReaderStartupState.Loading(),
@@ -1443,9 +1645,9 @@ internal class ReaderViewModel(
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,
-        val readingModeOverride: Int = ReadingMode.DEFAULT.flagValue,
+        val seriesReadingMode: Int = ReadingMode.DEFAULT.flagValue,
         val effectiveOrientation: Int = ReaderOrientation.FREE.flagValue,
-        val orientationOverride: Int = ReaderOrientation.DEFAULT.flagValue,
+        val seriesOrientation: Int = ReaderOrientation.DEFAULT.flagValue,
 
         val dialog: Dialog? = null,
         val menuVisible: Boolean = false,
@@ -1495,6 +1697,13 @@ internal class ReaderViewModel(
         /** [page]'s actions, as a menu at [menuAt], a point of the window, or as a sheet when it is null. */
         data class PageActions(val page: ReaderPage, val menuAt: Offset? = null) : Dialog
         data class ChapterNavigation(val presentation: EntryReaderNavigationPresentation? = null) : Dialog
+
+        /** Asks before the stored translation of [chapter], shown as [name], is deleted. */
+        data class DeleteTranslation(
+            val chapter: ReaderChapter,
+            val name: String,
+            val sharing: DownloadSharing,
+        ) : Dialog
     }
 
     sealed interface Event {
@@ -1509,10 +1718,13 @@ internal class ReaderViewModel(
     }
 
     /** A page change waiting to be saved. [observedAt] is when the page was shown, in epoch milliseconds. */
-    private class PendingChapterProgress(val chapter: ReaderChapter, val page: Page, val observedAt: Long)
+    private class PendingChapterProgress(val chapter: ReaderChapter, val page: ReaderPage, val observedAt: Long)
 }
 
 private val PROGRESS_SAVE_DELAY = 2.seconds
+
+private val EntryProgressState?.savedPage: Int
+    get() = this?.resumePageIndex?.toInt() ?: 0
 
 private val <T> ViewerSettingBinding<T>.effectiveValue: T
     get() = state.value.effectiveValue

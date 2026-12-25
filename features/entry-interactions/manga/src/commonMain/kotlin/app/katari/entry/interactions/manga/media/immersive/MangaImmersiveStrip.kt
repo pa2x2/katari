@@ -107,6 +107,7 @@ private fun LazyItemScope.StripSlice(
                 is PageImage.Still -> StripPageImage(
                     image = image,
                     layout = shown.layout,
+                    preview = preview.image,
                     width = width,
                     onFailed = contentState::fail,
                     enhancer = shown.enhancer,
@@ -116,6 +117,7 @@ private fun LazyItemScope.StripSlice(
                 is PageImage.Animated -> AnimatedPageImage(
                     image = image,
                     layout = shown.layout,
+                    preview = preview.image,
                     displayProfile = DisplayProfile.bytes,
                     visibility = animationVisibility,
                     onFailed = contentState::fail,

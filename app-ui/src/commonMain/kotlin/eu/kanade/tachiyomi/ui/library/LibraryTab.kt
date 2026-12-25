@@ -22,11 +22,13 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.rememberCoverLayoutAction
+import app.katari.entry.ui.library.ChangeCategoryDialog
+import app.katari.library.search.namesOnlySource
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
 import app.katari.presentation.kit.feedback.LoadingScreen
-import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
@@ -35,6 +37,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.profiles.ui.switcher.switchToProfile
 import app.katari.sourcemigration.config.MigrationConfigScreen
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -42,12 +45,13 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
-import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import eu.kanade.presentation.filter.HiddenBySourcesScreen
+import eu.kanade.presentation.library.DeleteLibraryDownloadsDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.library.MoveEntriesCategoryDialog
 import eu.kanade.presentation.library.MoveEntriesConflictDialog
 import eu.kanade.presentation.library.MoveEntriesProfileDialog
@@ -57,6 +61,8 @@ import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
+import eu.kanade.presentation.library.filter.HiddenTitleActions
+import eu.kanade.presentation.library.movedToProfileMessage
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
 import eu.kanade.presentation.library.update.rememberReportingLibraryUpdateStarter
@@ -66,16 +72,18 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreStatusNotice
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
-import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -83,6 +91,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.runtime.collectAsState as collectFlowAsState
 
@@ -102,6 +111,7 @@ data object LibraryTab : Tab {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val context = currentPlatformContext()
         val scope = rememberCoroutineScope()
         val openMessages = rememberEntryOpenMessages()
@@ -122,18 +132,18 @@ data object LibraryTab : Tab {
             viewModel.onLibraryShown()
             onStopOrDispose {}
         }
+        CategoryEditReturnEffect(viewModel.categoryEditReturn)
 
-        val snackbarHostState = remember { SnackbarHostState() }
+        val snackbarHostState = viewModel.snackbarHostState
         val scrollToTopTarget = remember { LibraryScrollToTopTarget() }
         var showMissingExtensions by rememberSaveable { mutableStateOf(false) }
 
         // A started update also reports its progress on the library's progress strip.
         val updateStarter = rememberReportingLibraryUpdateStarter(
             snackbarHostState,
-            onViewRunning = { navigator.push(LibraryUpdateReportScreen()) },
-        ) {
-            updateQueue.startSkippedOfLatest()
-        }
+            updateQueue,
+            onViewReport = { navigator.push(LibraryUpdateReportScreen()) },
+        )
 
         val onClickRefresh: suspend (LibraryViewModel.State) -> Boolean = { state ->
             val activePage = state.activePage
@@ -153,6 +163,12 @@ data object LibraryTab : Tab {
         val actionLabels = state.selectedEntryTypes.entrySelectionActionLabels()
         val pinAction = state.selectionPinAction
         val selectionActions = librarySelectionActions(
+            onDetailsClicked = state.selectedLibraryItems.singleOrNull()?.takeIf(LibraryItem::isSingleTitle)?.let {
+                {
+                    viewModel.clearSelection()
+                    navigator.push(EntryScreen(it.entry.id))
+                }
+            },
             onPinClicked = viewModel::setSelectionPinned
                 .takeUnless { pinAction == LibraryPinSelectionAction.Hidden },
             pinSelection = pinAction == LibraryPinSelectionAction.Pin,
@@ -171,7 +187,9 @@ data object LibraryTab : Tab {
             ),
             onDownloadClicked = viewModel::performDownloadAction
                 .takeIf { viewModel.canDownloadSelection() },
-            onDeleteClicked = viewModel::openDeleteEntriesDialog.takeIf { canDeleteEntries },
+            onDeleteDownloadsClicked = viewModel::openDeleteDownloadsDialog
+                .takeIf { state.selectedLibraryItems.any { it.downloadCount > 0 } },
+            onRemoveClicked = viewModel::openRemovalDialog.takeIf { canDeleteEntries },
             onMigrateClicked = {
                 val selection = viewModel.selectedMigrationSubjects()
                 viewModel.clearSelection()
@@ -201,7 +219,7 @@ data object LibraryTab : Tab {
                     page = state.coercedActivePageIndex,
                 )
                 LibraryToolbar(
-                    hasActiveFilters = state.hasActiveFilters,
+                    hasActiveFilters = state.libraryData.filtering.isActive,
                     selectedCount = state.selection.size,
                     title = title,
                     currentGrouping = state.grouping,
@@ -222,7 +240,7 @@ data object LibraryTab : Tab {
                         scope.launch {
                             val randomItem = viewModel.getRandomLibraryItemForCurrentPage()
                             if (randomItem != null) {
-                                navigator.push(EntryScreen(randomItem.entry.id))
+                                opener.open(randomItem.entry)
                             } else {
                                 snackbarHostState.showSnackbar(
                                     context.stringResource(MR.strings.information_no_entries_found),
@@ -240,11 +258,12 @@ data object LibraryTab : Tab {
             },
             snackbarHostState = snackbarHostState,
         ) { contentPadding ->
+            val onShowSources = { navigator.openBrowse(BrowseTab.Page.SourceFilters) }
             when {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
                 }
-                state.searchQuery.isNullOrEmpty() && !state.hasActiveFilters && state.isLibraryEmpty -> {
+                state.searchQuery.isNullOrEmpty() && state.isLibraryEmpty -> {
                     val handler = LocalUriHandler.current
                     val restoreBackup = rememberRestoreBackupLauncher()
                     // A restore into an empty library shows here until its first entry arrives
@@ -254,14 +273,26 @@ data object LibraryTab : Tab {
                                 dismissible = true,
                                 modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
                             )
-                            EmptyLibraryScreen(
-                                onBrowseSources = {
-                                    scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources)) }
-                                },
-                                onRestoreBackup = restoreBackup,
-                                onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
-                                modifier = Modifier.weight(1f),
-                            )
+                            val hiddenBySources = state.libraryData.filtering.hiddenBySources
+                            if (hiddenBySources > 0) {
+                                HiddenBySourcesScreen(
+                                    count = hiddenBySources,
+                                    onShowSources = onShowSources,
+                                    modifier = Modifier.weight(1f),
+                                    message = pluralStringResource(
+                                        MR.plurals.titles_are_hidden,
+                                        hiddenBySources,
+                                        hiddenBySources,
+                                    ),
+                                )
+                            } else {
+                                EmptyLibraryScreen(
+                                    onBrowseSources = { navigator.openBrowse(BrowseTab.Page.Sources) },
+                                    onRestoreBackup = restoreBackup,
+                                    onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                     }
                 }
@@ -273,6 +304,9 @@ data object LibraryTab : Tab {
                     ),
                     actions = selectionActions,
                 ) {
+                    val searchesOnlySource = remember(state.displayedPagesSearchQuery) {
+                        namesOnlySource(state.displayedPagesSearchQuery.orEmpty())
+                    }
                     LibraryContent(
                         pages = state.displayedPages,
                         // Pages are built for the applied query, which trails typing; render what they match.
@@ -281,7 +315,14 @@ data object LibraryTab : Tab {
                         selection = state.selection,
                         contentPadding = contentPadding,
                         currentPage = state.coercedActivePageIndex,
-                        hasActiveFilters = state.hasActiveFilters,
+                        filtering = state.displayedFiltering,
+                        hiddenTitleActions = remember(viewModel) {
+                            HiddenTitleActions(
+                                onClearFilters = viewModel::clearFilters,
+                                onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                                onShowSources = onShowSources,
+                            )
+                        },
                         showPageTabs = state.showCategoryTabs,
                         showItemCounts = state.showEntryCount,
                         onChangeCurrentPage = { index ->
@@ -290,7 +331,7 @@ data object LibraryTab : Tab {
                             }
                         },
                         onClickItem = { item ->
-                            navigator.push(EntryScreen(item.entry.id))
+                            opener.open(item.entry)
                         },
                         onContinueReadingClicked = { item: LibraryItem ->
                             scope.launch {
@@ -325,19 +366,14 @@ data object LibraryTab : Tab {
                             )
                         },
                         onGlobalSearchClicked = {
-                            navigator.push(GlobalSearchScreen(viewModel.state.value.searchQuery ?: ""))
-                        },
+                            navigator.push(searchScreen(viewModel.state.value.searchQuery ?: ""))
+                        }.takeUnless { searchesOnlySource },
                         getDisplayMode = { viewModel.getDisplayMode() },
                         sizing = sizing,
                         getItemsForPage = { state.getItemsForPage(it) },
                         displaySettingsForPage = state::displaySettingsForPage,
                         scrollToTopTarget = scrollToTopTarget,
                         onSearchQueryChange = viewModel::search,
-                        onSeeAllSearchResults = { page ->
-                            // Leave search on the chosen group's page; the model maps it onto the unsearched pages.
-                            state.libraryData.profileId?.let { profileId -> viewModel.choosePage(profileId, page.id) }
-                            viewModel.search(null)
-                        },
                     )
                 }
             }
@@ -361,16 +397,17 @@ data object LibraryTab : Tab {
                     onDismissRequest = onDismissRequest,
                     viewModel = settingsViewModel,
                     category = state.activeSortCategory,
-                    filterAvailability = state.libraryData.filterAvailability,
+                    filterAvailability = state.libraryData.filtering.availability,
                     sizing = sizing,
                 )
             }
             is LibraryViewModel.Dialog.ChangeCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
+                    added = dialog.added,
                     onDismissRequest = onDismissRequest,
-                    onEditCategories = {
-                        viewModel.clearSelection()
+                    onEditCategories = { picked ->
+                        viewModel.leaveToEditCategories(dialog.items, picked)
                         navigator.push(CategoryScreen())
                     },
                     onConfirm = { include, exclude ->
@@ -379,14 +416,22 @@ data object LibraryTab : Tab {
                     },
                 )
             }
-            is LibraryViewModel.Dialog.DeleteEntries -> {
-                DeleteLibraryEntriesDialog(
-                    entryCount = dialog.entryCount,
-                    mergedEntries = dialog.mergedEntries,
-                    offersDownloadedItems = dialog.offersDownloadedItems,
+            is LibraryViewModel.Dialog.Remove -> {
+                LibraryRemovalDialog(
+                    removal = dialog.removal,
                     onDismissRequest = onDismissRequest,
-                    onConfirm = { deleteFromLibrary, deleteChapter ->
-                        viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)
+                    onConfirm = { removeDownloads ->
+                        viewModel.removeEntries(dialog.removal, removeDownloads)
+                        viewModel.clearSelection()
+                    },
+                )
+            }
+            is LibraryViewModel.Dialog.DeleteDownloads -> {
+                DeleteLibraryDownloadsDialog(
+                    deletion = dialog.deletion,
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = {
+                        viewModel.deleteDownloads(dialog.deletion)
                         viewModel.clearSelection()
                     },
                 )
@@ -415,6 +460,8 @@ data object LibraryTab : Tab {
                     newChapters = dialog.newChapters,
                     downloadSetNote = dialog.downloadSetNote,
                     chapterWork = viewModel::chapterWork,
+                    newChapterSetups = viewModel.newChapterSetups,
+                    onSetUpWork = viewModel::setUpNewChapterWork,
                     onUpdateModeSelected = viewModel::setUpdateMode,
                     onNewChapterModeSelected = viewModel::setNewChapterMode,
                     onDismissRequest = viewModel::closeUpdatesDialog,
@@ -448,11 +495,12 @@ data object LibraryTab : Tab {
                 )
             }
             is LibraryViewModel.Dialog.MoveConflict -> {
-                val conflict = dialog.preview.conflicts[dialog.conflictIndex]
+                val conflict = dialog.preview.questions[dialog.conflictIndex]
                 MoveEntriesConflictDialog(
                     conflict = conflict,
                     conflictNumber = dialog.conflictIndex + 1,
-                    conflictCount = dialog.preview.conflicts.size,
+                    conflictCount = dialog.preview.questions.size,
+                    sourceProfileName = activeProfile?.name.orEmpty(),
                     destinationProfileName = dialog.profile.name,
                     sourceName = viewModel.getSourceDisplayName(conflict.sourceEntry.source),
                     onDismissRequest = onDismissRequest,
@@ -487,17 +535,32 @@ data object LibraryTab : Tab {
             }
             launch {
                 viewModel.moveEvents.receiveAsFlow().collect { event ->
-                    val message = when (event) {
-                        is LibraryViewModel.MoveEvent.Success -> context.stringResource(
-                            MR.strings.move_entries_success,
-                            event.result.movedSelectedItemCount,
-                            event.result.skippedSelectedItemCount,
-                            event.result.overwrittenDuplicateCount,
-                            event.result.removedSourceDuplicateCount,
-                        )
-                        LibraryViewModel.MoveEvent.Error -> context.stringResource(MR.strings.move_entries_failed)
+                    when (event) {
+                        is LibraryViewModel.MoveEvent.Success -> {
+                            val message = context.movedToProfileMessage(event.result, event.profile) ?: return@collect
+                            val open = snackbarHostState.showSnackbar(
+                                message,
+                                actionLabel = context.stringResource(MR.strings.action_open),
+                                duration = SnackbarDuration.Long,
+                            )
+                            if (open) {
+                                val _ = switchToProfile(
+                                    context = context,
+                                    profileManager = profileManager,
+                                    profileUnlock = profileUnlock,
+                                    lock = graph.activeProfileLock,
+                                    profile = event.profile,
+                                )
+                            }
+                        }
+                        LibraryViewModel.MoveEvent.Error ->
+                            snackbarHostState.showSnackbar(context.stringResource(MR.strings.move_entries_failed))
                     }
-                    snackbarHostState.showSnackbar(message)
+                }
+            }
+            launch {
+                viewModel.mergeLapsedEvents.receiveAsFlow().collect {
+                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.merge_not_saved_changed))
                 }
             }
             launch {

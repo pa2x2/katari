@@ -72,6 +72,9 @@ and limited to what extensions use:
   lookup by id throws `NotFoundException`, and themes resolve no styles.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
   bitmap.
+- `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
+  reads AVIF, HEIF and JPEG XL and `Bitmap.compress` writes WebP. An image larger than WebP holds is written as PNG,
+  where Android's `compress` returns false.
 - `androidx/core/content/ContextCompat`, which Katari's Android app ships, so extensions call it without bundling it:
   `getMainExecutor`.
 - `android/webkit/CookieManager`: AOSP's class with an implementation after Android's WebView one, over the app's own
@@ -90,7 +93,8 @@ and limited to what extensions use:
   the calls before it, as the page is drawn only while a dialog shows it. Its settings' user agent, scripts and images
   reach the page; the rest are kept and read back. A view an extension forgets closes its page once collected. What a
   page nobody sees can't do, such as history, zoom, find or printing, throws as the stub does, and without the host's
-  pages so does the constructor, which reports the source as needing a web view. The touch events an extension
+  pages so does the constructor, which the host reports as Android's `WebView` missing. The current web view package is
+  Chromium at its own version, and there is none without the host's pages. The touch events an extension
   dispatches to a web view reach its page as a touchscreen's input, through the DevTools protocol's, so the page takes
   them for a person's; a stylus or mouse reaches it as a finger.
 - `android/view/InputEvent` and `MotionEvent`, with `MotionEvent`'s `PointerCoords` and `PointerProperties`: the events
@@ -118,7 +122,8 @@ Katari changed these copied files; everything else is as Suwayomi has it.
 
 - Koin and config lookups now read `AndroidCompatEnvironment`: `android/app/Service.java`,
   `android/os/Environment.java`, `xyz/nulldev/androidcompat/androidimpl/CustomContext.java`,
-  `androidimpl/FakePackageManager.java` (it knows only the host's own package), `info/ApplicationInfoImpl.kt`,
+  `androidimpl/FakePackageManager.java` (it knows only the host's own package, and one system feature, the web view,
+  where the host has pages for it), `info/ApplicationInfoImpl.kt`,
   `io/AndroidFiles.kt` (the folders are laid out under the host's data and cache folders) and
   `res/BuildConfigCompat.java`.
 - `android/os/Build.java`: `IS_DEBUGGABLE` is false, as on a user's phone; `BuildConfigCompat.DEBUG` and
@@ -138,6 +143,7 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   looper, delegates to `prepareEnvironmentMainLooper`, which the host, being that environment, calls.
 - Logging through `android.util.Log` instead of SLF4J or kotlin-logging: `android/util/Log.java`,
   `android/support/multidex/MultiDex.java`, `dalvik/system/CloseGuard.java`, `service/ServiceSupport.kt`.
+- `android/graphics/Bitmap.java`: `compress` passes its quality on for WebP too.
 - `android/graphics/BitmapFactory.java` returns null for data it can't decode, as Android does, instead of throwing.
 - Java 21 constructs the build's Java 17 target lacks: `android/util/LruCache.java`, `android/graphics/Canvas.java`.
 - `@Deprecated` on members whose Javadoc deprecates them (`android/content/Intent.java`,

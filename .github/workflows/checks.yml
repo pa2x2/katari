@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       gradle: ${{ steps.filter.outputs.gradle }}
+      ui_kit: ${{ steps.filter.outputs.ui_kit }}
       workflows: ${{ steps.filter.outputs.workflows }}
       renovate: ${{ steps.filter.outputs.renovate }}
       showcase: ${{ steps.filter.outputs.showcase }}
@@ -47,6 +48,7 @@ jobs:
           set -euo pipefail
 
           gradle=false
+          ui_kit=false
           workflows=false
           renovate=false
           showcase=false
@@ -60,6 +62,7 @@ jobs:
             echo "::notice::$BEFORE_SHA is not in the history, so every check runs."
             paths=""
             gradle=true
+            ui_kit=true
             workflows=true
             renovate=true
             showcase=true
@@ -68,14 +71,19 @@ jobs:
           while IFS= read -r path; do
             case "$path" in
               "") ;;
-              # Read by the app checks from outside any module: the README's extension table, the ui-kit skill's component
-              # index and the JDK version.
-              README.md | .agents/skills/ui-kit/components.md | .github/.java-version)
+              # Read by the app checks from outside any module: the README's extension table and the JDK version.
+              README.md | .github/.java-version)
                 gradle=true
                 ;;
               .github/workflows/checks.yml | .github/workflows/app-checks.yml | .github/actions/setup-gradle/*)
                 gradle=true
+                ui_kit=true
                 workflows=true
+                ;;
+              # The catalog holds Compose, whose updates can break a component too.
+              core/presentation-core/* | tools/ui-kit-gallery/* | gradle/libs.versions.toml)
+                gradle=true
+                ui_kit=true
                 ;;
               .github/actions/install-renovate/*)
                 workflows=true
@@ -94,7 +102,7 @@ jobs:
               website/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS | .github/assets/* | .github/hog/*)
                 ;;
               # Scripts run by hand. What they make reaches Gradle as a release the catalog pins or as files in a module.
-              tools/libarchive/* | tools/libmpv/* | tools/hyphenation-patterns/*)
+              tools/libmpv/* | tools/hyphenation-patterns/*)
                 ;;
               # Resources of a module, whatever their type.
               */src/*)
@@ -110,6 +118,7 @@ jobs:
 
           {
             echo "gradle=$gradle"
+            echo "ui_kit=$ui_kit"
             echo "workflows=$workflows"
             echo "renovate=$renovate"
             echo "showcase=$showcase"
@@ -165,6 +174,28 @@ jobs:
     uses: ./.github/workflows/app-checks.yml
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  # Compose draws on after a component throws, so only the gallery's own capture notices one that crashes.
+  ui_kit:
+    name: UI kit gallery
+    if: needs.changes.outputs.ui_kit == 'true'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Draw every component
+        run: ./gradlew :tools:ui-kit-gallery:capture
 
   workflows:
     name: Workflow lint
@@ -245,7 +276,7 @@ jobs:
   gate:
     name: PR checks
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, dependencies, website, app, workflows, renovate, showcase]
+    needs: [changes, dependencies, website, app, ui_kit, workflows, renovate, showcase]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 

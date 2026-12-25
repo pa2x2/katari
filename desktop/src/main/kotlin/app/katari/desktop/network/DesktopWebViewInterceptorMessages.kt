@@ -5,13 +5,12 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.localized.stringResource
 
 /**
- * What the network's web view interceptors tell the user on desktop. Where a response needs a web view desktop can't
- * offer, without JCEF or in an extension's own interceptor, it is passed on and the source is said to need one. Desktop
- * solves challenges in its own Chromium, never in an outdated WebView, so that message is Android's alone.
+ * What the network's web view interceptors tell the user on desktop. Where a response needs a web view and the Java
+ * runtime carries no JCEF, it is passed on and the source is said to need one. Desktop solves challenges in its own
+ * Chromium, never in an outdated WebView, so that message is Android's alone.
  */
 class DesktopWebViewInterceptorMessages : WebViewInterceptorMessages {
-    override fun webViewRequired(): String =
-        stringResource(MR.strings.platform_gap_source_message, stringResource(MR.strings.platform_gap_web_view))
+    override fun webViewRequired(): String = stringResource(PlatformStrings.source_web_view_unavailable)
 
     override fun webViewOutdated(): String = stringResource(MR.strings.information_webview_outdated)
 

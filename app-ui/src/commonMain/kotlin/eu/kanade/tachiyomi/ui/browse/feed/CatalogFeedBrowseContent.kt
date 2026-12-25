@@ -32,12 +32,14 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
+import eu.kanade.presentation.browse.components.LocalFolderEmpty
+import eu.kanade.presentation.browse.components.localSourceGuideAction
+import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
@@ -65,7 +67,6 @@ fun CatalogFeedBrowseContent(
     contentPadding: PaddingValues,
     onWebViewClick: (() -> Unit)?,
     onHelpClick: () -> Unit,
-    onLocalSourceHelpClick: () -> Unit,
     onItemClick: (FeedListItem) -> Unit,
     onItemLongClick: (FeedListItem) -> Unit,
     itemMenu: @Composable (FeedListItem) -> Unit,
@@ -91,16 +92,17 @@ fun CatalogFeedBrowseContent(
         if (state.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
 
         val signIn = errors.signIn(error)
-        val result = snackbarHostState.showSnackbar(
+        val picked = snackbarHostState.showSnackbar(
             message = errors.message(error),
             actionLabel = context.coreStringResource(
                 if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
             ),
             duration = SnackbarDuration.Indefinite,
         )
-        when (result) {
-            SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-            SnackbarResult.ActionPerformed -> signIn?.invoke() ?: viewModel.refresh()
+        if (picked) {
+            signIn?.invoke() ?: viewModel.refresh()
+        } else {
+            snackbarHostState.dismissCurrent()
         }
     }
 
@@ -195,16 +197,21 @@ fun CatalogFeedBrowseContent(
     }
 
     if (state.itemRefs.isEmpty()) {
+        if (source?.id == LOCAL_SOURCE_ID && !requiresRepair) {
+            val folder = rememberLocalFolderContents(loading = state.isRefreshing)
+            if (folder == null) {
+                LoadingScreen(Modifier.padding(contentPadding))
+                return
+            }
+            if (folder.seriesDirectories.isEmpty()) {
+                LocalFolderEmpty(Modifier.padding(contentPadding))
+                return
+            }
+        }
         val actions = if (requiresRepair) {
             emptyList()
         } else if (source?.id == LOCAL_SOURCE_ID) {
-            listOf(
-                EmptyScreenAction(
-                    stringRes = MR.strings.local_source_help_guide,
-                    icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onClick = onLocalSourceHelpClick,
-                ),
-            )
+            listOf(localSourceGuideAction())
         } else {
             listOfNotNull(
                 state.error?.let(errors.signIn)?.let {
@@ -282,13 +289,14 @@ fun CatalogFeedBrowseContent(
         }
     }
 
+    val marks = remember(viewModel, showsTypeBadge) { FeedCoverMarks(showsTypeBadge) }
     val comfortableRowContent: @Composable (FeedRow) -> Unit = { row ->
         rowContent(row) {
             CatalogFeedComfortableGridItem(
                 ref = it.ref,
                 viewModel = viewModel,
                 sourceItemOrientation = sourceItemOrientation,
-                showsTypeBadge = showsTypeBadge,
+                marks = marks,
                 onItemClick = onItemClick,
                 onItemLongClick = onItemLongClick,
                 itemMenu = itemMenu,
@@ -317,7 +325,7 @@ fun CatalogFeedBrowseContent(
                         CatalogFeedListItem(
                             ref = it.ref,
                             viewModel = viewModel,
-                            showsTypeBadge = showsTypeBadge,
+                            marks = marks,
                             onItemClick = onItemClick,
                             onItemLongClick = onItemLongClick,
                             itemMenu = itemMenu,
@@ -360,7 +368,7 @@ fun CatalogFeedBrowseContent(
                             viewModel = viewModel,
                             sourceItemOrientation = sourceItemOrientation,
                             showTitle = displayMode == LibraryDisplayMode.CompactGrid,
-                            showsTypeBadge = showsTypeBadge,
+                            marks = marks,
                             onItemClick = onItemClick,
                             onItemLongClick = onItemLongClick,
                             itemMenu = itemMenu,

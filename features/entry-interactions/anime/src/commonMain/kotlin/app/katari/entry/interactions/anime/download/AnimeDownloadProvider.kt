@@ -36,6 +36,9 @@ internal class AnimeDownloadProvider(
     private val downloadsDir: StorageFile?
         get() = storageManager.getDownloadsDirectory()
 
+    /** The room left where downloads go; null when the storage doesn't tell. */
+    fun freeBytes(): Long? = downloadsDir?.availableBytes()?.takeIf { it >= 0L }
+
     internal fun getAnimeDir(animeTitle: String, source: UnifiedSource): Result<StorageFile> {
         val downloadsDir = downloadsDir
         if (downloadsDir == null) {
@@ -285,9 +288,19 @@ internal class AnimeDownloadProvider(
         return renameDirectory(sourceDirectory, oldName, getAnimeDirName(newTitle))
     }
 
-    /** Renames the episode download [oldName] in [animeDirectory] to [newName], unless one is there already. */
-    fun renameEpisodePackage(animeDirectory: StorageFile, oldName: String, newName: String): Boolean =
-        renameDirectory(animeDirectory, oldName, newName)
+    /**
+     * Moves the episode download [oldName] in [fromDirectory] to [toDirectory], which may be the same folder, as
+     * [newName], unless one is there already.
+     */
+    fun moveEpisodePackage(
+        fromDirectory: StorageFile,
+        oldName: String,
+        toDirectory: StorageFile,
+        newName: String,
+    ): Boolean {
+        if (fromDirectory.uri == toDirectory.uri) return renameDirectory(fromDirectory, oldName, newName)
+        return fromDirectory.findFile(oldName)?.moveTo(toDirectory, newName) != null
+    }
 
     private fun recoverEpisodePackage(animeDirectory: StorageFile, finalDirectoryName: String) {
         val backup = animeDirectory.findFile(finalDirectoryName + BACKUP_DIR_SUFFIX) ?: return

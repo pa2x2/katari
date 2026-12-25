@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.entry.interactions.anime.state.animeProgressState
+import app.katari.entry.interactions.anime.state.countsAsWatched
 import app.katari.entry.interactions.anime.state.positionMs
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
@@ -29,9 +30,9 @@ internal class VideoPlaybackSession(
     fun snapshot(positionMs: Long, durationMs: Long, activeDurationMs: Long = 0L): Snapshot {
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
-        // Watching a finished episode again, which starts it over, keeps it watched, as re-reading keeps a chapter read.
-        val completed = savedCompleted ||
-            (safeDurationMs > 0L && safePositionMs * 100 >= safeDurationMs * COMPLETION_PERCENTAGE)
+        // Watching a finished episode again keeps it watched, as re-reading keeps a chapter read.
+        // Leaving the mark's time alone tells its new place from an old one, see isWatchedAgain.
+        val completed = savedCompleted || countsAsWatched(safePositionMs, safeDurationMs)
         val completedNow = completed && !savedCompleted
         val timestamp = now()
         // Completion that didn't change here is left to whatever the row holds, which another device may have changed
@@ -61,8 +62,4 @@ internal class VideoPlaybackSession(
         val activity: EntryMediaSessionActivity?,
         val completedNow: Boolean,
     )
-
-    private companion object {
-        const val COMPLETION_PERCENTAGE = 90L
-    }
 }

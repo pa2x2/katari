@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.download.EntryDownloadPhase
 import app.katari.entry.interactions.download.EntryDownloadQueueItem
@@ -19,35 +18,36 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.VerticalAlignBottom
 import app.katari.icons.materialsymbols.rounded.VerticalAlignTop
 import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ReorderHandle
-import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.progress.LinearProgressIndicator
-import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * One queued download: the series, then its chapter and state, with a bar while it transfers. [handleModifier] makes
- * the leading handle drag the row within its source group, which [position] moves it in without dragging.
+ * One queued download: the series, then its chapter and state, with a bar while it transfers. One not started yet says
+ * [held], what it waits for besides its turn. [handleModifier] makes the leading handle drag the row within its source
+ * group.
  */
 @Composable
 internal fun DownloadQueueRow(
     item: EntryDownloadQueueItem,
+    held: String?,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
     handleModifier: Modifier,
-    position: ReorderPosition,
+    failureMessages: DownloadFailureMessages,
+    onRetry: () -> Unit,
     onMove: (moveToTop: Boolean) -> Unit,
     onMoveSeries: (moveToTop: Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -55,16 +55,24 @@ internal fun DownloadQueueRow(
 ) {
     val context = currentPlatformContext()
     val presentation = item.presentation
-    val status = presentation.description()?.resolve(context)
+    val failed = presentation.phase == EntryDownloadPhase.FAILED
+    val status = remember(presentation, held, context) {
+        held?.takeIf { presentation.phase == EntryDownloadPhase.QUEUED }?.let { return@remember it }
+        presentation.failure?.let { failureMessages.message(context, it) }
+            ?: presentation.description()?.resolve(context)
+    }
     SettingsRow(
         title = item.title,
         leading = {
-            ReorderHandle(handleModifier, position = position)
+            ReorderHandle(handleModifier)
         },
         trailing = {
             RowMenu(
+                // A title that is always one chapter has no other downloads for the series' actions to reach
+                hasSeriesActions = item.subtitle != null,
                 isFirstInGroup = isFirstInGroup,
                 isLastInGroup = isLastInGroup,
+                onRetry = onRetry.takeIf { failed },
                 onMove = onMove,
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
@@ -72,19 +80,13 @@ internal fun DownloadQueueRow(
             )
         },
         below = {
-            Text(
-                text = listOfNotNull(item.subtitle, status).joinToString(" · "),
-                role = TextRole.Supporting,
-                tone = if (presentation.phase == EntryDownloadPhase.FAILED) ContentTone.Error else ContentTone.Inherit,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            QueueRowStatus(listOfNotNull(item.subtitle, status).joinToString(" · "), failed = failed)
             when (presentation.phase) {
-                EntryDownloadPhase.TRANSFERRING -> LinearProgressIndicator(
+                EntryDownloadPhase.TRANSFERRING -> WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                     progress = { item.progress.toFloat() / item.progressMax },
                 )
-                EntryDownloadPhase.RESOLVING, EntryDownloadPhase.FINALIZING -> LinearProgressIndicator(
+                EntryDownloadPhase.RESOLVING, EntryDownloadPhase.FINALIZING -> WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                 )
                 else -> Unit
@@ -95,8 +97,11 @@ internal fun DownloadQueueRow(
 
 @Composable
 private fun RowMenu(
+    hasSeriesActions: Boolean,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
+    /** Null unless the download failed. */
+    onRetry: (() -> Unit)?,
     onMove: (moveToTop: Boolean) -> Unit,
     onMoveSeries: (moveToTop: Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -111,21 +116,23 @@ private fun RowMenu(
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val entries = listOfNotNull(
+                onRetry?.let { QueueRowAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh, it) },
                 QueueRowAction(MR.strings.action_move_to_top, MaterialSymbols.Rounded.VerticalAlignTop) {
                     onMove(true)
                 }.takeUnless { isFirstInGroup },
                 QueueRowAction(MR.strings.action_move_to_top_all_for_series, MaterialSymbols.Rounded.VerticalAlignTop) {
                     onMoveSeries(true)
-                },
+                }.takeIf { hasSeriesActions },
                 QueueRowAction(MR.strings.action_move_to_bottom, MaterialSymbols.Rounded.VerticalAlignBottom) {
                     onMove(false)
                 }.takeUnless { isLastInGroup },
                 QueueRowAction(
                     MR.strings.action_move_to_bottom_all_for_series,
                     MaterialSymbols.Rounded.VerticalAlignBottom,
-                ) { onMoveSeries(false) },
+                ) { onMoveSeries(false) }.takeIf { hasSeriesActions },
                 QueueRowAction(MR.strings.action_cancel, MaterialSymbols.Rounded.Close, onCancel),
-                QueueRowAction(MR.strings.cancel_all_for_series, MaterialSymbols.Rounded.Cancel, onCancelSeries),
+                QueueRowAction(MR.strings.cancel_all_for_series, MaterialSymbols.Rounded.Cancel, onCancelSeries)
+                    .takeIf { hasSeriesActions },
             )
             entries.forEachIndexed { index, entry ->
                 // Moving and cancelling are split into their own groups.

@@ -6,8 +6,10 @@ import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineInspection
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationEngineStatus
 import app.katari.translation.api.engine.TranslationProviderId
+import app.katari.translation.api.engine.failure
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.preparation.TranslationUnavailableReason
@@ -58,8 +60,7 @@ class DefaultTranslationHostActionsTest {
 
         emissions.last().engines.single().status shouldBe TranslationEngineStatus.Unavailable(
             TranslationUnavailableReason.EngineUnavailable(
-                ENGINE_ID,
-                "Engine availability check timed out",
+                KNOWN_ENGINE.failure(TranslationEngineProblem.TimedOut),
             ),
         )
         collection.isCompleted shouldBe true

@@ -111,13 +111,18 @@ class HomeDestinations(
         is HomeDestination.StatisticsRecap -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Entry -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Chapter -> DestinationProfile.Of(destination.profileId)
+        is HomeDestination.ChapterWorkQueue ->
+            destination.profileId?.let(DestinationProfile::Of) ?: DestinationProfile.Any
         is HomeDestination.SourceMigrationReview -> migrationSessions.get(destination.sessionId)
-            ?.takeUnless { it.stage.isTerminal }
+            ?.takeIf { it.opensReview }
             ?.let { DestinationProfile.Of(it.profileId) }
         HomeDestination.Extensions,
         HomeDestination.Sources,
         HomeDestination.Settings,
+        HomeDestination.About,
         is HomeDestination.SourceSettings,
+        is HomeDestination.ViewedEntry,
+        is HomeDestination.RelatedEntry,
         HomeDestination.TranslationSettings,
         is HomeDestination.ViewerSettings,
         is HomeDestination.Translator,

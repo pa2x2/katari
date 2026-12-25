@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
@@ -55,12 +56,15 @@ import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.sheet.SheetSummaryList
+import app.katari.presentation.kit.surface.NoticeCard
+import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEditNotice
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEditTitle
 import eu.kanade.tachiyomi.ui.entry.merge.MergeLeaving
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -78,8 +82,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  *
  * Every change comes back through [onEditChange]. Once the edit differs from the merge it opened, the sheet no longer
  * closes by a swipe, a tap outside or back, and those and Cancel ask before dropping the changes. [confirmLabel] names
- * saving, which reads Unmerge when only the main title would be left. [onUnmerge] adds Unmerge at the start of the
- * buttons.
+ * saving, which reads Unmerge when only the main title would be left. An edit that couldn't be saved says why above its
+ * titles ([MergeEdit.notice]). [onUnmerge] adds Unmerge at the start of the buttons.
  *
  * In a merged entry's merge, the members its source supplies are locked: they show a lock in place of the grip and have
  * no menu, and nothing can be moved above the locked main title. The titles another merge holds are listed greyed in a
@@ -100,6 +104,7 @@ fun MergeEditorSheet(
     onOpenHolder: ((Long) -> Unit)? = null,
 ) {
     var askingToDiscard by rememberSaveable { mutableStateOf(false) }
+    val vocabulary = edit.main.entry.entry.type.entryTypePresentation().merge
     val listState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(listState, PaddingValues()) { from, to ->
         val fromIndex = edit.titles.indexOfFirst { it.id == from.key }
@@ -118,12 +123,13 @@ fun MergeEditorSheet(
     ) {
         Column {
             SheetHeader(title = title, actions = { GuideButton(page = "merged-entries/") })
+            edit.notice?.let { NoticeCard(it.message(edit, confirmLabel), NoticeTone.Warning) }
             // Above the list and the summary both, so the two start level beside each other
             RowGroupNote(
                 stringResource(
                     when (edit.kind) {
-                        MergeKind.PARTS -> MR.strings.merge_editor_summary
-                        MergeKind.VERSIONS -> MR.strings.merge_editor_summary_versions
+                        MergeKind.PARTS -> vocabulary.partsExplanation
+                        MergeKind.VERSIONS -> vocabulary.versionsExplanation
                     },
                 ),
             )
@@ -136,23 +142,24 @@ fun MergeEditorSheet(
                     val mainListed = edit.titles.any { it.id == edit.mainId }
                     edit.titles.forEachIndexed { index, mergeTitle ->
                         item(key = mergeTitle.id) {
-                            val range = edit.movableRange(mergeTitle.id)
+                            val reorder = edit.movableRange(mergeTitle.id)?.let {
+                                ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
+                                    onEditChange(edit.moved(index, to + it.first))
+                                }
+                            }
                             ReorderableRowGroupItem(
                                 state = reorderableState,
                                 key = mergeTitle.id,
                                 position = RowGroupPosition.of(index, edit.titles.size),
-                                enabled = range != null,
+                                reorder = reorder,
+                                enabled = reorder != null,
                                 selected = mergeTitle.id == edit.mainId,
                                 inSelectedCard = mainListed,
                             ) {
                                 MergeEditorRow(
                                     edit = edit,
                                     mergeTitle = mergeTitle,
-                                    position = range?.let {
-                                        ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
-                                            onEditChange(edit.moved(index, to + it.first))
-                                        }
-                                    },
+                                    position = reorder,
                                     onEditChange = onEditChange,
                                     onOpenTitle = onOpenTitle,
                                 )
@@ -201,6 +208,20 @@ fun MergeEditorSheet(
     }
 }
 
+@Composable
+private fun MergeEditNotice.message(edit: MergeEdit, confirmLabel: String): String = when (this) {
+    MergeEditNotice.NOT_SAVED -> stringResource(MR.strings.merge_editor_not_saved)
+    // A merge that exists already starts over from what it is now, so there is nothing to save until it is edited
+    MergeEditNotice.TITLES_CHANGED -> stringResource(
+        if (edit.titles.all { it.inMerge }) {
+            MR.strings.merge_editor_changed_start_over
+        } else {
+            MR.strings.merge_editor_changed_check
+        },
+        confirmLabel,
+    )
+}
+
 /** The merged entry the edit makes: its cover and name, which title they come from, and the pick of that title. */
 private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEdit) -> Unit) {
     item(key = "main-card") {
@@ -235,8 +256,10 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
             )
         }
     }
-    if (edit.mainChanged) {
-        item(key = "main-keeps") { InfoRow(text = stringResource(MR.strings.merge_editor_main_keeps)) }
+    if (edit.keepsUnderNewMain) {
+        item(key = "main-keeps") {
+            InfoRow(text = stringResource(edit.main.entry.entry.type.entryTypePresentation().merge.mainKeepsLabel))
+        }
     }
 }
 
@@ -248,7 +271,9 @@ private fun RowListScope.chapterListPreview(edit: MergeEdit) {
     if (edit.kind == MergeKind.VERSIONS) return
     val staying = edit.titles.filter { it.leaving == null }
     if (staying.none { it.previewChapters.isNotEmpty() }) return
-    item(key = "preview-header") { RowGroupHeader(stringResource(MR.strings.merge_editor_preview)) }
+    item(key = "preview-header") {
+        RowGroupHeader(stringResource(edit.main.entry.entry.type.entryTypePresentation().merge.listTitle))
+    }
     staying.forEachIndexed { index, mergeTitle ->
         item(key = "preview-${mergeTitle.id}") {
             RowGroupItem(position = RowGroupPosition.of(index, staying.size)) {
@@ -327,7 +352,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                             tone = ContentTone.Secondary,
                         )
                     } else {
-                        ReorderHandle(Modifier.draggableHandle(enabled = position != null), position = position)
+                        ReorderHandle(Modifier.draggableHandle(enabled = position != null))
                     }
                 },
                 trailing = if (mergeTitle.locked) {
@@ -355,7 +380,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                         text = mergeTitle.entry.entry.title,
                         modifier = Modifier.weight(1f, fill = false),
                         role = TextRole.ItemTitle,
-                        tone = if (leaving != null) ContentTone.Disabled else ContentTone.Inherit,
+                        tone = if (leaving != null) ContentTone.Secondary else ContentTone.Inherit,
                         // Beside a badge a title keeps to one line, so the row's buttons stay at its end
                         maxLines = if (badge != null) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
@@ -394,7 +419,7 @@ private fun TitleDetails(edit: MergeEdit, mergeTitle: MergeEditTitle) {
     Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
         if (mergeTitle.id == edit.readFirstId) {
             Text(
-                text = stringResource(MR.strings.merge_editor_read_first),
+                text = stringResource(presentation.merge.firstTitleLabel),
                 role = TextRole.Supporting,
                 tone = ContentTone.Primary,
                 maxLines = 1,
@@ -432,7 +457,7 @@ private fun TakenEntryRow(
     onOpenHolder: ((Long) -> Unit)?,
 ) {
     val entry = taken.entry
-    val tone = if (movingHere) ContentTone.Inherit else ContentTone.Disabled
+    val tone = if (movingHere) ContentTone.Inherit else ContentTone.Secondary
     CoverRow(
         cover = {
             EntryCover.Book(modifier = Modifier.fillMaxSize(), data = entry.coverData, frame = CoverFrame.Thumbnail)
@@ -477,7 +502,7 @@ private fun TakenEntryRow(
                 else -> stringResource(MR.strings.merge_editor_moving_here, taken.holderTitle)
             },
             role = TextRole.Supporting,
-            tone = if (movingHere) ContentTone.Primary else ContentTone.Disabled,
+            tone = if (movingHere) ContentTone.Primary else ContentTone.Secondary,
         )
     }
 }

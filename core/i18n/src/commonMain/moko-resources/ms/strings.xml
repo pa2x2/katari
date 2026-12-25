@@ -135,7 +135,6 @@
     <string name="show_chapter_number">Nombor bab</string>
     <string name="sort_by_source">Mengikut sumber</string>
     <string name="download_unread">Belum dibaca</string>
-    <string name="confirm_delete_chapters">Adakah anda pasti ingin memadamkan bab yang dipilih?</string>
     <string name="completed">Selesai</string>
     <string name="title">Tajuk</string>
     <string name="error_category_exists">Kategori dengan nama ini sudah wujud!</string>
@@ -168,8 +167,6 @@
     <string name="ext_trust">Dipercayai</string>
     <string name="ext_untrusted">Tidak dipercayai</string>
     <string name="action_uninstall">Nyahpasang</string>
-    <string name="untrusted_extension">Sambungan tak dipercayai</string>
-    <string name="untrusted_extension_message">Sambungan yang berniat jahat boleh membaca sebarang maklumat log masuk yang disimpan atau menjalankan kod secara sesuka hati. \n \nDengan mempercayai sambungan ini, anda menerima risiko tersebut.</string>
     <string name="pref_skip_read_chapters">Langkau bab yang sudah dibaca</string>
     <string name="pager_viewer">Muka surat</string>
     <string name="double_tap_anim_speed_0">Tiada animasi</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">Tiada bab seterusnya dijumpai</string>
     <string name="transition_no_previous">Tiada bab sebelumnya dijumpai</string>
     <string name="transition_pages_loading">Memuatkan muka surat…</string>
-    <string name="transition_pages_error">Gagal untuk memuatkan muka surat: %1$s</string>
     <string name="migration_dialog_what_to_include">Pilih data untuk disertakan</string>
     <string name="action_copy">Salin</string>
     <string name="pref_color_filter_mode">Mod turas warna campuran</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Ke belakang</string>
     <string name="action_webview_forward">Ke depan</string>
     <string name="action_refresh">Segar semula</string>
-    <string name="ext_obsolete">Yatim</string>
     <string name="pref_date_format">Format tarikh</string>
     <string name="paused">Dijeda</string>
     <string name="label_more">Lain-lain</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Mod atas bawah</string>
     <string name="tapping_inverted_horizontal">Mod kanan kiri</string>
     <string name="tapping_inverted_none">Tidak aktif</string>
-    <string name="unknown_author">Pengarang tidak diketahui</string>
     <string name="whats_new">Apa yang terbaharu</string>
     <string name="action_sort_date_added">Tarikh ditambah</string>
     <string name="action_global_search_query">Cari untuk \"%1$s\" menggunakan carian keseluruhan</string>
@@ -299,11 +293,8 @@
     <string name="chapter_settings">Tetapan bab</string>
     <string name="share_page_info">%1$s: %2$s, muka surat %3$d</string>
     <string name="action_search_settings">Carian tetapan</string>
-    <string name="manga_from_library">Dari pustaka</string>
-    <string name="pref_incognito_mode_summary">Menjeda sejarah membaca</string>
     <string name="pref_incognito_mode">Mod inkognito</string>
     <string name="pref_clear_history">Padamkan sejarah</string>
-    <string name="clear_history_confirmation">Anda pasti? Semua sejarah akan hilang.</string>
     <string name="clear_history_completed">Sejarah dipadamkan</string>
     <string name="action_next_page">Muka surat seterusnya</string>
     <string name="action_previous_page">Muka surat terdahulu</string>
@@ -344,7 +335,6 @@
     <string name="notification_incognito_text">Nyahdaya mod inkognito</string>
     <string name="automatic_background">Auto</string>
     <string name="cancel_all_for_series">Batalkan semua untuk siri ini</string>
-    <string name="error_no_match">Tiada padanan dijumpai</string>
     <string name="source_unsupported">Sumber tidak disokong</string>
     <string name="unread">Belum dibaca</string>
     <string name="date">Tarikh</string>
@@ -417,9 +407,6 @@
     <string name="action_close">Tutup</string>
     <string name="source_empty_screen">Tiada sumber ditemui</string>
     <string name="action_sort_unread_count">Bilangan belum dibaca</string>
-    <string name="action_sort_last_manga_update">Semakan kemas kini terakhir</string>
-    <string name="pref_reset_viewer_flags_summary">Menetapkan semula mod bacaan dan orientasi semua siri</string>
-    <string name="pref_reset_viewer_flags_success">Tetapan pembaca diset semula</string>
     <string name="pref_reset_viewer_flags">Set semula tetapan pembaca setiap siri</string>
     <string name="empty_screen">Hmm, ini agak menjanggalkan</string>
     <string name="pref_reset_viewer_flags_error">Tidak dapat set semula tetapan pembaca</string>
@@ -429,12 +416,9 @@
     <string name="pref_app_language">Bahasa aplikasi</string>
     <string name="theme_lavender">Lavender</string>
     <string name="description_placeholder">Tiada deskripsi</string>
-    <string name="delete_category_confirmation">Adakah anda ingin padam kategori \"%s\"?</string>
     <string name="internal_error">RalatDalam: semak log kerosakan untuk maklumat lanjut</string>
-    <string name="delete_category">Padam kategori</string>
     <string name="pref_user_agent_string">Untaian agen pengguna lalai</string>
     <string name="pref_reset_user_agent_string">Set semula untaian agen pengguna lalai</string>
-    <string name="action_remove_everything">Buang semuanya</string>
     <string name="appwidget_unavailable_locked">Widget tidak tersedia apabila kekunci aplikasi digunakan</string>
     <string name="appwidget_updates_description">Lihat kemas kini terkini entri pustaka anda</string>
     <string name="update_already_running">Kemas kini sedang berjalan</string>
@@ -443,14 +427,12 @@
     <string name="are_you_sure">Adakah anda pasti?</string>
     <string name="multi_lang">Pelbagai</string>
     <string name="updates_last_update_info">Terakhir pustaka dikemas kini: %s</string>
-    <string name="remove_manga">Anda akan membuang \"%s\" ini daripada pustaka anda</string>
     <string name="popular">Popular</string>
     <string name="action_search_hint">Cari…</string>
     <string name="pref_reader_summary">Mod membaca, paparan, navigasi</string>
     <string name="pref_backup_summary">Sandaran manual &amp; automatik, ruang storan</string>
     <string name="crash_screen_title">Aduhai!</string>
     <string name="crash_screen_restart_application">Mulakan semula aplikasi</string>
-    <string name="pref_browse_summary">Sumber, sambungan, carian keseluruhan</string>
     <string name="unknown_title">Tajuk tidak diketahui</string>
     <string name="invalid_location">Lokasi tidak sah: %s</string>
     <string name="error_user_agent_string_invalid">Untaian agen pengguna tidak sah</string>
@@ -503,7 +485,6 @@
     <string name="onboarding_storage_selected_folder">Folder yang dipilih: %s</string>
     <string name="pref_relative_format">Cap masa relatif</string>
     <string name="pref_relative_format_summary">\"%1$s bukannya %2$s\"</string>
-    <string name="manga_interval_expected_update">Bab baharu dijangkakan akan keluar sekitar %1$s, semakan setiap %2$s.</string>
     <string name="file_null_uri_error">Tiada fail dipilih</string>
     <string name="onboarding_permission_install_apps">Pasang kebenaran aplikasi</string>
     <string name="onboarding_permission_ignore_battery_opts">Penggunaan bateri latar belakang</string>
@@ -518,7 +499,6 @@
     <string name="onboarding_permission_install_apps_description">Untuk pasang sumber sambungan.</string>
     <string name="onboarding_permission_action_grant">Benarkan</string>
     <string name="onboarding_permission_notifications_description">Dapatkan pemberitahuan untuk kemas kini pustaka dan banyak lagi.</string>
-    <string name="ext_revoke_trust">Batalkan sambungan dipercayakan yang tidak diketahui</string>
     <string name="manga_interval_expected_update_soon">Tidak lama lagi</string>
     <string name="scanlator">Scanlator</string>
     <string name="exclude_scanlators">Kecualikan scanlator</string>
@@ -546,7 +526,6 @@
     <string name="action_add_anyway">Tambah sahaja</string>
     <string name="pref_display_profile">Paparan profil tersuai</string>
     <string name="theme_monochrome">Monokrom</string>
-    <string name="pref_display_images_description">Memaparkan imej dalam huraian manga</string>
     <string name="pref_security">Keselamatan</string>
     <string name="pref_telemetry">Analitik dan Log Ranap</string>
     <string name="telemetry_summary">Menghantar log ranap dan analisa akan membolehkan kami untuk mengenal pasti dan membetulkan isu, meningkatkan prestasi dan menjadikan kemas kini masa hadapan lebih berkait dengan keperluan anda</string>
@@ -566,7 +545,6 @@
     <string name="library_list">Senarai Pustaka</string>
     <string name="library_exported">Pustaka Dieksport</string>
     <string name="clear_database_text">Anda akan mengeluarkan entri-entri daripada pangkalan data</string>
-    <string name="pref_incognito_mode_extension_summary">Jeda membaca sejarah untuk lanjutan</string>
     <string name="author">Pengarang</string>
     <string name="artist">Artis</string>
     <string name="possible_duplicates_title">Kemungkinan pendua</string>
@@ -612,8 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Memproses…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL indeks gudang</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Adakah anda ingin menambah gudang sambungan berikut?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Buang gudang sambungan</string>
-    <string name="extensionStoresScreen.deleteStore.body">Adakah anda ingin membuang gudang sambungan \"%1$s\" (%2$s)?</string>
     <string name="pref_vertical_navigator">Guna pengemudi bab menegak dalam</string>
     <string name="pref_vertical_navigator_height">Tinggi pengemudi menegak</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Letak pengemudi menegak pada sebelah kiri</string>

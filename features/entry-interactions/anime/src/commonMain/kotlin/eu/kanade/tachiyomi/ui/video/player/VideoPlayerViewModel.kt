@@ -16,7 +16,7 @@ import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
-import app.katari.entry.interactions.anime.state.resumePositionMs
+import app.katari.entry.interactions.anime.state.placeIn
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.isAdded
 import app.katari.entry.interactions.anime.stream.servedOnDevice
@@ -29,17 +29,21 @@ import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.runtime.usage.interceptor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
@@ -56,6 +60,8 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
 import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerOnlineSubtitles
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
+import eu.kanade.tachiyomi.ui.video.player.quality.pickedQuality
+import eu.kanade.tachiyomi.ui.video.player.quality.selectionFor
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSwitchFailure
 import eu.kanade.tachiyomi.ui.video.player.recovery.isUnofferedPick
@@ -112,7 +118,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.domain.entry.model.PlayerQualityMode
-import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -128,6 +134,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceInfoNames
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val PRELOAD_MAX_AGE_MS = 30_000L
@@ -138,6 +145,7 @@ internal class VideoPlayerViewModel(
     private val playbackPreferencesRepository: PlaybackPreferencesRepository,
     private val entryChapterRepository: EntryChapterRepository,
     private val getEntryWithChapters: GetEntryWithChapters,
+    private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryRepository: EntryRepository,
     private val sourceNames: SourceInfoNames,
     mergedMemberExpansionRepository: MergedMemberExpansionRepository,
@@ -147,6 +155,8 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    private val missingSources: ViewedMissingSources,
+    internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
@@ -164,6 +174,7 @@ internal class VideoPlayerViewModel(
     subtitleSearch: SubtitleSearch,
     subtitleTargets: SubtitleTargetLookup,
     internal val sessionReport: ReadingSessionReport,
+    singleTitles: ViewedSingleTitles,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -172,6 +183,8 @@ internal class VideoPlayerViewModel(
 
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
+
+    val singleTitle = singleTitles.start(viewModelScope)
 
     /** Counts the watched player's requests for its stream as the session's waits on its source. */
     val streamRequests: Interceptor = sessionReport.sourceWait.interceptor()
@@ -266,9 +279,15 @@ internal class VideoPlayerViewModel(
     var playbackPersistence: Job? = null
         private set
     private val preferencesMutex = Mutex()
-    private var visibleEntryId: Long = INVALID_ID
+
+    /** The title the player was opened for, as the library shows it. */
+    var visibleEntryId: Long = INVALID_ID
+        private set
     private var ownerEntryId: Long = INVALID_ID
-    private var chapterId: Long = INVALID_ID
+
+    /** The episode on screen, or the first one while it opens. */
+    var chapterId: Long = INVALID_ID
+        private set
     private var bypassMerge: Boolean = false
     private var sessionPlaybackSpeed: PlaybackSpeed =
         savedState.get<Int>(SESSION_PLAYBACK_SPEED_KEY)?.let(PlaybackSpeed::nearest) ?: PlaybackSpeed.NORMAL
@@ -400,13 +419,14 @@ internal class VideoPlayerViewModel(
             val member = runCatching { entryRepository.getEntryById(chapter?.entryId ?: ownerEntryId) }.getOrNull()
             member?.let { sessionReport.sourceKnown(it.source) }
             val visible = runCatching { entryRepository.getEntryById(entryId) }.getOrNull()
-            loadingSourceName = member?.let { sourceNames.of(it.source) }
+            val single = visible != null && singleTitle.open(visible)
+            loadingSourceName = member?.let(sourceNames::of)
             val heading = headingTitles(visible = visible, member = member)
             loadingState = State.Loading(
                 title = heading.title,
                 memberTitle = heading.memberTitle,
-                episodeName = chapter?.name,
-                episodeNumber = chapter?.chapterNumber ?: -1.0,
+                episodeName = chapter?.name?.takeUnless { single },
+                episodeNumber = chapter?.numberLabel,
             )
             if (mutableState.value is State.Loading) mutableState.value = loadingState
             resolvePlayback(initial = true, preservePositionMs = start?.coerceAtLeast(0L))
@@ -444,17 +464,27 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun applySourceSelection(selection: PlaybackSelection) {
+    /**
+     * Plays on from [selection], keeping [quality] for the title, the one its stream or source quality stands for when
+     * the viewer picked that. An empty selection drops the title's own dub, server, stream and quality for the ones
+     * Katari picks.
+     */
+    fun applySourceSelection(selection: PlaybackSelection, quality: VideoAdaptiveQualityPreference? = null) {
         val current = settledReady() ?: return
+        val pickedQuality = quality ?: current.playback.displayedPlaybackData
+            .pickedQuality(from = current.playback.persistedSourceSelection, picked = selection)
         previewSelectionJob?.cancel()
         applySelectionJob?.cancel()
         // A server the viewer picks is the one they want to see fail, if it does.
         serverFallback =
-            ServerFallback(explicitPick = selection.serverKey != current.playback.sourceSelection.serverKey)
+            ServerFallback(
+                explicitPick = selection.serverKey != null &&
+                    selection.serverKey != current.playback.sourceSelection.serverKey,
+            )
         applySelectionJob = viewModelScope.launch {
             val preservedSubtitle = current.playback.currentSubtitle
             // The quality is the viewer's to keep; the dub, server and stream are saved only once they play.
-            updatePlaybackPreferences(current.ownerEntryId) { it.copy(sourceQualityKey = selection.sourceQualityKey) }
+            saveQualityPick(current.ownerEntryId, selection, pickedQuality)
             if (!isActive) return@launch
             resolvePlayback(
                 selection = selection,
@@ -465,6 +495,17 @@ internal class VideoPlayerViewModel(
                 showLoading = false,
                 requestedSubtitle = preservedSubtitle,
             )
+        }
+    }
+
+    private suspend fun saveQualityPick(
+        entryId: Long,
+        selection: PlaybackSelection,
+        quality: VideoAdaptiveQualityPreference?,
+    ) {
+        updatePlaybackPreferences(entryId) { saved ->
+            val kept = saved.copy(sourceQualityKey = selection.sourceQualityKey)
+            quality?.let(kept::withAdaptiveQuality) ?: kept
         }
     }
 
@@ -628,7 +669,7 @@ internal class VideoPlayerViewModel(
         }
         loadJob = viewModelScope.launch {
             // The quality is the viewer's to keep; the dub, server and stream are saved only once they play.
-            updatePlaybackPreferences(ownerEntryId) { it.copy(sourceQualityKey = selection.sourceQualityKey) }
+            saveQualityPick(ownerEntryId, selection, listed.pickedQuality(from = listedSelection, picked = selection))
             resolvePlayback(
                 selection = selection,
                 pickedFrom = listedSelection,
@@ -639,16 +680,21 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun selectAdaptiveQuality(preference: VideoAdaptiveQualityPreference) {
+    /**
+     * Plays the title in [preference] from now on. A height the playing stream has no variant of switches to a stream
+     * or source quality that has it, going on at the same place.
+     */
+    fun selectQuality(preference: VideoAdaptiveQualityPreference) {
         val current = mutableState.value as? State.Ready ?: return
+        current.playback.selectionFor(preference)?.let { selection ->
+            applySourceSelection(selection, preference)
+            return
+        }
         mutableState.value = current.copy(
             playback = current.playback.copy(currentAdaptiveQuality = preference),
         )
         viewModelScope.launch {
-            persistPlaybackPreferences(
-                entryId = current.ownerEntryId,
-                adaptiveQuality = preference,
-            )
+            updatePlaybackPreferences(current.ownerEntryId) { it.withAdaptiveQuality(preference) }
         }
     }
 
@@ -663,10 +709,10 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun updateAdaptiveQualities(options: List<VideoAdaptiveQualityOption>) {
+    fun updateVariantHeights(heights: List<Int>) {
         val current = mutableState.value as? State.Ready ?: return
         mutableState.value = current.copy(
-            playback = current.playback.copy(adaptiveQualities = options),
+            playback = current.playback.copy(variantHeights = heights),
         )
     }
 
@@ -685,25 +731,25 @@ internal class VideoPlayerViewModel(
      * Puts the title's player settings back to the defaults and plays on with them, returning what they were for
      * [restorePlayerSettings]; null while an episode is opening, when there is nothing to reset.
      */
-    fun resetPlayerSettings(): PlayerSettingsSnapshot? {
-        val current = settledReady() ?: return null
+    suspend fun resetPlayerSettings(): PlayerSettingsSnapshot? {
+        val ownerEntryId = settledReady()?.ownerEntryId ?: return null
+        val savedSubtitleKey = playbackPreferencesRepository.getByEntryId(ownerEntryId)?.subtitleKey
+        val current = settledReady()?.takeIf { it.ownerEntryId == ownerEntryId } ?: return null
         val before = PlayerSettingsSnapshot(
             playbackSpeed = sessionPlaybackSpeed,
             audioTrackKey = sessionAudioTrackKey,
-            adaptiveQuality = current.playback.currentAdaptiveQuality,
             subtitle = current.playback.currentSubtitle,
+            subtitleKey = savedSubtitleKey,
             pictureFraming = current.playback.pictureFraming,
-            sourceSelection = current.playback.persistedSourceSelection,
         )
         applyPlayerSettings(
             current,
             PlayerSettingsSnapshot(
                 playbackSpeed = defaultPlaybackSpeed,
                 audioTrackKey = null,
-                adaptiveQuality = VideoAdaptiveQualityPreference.Auto,
-                subtitle = VideoPlayerSubtitleSelection.Default,
+                subtitle = resolvePersistedSubtitleSelection(null, current.playback.subtitles),
+                subtitleKey = null,
                 pictureFraming = PictureFraming.Fit,
-                sourceSelection = PlaybackSelection(),
             ),
         )
         return before
@@ -715,8 +761,6 @@ internal class VideoPlayerViewModel(
     }
 
     private fun applyPlayerSettings(current: State.Ready, settings: PlayerSettingsSnapshot) {
-        previewSelectionJob?.cancel()
-        applySelectionJob?.cancel()
         sessionPlaybackSpeed = settings.playbackSpeed
         savedState[SESSION_PLAYBACK_SPEED_KEY] = settings.playbackSpeed.hundredths
         sessionAudioTrackKey = settings.audioTrackKey
@@ -724,28 +768,13 @@ internal class VideoPlayerViewModel(
             playback = current.playback.copy(
                 sessionPlaybackSpeed = settings.playbackSpeed,
                 currentAudioTrackKey = settings.audioTrackKey,
-                currentAdaptiveQuality = settings.adaptiveQuality,
                 currentSubtitle = settings.subtitle,
-                preview = VideoPlaybackPreviewState(),
                 pictureFraming = settings.pictureFraming,
             ),
         )
-        applySelectionJob = viewModelScope.launch {
-            persistPlaybackPreferences(
-                entryId = current.ownerEntryId,
-                sourceSelection = settings.sourceSelection,
-                adaptiveQuality = settings.adaptiveQuality,
-                subtitleKey = subtitlePreferenceKey(settings.subtitle),
-                updateSubtitleKey = true,
-            )
+        viewModelScope.launch {
+            updatePlaybackPreferences(current.ownerEntryId) { it.copy(subtitleKey = settings.subtitleKey) }
             updatePlaybackPreferences(current.visibleEntryId) { it.copy(pictureFraming = settings.pictureFraming) }
-            if (!isActive) return@launch
-            resolvePlayback(
-                selection = settings.sourceSelection,
-                preservePositionMs = current.resumePositionMs,
-                showLoading = false,
-                requestedSubtitle = settings.subtitle,
-            )
         }
     }
 
@@ -829,12 +858,7 @@ internal class VideoPlayerViewModel(
             )
         }
         viewModelScope.launch {
-            persistPlaybackPreferences(
-                entryId = current.ownerEntryId,
-                adaptiveQuality = current.playback.currentAdaptiveQuality,
-                subtitleKey = subtitlePreferenceKey(selection),
-                updateSubtitleKey = true,
-            )
+            updatePlaybackPreferences(current.ownerEntryId) { it.copy(subtitleKey = subtitlePreferenceKey(selection)) }
         }
     }
 
@@ -1283,7 +1307,7 @@ internal class VideoPlayerViewModel(
         // Episodes of excluded scanlators are left out, as the manga reader leaves their chapters out, except the one
         // playing, which may have been opened directly
         val shownEpisodeIds = getEntryWithChapters
-            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, applyScanlatorFilter = true)
+            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, leaveOutHidden = true)
             .mapTo(hashSetOf(), EntryChapter::id)
         val episodes = allEpisodes.filter { it.id in shownEpisodeIds || it.id == playingEpisodeId }
         val memberIds = episodes.map(EntryChapter::entryId).distinct()
@@ -1291,15 +1315,13 @@ internal class VideoPlayerViewModel(
         val memberEntries = memberIds.associateWith { memberId ->
             runCatching { entryRepository.getEntryById(memberId) }.getOrNull() ?: fallbackEntries[memberId]
         }
-        val memberTitleById = memberEntries.mapValues { (_, member) -> member?.displayTitle.orEmpty() }
-        val memberSourceIds = memberEntries.mapNotNull { (memberId, member) -> member?.let { memberId to it.source } }
-        val memberSourceNameById = if (memberSourceIds.map { it.second }.distinct().size > 1) {
-            memberSourceIds.associate { (memberId, sourceId) ->
-                memberId to sourceNames.of(sourceId)
-            }
-        } else {
-            emptyMap()
+        val memberTitleById = memberEntries.mapValues { (_, member) ->
+            member?.let { entryMergeNavigationFeature.ownTitle(it) }.orEmpty()
         }
+        val memberSourceNameById = memberEntries.values.filterNotNull()
+            .takeIf { members -> members.distinctBy(Entry::source).size > 1 }
+            .orEmpty()
+            .associate { it.id to sourceNames.of(it) }
         val playbackStateByEpisodeId = memberIds
             .flatMap { memberId -> entryProgressRepository.getByEntryId(memberId) }
             .mapNotNull { state -> state.chapterId?.let { it to state } }
@@ -1351,6 +1373,7 @@ internal class VideoPlayerViewModel(
         pickedFrom: PlaybackSelection? = null,
         fallback: ServerFallback = ServerFallback(),
         explicitStreamPick: Boolean = false,
+        pickedQuality: VideoAdaptiveQualityPreference? = null,
     ) {
         val current = settledReady() ?: return
         applySelectionJob?.cancel()
@@ -1371,6 +1394,7 @@ internal class VideoPlayerViewModel(
         )
         episodeChangeJob = viewModelScope.launch {
             val targetChapter = entryChapterRepository.getChapterById(targetEpisodeId)
+            selection?.let { saveQualityPick(targetChapter?.entryId ?: targetOwnerEntryId, it, pickedQuality) }
             resolvePlayback(
                 selection = selection,
                 pickedFrom = pickedFrom,
@@ -1431,6 +1455,7 @@ internal class VideoPlayerViewModel(
             pickedFrom = listed,
             fallback = fallback,
             explicitStreamPick = selection.streamKey != null && selection.streamKey != listed.streamKey,
+            pickedQuality = failed.choices.pickedQuality(from = listed, picked = selection),
         )
     }
 
@@ -1448,9 +1473,13 @@ internal class VideoPlayerViewModel(
     /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
     private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
         val problem = reason.toProblem()
-        val cause = (reason as? ResolveVideoStream.Reason.StreamFetchFailed)?.cause ?: return problem
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
-        return problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, cause))
+        return when (reason) {
+            ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
+            is ResolveVideoStream.Reason.StreamFetchFailed ->
+                problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, reason.cause))
+            else -> problem
+        }
     }
 
     private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
@@ -1493,23 +1522,29 @@ internal class VideoPlayerViewModel(
         playbackRevision: Long,
         serverNotice: ServerFallbackNotice? = null,
     ): State.Ready {
-        val resumePositionMs = preservePositionMs
-            ?: entryProgressRepository.get(
-                result.ownerEntry.id,
-                "",
-                result.chapter.progressResourceKey,
-            )?.resumePositionMs
-            ?: 0L
         val episodeDrawerData = resolveEpisodeDrawerData(
             entry = result.visibleEntry,
             ownerEntry = result.ownerEntry,
             playingEpisodeId = result.chapter.id,
         )
+        val savedProgress = entryProgressRepository.get(
+            result.ownerEntry.id,
+            "",
+            result.chapter.progressResourceKey,
+        ).takeIf { preservePositionMs == null }
+        val savedPlaceMs = savedProgress?.placeIn(episodeDrawerData.playbackStateByChapterId.values) ?: 0L
         val effectiveEntry = if (bypassMerge) result.ownerEntry else result.visibleEntry
+        val now = Clock.System.now().toEpochMilliseconds()
         val childWindow = episodeDrawerData.chapters
-            .episodeWindow(effectiveEntry, result.chapter.id, episodeDrawerData.isShown, episodeDrawerData.reading)
+            .episodeWindow(
+                effectiveEntry,
+                result.chapter.id,
+                episodeDrawerData.isShown,
+                episodeDrawerData.reading,
+                now = now,
+            )
             ?: EntryChildWindow(current = result.chapter)
-        val chapterListItems = buildVideoPlayerEpisodeDisplayData(
+        val episodeDisplay = buildVideoPlayerEpisodeDisplayData(
             entry = episodeDrawerData.entry,
             chapters = episodeDrawerData.chapters,
             memberIds = episodeDrawerData.memberIds,
@@ -1522,7 +1557,8 @@ internal class VideoPlayerViewModel(
             allChapters = episodeDrawerData.allChapters,
             childListFeature = childListFeature,
             reading = episodeDrawerData.reading,
-        ).chapterListItems
+            now = now,
+        )
         // A preloaded episode read the title's preferences before the latest framing was saved.
         val pictureFraming = (mutableState.value as? State.Ready)
             ?.takeIf { it.visibleEntryId == result.visibleEntry.id }
@@ -1564,19 +1600,21 @@ internal class VideoPlayerViewModel(
             reading = episodeDrawerData.reading,
             memberTitleById = episodeDrawerData.memberTitleById,
             playbackStateByChapterId = episodeDrawerData.playbackStateByChapterId,
-            chapterListItems = chapterListItems,
+            chapterListItems = episodeDisplay.chapterListItems,
+            playingGroupId = episodeDisplay.playingGroupId,
             sourceAvailable = true,
             childWebView = childWebView,
             entryTitle = heading.title.orEmpty(),
             memberTitle = heading.memberTitle,
-            chapterName = result.chapter.name,
+            episodeName = result.chapter.name.takeIf { singleTitle.title.value == null },
             streamLabel = playback.currentStreamLabel,
             streamUrl = playback.currentStream.resolvedRequest.url,
             stream = playback.currentStream,
             streamSource = result.source,
             playback = playback,
             picture = picture,
-            resumePositionMs = resumePositionMs,
+            resumePositionMs = preservePositionMs ?: savedPlaceMs,
+            watchedPlaceMs = savedPlaceMs.takeIf { it > 0L && savedProgress?.completed == true },
             isSourceSwitching = isSourceSwitching,
             playbackRevision = playbackRevision,
             engineRun = sessionEngineRun
@@ -1590,9 +1628,10 @@ internal class VideoPlayerViewModel(
      * What the heading names: the entry the library shows, so a merged entry's series rather than its member, and the
      * member when its title differs. Played on its own, outside the merge, the member is the title.
      */
-    private fun headingTitles(visible: Entry?, member: Entry?): HeadingTitles {
+    private suspend fun headingTitles(visible: Entry?, member: Entry?): HeadingTitles {
         val title = (if (bypassMerge) member else visible ?: member)?.displayTitle
-        return HeadingTitles(title = title, memberTitle = member?.displayTitle?.takeIf { it != title })
+        val memberTitle = member?.let { if (bypassMerge) it.displayTitle else entryMergeNavigationFeature.ownTitle(it) }
+        return HeadingTitles(title = title, memberTitle = memberTitle?.takeIf { it != title })
     }
 
     private data class HeadingTitles(val title: String?, val memberTitle: String?)
@@ -1695,33 +1734,6 @@ internal class VideoPlayerViewModel(
             ?.result
     }
 
-    private suspend fun persistPlaybackPreferences(
-        entryId: Long,
-        sourceSelection: PlaybackSelection? = null,
-        adaptiveQuality: VideoAdaptiveQualityPreference? = null,
-        subtitleKey: String? = null,
-        updateSubtitleKey: Boolean = false,
-    ) {
-        updatePlaybackPreferences(entryId) { existingPreferences ->
-            val resolvedSourceSelection = sourceSelection ?: PlaybackSelection(
-                dubKey = existingPreferences.dubKey,
-                serverKey = existingPreferences.serverKey,
-                streamKey = existingPreferences.streamKey,
-                sourceQualityKey = existingPreferences.sourceQualityKey,
-            )
-            val resolvedAdaptiveQuality = adaptiveQuality ?: existingPreferences.toAdaptiveQualityPreference()
-            existingPreferences.copy(
-                dubKey = resolvedSourceSelection.dubKey,
-                serverKey = resolvedSourceSelection.serverKey,
-                streamKey = resolvedSourceSelection.streamKey,
-                sourceQualityKey = resolvedSourceSelection.sourceQualityKey,
-                subtitleKey = if (updateSubtitleKey) subtitleKey else existingPreferences.subtitleKey,
-                playerQualityMode = resolvedAdaptiveQuality.toPlayerQualityMode(),
-                playerQualityHeight = resolvedAdaptiveQuality.heightOrNull(),
-            )
-        }
-    }
-
     // Each save changes some of the title's preferences and keeps the rest, so saves made at once mustn't interleave.
     private suspend fun updatePlaybackPreferences(entryId: Long, update: (PlaybackPreferences) -> PlaybackPreferences) {
         preferencesMutex.withLock {
@@ -1749,9 +1761,9 @@ internal class VideoPlayerViewModel(
 
     sealed interface State {
         /**
-         * [title] and [episodeName] are null until the episode being opened has been read, and [episodeNumber] is
-         * negative while unknown, as an [EntryChapter]'s is. [step] says what the
-         * player waits for; once the source has listed them, [choices] are its other dubs, servers, streams and
+         * [title] and [episodeName] are null until the episode being opened has been read, the second for good when
+         * the title is always one episode, and [episodeNumber] is negative while unknown, as an [EntryChapter]'s is.
+         * [step] says what the player waits for; once the source has listed them, [choices] are its other dubs, servers, streams and
          * qualities, which the viewer may switch to instead of waiting, and [failedServerKeys] the servers that
          * failed so far.
          */
@@ -1759,7 +1771,7 @@ internal class VideoPlayerViewModel(
             val title: String? = null,
             val memberTitle: String? = null,
             val episodeName: String? = null,
-            val episodeNumber: Double = -1.0,
+            val episodeNumber: String? = null,
             val step: LoadingStep? = null,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),
@@ -1780,12 +1792,15 @@ internal class VideoPlayerViewModel(
             val memberTitleById: Map<Long, String>,
             val playbackStateByChapterId: Map<Long, EntryProgressState>,
             val chapterListItems: List<VideoPlayerEpisodeListEntry>,
+            /** The group the playing episode is listed in; null when the entry no longer lists it. */
+            val playingGroupId: ChapterGroupId?,
             val sourceAvailable: Boolean,
             val childWebView: EntryChildWebViewResolution.Available?,
             val entryTitle: String,
             /** The merged member the episode comes from, when its title isn't [entryTitle]. */
             val memberTitle: String?,
-            val chapterName: String,
+            /** Null for a title that is always one episode, whose only episode has no name worth showing. */
+            val episodeName: String?,
             val streamLabel: String,
             val streamUrl: String,
             val stream: VideoStream,
@@ -1795,6 +1810,8 @@ internal class VideoPlayerViewModel(
             /** The series' upscaling, scaling filter and sharpening. */
             val picture: PictureEnhancementBindings,
             val resumePositionMs: Long,
+            /** Where an episode that counts as watched already went on from, null for any other start. */
+            val watchedPlaceMs: Long?,
             val isSourceSwitching: Boolean = false,
             val playbackRevision: Long = 0L,
             val episodeChange: EpisodeChange? = null,
@@ -1818,8 +1835,9 @@ internal class VideoPlayerViewModel(
             val canPlayNext: Boolean
                 get() = nextChapterId != null && episodeChange !is EpisodeChange.Loading
 
-            val playingGroupId: ChapterGroupId
-                get() = childWindow.current.groupId
+            /** Whether there are other episodes to list, which a title that is always one episode never has. */
+            val listsEpisodes: Boolean
+                get() = episodeName != null
         }
 
         /**
@@ -1833,7 +1851,7 @@ internal class VideoPlayerViewModel(
             val memberTitle: String?,
             val episodeName: String?,
             /** Negative while unknown, as an [EntryChapter]'s is. */
-            val episodeNumber: Double,
+            val episodeNumber: String?,
             val webView: EntryChildWebViewResolution.Available?,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),

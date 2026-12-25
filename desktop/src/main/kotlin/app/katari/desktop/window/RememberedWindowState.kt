@@ -14,7 +14,7 @@ import java.awt.Rectangle
 import kotlin.math.roundToInt
 
 /**
- * The window's state, opened where [preferences] last saw it and saved there as it changes. A window saved on no
+ * A window's state, opened where [preferences] last saw the app's window ([SavesWindowState]). A window saved on no
  * screen there is now opens where the window manager puts it, and the first start opens a window sized to the main
  * screen. A window saved maximized opens at the bounds it takes maximized: Compose sizes a window before it shows it
  * and maximizes it after, so at its floating size its first frames would be laid out for that size, and laid out again
@@ -22,10 +22,10 @@ import kotlin.math.roundToInt
  * desktop windows in AWT's units, one dp each.
  */
 @Composable
-fun rememberSavedWindowState(preferences: WindowPreferences): WindowState {
+internal fun rememberOpeningWindowState(preferences: WindowPreferences): WindowState =
     // Made once for the window: the graph hands out a new preferences object each time it is asked, and a new state
     // would put the window back as it was saved, out of full screen
-    val state = remember {
+    remember {
         val saved = preferences.floatingBounds.get()
         if (preferences.maximized.get()) {
             val maximized = maximizedBounds(saved)
@@ -47,6 +47,10 @@ fun rememberSavedWindowState(preferences: WindowPreferences): WindowState {
             size = DpSize(size.width.dp, size.height.dp),
         )
     }
+
+/** Saves where the app's window is to [preferences] as [state] changes, for the next start to open it there. */
+@Composable
+internal fun SavesWindowState(state: WindowState, preferences: WindowPreferences) {
     LaunchedEffect(state) {
         snapshotFlow { Triple(state.placement, state.position, state.size) }.collect { (placement, position, size) ->
             if (state.isMinimized) return@collect
@@ -66,7 +70,6 @@ fun rememberSavedWindowState(preferences: WindowPreferences): WindowState {
             }
         }
     }
-    return state
 }
 
 private fun firstStartSize(): Rectangle {

@@ -11,15 +11,18 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionDestinationSlot
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionItem
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadingIndicator
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionUiModel
+import app.katari.entry.viewer.chrome.ui.transition.lockedTransitionChild
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -33,10 +36,36 @@ internal val LocalBookDocumentChapterTransitionMode = staticCompositionLocalOf {
 }
 
 /** Titles of the reader's chapter groups, provided around the reader surface like the transition mode. */
-internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { emptyMap<ChapterGroupId, String>() }
+internal val LocalBookDocumentChapterGroupTitles =
+    staticCompositionLocalOf { emptyMap<ChapterGroupId, ChapterGroupTitle>() }
+
+/**
+ * The chapters locked at their source after a chapter, by its ID, before the next one reading reaches, provided around
+ * the reader surface like the transition mode.
+ */
+internal val LocalBookDocumentLockedChapters = staticCompositionLocalOf<
+    (
+        Long,
+    ) -> List<EntryChapter>,
+    > { { emptyList() } }
+
+/**
+ * Opens the page at its source of a chapter locked there, where the reader's host has a web view, provided around the
+ * reader like the transition mode.
+ */
+internal val LocalBookDocumentOpenLockedChapter = staticCompositionLocalOf<((EntryChapter) -> Unit)?> { null }
+
+/** Whether chapters say their language, as those of an entry in several do, provided around the reader surface too. */
+internal val LocalBookDocumentShowsLanguages = staticCompositionLocalOf { false }
 
 /** Whether the entry being read is completed, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
+
+/**
+ * What stands in for the last boundary of a title that is always one chapter, which has none before its start; null
+ * for a series. Provided around the reader surface like the transition mode.
+ */
+internal val LocalBookDocumentSingleTitleEnd = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
 
 /**
  * Opens a source's sign-in page, where the reader's host has a web view, provided around the reader like the transition
@@ -80,9 +109,16 @@ internal fun BookDocumentChapterTransition(
 ) {
     val displayMode = LocalBookDocumentChapterTransitionMode.current
     val isPreparing = loadState is BookDocumentChapterLoadState.Loading
-    val chapterGap = boundaryChapterGap(transition)
+    val lockedAfter = LocalBookDocumentLockedChapters.current
+    // Reading skips the locked chapters between the two, which follow the earlier of them
+    val skippedLocked = when (direction) {
+        EntryChildDirection.NEXT -> transition.to?.let { lockedAfter(transition.from.id) }
+        EntryChildDirection.PREVIOUS -> transition.to?.let { lockedAfter(it.id) }
+    }.orEmpty()
+    // The locked chapters between them are counted apart, as skipped for their lock rather than missing
+    val chapterGap = (boundaryChapterGap(transition) - skippedLocked.size).coerceAtLeast(0)
 
-    if (rendersCompactHiddenBoundary(displayMode, transition, loadState, chapterGap)) {
+    if (rendersCompactHiddenBoundary(displayMode, transition, loadState, chapterGap + skippedLocked.size)) {
         if (isPreparing) {
             Box(modifier = modifier, contentAlignment = Alignment.Center) {
                 ReaderEntryChildTransitionLoadingIndicator(
@@ -99,8 +135,12 @@ internal fun BookDocumentChapterTransition(
         transition.from.enteredGroupTitle(to, LocalBookDocumentChapterGroupTitles.current)
     }
     val entryCompleted = LocalBookDocumentEntryCompleted.current
-    val current = transition.from.toTransitionItem()
-    val destination = transition.to?.toTransitionItem()
+    val showsLanguages = LocalBookDocumentShowsLanguages.current
+    val current = transition.from.toTransitionItem(showsLanguages)
+    val destination = transition.to?.toTransitionItem(showsLanguages)
+    val fix = (loadState as? BookDocumentChapterLoadState.Failed)?.missingSource?.let {
+        missingSourceFix(it, onFixed = { onRetry?.invoke() })
+    }
     val sharedLoadState = when (loadState) {
         null -> ReaderEntryChildTransitionLoadState.Idle
         BookDocumentChapterLoadState.Loading -> ReaderEntryChildTransitionLoadState.Loading(
@@ -110,8 +150,11 @@ internal fun BookDocumentChapterTransition(
             val signIn = loadState.signIn
             val openSignIn = LocalBookDocumentSignIn.current
             ReaderEntryChildTransitionLoadState.Failed(
-                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: loadState.message,
+                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
+                    ?: fix?.message
+                    ?: loadState.message,
                 onSignIn = signIn?.let { page -> openSignIn?.let { open -> { open(page) } } },
+                fix = fix?.action,
             )
         }
     }
@@ -123,6 +166,7 @@ internal fun BookDocumentChapterTransition(
             bottomChild = current,
             fallbackLabel = stringResource(MR.strings.transition_no_previous),
             missingChildCount = chapterGap,
+            skippedLockedCount = skippedLocked.size,
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.TOP,
@@ -135,6 +179,10 @@ internal fun BookDocumentChapterTransition(
             bottomChild = destination,
             fallbackLabel = stringResource(MR.strings.transition_no_next),
             missingChildCount = chapterGap,
+            skippedLockedCount = skippedLocked.size,
+            lockedNext = lockedAfter(transition.from.id).firstOrNull()
+                ?.takeIf { transition.to == null }
+                ?.let { lockedTransitionChild(it, LocalBookDocumentOpenLockedChapter.current) },
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.BOTTOM,
@@ -143,7 +191,7 @@ internal fun BookDocumentChapterTransition(
     }
     ReaderEntryChildTransition(
         model = model,
-        onRetry = onRetry,
+        onRetry = onRetry.takeIf { fix == null },
         modifier = modifier,
     )
 }
@@ -153,18 +201,23 @@ internal fun BookDocumentChapterTransition(
  * destination in none of its entry's groups; null when both are in the same group or the entry has none.
  */
 @Composable
-private fun EntryChapter.enteredGroupTitle(destination: EntryChapter, titles: Map<ChapterGroupId, String>): String? {
+private fun EntryChapter.enteredGroupTitle(
+    destination: EntryChapter,
+    titles: Map<ChapterGroupId, ChapterGroupTitle>,
+): String? {
     val sameEntry = entryId == destination.entryId
     val destinationKey = destination.groupKey
     return when {
         sameEntry && groupKey == destinationKey -> null
-        destinationKey != null -> titles[destination.groupId] ?: destinationKey
+        destinationKey != null ->
+            titles[ChapterGroupId(destination.entryId, destinationKey)]?.let { chapterGroupTitle(it) } ?: destinationKey
         sameEntry -> stringResource(MR.strings.chapter_group_other_chapters)
         else -> null
     }
 }
 
-private fun EntryChapter.toTransitionItem() = ReaderEntryChildTransitionItem(
+private fun EntryChapter.toTransitionItem(showLanguage: Boolean) = ReaderEntryChildTransitionItem(
     name = name,
-    subtitle = scanlator,
+    credit = scanlator,
+    language = language.takeIf { showLanguage },
 )

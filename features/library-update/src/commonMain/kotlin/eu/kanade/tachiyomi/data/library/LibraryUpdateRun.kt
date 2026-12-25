@@ -45,10 +45,12 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
+import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateScope
 import tachiyomi.domain.library.update.model.LibraryUpdateTrigger
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -82,6 +84,7 @@ class LibraryUpdateRun(
     private val notifications: LibraryUpdateNotifications,
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
     private val selectionFile: LibraryUpdateSelectionFile,
+    private val sourceErrors: SourceErrorMessages,
     profileStore: ProfileStore,
 ) {
     @AssistedFactory
@@ -105,6 +108,9 @@ class LibraryUpdateRun(
     /** The category, source or type a page refresh covers, as the user knows it. */
     private var updateScopeName: String? = null
     private var skippedCount = 0
+
+    /** How many library titles the update covers, a merged one counting once. */
+    private var titleCount = 0
     private var currentFetchWindow: Pair<Long, Long> = Pair(0L, 0L)
 
     /** Start of this update, which also identifies it in the update report. */
@@ -159,6 +165,13 @@ class LibraryUpdateRun(
             }
         }
     }
+
+    /** What this update decided, leaving out what others recorded. */
+    suspend fun result(updateId: String): LibraryUpdateResult = LibraryUpdateResult.of(
+        updateId = updateId,
+        titles = titleCount,
+        statuses = reportRepository.getStatuses(profileId).values.filter { it.decidedAt == startedAt },
+    )
 
     /** "Reading", or "Reading · Manga" for a page limited by more than one of category, source and type. */
     private suspend fun scopeName(request: LibraryUpdateRequest.FollowRules): String? {
@@ -216,6 +229,7 @@ class LibraryUpdateRun(
                 lastCheckedAt = lastCheckedAt,
             ),
         )
+        titleCount = decisions.size
         val checks = decisions.filterIsInstance<LibraryUpdateDecision.Check>()
         val left = decisions.filterIsInstance<LibraryUpdateDecision.Leave>()
         skippedCount = left.count { it.reason.outcome == EntryUpdateOutcome.SKIPPED }
@@ -364,13 +378,18 @@ class LibraryUpdateRun(
                                                 recordFailedUpdate(
                                                     failedUpdates,
                                                     queuedEntry,
-                                                    result.error.message,
+                                                    sourceErrors.message(context, result.error, queuedEntry.source),
                                                     result.error,
                                                 )
                                             }
                                         }
                                     } catch (e: Throwable) {
-                                        recordFailedUpdate(failedUpdates, queuedEntry, e.message, e)
+                                        recordFailedUpdate(
+                                            failedUpdates,
+                                            queuedEntry,
+                                            sourceErrors.message(context, e, queuedEntry.source),
+                                            e,
+                                        )
                                     }
                                 }
                             }

@@ -8,6 +8,7 @@ import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
@@ -75,7 +76,7 @@ internal fun ViewModelStore.fakeFeedViewModel(
         feedId = feedId,
         chronological = true,
         browseFeedService = browseFeedService,
-        hideInLibraryItems = hideInLibraryItems,
+        filter = FeedItemFilter(hideInLibraryItems, EntryContentRating.ADULTS),
         source = source,
         pages = ListingFeedPages(
             feedId = feedId,
@@ -108,12 +109,14 @@ internal class FakeFeedItemSource(
         return FeedItemRef(item.id, item.type)
     }
 
-    override fun isItemInLibrary(item: FakeItem): Boolean = item.favorite
+    override fun isShown(item: FakeItem, filter: FeedItemFilter): Boolean {
+        return !(filter.hideInLibraryItems && item.favorite)
+    }
 
-    override suspend fun filterNonLibraryRefs(refs: List<FeedItemRef>): List<FeedItemRef> {
+    override suspend fun filterShownRefs(refs: List<FeedItemRef>, filter: FeedItemFilter): List<FeedItemRef> {
         return refs.filter { ref ->
             val item = itemsById[ref.id] ?: return@filter false
-            !item.favorite
+            isShown(item, filter)
         }
     }
 

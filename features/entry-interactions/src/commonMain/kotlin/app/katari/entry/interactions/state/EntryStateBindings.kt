@@ -25,6 +25,7 @@ object EntryStateBindings {
         downloadLifecycle: EntryDownloadLifecycleEventSink,
         history: EntryHistoryFeature,
         chapters: EntryChapterRepository,
+        progress: EntryProgressRepository,
         getEntryWithChapters: GetEntryWithChapters,
     ): EntryConsumptionFeature = DefaultEntryConsumptionFeature(
         applicableTypes = consumptionProcessors.keys,
@@ -32,6 +33,7 @@ object EntryStateBindings {
         downloadLifecycle = downloadLifecycle,
         history = history,
         chapters = chapters,
+        progress = progress,
         getEntryWithChapters = getEntryWithChapters,
     )
 

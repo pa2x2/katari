@@ -27,6 +27,8 @@ data class MergeEdit(
     val mainId: Long,
     /** The merged entry's source supplies the main title, so it stays the main one and on top. */
     val mainLocked: Boolean,
+    /** The title the merged entry's name, notes and settings came from, which gets them back when it's unmerged. */
+    val ownerId: Long,
     val lock: MergeEditorLock?,
     /** Titles another merge holds that move into this one on save. */
     val movingHereIds: ImmutableSet<Long> = persistentSetOf(),
@@ -42,23 +44,32 @@ data class MergeEdit(
     val keptChapterFlags: Long?,
     /** The sheet lists the stored order reversed, as a source's merge sorted newest first shows it. */
     val listedReversed: Boolean = false,
+    /** Why the last save didn't go through; null before one failed. */
+    val notice: MergeEditNotice? = null,
     private val openedOrder: List<Long> = titles.map(MergeEditTitle::id),
     private val openedMainId: Long = mainId,
 ) {
     val main: MergeEditTitle
         get() = titles.first { it.id == mainId }
 
-    /** The name the merged entry shows: its own, else its main title's. */
+    /** The name the merged entry shows: its own, else its main title's. An owner that leaves takes it along. */
     val name: String
-        get() = keptName ?: if (exists) main.entry.entry.title else main.entry.entry.displayTitle
+        get() = when {
+            !exists -> main.entry.entry.displayTitle
+            ownerLeaves -> main.entry.title
+            else -> keptName ?: main.entry.entry.title
+        }
 
     /** Whether the merge exists already, rather than being made by this edit. */
     val exists: Boolean
         get() = titles.any { it.inMerge }
 
-    /** The main title is another than the one the merge had. */
-    val mainChanged: Boolean
-        get() = exists && mainId != openedMainId
+    private val ownerLeaves: Boolean
+        get() = titles.any { it.id == ownerId && it.leaving != null }
+
+    /** The merge goes on as it was under another main title. */
+    val keepsUnderNewMain: Boolean
+        get() = exists && mainId != openedMainId && !ownerLeaves
 
     /** Something changed since the sheet opened, so closing it would lose that. */
     val edited: Boolean
@@ -164,6 +175,14 @@ data class MergeEdit(
         // Reversing the listed order again, the main title kept on top, gives back the stored order
         get() = if (listedReversed) listOf(main) + titles.filter { it.id != mainId }.asReversed() else titles
 
+    /** Whether [stored], the same merge as it is stored now, is already what saving this edit would make. */
+    fun makes(stored: MergeEdit): Boolean =
+        stored.titles.all { it.inMerge } &&
+            movingHereIds.isEmpty() &&
+            mainId == stored.mainId &&
+            storedOrder.filter { it.leaving == null }.map(MergeEditTitle::id) ==
+            stored.storedOrder.map(MergeEditTitle::id)
+
     fun commitIntent(): EntryMergeCommitIntent {
         return EntryMergeCommitIntent(
             editReference = editReference,
@@ -174,6 +193,15 @@ data class MergeEdit(
             claimedEntryIds = movingHereIds,
         )
     }
+}
+
+/** Why a [MergeEdit] couldn't be saved, which its sheet says. */
+enum class MergeEditNotice {
+    /** Its titles or their merges changed while it was open, and it now shows them as they are. */
+    TITLES_CHANGED,
+
+    /** Saving failed, though nothing about the titles changed. */
+    NOT_SAVED,
 }
 
 /** A title in a [MergeEdit]. */

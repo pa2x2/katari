@@ -4,6 +4,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,11 +18,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -28,22 +32,27 @@ import app.katari.entry.viewer.settings.tools.ViewerToolPlace
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.chip.ChipRow
+import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.DragPreview
 import app.katari.presentation.kit.control.DropTargetPanel
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.dialog.DialogActions
+import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.list.ToggleRow
-import app.katari.presentation.kit.sheet.OverlayDrawerHeader
 import app.katari.presentation.kit.surface.OverlayPanel
+import app.katari.presentation.kit.surface.OverlayPanelTitle
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.window.currentWindowLayout
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -72,8 +81,8 @@ fun ViewerToolsArrangingScrim(state: ViewerToolsState<*>, modifier: Modifier = M
 
 /**
  * What arranging adds between a viewer's bars: the places off the bars, In the menu and Not shown, whose tools a drag
- * moves to and from the bars; whether the bottom row names its tools; and Reset and Done. Back or Close drops the
- * changes. Settings stays in a bar, and a drop of it elsewhere says so.
+ * moves to and from the bars; whether the bottom row names its tools; and Reset and Done. Every change is kept as it is
+ * made, so Back leaves arranging as Done does. Settings stays in a bar, and a drop of it elsewhere says so.
  */
 @Composable
 fun <T : Enum<T>> ViewerToolsArrangingPanel(
@@ -85,100 +94,221 @@ fun <T : Enum<T>> ViewerToolsArrangingPanel(
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = true,
-        onBackCompleted = state::cancelArranging,
+        onBackCompleted = state::finishArranging,
     )
     val byTool = items.associateBy { it.tool }
-    OverlayPanel(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = KatariTheme.spacing.m),
-            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+    val short = state.arrangingNeedsRoom()
+    OverlayPanel(
+        modifier = modifier
+            .padding(
+                horizontal = KatariTheme.spacing.m,
+                vertical = if (short) KatariTheme.spacing.s else KatariTheme.spacing.m,
+            )
+            .widthIn(max = KatariTheme.sizes.readableWidth),
+    ) {
+        if (short) ShortArranging(state, byTool) else TallArranging(state, byTool)
+    }
+}
+
+/**
+ * Whether arranging [this] leaves its panel so little room, as on a phone held sideways, that the viewer's position and
+ * what floats over its bottom bar step aside.
+ */
+@Composable
+fun ViewerToolsState<*>.arrangingNeedsRoom(): Boolean = arranging && currentWindowLayout().isShort
+
+/** The panel where it has room: everything in one column, which scrolls when large text makes it longer. */
+@Composable
+private fun <T : Enum<T>> TallArranging(state: ViewerToolsState<T>, byTool: Map<T, ViewerToolItem<T>>) {
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = KatariTheme.spacing.m),
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+    ) {
+        val inset = Modifier.padding(horizontal = KatariTheme.spacing.contentInset)
+        ArrangingTitle(state, modifier = inset) { InstructionsNote() }
+        PLACES_OFF_BARS.forEach { place ->
+            ViewerToolPlacePanel(state, byTool, place, modifier = inset.fillMaxWidth())
+        }
+        ToggleRow(
+            title = stringResource(MR.strings.viewer_tools_show_names),
+            checked = state.layout.showsNames,
+            onCheckedChange = state::setShowsNames,
+        )
+        if (state.refusedBarOnly) SettingsStaysNote(inset)
+        if (state.hasToolsPastRow(byTool)) PastRowNote(inset)
+        DialogActions(
+            confirm = DialogAction(stringResource(MR.strings.action_done), state::finishArranging),
+            modifier = inset,
+            neutral = DialogAction(stringResource(MR.strings.action_reset), state::resetArranging),
+        )
+    }
+}
+
+/**
+ * The panel in a short window: the title and the actions on one line over the places side by side in the rest of its
+ * height, so every place to drop a tool stays in view.
+ */
+@Composable
+private fun <T : Enum<T>> ShortArranging(state: ViewerToolsState<T>, byTool: Map<T, ViewerToolItem<T>>) {
+    val spacing = KatariTheme.spacing
+    // Beside the actions, large text would wrap the note into more lines than the panel has height for
+    val noteOnItsOwnLine = LocalDensity.current.fontScale > MAX_FONT_SCALE_BESIDE_ACTIONS
+    Column(
+        modifier = Modifier.padding(horizontal = spacing.m, vertical = spacing.s),
+        verticalArrangement = Arrangement.spacedBy(spacing.s),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            OverlayDrawerHeader(
-                title = stringResource(MR.strings.viewer_tools_arrange),
-                icon = MaterialSymbols.Rounded.Edit,
-                closeDescription = stringResource(MR.strings.action_cancel),
-                onClose = state::cancelArranging,
+            ArrangingTitle(state, modifier = Modifier.weight(1f)) {
+                if (!noteOnItsOwnLine) ShortArrangingNote(state, byTool)
+            }
+            FilterChip(
+                label = stringResource(MR.strings.viewer_tools_show_names),
+                selected = state.layout.showsNames,
+                onClick = { state.setShowsNames(!state.layout.showsNames) },
             )
-            val inset = Modifier.padding(horizontal = KatariTheme.spacing.contentInset)
-            Text(
-                text = stringResource(platformPresentation.viewerToolsArrangingInstructions),
-                modifier = inset,
-                role = TextRole.Supporting,
-                tone = ContentTone.Secondary,
-            )
-            ViewerToolPlacePanel(state, byTool, ViewerToolPlace.Menu, stringResource(MR.strings.viewer_tools_in_menu))
-            ViewerToolPlacePanel(
-                state,
-                byTool,
-                ViewerToolPlace.NotShown,
-                stringResource(MR.strings.viewer_tools_not_shown),
-            )
-            ToggleRow(
-                title = stringResource(MR.strings.viewer_tools_show_names),
-                checked = state.layout.showsNames,
-                onCheckedChange = state::setShowsNames,
-            )
-            if (state.refusedBarOnly) {
-                Text(
-                    text = stringResource(MR.strings.viewer_tools_settings_stays),
-                    modifier = inset,
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Error,
+            Button(stringResource(MR.strings.action_reset), state::resetArranging, style = ButtonStyle.Text)
+            Button(stringResource(MR.strings.action_done), state::finishArranging)
+        }
+        if (noteOnItsOwnLine) ShortArrangingNote(state, byTool)
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(spacing.s),
+        ) {
+            PLACES_OFF_BARS.forEach { place ->
+                ViewerToolPlacePanel(
+                    state,
+                    byTool,
+                    place,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    scrolls = true,
                 )
             }
-            if (state.rowFit(byTool).inMenu.isNotEmpty()) {
-                Text(
-                    text = stringResource(MR.strings.viewer_tools_past_row),
-                    modifier = inset,
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Secondary,
-                )
-            }
-            DialogActions(
-                confirm = DialogAction(stringResource(MR.strings.action_done), state::finishArranging),
-                modifier = inset,
-                neutral = DialogAction(stringResource(MR.strings.action_reset), state::resetArranging),
-            )
         }
     }
 }
 
-/** One of the places off the bars, holding its tools as chips a drag picks up, and taking tools dropped on it. */
+@Composable
+private fun <T : Enum<T>> ShortArrangingNote(state: ViewerToolsState<T>, byTool: Map<T, ViewerToolItem<T>>) {
+    when {
+        state.refusedBarOnly -> SettingsStaysNote()
+        state.hasToolsPastRow(byTool) -> PastRowNote()
+        else -> InstructionsNote()
+    }
+}
+
+@Composable
+private fun InstructionsNote() {
+    Text(
+        text = stringResource(platformPresentation.viewerToolsArrangingInstructions),
+        role = TextRole.Supporting,
+        tone = ContentTone.Secondary,
+    )
+}
+
+@Composable
+private fun ArrangingTitle(
+    state: ViewerToolsState<*>,
+    modifier: Modifier = Modifier,
+    note: @Composable () -> Unit,
+) {
+    OverlayPanelTitle(
+        title = stringResource(MR.strings.viewer_tools_arrange),
+        icon = MaterialSymbols.Rounded.Edit,
+        modifier = modifier,
+        setting = state.setting,
+        note = note,
+    )
+}
+
+@Composable
+private fun SettingsStaysNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(MR.strings.viewer_tools_settings_stays),
+        modifier = modifier,
+        role = TextRole.Supporting,
+        tone = ContentTone.Error,
+    )
+}
+
+@Composable
+private fun PastRowNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(MR.strings.viewer_tools_past_row),
+        modifier = modifier,
+        role = TextRole.Supporting,
+        tone = ContentTone.Secondary,
+    )
+}
+
+private const val MAX_FONT_SCALE_BESIDE_ACTIONS = 1.3f
+
+private val PLACES_OFF_BARS = listOf(ViewerToolPlace.Menu, ViewerToolPlace.NotShown)
+
+/**
+ * One of [PLACES_OFF_BARS], holding its tools as chips a drag picks up, and taking tools dropped on it. In a place of a
+ * fixed height the chips scroll ([scrolls]), with a line where more of them are cut off.
+ */
 @Composable
 private fun <T : Enum<T>> ViewerToolPlacePanel(
     state: ViewerToolsState<T>,
     byTool: Map<T, ViewerToolItem<T>>,
     place: ViewerToolPlace,
-    title: String,
+    modifier: Modifier,
+    scrolls: Boolean = false,
 ) {
-    val shown = state.shown(place, byTool)
-    val shownTools = shown.map { it.tool }
     DropTargetPanel(
         active = state.target?.place == place,
         valid = !state.dropRefused,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = KatariTheme.spacing.contentInset)
-            .viewerToolPlace(state, place),
+        modifier = modifier.viewerToolPlace(state, place),
     ) {
         Text(
-            text = title,
+            text = stringResource(
+                if (place ==
+                    ViewerToolPlace.Menu
+                ) {
+                    MR.strings.viewer_tools_in_menu
+                } else {
+                    MR.strings.viewer_tools_not_shown
+                },
+            ),
             modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs),
             role = TextRole.Label,
             tone = ContentTone.Secondary,
         )
-        ChipRow(wrap = true, modifier = Modifier.padding(bottom = KatariTheme.spacing.s)) {
-            shown.forEach { item ->
-                key(item.tool) {
-                    AssistChip(
-                        label = item.name,
-                        onClick = {},
-                        modifier = Modifier.viewerToolDragSource(state, item, place, shownTools),
-                        icon = item.icon,
-                    )
-                }
+        if (scrolls) {
+            val scroll = rememberScrollState()
+            DialogScrollEdges(scroll) {
+                ViewerToolChips(state, byTool, place, Modifier.fillMaxSize().verticalScroll(scroll))
+            }
+        } else {
+            ViewerToolChips(state, byTool, place, Modifier.padding(bottom = KatariTheme.spacing.s))
+        }
+    }
+}
+
+@Composable
+private fun <T : Enum<T>> ViewerToolChips(
+    state: ViewerToolsState<T>,
+    byTool: Map<T, ViewerToolItem<T>>,
+    place: ViewerToolPlace,
+    modifier: Modifier,
+) {
+    val shown = state.shown(place, byTool)
+    val shownTools = shown.map { it.tool }
+    ChipRow(wrap = true, modifier = modifier) {
+        shown.forEach { item ->
+            key(item.tool) {
+                AssistChip(
+                    label = item.name,
+                    onClick = {},
+                    modifier = Modifier.viewerToolDragSource(state, item, place, shownTools),
+                    icon = item.icon,
+                )
             }
         }
     }

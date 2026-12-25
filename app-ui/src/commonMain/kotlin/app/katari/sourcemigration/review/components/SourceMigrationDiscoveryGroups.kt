@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.presentation.kit.content.Badge
@@ -30,7 +31,6 @@ import app.katari.sourcemigration.review.SourceMigrationReviewGroup
 import app.katari.sourcemigration.review.SourceMigrationReviewMapping
 import app.katari.sourcemigration.review.SourceMigrationReviewMember
 import app.katari.sourcemigration.session.model.SourceMigrationItemState
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -113,8 +113,8 @@ internal fun SourceMigrationDiscoveryMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
-            thumbnailUrl = item.sourceThumbnailUrl,
+            title = mapping.sourceTitle,
+            cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +132,7 @@ internal fun SourceMigrationDiscoveryMapping(
             item.targetTitle != null -> {
                 SourceMigrationEntryListItem(
                     title = item.targetTitle,
-                    thumbnailUrl = item.targetThumbnailUrl,
+                    cover = mapping.targetCover,
                     onClick = { onTargetClick(item.sourceEntryId) },
                     supportingText = listOfNotNull(
                         mapping.targetSourceName,
@@ -185,12 +185,12 @@ private fun SourceMigrationDiscoveryNotSelectedMember(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EntryCover.Book(
-            data = member.member.thumbnailUrl,
+            data = member.cover,
             modifier = Modifier.width(KatariTheme.sizes.icon),
             frame = CoverFrame.Thumbnail,
         )
         Text(
-            text = member.member.title,
+            text = member.title,
             modifier = Modifier.weight(1f),
             role = TextRole.Body,
             tone = ContentTone.Secondary,

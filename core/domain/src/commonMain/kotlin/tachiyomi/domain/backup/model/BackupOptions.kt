@@ -13,10 +13,13 @@ data class BackupOptions(
     val appSettings: Boolean = true,
     val extensionStores: Boolean = true,
     val sourceSettings: Boolean = true,
-    val privateSettings: Boolean = false,
     val profileIds: Set<Long>? = null,
 ) {
 
+    /**
+     * The choices as automatic backups' stored contents and queued jobs keep them, by position. Older versions
+     * also wrote a ninth, for sensitive settings, which an option added here must not be read from.
+     */
     fun asBooleanArray() = booleanArrayOf(
         libraryEntries,
         categories,
@@ -26,7 +29,6 @@ data class BackupOptions(
         appSettings,
         extensionStores,
         sourceSettings,
-        privateSettings,
     )
 
     fun canCreate() = libraryEntries || categories || appSettings || extensionStores || sourceSettings
@@ -79,12 +81,6 @@ data class BackupOptions(
                 getter = BackupOptions::sourceSettings,
                 setter = { options, enabled -> options.copy(sourceSettings = enabled) },
             ),
-            Entry(
-                label = MR.strings.private_settings,
-                getter = BackupOptions::privateSettings,
-                setter = { options, enabled -> options.copy(privateSettings = enabled) },
-                enabled = { it.appSettings || it.sourceSettings },
-            ),
         )
 
         fun fromBooleanArray(array: BooleanArray, profileIds: Set<Long>?) = BackupOptions(
@@ -96,7 +92,6 @@ data class BackupOptions(
             appSettings = array[5],
             extensionStores = array[6],
             sourceSettings = array[7],
-            privateSettings = array[8],
             profileIds = profileIds,
         )
     }

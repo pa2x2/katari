@@ -9,14 +9,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceIdentity
 
@@ -82,16 +76,7 @@ class SourceIdentityRepositoryImplTest {
     private fun tachiyomi(id: Long) = SourceIdentity(SourceIdScheme.TACHIYOMI, id)
 
     private fun JdbcSqliteDriver.repository(): SourceIdentityRepositoryImpl {
-        val database = Database(
-            driver = this,
-            entriesAdapter = Entries.Adapter(
-                genreAdapter = StringListColumnAdapter,
-                update_strategyAdapter = UpdateStrategyColumnAdapter,
-                memoAdapter = MemoColumnAdapter,
-            ),
-            chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-            historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-        )
+        val database = createDatabase(this)
         return SourceIdentityRepositoryImpl(AndroidDatabaseHandler(db = database, driver = this))
     }
 }

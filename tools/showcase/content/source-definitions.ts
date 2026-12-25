@@ -21,9 +21,21 @@ export interface CoverDefinition {
   credit?: string;
 }
 
+/** What a work's own site says about it beside its description, which the entry's About tab shows. */
+export interface WorkAbout {
+  /** The work's name in the languages it is translated into. */
+  alternativeTitles: string[];
+  /** A BCP 47 tag. */
+  originalLanguage: string;
+  contentRating: "everyone" | "teen" | "mature" | "adults";
+  facts: { label: string; value: string }[];
+  links: { label: string; url: string; language: string }[];
+}
+
 interface WorkBase {
   id: string;
   source: string;
+  about?: WorkAbout;
   /**
    * Chapters whose files the capture run needs: those a scene opens, and books the seed saves a reading position in,
    * which it measures and identifies by the EPUB. The other chapters are listed with their files left upstream, and a

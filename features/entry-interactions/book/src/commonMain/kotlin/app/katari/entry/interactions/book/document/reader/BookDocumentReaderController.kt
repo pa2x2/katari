@@ -40,6 +40,8 @@ import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
@@ -61,6 +63,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.model.heading
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
@@ -117,6 +120,7 @@ internal class BookDocumentReaderController(
     var pendingHiddenText by mutableStateOf<String?>(null)
         private set
     val sessionReport get() = retainedSessions.report
+    val singleTitle = dependencies.singleTitles.start(scope)
 
     var pendingRemoteResourceConsent by mutableStateOf<PendingBookRemoteResourceConsent?>(null)
         private set
@@ -130,9 +134,13 @@ internal class BookDocumentReaderController(
     val eInkRefresh = EInkRefreshState(dependencies.eInkPreferences, dependencies.eInkPanel)
     val jumpHistory get() = retainedSessions.jumpHistory
 
-    /** Whether back would go to where a link or footnote was followed from, before anything else. */
+    /** Whether there is a place to go to and fro with, such as where a link was followed from. */
     val returnsFromJump: Boolean
         get() = readerState != null && jumpHistory.returnTarget != null
+
+    /** Whether the system's back goes there before it leaves the reader. */
+    val backReturnsFromJump: Boolean
+        get() = readerState != null && jumpHistory.backReturns
 
     private var startupJob: Job? = null
     private var navigationPresentationJob: Job? = null
@@ -224,14 +232,20 @@ internal class BookDocumentReaderController(
     }
 
     fun onResume() {
+        // Rules may have changed in the settings, which show over the reader
+        if (readerState != null && !retainedSessions.followTextRules(dependencies.settingsProvider.textRules.get())) {
+            reopen()
+            return
+        }
         selectionCoordinator?.onResume()
         chapterCoordinator.resumeReading()
     }
 
     fun onPause() = chapterCoordinator.pauseReading()
 
-    /** [persist] saves where the reader is; Android leaves it out while it recreates the activity. */
+    /** [persist] saves where the reader is; it is left out while the reader is only rebuilt. */
     fun onStop(persist: Boolean) {
+        if (persist) retainedSessions.undoableTextRules = emptyList()
         selectionCoordinator?.onStop()
         chapterCoordinator.stopReading(persist = persist)
     }
@@ -309,7 +323,7 @@ internal class BookDocumentReaderController(
     }
 
     fun returnToJumpOrigin() {
-        retainedSessions.jumpHistory.returnTarget?.let {
+        retainedSessions.jumpHistory.beginReturn()?.let {
             chapterCoordinator.selectNavigationTarget(it.copy(returnToOrigin = true))
         }
     }
@@ -375,11 +389,40 @@ internal class BookDocumentReaderController(
     /** The chapter being read, whose book and source the dialog that hides text offers; null before one opens. */
     fun currentSession(): OpenedBookReaderSession? = retainedSessions.currentSession()
 
-    /** Chapters take text rules as they open, so the open ones open again, in place, with the new rules. */
     fun addTextRules(rules: List<BookTextRule>) {
         pendingHiddenText = null
         val preference = dependencies.settingsProvider.textRules
         preference.set(preference.get() + rules)
+        retainedSessions.undoableTextRules = rules
+        reopen()
+    }
+
+    private fun offerTextRuleUndo() {
+        val rules = retainedSessions.undoableTextRules.ifEmpty { return }
+        scope.launch {
+            val undone = snackbarHostState.showSnackbar(
+                message = host.context.stringResource(
+                    if (rules.any { it.replaceWith != null }) {
+                        MR.strings.book_reader_text_rule_replaced
+                    } else {
+                        MR.strings.book_reader_text_rule_hidden
+                    },
+                ),
+                actionLabel = host.context.stringResource(MR.strings.action_undo),
+                duration = SnackbarDuration.Long,
+            )
+            retainedSessions.undoableTextRules = emptyList()
+            if (undone) {
+                val preference = dependencies.settingsProvider.textRules
+                val added = rules.mapTo(mutableSetOf(), BookTextRule::id)
+                preference.set(preference.get().filterNot { it.id in added })
+                reopen()
+            }
+        }
+    }
+
+    /** Chapters take text rules as they open, so the open ones open again, in place, with the rules as they are now. */
+    private fun reopen() {
         chapterCoordinator.stopReading(persist = true)
         retainedSessions.closeSessionsToReopen()
         host.onReopen()
@@ -458,6 +501,9 @@ internal class BookDocumentReaderController(
 
     private suspend fun open() {
         installSettingBindings(startupRequest.entryId)
+        if (!retainedSessions.followTextRules(dependencies.settingsProvider.textRules.get())) {
+            retainedSessions.closeSessionsToReopen()
+        }
         val retained = retainedSessions.currentSession()
         val handedOff = if (retained == null && !sessionToken.isNullOrBlank()) {
             dependencies.sessionRegistry.claim(sessionToken, startupRequest)
@@ -487,6 +533,7 @@ internal class BookDocumentReaderController(
                 canRetry = result.canRetry,
                 reason = result.failure.reason,
                 sourceChapter = result.sourceChapter,
+                missingSource = result.missingSource,
             )
             is BookReaderOpenResult.Success -> {
                 report?.let { retainedSessions.attachInitial(result.session, it) }
@@ -503,9 +550,7 @@ internal class BookDocumentReaderController(
     private suspend fun showAuthorizedInitialSession(session: OpenedBookReaderSession) {
         bookDirection.value = session.preparedPublication.publication.readingDirection
         bookWriting.value = session.preparedPublication.publication.writingMode
-        val readingOrder = BookChapterReadingOrder(
-            dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id),
-        )
+        val readingOrder = dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id)
         val window = readingOrder.window(session.chapter.id)
             ?: return showError(host.context.stringResource(MR.strings.book_document_chapter_missing))
         val sections = session.toDocumentSections(retainedSessions.locator(session.chapter.id))
@@ -528,9 +573,10 @@ internal class BookDocumentReaderController(
         fonts.refresh()
         val chapterGroupTitles = readingOrder.chapters.map(EntryChapter::entryId).distinct()
             .flatMap { entryId -> dependencies.chapterGroupRepository.getByEntryId(entryId) }
-            .associate { ChapterGroupId(it.entryId, it.key) to it.title }
+            .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
         readerState = BookDocumentReaderState(
             entryTitle = session.entry.displayTitle,
+            singleTitle = singleTitle.open(session.entry),
             readingOrder = readingOrder,
             currentChapterId = session.chapter.id,
             window = window,
@@ -547,6 +593,7 @@ internal class BookDocumentReaderController(
         setChromeVisible(false)
         chapterCoordinator.startReading()
         chapterCoordinator.prepareNextChapterIfNeeded(progression.toDouble())
+        offerTextRuleUndo()
     }
 
     private fun promptForRemoteResources(
@@ -635,9 +682,10 @@ internal class BookDocumentReaderController(
         canRetry: Boolean = false,
         reason: BookFailureReason = BookFailureReason.CONTENT_UNAVAILABLE,
         sourceChapter: SourceChapter? = null,
+        missingSource: ViewedMissingSource? = null,
     ) {
         systemBars = null
-        surfaceState = BookDocumentReaderSurfaceState.Error(reason, message, canRetry, sourceChapter)
+        surfaceState = BookDocumentReaderSurfaceState.Error(reason, message, canRetry, sourceChapter, missingSource)
     }
 }
 
@@ -649,6 +697,7 @@ internal sealed interface BookDocumentReaderSurfaceState {
         val message: String,
         val canRetry: Boolean,
         val sourceChapter: SourceChapter?,
+        val missingSource: ViewedMissingSource?,
     ) : BookDocumentReaderSurfaceState
 }
 

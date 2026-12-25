@@ -42,6 +42,7 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
                 target = to.libraryFields(),
                 replace = true,
                 carryNotes = carry.carries(EntryMigrationOption.NOTES),
+                joins = carry.joins,
                 now = to.dateAdded.value,
             )
             val inLibrary = from.favorite.value
@@ -55,13 +56,18 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
                 } else {
                     to.dateAdded
                 },
+                displayName = if (carry.carries(EntryMigrationOption.DISPLAY_NAME)) {
+                    carry.after(from.displayName) ?: to.displayName
+                } else {
+                    to.displayName
+                },
                 notes = carry.ruled(fields.notes, from.notes, to.notes),
                 libraryPinned = if (inLibrary) {
                     carry.ruled(fields.libraryPinned, from.libraryPinned, to.libraryPinned)
                 } else {
                     to.libraryPinned
                 },
-                viewerFlags = carry.pick(from.viewerFlags, to.viewerFlags),
+                viewerFlags = if (carry.joins) to.viewerFlags else carry.pick(from.viewerFlags, to.viewerFlags),
                 chapterFlags = carry.ruled(fields.chapterFlags, from.chapterFlags, to.chapterFlags),
                 customCover = if (carry.carries(EntryMigrationOption.CUSTOM_COVER)) {
                     carry.after(from.customCover) ?: to.customCover

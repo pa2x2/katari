@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
+import app.katari.presentation.kit.button.ContentButton
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.content.Text
@@ -20,20 +22,23 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The title and episode a screen of the player names under its back button. */
-internal data class VideoPlayerHeadingText(val videoTitle: String, val episodeName: String)
+/** The title and episode a screen of the player names beside its back button, and what pressing the title opens. */
+internal class VideoPlayerHeadingContent(
+    val videoTitle: String,
+    val episodeName: String,
+    val onOpenTitle: () -> Unit,
+)
 
 /**
  * The heading's second line under [series]: the episode (see [viewerSubtitle], so a film's episode named like it shows
- * its [episodeNumber]), after the merged member it comes from when the title names the series. A negative
- * [episodeNumber] is unknown.
+ * its [episodeNumber]), after the merged member it comes from when the title names the series.
  */
 @Composable
 internal fun videoPlayerEpisodeLine(
     series: String?,
     memberTitle: String?,
     episodeName: String?,
-    episodeNumber: Double,
+    episodeNumber: String?,
 ): String {
     val episode = viewerSubtitle(memberTitle ?: series, episodeName, episodeNumber, MR.strings.display_mode_episode)
     return when {
@@ -49,17 +54,21 @@ internal fun videoPlayerWindowTitle(
     series: String,
     memberTitle: String?,
     episodeName: String?,
-    episodeNumber: Double,
+    episodeNumber: String?,
 ): String {
     val episode = videoPlayerEpisodeLine(series, memberTitle, episodeName, episodeNumber)
     return if (episode.isEmpty()) series else "$series · $episode"
 }
 
-/** Back and the title and episode being watched: the start of the top bar, and all of it while an episode loads. */
+/**
+ * Back and the title and episode being watched: the start of the top bar, and all of it while an episode loads. A press
+ * on the title calls [onOpenTitle], null while it opens nothing.
+ */
 @Composable
 internal fun VideoPlayerHeading(
     videoTitle: String,
     episodeName: String,
+    onOpenTitle: (() -> Unit)?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,25 +82,31 @@ internal fun VideoPlayerHeading(
             size = IconButtonSize.Large,
             tone = ContentTone.OnMedia,
         )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = spacing.s, end = spacing.m),
-        ) {
-            Text(
-                text = videoTitle,
-                role = TextRole.SectionTitle,
-                tone = ContentTone.OnMedia,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = episodeName,
-                role = TextRole.Supporting,
-                tone = ContentTone.OnMediaVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Box(modifier = Modifier.weight(1f).padding(end = spacing.xs)) {
+            ContentButton(
+                onClick = onOpenTitle ?: {},
+                modifier = if (onOpenTitle != null) Modifier.mediaControl() else Modifier,
+                enabled = onOpenTitle != null,
+            ) {
+                Column(modifier = Modifier.padding(horizontal = spacing.m, vertical = spacing.xs)) {
+                    Text(
+                        text = videoTitle,
+                        role = TextRole.SectionTitle,
+                        tone = ContentTone.OnMedia,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (episodeName.isNotEmpty()) {
+                        Text(
+                            text = episodeName,
+                            role = TextRole.Supporting,
+                            tone = ContentTone.OnMediaVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }

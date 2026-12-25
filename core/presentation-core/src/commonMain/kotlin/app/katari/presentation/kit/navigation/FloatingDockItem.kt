@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -33,17 +32,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.focus.selectedPlace
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.KatariSizes
 import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 
 /** The items of a [FloatingDock], laid out along its [DockPlacement]; [FloatingDockItem] fills either. */
 sealed interface DockScope
@@ -55,7 +54,8 @@ internal class SideDockScope(val column: ColumnScope) : DockScope
 /**
  * One destination of a [FloatingDock]. Only the selected one shows its [label] on a tonal pill: beside the icon at the
  * bottom, where it gives up label width first when the dock runs out of room, and under the icon at the side. [icon] is
- * a slot so a destination can animate its icon or carry a badge, and [menu] holds a dropdown anchored to the item.
+ * a slot so a destination can animate its icon or carry a badge, and [menu] holds a dropdown anchored to the item. A
+ * screen reader says [label] whether it shows or not, so the icon itself needs no description.
  */
 @Composable
 fun DockScope.FloatingDockItem(
@@ -66,17 +66,20 @@ fun DockScope.FloatingDockItem(
     modifier: Modifier = Modifier,
     menu: (@Composable () -> Unit)? = null,
 ) {
+    val motion = KatariTheme.motion
     val colors = KatariTheme.colors
     val container by animateColorAsState(
-        targetValue = if (selected) colors.secondaryContainer else Color.Transparent,
+        targetValue = colors.secondaryContainer.copy(alpha = if (selected) 1f else 0f),
+        animationSpec = motion.fade(),
         label = "dockItemContainer",
     )
     val content by animateColorAsState(
         targetValue = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        animationSpec = motion.fade(),
         label = "dockItemContent",
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val selectable = Modifier.selectable(
+    val selectable = Modifier.clickTarget(place = selectedPlace(selected)).selectable(
         selected = selected,
         onClick = onClick,
         role = Role.Tab,
@@ -94,8 +97,14 @@ fun DockScope.FloatingDockItem(
                 .matchParentSize()
                 .clip(KatariTheme.shapes.full)
                 .background(container)
-                .indication(interactionSource, ripple()),
+                .indication(interactionSource, framedRipple(focusRingShape = KatariTheme.shapes.full)),
         )
+        val namedIcon = @Composable {
+            Box {
+                Box(Modifier.matchParentSize().semantics { contentDescription = label })
+                icon()
+            }
+        }
         CompositionLocalProvider(LocalContentColor provides content) {
             when (this@FloatingDockItem) {
                 is BottomDockScope -> Row(
@@ -104,19 +113,13 @@ fun DockScope.FloatingDockItem(
                         .padding(horizontal = DockItemPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    icon()
+                    namedIcon()
                     AnimatedVisibility(
                         visible = selected,
-                        enter = fadeIn() + expandHorizontally(),
-                        exit = fadeOut() + shrinkHorizontally(),
+                        enter = fadeIn(motion.fade()) + expandHorizontally(motion.moveSmall()),
+                        exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.moveSmall()),
                     ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier.padding(start = KatariTheme.spacing.s),
-                            role = TextRole.Label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        FittingDockLabel(label, startGap = KatariTheme.spacing.s)
                     }
                 }
                 is SideDockScope -> Column(
@@ -126,21 +129,16 @@ fun DockScope.FloatingDockItem(
                         .padding(vertical = KatariTheme.spacing.m),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    icon()
+                    namedIcon()
                     AnimatedVisibility(
                         visible = selected,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
+                        enter = fadeIn(motion.fade()) + expandVertically(motion.moveSmall()),
+                        exit = fadeOut(motion.fade()) + shrinkVertically(motion.moveSmall()),
                     ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier
-                                .padding(horizontal = KatariTheme.spacing.xs)
-                                .padding(top = KatariTheme.spacing.xs),
-                            role = TextRole.Label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
+                        FittingDockLabel(
+                            label = label,
+                            modifier = Modifier.padding(horizontal = KatariTheme.spacing.xs),
+                            topGap = KatariTheme.spacing.xs,
                         )
                     }
                 }
@@ -169,5 +167,5 @@ fun DockScope.FloatingDockItem(
 private val DockItemPadding = 14.dp
 private val DockMenuGap = KatariSpacing.xs
 
-/** Wide enough for a short label such as "Library" under the icon; longer ones end in an ellipsis. */
-internal val SideDockItemWidth: Dp = KatariSizes.touchTarget + KatariSpacing.l
+/** Wide enough for the English labels under the icon, such as "Updates"; see [FittingDockLabel] for longer ones. */
+internal val SideDockItemWidth: Dp = KatariSizes.touchTarget + KatariSpacing.xxl

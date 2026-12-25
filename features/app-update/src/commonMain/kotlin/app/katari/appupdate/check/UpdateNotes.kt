@@ -24,10 +24,7 @@ data class ChangeKind(
     val heading: String,
     /** Markdown, one change each. */
     val changes: List<String>,
-) {
-    /** The kind the release-notes skill heads `Fixed`, which the update sheet folds when it runs long. */
-    val isFixes: Boolean get() = heading.dropWhile { !it.isLetter() } == "Fixed"
-}
+)
 
 /** [bodies] are the cleaned release notes, newest release first. */
 fun combineReleaseNotes(bodies: List<String>): UpdateNotes {

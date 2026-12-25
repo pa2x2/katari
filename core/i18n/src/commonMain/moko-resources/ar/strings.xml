@@ -135,7 +135,6 @@
     <string name="show_chapter_number">رقم الفصل</string>
     <string name="sort_by_source">حسب المصدر</string>
     <string name="download_unread">غير مقروء</string>
-    <string name="confirm_delete_chapters">هل أنت متأكد من أنك تريد حذف الفصول المحددة؟</string>
     <string name="completed">تمَّت</string>
     <string name="title">العنوان</string>
     <string name="error_category_exists">توجد بالفعل فئة بهذا الاسم!</string>
@@ -167,8 +166,6 @@
     <string name="ext_trust">الثقة</string>
     <string name="ext_untrusted">غير موثوق فيه</string>
     <string name="action_uninstall">إلغاء التثبيت</string>
-    <string name="untrusted_extension">إضافة غير موثوقة</string>
-    <string name="untrusted_extension_message">يمكن للإضافات الخبيثة قراءة أي بيانات اعتماد تسجيل دخول مخزنة أو تنفيذ تعليمات برمجية عشوائية. \n \nمن خلال الوثوق بهذه الإضافة، فإنك تقبل هذه المخاطر.</string>
     <string name="pager_viewer">عارض الصفحات</string>
     <string name="double_tap_anim_speed_0">لا مؤثرات</string>
     <string name="double_tap_anim_speed_normal">طبيعي</string>
@@ -184,7 +181,6 @@
     <string name="transition_no_next">لا يوجدُ فصل تالي</string>
     <string name="transition_no_previous">لا يوجدُ فصل سابق</string>
     <string name="transition_pages_loading">جار تحميل الصّفحات…</string>
-    <string name="transition_pages_error">فشل تحميل الصّفحات: %1$s</string>
     <string name="action_open_in_web_view">فتح في المتصفح الداخلي</string>
     <string name="pref_skip_read_chapters">تخطي الفصول المقروءة</string>
     <string name="filter_mode_overlay">التراكب</string>
@@ -221,7 +217,6 @@
     <string name="pref_category_reading">اعدادات القرآءة</string>
     <string name="pref_skip_filtered_chapters">تخطي الفصول المُرشحة</string>
     <string name="pref_cutout_short">إظهار المحتوى في المناطق المقطوعة</string>
-    <string name="ext_obsolete">قديم جدًا</string>
     <string name="ext_updates_pending">التحديثات معلقة</string>
     <string name="pref_category_display">العرض</string>
     <string name="hide_notification_content">أخفِ محتوى الإشعارات</string>
@@ -288,7 +283,6 @@
     <string name="channel_complete">مُكتمل</string>
     <string name="channel_progress">التقدّم</string>
     <string name="loader_not_implemented_error">لم يتم العثور على المصدر</string>
-    <string name="unknown_author">مؤلّف غير معروف</string>
     <string name="no_pinned_sources">لا تمتلك أيّة مصادر مثبّتة</string>
     <string name="action_global_search_query">إبحث عن \"%1$s\" بشكلٍ شامل</string>
     <string name="no_chapters_error">لم يُعثر على فصول</string>
@@ -299,10 +293,7 @@
     <string name="confirm_set_chapter_settings">هل أنت متأكد أنك تريد حفظ هذه الإعدادات كافتراضي؟</string>
     <string name="chapter_settings">إعدادات الفصل</string>
     <string name="action_search_settings">إعدادات البحث</string>
-    <string name="manga_from_library">من المكتبة</string>
-    <string name="clear_history_confirmation">أمتأكِّد؟ سوف يُحذف التاريخ.</string>
     <string name="clear_history_completed">حُذف التاريخ</string>
-    <string name="pref_incognito_mode_summary">إيقاف سجل القراءة</string>
     <string name="pref_incognito_mode">الوضع المخفي</string>
     <string name="pref_clear_history">مسح السجل</string>
     <string name="action_next_page">الصفحة التالية</string>
@@ -351,7 +342,6 @@
     <string name="off">إيقاف</string>
     <string name="on">تشغيل</string>
     <string name="restrictions">قيود: %s</string>
-    <string name="error_no_match">لا يوجد مطابقات</string>
     <string name="error_sharing_cover">فشلت مشاركة الغلاف</string>
     <string name="error_saving_cover">خطأ في حفظ الغلاف</string>
     <string name="cover_saved">حُفظ الغلاف</string>
@@ -417,9 +407,6 @@
     <string name="webview_data_deleted">حُذفت بيانات WebView</string>
     <string name="source_empty_screen">لا يوجد مصدر</string>
     <string name="action_sort_unread_count">عدد الغير مقروءة</string>
-    <string name="action_sort_last_manga_update">آخر فحص للتحديث</string>
-    <string name="pref_reset_viewer_flags_success">اعادة تعيين جميع اعدادات القارئ</string>
-    <string name="pref_reset_viewer_flags_summary">إعادة تعيين اعدادات القراءه لكل القصص</string>
     <string name="pref_reset_viewer_flags_error">لم يمكن إعادة تعيين إعدادات القارئ</string>
     <string name="empty_screen">هذا محرج</string>
     <string name="network_not_metered">على الشبكات غير المحدودة فقط</string>
@@ -427,16 +414,13 @@
     <string name="custom_cover">غلاف مخصص</string>
     <string name="not_installed">غير مثبت</string>
     <string name="pref_app_language">لغة تطبيق</string>
-    <string name="delete_category_confirmation">هل تُريد محو هذه الفئة \"%s\"؟</string>
     <string name="internal_error">خطأ داخلي: تحقق من سجل الأعطال لمزيداً من المعلومات</string>
     <string name="pref_reset_user_agent_string">اعادة ضبط وتر وكيل ألمستخدم الإفتراضي</string>
     <string name="pref_user_agent_string">وتر وكيل المستخدم الافتراضي</string>
-    <string name="delete_category">مسح الفئة</string>
     <string name="description_placeholder">لا وصف</string>
     <string name="theme_lavender">أُرجواني</string>
     <string name="appwidget_unavailable_locked">لا تتاح الأداة حال تمكين قفل التطبيق</string>
     <string name="appwidget_updates_description">اطَّلع على ما حُدِّث مؤخَّرًا في مكتبتك</string>
-    <string name="action_remove_everything">إزالة كل شيء</string>
     <string name="theme_tidalwave">موجة مد و جزر</string>
     <string name="multi_lang">متعدد</string>
     <string name="update_already_running">هنالك تحديث جارٍ بالفعل</string>
@@ -444,12 +428,10 @@
     <string name="are_you_sure">هل أنت واثق؟</string>
     <string name="updates_last_update_info">آخر تحديث للمكتبة: %s</string>
     <string name="popular">شائع</string>
-    <string name="remove_manga">أنت على وشك أن تحذف \"%s\" من مكتبتك</string>
     <string name="action_search_hint">بحث…</string>
     <string name="crash_screen_title">عفوًا!</string>
     <string name="crash_screen_restart_application">أعد تشغيل التطبيق</string>
     <string name="pref_reader_summary">وضع القراءة، العرض، التنقل</string>
-    <string name="pref_browse_summary">المصادر، الامتدادات، البحث العالمي</string>
     <string name="pref_backup_summary">النسخ الاحتياطي اليدوي والآلي وحيِّز التخزين</string>
     <string name="invalid_location">موقع غير صالح: %s</string>
     <string name="updates_last_update_info_just_now">في هذه اللحظة</string>
@@ -521,13 +503,11 @@
     <string name="onboarding_permission_notifications_description">احصل على تنبيهات لتحديثات المكتبة والمزيد.</string>
     <string name="onboarding_permission_ignore_battery_opts">استخدام البطارية في الخلفية</string>
     <string name="onboarding_permission_action_grant">منح</string>
-    <string name="ext_revoke_trust">إبطال الإضافات غير الموثوق بها</string>
     <string name="manga_interval_expected_update_soon">قريباً</string>
     <string name="manga_interval_custom_amount">تكرار تحديث مخصص:</string>
     <string name="onboarding_storage_help_info">هل تقوم بالتحديث من إصدار أقدم ولست متأكداً مما تختاره؟ إرجع إلى دليل التخزين للمزيد من المعلومات.</string>
     <string name="onboarding_storage_help_action">دليل التخزين</string>
     <string name="theme_nord">نورد</string>
-    <string name="manga_interval_expected_update">من المتوقع أن يتم إصدار فصول جديدة في حوالي 1%1$s، والتحقق من كل 2%2$s .</string>
     <string name="upcoming_calendar_prev">الشهر السابق</string>
     <string name="upcoming_guide">الدليل القادم</string>
     <string name="upcoming_calendar_next">الشهر القادم</string>
@@ -567,9 +547,7 @@
     <string name="library_list">قائمة المكتبات</string>
     <string name="non_library_settings">جميع الإدخالات المقروئة</string>
     <string name="possible_duplicates_title">التكرارات المحتملة</string>
-    <string name="pref_incognito_mode_extension_summary">إيقاف قراءة التاريخ مؤقتًا للتمديد</string>
     <string name="theme_catppuccin">كاتبوتشين</string>
-    <string name="pref_display_images_description">عرض الصور في وصف المجلات</string>
     <string name="export">يصدّر</string>
     <string name="library_exported">تم تصدير المكتبة</string>
     <string name="clear_database_text">أنت على وشك إزالة الإدخالات من قاعدة البيانات</string>

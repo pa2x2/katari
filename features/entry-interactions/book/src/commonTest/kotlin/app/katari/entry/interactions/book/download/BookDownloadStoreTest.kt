@@ -11,6 +11,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class BookDownloadStoreTest {
     @Test
@@ -31,12 +32,25 @@ class BookDownloadStoreTest {
             coEvery { getEntriesByIds(any(), entry.profileId) } returns listOf(entry)
         }
         val chapterRepository = mockk<EntryChapterRepository> {
-            coEvery { getChapterById(chapter.id) } returns chapter
+            coEvery { getChaptersByEntryIdAwait(entry.id) } returns listOf(chapter)
         }
 
         val restored = BookDownloadStore(backend, Json, entryRepository, chapterRepository).restore()
 
         assertEquals(listOf(chapter.id), restored.map { it.chapter.id })
+    }
+
+    // The manager writes the queue back from what is restored, so an empty list here deletes every queued chapter
+    @Test
+    fun `fails rather than restoring an empty queue when the database can't be read`() = runTest {
+        val backend = MemoryBookDownloadStoreBackend().apply {
+            data["queued"] = """{"profileId":7,"entryId":1,"chapterId":11,"order":0}"""
+        }
+        val entryRepository = mockk<EntryRepository> {
+            coEvery { getEntriesByIds(any(), 7L) } throws IllegalStateException("Can't be opened")
+        }
+
+        assertFailsWith<IllegalStateException> { BookDownloadStore(backend, Json, entryRepository, mockk()).restore() }
     }
 
     private fun chapter(id: Long, entryId: Long) = EntryChapter.create().copy(

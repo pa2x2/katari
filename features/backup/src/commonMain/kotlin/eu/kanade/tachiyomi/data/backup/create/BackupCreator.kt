@@ -194,7 +194,7 @@ class BackupCreator(
     private fun backupAppPreferences(options: BackupOptions): List<BackupPreference> {
         if (!options.appSettings) return emptyList()
 
-        return preferenceBackupCreator.createApp(includePrivatePreferences = options.privateSettings)
+        return preferenceBackupCreator.createApp()
     }
 
     private suspend fun backupExtensionStores(options: BackupOptions): List<BackupExtensionStore> {
@@ -213,7 +213,7 @@ class BackupCreator(
     private suspend fun backupSourcePreferences(options: BackupOptions): List<BackupSourcePreferences> {
         if (!options.sourceSettings) return emptyList()
 
-        return preferenceBackupCreator.createSource(includePrivatePreferences = options.privateSettings)
+        return preferenceBackupCreator.createSource()
     }
 
     /** [profile] without its entries, which are written separately. */
@@ -232,19 +232,13 @@ class BackupCreator(
         }
 
         val appPreferences = if (options.appSettings) {
-            preferenceBackupCreator.createApp(
-                profileId = profileId,
-                includePrivatePreferences = options.privateSettings,
-            )
+            preferenceBackupCreator.createApp(profileId)
         } else {
             emptyList()
         }
 
         val sourcePreferences = if (options.sourceSettings) {
-            preferenceBackupCreator.createSource(
-                profileId = profileId,
-                includePrivatePreferences = options.privateSettings,
-            )
+            preferenceBackupCreator.createSource(profileId)
         } else {
             emptyList()
         }

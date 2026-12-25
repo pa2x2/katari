@@ -25,10 +25,11 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.progress.CircularProgressIndicator
+import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a spinning ring while the refresh
- * runs.
+ * A screen's pull to refresh. The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a
+ * spinning ring while the refresh runs.
  *
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
  * running the same refresh, which is how a mouse or keyboard reaches it and what owns F5.
@@ -81,7 +82,7 @@ fun PullRefresh(
             state = state,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ) {
-            Crossfade(targetState = refreshing) { refreshing ->
+            Crossfade(targetState = refreshing, animationSpec = KatariTheme.motion.fade()) { refreshing ->
                 Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised, PON_WIDTH)
             }
             if (refreshing) CircularProgressIndicator(Modifier.fillMaxSize())

@@ -19,16 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Material's own `Snackbar(snackbarData)` with a Material Symbols close button that indefinite snackbars always get, so
- * it has to restate that overload's margin and action color, which the slot-based `Snackbar` leaves out. A
- * [MascotSnackbarVisuals] opens its message with Pon's face. Every snackbar can be swiped away sideways, which
- * dismisses it as its close button would.
+ * A scaffold's snackbars; one opened with `MascotSnackbarVisuals` shows Pon's face, for a result worth one, such as a
+ * finished library update. Each is Material's own `Snackbar(snackbarData)` with a Material Symbols close button that
+ * indefinite snackbars always get, so it has to restate that overload's margin and action color, which the slot-based
+ * `Snackbar` leaves out. Every snackbar can be swiped away sideways, which dismisses it as its close button would.
  */
 @Composable
 fun SnackbarHost(
@@ -38,7 +39,7 @@ fun SnackbarHost(
     val closeLabel = stringResource(MR.strings.action_close)
 
     androidx.compose.material3.SnackbarHost(
-        hostState = hostState,
+        hostState = hostState.material,
         modifier = modifier,
     ) { snackbarData ->
         // Keyed so the next snackbar starts in place rather than where the swiped one was left.
@@ -63,6 +64,7 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
             {
                 TextButton(
                     onClick = snackbarData::performAction,
+                    interactionSource = rememberControlInteractions(),
                     colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor),
                 ) {
                     Text(text = actionLabel)
@@ -71,10 +73,13 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
         },
         dismissAction = if (
             snackbarData.visuals.withDismissAction ||
-            snackbarData.visuals.duration == SnackbarDuration.Indefinite
+            snackbarData.visuals.duration == SnackbarDuration.Indefinite.material
         ) {
             {
-                IconButton(onClick = snackbarData::dismiss) {
+                IconButton(
+                    onClick = snackbarData::dismiss,
+                    interactionSource = rememberControlInteractions(),
+                ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Close,
                         contentDescription = closeLabel,
@@ -85,7 +90,7 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
             null
         },
     ) {
-        val mascot = (snackbarData.visuals as? MascotSnackbarVisuals)?.mascot
+        val mascot = (snackbarData.visuals as? KitSnackbarVisuals)?.mascot
         if (mascot != null) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),

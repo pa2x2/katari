@@ -4,18 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -23,6 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.rounded.Visibility
@@ -32,8 +29,10 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.field.SecureTextField
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.provider.server.ServerEndpointPolicy
 import app.katari.translation.provider.server.setup.components.ProviderInformationCard
 import app.katari.translation.provider.server.setup.components.ProviderSetupHeader
@@ -56,12 +55,16 @@ import tachiyomi.i18n.translation_provider_status_success
 import tachiyomi.i18n.translation_provider_status_testing
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** What a provider's server setup screen says about that provider. */
+/**
+ * What a provider's server setup screen says about that provider.
+ *
+ * @property failure says what the test found wrong.
+ */
 data class ServerSetupTexts(
     val title: String,
     val description: String,
     val apiKeyLabel: String,
-    val connectionFailed: String,
+    val failure: @Composable (ServerSetupResult.Unusable) -> ProviderSetupStatus.Failure,
 )
 
 /** A well-known endpoint the user can fill in with one tap. */
@@ -89,11 +92,24 @@ fun ServerSetupRoute(
     var endpoint by rememberSaveable { mutableStateOf(initialEndpoint) }
     var apiKey by rememberSaveable { mutableStateOf(initialApiKey) }
     var endpointInvalid by rememberSaveable { mutableStateOf(false) }
-    var status by remember { mutableStateOf<ProviderSetupStatus?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<ServerSetupResult?>(null) }
     val scope = rememberCoroutineScope()
-    val testing = status == ProviderSetupStatus.Testing
-    val readyMessage = stringResource(MR.strings.server_connection_ready)
-    val saveFailureMessage = stringResource(MR.strings.server_connection_save_failed)
+
+    fun test() {
+        testing = true
+        scope.launch {
+            result = coordinator.saveAndTest(endpoint, apiKey)
+            endpointInvalid = result == ServerSetupResult.InvalidEndpoint
+            testing = false
+        }
+    }
+
+    // The connection is refused at once while Android is only now asking for the access, so what the test found is out
+    // of date when the user comes back from that question, or from the app's permissions.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if ((result as? ServerSetupResult.Unusable)?.problem == TranslationEngineProblem.LocalNetworkDenied) test()
+    }
 
     ServerSetupScreen(
         texts = texts,
@@ -103,38 +119,38 @@ fun ServerSetupRoute(
         endpoint = endpoint,
         apiKey = apiKey,
         endpointInvalid = endpointInvalid,
-        status = status,
+        status = if (testing) ProviderSetupStatus.Testing else result?.status(texts),
         testing = testing,
         onEndpointChange = {
             endpoint = it
             endpointInvalid = false
-            status = null
+            result = null
         },
         onApiKeyChange = {
             apiKey = it
-            status = null
+            result = null
         },
         onTest = {
             if (ServerEndpointPolicy.validate(endpoint) == null) {
                 endpointInvalid = true
                 return@ServerSetupScreen
             }
-            status = ProviderSetupStatus.Testing
-            scope.launch {
-                status = when (val result = coordinator.saveAndTest(endpoint, apiKey)) {
-                    ServerSetupResult.InvalidEndpoint -> {
-                        endpointInvalid = true
-                        null
-                    }
-                    ServerSetupResult.Ready -> ProviderSetupStatus.Success(readyMessage)
-                    ServerSetupResult.ConnectionFailed -> ProviderSetupStatus.Failure(texts.connectionFailed)
-                    is ServerSetupResult.LocalNetworkAccessDenied -> ProviderSetupStatus.Failure(result.message)
-                    ServerSetupResult.SaveFailed -> ProviderSetupStatus.Failure(saveFailureMessage)
-                }
-            }
+            test()
         },
         onBack = onBack,
         onDone = onDone,
+    )
+}
+
+/** Null for an address that can't be a server's, which its field says. */
+@Composable
+private fun ServerSetupResult.status(texts: ServerSetupTexts): ProviderSetupStatus? = when (this) {
+    ServerSetupResult.InvalidEndpoint -> null
+    ServerSetupResult.Ready -> ProviderSetupStatus.Success(stringResource(MR.strings.server_connection_ready))
+    is ServerSetupResult.Unusable -> texts.failure(this)
+    ServerSetupResult.SaveFailed -> ProviderSetupStatus.Failure(
+        stringResource(MR.strings.translation_provider_status_failure),
+        stringResource(MR.strings.server_connection_save_failed),
     )
 }
 
@@ -218,7 +234,6 @@ private fun ServerSetupScreen(
                 status = it,
                 testingLabel = stringResource(MR.strings.translation_provider_status_testing),
                 successLabel = stringResource(MR.strings.translation_provider_status_success),
-                failureLabel = stringResource(MR.strings.translation_provider_status_failure),
             )
         }
         if (status is ProviderSetupStatus.Success) {
@@ -238,28 +253,6 @@ private fun ServerSetupScreen(
     }
 }
 
-/** Bridges a hoisted [String] value with a state-based text field, preserving external updates. */
-@Composable
-private fun rememberSyncedTextFieldState(
-    text: String,
-    onTextChange: (String) -> Unit,
-): TextFieldState {
-    val state = rememberTextFieldState(text)
-    val currentText by rememberUpdatedState(text)
-    val currentOnTextChange by rememberUpdatedState(onTextChange)
-    LaunchedEffect(text) {
-        if (state.text.toString() != text) {
-            state.edit { replace(0, length, text) }
-        }
-    }
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect {
-            if (it != currentText) currentOnTextChange(it)
-        }
-    }
-    return state
-}
-
 @Preview(name = "Server setup states", showBackground = true)
 @Composable
 private fun ServerSetupPreview(
@@ -271,7 +264,7 @@ private fun ServerSetupPreview(
                 title = "Translation server setup",
                 description = "Translation through a server you choose.",
                 apiKeyLabel = "API key (optional)",
-                connectionFailed = "Katari could not validate this server.",
+                failure = { it.status("LibreTranslate") },
             ),
             securityDescription = "HTTPS is required outside your local network. Keys and passwords are kept safe.",
             artwork = rememberVectorPainter(MaterialSymbols.Rounded.Translate),
@@ -295,6 +288,6 @@ private class ServerSetupPreviewStateProvider : PreviewParameterProvider<Provide
         null,
         ProviderSetupStatus.Testing,
         ProviderSetupStatus.Success("Ready to use"),
-        ProviderSetupStatus.Failure("Check the server address and try again."),
+        ProviderSetupStatus.Failure("Couldn't reach translate.example", "Check the address, or try again later."),
     )
 }

@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.viewer.missingsource.MissingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -39,6 +41,8 @@ internal fun VideoPlayerEpisodeChangeError(
     sourceChoice: SourceChoiceAction? = null,
     /** Opens the sign-in page of a source that answers only once the person signs in, in the web view's place. */
     onSignIn: (() -> Unit)? = null,
+    /** Brings back a missing source, after which the episode opens by itself. */
+    fix: MissingSourceFix? = null,
 ) {
     val spacing = KatariTheme.spacing
     Card(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
@@ -49,7 +53,7 @@ internal fun VideoPlayerEpisodeChangeError(
             Icon(imageVector = MaterialSymbols.Rounded.Error, contentDescription = null, tone = ContentTone.Error)
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                 Text(
-                    text = stringResource(MR.strings.anime_playback_open_episode_failed, episodeName),
+                    text = stringResource(MR.strings.open_failed_named, episodeName),
                     role = TextRole.SectionTitle,
                 )
                 Text(text = title, role = TextRole.Supporting)
@@ -65,7 +69,11 @@ internal fun VideoPlayerEpisodeChangeError(
             Button(label = stringResource(MR.strings.action_close), onClick = onDismiss, style = ButtonStyle.Text)
             sourceChoice?.let { SourceChoiceButton(it, style = ButtonStyle.Text) }
             onSignIn?.let {
-                Button(label = stringResource(MR.strings.action_sign_in), onClick = it)
+                Button(
+                    label = stringResource(MR.strings.action_sign_in),
+                    onClick = it,
+                    modifier = Modifier.firstKeyTakesOffer(),
+                )
             } ?: onOpenWebView?.let {
                 Button(
                     label = stringResource(MR.strings.action_open_in_web_view),
@@ -73,11 +81,16 @@ internal fun VideoPlayerEpisodeChangeError(
                     style = ButtonStyle.Text,
                 )
             }
-            Button(
-                label = stringResource(MR.strings.action_retry),
-                onClick = onRetry,
-                style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
-            )
+            if (fix != null) {
+                fix.action?.let { MissingSourceFixButton(it) }
+            } else {
+                Button(
+                    label = stringResource(MR.strings.action_retry),
+                    onClick = onRetry,
+                    modifier = if (onSignIn != null) Modifier else Modifier.firstKeyTakesOffer(),
+                    style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
+                )
+            }
         }
     }
 }

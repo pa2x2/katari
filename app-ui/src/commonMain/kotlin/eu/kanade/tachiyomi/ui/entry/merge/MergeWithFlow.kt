@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.entry.merge
 
 import app.katari.entry.interactions.merge.EntryMergeCandidateFeature
-import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergeMemberPreparationIntent
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
@@ -35,7 +34,7 @@ import java.util.Locale
 /**
  * Merge with…: merging one title with a library entry, from its title page, Browse, a feed or the library. The picker
  * lists the library entries the title can join, and picking one opens the merge it makes for the user to order and
- * confirm. A screen shows [sheet] and [nothingToMerge] through `MergeWithSheets`.
+ * confirm. A screen shows [sheet], [nothingToMerge] and [lapsed] through `MergeWithSheets`.
  */
 @AssistedInject
 class MergeWithFlow(
@@ -64,6 +63,11 @@ class MergeWithFlow(
     /** The library holds nothing [start] could merge the title with. */
     val nothingToMerge: Flow<Unit> = nothingToMergeEvents.receiveAsFlow()
 
+    private val lapsedEvents = Channel<Unit>(Channel.CONFLATED)
+
+    /** The titles changed while their merge was open and can't be merged any more, so it closed unsaved. */
+    val lapsed: Flow<Unit> = lapsedEvents.receiveAsFlow()
+
     private val targetSearchController = MergeTargetSearchController<MergeTarget>(scope)
 
     /** Opens the picker for [entry], or reports [nothingToMerge]. */
@@ -91,7 +95,7 @@ class MergeWithFlow(
                 targets = targets,
                 visibleTargets = targets,
             )
-            // The picker is usable while the likely matches, which compare covers and descriptions, are looked for
+            // The picker is usable while the likely matches are looked for among the whole library
             val likely = likelyTargets(entry, targets)
             sheetState.update { sheet ->
                 val current = sheet as? MergeWithSheet.SelectTarget ?: return@update sheet
@@ -177,10 +181,17 @@ class MergeWithFlow(
     fun confirm() {
         val editor = sheetState.value as? MergeWithSheet.Edit ?: return
         scope.launchIO {
-            val result = entryMergeFeature.execute(editor.edit.commitIntent())
-            if (result is EntryMergeExecutionResult.Applied) {
-                dismiss()
-                onMerged()
+            val save = mergeEdits.save(editor.edit) { prepare(editor.entry, editor.target, editor.categoryIds) }
+            when (save) {
+                is MergeSave.Saved -> {
+                    dismiss()
+                    onMerged()
+                }
+                is MergeSave.Open -> update(save.edit)
+                is MergeSave.Lapsed -> {
+                    dismiss()
+                    lapsedEvents.trySend(Unit)
+                }
             }
         }
     }
@@ -190,25 +201,32 @@ class MergeWithFlow(
         val categoryIds = targetCategoryIds.ifEmpty {
             categoryRepository.getCategoriesByEntryId(target.id).map { it.id }
         }
+        val editor = when (val result = prepare(entry, target, categoryIds)) {
+            is EntryMergePreparationResult.Ready -> result.editor
+            is EntryMergePreparationResult.Rejected -> return null
+        }
+        return MergeWithSheet.Edit(
+            entry = entry,
+            target = target,
+            categoryIds = categoryIds,
+            edit = mergeEdits.open(editor) ?: return null,
+        )
+    }
+
+    private suspend fun prepare(entry: Entry, target: Entry, categoryIds: List<Long>): EntryMergePreparationResult {
         val preparations = if (entry.favorite) {
             emptyList()
         } else {
             listOf(EntryMergeMemberPreparationIntent(entry, categoryIds))
         }
-        val editor = when (
-            val result = entryMergeFeature.prepare(
-                EntryMergePrepareIntent(
-                    // The entry being added goes first, so it tops the editor whether the target is merged yet or not.
-                    selectedEntries = listOf(entry, target),
-                    root = target,
-                    preparations = preparations,
-                ),
-            )
-        ) {
-            is EntryMergePreparationResult.Ready -> result.editor
-            is EntryMergePreparationResult.Rejected -> return null
-        }
-        return MergeWithSheet.Edit(entry = entry, edit = mergeEdits.open(editor) ?: return null)
+        return entryMergeFeature.prepare(
+            EntryMergePrepareIntent(
+                // The entry being added goes first, so it tops the editor whether the target is merged yet or not.
+                selectedEntries = listOf(entry, target),
+                root = target,
+                preparations = preparations,
+            ),
+        )
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name

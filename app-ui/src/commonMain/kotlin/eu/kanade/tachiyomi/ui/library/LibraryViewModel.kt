@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.library
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.util.fastMap
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.common.utils.mutate
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
@@ -14,10 +16,11 @@ import app.katari.entry.interactions.download.EntryBulkDownloadResolutionResult
 import app.katari.entry.interactions.download.EntryDownloadActionAvailability
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadActionRequest
+import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.library.EntryLibraryFilterAvailability
-import app.katari.entry.interactions.library.EntryLibraryFilterControlAvailability
 import app.katari.entry.interactions.library.EntryLibraryFilterFeature
+import app.katari.entry.interactions.library.EntryLibraryFilterKind
 import app.katari.entry.interactions.library.EntryLibraryFilterPolicy
 import app.katari.entry.interactions.library.EntryLibraryFilterRequest
 import app.katari.entry.interactions.library.EntryLibraryFilterTarget
@@ -28,7 +31,6 @@ import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveFeature
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMovePreview
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveRequest
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveResult
-import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
@@ -43,7 +45,10 @@ import app.katari.entry.interactions.newchapters.EntryNewChapterSharedChoice
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
+import app.katari.entry.ui.library.RemovedMergedEntry
+import app.katari.entry.ui.library.RemovedTitle
 import app.katari.library.search.LibrarySearchMatcher
+import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileManager
@@ -53,25 +58,31 @@ import app.katari.profiles.core.observeProfileScopedState
 import app.katari.ui.di.AppUiScope
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.core.preference.asState
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.library.RemovedMergedEntry
-import eu.kanade.presentation.library.RemovedTitle
+import eu.kanade.presentation.library.LibraryDownloadsDeletion
+import eu.kanade.presentation.library.LibraryRemoval
 import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryToolbarTitle
-import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
+import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
+import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
+import eu.kanade.tachiyomi.ui.entry.merge.MergeSave
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
@@ -98,6 +109,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import tachiyomi.core.common.preference.CheckboxState
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.debounceAfterFirst
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
@@ -139,10 +151,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
+@AssistedInject
 class LibraryViewModel(
+    @Assisted private val savedState: SavedStateHandle,
     private val context: PlatformContext,
     private val getLibraryEntries: GetLibraryEntries,
     private val getCategories: GetCategories,
@@ -160,6 +171,7 @@ class LibraryViewModel(
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
+    private val downloadMaintenance: EntryDownloadMaintenanceFeature,
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
@@ -167,6 +179,7 @@ class LibraryViewModel(
     mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
+    private val marker: EntryMarker,
     private val entryLibraryFilterFeature: EntryLibraryFilterFeature,
     private val sourceDescriptions: EntrySourceDescriptionResolutionPort,
     private val profileStore: ProfileStore,
@@ -178,14 +191,30 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
     private val libraryShuffles: LibraryShuffles,
-) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+) : GatedStateViewModel<LibraryViewModel.State>(State(searchQuery = savedState[SEARCH_QUERY_KEY])) {
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(LibraryViewModel::class)
+    @ContributesIntoMap(AppUiScope::class)
+    interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): LibraryViewModel = create(extras.createSavedStateHandle())
+
+        fun create(savedState: SavedStateHandle): LibraryViewModel
+    }
 
     private val libraryShownAt = MutableStateFlow<Long?>(null)
+
+    val snackbarHostState = SnackbarHostState()
+
+    val categoryEditReturn = CategoryEditReturn(viewModelScope, getCategories)
 
     val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
     val removalEvents = Channel<RemovalEvent>(Channel.BUFFERED)
+
+    /** The selected titles changed while their merge was open and can't be merged any more, so it closed unsaved. */
+    val mergeLapsedEvents = Channel<Unit>(Channel.CONFLATED)
     private var moveInProgress = false
     private val pagePersistenceRequests = Channel<PagePersistenceRequest>(Channel.UNLIMITED)
 
@@ -234,6 +263,7 @@ class LibraryViewModel(
             .drop(1)
             .onEach {
                 closeDialog()
+                categoryEditReturn.forget()
                 mergeWith.dismiss()
             }
             .launchIn(viewModelScope)
@@ -246,7 +276,8 @@ class LibraryViewModel(
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),
                     newChapterModes.subscribeLibraryByProfile(profileId).map { it.keys }.distinctUntilChanged(),
-                ) { searchQuery, categories, favorites, itemPreferences, ownNewChapterChoices ->
+                ) { searchQuery, categories, library, itemPreferences, ownNewChapterChoices ->
+                    val (turnedOff, favorites) = library.partition(LibraryItem::isHidden)
                     val showSystemCategory = favorites.any { it.categories.contains(0L) }
                     val categoryNamesById = categories.associate { it.id to it.name }
                     val searchMatcher = searchQuery?.let { query ->
@@ -256,14 +287,8 @@ class LibraryViewModel(
                         )
                     }
                     val filterResult = favorites.applyFilters(itemPreferences, ownNewChapterChoices)
-                    val filteredFavorites = filterResult.items
-                        .let {
-                            if (searchMatcher == null) {
-                                it
-                            } else {
-                                it.filter(searchMatcher::matches)
-                            }
-                        }
+                    val matching: (LibraryItem) -> Boolean = { searchMatcher?.matches(it) != false }
+                    val shown = filterResult.items.mapTo(mutableSetOf(), LibraryItem::key)
 
                     LibraryData(
                         profileId = profileId,
@@ -271,11 +296,20 @@ class LibraryViewModel(
                         searchQuery = searchQuery,
                         showSystemCategory = showSystemCategory,
                         categories = categories,
-                        favorites = filteredFavorites,
+                        favorites = filterResult.items.filter(matching),
                         finished = favorites.filter { it.unconsumedCount == 0L },
                         entryTypes = favorites.mapTo(mutableSetOf()) { it.entry.type },
-                        hasActiveFilters = filterResult.hasActiveFilters,
-                        filterAvailability = filterResult.availability,
+                        filtering = LibraryFiltering(
+                            filters = filterResult.activeFilters,
+                            downloadedOnly = itemPreferences.globalFilterDownloaded,
+                            availability = filterResult.availability,
+                            hidden = if (filterResult.activeFilters.isEmpty()) {
+                                emptyList()
+                            } else {
+                                favorites.filter { it.key !in shown && matching(it) }
+                            },
+                            hiddenBySources = turnedOff.count(matching),
+                        ),
                     )
                 }.distinctUntilChanged()
             }.collectLatest { event ->
@@ -288,7 +322,6 @@ class LibraryViewModel(
                             state.copy(
                                 isLoading = true,
                                 selection = emptySet(),
-                                hasActiveFilters = false,
                                 dialog = null,
                                 libraryData = LibraryData(),
                                 activePageIndex = scopedLibraryPreferences.lastUsedCategory.get(),
@@ -301,10 +334,7 @@ class LibraryViewModel(
                     }
                     is ProfileScopedStateEvent.Value -> {
                         mutableState.update { state ->
-                            state.copy(
-                                libraryData = event.value,
-                                hasActiveFilters = event.value.hasActiveFilters,
-                            )
+                            state.copy(libraryData = event.value)
                         }
                     }
                 }
@@ -376,6 +406,7 @@ class LibraryViewModel(
                             isLoading = false,
                             groupedFavorites = groupedPages.pages,
                             displayedPagesSearchQuery = groupedPages.searchQuery,
+                            displayedFiltering = groupedPages.filtering,
                             pageItemsById = groupedPages.itemsByPageId,
                             grouping = groupedPages.grouping,
                             activePageIndex = activePageIndex,
@@ -416,7 +447,7 @@ class LibraryViewModel(
         val targets = map { item ->
             EntryLibraryFilterTarget(
                 type = item.entry.type,
-                isDownloadedOrLocal = item.isLocal || item.downloadCount > 0,
+                isDownloadedOrLocal = item.isDownloadedOrLocal,
                 hasUnconsumed = item.unconsumedCount?.let { it > 0 },
                 hasStarted = item.hasStarted,
                 hasBookmarks = item.hasBookmarks,
@@ -443,7 +474,7 @@ class LibraryViewModel(
         )
         return AppliedLibraryFilters(
             items = result.includedTargetIndices.map(::get),
-            hasActiveFilters = result.hasActiveFilters,
+            activeFilters = result.activeFilters,
             availability = result.availability,
         )
     }
@@ -487,18 +518,18 @@ class LibraryViewModel(
             id = entry.id,
             title = entry.displayTitle,
             lastRead = lastRead,
-            lastUpdate = entry.lastUpdate,
             unreadCount = unconsumedCount,
             totalEntries = totalCount,
             latestUpload = latestUpload,
             entryFetchDate = entry.lastUpdate,
             dateAdded = entry.dateAdded,
+            rating = entry.rating?.score,
         )
     }
 
     private fun getLibraryItemsFlow(profileId: Long): Flow<List<LibraryItem>> {
         val enrichedItems = combine(
-            getLibraryEntries.subscribe(profileId),
+            getLibraryEntries.subscribeWithHidden(profileId),
             downloadRuntime.changes.pausedWhileUnsubscribed(),
         ) { items, _ -> items }
             .reuseEnrichmentForPinUpdates { items -> items.enrichEntryItems() }
@@ -573,13 +604,14 @@ class LibraryViewModel(
      * Marks selected entries' chapters/episodes read/watch status.
      */
     fun markReadSelection(read: Boolean) {
-        val entryIds = selectedActionEntryIds(mutableState.value.selectedLibraryItems)
-        viewModelScope.launchNonCancellable {
-            val entries = getActionEntries(entryIds)
-            entries.forEach { entry ->
-                val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
-                if (chapters.isNotEmpty()) {
-                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, read)
+        val titles = mutableState.value.selectedLibraryItems.map { selectedActionEntryIds(listOf(it)) }
+        marker.markTitles(viewModelScope, snackbarHostState, consumed = read) {
+            val entries = getActionEntries(titles.flatten().distinct()).associateBy(Entry::id)
+            titles.map { memberIds ->
+                memberIds.mapNotNull(entries::get).mapNotNull { entry ->
+                    entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { EntryChapters(entry, it) }
                 }
             }
         }
@@ -603,40 +635,26 @@ class LibraryViewModel(
         return mutableState.value.selectedEntryTypes.any(entryConsumptionFeature::isApplicable)
     }
 
-    /**
-     * Remove the selected entries.
-     */
-    fun removeEntries(
-        entries: List<Entry>,
-        deleteFromLibrary: Boolean,
-        deleteChapters: Boolean,
-    ) {
+    fun removeEntries(removal: LibraryRemoval, removeDownloads: Boolean) {
         viewModelScope.launchNonCancellable {
-            val distinctEntries = entries.distinctBy { it.id }
-
-            if (deleteFromLibrary) {
-                when (val result = entryLibraryMembershipFeature.remove(distinctEntries)) {
-                    is EntryLibraryRemovalResult.Failed -> throw result.cause
-                    is EntryLibraryRemovalResult.LockedInMerge -> {
-                        val locked = result.members.first()
-                        removalEvents.send(
-                            RemovalEvent.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
-                        )
-                    }
-                    is EntryLibraryRemovalResult.Removed,
-                    EntryLibraryRemovalResult.NoChange,
-                    -> Unit
+            when (val result = entryLibraryMembershipFeature.remove(removal.question, removeDownloads)) {
+                is EntryLibraryRemovalResult.Failed -> throw result.cause
+                is EntryLibraryRemovalResult.LockedInMerge -> {
+                    val locked = result.members.first()
+                    removalEvents.send(
+                        RemovalEvent.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
+                    )
                 }
+                is EntryLibraryRemovalResult.Removed,
+                EntryLibraryRemovalResult.NoChange,
+                -> Unit
             }
+        }
+    }
 
-            if (deleteChapters) {
-                distinctEntries.forEach { entry ->
-                    val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
-                    if (chapters.isNotEmpty()) {
-                        val _ = entryDownloadActionFeature.delete(entry, chapters)
-                    }
-                }
-            }
+    fun deleteDownloads(deletion: LibraryDownloadsDeletion) {
+        viewModelScope.launchNonCancellable {
+            deletion.entries.forEach { entry -> val _ = downloadMaintenance.removeEntryDownloads(entry) }
         }
     }
 
@@ -745,7 +763,16 @@ class LibraryViewModel(
         }
     }
 
+    fun clearFilters() {
+        libraryPreferences.filters.forEach { it.set(TriState.DISABLED) }
+    }
+
+    fun turnOffDownloadedOnly() {
+        libraryPreferences.downloadedOnly.set(false)
+    }
+
     fun search(query: String?) {
+        savedState[SEARCH_QUERY_KEY] = query
         mutableState.update { it.copy(searchQuery = query) }
     }
 
@@ -760,7 +787,7 @@ class LibraryViewModel(
         choosePage(profileId, page.id)
     }
 
-    fun choosePage(profileId: Long, pageId: String) {
+    private fun choosePage(profileId: Long, pageId: String) {
         val newState = mutableState.updateAndGet { state ->
             val index = state.displayedPages.indexOfFirst { it.id == pageId }
             if (state.libraryData.profileId != profileId || index < 0) {
@@ -802,29 +829,45 @@ class LibraryViewModel(
         }
     }
 
-    fun openDeleteEntriesDialog() {
+    fun leaveToEditCategories(items: List<LibraryItem>, picked: List<CheckboxState<Category>>) {
+        categoryEditReturn.leave(picked, abandon = ::clearSelection) { selection, added ->
+            mutableState.update { it.copy(dialog = Dialog.ChangeCategory(items, selection, added)) }
+        }
+    }
+
+    fun openRemovalDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         val entryIds = selectedActionEntryIds(selectedItems)
         viewModelScope.launchIO {
-            val entries = getActionEntries(entryIds)
-            val mergedEntries = selectedItems.filter(LibraryItem::isMerged).map { item ->
-                RemovedMergedEntry(
-                    name = item.title,
-                    titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it.source)) },
-                )
-            }
-            mutableState.update {
-                it.copy(
-                    dialog = Dialog.DeleteEntries(
-                        entries = entries,
-                        entryCount = selectedItems.size,
-                        mergedEntries = mergedEntries,
-                        offersDownloadedItems = offersDownloadedItemsRemoval(entries, downloadRuntime),
-                    ),
-                )
-            }
+            val removal = LibraryRemoval(
+                question = entryLibraryMembershipFeature.askRemoval(getActionEntries(entryIds)),
+                names = selectedItems.map(LibraryItem::title),
+                mergedEntries = selectedItems.filter(LibraryItem::isMerged).map { item ->
+                    RemovedMergedEntry(
+                        name = item.title,
+                        titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it)) },
+                    )
+                },
+            )
+            mutableState.update { it.copy(dialog = Dialog.Remove(removal)) }
         }
     }
+
+    fun openDeleteDownloadsDialog() {
+        val downloaded = mutableState.value.selectedLibraryItems.filter { it.downloadCount > 0 }
+        viewModelScope.launchIO {
+            val entries = getActionEntries(selectedActionEntryIds(downloaded))
+            val deletion = LibraryDownloadsDeletion(
+                entries = entries,
+                names = downloaded.map(LibraryItem::title),
+                count = downloaded.sumOf(LibraryItem::downloadCount),
+                sharing = downloadMaintenance.sharing(entries),
+            )
+            mutableState.update { it.copy(dialog = Dialog.DeleteDownloads(deletion)) }
+        }
+    }
+
+    val newChapterSetups by lazy { NewChapterWorkSetups(chapterWorkPresentations, viewModelScope) }
 
     fun openUpdatesDialog() {
         val entries = mutableState.value.selectedLibraryItems.map { it.entry }.distinctBy(Entry::id)
@@ -855,7 +898,13 @@ class LibraryViewModel(
                 else -> dialog.downloadSetNote
             }
             showUpdatesDialog(updatesDialog(dialog.entries, changed = true, downloadSetNote = downloadSetNote))
+            newChapterSetups.chosen(action, mode, dialog.entries)
         }
+    }
+
+    fun setUpNewChapterWork(kind: EntryChapterWorkKind) {
+        val dialog = mutableState.value.dialog as? Dialog.Updates ?: return
+        newChapterSetups.open(kind, dialog.entries)
     }
 
     fun chapterWork(kind: EntryChapterWorkKind): ChapterWorkPresentation? =
@@ -874,10 +923,16 @@ class LibraryViewModel(
         downloadSetNote: StringResource?,
     ): Dialog.Updates {
         val modes = updateRulesRepository.getEntryModes()
+        val newChapters = newChaptersFeature.sharedChoices(entries)
+        newChapters.forEach { choice ->
+            (choice.action as? EntryNewChapterAction.Work)?.let {
+                newChapterSetups.watch(it.kind, entries, choice.mode)
+            }
+        }
         return Dialog.Updates(
             entries = entries,
             updateMode = entries.map { modes[it.id] ?: EntryRuleMode.FOLLOW_RULES }.distinct().singleOrNull(),
-            newChapters = newChaptersFeature.sharedChoices(entries),
+            newChapters = newChapters,
             changed = changed,
             downloadSetNote = downloadSetNote,
         )
@@ -940,8 +995,8 @@ class LibraryViewModel(
                 require(profileStore.currentProfileId == preview.request.sourceProfileId) {
                     "Active profile changed before the move"
                 }
-                if (preview.conflicts.isEmpty()) {
-                    executeClaimedMove(preview, emptyMap())
+                if (preview.questions.isEmpty()) {
+                    executeClaimedMove(profile, preview, emptyMap())
                 } else {
                     mutableState.update {
                         it.copy(dialog = Dialog.MoveConflict(profile, preview, 0, emptyMap()))
@@ -959,22 +1014,23 @@ class LibraryViewModel(
     fun resolveMoveConflict(resolution: EntryProfileMoveConflictResolution) {
         val dialog = mutableState.value.dialog as? Dialog.MoveConflict ?: return
         if (moveInProgress) return
-        val conflict = dialog.preview.conflicts[dialog.conflictIndex]
+        val conflict = dialog.preview.questions[dialog.conflictIndex]
         val resolutions = dialog.resolutions + (conflict.sourceEntry.id to resolution)
         val nextIndex = dialog.conflictIndex + 1
-        if (nextIndex < dialog.preview.conflicts.size) {
+        if (nextIndex < dialog.preview.questions.size) {
             mutableState.update {
                 it.copy(dialog = dialog.copy(conflictIndex = nextIndex, resolutions = resolutions))
             }
         } else {
             moveInProgress = true
             viewModelScope.launchNonCancellable {
-                executeClaimedMove(dialog.preview, resolutions)
+                executeClaimedMove(dialog.profile, dialog.preview, resolutions)
             }
         }
     }
 
     private suspend fun executeClaimedMove(
+        profile: Profile,
         preview: EntryProfileMovePreview,
         resolutions: Map<Long, EntryProfileMoveConflictResolution>,
     ) {
@@ -982,7 +1038,7 @@ class LibraryViewModel(
             val result = entryProfileMoveFeature.execute(preview, resolutions)
             clearSelection()
             mutableState.update { it.copy(dialog = null) }
-            moveEvents.send(MoveEvent.Success(result))
+            moveEvents.send(MoveEvent.Success(result, profile))
         } catch (e: Exception) {
             mutableState.update { it.copy(dialog = null) }
             moveEvents.send(MoveEvent.Error)
@@ -1008,23 +1064,32 @@ class LibraryViewModel(
     fun openMergeDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         viewModelScope.launchIO {
-            val entries = selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)
-            val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(entries))) {
+            val editor = when (val result = prepareMerge(selectedItems)) {
                 is EntryMergePreparationResult.Ready -> result.editor
                 is EntryMergePreparationResult.Rejected -> {
-                    showMergeRefused(result, selectedItems)
+                    val _ = showMergeRefused(result, selectedItems)
                     return@launchIO
                 }
             }
             val edit = mergeEdits.open(editor) ?: return@launchIO
-            mutableState.update { it.copy(dialog = Dialog.MergeEntry(edit)) }
+            mutableState.update { it.copy(dialog = Dialog.MergeEntry(selectedItems, edit)) }
         }
     }
 
-    private fun showMergeRefused(refusal: EntryMergePreparationResult.Rejected, selectedItems: List<LibraryItem>) {
-        if (refusal.reason.mergeRefusedMessage == null) return
+    private suspend fun prepareMerge(selectedItems: List<LibraryItem>): EntryMergePreparationResult =
+        entryMergeFeature.prepare(
+            EntryMergePrepareIntent(selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)),
+        )
+
+    /** Shows why [selectedItems] can't be merged, where [refusal] gives a reason worth telling; returns whether it did. */
+    private fun showMergeRefused(
+        refusal: EntryMergePreparationResult.Rejected,
+        selectedItems: List<LibraryItem>,
+    ): Boolean {
+        if (refusal.reason.mergeRefusedMessage == null) return false
         val refusedItems = selectedItems.filter { item -> item.memberEntries.any { it.id in refusal.entryIds } }
         mutableState.update { it.copy(dialog = Dialog.MergeRefused(refusal.reason, refusedItems)) }
+        return true
     }
 
     /** Takes the titles a refused merge named out of the selection. */
@@ -1044,10 +1109,16 @@ class LibraryViewModel(
     fun confirmMergeSelection() {
         val dialog = mutableState.value.dialog as? Dialog.MergeEntry ?: return
         viewModelScope.launchNonCancellable {
-            val result = entryMergeFeature.execute(dialog.edit.commitIntent())
-            if (result is EntryMergeExecutionResult.Applied) {
-                clearSelection()
-                closeDialog()
+            when (val save = mergeEdits.save(dialog.edit) { prepareMerge(dialog.items) }) {
+                is MergeSave.Saved -> {
+                    clearSelection()
+                    closeDialog()
+                }
+                is MergeSave.Open -> updateMergeEdit(save.edit)
+                is MergeSave.Lapsed -> if (save.refusal?.let { showMergeRefused(it, dialog.items) } != true) {
+                    closeDialog()
+                    mergeLapsedEvents.trySend(Unit)
+                }
             }
         }
     }
@@ -1065,19 +1136,19 @@ class LibraryViewModel(
         data class ChangeCategory(
             val items: List<LibraryItem>,
             val initialSelection: List<CheckboxState<Category>>,
+            val added: Category? = null,
         ) : Dialog
-        data class MergeEntry(val edit: MergeEdit) : Dialog
+
+        /** The merge [items], the selected titles, make. */
+        data class MergeEntry(val items: List<LibraryItem>, val edit: MergeEdit) : Dialog
 
         /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
         data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog
 
-        /** [entries] are every title removed, the merged entries' included; [entryCount] the library entries. */
-        data class DeleteEntries(
-            val entries: List<Entry>,
-            val entryCount: Int,
-            val mergedEntries: List<RemovedMergedEntry>,
-            val offersDownloadedItems: Boolean,
-        ) : Dialog
+        data class Remove(val removal: LibraryRemoval) : Dialog
+
+        data class DeleteDownloads(val deletion: LibraryDownloadsDeletion) : Dialog
+
         data class MoveProfile(val profiles: List<Profile>) : Dialog
 
         /**
@@ -1102,7 +1173,7 @@ class LibraryViewModel(
     }
 
     sealed interface MoveEvent {
-        data class Success(val result: EntryProfileMoveResult) : MoveEvent
+        data class Success(val result: EntryProfileMoveResult, val profile: Profile) : MoveEvent
         data object Error : MoveEvent
     }
 
@@ -1112,7 +1183,7 @@ class LibraryViewModel(
 
     private data class AppliedLibraryFilters(
         val items: List<LibraryItem>,
-        val hasActiveFilters: Boolean,
+        val activeFilters: Map<EntryLibraryFilterKind, TriState>,
         val availability: EntryLibraryFilterAvailability,
     )
 
@@ -1138,12 +1209,7 @@ class LibraryViewModel(
         val finished: List<LibraryItem> = emptyList(),
         /** Entry types in the whole library, before filters and search narrow it. */
         val entryTypes: Set<EntryType> = emptySet(),
-        val hasActiveFilters: Boolean = false,
-        val filterAvailability: EntryLibraryFilterAvailability = EntryLibraryFilterAvailability(
-            progressSummary = EntryLibraryFilterControlAvailability(emptySet(), emptySet()),
-            bookmarking = EntryLibraryFilterControlAvailability(emptySet(), emptySet()),
-            outsideReleasePeriod = EntryLibraryFilterControlAvailability(emptySet(), emptySet()),
-        ),
+        val filtering: LibraryFiltering = LibraryFiltering(),
     ) {
         val favoritesById by lazy { favorites.associateBy { it.key } }
     }
@@ -1153,7 +1219,6 @@ class LibraryViewModel(
         val isLoading: Boolean = true,
         val searchQuery: String? = null,
         val selection: Set<LibraryItemKey> = setOf(),
-        val hasActiveFilters: Boolean = false,
         val showCategoryTabs: Boolean = false,
         val showEntryCount: Boolean = false,
         val showContinueButton: Boolean = false,
@@ -1167,6 +1232,8 @@ class LibraryViewModel(
         private val groupedFavorites: List<LibraryPage> = emptyList(),
         /** The search query [displayedPages] were built for; lags the typed query while pages are regrouped. */
         val displayedPagesSearchQuery: String? = null,
+        /** The filtering [displayedPages] were built under. */
+        val displayedFiltering: LibraryFiltering = LibraryFiltering(),
         private val pageItemsById: Map<String, List<LibraryItem>> = emptyMap(),
     ) {
         val displayedPages: List<LibraryPage> = groupedFavorites
@@ -1182,7 +1249,7 @@ class LibraryViewModel(
 
         val activeSortCategory: Category? = activePage?.category
 
-        val isLibraryEmpty = libraryData.favorites.isEmpty()
+        val isLibraryEmpty = libraryData.favorites.isEmpty() && libraryData.filtering.hidden.isEmpty()
 
         val selectionMode = selection.isNotEmpty()
 
@@ -1268,6 +1335,7 @@ internal fun observeGroupedLibraryPages(
         GroupedLibraryPages(
             profileId = checkNotNull(data.profileId),
             searchQuery = data.searchQuery,
+            filtering = data.filtering,
             grouping = grouping,
             pages = pages,
             itemsByPageId = pages.associate { page ->
@@ -1280,6 +1348,7 @@ internal fun observeGroupedLibraryPages(
 internal data class GroupedLibraryPages(
     val profileId: Long,
     val searchQuery: String?,
+    val filtering: LibraryFiltering,
     val grouping: LibraryGrouping,
     val pages: List<LibraryPage>,
     val itemsByPageId: Map<String, List<LibraryItem>>,
@@ -1343,3 +1412,5 @@ private fun DownloadAction.toEntryBulkDownloadAction(): EntryBulkDownloadAction 
         DownloadAction.BOOKMARKED_CHAPTERS -> EntryBulkDownloadAction.bookmarked
     }
 }
+
+private const val SEARCH_QUERY_KEY = "searchQuery"

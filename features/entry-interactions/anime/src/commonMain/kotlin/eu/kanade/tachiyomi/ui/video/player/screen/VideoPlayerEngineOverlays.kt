@@ -2,21 +2,22 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBothEnginesFailedOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerErrorOverlay
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingText
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerNoticePill
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverrideFailedOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.settingsSection
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngine
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -37,14 +38,15 @@ internal fun VideoPlayerEngineProblem(
     val sourceChoice = current.playback.playbackData.sourceChoice()?.let { choice ->
         SourceChoiceAction(choice) { actions.openSettings(choice.settingsSection) }
     }
-    val heading = VideoPlayerHeadingText(
+    val heading = VideoPlayerHeadingContent(
         videoTitle = current.entryTitle,
         episodeName = videoPlayerEpisodeLine(
             current.entryTitle,
             current.memberTitle,
-            current.chapterName,
-            current.childWindow.current.chapterNumber,
+            current.episodeName,
+            current.childWindow.current.numberLabel,
         ),
+        onOpenTitle = host.onOpenEntry,
     )
     when (problem) {
         is EngineProblem.Playback -> VideoPlayerErrorOverlay(

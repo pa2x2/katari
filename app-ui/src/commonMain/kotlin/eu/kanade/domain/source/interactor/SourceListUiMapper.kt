@@ -9,9 +9,13 @@ object SourceListUiMapper {
 
     /**
      * While [query] is non-blank, only sources whose name contains it are listed, and the last-used entry is left out
-     * so each matching source is listed once.
+     * so each matching source is listed once. The [turnedOff] ones it finds are listed apart.
      */
-    fun map(sources: List<Source>, query: String = ""): SourceListState {
+    fun map(
+        sources: List<Source>,
+        query: String = "",
+        turnedOff: List<TurnedOffSource> = emptyList(),
+    ): SourceListState {
         val trimmed = query.trim()
         val listed = if (trimmed.isEmpty()) {
             sources
@@ -41,10 +45,15 @@ object SourceListUiMapper {
 
         return SourceListState(
             isLoading = false,
-            hasSources = sources.isNotEmpty(),
+            hasSources = sources.isNotEmpty() || turnedOff.isNotEmpty(),
             groups = byLang
                 .map { SourceGroup(language = it.key, sources = it.value.toImmutableList()) }
                 .toImmutableList(),
+            turnedOffMatches = turnedOff
+                .filter { trimmed.isNotEmpty() && it.source.nameMatches(trimmed) }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.source.name })
+                .toImmutableList(),
+            turnedOffCount = turnedOff.count { !it.languageOff },
         )
     }
 }

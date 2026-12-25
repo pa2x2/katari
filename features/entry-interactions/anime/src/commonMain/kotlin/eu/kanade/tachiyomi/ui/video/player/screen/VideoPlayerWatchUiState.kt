@@ -50,6 +50,9 @@ internal class VideoPlayerWatchUiState(
     /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
     var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)
 
+    /** The note that a watched episode went on from its place, with Start over, has had its moment or was closed. */
+    var watchedPlaceSeen by mutableStateOf(false)
+
     /** The series' upscaling that keeps dropping frames, offered over the video a moment with its lighter one. */
     var lighterUpscaling by mutableStateOf<VideoPictureEnhancement.LighterUpscaling?>(null)
 
@@ -89,7 +92,7 @@ internal class VideoPlayerWatchUiState(
     /** A mouse rests on one of the controls, which keeps them from hiding after a while. */
     var pointerOverControls by mutableStateOf(false)
 
-    /** How far the bars reach in from the player's edges, for a mouse; null until they have been laid out. */
+    /** How far the bars reach in from the player's edges; null until they have been laid out. */
     var barReach by mutableStateOf<VideoPlayerBarReach?>(null)
 
     /**

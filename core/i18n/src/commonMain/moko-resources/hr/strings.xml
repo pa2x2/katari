@@ -2,8 +2,6 @@
 <resources>
     <string name="lock_never">Nikada</string>
     <string name="always">Uvijek</string>
-    <string name="untrusted_extension_message">Zlonamjerno proširenje može pročitati sve spremljene podatke za prijavu ili izvršiti proizvoljni kod. \n \nVjerujući ovom certifikatu, prihvaćaš te rizike.</string>
-    <string name="untrusted_extension">Nepovjerljivo proširenje</string>
     <string name="action_uninstall">Deinstaliraj</string>
     <string name="ext_untrusted">Nepovjerljivo</string>
     <string name="ext_trust">Vjeruj</string>
@@ -11,7 +9,6 @@
     <string name="ext_installing">Instaliranje</string>
     <string name="ext_downloading">Preuzimanje</string>
     <string name="ext_pending">Na čekanju</string>
-    <string name="ext_obsolete">Zastarjelo</string>
     <string name="action_update">Aktualiziraj</string>
     <string name="ext_updates_pending">Aktualiziranja na čekanju</string>
     <string name="all">Sve</string>
@@ -182,7 +179,6 @@
     <string name="migration_dialog_what_to_include">Odaberi podatke koje želiš uključiti</string>
     <string name="recent_manga_time">Pogl. %1$s – %2$s</string>
     <string name="updating_library">Aktualiziranje biblioteke</string>
-    <string name="transition_pages_error">Neuspjelo učitavanje stranica: %1$s</string>
     <string name="transition_pages_loading">Učitavanje stranica …</string>
     <string name="transition_no_previous">Nema prethodnog poglavlja</string>
     <string name="transition_no_next">Nema sljedećeg poglavlja</string>
@@ -202,7 +198,6 @@
     <string name="title">Naslov</string>
     <string name="paused">Zaustavljeno</string>
     <string name="completed">Završeno</string>
-    <string name="confirm_delete_chapters">Stvarno želiš izbrisati odabrana poglavlja?</string>
     <string name="download_unread">Nepročitano</string>
     <string name="sort_by_source">Po izvoru</string>
     <string name="show_chapter_number">Broj poglavlja</string>
@@ -281,7 +276,6 @@
     <string name="tapping_inverted_vertical">Okomito</string>
     <string name="tapping_inverted_horizontal">Vodoravno</string>
     <string name="tapping_inverted_none">Ništa</string>
-    <string name="unknown_author">Nepoznat autor</string>
     <string name="whats_new">Što je novo</string>
     <string name="action_global_search_query">Traži „%1$s” globalno</string>
     <string name="pref_category_reading_mode">Modus čitanja</string>
@@ -299,11 +293,8 @@
     <string name="confirm_set_chapter_settings">Stvarno želiš spremiti ove postavke kao standardne?</string>
     <string name="chapter_settings">Postavke poglavlja</string>
     <string name="action_search_settings">Postavke pretrage</string>
-    <string name="manga_from_library">Iz biblioteke</string>
     <string name="pref_incognito_mode">Anonimni modus</string>
-    <string name="pref_incognito_mode_summary">Zaustavlja čitanje povijesti</string>
     <string name="pref_clear_history">Izbriši povijest</string>
-    <string name="clear_history_confirmation">Sigurno? Izgubit ćeš svu povijest.</string>
     <string name="clear_history_completed">Povijest je izbrisana</string>
     <string name="action_next_page">Sljedeća stranica</string>
     <string name="action_previous_page">Prethodna stranica</string>
@@ -350,7 +341,6 @@
     <string name="error_saving_cover">Greška tijekom spremanja naslovnice</string>
     <string name="cover_saved">Naslovnica spremljena</string>
     <string name="information_empty_category_dialog">Još nemaš kategorija.</string>
-    <string name="error_no_match">Ništa nije pronađeno</string>
     <string name="source_unsupported">Izvor nije podržan</string>
     <string name="manga_cover">Naslovnica</string>
     <string name="date">Datum</string>
@@ -412,15 +402,11 @@
     <string name="empty_backup_error">Nema unosa u biblioteci za spremanje u sigurnosnu kopiju</string>
     <string name="webview_data_deleted">WebView podaci su izbrisani</string>
     <string name="pref_clear_webview_data">Izbriši WebView podatke</string>
-    <string name="action_sort_last_manga_update">Zadnja provjera aktualiziranja</string>
     <string name="network_not_metered">Samo na mrežom bez ograničenja</string>
     <string name="action_sort_unread_count">Broj nepročitanih</string>
-    <string name="delete_category">Izbriši kategoriju</string>
-    <string name="delete_category_confirmation">Želiš li izbrisati kategoriju „%s”?</string>
     <string name="internal_error">Interna greška: Provjeri zapisnike o prekidu aplikacije za daljnje informacije</string>
     <string name="pref_app_language">Jezik aplikacije</string>
     <string name="action_close">Zatvori</string>
-    <string name="action_remove_everything">Ukloni sve</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="popular">Popularni</string>
     <string name="download_ahead">Preuzmi unaprijed</string>
@@ -432,7 +418,6 @@
     <string name="pref_backup_summary">Ručne i automatske sigurnosne kopije, količina spremišta</string>
     <string name="label_stats">Statistike</string>
     <string name="label_downloaded">Preuzeto</string>
-    <string name="pref_browse_summary">Izvori, ekstenzije, globalno pretraživanje</string>
     <string name="pref_reader_summary">Modus čitanja, prikaz, navigacija</string>
     <string name="action_open_random_manga">Otvori nasumični unos</string>
     <string name="pref_reset_user_agent_string">Obnovi standardni izraz korisničkog agenta</string>
@@ -455,8 +440,6 @@
     <string name="source_empty_screen">Izvor nije pronađen</string>
     <string name="update_already_running">Jedno aktualiziranje je već u tijeku</string>
     <string name="pref_reset_viewer_flags_error">Neuspjelo obnavljanje postavki čitača</string>
-    <string name="pref_reset_viewer_flags_success">Sve postavke čitača su obnovljene</string>
-    <string name="pref_reset_viewer_flags_summary">Obnavlja modus čitanja i položaj svih serija</string>
     <string name="error_saving_picture">Pogreška pri spremanju slike</string>
     <string name="crash_screen_restart_application">Ponovno pokretanje aplikacije</string>
     <string name="crash_screen_title">Ups!</string>
@@ -465,7 +448,6 @@
     <string name="download_notifier_cache_renewal">Provjeravanje preuzimanja</string>
     <string name="update_check_open">Otvori na GitHubu</string>
     <string name="appwidget_updates_description">Pogledaj nedavno aktualizirane unose u biblioteci</string>
-    <string name="remove_manga">Uklonit ćeš „%s” iz svoje biblioteke</string>
     <string name="appwidget_unavailable_locked">Widget nije dostupan kada je zaključavanje aplikacije aktivirano</string>
     <string name="action_not_now">Ne sada</string>
     <string name="copied_to_clipboard_plain">Kopirano u međuspremnik</string>
@@ -525,8 +507,6 @@
     <string name="onboarding_storage_help_info">Aktualiziraš sa starije verzije i ne znaš što odabrati? Potraži informacije u vodiču spremišta.</string>
     <string name="onboarding_storage_help_action">Vodič spremišta</string>
     <string name="manga_interval_custom_amount">Prilagođena učestalost aktualiziranja:</string>
-    <string name="ext_revoke_trust">Opozovi pouzdana nepoznata proširenja</string>
-    <string name="manga_interval_expected_update">Predviđa se da će nova poglavlja biti izdana za oko %1$s, provjera se svakih %2$s.</string>
     <string name="manga_interval_expected_update_soon">Uskoro</string>
     <string name="pref_webtoon_disable_zoom_out">Deaktiviraj smanjivanje zumiranja</string>
     <string name="pref_display_profile">Prilagođeni profil prikaza</string>
@@ -567,7 +547,6 @@
     <string name="library_exported">Biblioteka je izvezena</string>
     <string name="pref_behavior">Ponašanje</string>
     <string name="clear_database_text">Uklonit ćeš unose iz baze podataka</string>
-    <string name="pref_incognito_mode_extension_summary">Pauziraj povijest čitanja za proširenje</string>
     <string name="author">Autor</string>
     <string name="artist">Ilustrator</string>
     <string name="possible_duplicates_title">Mogući duplikati</string>
@@ -598,7 +577,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Ako je aktivirano, bira se najudaljeniji rezultat. U suprotnom se bira prvi rezultat prema prioritetu izvora.</string>
     <string name="migrationListScreen.latestChapterLabel">Najnovije: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Nepoznato</string>
-    <string name="pref_display_images_description">Iscrtaj slike u opisima manga</string>
     <string name="pref_disallow_non_ascii_filenames">Zabrani imena datoteka koji nisu u ASCII formatu</string>
     <string name="pref_download_concurrent_sources">Istovremena preuzimanja izvora</string>
     <string name="pref_download_concurrent_pages">Istovremena preuzimanja stranica</string>

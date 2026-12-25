@@ -47,7 +47,7 @@ class EntryChapterRepositoryImpl(
 
     override fun getChaptersByEntryIds(entryIds: List<Long>): Flow<List<EntryChapter>> {
         return observeByEntryIds(entryIds) { entryIdChunk ->
-            chaptersQueries.getChaptersByEntryIds(entryIdChunk, EntryMapper::mapChapter)
+            chaptersQueries.getChaptersByEntryIds(entryIdChunk, 0, EntryMapper::mapChapter)
         }
     }
 
@@ -64,6 +64,12 @@ class EntryChapterRepositoryImpl(
         }.map(List<Pair<Long, EntryChapterCounts>>::toMap)
     }
 
+    override fun getLatestReleasesByEntryIds(entryIds: List<Long>): Flow<Map<Long, Long>> {
+        return observeByEntryIds(entryIds) { entryIdChunk ->
+            chaptersQueries.getLatestReleasesByEntryIds(entryIdChunk) { entryId, releasedAt -> entryId to releasedAt }
+        }.map(List<Pair<Long, Long>>::toMap)
+    }
+
     /**
      * Observes [query] over [entryIds] as one list. When the IDs don't fit one query, every chunk is read again in one
      * transaction on each chapter change, so a list never mixes chunks from before and after it.
@@ -78,7 +84,7 @@ class EntryChapterRepositoryImpl(
             return handler.subscribeToList { query(entryIdChunks.single()) }
         }
         return handler.subscribeToList {
-            chaptersQueries.chapterTableInvalidation()
+            chaptersQueries.shownChaptersInvalidation()
         }.map { Unit }
             .mapLatest {
                 handler.await(inTransaction = true) {
@@ -101,19 +107,24 @@ class EntryChapterRepositoryImpl(
         }
     }
 
-    override suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean): List<EntryChapter> {
+    override suspend fun getChaptersByEntryIdAwait(entryId: Long, leaveOutHidden: Boolean): List<EntryChapter> {
         return handler.awaitList {
             chaptersQueries.getChaptersByEntryId(
                 entryId,
-                applyScanlatorFilter.toLong(),
+                leaveOutHidden.toLong(),
                 EntryMapper::mapChapter,
             )
         }
     }
 
-    override suspend fun getChaptersByEntryIdsAwait(entryIds: Collection<Long>): List<EntryChapter> {
+    override suspend fun getChaptersByEntryIdsAwait(
+        entryIds: Collection<Long>,
+        leaveOutHidden: Boolean,
+    ): List<EntryChapter> {
         return entryIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
-            handler.awaitList { chaptersQueries.getChaptersByEntryIds(chunk, EntryMapper::mapChapter) }
+            handler.awaitList {
+                chaptersQueries.getChaptersByEntryIds(chunk, leaveOutHidden.toLong(), EntryMapper::mapChapter)
+            }
         }
     }
 
@@ -151,7 +162,7 @@ class EntryChapterRepositoryImpl(
                 entryId = chapter.entryId,
                 url = chapter.url,
                 name = chapter.name,
-                scanlator = chapter.scanlator,
+                scanlators = chapter.scanlators,
                 read = chapter.read,
                 bookmark = chapter.bookmark,
                 chapterNumber = chapter.chapterNumber,
@@ -161,10 +172,19 @@ class EntryChapterRepositoryImpl(
                 memo = chapter.memo,
                 summary = chapter.summary,
                 previewUrl = chapter.previewUrl,
+                previewAspectRatio = chapter.previewAspectRatio,
                 kind = chapter.kind.code.toLong(),
                 groupKey = chapter.groupKey,
                 groupPosition = chapter.groupPosition?.toLong(),
                 dateText = chapter.dateText,
+                hasMusic = chapter.hasMusic,
+                access = chapter.access.toColumn(),
+                unlockAt = chapter.access.unlockAtColumn,
+                note = chapter.note,
+                numberText = chapter.numberText,
+                language = chapter.language,
+                views = chapter.counts.views,
+                likes = chapter.counts.likes,
             ).awaitAsOne()
         }
     }
@@ -226,6 +246,12 @@ class EntryChapterRepositoryImpl(
         }
     }
 
+    override suspend fun updateCounts(chapters: List<EntryChapter>) {
+        handler.await(inTransaction = true) {
+            chapters.forEach { chaptersQueries.updateCounts(it.counts.views, it.counts.likes, it.id) }
+        }
+    }
+
     override suspend fun applySourceSync(
         removedIds: List<Long>,
         updated: List<EntryChapter>,
@@ -262,7 +288,7 @@ class EntryChapterRepositoryImpl(
             entryId = chapter.entryId,
             url = chapter.url,
             name = chapter.name,
-            scanlator = chapter.scanlator,
+            scanlators = chapter.scanlators,
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapterNumber,
@@ -272,10 +298,19 @@ class EntryChapterRepositoryImpl(
             memo = chapter.memo,
             summary = chapter.summary,
             previewUrl = chapter.previewUrl,
+            previewAspectRatio = chapter.previewAspectRatio,
             kind = chapter.kind.code.toLong(),
             groupKey = chapter.groupKey,
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
+            hasMusic = chapter.hasMusic,
+            access = chapter.access.toColumn(),
+            unlockAt = chapter.access.unlockAtColumn,
+            note = chapter.note,
+            numberText = chapter.numberText,
+            language = chapter.language,
+            views = chapter.counts.views,
+            likes = chapter.counts.likes,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -285,7 +320,6 @@ class EntryChapterRepositoryImpl(
             entryId = chapter.entryId,
             url = chapter.url,
             name = chapter.name,
-            scanlator = chapter.scanlator,
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapterNumber,
@@ -303,28 +337,29 @@ class EntryChapterRepositoryImpl(
      * manga reader's legacy chapter) can't wipe them.
      */
     private suspend fun Database.updateChapterFromSource(chapter: EntryChapter, chapterId: Long) {
-        updateChapter(chapter, chapterId)
+        // Before updateChapter, which would otherwise record a new name and URL as a rename of their own
         chaptersQueries.updateSourceMetadata(
+            name = chapter.name,
+            url = chapter.url,
+            scanlators = chapter.scanlators,
             summary = chapter.summary,
             previewUrl = chapter.previewUrl,
+            previewAspectRatio = chapter.previewAspectRatio,
             kind = chapter.kind.code.toLong(),
             groupKey = chapter.groupKey,
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
+            hasMusic = chapter.hasMusic,
+            access = chapter.access.toColumn(),
+            unlockAt = chapter.access.unlockAtColumn,
+            note = chapter.note,
+            numberText = chapter.numberText,
+            language = chapter.language,
+            views = chapter.counts.views,
+            likes = chapter.counts.likes,
             chapterId = chapterId,
         )
-    }
-
-    override suspend fun getScanlatorsByEntryId(entryId: Long): List<String> {
-        return handler.awaitList {
-            chaptersQueries.getScanlatorsByEntryId(entryId) { it.orEmpty() }
-        }
-    }
-
-    override fun getScanlatorsByEntryIdAsFlow(entryId: Long): Flow<List<String>> {
-        return handler.subscribeToList {
-            chaptersQueries.getScanlatorsByEntryId(entryId) { it.orEmpty() }
-        }
+        updateChapter(chapter, chapterId)
     }
 
     override suspend fun getChapterByUrlAndEntryId(url: String, entryId: Long): EntryChapter? {
@@ -335,14 +370,14 @@ class EntryChapterRepositoryImpl(
 
     override fun subscribeRenamedChapters(): Flow<List<RenamedChapter>> {
         return handler.subscribeToList {
-            chapters_renamedQueries.pending { id, chapterId, entryId, profileId, name, scanlator, url ->
+            chapters_renamedQueries.pending { id, chapterId, entryId, profileId, name, scanlators, url ->
                 RenamedChapter(
                     id = id,
                     chapterId = chapterId,
                     entryId = entryId,
                     profileId = profileId,
                     formerName = name,
-                    formerScanlator = scanlator,
+                    formerScanlators = scanlators,
                     formerUrl = url,
                 )
             }
@@ -353,5 +388,14 @@ class EntryChapterRepositoryImpl(
         handler.await(inTransaction = true) {
             ids.distinct().chunkedForSqlQuery().forEach { chunk -> chapters_renamedQueries.remove(chunk) }
         }
+    }
+
+    override fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>> {
+        return handler.subscribeToList { chaptersQueries.libraryUnlockTimes() }
+            .map { rows -> rows.groupBy(keySelector = { it.profile_id }, valueTransform = { it.unlock_at }) }
+    }
+
+    override suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long> {
+        return handler.awaitList { chaptersQueries.entriesUnlockedSinceChecked(profileId, now) }
     }
 }

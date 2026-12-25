@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry.chapters
 import androidx.compose.runtime.Immutable
 import app.katari.entry.interactions.download.EntryDownloadState
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -14,7 +15,8 @@ sealed class EntryChapterList {
         val title: String,
         /** Null when every member comes from one source. */
         val sourceName: String?,
-        val childCount: Int,
+        /** Null on the show its source splits into seasons, which hold its chapters. */
+        val childCount: Int?,
         val unreadCount: Int,
         val expanded: Boolean,
         /** When the title's newest chapter came out, in a merge of parts; null when it has no dated chapter. */
@@ -23,21 +25,14 @@ sealed class EntryChapterList {
         val failure: EntryMergeVersionFailure?,
     ) : EntryChapterList()
 
-    /** Heads a versions merge's chapters with the titles it holds, which it lists when [expanded]. */
-    @Immutable
-    data class VersionsHeader(
-        val versions: List<EntryMergeVersion>,
-        val expanded: Boolean,
-    ) : EntryChapterList()
-
     /**
-     * Heads one group of chapters; a null [title] is the chapters in no group, and a [childCount] of 0 a group with no
+     * Heads one group of chapters; a null [title] is a run of chapters in no group, and a [childCount] of 0 a group with no
      * chapters yet. A [nested] header sits inside its merged member's card.
      */
     @Immutable
     data class GroupHeader(
         val group: ChapterGroupId,
-        val title: String?,
+        val title: ChapterGroupTitle?,
         val childCount: Int,
         val unreadCount: Int,
         val expanded: Boolean,
@@ -46,6 +41,13 @@ sealed class EntryChapterList {
 
     @Immutable
     data class MissingCount(
+        val id: String,
+        val count: Int,
+    ) : EntryChapterList()
+
+    /** Stands where the filters hide [count] chapters. */
+    @Immutable
+    data class HiddenCount(
         val id: String,
         val count: Int,
     ) : EntryChapterList()
@@ -76,7 +78,7 @@ data class EntryChapterVersionRow(
     val unfolded: Boolean,
 )
 
-/** One title of a versions merge, as the versions header shows it. */
+/** One title of a versions merge, as the list of versions above its chapters shows it. */
 @Immutable
 data class EntryMergeVersion(
     val entryId: Long,
@@ -88,8 +90,6 @@ data class EntryMergeVersion(
     val lastNewAt: Long?,
     /** The title last read from, whose copies the list shows first. */
     val reading: Boolean,
-    /** The title that reaches furthest. */
-    val newest: Boolean,
     /** Why its last refresh failed, until one succeeds; null while it refreshes fine. */
     val failure: EntryMergeVersionFailure?,
 )

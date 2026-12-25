@@ -15,8 +15,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -26,16 +28,13 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.components.SourcePickerSheet
+import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.shouldExpandFAB
 import androidx.compose.runtime.collectAsState as collectFlowAsState
 
 /**
@@ -46,10 +45,9 @@ class BookTextRulesScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
         val graph = LocalAppUiGraph.current
         // The rules are a book reader setting, which the viewer declaring the book reader's settings provides; this
-        // screen only opens from those settings.
+        // screen only opens from those settings and from a book.
         val preference = remember(graph) {
             val settings = graph.entryViewerSettingsFeature.destinations
                 .first { it.surfaceId == BookDocumentReaderSettings.SURFACE_ID }
@@ -75,7 +73,7 @@ class BookTextRulesScreen : Screen() {
             topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_book_text_rules),
-                    navigateUp = navigator::pop,
+                    navigateUp = LocalBackPress.current,
                 )
             },
             floatingActionButton = {

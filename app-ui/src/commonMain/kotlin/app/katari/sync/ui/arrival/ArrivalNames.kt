@@ -3,7 +3,7 @@ package app.katari.sync.ui.arrival
 import androidx.compose.runtime.Composable
 import app.katari.sync.client.arrival.ArrivedSetting
 import app.katari.sync.client.setting.scope.PreferenceScopes
-import app.katari.sync.ui.arrival.change.ChangeLookups
+import app.katari.sync.ui.choice.settingName
 import app.katari.sync.ui.choice.title
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
@@ -14,13 +14,12 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun ArrivedSetting.fromName(): String = from ?: stringResource(MR.strings.sync_unknown_device)
 
 /**
- * What the setting is called where the person changes it: its menu's title for a menu's setting, its row's title in
- * Settings ([rows], from `settingRows()`), or its name where it is used for one no Settings row shows; null where none
- * names it.
+ * What the setting is called: its name ([settingName]), or its row's title in Settings ([rows], from
+ * `settingRows()`); null where neither names it.
  */
 @Composable
-internal fun ArrivedSetting.name(rows: Map<String, Preference.PreferenceItem<*, *>>, lookups: ChangeLookups): String? =
-    menu?.title() ?: rows[key]?.title ?: lookups.namedSetting(key)?.name?.invoke(key)
+internal fun ArrivedSetting.name(rows: Map<String, Preference.PreferenceItem<*, *>>): String? =
+    settingName(key) ?: rows[key]?.title
 
 /** The title of the Settings area the setting belongs to. */
 @Composable

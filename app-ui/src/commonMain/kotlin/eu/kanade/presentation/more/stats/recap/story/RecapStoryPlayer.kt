@@ -32,6 +32,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -41,9 +45,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
 import app.katari.icons.materialsymbols.rounded.Explicit
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -51,6 +55,7 @@ import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.theme.StoryTheme
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.components.RecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
@@ -58,9 +63,9 @@ import eu.kanade.presentation.more.stats.recap.motion.RecapClock
 import eu.kanade.presentation.more.stats.recap.motion.recapSlowdown
 import eu.kanade.presentation.more.stats.recap.page.RecapPage
 import eu.kanade.presentation.more.stats.recap.page.drawRecapBackdrop
+import eu.kanade.tachiyomi.ui.stats.recap.RecapListedTitle
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapStory
-import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
@@ -69,8 +74,8 @@ import kotlin.math.roundToInt
 
 /**
  * Plays a recap story: each page enters, stays a while and moves on by itself, except the year's opening page, which
- * waits for a tap. Tapping the left third goes back, elsewhere forward; holding pauses, and holding a title offers to
- * hide it; swiping down closes. The story stops on its last page, the summary card.
+ * waits for a tap. Tapping the left third goes back, elsewhere forward; holding pauses, and holding or right-clicking a
+ * title offers to hide it; swiping down closes. The story stops on its last page, the summary card.
  *
  * @param paletteOf the colours of a page.
  * @param title how the period reads above the story and on its pages, such as "2026".
@@ -85,7 +90,7 @@ internal fun RecapStoryPlayer(
     title: String,
     footer: String,
     includeNsfw: Boolean,
-    hiddenTitles: List<StatisticsRecapTitle>,
+    titles: List<RecapListedTitle>,
     onIncludeNsfwChange: (Boolean) -> Unit,
     onHide: (Long) -> Unit,
     onShowAgain: (Long) -> Unit,
@@ -110,7 +115,7 @@ internal fun RecapStoryPlayer(
     val waitsForTap = page is StatisticsRecapPage.Opening
     var holding by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
-    var hiddenDialogOpen by remember { mutableStateOf(false) }
+    var titlesOpen by remember { mutableStateOf(false) }
     var hideOffer by remember { mutableStateOf<Pair<Long, Offset>?>(null) }
     var sharing by remember { mutableStateOf(false) }
     var pageArea by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -119,7 +124,7 @@ internal fun RecapStoryPlayer(
     var pageCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val paused by rememberUpdatedState(
-        holding || menuOpen || hiddenDialogOpen || hideOffer != null || sharing ||
+        holding || menuOpen || titlesOpen || hideOffer != null || sharing ||
             !lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
     )
 
@@ -152,6 +157,11 @@ internal fun RecapStoryPlayer(
 
     fun next() {
         if (index < pages.lastIndex) goTo(index + 1)
+    }
+
+    fun offerToHide(at: Offset) {
+        val root = pageArea?.localToRoot(at) ?: return
+        targets.entryAt(root)?.let { hideOffer = it to at }
     }
 
     fun share(send: suspend (ImageBitmap) -> Unit) {
@@ -211,9 +221,9 @@ internal fun RecapStoryPlayer(
                                 icon = MaterialSymbols.Rounded.Explicit,
                             )
                             DropdownMenuItem(
-                                label = stringResource(MR.strings.statistics_recap_hidden_titles),
-                                onClick = { hiddenDialogOpen = true },
-                                icon = MaterialSymbols.Rounded.VisibilityOff,
+                                label = stringResource(MR.strings.statistics_recap_titles),
+                                onClick = { titlesOpen = true },
+                                icon = MaterialSymbols.AutoMirroredRounded.FormatListBulleted,
                             )
                         }
                     },
@@ -234,6 +244,7 @@ internal fun RecapStoryPlayer(
                                 },
                             )
                         }
+                        .pointerInput(targets) { detectSecondaryClicks(::offerToHide) }
                         .pointerInput(pages.size) {
                             detectTapGestures(
                                 onPress = {
@@ -241,10 +252,7 @@ internal fun RecapStoryPlayer(
                                     tryAwaitRelease()
                                     holding = false
                                 },
-                                onLongPress = { offset ->
-                                    val root = pageArea?.localToRoot(offset) ?: return@detectTapGestures
-                                    targets.entryAt(root)?.let { hideOffer = it to offset }
-                                },
+                                onLongPress = ::offerToHide,
                                 onTap = { offset -> if (offset.x < size.width / 3f) previous() else next() },
                             )
                         },
@@ -291,11 +299,11 @@ internal fun RecapStoryPlayer(
             }
         }
 
-        if (hiddenDialogOpen) {
-            RecapHiddenTitlesDialog(
-                titles = hiddenTitles,
-                onShowAgain = onShowAgain,
-                onDismiss = { hiddenDialogOpen = false },
+        if (titlesOpen) {
+            RecapTitlesDialog(
+                titles = titles,
+                onShownChange = { entryId, shown -> if (shown) onShowAgain(entryId) else onHide(entryId) },
+                onDismiss = { titlesOpen = false },
             )
         }
     }
@@ -303,16 +311,30 @@ internal fun RecapStoryPlayer(
 
 /** [palette] with each colour easing into the next page's, so pages change colour without a cut. */
 @Composable
-private fun animateRecapPalette(palette: StoryPalette): StoryPalette = StoryPalette(
-    background = animateColorAsState(palette.background, label = "recapBackground").value,
-    backgroundEnd = animateColorAsState(palette.backgroundEnd, label = "recapBackgroundEnd").value,
-    ink = animateColorAsState(palette.ink, label = "recapInk").value,
-    accent = animateColorAsState(palette.accent, label = "recapAccent").value,
-    muted = animateColorAsState(palette.muted, label = "recapMuted").value,
-    faint = animateColorAsState(palette.faint, label = "recapFaint").value,
-)
+private fun animateRecapPalette(palette: StoryPalette): StoryPalette {
+    val motion = KatariTheme.motion
+    return StoryPalette(
+        background = animateColorAsState(palette.background, motion.fade(), label = "recapBackground").value,
+        backgroundEnd = animateColorAsState(palette.backgroundEnd, motion.fade(), label = "recapBackgroundEnd").value,
+        ink = animateColorAsState(palette.ink, motion.fade(), label = "recapInk").value,
+        accent = animateColorAsState(palette.accent, motion.fade(), label = "recapAccent").value,
+        muted = animateColorAsState(palette.muted, motion.fade(), label = "recapMuted").value,
+        faint = animateColorAsState(palette.faint, motion.fade(), label = "recapFaint").value,
+    )
+}
 
-/** The menu offered where a title was held. */
+/** Takes right-clicks before the page's own taps, which would turn the page on them. */
+private suspend fun PointerInputScope.detectSecondaryClicks(onClick: (Offset) -> Unit) = awaitPointerEventScope {
+    while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
+        val change = event.changes.first()
+        change.consume()
+        onClick(change.position)
+    }
+}
+
+/** The menu offered where a title was held or right-clicked. */
 @Composable
 private fun HideTitleMenu(offer: Pair<Long, Offset>?, onHide: (Long) -> Unit, onDismiss: () -> Unit) {
     val position = offer?.second ?: Offset.Zero

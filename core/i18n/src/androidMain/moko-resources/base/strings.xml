@@ -45,7 +45,9 @@
     <string name="sync_instant_hide_title">Hide the notification?</string>
     <string name="sync_instant_hide_setup">Instant sync keeps working with it hidden. In the settings that open, turn off “Instant sync connection”.</string>
     <string name="sync_instant_keep_notification">Keep it</string>
-    <string name="chapter_work_waiting_for_wifi">Waiting for Wi-Fi</string>
+    <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
+    <string name="downloads_only_over_wifi_note">Downloads use only Wi-Fi</string>
+    <string name="action_use_mobile_data">Use mobile data</string>
     <string name="pref_dump_crash_logs">Share crash logs</string>
     <string name="sync_failed_help">This device, not the connection, stopped the last sync. If retrying fails, update Katari, or share crash logs from Settings › Advanced to report it.</string>
     <string name="sync_action_read_sign_in_again">Try again</string>
@@ -78,6 +80,7 @@
     <string name="sync_mark_hint">The cloud or phone after a setting\'s name says whether it syncs with your other devices. Tap it to change that.</string>
     <string name="onboarding_other_app_extensions">Extensions installed for every app on this device stay available. Those the other app installed privately need installing again from their stores.</string>
     <string name="subtitle_account_password_note">Your password stays on this device, encrypted with the Android Keystore, so Katari can sign in again each day.</string>
+    <string name="app_update_check_automatically_push_summary">Look for a new version on GitHub every 6 hours while Katari is open, and have Google notify you when one comes out</string>
     <!-- The sound outputs the player keeps an audio timing for, named where the device gives no name of its own -->
     <string name="anime_sound_output_speaker">Speaker</string>
     <string name="anime_sound_output_wired">Wired headphones</string>
@@ -85,4 +88,5 @@
     <string name="anime_sound_output_usb">USB audio</string>
     <string name="anime_sound_output_hdmi">HDMI</string>
     <string name="anime_sound_output_other">Other output</string>
+    <string name="translation_add_language_hint">Opens Android\'s settings: Add a language, then %1$s</string>
 </resources>

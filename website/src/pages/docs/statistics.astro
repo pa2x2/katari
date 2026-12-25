@@ -7,64 +7,91 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
-import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage
   manual="docs"
   slug="statistics"
-  lead="Katari records how long you read and watch, and plays each month and year back as a story."
+  lead="See how long you read and watch, set a daily goal, and look back on each month and year as a story."
 >
-  <Task id="open" title="Open your statistics" shot={{ image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days" }}>
+  <Task id="open" title="See how much you read and watch" shot={{ image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days" }}>
     <p>
-      Open <Path>More › Statistics</Path>, or add a Statistics tab under <Path>Settings › Appearance › Home screen tabs</Path>. The buttons at
-      the top pick the period: <strong>7D</strong>, <strong>30D</strong>, <strong>1Y</strong> or <strong>All</strong>.
+      Open <Path>More › Statistics</Path> and pick a period at the top, from the last seven days to <strong>All</strong>. Each profile has
+      statistics of its own.
     </p>
-    <p>
-      Choose which cards show, and in what order, under <Path>⋮ › Customize</Path>. Each profile keeps statistics of its own.
-    </p>
-    <Callout label="Incognito">
-      <p>Nothing you read or watch in incognito mode is recorded.</p>
-    </Callout>
+    <p>Nothing you read or watch in incognito mode is recorded.</p>
+
+    <Fragment slot="topics">
+    <Topic id="cards" title="Choose what the page shows">
+      <p>Open <Path>⋮ › Customize</Path> to pick the cards and their order.</p>
+    </Topic>
+
+    <Topic id="tab" title="Open statistics from a tab">
+      <p>Add a Statistics tab under <Path>Settings › Appearance › Home screen tabs</Path>.</p>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task id="goal" title="Set a daily goal" shot={{ image: statisticsCustomize, alt: "Statistics cards to show or hide, above the daily goal and recap settings", caption: "Customize" }}>
     <ol>
       <li>Open <Path>Statistics › ⋮ › Customize</Path>.</li>
-      <li>Under <strong>Goal and recap</strong>, pick minutes for <strong>Daily goal</strong> and select <strong>Save</strong>.</li>
+      <li>Under <strong>Goal and recap</strong>, pick minutes for <strong>Daily goal</strong>. Today's time and your goal streak then show at the top.</li>
     </ol>
-    <p>
-      Today's time and your goal streak then show at the top of the Overview. A day counts toward your days in a row with at least a minute of
-      reading or watching, or a finished chapter or episode, and toward the goal streak when it meets the goal.
-    </p>
+
+    <Topic slot="topics" id="streaks" title="Which days count toward a streak">
+      <ul>
+        <li>Days in a row count any day with a minute of reading or watching, or a finished chapter or episode.</li>
+        <li>The goal streak counts only days that meet your goal.</li>
+      </ul>
+    </Topic>
   </Task>
 
-  <Task id="recaps" title="Get monthly and yearly recaps" shot={{ image: recapShare, alt: "A year's recap as a picture to share", caption: "A shared recap" }}>
-    <ul>
-      <li><strong>Yearly recap</strong> is on from the start: a notification on December 1 with your year so far, and on January 1 with the whole year.</li>
-      <li>
-        Every finished month gets a recap too. Turn on <strong>Monthly recap</strong> in <strong>Customize</strong> for a notification when
-        each one is ready.
-      </li>
-    </ul>
-    <PlatformAnswers>
-      <p slot="android">The notification comes on the day, also while Katari is closed.</p>
-      <p slot="linux">The notification comes while Katari is open that day, or when it next starts.</p>
-    </PlatformAnswers>
+  <Task id="recaps" title="Look back on a month or year" shot={{ image: recapShare, alt: "A year's recap as a picture to share", caption: "A shared recap" }}>
     <p>
-      A recap plays like a story: your top titles, your longest run, the hour you read most. Past recaps stay under
-      <Path>Statistics › ⋮ › Recaps</Path>: the years first, then each finished month with the time you spent in it.
+      Open <Path>Statistics › ⋮ › Recaps</Path> and pick a year or a finished month. It plays like a story, with your top titles, your
+      longest run and the hour you read most.
     </p>
-    <p><PlatformLabel platform="Android" lead /><strong>Share</strong> in a recap turns it into a picture.</p>
+    <p>On Android, <strong>Share</strong> in a recap turns it into a picture.</p>
+
+    <Fragment slot="topics">
+    <Topic id="recap-notifications" title="Get a notification when a recap is ready">
+      <p>
+        Katari tells you about the year on December 1, and again on January 1 when it is complete. To hear about each month too, turn on
+        <strong>Monthly recap</strong> under <Path>⋮ › Customize</Path>. <strong>Yearly recap</strong> is there as well.
+      </p>
+      <PlatformAnswers>
+        <p slot="android">It comes on the day, also while Katari is closed.</p>
+        <p slot="linux">It comes while Katari is open that day, or when it next starts.</p>
+      </PlatformAnswers>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task id="title" title="See the time spent on one title" shot={{ image: entryActivity, alt: "Time spent on one book", caption: "Your activity" }}>
-    <p>
-      A title's page shows how long you've spent on it, under its buttons. Select that line for <strong>Your activity</strong>: the time, your
-      progress and the last 12 months, with <strong>See activity</strong> for each day. The
-      chapter list's header estimates how long the unread rest would take, from that title's own chapters and how long you took on them,
-      and shows only the unread count when it has nothing to go on.
-    </p>
+    <ol>
+      <li>On the title's page, open the <strong>About</strong> tab.</li>
+      <li>Select <strong>Time spent</strong>. It shows the time, your progress and the last 12 months.</li>
+      <li>For each day, select <strong>See activity</strong>.</li>
+    </ol>
+
+    <Topic slot="topics" id="time-left" title="See how long the rest will take">
+      <p>
+        The top of the chapter list estimates it from the time you took on this title's chapters. The estimate shows up after you have
+        finished a few.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="start-again" title="Start your statistics again">
+    <Callout label="Can't be undone" tone="warning">
+      <p>This deletes the statistics, recaps and history of the profile you are in, and on your other devices too if it syncs. Your progress stays.</p>
+    </Callout>
+    <ol>
+      <li>In <strong>History</strong>, select <strong>Clear history</strong>.</li>
+      <li>Tick <strong>Clear Statistics and recaps too</strong> and confirm.</li>
+    </ol>
+    <p>Without that tick, or when you remove one title from History, your statistics stay.</p>
   </Task>
 </GuidePage>

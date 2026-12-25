@@ -1,10 +1,14 @@
 package app.katari.translation.runtime.system
 
+import app.katari.language.api.tag.LanguageTag
+import app.katari.language.api.tag.closestAmong
 import app.katari.translation.api.engine.KnownTranslationEngine
+import app.katari.translation.api.engine.PlatformTranslationEngine
 import app.katari.translation.api.engine.TranslationEngineArtwork
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationProviderId
 import app.katari.translation.api.host.TranslationSetupDestination
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
@@ -24,6 +28,8 @@ import app.katari.translation.spi.engine.TranslationEngineExecution
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import app.katari.translation.spi.setup.TranslationEngineSetup
 import app.katari.translation.spi.setup.TranslationSetupResult
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 internal class AndroidSystemTranslationEngine(
     private val platform: AndroidSystemTranslationPlatform,
@@ -32,7 +38,7 @@ internal class AndroidSystemTranslationEngine(
         id = ENGINE_ID,
         providerId = PROVIDER_ID,
         providerName = "Android",
-        engineName = "Android System Translation",
+        engineName = PlatformTranslationEngine.AndroidSystem.engineName,
         buildAvailability = TranslationEngineBuildAvailability.Included,
         artwork = TranslationEngineArtwork.Bundled(R.drawable.ic_android_robot),
         details = TranslationEngineDetails(
@@ -60,7 +66,7 @@ internal class AndroidSystemTranslationEngine(
             AndroidSystemDeviceInspection.Available -> TranslationEngineDeviceAvailability.Available
             AndroidSystemDeviceInspection.ServiceMissing -> TranslationEngineDeviceAvailability.ServiceMissing
             is AndroidSystemDeviceInspection.Failed ->
-                TranslationEngineDeviceAvailability.Failed(inspection.reason)
+                TranslationEngineDeviceAvailability.Unavailable(failed(inspection.reason))
         }
     }
 
@@ -113,8 +119,9 @@ internal class AndroidSystemTranslationEngine(
                         TranslationSystemSetupReason.ProviderActionRequired(LANGUAGES_REFUSED_DESCRIPTION),
                     ),
                 )
+            AndroidSystemPlatformExecution.NoTranslation -> TranslationEngineExecution.NoTranslation
             is AndroidSystemPlatformExecution.Failed ->
-                TranslationEngineExecution.Failed(result.reason)
+                TranslationEngineExecution.Failed(failed(result.reason))
         }
     }
 
@@ -139,6 +146,12 @@ internal class AndroidSystemTranslationEngine(
         )
     }
 
+    /** Android's [reason] is for developers, so it only goes to the log. */
+    private fun failed(reason: String): TranslationEngineProblem {
+        logcat(LogPriority.WARN) { "Android system translation failed: $reason" }
+        return TranslationEngineProblem.Failed
+    }
+
     private fun ReadyTranslationEngineRequest.requireOwned(): AndroidSystemReadyRequest {
         require(this is AndroidSystemReadyRequest) {
             "Ready Translation request was not created by the Android system engine"
@@ -146,7 +159,7 @@ internal class AndroidSystemTranslationEngine(
         return this
     }
 
-    private fun AndroidSystemTranslationInspection.toPreparation(
+    private suspend fun AndroidSystemTranslationInspection.toPreparation(
         ready: AndroidSystemReadyRequest,
     ): TranslationEnginePreparation {
         return when (this) {
@@ -160,14 +173,12 @@ internal class AndroidSystemTranslationEngine(
                     ),
                 )
             is AndroidSystemTranslationInspection.Failed ->
-                TranslationEnginePreparation.Unavailable(
-                    TranslationUnavailableReason.EngineUnavailable(ENGINE_ID, reason),
-                )
+                TranslationEnginePreparation.Failed(failed(reason))
             is AndroidSystemTranslationInspection.Capability -> when (state) {
                 AndroidSystemCapabilityState.OnDevice -> TranslationEnginePreparation.Ready(ready)
                 AndroidSystemCapabilityState.AvailableToDownload ->
                     TranslationEnginePreparation.SystemSetupRequired(
-                        TranslationSystemSetupReason.LanguageModelsRequired,
+                        TranslationSystemSetupReason.LanguageModelsRequired(missingLanguages(ready.pair)),
                     )
                 AndroidSystemCapabilityState.Downloading ->
                     TranslationEnginePreparation.SetupInProgress()
@@ -182,13 +193,32 @@ internal class AndroidSystemTranslationEngine(
         }
     }
 
+    /**
+     * The languages [pair] lacks. Android only tells which pairs it is ready for, but it takes every language by way of
+     * English, which it brings along.
+     */
+    private suspend fun missingLanguages(pair: AndroidSystemTranslationPair): List<LanguageTag> {
+        val others = listOf(pair.source, pair.target).filter { it.closestAmong(listOf(ENGLISH)) == null }
+        val missing = others.filter { language ->
+            val throughEnglish = if (language == pair.source) {
+                AndroidSystemTranslationPair(language, ENGLISH)
+            } else {
+                AndroidSystemTranslationPair(ENGLISH, language)
+            }
+            val capability = platform.inspect(throughEnglish) as? AndroidSystemTranslationInspection.Capability
+            capability?.state != AndroidSystemCapabilityState.OnDevice
+        }
+        return missing.ifEmpty { others }
+    }
+
     private data class AndroidSystemReadyRequest(
         val pair: AndroidSystemTranslationPair,
     ) : ReadyTranslationEngineRequest
 
     companion object {
-        val ENGINE_ID = TranslationEngineId("android-system")
+        val ENGINE_ID = PlatformTranslationEngine.AndroidSystem.id
         val PROVIDER_ID = TranslationProviderId("android")
+        private val ENGLISH = LanguageTag.require("en")
         private const val LANGUAGES_REFUSED_DESCRIPTION =
             "Android’s translation service didn’t accept these languages. " +
                 "Download them again in Android’s translation settings."

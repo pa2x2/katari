@@ -117,9 +117,10 @@ internal class DesktopMangaReader(
         }
 
         val host = remember(controller, context) { screenHost(context, controller, latestNavigation) }
+        val singleTitle by viewModel.singleTitle.title.collectAsState()
         ReportScreenTitle(
             state.manga?.displayTitle?.let { series ->
-                val chapter = state.currentChapter?.chapter?.name
+                val chapter = state.currentChapter?.chapter?.name?.takeIf { singleTitle == null }
                 if (chapter == null) series else "$series · $chapter"
             },
         )
@@ -169,6 +170,7 @@ internal class DesktopMangaReader(
             onNavigateUp = navigation::close,
             onClose = navigation::close,
             onOpenEntry = { controller.viewModel.manga?.id?.let(navigation::openEntry) },
+            onOpenRelated = navigation::openRelatedEntry,
             onOpenWebView = { action, resolution ->
                 webViewActions.perform(context, action, resolution, controller.viewModel.manga?.displayTitle)
             },
@@ -178,8 +180,6 @@ internal class DesktopMangaReader(
                     controller = controller,
                     menuVisible = menuVisible,
                     menuBounds = menuBounds,
-                    onChoosePipeline = navigation::openTextRecognitionPipelineChoice,
-                    onOpenTranslationSettings = navigation::openTranslationSettings,
                     openLink = { url -> linkOpener.open(context, url) },
                     clipboard = textClipboard,
                 )

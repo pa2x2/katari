@@ -10,30 +10,35 @@ internal class SourceMigrationCandidateRanker(
 ) {
     private val similarity = NormalizedLevenshtein()
 
-    fun rank(
-        sourceTitle: String,
-        entriesBySourcePriority: List<Pair<Int, Entry>>,
+    /** Those of [entries], found in one source by searching for [title], whose titles are close enough to it. */
+    fun candidates(
+        title: String,
+        sourcePriority: Int,
+        entries: List<Entry>,
     ): List<SourceMigrationDiscoveredCandidate> {
-        val normalizedSourceTitle = queryFactory.normalize(sourceTitle)
-        return entriesBySourcePriority
-            .mapNotNull { (sourcePriority, entry) ->
-                val normalizedCandidateTitle = queryFactory.normalize(entry.title)
-                val score = when {
-                    normalizedSourceTitle.isEmpty() || normalizedCandidateTitle.isEmpty() -> 0.0
-                    else -> similarity.similarity(normalizedSourceTitle, normalizedCandidateTitle)
-                }
-                if (score < MIN_ELIGIBLE_SCORE) return@mapNotNull null
-                SourceMigrationDiscoveredCandidate(
-                    entry = entry,
-                    sourcePriority = sourcePriority,
-                    score = score,
-                    matchKind = if (normalizedSourceTitle == normalizedCandidateTitle) {
-                        SourceMigrationMatchKind.EXACT
-                    } else {
-                        SourceMigrationMatchKind.SIMILAR
-                    },
-                )
+        val normalizedTitle = queryFactory.normalize(title)
+        return entries.mapNotNull { entry ->
+            val normalizedCandidateTitle = queryFactory.normalize(entry.title)
+            val score = when {
+                normalizedTitle.isEmpty() || normalizedCandidateTitle.isEmpty() -> 0.0
+                else -> similarity.similarity(normalizedTitle, normalizedCandidateTitle)
             }
+            if (score < MIN_ELIGIBLE_SCORE) return@mapNotNull null
+            SourceMigrationDiscoveredCandidate(
+                entry = entry,
+                sourcePriority = sourcePriority,
+                score = score,
+                matchKind = if (normalizedTitle == normalizedCandidateTitle) {
+                    SourceMigrationMatchKind.EXACT
+                } else {
+                    SourceMigrationMatchKind.SIMILAR
+                },
+            )
+        }
+    }
+
+    fun rank(candidates: List<SourceMigrationDiscoveredCandidate>): List<SourceMigrationDiscoveredCandidate> {
+        return candidates
             .groupBy { it.entry.source to it.entry.url }
             .mapNotNull { (_, duplicates) -> duplicates.maxByOrNull(SourceMigrationDiscoveredCandidate::score) }
             .sortedWith(

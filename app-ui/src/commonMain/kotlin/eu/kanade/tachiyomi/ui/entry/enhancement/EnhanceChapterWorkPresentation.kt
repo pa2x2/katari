@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.interactions.enhance.EntryEnhanceFeature
 import app.katari.entry.interactions.enhance.EntryEnhancePreferences
+import app.katari.entry.ui.downloads.DownloadResultWording
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.platform.presentation.platformPresentation
@@ -17,6 +18,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetup
+import kotlinx.coroutines.CoroutineScope
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -57,6 +60,10 @@ class EnhanceChapterWorkPresentation(
 
     override val failedReason = MR.strings.chapter_enhancement_failed
 
+    override val failedCount = MR.plurals.enhancements_failed
+
+    override val resultWording = DownloadResultWording.EnhancedPages
+
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
         ChapterWorkAction.START -> MR.strings.action_enhance
         ChapterWorkAction.START_AGAIN -> MR.strings.action_enhance_again
@@ -69,10 +76,13 @@ class EnhanceChapterWorkPresentation(
 
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
         EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
-        EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Wifi -> platformPresentation.waitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Network -> MR.strings.waiting_for_network
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing = ChapterEnhancementQueueing(host, feature)
+
+    override fun newChaptersSetup(scope: CoroutineScope): NewChapterWorkSetup? = null
 
     @Composable
     override fun downloadSettings(

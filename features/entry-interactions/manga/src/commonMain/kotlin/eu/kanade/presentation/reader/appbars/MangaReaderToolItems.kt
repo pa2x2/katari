@@ -9,6 +9,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolState
+import app.katari.entry.viewer.chrome.ui.tools.libraryToolItem
 import app.katari.icons.custommaterialsymbols.CustomMaterialSymbols
 import app.katari.icons.custommaterialsymbols.rounded.CropOff
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -16,6 +17,8 @@ import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.Bookmark
 import app.katari.icons.materialsymbols.rounded.Crop
+import app.katari.icons.materialsymbols.rounded.MusicNote
+import app.katari.icons.materialsymbols.rounded.MusicOff
 import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
@@ -23,6 +26,7 @@ import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.presentation.kit.theme.ContentTone
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -33,6 +37,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun mangaReaderToolItems(
+    /** The title being read while it is always one chapter; null for a series. */
+    singleTitle: Entry?,
+    onToggleLibrary: () -> Unit,
     bookmarked: Boolean,
     onToggleBookmarked: () -> Unit,
     readingMode: ReadingMode,
@@ -46,6 +53,10 @@ internal fun mangaReaderToolItems(
     autoScrollAvailable: Boolean,
     autoScrollActive: Boolean,
     onClickAutoScroll: () -> Unit,
+    /** Whether the chapter on screen has music. */
+    musicOffered: Boolean,
+    musicOn: Boolean,
+    onClickMusic: () -> Unit,
     onClickChapterNavigation: () -> Unit,
     textTranslationActive: Boolean,
     /** Null where the platform has no text features. */
@@ -62,6 +73,7 @@ internal fun mangaReaderToolItems(
     webViewActions: List<EntryChildWebViewAction>,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
 ): List<ViewerToolItem<MangaReaderTool>> = buildList {
+    add(libraryToolItem(MangaReaderTool.Library, singleTitle, onToggleLibrary))
     add(
         ViewerToolItem(
             tool = MangaReaderTool.Bookmark,
@@ -92,10 +104,22 @@ internal fun mangaReaderToolItems(
     )
     add(
         ViewerToolItem(
+            tool = MangaReaderTool.Music,
+            icon = if (musicOn) MaterialSymbols.Rounded.MusicNote else MaterialSymbols.Rounded.MusicOff,
+            name = stringResource(MangaReaderTool.Music.title),
+            onClick = onClickMusic,
+            state = ViewerToolState.Switch(musicOn),
+            tone = if (musicOn) ContentTone.Primary else ContentTone.Inherit,
+            available = musicOffered,
+        ),
+    )
+    add(
+        ViewerToolItem(
             tool = MangaReaderTool.TableOfContents,
             icon = MaterialSymbols.AutoMirroredRounded.ViewList,
             name = stringResource(MangaReaderTool.TableOfContents.title),
             onClick = onClickChapterNavigation,
+            available = singleTitle == null,
         ),
     )
     if (onClickTextTranslation != null) {

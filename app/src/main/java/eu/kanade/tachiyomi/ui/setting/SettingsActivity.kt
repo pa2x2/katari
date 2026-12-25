@@ -10,8 +10,10 @@ import app.katari.translation.api.host.TranslationSettingsNavigation
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.textrecognition.languages.TextRecognitionOverridePipelineScreen
+import eu.kanade.presentation.more.settings.screen.textrules.BookTextRulesScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.ui.base.migration.rememberAppMigrating
 import eu.kanade.tachiyomi.util.view.setComposeContent
 
@@ -20,12 +22,9 @@ class SettingsActivity : BaseActivity(), NamedScreen {
     override lateinit var shownScreenName: String
         private set
 
-    init {
-        registerSecureActivity(this)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerSecureScreen()
 
         enableEdgeToEdge()
 
@@ -49,6 +48,7 @@ class SettingsActivity : BaseActivity(), NamedScreen {
                     ),
                     viewerSettingsHighlight = intent.getStringExtra(ViewerSettingsNavigation.EXTRA_HIGHLIGHT),
                 )
+            ViewerSettingsNavigation.ACTION_OPEN_BOOK_TEXT_RULES -> SettingsScreen(BookTextRulesScreen())
             else -> {
                 finish()
                 return

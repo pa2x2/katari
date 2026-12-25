@@ -25,6 +25,15 @@ class NetworkExtensionStoreTest {
         undeclared.sources.single().supportedEntryTypes shouldBe null
     }
 
+    @Test
+    fun `an extension built with a pre-release library doesn't fail its repository`() {
+        val listed = extensionList(extensionLib = "1.7pr1", supportedEntryTypes = emptyList())
+            .toAvailableExtensions(store).single()
+
+        listed.libVersionName shouldBe "1.7pr1"
+        listed.sources.single().supportedEntryTypes shouldBe setOf(EntryType.MANGA)
+    }
+
     private fun extensionList(
         extensionLib: String,
         supportedEntryTypes: List<String>,

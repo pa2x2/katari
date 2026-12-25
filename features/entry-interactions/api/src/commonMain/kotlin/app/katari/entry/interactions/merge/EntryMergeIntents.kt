@@ -41,25 +41,13 @@ data class EntryMergeCommitIntent(
     val libraryRemovalEntries: Set<EntryMergeEditorEntryReference> = emptySet(),
     /** Titles of [EntryMergeEditorProjection.takenEntries] to take from the merges holding them into this one. */
     val claimedEntryIds: Set<Long> = emptySet(),
+    /** The title a merge made anew takes its name, notes and settings from; an existing merge keeps its own. */
+    val owner: EntryMergeEditorEntryReference = target,
 ) : EntryMergeWorkflowIntent
 
 /** Dissolves the authoritative group containing [subject] without reconstructing it in the caller. */
 data class EntryMergeDissolveIntent(
     val subject: EntryMergeSubject,
-) : EntryMergeWorkflowIntent
-
-/**
- * Applies user-requested removal consequences to Entries in the authoritative group containing [subject].
- *
- * The booleans represent choices presented to the user by the removal dialog. The Merge feature decides the resulting
- * membership transition and derives any applicable feature consequences; callers do not execute a consequence
- * checklist.
- */
-data class EntryMergeRemoveEntriesIntent(
-    val subject: EntryMergeSubject,
-    val entryIds: Set<Long>,
-    val removeFromLibrary: Boolean,
-    val removeDownloads: Boolean,
 ) : EntryMergeWorkflowIntent
 
 sealed interface EntryMergeWorkflowIntent

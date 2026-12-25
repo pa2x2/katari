@@ -17,6 +17,8 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
@@ -61,16 +63,19 @@ fun DetailsSheet(
         return
     }
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier) {
-        DetailsBody(
-            title = title,
-            subtitle = subtitle,
-            artwork = artwork,
-            status = status,
-            links = links,
-            closeButton = true,
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            content = content,
-        )
+        val scroll = rememberScrollState()
+        FocusArea(scroller = rememberFocusScroller(scroll)) {
+            DetailsBody(
+                title = title,
+                subtitle = subtitle,
+                artwork = artwork,
+                status = status,
+                links = links,
+                closeButton = true,
+                modifier = Modifier.verticalScroll(scroll),
+                content = content,
+            )
+        }
     }
 }
 

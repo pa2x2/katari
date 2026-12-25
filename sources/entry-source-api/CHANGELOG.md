@@ -1,5 +1,35 @@
 # SDK Changelog
 
+## [5.2.0] - 2026-12-25
+
+> From SDK 5.1, [Upgrade to SDK 5.2](https://katari.kvit.cc/developers/upgrade/5.2/) walks through the changes.
+
+### Added
+
+- `SEntry.singleChapter` marks a title that is always one chapter, and `SEntry.length` says how long it is with `EntryLength`.
+- `SEntry.alternativeTitles` gives a title's other names.
+- `SEntry.contentRating` rates a title with `EntryContentRating`, and `highestContentRating()` returns the highest rating the user allows.
+- `SEntry.readingMode` suggests how a comic is read with `EntryReadingMode`.
+- `SEntry.rating` and `SEntry.counts` give a title's score, views, likes and followers with `EntryRating` and `EntryCounts`.
+- `SEntryChapter.counts` gives a chapter's views and likes with `ChapterCounts`.
+- `SEntry.facts` and `SEntry.links` give other details and pages about a title with `EntryFact` and `EntryLink`.
+- `SEntry.language`, `SEntry.originalLanguage` and `SEntryChapter.language` say which language a title or chapter is in.
+- `SEntry.DROPPED` is the status of a title the source stopped releasing.
+- `SEntryChapter.access` says with `ChapterAccess` whether a chapter is open, unlocked, locked or scheduled.
+- `SEntryChapter.note` is a short note shown with a chapter.
+- `SEntryChapter.number` is a chapter's number as the source writes it, such as `12a`.
+- `SEntryChapter.scanlators` credits each scanlator of a chapter.
+- `SEntryChapter.previewAspectRatio` gives the shape of a chapter's still.
+- `EntryImagePage.musicKey` and `EntryImageSource.musicRequest` play music with a chapter's pages, and `SEntryChapter.hasMusic` marks the chapter.
+- `ResolvableSource.resolveUri` returns the title and chapter a link opens in one call, as a `ResolvedUri`.
+- `SourceMigrators` and `SourceMigrator` move library titles when a site changes its addresses or sources become one.
+- `ImageDecoder`, in `eu.kanade.tachiyomi.util`, decodes AVIF, HEIF and JPEG XL pictures on every device.
+
+### Changed
+
+- `EntryCatalogueSource.lang` takes any BCP 47 tag, with `mul` for several languages and `und` for an unknown one.
+- `SEntryChapter.chapterNumber` is deprecated in favour of `number`.
+
 ## [5.1.1] - 2026-12-19
 
 ### Fixed
@@ -128,7 +158,7 @@
 - `BookDocumentStyle.withFlow`, `BookDocumentInlineStyle.withTextContext` and `BookDocumentImage.withAccessibility`.
 - `BookDocumentStyle.backgroundArgb`, `border` and `paddingEm`; they belong to the `BookDocumentBox` around the block.
 - The `stringResource`, `pluralStringResource` and `toast(StringResource)` helpers in `core-common`.
-- The top-level `launchUI`, `launchIO` and `launchNow` helpers; the `CoroutineScope` versions remain.
+- The top-level `launchUI`, `launchIO` and `launchNow` helpers; the `CoroutineScope` versions of the first two remain.
 - `EntryCatalogueSource.supportsImmersiveFeed`; the immersive view works with every source's manga and anime.
 
 ## [2.6.0] - 2026-09-06
@@ -160,6 +190,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[5.2.0]: https://github.com/pa2x2/katari/tree/sdk-5.2.0
 [5.1.1]: https://github.com/pa2x2/katari/tree/sdk-5.1.1
 [5.1.0]: https://github.com/pa2x2/katari/tree/sdk-5.1.0
 [5.0.1]: https://github.com/pa2x2/katari/tree/sdk-5.0.1

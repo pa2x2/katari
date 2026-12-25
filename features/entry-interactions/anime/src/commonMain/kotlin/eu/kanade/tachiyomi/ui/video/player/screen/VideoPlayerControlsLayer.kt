@@ -4,14 +4,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.tools.PlayerTool
+import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerVolumeButton
@@ -26,6 +30,7 @@ import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
 import eu.kanade.tachiyomi.ui.video.player.tools.videoPlayerToolItems
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.numberLabel
 
 /**
  * The player controls over the video: top bar, transport, timeline with scrubbing, seek preview, [markers] and the
@@ -52,6 +57,7 @@ internal fun VideoPlayerControlsLayer(
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
+    bars: ViewerBarsFocus,
 ) {
     val windowLayout = currentWindowLayout()
     // The chapters cover every marker; without them the markers alone cut the timeline.
@@ -74,6 +80,12 @@ internal fun VideoPlayerControlsLayer(
         }
     }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
+    val openLockedEpisode = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page, current.entryTitle)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
     VideoPlayerTimelineHoverEffect(ui)
     val toggleLock = {
         actions.endSpeedBoost()
@@ -84,7 +96,10 @@ internal fun VideoPlayerControlsLayer(
         ui.isScrubbing = false
         ui.registerControllerInteraction(true)
     }.takeIf { host.locksControls }
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val toolItems = videoPlayerToolItems(
+        singleTitle = singleTitle,
+        onToggleLibrary = viewModel.singleTitle::toggleLibrary,
         onLock = toggleLock,
         onEnterPictureInPicture = host.pictureInPicture::enterFromControls.takeIf { host.pictureInPicture.showsButton },
         onOpenSettings = { actions.openSettings(null) },
@@ -102,6 +117,7 @@ internal fun VideoPlayerControlsLayer(
             viewModel.setPictureFraming(current.playback.pictureFraming.toggled())
             ui.registerControllerInteraction(true)
         },
+        listsEpisodes = current.listsEpisodes,
         onOpenEpisodes = actions.openEpisodes,
         fullScreen = host.fullScreen?.isFullScreen,
         onToggleFullScreen = actions.toggleFullScreen,
@@ -120,9 +136,10 @@ internal fun VideoPlayerControlsLayer(
             episodeName = videoPlayerEpisodeLine(
                 current.entryTitle,
                 current.memberTitle,
-                current.chapterName,
-                current.childWindow.current.chapterNumber,
+                current.episodeName,
+                current.childWindow.current.numberLabel,
             ),
+            onOpenTitle = host.onOpenEntry,
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             isScrubbing = ui.isScrubbing,
@@ -155,6 +172,7 @@ internal fun VideoPlayerControlsLayer(
             onBack = host.onClose,
             onUnlock = toggleLock,
             tools = tools,
+            bars = bars,
             toolItems = toolItems,
             volume = host.volumeControl?.let { control ->
                 { VideoPlayerVolumeButton(control, host.playback.player) { ui.registerControllerInteraction(true) } }
@@ -162,6 +180,7 @@ internal fun VideoPlayerControlsLayer(
             onDismissEpisodes = actions.dismissEpisodes,
             onMemberToggled = viewModel::toggleMemberExpanded,
             onGroupToggled = viewModel::toggleGroupExpanded,
+            onOpenLockedEpisode = openLockedEpisode,
             onEpisodeSelected = { episode: EntryChapter ->
                 if (episode.id != current.chapterId) {
                     actions.endSpeedBoost()
@@ -202,7 +221,7 @@ internal fun VideoPlayerControlsLayer(
             onPointerOverControlsChange = { over: Boolean ->
                 ui.pointerOverControls = over
             }.takeIf { hovers },
-            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { hovers },
+            onBarReachChange = { reach -> ui.barReach = reach },
             onBottomControlsChange = { controls -> ui.bottomControls = controls },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,

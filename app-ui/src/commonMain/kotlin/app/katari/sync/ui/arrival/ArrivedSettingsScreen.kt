@@ -12,8 +12,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
-import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
@@ -29,7 +29,7 @@ class ArrivedSettingsScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val backPress = LocalBackPress.current
+        val backPress = settingsPageBack()
         val model = metroViewModel<ArrivedSettingsViewModel>()
         val changes = model.changes.collectAsState().value.orEmpty()
         val lookups = LocalAppUiGraph.current.changeLookups

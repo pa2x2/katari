@@ -21,6 +21,8 @@ class InstallableListingsTest {
             availableExtension(name = "Legacy 1.4", libVersionName = "1.4"),
             availableExtension(name = "Legacy 1.6", libVersionName = "1.6"),
             availableExtension(name = "Legacy 1.6 patch", libVersionName = "1.6.1"),
+            availableExtension(name = "Legacy 1.7", libVersionName = "1.7"),
+            availableExtension(name = "Legacy 1.7 pre-release", libVersionName = "1.7pr1"),
             availableExtension(name = "Old fork 1.10", libVersionName = "1.10.0"),
             availableExtension(name = "Entry 2.6", libVersionName = "2.6.0"),
             availableExtension(name = "Entry 2.7", libVersionName = "2.7.0"),
@@ -45,6 +47,7 @@ class InstallableListingsTest {
             .map { it.name } shouldContainExactly listOf(
             "Legacy 1.6",
             "Legacy 1.6 patch",
+            "Legacy 1.7",
             "Entry 5.0",
             "Entry 5.0 patch",
             "Entry 5.1",
@@ -75,7 +78,7 @@ class InstallableListingsTest {
     )
 
     private fun String.toLibVersionDouble(): Double {
-        val parts = split('.')
+        val parts = substringBefore("pr").split('.')
         return if (parts.size >= 2) {
             "${parts[0]}.${parts[1]}".toDouble()
         } else {

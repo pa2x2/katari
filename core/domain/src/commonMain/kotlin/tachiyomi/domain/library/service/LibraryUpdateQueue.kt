@@ -3,6 +3,7 @@ package tachiyomi.domain.library.service
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 
@@ -29,6 +30,12 @@ interface LibraryUpdateQueue {
     /** Queues the automatic update of [profileId], unless that profile already has an update running or waiting. */
     suspend fun startAutomatic(profileId: Long)
 
+    /**
+     * Queues a check of [profileId]'s library series with a chapter scheduled at its source that opened since they were
+     * last checked, unless none did or that profile already has an update running or waiting.
+     */
+    suspend fun startUnlockCheck(profileId: Long)
+
     /** Stops the update of the active profile, running or waiting; the next one in the queue goes ahead. */
     suspend fun stop()
 
@@ -40,4 +47,10 @@ interface LibraryUpdateQueue {
      * and a waiting one only while another profile's update runs.
      */
     fun stateFlow(profileId: Long): Flow<LibraryUpdateState?>
+
+    /**
+     * Waits until the update [updateId] of the active profile has ended, on its own or stopped, and tells what it did.
+     * It waits on while another profile is active, and for an update that was taken out of the queue before its turn.
+     */
+    suspend fun awaitResult(updateId: String): LibraryUpdateResult
 }

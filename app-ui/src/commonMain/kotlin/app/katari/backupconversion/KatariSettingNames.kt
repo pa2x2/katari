@@ -37,12 +37,9 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     val appearance = MR.strings.pref_category_appearance
     put(
         listOf(appearance, MR.strings.pref_category_theme),
-        "pref_app_theme" to MR.strings.pref_app_theme,
+        "pref_app_theme" to MR.strings.pref_theme_colors,
+        "pref_theme_mode_key" to MR.strings.pref_theme_mode,
         "pref_theme_dark_amoled_key" to MR.strings.pref_dark_theme_pure_black,
-    )
-    put(
-        listOf(appearance, MR.strings.pref_category_theme, MR.strings.pref_app_theme),
-        "pref_theme_mode_key" to MR.strings.backup_conversion_setting_light_or_dark,
     )
     put(
         listOf(appearance, MR.strings.pref_category_home_screen),
@@ -71,7 +68,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "display_download_badge" to MR.strings.action_display_download_badge,
         "display_language_badge" to MR.strings.language,
         "display_local_badge" to MR.strings.local_source,
-        "display_unread_badge" to MR.strings.action_display_unseen_badge,
+        "display_unread_badge" to MR.strings.action_display_unread_badge,
     )
     put(
         listOf(library, MR.strings.library_cover_actions_header),
@@ -132,7 +129,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_filter_updates_bookmarked" to MR.strings.action_filter_bookmarked,
         "pref_filter_updates_downloaded" to MR.strings.label_downloaded,
         "pref_filter_updates_started" to MR.strings.label_started,
-        "pref_filter_updates_unread" to MR.strings.action_filter_unseen,
+        "pref_filter_updates_unread" to MR.strings.action_filter_unread,
         // Included and excluded categories are one list of three-way choices
         "pref_filter_updates_excluded_categories" to MR.strings.categories,
         "pref_filter_updates_included_categories" to MR.strings.categories,
@@ -295,9 +292,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "book_document_reader_show_reading_progress" to MR.strings.pref_book_document_reader_show_reading_progress,
         "book_document_reader_text_rules" to MR.strings.pref_book_text_rules,
     )
-    put(listOf(MR.strings.tts_title, MR.strings.tts_settings_speech), "tts_pitch" to MR.strings.tts_settings_pitch)
-    // Text to speech has no row for it, so the report names the screen alone
-    put(listOf(MR.strings.tts_title), "tts_speech_rate" to MR.strings.sync_setting_speech_rate)
+    put(
+        listOf(MR.strings.tts_title, MR.strings.tts_settings_speech),
+        "tts_speech_rate" to MR.strings.tts_settings_speed,
+        "tts_pitch" to MR.strings.tts_settings_pitch,
+    )
 
     val reader = MR.strings.pref_manga_reader
     put(
@@ -326,6 +325,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "cutout_short" to MR.strings.pref_cutout_short,
         "pref_keep_screen_on_key" to MR.strings.pref_keep_screen_on,
         "pref_show_page_number_key" to MR.strings.pref_show_page_number,
+        "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
+        "color_filter_value" to MR.strings.color_filter_color,
+        "color_filter_mode" to MR.strings.pref_color_filter_mode,
+        "pref_grayscale" to MR.strings.pref_grayscale,
+        "pref_inverted_colors" to MR.strings.pref_inverted_colors,
     )
     put(
         listOf(reader, MR.strings.pref_category_reading),
@@ -381,12 +385,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(reader, MR.strings.custom_filter),
         "pref_custom_brightness_key" to MR.strings.pref_custom_brightness,
-        "custom_brightness_value" to MR.strings.backup_conversion_setting_brightness_level,
-        "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
-        "color_filter_value" to MR.strings.color_filter_color,
-        "color_filter_mode" to MR.strings.pref_color_filter_mode,
-        "pref_grayscale" to MR.strings.pref_grayscale,
-        "pref_inverted_colors" to MR.strings.pref_inverted_colors,
+        "custom_brightness_value" to MR.strings.pref_custom_brightness_level,
     )
 
     val security = MR.strings.pref_category_security

@@ -6,10 +6,14 @@ import androidx.fragment.app.FragmentActivity
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.util.system.isAuthenticationSupported
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
-import kotlin.coroutines.resume
 
 object BiometricAuthentication {
 
@@ -17,8 +21,12 @@ object BiometricAuthentication {
      * Avoids a second app-lock request while the system authentication UI temporarily backgrounds
      * Katari on Android versions that host device credential authentication in another activity.
      */
-    var isAuthenticating = false
-        internal set
+    val isAuthenticating: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+
+    internal fun authenticating(active: Boolean) {
+        isAuthenticating.value = active
+    }
 
     internal fun promptInfo(
         title: String,
@@ -38,19 +46,27 @@ object BiometricAuthentication {
         if (!isAuthenticationSupported()) return true
 
         val authenticationActivity = this as? BaseActivity ?: return false
-        return suspendCancellableCoroutine { continuation ->
-            val launched = authenticationActivity.launchAuthentication(promptInfo(title, subtitle)) { result ->
-                if (!continuation.isActive) return@launchAuthentication
+        val answer = CompletableDeferred<BiometricAuthenticationResult>()
+        val launched = authenticationActivity.launchAuthentication(promptInfo(title, subtitle)) { answer.complete(it) }
+        if (!launched) return false
 
-                when (result) {
-                    BiometricAuthenticationResult.Success -> continuation.resume(true)
-                    is BiometricAuthenticationResult.Error -> {
-                        toast(result.message.toString())
-                        continuation.resume(false)
-                    }
-                }
+        val result = try {
+            answer.await()
+        } catch (e: CancellationException) {
+            // Until a closed prompt has reported, the activity can't show the one that replaces it
+            withContext(NonCancellable) {
+                authenticationActivity.cancelAuthentication()
+                answer.await()
             }
-            if (!launched) continuation.resume(false)
+            throw e
+        }
+        return when (result) {
+            BiometricAuthenticationResult.Success -> true
+            is BiometricAuthenticationResult.Error -> {
+                toast(result.message.toString())
+                false
+            }
+            BiometricAuthenticationResult.Abandoned -> false
         }
     }
 }

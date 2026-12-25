@@ -2,6 +2,8 @@ package app.katari.entry.interactions.child
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
@@ -31,8 +33,8 @@ class ChapterGroupRowsTest {
         )
 
         shown.map(EntryChildListRow::Child).withChapterGroupHeaders(request) shouldBe listOf(
-            EntryChildListRow.GroupHeader(entryId = 1L, groupKey = "v3", title = "Volume 3"),
-            EntryChildListRow.GroupHeader(entryId = 1L, groupKey = "v2", title = "Volume 2"),
+            EntryChildListRow.GroupHeader(ChapterGroupId(1L, "v3"), title = ChapterGroupTitle.Named("Volume 3")),
+            EntryChildListRow.GroupHeader(ChapterGroupId(1L, "v2"), title = ChapterGroupTitle.Named("Volume 2")),
             EntryChildListRow.Child(shown[0]),
             EntryChildListRow.Child(shown[1]),
         )

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -24,7 +25,9 @@ fun ShortcutKeyCaps(keys: List<ShortcutKeys>, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        keys.forEach { ShortcutKeysCaps(it) }
+        // A key and its twin on the number pad have the same cap
+        keys.distinctBy { if (it is ShortcutKeys.Chord) it.copy(key = Key.Unknown) else it }
+            .forEach { ShortcutKeysCaps(it) }
     }
 }
 

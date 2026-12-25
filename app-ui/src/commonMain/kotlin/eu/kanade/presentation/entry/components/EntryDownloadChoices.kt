@@ -12,6 +12,8 @@ import app.katari.entry.interactions.download.EntryDownloadOptions
 data class EntryDownloadChoices(
     val groups: List<EntryDownloadOptionGroup>,
     val selections: Map<String, String?>,
+    val measuring: Boolean = false,
+    val freeBytes: Long? = null,
     val reload: Reload? = null,
 ) {
     /** The groups listed for the current picks: all of them, or those up to the group being listed again. */
@@ -19,8 +21,20 @@ data class EntryDownloadChoices(
         get() = reload?.let { groups.take(groups.indexOfFirst { group -> group.key == it.groupKey } + 1) } ?: groups
 
     val canDownload: Boolean
-        get() = reload == null &&
-            groups.filter(EntryDownloadOptionGroup::required).all { !selections[it.key].isNullOrBlank() }
+        get() = reload == null && groupsToPick.isEmpty()
+
+    /** What the person still has to pick, in the group's own words. */
+    val missingLabel: String?
+        get() = groupsToPick.firstNotNullOfOrNull(EntryDownloadOptionGroup::missingLabel)
+
+    private val groupsToPick: List<EntryDownloadOptionGroup>
+        get() = groups.filter { it.required && selections[it.key].isNullOrBlank() }
+
+    /** About how much one chapter or episode takes with these picks. */
+    val sizeBytes: Long?
+        get() = groups.firstNotNullOfOrNull { group ->
+            group.options.firstOrNull { it.key == selections[group.key] }?.sizeBytes
+        }
 
     val selection: EntryDownloadOptionSelection
         get() = EntryDownloadOptionSelection(selections)
@@ -39,7 +53,7 @@ data class EntryDownloadChoices(
     }
 
     /**
-     * The options listed for [reload]. A pick the new options no longer offer falls back to the group's own default,
+     * The options listed for [reload], or the same ones again with more known about them. A pick the new options no longer offer falls back to the group's own default,
      * as when the sheet opens, and to the automatic choice when that isn't offered either.
      */
     fun reloaded(options: EntryDownloadOptions): EntryDownloadChoices {
@@ -50,6 +64,8 @@ data class EntryDownloadChoices(
                 val earlierPick = if (group.key in selections) listOf(selections[group.key]) else emptyList()
                 group.key to (earlierPick + group.selectedKey).firstOrNull(group::offers)
             },
+            measuring = options.measuring,
+            freeBytes = options.freeBytes,
         )
     }
 
@@ -67,5 +83,10 @@ private fun EntryDownloadOptionGroup.offers(key: String?): Boolean {
 }
 
 fun EntryDownloadOptions.toChoices(): EntryDownloadChoices {
-    return EntryDownloadChoices(groups = groups, selections = groups.associate { it.key to it.selectedKey })
+    return EntryDownloadChoices(
+        groups = groups,
+        selections = groups.associate { it.key to it.selectedKey },
+        measuring = measuring,
+        freeBytes = freeBytes,
+    )
 }

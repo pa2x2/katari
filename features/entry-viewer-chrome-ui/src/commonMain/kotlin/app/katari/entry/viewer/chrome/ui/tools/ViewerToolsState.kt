@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -19,33 +18,38 @@ import app.katari.entry.viewer.settings.tools.ViewerToolRowFit
 import app.katari.entry.viewer.settings.tools.fitBottomRow
 import app.katari.entry.viewer.settings.tools.move
 import app.katari.presentation.kit.control.DropEdge
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * A viewer's tool layout and its arranging. Outside arranging, the bars show the saved layout, and the bottom row's
- * room ([rowSlots]) decides which of its tools the menu shows instead. Arranging works on a draft that Done saves and
- * leaving or Back drops; while it runs, a drag carries one tool over the bars and the arranging panel.
+ * room ([rowSlots]) decides which of its tools the menu shows instead. While arranging, a drag carries one tool over the
+ * bars and the arranging panel, and each change is saved as it is made, so any way out of it keeps them.
  */
 @Stable
 class ViewerToolsState<T : Enum<T>> internal constructor(
     private val catalogue: ViewerToolCatalogue<T>,
-    saved: ViewerToolLayout<T>,
+    /** Where the viewer keeps its layout, which every change while arranging goes to. */
+    internal val setting: Preference<ViewerToolLayout<T>>,
 ) {
-    internal var saved by mutableStateOf(saved)
-    internal var onSave: (ViewerToolLayout<T>) -> Unit = {}
+    internal var saved by mutableStateOf(setting.get())
 
-    var draft by mutableStateOf<ViewerToolLayout<T>?>(null)
-        private set
+    /** The layout as arranged so far, which [saved] follows a moment behind; null outside arranging. */
+    private var arranged by mutableStateOf<ViewerToolLayout<T>?>(null)
 
-    val arranging: Boolean get() = draft != null
+    val arranging: Boolean get() = arranged != null
 
-    /** The layout the bars show: the draft while arranging. */
-    val layout: ViewerToolLayout<T> get() = draft ?: saved
+    val layout: ViewerToolLayout<T> get() = arranged ?: saved
 
     /**
      * How many tools the bottom row has room for, which the row sets each time it is laid out; null until then, which
      * shows them all.
      */
     var rowSlots by mutableStateOf<Int?>(null)
+
+    /** Whether the top bar's menu is open, which a viewer whose controls hide by themselves waits for. */
+    var menuOpen by mutableStateOf(false)
+        internal set
 
     internal var dragged by mutableStateOf<ViewerToolItem<T>?>(null)
     internal var pointer by mutableStateOf(Offset.Unspecified)
@@ -57,31 +61,28 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
     internal var refusedBarOnly by mutableStateOf(false)
 
     fun startArranging() {
-        draft = saved
+        arranged = saved
     }
 
-    fun cancelArranging() {
-        draft = null
+    fun finishArranging() {
+        arranged = null
         endDrag()
         refusedBarOnly = false
         toolBounds.clear()
         placeBounds.clear()
     }
 
-    fun finishArranging() {
-        draft?.let {
-            saved = it
-            onSave(it)
-        }
-        cancelArranging()
-    }
-
     fun resetArranging() {
-        draft = catalogue.default
+        arrange(catalogue.default)
     }
 
     fun setShowsNames(showsNames: Boolean) {
-        draft = draft?.copy(showsNames = showsNames)
+        arrange(layout.copy(showsNames = showsNames))
+    }
+
+    private fun arrange(changed: ViewerToolLayout<T>) {
+        arranged = changed
+        setting.set(changed)
     }
 
     /**
@@ -96,6 +97,9 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
         val available = layout.bottomRow.filter { items[it]?.available == true }
         return fitBottomRow(available, rowSlots ?: available.size, catalogue.barOnly)
     }
+
+    /** Whether the bottom row holds more of [items] than it has room for. */
+    internal fun hasToolsPastRow(items: Map<T, ViewerToolItem<T>>): Boolean = rowFit(items).inMenu.isNotEmpty()
 
     /**
      * What the bottom row draws of [items]: outside arranging, the tools that apply now and that its room holds; while
@@ -145,10 +149,9 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
         val tool = dragged?.tool
         val to = target
         endDrag()
-        val current = draft ?: return
-        if (tool == null || to == null) return
-        when (val moved = current.move(tool, to.place, to.index, catalogue.barOnly)) {
-            is ViewerToolMove.Moved -> draft = moved.layout
+        if (!arranging || tool == null || to == null) return
+        when (val moved = layout.move(tool, to.place, to.index, catalogue.barOnly)) {
+            is ViewerToolMove.Moved -> arrange(moved.layout)
             is ViewerToolMove.StaysInBar -> refusedBarOnly = true
         }
     }
@@ -188,18 +191,14 @@ internal data class ViewerToolDropTarget(val place: ViewerToolPlace, val index: 
 /** The tools a bottom row draws, in order, and those of them it has no room for, which it dims. */
 class ViewerToolRowTools<T : Any>(val shown: List<ViewerToolItem<T>>, val dimmed: Set<T>)
 
-/** The tool layout [saved] for a viewer, which Done in arranging passes to [onSave]. */
+/** The tool layout a viewer keeps in [setting], which arranging its tools changes. */
 @Composable
 fun <T : Enum<T>> rememberViewerToolsState(
     catalogue: ViewerToolCatalogue<T>,
-    saved: ViewerToolLayout<T>,
-    onSave: (ViewerToolLayout<T>) -> Unit,
+    setting: Preference<ViewerToolLayout<T>>,
 ): ViewerToolsState<T> {
-    val state = remember(catalogue) { ViewerToolsState(catalogue, saved) }
-    val currentOnSave by rememberUpdatedState(onSave)
-    SideEffect {
-        state.saved = saved
-        state.onSave = { currentOnSave(it) }
-    }
+    val saved by setting.collectAsState()
+    val state = remember(catalogue, setting) { ViewerToolsState(catalogue, setting) }
+    SideEffect { state.saved = saved }
     return state
 }

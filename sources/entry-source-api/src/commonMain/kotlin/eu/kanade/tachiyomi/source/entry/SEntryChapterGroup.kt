@@ -5,8 +5,8 @@ package eu.kanade.tachiyomi.source.entry
  * episodes the site lists on the entry's own page. The host shows each group as a heading over its chapters and reads
  * the groups in the order the source lists them.
  *
- * A group is not a copy made by someone else: a translation team, branch or dub is the chapter's
- * [SEntryChapter.scanlator]. A part with a page and details of its own is an entry of its own, listed through
+ * A group is not a copy made by someone else: a translation team, branch or dub is one of the chapter's
+ * [SEntryChapter.scanlators]. A part with a page and details of its own is an entry of its own, listed through
  * [MergedEntrySource].
  */
 interface SEntryChapterGroup {

@@ -28,15 +28,16 @@ import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.ScreenShortcuts
 
 /**
- * The bar of a screen that exists to be searched, such as Library, History or a source's catalog: a search field
- * stands in the title's place and keeps its room beside the actions, which fold into ⋮ to leave it. [title] names the
- * screen to its window.
+ * The bar of a screen that exists to be searched, such as Library, History, Browse or a source's catalog: a search
+ * field stands in the title's place and keeps its room beside the actions, which fold into ⋮ to leave it. [title] names
+ * the screen to its window.
  *
  * [searchQuery] null leaves the field waiting on [placeholderText], such as "Search library · 248". A touch or click on
  * it, or the search shortcut, opens the search with an empty query, and typing in it opens it with what is typed; the
  * focus alone doesn't, so focus moving through the bar, such as by Tab, leaves the screen as it is. Closing the search,
- * by setting [searchQuery] to null, takes the focus away again. While it is open, up and back close it on a screen without [navigateUp] of its
- * own, and Esc clears the query, then closes the search. Enter, or the keyboard's search key, runs [onSearch].
+ * by setting [searchQuery] to null, takes the focus away again. While it is open, up and back close it on a screen
+ * without [navigateUp] of its own, and Esc clears the query, then closes the search. Enter, or the keyboard's search
+ * key, runs [onSearch].
  */
 @Composable
 fun SearchAppBar(
@@ -55,11 +56,11 @@ fun SearchAppBar(
     val open = searchQuery != null
     val currentOpen by rememberUpdatedState(open)
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
-    val openSearch = { if (!currentOpen) currentOnChangeSearchQuery("") }
-    KeyboardShortcutHandler(ScreenShortcuts.Search) {
-        openSearch()
+    val openSearch: () -> Unit = {
+        if (!currentOpen) currentOnChangeSearchQuery("")
         focusRequester.requestFocus()
     }
+    KeyboardShortcutHandler(ScreenShortcuts.Search, onTrigger = openSearch)
     LaunchedEffect(open) {
         if (!open && focused) focusManager.clearFocus()
     }
@@ -83,11 +84,12 @@ fun SearchAppBar(
                 shortcut = ScreenShortcuts.Search,
                 modifier = Modifier
                     .onFocusChanged { focused = it.isFocused }
-                    // Seen on its way to the field, which goes on to take it as a tap or a click
+                    // Seen on its way to the field. The back arrow an open search brings moves the field, from under a
+                    // press near its start too, which the field then wouldn't take as a click to put the cursor in it.
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(pass = PointerEventPass.Initial)
-                            openSearch()
+                            if (!currentOpen) openSearch()
                         }
                     }
                     // Taken before the window's Esc, which goes back

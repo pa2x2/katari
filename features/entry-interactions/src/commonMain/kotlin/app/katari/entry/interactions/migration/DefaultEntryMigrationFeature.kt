@@ -179,7 +179,7 @@ internal class DefaultEntryMigrationFeature(
             return preparationRejected(EntryMigrationRejection.ENTRY_IDENTITY_CHANGED)
         }
         validatePair(inspection.source, inspection.target)?.let { return preparationRejected(it) }
-        val options = availableOptions(inspection)
+        val options = availableOptions(inspection, intent.sameSeries)
         val reference = FeatureEntryMigrationReference(
             sessionId = intent.operationKey.operationId(),
             source = inspection.source,
@@ -196,6 +196,7 @@ internal class DefaultEntryMigrationFeature(
 
     private suspend fun availableOptions(
         inspection: EntryMigrationHostInspectionResult.Ready,
+        sameSeries: Boolean,
     ): Set<EntryMigrationOption> {
         val hasDownloads =
             downloads().inspectEntry(inspection.source) == EntryDownloadMaintenanceInspection.HasDownloads
@@ -205,8 +206,15 @@ internal class DefaultEntryMigrationFeature(
             }
             add(EntryMigrationOption.CATEGORIES)
             if (inspection.source.notes.isNotBlank()) add(EntryMigrationOption.NOTES)
-            if (inspection.sourceHasCustomCover) add(EntryMigrationOption.CUSTOM_COVER)
-            if (hasDownloads) add(EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS)
+            if (inspection.source.displayName != null && inspection.target.displayName == null) {
+                add(EntryMigrationOption.DISPLAY_NAME)
+            }
+            if (inspection.sourceHasCustomCover && !(sameSeries && inspection.targetHasCustomCover)) {
+                add(EntryMigrationOption.CUSTOM_COVER)
+            }
+            // The same series' downloads move to the target instead
+            if (hasDownloads && !sameSeries) add(EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS)
+            if (sameSeries) add(EntryMigrationOption.SAME_SERIES)
         }
     }
 
@@ -411,7 +419,8 @@ internal class DefaultEntryMigrationFeature(
             sourceId = source.id,
             targetId = target.id,
             mode = intent.mode,
-            selectedOptions = memberOptions intersect availableOptions(inspection),
+            selectedOptions = memberOptions intersect
+                availableOptions(inspection, sameSeries = EntryMigrationOption.SAME_SERIES in memberOptions),
             pairing = pairing,
             chapterStateOnly = !ownTarget,
             authorized = { inspectedSource, inspectedTarget ->
@@ -456,6 +465,8 @@ internal class DefaultEntryMigrationFeature(
         }
 
         val transferChildren = EntryMigrationOption.CHILD_STATE in selectedOptions
+        val sameSeries = EntryMigrationOption.SAME_SERIES in selectedOptions
+        val joins = sameSeries && inspected.target.favorite
         val childPairs = pairing.pair(inspected.sourceChildren, inspected.targetChildren)
         val durableEvent = EntryMigrationDurableEvent(
             operationId = operationId,
@@ -464,12 +475,14 @@ internal class DefaultEntryMigrationFeature(
             selectedOptions = selectedOptions,
             childMatches = childPairs.matches,
             chapterStateOnly = chapterStateOnly,
+            joins = joins,
         )
         val childUpdates = if (transferChildren) {
             prepareMigrationChildUpdates(
                 sourceChildren = inspected.sourceChildren,
                 childPairs = childPairs,
                 transfer = childStateTransfer(inspected.source.type),
+                sameSeries = sameSeries,
             )
         } else {
             emptyList()
@@ -495,9 +508,15 @@ internal class DefaultEntryMigrationFeature(
                 target = inspected.target.libraryFields(),
                 replace = replace,
                 carryNotes = EntryMigrationOption.NOTES in selectedOptions,
+                joins = joins,
                 now = clockMillis(),
             )
-            inspected.target.withLibraryFields(libraryFields)
+            inspected.target.withLibraryFields(libraryFields).copy(
+                displayName = inspected.target.displayName
+                    ?: inspected.source.displayName.takeIf {
+                        sameSeries || EntryMigrationOption.DISPLAY_NAME in selectedOptions
+                    },
+            )
         } else {
             inspected.target
         }
@@ -515,6 +534,7 @@ internal class DefaultEntryMigrationFeature(
                 .takeIf { replace },
             targetUpdate = targetUpdate,
             targetCategoryIds = inspected.sourceCategoryIds
+                .let { if (joins) (inspected.targetCategoryIds + it).distinct() else it }
                 .takeIf { EntryMigrationOption.CATEGORIES in selectedOptions },
             childUpdates = childUpdates,
             historyChapterMoves = durableEvent.childMatches
@@ -656,7 +676,11 @@ internal class DefaultEntryMigrationFeature(
 }
 
 /** The options a member folding into its merged entry's target takes: the rest are the merged entry's to carry. */
-private val CHAPTER_OPTIONS = setOf(EntryMigrationOption.CHILD_STATE, EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS)
+private val CHAPTER_OPTIONS = setOf(
+    EntryMigrationOption.CHILD_STATE,
+    EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS,
+    EntryMigrationOption.SAME_SERIES,
+)
 
 /** The types each Migration capability applies to, read from the providers the type modules contribute. */
 internal class EntryMigrationTypes(

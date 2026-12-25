@@ -19,9 +19,30 @@ class EntryMigrationChildPairingTest {
             sourceChildren = seasonTwo,
             childPairs = EntryMigrationChildPairing.ByPosition(offset = 3).pair(seasonTwo, allSeasons),
             transfer = MigrationChildStateTransfer(read = true, bookmarks = true),
+            sameSeries = false,
         )
 
         updates.map { it.updated.id to it.updated.read } shouldBe listOf(104L to true, 105L to true)
+    }
+
+    /**
+     * An ordinary migration marks every target chapter up to the last one read, which for the same series elsewhere
+     * would mark chapters the person skipped, and it took the source's marks over the target's own.
+     */
+    @Test
+    fun `the same series keeps what was read in either and leaves skipped chapters unread`() {
+        val source = episodes(entryId = 1L, firstId = 11L, count = 4, watched = setOf(13L))
+        val target = episodes(entryId = 2L, firstId = 21L, count = 4, watched = setOf(24L))
+
+        val updated = prepareMigrationChildUpdates(
+            sourceChildren = source,
+            childPairs = EntryMigrationChildPairing.ByNumber.pair(source, target),
+            transfer = MigrationChildStateTransfer(read = true, bookmarks = true),
+            sameSeries = true,
+        ).associate { it.updated.id to it.updated.read }
+
+        target.associate { it.id to (updated[it.id] ?: it.read) } shouldBe
+            mapOf(21L to false, 22L to false, 23L to true, 24L to true)
     }
 
     /** Episodes numbered from one, listed newest first as sources list them. */

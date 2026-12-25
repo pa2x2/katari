@@ -42,7 +42,7 @@ import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
-import eu.kanade.presentation.util.LocalBackPress
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -67,7 +67,7 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val backPress = LocalBackPress.current
+        val backPress = settingsPageBack()
         val model = metroViewModel<SyncViewModel>()
         val status by model.status.collectAsState()
         val devices by model.devices.collectAsState()

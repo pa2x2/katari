@@ -9,14 +9,9 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
 import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.history.model.activity.HistoryActivityUpdate
 import java.time.Instant
 
@@ -72,16 +67,7 @@ class HistoryActivityRecorderTest {
                 """.trimIndent(),
                 parameters = 0,
             )
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
             block(
                 database,
                 HistoryActivityRecorder(

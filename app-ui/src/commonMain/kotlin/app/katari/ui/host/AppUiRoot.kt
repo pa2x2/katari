@@ -10,6 +10,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.feedback.LocalAppMessages
+import app.katari.presentation.kit.focus.KeyboardFocusHost
 import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -19,17 +20,30 @@ import app.katari.sync.ui.choice.ProvideSettingSyncMarks
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import eu.kanade.presentation.util.LocalCurrentDate
+import eu.kanade.presentation.util.rememberCurrentDate
 
 /**
- * What every composition of the app's screens is given, on every platform: [graph] and its ViewModels, the theme read
- * from it, links opened through [LinkOpener], whose failures show as a message instead of throwing as Compose's own
- * handler does, the app's messages, the theme with the base surface and text role, and the sync marks of settings rows.
- * The host provides around it only what its platform alone has, such as a desktop window's platform context and
- * density; the build fails when a host provides one of these itself.
+ * What every composition of the app's screens is given, on every platform: what [CrashUiRoot] gives, and the sync marks
+ * of settings rows. The host provides around it only what its platform alone has, such as a desktop window's platform
+ * context and density; the build fails when a host provides one of these itself.
  */
 @HostEntryPoint
 @Composable
 fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
+    CrashUiRoot(graph) { ProvideSettingSyncMarks(content) }
+}
+
+/**
+ * What the crash screen is given, on every platform: [graph] and its ViewModels, the theme read from it, links opened
+ * through [LinkOpener], whose failures show as a message instead of throwing as Compose's own handler does, the app's
+ * messages, today's date, the theme with the base surface and text role, and moving through it all from the keyboard.
+ * The crash screen has a process of its own beside the app's, so nothing here may build what loads extensions or
+ * resumes work, as sync's status does.
+ */
+@HostEntryPoint
+@Composable
+fun CrashUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
     val platformContext = currentPlatformContext()
     val uriHandler = remember(graph, platformContext) { LinkOpenerUriHandler(graph.linkOpener, platformContext) }
     CompositionLocalProvider(
@@ -38,10 +52,11 @@ fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
         LocalKatariThemeGraph provides graph,
         LocalUriHandler provides uriHandler,
         LocalAppMessages provides graph.appMessages,
+        LocalCurrentDate provides rememberCurrentDate(),
     ) {
         KatariTheme {
             ContentOn(SurfaceContainer.Background) {
-                ProvideTextRole(TextRole.Supporting) { ProvideSettingSyncMarks(content) }
+                ProvideTextRole(TextRole.Supporting) { KeyboardFocusHost(content) }
             }
         }
     }

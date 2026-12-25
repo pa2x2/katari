@@ -13,14 +13,13 @@ import androidx.compose.ui.text.style.TextAlign
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TwinklingIcon
+import app.katari.presentation.kit.material.ButtonColors
+import app.katari.presentation.kit.material.TextButton
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
-import tachiyomi.presentation.core.components.material.ButtonColors
-import tachiyomi.presentation.core.components.material.TextButton
-import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
 
 /**
  * A text button with its icon above the label, for a row of equally weighted actions such as share and save.
@@ -47,12 +46,8 @@ fun StackedActionButton(
         onLongClick = onLongClick,
         enabled = enabled,
         shape = KatariTheme.shapes.full,
-        // A text button's side padding would leave a dense label too little of its share to keep a word whole
-        contentPadding = if (dense) {
-            PaddingValues(horizontal = KatariTheme.spacing.xs, vertical = KatariTheme.spacing.s)
-        } else {
-            M3ButtonDefaults.TextButtonContentPadding
-        },
+        // A text button's side padding would leave the label too little of its share to keep a word whole
+        contentPadding = PaddingValues(horizontal = KatariTheme.spacing.xs, vertical = KatariTheme.spacing.s),
         colors = ButtonColors(
             containerColor = Color.Transparent,
             contentColor = tone.color(fallback = LocalContentColor.current),
@@ -75,7 +70,12 @@ fun StackedActionButton(
             } else {
                 Icon(imageVector = icon, contentDescription = null, modifier = iconModifier)
             }
-            Text(text = label, role = if (dense) TextRole.Badge else null, textAlign = TextAlign.Center)
+            Text(
+                text = label,
+                role = if (dense) TextRole.Badge else null,
+                textAlign = TextAlign.Center,
+                wholeWords = true,
+            )
         }
     }
 }

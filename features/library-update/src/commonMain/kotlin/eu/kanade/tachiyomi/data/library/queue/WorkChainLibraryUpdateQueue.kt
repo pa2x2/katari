@@ -10,20 +10,29 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateRun
 import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.preference.SourcePreferenceProfile
+import tachiyomi.core.common.util.lang.withNonCancellableContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
+import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
+import kotlin.time.Clock
 
 /**
  * The [LibraryUpdateQueue] as one [LibraryUpdateWorkChain]: a new update goes behind every other, so profiles update
@@ -38,8 +47,12 @@ class WorkChainLibraryUpdateQueue(
     private val selectionFile: LibraryUpdateSelectionFile,
     private val profileDatabase: ProfileDatabase,
     private val activeProfileProvider: ActiveProfileProvider,
+    private val chapterRepository: EntryChapterRepository,
 ) : LibraryUpdateQueue {
     override val isOffered: Boolean = true
+
+    /** What the last update of each profile that ended in this process did. */
+    private val results = MutableStateFlow<Map<Long, LibraryUpdateResult>>(emptyMap())
 
     // Between reading the chain and adding to it, another start could add the same profile's update.
     private val enqueueLock = Mutex()
@@ -56,14 +69,7 @@ class WorkChainLibraryUpdateQueue(
     }
 
     override suspend fun startSelection(entryIds: Collection<Long>): LibraryUpdateStart {
-        val profileId = activeProfileProvider.activeProfileId
-        // Checked before writing the selection, which a large library makes worth skipping.
-        if (chain.currentUpdates().any { it.profileId == profileId }) return LibraryUpdateStart.AlreadyQueued
-        val selectionName = selectionFile.write(entryIds)
-        return enqueue(LibraryUpdateInput(profileId = profileId, selectionName = selectionName))
-            .also { start ->
-                if (start == LibraryUpdateStart.AlreadyQueued) selectionFile.delete(selectionName)
-            }
+        return enqueueSelection(activeProfileProvider.activeProfileId, entryIds)
     }
 
     override suspend fun startSkippedOfLatest(): LibraryUpdateStart {
@@ -75,6 +81,17 @@ class WorkChainLibraryUpdateQueue(
             logcat(LogPriority.INFO) {
                 "Skipping automatic library update of profile $profileId, one is already queued"
             }
+        }
+    }
+
+    override suspend fun startUnlockCheck(profileId: Long) {
+        val entryIds = chapterRepository.getEntryIdsUnlockedSinceChecked(
+            profileId = profileId,
+            now = Clock.System.now().toEpochMilliseconds(),
+        )
+        if (entryIds.isEmpty()) return
+        if (enqueueSelection(profileId, entryIds) == LibraryUpdateStart.AlreadyQueued) {
+            logcat(LogPriority.INFO) { "Skipping unlock check of profile $profileId, an update is already queued" }
         }
     }
 
@@ -104,6 +121,12 @@ class WorkChainLibraryUpdateQueue(
             .distinctUntilChanged()
     }
 
+    override suspend fun awaitResult(updateId: String): LibraryUpdateResult {
+        return combine(activeProfileProvider.activeProfileIdFlow, results) { profileId, results -> results[profileId] }
+            .filterNotNull()
+            .first { it.updateId == updateId }
+    }
+
     /**
      * Runs the chain's update [id] of [input], telling [onProgress] how far it got and calling [onScoped] once it knows
      * what it covers.
@@ -116,7 +139,15 @@ class WorkChainLibraryUpdateQueue(
     ) {
         // Extensions read logins and API keys from this profile's source preferences, not the active profile's.
         withContext(SourcePreferenceProfile.of(input.profileId)) {
-            runFactory.create(input, onProgress).run(nextInQueue = nextProfileFlow(id), onScoped = onScoped)
+            val run = runFactory.create(input, onProgress)
+            try {
+                run.run(nextInQueue = nextProfileFlow(id), onScoped = onScoped)
+            } finally {
+                withNonCancellableContext {
+                    val result = run.result(id)
+                    results.update { it + (input.profileId to result) }
+                }
+            }
         }
     }
 
@@ -129,15 +160,25 @@ class WorkChainLibraryUpdateQueue(
             .distinctUntilChanged()
     }
 
+    private suspend fun enqueueSelection(profileId: Long, entryIds: Collection<Long>): LibraryUpdateStart {
+        // Checked before writing the selection, which a large library makes worth skipping.
+        if (chain.currentUpdates().any { it.profileId == profileId }) return LibraryUpdateStart.AlreadyQueued
+        val selectionName = selectionFile.write(entryIds)
+        return enqueue(LibraryUpdateInput(profileId = profileId, selectionName = selectionName))
+            .also { start ->
+                if (start == LibraryUpdateStart.AlreadyQueued) selectionFile.delete(selectionName)
+            }
+    }
+
     private suspend fun enqueue(input: LibraryUpdateInput): LibraryUpdateStart = enqueueLock.withLock {
         val pending = chain.currentUpdates()
         if (pending.any { it.profileId == input.profileId }) return LibraryUpdateStart.AlreadyQueued
-        chain.append(input)
+        val id = chain.append(input)
         pending.maxByOrNull(ChainedLibraryUpdate::queuedAt)
             ?.profileId
             ?.let { profileName(it) }
-            ?.let(LibraryUpdateStart::Queued)
-            ?: LibraryUpdateStart.Started
+            ?.let { LibraryUpdateStart.Queued(id, aheadProfileName = it) }
+            ?: LibraryUpdateStart.Started(id)
     }
 
     private suspend fun profileName(profileId: Long): String? {

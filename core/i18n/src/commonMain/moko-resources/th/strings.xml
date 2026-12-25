@@ -83,8 +83,6 @@
     <string name="ext_trust">เชื่อถือได้</string>
     <string name="ext_untrusted">ไม่น่าเชื่อถือ</string>
     <string name="action_uninstall">ถอนการติดตั้ง</string>
-    <string name="untrusted_extension">ส่วนขยายที่ไม่น่าเชื่อถือ</string>
-    <string name="untrusted_extension_message">ส่วนขยายที่เป็นอันตรายสามารถอ่านข้อมูลการเข้าสู่ระบบที่จัดเก็บไว้ หรือเรียกใช้โค้ดโดยอำเภอใจ \n \nการเชื่อถือส่วนขยายนี้แสดงว่าคุณยอมรับความเสี่ยงเหล่านี้</string>
     <string name="pref_show_page_number">แสดงหมายเลขหน้า</string>
     <string name="pref_crop_borders">ตัดขอบ</string>
     <string name="pref_custom_brightness">ความสว่างแบบกำหนดเอง</string>
@@ -155,7 +153,6 @@
     <string name="show_chapter_number">หมายเลขตอน</string>
     <string name="sort_by_source">ตามแหล่งที่มา</string>
     <string name="download_unread">ที่ยังไม่ได้อ่าน</string>
-    <string name="confirm_delete_chapters">แน่ใจหรือไม่ว่าต้องการลบตอนที่เลือก?</string>
     <string name="completed">จบแล้ว</string>
     <string name="action_open_in_web_view">เปิดใน WebView</string>
     <string name="pref_skip_read_chapters">ข้ามตอนที่ทำเครื่องหมายว่าอ่านแล้ว</string>
@@ -182,7 +179,6 @@
     <string name="transition_no_next">ไม่มีตอนต่อไป</string>
     <string name="transition_no_previous">ไม่มีตอนก่อนหน้านี้</string>
     <string name="transition_pages_loading">กำลังโหลดหน้า …</string>
-    <string name="transition_pages_error">ไม่สามารถโหลดหน้า: %1$s</string>
     <string name="migration_dialog_what_to_include">เลือกข้อมูลที่จะรวมไว้</string>
     <string name="action_copy">คัดลอก</string>
     <string name="notification_cover_update_failed">อัปเดตหน้าปกล้มเหลว</string>
@@ -221,7 +217,6 @@
     <string name="pref_dual_page_invert">แยกส่วนหน้ากว้างแบบสลับตำแหน่ง</string>
     <string name="pref_dual_page_split">แยกส่วนหน้ากว้าง</string>
     <string name="pref_show_navigation_mode_summary">แสดงครู่หนึ่งเมื่อเปิดตัวอ่าน</string>
-    <string name="ext_obsolete">ล้าสมัย</string>
     <string name="ext_updates_pending">อัปเดตที่รอดำเนินการ</string>
     <string name="exclude">ที่ยกเว้นไว้: %s</string>
     <string name="include">ที่รวมไว้: %s</string>
@@ -282,7 +277,6 @@
     <string name="nav_zone_next">ถัดไป</string>
     <string name="edge_nav">ขอบ</string>
     <string name="migration_help_guide">คู่มือการโยกย้ายแหล่งที่มา</string>
-    <string name="clear_history_confirmation">แน่ใจไหม? ประวัติทั้งหมดจะหายไป</string>
     <string name="clear_history_completed">ลบประวัติแล้ว</string>
     <string name="pref_clear_history">ล้างประวัติ</string>
     <string name="recent_manga_time">ตอน %1$s - %2$s</string>
@@ -301,17 +295,14 @@
     <string name="manga_info_expand">เพิ่มเติม</string>
     <string name="in_library">อยู่ในคลัง</string>
     <string name="add_to_library">เพิ่มไปยังคลัง</string>
-    <string name="unknown_author">ไม่ทราบผู้แต่ง</string>
     <string name="no_pinned_sources">ไม่มีแหล่งที่มาที่ตรึงไว้</string>
     <string name="local_source_help_guide">คู่มือแหล่งที่มาภายในเครื่อง</string>
     <string name="action_global_search_query">ค้นหา \"%1$s\" ในทั้งหมด</string>
     <string name="pinned_sources">ที่ตรึงไว้</string>
     <string name="last_used_source">ใช้ล่าสุด</string>
     <string name="tabs_header">แท็บ</string>
-    <string name="manga_from_library">จากคลัง</string>
     <string name="downloaded_only_summary">กรองรายการทั้งหมดในคลังของคุณ</string>
     <string name="notification_incognito_text">ปิดใช้งานโหมดไม่ระบุตัวตน</string>
-    <string name="pref_incognito_mode_summary">หยุดประวัติการอ่านชั่วคราว</string>
     <string name="pref_incognito_mode">โหมดไม่ระบุตัวตน</string>
     <string name="label_downloaded_only">ดาวน์โหลดแล้วเท่านั้น</string>
     <string name="check_for_updates">ตรวจสอบการอัปเดต</string>
@@ -354,7 +345,6 @@
     <string name="pref_hide_threshold">ความเร็วในการซ่อนเมนูบนเมื่อเลื่อน</string>
     <string name="restore_miui_warning">การสำรอง/กู้คืนอาจทำงานไม่ถูกต้องหากปิดใช้งานการเพิ่มประสิทธิภาพ MIUI</string>
     <string name="label_background_activity">กิจกรรมเบื้องหลัง</string>
-    <string name="error_no_match">ไม่พบรายการที่ตรงกัน</string>
     <string name="getting_started_guide">คู่มือเริ่มต้นใช้งาน</string>
     <string name="action_next_page">หน้าถัดไป</string>
     <string name="ext_update_all">อัปเดตทั้งหมด</string>
@@ -417,10 +407,7 @@
     <string name="webview_data_deleted">ล้างข้อมูล WebView แล้ว</string>
     <string name="source_empty_screen">ไม่พบแหล่งที่มาใด ๆ</string>
     <string name="action_sort_unread_count">จำนวนตอนที่ยังไม่ได้อ่าน</string>
-    <string name="action_sort_last_manga_update">เช็กอัปเดตล่าสุด</string>
     <string name="pref_reset_viewer_flags">รีเซ็ตค่ากำหนดตัวอ่านตามเรื่อง</string>
-    <string name="pref_reset_viewer_flags_summary">รีเซ็ตโหมดการอ่านและการจัดวางของทุกเรื่อง</string>
-    <string name="pref_reset_viewer_flags_success">รีเซ็ตค่ากำหนดตัวอ่านทั้งหมดแล้ว</string>
     <string name="pref_reset_viewer_flags_error">ไม่สามารถรีเซ็ตค่ากำหนดตัวอ่าน</string>
     <string name="empty_screen">เอ่อ นี้มันงี่เง่าชะมัด</string>
     <string name="network_not_metered">เฉพาะบนเครือข่ายที่ไม่ได้ตรวจสอบ</string>
@@ -429,12 +416,9 @@
     <string name="pref_app_language">ภาษาของแอพ</string>
     <string name="description_placeholder">ไม่มีคำอธิบาย</string>
     <string name="theme_lavender">ลาเวนเดอร์</string>
-    <string name="delete_category_confirmation">ต้องการจะลบหมวดหมู่ \"%s\" ไหม?</string>
-    <string name="delete_category">ลบหมวดหมู่</string>
     <string name="internal_error">InternalError: ตรวจสอบบันทึกการแครชสำหรับข้อมูลเพิ่มเติม</string>
     <string name="pref_user_agent_string">ตัวแทนผู้ใช้เริ่มต้น</string>
     <string name="pref_reset_user_agent_string">รีเซ็ตตัวแทนผู้ใช้</string>
-    <string name="action_remove_everything">นำทุกอย่างออก</string>
     <string name="appwidget_updates_description">แสดงรายการในคลังที่อัปเดตล่าสุดของคุณ</string>
     <string name="appwidget_unavailable_locked">วิดเจ็ตไม่พร้อมใช้งานขณะการล็อกแอปเปิดไว้</string>
     <string name="update_already_running">กำลังอัปเดตอยู่แล้ว</string>
@@ -443,11 +427,9 @@
     <string name="are_you_sure">แน่ใจแล้วใช่หรือไม่?</string>
     <string name="multi_lang">หลายภาษา</string>
     <string name="updates_last_update_info">อัปเดตคลังล่าสุด: %s</string>
-    <string name="remove_manga">คุณกำลังจะนำ \"%s\" ออกจากคลัง</string>
     <string name="popular">ยอดนิยม</string>
     <string name="action_search_hint">ค้นหา…</string>
     <string name="pref_reader_summary">โหมดการอ่าน, การแสดงผล, การนำทาง</string>
-    <string name="pref_browse_summary">แหล่งที่มา, ส่วนขยาย, การค้นหาทั้งหมด</string>
     <string name="pref_backup_summary">การสำรองข้อมูลและพื้นที่เก็บข้อมูลด้วยตนเองและอัตโนมัติ</string>
     <string name="crash_screen_title">เกิดความผิดพลาด!</string>
     <string name="invalid_location">ตำแหน่งไม่ถูกต้อง: %s</string>
@@ -510,7 +492,6 @@
     <string name="onboarding_storage_action_select">เลือกโฟลเดอร์</string>
     <string name="pref_onboarding_guide">คู่มือการเริ่มต้นใช้งาน</string>
     <string name="onboarding_action_finish">เริ่มต้น</string>
-    <string name="manga_interval_expected_update">ตอนใหม่คาดว่าจะออกในอีกประมาณ %1$s จะตรวจสอบทุก ๆ %2$s</string>
     <string name="onboarding_permission_notifications">สิทธิ์ในการแจ้งเตือน</string>
     <string name="onboarding_permission_install_apps">สิทธิ์ในการติดตั้งแอป</string>
     <string name="onboarding_action_skip">ข้าม</string>
@@ -524,7 +505,6 @@
     <string name="onboarding_storage_selected_folder">โฟลเดอร์ที่เลือก: %s</string>
     <string name="manga_interval_custom_amount">ความถี่ในการอัปเดตกำหนดเอง:</string>
     <string name="onboarding_storage_help_action">คู่มือการจัดเก็บข้อมูล</string>
-    <string name="ext_revoke_trust">เพิกถอนส่วนขยายที่ไม่รู้จักที่เชื่อถือไว้</string>
     <string name="manga_interval_expected_update_soon">เร็ว ๆ นี้</string>
     <string name="onboarding_storage_help_info">กำลังอัปเดตจากเวอร์ชันเก่าและไม่แน่ใจว่าจะเลือกอะไรใช่ไหม? โปรดดูคู่มือการจัดเก็บข้อมูลสำหรับข้อมูลเพิ่มเติม</string>
     <string name="theme_nord">นอร์ด</string>
@@ -567,7 +547,6 @@
     <string name="library_list">รายการคลัง</string>
     <string name="library_exported">ส่งออกคลังแล้ว</string>
     <string name="clear_database_text">คุณกำลังจะลบรายการออกจากฐานข้อมูล</string>
-    <string name="pref_display_images_description">เรนเดอร์รูปภาพในคำอธิบายเรื่อง</string>
     <string name="pref_disallow_non_ascii_filenames">ไม่อนุญาตชื่อไฟล์ที่ไม่ใช่ ASCII</string>
     <string name="pref_hardware_bitmap_threshold">เกณฑ์บิตแมปฮาร์ดแวร์กำหนดเอง</string>
     <string name="pref_hardware_bitmap_threshold_default">ค่าเริ่มต้น (%d)</string>

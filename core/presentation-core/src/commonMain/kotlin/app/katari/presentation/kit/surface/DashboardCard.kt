@@ -1,7 +1,5 @@
 package app.katari.presentation.kit.surface
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,10 +16,11 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.list.rowGroupEdgeInset
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -51,16 +50,23 @@ fun DashboardCard(
     GroupCard(modifier.padding(horizontal = rowGroupEdgeInset()).fillMaxWidth()) {
         Column(Modifier.padding(KatariTheme.spacing.contentInset)) {
             if (title != null || note != null || hasAction || actions != null) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    if (title != null) {
-                        Text(text = title, modifier = Modifier.weight(1f), role = TextRole.SectionTitle)
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-                    note?.let { Text(text = it, role = TextRole.Badge, tone = ContentTone.Secondary) }
-                    if (hasAction) Button(label = actionLabel, onClick = onAction, style = ButtonStyle.Text)
-                    actions?.invoke(this)
-                }
+                val holdsControls = hasAction || actions != null
+                TrailingControlsLayout(
+                    leading = {},
+                    words = { title?.let { Text(text = it, role = TextRole.SectionTitle, wholeWords = true) } },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            note?.let { Text(text = it, role = TextRole.Badge, tone = ContentTone.Secondary) }
+                            if (hasAction) Button(label = actionLabel, onClick = onAction, style = ButtonStyle.Text)
+                            actions?.invoke(this)
+                        }
+                    },
+                    leadingGap = KatariTheme.sizes.none,
+                    trailingGap = KatariTheme.spacing.s,
+                    stackedGap = KatariTheme.spacing.xxs,
+                    // A note alone reads as the title's second line
+                    stackedAtStart = !holdsControls,
+                )
                 // Icon buttons already hold their own room around them.
                 if (actions == null) Spacer(Modifier.height(KatariTheme.spacing.m))
             }
@@ -84,8 +90,7 @@ fun DashboardCardFooter(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickCursor(enabled)
-            .clickable(enabled = enabled, onClick = onClick)
+            .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.m),
         content = content,
     )
@@ -94,7 +99,7 @@ fun DashboardCardFooter(
 /**
  * One headline figure of a dashboard on a tile of its own, such as the time spent in a row of tiles above Statistics'
  * sections. It matches a [DashboardCard]'s fill and shape but leaves the side margin to the row it sits in. With
- * [onClick] it opens what the figure counts, such as a month's recap.
+ * [onClick] it opens what the figure counts, such as a month's recap. `DashboardTiles` lays out a row of them.
  */
 @Composable
 fun DashboardTile(
@@ -106,7 +111,7 @@ fun DashboardTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickCursor().clickable(onClick = onClick) else Modifier)
+                .pressable(shape = KatariTheme.shapes.large, onClick = onClick)
                 .padding(KatariTheme.spacing.contentInset),
             content = content,
         )
@@ -132,29 +137,32 @@ fun DashboardGoalStrip(
         modifier = modifier.padding(horizontal = rowGroupEdgeInset()).fillMaxWidth(),
         container = SurfaceContainer.High,
     ) {
-        Row(
+        TrailingControlsLayout(
+            leading = {
+                if (progress >= 1f) {
+                    Pon(PonFace.Delighted)
+                } else {
+                    CircularProgressIndicator(progress = { progress.coerceIn(0f, 1f) })
+                }
+            },
+            words = {
+                Text(text = title, role = TextRole.SectionTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(text = supporting, role = TextRole.Supporting, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            },
+            trailing = {
+                if (figure != null) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(text = figure, role = TextRole.SectionTitle, maxLines = 1)
+                        figureLabel?.let { Text(text = it, role = TextRole.Supporting, maxLines = 1) }
+                    }
+                }
+            },
+            leadingGap = KatariTheme.spacing.l,
+            trailingGap = KatariTheme.spacing.l,
             modifier = Modifier.padding(
                 horizontal = KatariTheme.spacing.contentInset,
                 vertical = KatariTheme.spacing.m,
             ),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (progress >= 1f) {
-                Pon(PonFace.Delighted)
-            } else {
-                CircularProgressIndicator(progress = { progress.coerceIn(0f, 1f) })
-            }
-            Column(Modifier.weight(1f)) {
-                Text(text = title, role = TextRole.SectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(text = supporting, role = TextRole.Supporting, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            if (figure != null) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(text = figure, role = TextRole.SectionTitle, maxLines = 1)
-                    figureLabel?.let { Text(text = it, role = TextRole.Supporting, maxLines = 1) }
-                }
-            }
-        }
+        )
     }
 }

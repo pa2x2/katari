@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import io.mockk.every
 import io.mockk.mockk
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import java.nio.file.Files
 internal abstract class SourceBookContentSessionFixture {
     protected fun session(
@@ -28,6 +29,7 @@ internal abstract class SourceBookContentSessionFixture {
                 url = "/books/fixture",
                 type = EntryType.BOOK,
             ),
+            chapter = EntryChapter.create(),
             media = media,
             externalResolver = resolver,
             materializationStore = BookMaterializationCache(

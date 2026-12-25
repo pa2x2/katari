@@ -147,6 +147,7 @@ internal class BookDocumentChapterCoordinator(
                         BookDocumentChapterLoadState.Failed(
                             result.failure.message,
                             result.sourceChapter?.signIn(webViewFeature),
+                            result.missingSource,
                         ),
                         selected = chapterSelectionRequests.remove(chapter.id),
                     )
@@ -201,7 +202,7 @@ internal class BookDocumentChapterCoordinator(
         navigateWithinPublication(source.owner.id, locator, target is BookDocumentLinkTarget.Reference)
     }
 
-    /** [rememberOrigin] false moves without leaving a return point, as closing a search goes back to where it began. */
+    /** [rememberOrigin] false moves without leaving a return point, as a search's results do until it closes. */
     fun selectNavigationTarget(
         target: BookDocumentNavigationTarget,
         rememberOrigin: Boolean = !target.returnToOrigin,
@@ -221,6 +222,13 @@ internal class BookDocumentChapterCoordinator(
         }
         if (locator != null) pendingNavigationTarget = target
         selectChapter(target.chapter, retry = true, rememberOrigin = rememberOrigin)
+    }
+
+    /** Goes back to where the open chapter starts, leaving no return point. */
+    fun startOver() {
+        val state = currentState() ?: return
+        val section = state.loadedSections[state.currentChapterId]?.sections?.firstOrNull() ?: return
+        requestNavigation(section, section.document.document.positionAtLogicalOffset(0))
     }
 
     /** Shows a search match of the open chapter in the middle of the page, leaving no return point. */
@@ -313,7 +321,7 @@ internal class BookDocumentChapterCoordinator(
         ) {
             return
         }
-        if (navigationRequest?.returnToOrigin == true) retainedSessions.jumpHistory.dismiss()
+        if (navigationRequest?.returnToOrigin == true) retainedSessions.jumpHistory.completeReturn()
         val chapterActivated =
             chapterId != state.currentChapterId &&
                 activateChapter(

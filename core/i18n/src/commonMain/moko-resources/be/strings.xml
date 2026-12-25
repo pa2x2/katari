@@ -81,7 +81,6 @@
     <string name="ext_installing">Усталёўваецца</string>
     <string name="ext_downloading">Пампуецца</string>
     <string name="ext_pending">Чакаецца</string>
-    <string name="ext_obsolete">Састарэлае</string>
     <string name="action_update">Абнавіць</string>
     <string name="ext_updates_pending">Даступны абнаўлення</string>
     <string name="exclude">Выключаць: %s</string>
@@ -150,8 +149,6 @@
     <string name="pref_dual_page_invert">Інвертаваць размяшчэнне палоў падзеленай старонкі</string>
     <string name="pref_dual_page_split">Падзяляць шырокія старонкі напалову</string>
     <string name="pref_show_navigation_mode_summary">Кароткачасова паказваць пры адкрыцці чытанкі</string>
-    <string name="untrusted_extension_message">Шкодныя пашырэнні могуць счытваць любыя захаваныя ўліковыя даныя або выконваць адвольны код.\n\nДавяраючы гэтаму пашырэнню, вы прымаеце гэтыя рызыкі.</string>
-    <string name="untrusted_extension">Ненадзейнае пашырэнне</string>
     <string name="pager_viewer">Пастаронкава</string>
     <string name="vertical_plus_viewer">Рулон з прамежкамі</string>
     <string name="webtoon_viewer">Рулон</string>
@@ -244,12 +241,9 @@
     <string name="rotation_type">Арыентацыя</string>
     <string name="pref_rotation_type">Прадвызначаная арыентацыя</string>
     <string name="label_warning">Папярэджанне</string>
-    <string name="delete_category">Выдаліць катэгорыю</string>
-    <string name="delete_category_confirmation">Вы хочаце выдаліць катэгорыю «%s»?</string>
     <string name="internal_error">InternalError: Праверце журнал збояў для дадатковых зведак</string>
     <string name="ext_update_all">Абнавіць усё</string>
     <string name="action_show_manga">Паказаць твор</string>
-    <string name="action_sort_last_manga_update">Апошняя праверка абнаўлення</string>
     <string name="action_sort_unread_count">Колькасць непрачытаных</string>
     <string name="extension_api_error">Не ўдалося атрымаць даступныя пашырэнні</string>
     <string name="action_display_cover_only_grid">Сетка вокладак</string>
@@ -265,7 +259,6 @@
     <string name="action_move_to_top_all_for_series">Перамясціць серыю ў пачатак</string>
     <string name="ext_installer_pref">Усталёўнік</string>
     <string name="ext_installer_legacy">Састарэлы</string>
-    <string name="action_remove_everything">Прыбраць усё</string>
     <string name="update_72hour">Кожныя 3 дні</string>
     <string name="not_selected">Не выбрана</string>
     <string name="action_bar_up_description">Перайсці ўверх</string>
@@ -314,7 +307,6 @@
     <string name="onboarding_permission_analytics_description">Ананімна дасылаць даныя выкарыстання праграмы для паляпшэння яе функцый.</string>
     <string name="onboarding_permission_action_grant">Надаць</string>
     <string name="pref_reader_summary">Рэжым чытання, адлюстраванне, навігацыя</string>
-    <string name="pref_browse_summary">Крыніцы, пашырэнні, глабальны пошук</string>
     <string name="pref_backup_summary">Ручныя і аўтаматычныя рэзервоўкі, сховішча</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_monochrome">Манахром</string>
@@ -322,7 +314,6 @@
     <string name="theme_tidalwave">Tidal Wave</string>
     <string name="pref_relative_format">Адносныя пазнакі часу</string>
     <string name="pref_relative_format_summary">«%1$s» замест « %2$s»</string>
-    <string name="pref_display_images_description">Адлюстроўваць выявы ў апісаннях твораў</string>
     <string name="pref_security">Бяспека</string>
     <string name="pref_telemetry">Аналітыка і журналы збояў</string>
     <string name="telemetry_summary">Адпраўка журналаў збояў і аналітыкі дазволіць нам выяўляць і выпраўляць памылкі, паляпшаць прадукцыйнасць і развіваць праграму з улікам вашых патрэб</string>
@@ -332,7 +323,6 @@
     <string name="ext_confirm_remove">Прыбраць пашырэнне?</string>
     <string name="remove_private_extension_message">Вы сапраўды хочаце прыбраць пашырэнне «%s»?</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Усталюйце і запусціце Shizuku, каб выкарыстоўваць яго як усталёўнік пашырэнняў.</string>
-    <string name="ext_revoke_trust">Адклікаць давер да ненадзейных пашырэнняў</string>
     <string name="pref_page_rotate">Паварочваць шырокія старонкі пад памер экрана</string>
     <string name="pref_page_rotate_invert">Адлюстроўваць арыентацыю павернутых шырокіх старонак</string>
     <string name="pref_flash_duration">Час мігацення</string>
@@ -404,8 +394,6 @@
     <string name="webview_data_deleted">Даныя WebView ачышчаны</string>
     <string name="pref_refresh_library_covers">Абнавіць вокладкі бібліятэкі</string>
     <string name="pref_reset_viewer_flags">Скінуць налады чытанкі для кожнай серыі</string>
-    <string name="pref_reset_viewer_flags_summary">Скідае рэжым чытання і арыентацыю ўсіх серый</string>
-    <string name="pref_reset_viewer_flags_success">Усе налады чытанкі скінуты</string>
     <string name="pref_reset_viewer_flags_error">Не ўдалося скінуць параметры чытанкі</string>
     <string name="pref_dump_crash_logs_summary">Захоўвае журналы збояў у файл для адпраўкі распрацоўнікам</string>
     <string name="label_background_activity">Фонавая актыўнасць</string>
@@ -419,15 +407,12 @@
     <string name="check_for_updates">Праверыць абнаўленні</string>
     <string name="label_downloaded_only">Толькі спампаваныя</string>
     <string name="pref_incognito_mode">Рэжым інкогніта</string>
-    <string name="pref_incognito_mode_summary">Прыпыняе гісторыю чытання</string>
-    <string name="pref_incognito_mode_extension_summary">Прыпыніць гісторыю чытання для пашырэння</string>
     <string name="notification_incognito_text">Адключыць рэжым інкогніта</string>
     <string name="downloaded_only_summary">Фільтруе ўсе творы ў вашай бібліятэцы</string>
     <string name="username">Імя карыстальніка</string>
     <string name="password">Пароль</string>
     <string name="unknown_error">Невядомая памылка</string>
     <string name="updating_category">Абнаўленне катэгорыі</string>
-    <string name="manga_from_library">З бібліятэкі</string>
     <string name="tabs_header">Укладкі</string>
     <string name="no_results_found">Нічога не знойдзена</string>
     <string name="local_source">Лакальная крыніца</string>
@@ -448,7 +433,6 @@
     <string name="date">Дата</string>
     <string name="ongoing">Выходзіць</string>
     <string name="unknown">Невядома</string>
-    <string name="unknown_author">Невядомы аўтар</string>
     <string name="author">Аўтар</string>
     <string name="artist">Мастак</string>
     <string name="licensed">Ліцэнзавана</string>
@@ -469,7 +453,6 @@
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>
     <string name="description_placeholder">Няма апісання</string>
     <string name="display_mode_chapter">Раздзел %1$s</string>
-    <string name="manga_interval_expected_update">Выхад новых раздзелаў прагназуецца прыкладна праз %1$s, праверка кожныя %2$s.</string>
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
     <string name="manga_interval_custom_amount">Наладжаная частата абнаўлення:</string>
@@ -484,7 +467,6 @@
     <string name="cover_saved">Вокладка захавана</string>
     <string name="error_saving_cover">Памылка пры захаванні вокладкі</string>
     <string name="error_sharing_cover">Памылка адпраўлення вокладкі</string>
-    <string name="confirm_delete_chapters">Дакладна выдаліць выбраныя раздзелы?</string>
     <string name="chapter_settings">Налады раздзела</string>
     <string name="confirm_set_chapter_settings">Дакладна захаваць гэтыя налады як прадвызначаныя?</string>
     <string name="also_set_chapter_settings_for_library">Таксама ўжыць для ўсёй маёй бібліятэкі</string>
@@ -498,7 +480,6 @@
     <string name="paused">Прыпынена</string>
     <string name="title">Загаловак</string>
     <string name="source_unsupported">Крыніца не падтрымліваецца</string>
-    <string name="error_no_match">Супадзенняў не знойдзена</string>
     <string name="error_category_exists">Катэгoрыя з такой назвай ужо існуе!</string>
     <string name="picture_saved">Выява захавана</string>
     <string name="error_saving_picture">Памылка захавання выявы</string>
@@ -517,7 +498,6 @@
     <string name="transition_no_next">Наступнага раздзела няма</string>
     <string name="transition_no_previous">Папярэдняга раздзела няма</string>
     <string name="transition_pages_loading">Загрузка старонак…</string>
-    <string name="transition_pages_error">Не ўдалося загрузіць старонкі: %1$s</string>
     <string name="page_list_empty_error">Старонкі не знойдзены</string>
     <string name="loader_not_implemented_error">Крыніца не знойдзена</string>
     <string name="updating_library">Абнаўленне бібліятэкі</string>
@@ -532,7 +512,6 @@
     <string name="recent_manga_time">Раздз. %1$s ‐ %2$s</string>
     <string name="pref_clear_history">Ачысціць гісторыю</string>
     <string name="clear_history_completed">Гісторыя выдалена</string>
-    <string name="clear_history_confirmation">Вы ўпэўнены? Уся гісторыя будзе выдалена.</string>
     <string name="source_empty_screen">Крыніц не знойдзена</string>
     <string name="migration_help_guide">Дапаможнік па пераносе крыніц</string>
     <string name="migration_dialog_what_to_include">Абярыце даныя для ўключэння</string>
@@ -574,7 +553,6 @@
     <string name="action_next_page">Наступная старонка</string>
     <string name="appwidget_updates_description">Праглядзець нядаўна абноўленыя ў бібліятэцы</string>
     <string name="appwidget_unavailable_locked">Віджэт недаступны, калі ўключана блакіроўка праграмы</string>
-    <string name="remove_manga">Вы збіраецеся прыбраць «%s» са сваёй бібліятэкі</string>
     <string name="exception_http">HTTP %d: праверце сайт у WebView</string>
     <string name="exception_offline">Няма інтэрнэт-злучэння</string>
     <string name="exception_unknown_host">Не ўдалося далучыцца да %s</string>
@@ -605,7 +583,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Скапіяваць зараз</string>
     <string name="migrationListScreen.exitDialogTitle">Спыніць міграванне?</string>
     <string name="action_stop">Спыніць</string>
-    <string name="extensionStoresScreen.deleteStore.body">Ці выдаліць краму пашырэнняў «%1$s» (%2$s)?</string>
     <string name="pref_vertical_navigator">Ужыць вертыкальную навігацыю па раздзелах у</string>
     <string name="downloading_with_progress">Пампуецца… (%d%%)</string>
     <string name="extensionStoresScreen.addStore.processing">Апрацоўка…</string>
@@ -615,7 +592,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Ці дадаць краму пашырэнняў ніжэй?</string>
     <string name="action.addExtensionStore">Дадаць краму пашырэнняў</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Размясціць вертыкальную навігацыю злева</string>
-    <string name="extensionStoresScreen.deleteStore.title">Выдаліць краму пашырэнняў</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Гэтая крама пашырэнняў ужо дададзена</string>
     <string name="pref_vertical_navigator_height">Вышыня вертыкальнай навігацыі</string>

@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.layout
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.snapshotFlow
@@ -21,4 +22,13 @@ suspend fun LazyListState.scrollToItemInMiddle(index: Int, keptFrom: Int = index
     val itemMiddle = item.offset + item.size / 2
     // Only ever back towards the start: scrolling forward would push the kept items above the viewport
     scrollBy((itemMiddle - viewportMiddle).coerceAtMost(0).toFloat())
+}
+
+/** Scrolls to the item at [index] as [scrollToItemInMiddle] does, but moving there from where the list is. */
+internal suspend fun LazyListState.animateScrollToItemInMiddle(index: Int) {
+    if (layoutInfo.visibleItemsInfo.none { it.index == index }) animateScrollToItem(index)
+    val layout = snapshotFlow { layoutInfo }.first { layout -> layout.visibleItemsInfo.any { it.index == index } }
+    val item = layout.visibleItemsInfo.first { it.index == index }
+    val viewportMiddle = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+    animateScrollBy((item.offset + item.size / 2 - viewportMiddle).toFloat())
 }

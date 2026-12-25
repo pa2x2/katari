@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.ui.category
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -34,11 +37,14 @@ class CategoryScreen : Screen() {
 
         val successState = state as CategoryScreenState.Success
 
+        var createdName by rememberSaveable { mutableStateOf<String?>(null) }
         CategoryScreen(
             state = successState,
+            createdName = createdName,
+            onCreatedShown = { createdName = null },
             onClickCreate = { viewModel.showDialog(CategoryDialog.Create) },
             onClickEdit = viewModel::showEditDialog,
-            onClickDelete = { viewModel.showDialog(CategoryDialog.Delete(it)) },
+            onClickDelete = viewModel::showDeleteDialog,
             onChangeOrder = viewModel::changeOrder,
             navigateUp = navigator::pop,
         )
@@ -48,7 +54,10 @@ class CategoryScreen : Screen() {
             CategoryDialog.Create -> {
                 CategoryCreateDialog(
                     onDismissRequest = viewModel::dismissDialog,
-                    onCreate = viewModel::createCategory,
+                    onCreate = { name ->
+                        createdName = name
+                        viewModel.createCategory(name)
+                    },
                     categories = successState.categories.fastMap { it.name },
                 )
             }
@@ -68,6 +77,8 @@ class CategoryScreen : Screen() {
                     onDismissRequest = viewModel::dismissDialog,
                     onDelete = { viewModel.deleteCategory(dialog.category.id) },
                     category = dialog.category.name,
+                    titles = dialog.titles,
+                    movingToDefault = dialog.movingToDefault,
                 )
             }
         }

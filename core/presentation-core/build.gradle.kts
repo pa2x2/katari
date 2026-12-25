@@ -33,9 +33,8 @@ kotlin {
 
                 // Compose
                 implementation(libs.compose.multiplatform.foundation)
-                // Kit types such as SnackbarHostState alias Material's; the UI kit boundary check keeps other modules
-                // off it.
-                api(libs.compose.multiplatform.material3)
+                // Never api: the kit wraps Material, and no other module may see it.
+                implementation(libs.compose.multiplatform.material3)
                 implementation(libs.compose.multiplatform.animation)
                 implementation(libs.compose.multiplatform.animationGraphics)
                 implementation(libs.compose.multiplatform.uiUtil)
@@ -44,7 +43,6 @@ kotlin {
                 implementation(libs.coil.compose)
                 implementation(libs.androidx.annotation)
 
-                implementation(libs.androidx.paging.compose)
                 implementation(libs.materialKolor)
                 implementation(libs.composeRichEditor)
                 implementation(libs.swipe)
@@ -65,7 +63,6 @@ kotlin {
             dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.window)
-                implementation(libs.androidx.paging.runtime)
                 // Only kit/widget uses Glance, and only the widget module, which ships Glance, calls it.
                 compileOnly(libs.androidx.glance.appWidget)
             }

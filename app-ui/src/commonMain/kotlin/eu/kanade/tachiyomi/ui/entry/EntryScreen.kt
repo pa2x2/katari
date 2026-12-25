@@ -25,7 +25,8 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
-import app.katari.entry.interactions.source.rememberSourceSignInReturn
+import app.katari.entry.interactions.source.rememberSourcePageReturn
+import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -43,49 +44,61 @@ import eu.kanade.presentation.entry.EntryChapterSettingsDialog
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
 import eu.kanade.presentation.entry.EntryScreen
 import eu.kanade.presentation.entry.activity.EntryActivitySheet
-import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkKindUi
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
-import eu.kanade.presentation.entry.components.DeleteChaptersDialog
+import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
+import eu.kanade.presentation.entry.components.EntryChapterFilterResets
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
+import eu.kanade.presentation.entry.components.LanguageFilterDialog
+import eu.kanade.presentation.entry.components.OtherNamesSheet
 import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
-import eu.kanade.presentation.entry.updates.daysUntilRelease
-import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
+import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
+import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
+import eu.kanade.tachiyomi.ui.entry.mainaction.mainAction
+import eu.kanade.tachiyomi.ui.entry.mainaction.mainActionMemberId
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeSheets
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.missingsource.EntryMissingSourceSheet
 import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceViewModel
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesDialog
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesViewModel
-import eu.kanade.tachiyomi.ui.entry.search.performGenreSearch
-import eu.kanade.tachiyomi.ui.entry.search.performSearch
+import eu.kanade.tachiyomi.ui.entry.related.relatedEntriesUi
+import eu.kanade.tachiyomi.ui.entry.search.EntrySearchNavigation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
 import java.time.LocalDate
+import kotlin.time.Clock
 
 class EntryScreen(
-    private val entryId: Long,
+    val entryId: Long,
     val fromSource: Boolean = false,
     private val bypassMerge: Boolean? = null,
 ) : Screen(), AssistContentScreen {
@@ -113,6 +126,7 @@ class EntryScreen(
         val graph = LocalAppUiGraph.current
         val entryOpenFeature = remember { graph.entryOpenFeature }
         val openMessages = rememberEntryOpenMessages()
+        val opener = rememberEntryOpener()
         val entryConsumptionFeature = remember { graph.entryConsumptionFeature }
         val entryDownloadActionFeature = remember { graph.entryDownloadActionFeature }
         val entryBookmarkFeature = remember { graph.entryBookmarkFeature }
@@ -139,9 +153,8 @@ class EntryScreen(
         // The merged entry shows under its main title's id, so after another title became the main one the screen
         // opens it under that id; a title opened on its own stays itself
         LaunchedEffect(viewModel) {
-            viewModel.merge.mergedEntryMoved.collect { mainId ->
-                if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
-            }
+            val mainId = viewModel.merge.mergedEntryMoved.first()
+            if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
         }
 
         // Before the entry loads, so its progress is asked of the other devices at once
@@ -185,6 +198,12 @@ class EntryScreen(
         val bulkDownloadsAvailable = downloadCapabilities.second
         val bookmarksSupported = entryBookmarkFeature.isApplicable(successState.entry.type)
         val bookmarkedDownloadsSupported = downloadCapabilities.third
+        val entrySearch = remember(navigator, successState.source) {
+            val catalogueSource = successState.source?.takeIf {
+                fromSource && entryCatalogueFeature.description(it.id).catalogue != null
+            }
+            EntrySearchNavigation(navigator, catalogueSource?.id)
+        }
         val chapterEntries = remember(successState.chapters.map { it.entry.id }.distinct()) {
             successState.chapters.map { it.entry }.distinctBy { it.id }
         }
@@ -199,8 +218,7 @@ class EntryScreen(
                 kinds.map { kind ->
                     val statuses = workStatuses.of(kind.presentation.feature.kind)
                     ChapterWorkKindUi(kind.presentation, statuses) { items, action ->
-                        val chapters = items.map { ChapterWorkItem(it.entry, it.chapter, it.downloadState) }
-                        kind.run(chapters, action, statuses)
+                        kind.run(items.toWorkItems(), action, statuses)
                     }
                 },
             )
@@ -208,7 +226,7 @@ class EntryScreen(
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
-        val webView = remember(successState.entry) {
+        val webView = remember(successState.entry, successState.source) {
             entryWebViewFeature.resolveEntry(successState.entry)
         }
         val availableWebView = webView as? EntryWebViewResolution.Available
@@ -236,18 +254,20 @@ class EntryScreen(
             viewModel.migrationSubject()?.let { navigator.push(MigrationConfigScreen(listOf(it))) }
             Unit
         }.takeIf { viewModel.migrationAvailable() }
+        val fixedMemberId = successState.mainActionMemberId
+        val fixedSourceId = successState.missingSourceByMemberId[fixedMemberId] ?: successState.entry.source
         val missingSource = assistedMetroViewModel<MissingSourceViewModel, MissingSourceViewModel.Factory>(
-            key = "missing-source-${successState.entry.source}",
+            key = "missing-source-$fixedSourceId",
         ) {
-            create(successState.entry.source)
+            create(fixedSourceId)
         }
-        val nextUpdateDays = remember(successState.entry.expectedNextUpdate) {
-            daysUntilRelease(successState.entry.expectedNextUpdate)
-        }
+        val missingSourceCause by missingSource.cause.collectAsStateWithLifecycle()
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,
-            nextUpdateDays = nextUpdateDays,
+            nextUpdateDays = rememberDaysUntilRelease(updatesState.expectedRelease).takeIf {
+                updatesState.nextCheck.let { it != null && it != NextAutomaticCheck.Off }
+            },
             isUserInterval = successState.entry.fetchInterval < 0,
         )
         if (showUpdatesSheet) {
@@ -258,17 +278,20 @@ class EntryScreen(
                 status = updatesState.status,
                 categories = updatesState.categories,
                 pausedSources = updatesState.pausedSources,
-                releaseEstimate = entryReleaseEstimateText(
-                    interval = successState.entry.fetchInterval,
-                    nextUpdate = successState.entry.expectedNextUpdate,
-                    entryType = successState.entry.type,
-                ),
+                nextCheck = updatesState.nextCheck,
+                expectedRelease = updatesState.expectedRelease,
                 newChapters = updatesState.newChapters,
                 downloadSetNote = updatesState.downloadSetNote,
                 chapterWork = updatesViewModel::chapterWork,
+                newChapterSetups = updatesViewModel.newChapterSetups,
+                onSetUpWork = updatesViewModel::setUpNewChapterWork,
                 onModeSelected = updatesViewModel::setMode,
                 onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
+                onNextCheckClicked = {
+                    showUpdatesSheet = false
+                    navigator.push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates))
+                },
                 onReleaseEstimateClicked = {
                     showUpdatesSheet = false
                     viewModel.library.showSetFetchIntervalDialog()
@@ -290,6 +313,7 @@ class EntryScreen(
         if (showActivitySheet && activitySummary != null) {
             EntryActivitySheet(
                 summary = activitySummary,
+                isSingleTitle = successState.isSingleTitle,
                 progress = successState.chapterProgress,
                 consumedUnitLabel = activityViewModel.consumedUnitLabel,
                 paceMillis = activityState.catchUp.typicalChapterMillis,
@@ -317,7 +341,9 @@ class EntryScreen(
             }
         }
 
-        val startSignIn = rememberSourceSignInReturn { viewModel.sourceRefresh.fetchAll() }
+        val startSignIn = rememberSourcePageReturn { viewModel.sourceRefresh.fetchAll() }
+        // A chapter unlocked at its source opens once its list is read again
+        val openChapterPage = rememberChapterSourcePage { viewModel.sourceRefresh.fetchAll() }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
                 if (it.signsIn) startSignIn()
@@ -338,7 +364,21 @@ class EntryScreen(
             }
             Unit
         }
+        var showLanguagesDialog by rememberSaveable { mutableStateOf(false) }
+        var showScanlatorsDialog by rememberSaveable { mutableStateOf(false) }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
+
+        val openOnlyChapter = { startsOver: Boolean ->
+            scope.launch {
+                val chapter = viewModel.awaitOnlyChapter() ?: return@launch
+                // The page says so once it knows, and its button then leads to where it unlocks
+                if (chapter.isLockedAt(Clock.System.now().toEpochMilliseconds())) return@launch
+                if (startsOver) viewModel.marks.startOver(chapter)
+                val result = openChapter(context, entryOpenFeature, successState.entry, chapter)
+                openMessages.report(successState.entry.type, result)
+            }
+            Unit
+        }
 
         EntryScreen(
             state = successState,
@@ -365,8 +405,12 @@ class EntryScreen(
                 }
                 Unit
             }.takeIf { openApplicable },
+            onChapterWebViewClicked = openChapterPage?.let { open ->
+                { item: EntryChapterList.Item -> open(item.entry, item.chapter) }
+            },
             onDownloadChapter = viewModel.downloads::runChapterActions.takeIf { downloadsAvailable },
             downloadProgressProvider = viewModel.downloads::progress,
+            downloadFailureProvider = viewModel.downloads::failure,
             chapterWork = chapterWorkUi,
             onAddToLibraryClicked = if (successState.mergedEntry != null) {
                 onOpenMergedEntry
@@ -393,21 +437,44 @@ class EntryScreen(
                     successState.duplicateCandidates.isNotEmpty()
             },
             onTagSearch = {
-                scope.launch {
-                    performGenreSearch(navigator, entryCatalogueFeature, it, viewModel.source)
-                }
+                scope.launch { entrySearch.searchWhereFound(it) }
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
+            onLanguagesClicked = { showLanguagesDialog = true },
+            onHiddenChaptersClicked = { showScanlatorsDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
-            onContinueReading = {
-                scope.launch {
-                    val result = viewModel.continueEntry(context, successState.entry)
-                    openMessages.report(successState.entry.type, result)
+            mainAction = successState
+                .mainAction(
+                    missingSourceAction = missingSourceCause?.mainAction?.takeIf { missingSource.isOffered },
+                    opensWebView = openChapterPage != null,
+                )
+                .takeIf { viewModel.isContinueApplicable(successState.entry) },
+            onMainAction = { action ->
+                when (action) {
+                    EntryMainAction.Start, EntryMainAction.Resume, EntryMainAction.Again -> if (
+                        successState.isSingleTitle
+                    ) {
+                        openOnlyChapter(false)
+                    } else {
+                        scope.launch {
+                            val result = viewModel.continueEntry(context, successState.entry)
+                            openMessages.report(successState.entry.type, result)
+                        }
+                    }
+                    EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
+                    EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
+                    EntryMainAction.InstallExtension,
+                    EntryMainAction.TrustExtension,
+                    EntryMainAction.ExplainNotLoaded,
+                    -> missingSource.showSheet()
+                    EntryMainAction.OpenInWebView -> successState.onlyChapter?.let {
+                        openChapterPage?.invoke(it.entry, it.chapter)
+                    }
                 }
-                Unit
-            }.takeIf { viewModel.isContinueApplicable(successState.entry) },
-            onSearch = { query, global ->
-                scope.launch { performSearch(navigator, query, global, successState.entry.type) }
+            },
+            onSearch = { entrySearch.searchEverySource(it, successState.entry.type) },
+            onSourceClicked = {
+                scope.launch { entrySearch.showSourceTitles(successState.sourceSearchQuery) }
             },
             onCoverClicked = viewModel::showCoverDialog,
             onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
@@ -420,13 +487,16 @@ class EntryScreen(
                 entryIds = successState.memberIds.toSet() + successState.entry.id,
                 sourceId = successState.entry.source.takeIf { successState.memberIds.size <= 1 },
                 title = successState.entry.displayTitle,
-                chapters = { action -> viewModel.downloads.chaptersElsewhere(action).map { it.toRequest() } },
+                chapters = { action ->
+                    viewModel.downloads.chaptersElsewhere(action).map(EntryChapterList.Item::toRequest)
+                },
             ).takeIf { bulkDownloadsAvailable },
             onEditCategoryClicked = viewModel.library::showChangeCategoryDialog.takeIf { libraryChoicesHere },
             onUpdatesClicked = { showUpdatesSheet = true }.takeIf { successState.entry.favorite },
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = viewModel::showEditDisplayNameDialog.takeIf { libraryChoicesHere },
             onManageMergeClicked = viewModel.merge::showManageSheet.takeIf { successState.isPartOfMerge },
+            onOtherNamesClicked = viewModel::showOtherNames,
             onTitlesClicked = viewModel.merge::showTitlesSheet.takeIf { successState.isMerged },
             onOpenMergedEntryClicked = onOpenMergedEntry,
             onMigrateClicked = onMigrate,
@@ -443,14 +513,14 @@ class EntryScreen(
             onMultiBookmarkClicked = viewModel.marks::bookmark.takeIf { bookmarksSupported },
             onMultiMarkAsReadClicked = viewModel.marks::markRead.takeIf { consumptionApplicable },
             onMarkPreviousAsReadClicked = viewModel.marks::markPreviousRead.takeIf { consumptionApplicable },
-            onMultiDeleteClicked = viewModel::showDeleteChapterDialog,
+            onMultiDeleteClicked = viewModel::askDeleteDownloads,
             onChapterSwipe = viewModel::chapterSwipe,
             onMemberHeaderClicked = viewModel::toggleMemberExpanded,
             onOpenTitleClicked = { titleId -> navigator.push(EntryScreen(titleId, bypassMerge = true)) },
             onGroupHeaderClicked = viewModel::toggleGroupExpanded,
             onGroupHeaderLongClicked = viewModel::toggleGroupSelection,
             mergeListActions = viewModel.mergeListActions,
-            memberHeadersToReveal = viewModel.memberHeadersToReveal,
+            titlesToReveal = viewModel.titlesToReveal,
             onChapterSelected = viewModel.selection::toggle,
             onAllChapterSelected = viewModel.selection::setAll,
             onInvertSelection = viewModel.selection::invert,
@@ -485,6 +555,28 @@ class EntryScreen(
                 }
                 ).takeIf { viewModel.preview.isOpenApplicable(successState.entry.type) },
             onOlderChaptersRetry = viewModel::retryOlderChapters,
+            chapterFilterResets = remember(viewModel) {
+                EntryChapterFilterResets(
+                    onClearFilters = viewModel.displaySettings::clearFilters,
+                    onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                    onShowEveryGroupAndLanguage = viewModel.displaySettings::showEveryGroupAndLanguage,
+                )
+            },
+            onStartOver = { openOnlyChapter(true) },
+            relatedEntries = if (
+                successState.isSingleTitle &&
+                relatedEntriesAvailability is EntryRelatedEntriesAvailability.Available
+            ) {
+                relatedEntriesUi(
+                    viewModel = relatedEntriesViewModel,
+                    source = successState.source,
+                    sourceId = successState.entry.source,
+                    isReady = !successState.isRefreshingData,
+                    onEntryClick = { opener.open(it, fromSource = true) },
+                )
+            } else {
+                null
+            },
         )
 
         viewModel.chapterWork.Overlays()
@@ -498,26 +590,14 @@ class EntryScreen(
                 onDismissRequest = { showRelatedEntriesDialog = false },
                 onEntryClick = { relatedEntry ->
                     showRelatedEntriesDialog = false
-                    navigator.push(EntryScreen(relatedEntry.id, fromSource = true))
+                    opener.open(relatedEntry, fromSource = true)
                 },
             )
         }
 
-        var showScanlatorsDialog by remember { mutableStateOf(false) }
-
         val onDismissRequest = { viewModel.dismissDialog() }
         when (val dialog = successState.dialog) {
             null -> {}
-            is EntryViewModel.Dialog.DeleteChapters -> {
-                DeleteChaptersDialog(
-                    entryType = successState.entry.type,
-                    onDismissRequest = onDismissRequest,
-                    onConfirm = {
-                        viewModel.selection.setAll(false)
-                        viewModel.downloads.delete(dialog.chapters)
-                    },
-                )
-            }
             is EntryViewModel.Dialog.EditDisplayName -> {
                 EditDisplayNameDialog(
                     initialValue = dialog.initialValue,
@@ -525,6 +605,17 @@ class EntryScreen(
                     onConfirm = viewModel::updateDisplayName,
                 )
             }
+            EntryViewModel.Dialog.OtherNames -> OtherNamesSheet(
+                entryTitle = successState.entry.displayTitle,
+                names = successState.entry.otherNames,
+                onSearch = { name ->
+                    onDismissRequest()
+                    entrySearch.searchEverySource(name, successState.entry.type)
+                },
+                onCopy = { name -> textClipboard.copy(name, name) },
+                onSetAsDisplayName = viewModel::updateDisplayName.takeIf { libraryChoicesHere },
+                onDismissRequest = onDismissRequest,
+            )
             EntryViewModel.Dialog.SettingsSheet -> EntryChapterSettingsDialog(
                 onDismissRequest = onDismissRequest,
                 entry = successState.entry,
@@ -534,16 +625,22 @@ class EntryScreen(
                 onUnreadFilterChanged = viewModel.displaySettings::setUnreadFilter,
                 onBookmarkedFilterChanged = viewModel.displaySettings::setBookmarkedFilter,
                 onFillerFilterChanged = viewModel.displaySettings::setFillerFilter.takeIf { successState.hasFiller },
+                onLockedFilterChanged = viewModel.displaySettings::setLockedFilter
+                    .takeIf { successState.hasLockedChapters },
                 onSortModeChanged = viewModel.displaySettings::setSorting,
                 onDisplayModeChanged = viewModel.displaySettings::setDisplayMode,
                 onShowChapterPreviewsChanged = viewModel.displaySettings::setShowChapterPreviews
                     .takeIf { successState.hasChapterPreviews },
                 onSetAsDefault = viewModel.displaySettings::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel.displaySettings::resetToDefaultSettings,
-                scanlatorFilterActive = successState.scanlatorFilterActive,
+                hiddenScanlatorCount = successState.hiddenScanlatorCount,
                 onScanlatorFilterClicked = {
                     showScanlatorsDialog = true
                 }.takeIf { successState.scanlatorFilterApplicable },
+                languageFilterActive = successState.languages.hidden.isNotEmpty(),
+                onLanguageFilterClicked = {
+                    showLanguagesDialog = true
+                }.takeIf { successState.languages.languages.size > 1 },
             )
             EntryViewModel.Dialog.FullCover -> EntryCoverViewer(
                 entryId = successState.entry.id,
@@ -553,6 +650,7 @@ class EntryScreen(
 
         downloadOptions?.let { sheet ->
             EntryDownloadSettingsDialog(
+                entryType = successState.entry.type,
                 selectedCount = sheet.items.size,
                 choices = sheet.choices,
                 onSelect = viewModel.downloads::selectOption,
@@ -563,6 +661,7 @@ class EntryScreen(
 
         EntryLibraryDialogs(
             model = viewModel.library,
+            expectedRelease = updatesState.expectedRelease,
             onOpenEntry = { navigator.push(EntryScreen(it)) },
             onEditCategories = { navigator.push(CategoryScreen()) },
             onMerge = viewModel.mergeWith::startWith,
@@ -576,7 +675,8 @@ class EntryScreen(
 
         EntryMissingSourceSheet(
             model = missingSource,
-            sourceName = successState.sourceName,
+            sourceName = successState.memberSourceNameById[fixedMemberId] ?: successState.sourceName,
+            onAddStore = { navigator.push(ExtensionStoresScreen()) },
             onMigrate = onMigrate,
         )
 
@@ -590,6 +690,14 @@ class EntryScreen(
                 excludedScanlators = scanlatorFilterState.excludedScanlators,
                 onDismissRequest = { showScanlatorsDialog = false },
                 onConfirm = viewModel.displaySettings::setExcludedScanlators,
+            )
+        }
+        if (showLanguagesDialog) {
+            LanguageFilterDialog(
+                entryType = successState.entry.type,
+                languages = successState.languages,
+                onDismissRequest = { showLanguagesDialog = false },
+                onConfirm = viewModel.displaySettings::setHiddenLanguages,
             )
         }
     }

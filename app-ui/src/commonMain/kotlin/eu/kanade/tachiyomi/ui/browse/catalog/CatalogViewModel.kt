@@ -59,6 +59,7 @@ import eu.kanade.domain.source.model.snapshot
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
+import eu.kanade.presentation.library.LibraryRemoval
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryFilterNavigationRequest
 import eu.kanade.tachiyomi.source.entry.EntryFilterPageItem
@@ -73,7 +74,10 @@ import eu.kanade.tachiyomi.source.filter.detachedCopy
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSession
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSessionStore
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
+import eu.kanade.tachiyomi.ui.entry.open.EntryTapTarget
+import eu.kanade.tachiyomi.ui.entry.open.GetEntryTapTarget
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -93,8 +97,10 @@ import logcat.LogPriority
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
@@ -108,13 +114,14 @@ import tachiyomi.i18n.*
 import java.util.UUID
 import eu.kanade.tachiyomi.source.entry.EntryFilter as SourceModelFilter
 
-private val CatalogListItem.entry: Entry
+internal val CatalogListItem.entry: Entry
     get() = (this as CatalogListItem.EntryItem).entry
 
 @AssistedInject
 class CatalogViewModel(
     @Assisted private val sourceId: Long,
     @Assisted listingQuery: String?,
+    @Assisted private val initialGenre: String?,
     @Assisted private val migrationEntryType: EntryType?,
     @Assisted private val initialFilterSnapshot: List<FilterStateNode>,
     @Assisted private val initialPresetId: String?,
@@ -126,6 +133,7 @@ class CatalogViewModel(
     activeBrowseFeedService: BrowseFeedService,
     libraryPreferences: LibraryPreferences,
     private val getEntry: GetEntry,
+    private val getEntryTapTarget: GetEntryTapTarget,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     mergeWithFactory: MergeWithFlow.Factory,
     private val getLibraryEntries: GetLibraryEntries,
@@ -134,6 +142,7 @@ class CatalogViewModel(
     private val entryCatalogueFeature: EntryCatalogueFeature,
     private val entrySourceHomeFeature: EntrySourceHomeFeature,
     private val getIncognitoState: GetIncognitoState,
+    getCategories: GetCategories,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -143,6 +152,7 @@ class CatalogViewModel(
         fun create(
             sourceId: Long,
             listingQuery: String?,
+            initialGenre: String?,
             migrationEntryType: EntryType?,
             initialFilterSnapshot: List<FilterStateNode>,
             initialPresetId: String?,
@@ -157,12 +167,14 @@ class CatalogViewModel(
     val state: StateFlow<CatalogViewModel.State>
         field = MutableStateFlow<CatalogViewModel.State>(initialCatalogState(listingQuery))
 
+    val categoryEditReturn = CategoryEditReturn(viewModelScope, getCategories)
+
     private val typeBadges by libraryPreferences.entryTypeBadge.asState(viewModelScope)
     val showsTypeBadge: Boolean
         get() = catalogShowsTypeBadge(sourceManager.get(sourceId)?.supportedEntryTypes(), typeBadges)
     private val homeScreenTabs by customPreferences.homeScreenTabs.asState(viewModelScope)
 
-    /** Whether Feeds is in the navigation; a source's searches are saved as feed presets only then. */
+    /** Whether Feeds is in the navigation; a search or preset can be added as a feed only then. */
     val feedsEnabled: Boolean
         get() = HomeScreenTabs.Feeds.name in homeScreenTabs
     private val defaultBrowseLongPressActionPriority by
@@ -220,6 +232,7 @@ class CatalogViewModel(
     }
 
     private val hideInLibraryItems = sourcePreferences.hideInLibraryItems.get()
+    private val highestContentRating = sourcePreferences.highestContentRating.get()
     private val catalogItemStore = ObservedItemStore<Long, CatalogListItem.EntryItem>(
         scope = viewModelScope + Dispatchers.IO,
         keyOf = { it.entry.id },
@@ -246,6 +259,7 @@ class CatalogViewModel(
                     }
                         .filter { migrationEntryType == null || it.value?.entryType == migrationEntryType }
                         .filter { !hideInLibraryItems || it.value?.favorite != true }
+                        .filter { it.value?.isRatedWithin(highestContentRating) != false }
                 }
                     .cachedIn(viewModelScope + Dispatchers.IO)
             }
@@ -273,8 +287,10 @@ class CatalogViewModel(
     val homeUrl: String?
         get() = (entrySourceHomeFeature.resolve(sourceId) as? EntrySourceHomeResolution.Available)?.url
 
-    fun resetFilters() {
+    /** With [leavesPreset] the draft also lets go of the preset it came from. A feed can't, as its filters are one. */
+    fun resetFilters(leavesPreset: Boolean = false) {
         if (catalogSource == null) return
+        draftCustomPreset()?.takeIf { leavesPreset }?.let { preset -> state.update { it.withoutPreset(preset) } }
         viewModelScope.launchIO {
             filterReset.reset()
         }
@@ -423,56 +439,6 @@ class CatalogViewModel(
         }
     }
 
-    fun searchGenre(genreName: String) {
-        if (catalogSource == null) return
-
-        viewModelScope.launchIO {
-            val defaultFilters = freshResolvedFilters() ?: return@launchIO
-            pagedFilterBrowseSessions.retain(defaultFilters)
-            var genreExists = false
-
-            filter@ for (sourceFilter in defaultFilters) {
-                if (sourceFilter is SourceModelFilter.Group<*>) {
-                    for (filter in sourceFilter.state) {
-                        if (filter is SourceModelFilter<*> && filter.name.equals(genreName, true)) {
-                            when (filter) {
-                                is SourceModelFilter.TriState -> filter.state = 1
-                                is SourceModelFilter.CheckBox -> filter.state = true
-                                else -> {}
-                            }
-                            genreExists = true
-                            break@filter
-                        }
-                    }
-                } else if (sourceFilter is SourceModelFilter.Select<*>) {
-                    val index = sourceFilter.values.filterIsInstance<String>()
-                        .indexOfFirst { it.equals(genreName, true) }
-
-                    if (index != -1) {
-                        sourceFilter.state = index
-                        genreExists = true
-                        break
-                    }
-                }
-            }
-
-            state.update {
-                val listing = if (genreExists) {
-                    Listing.Search(query = null, filters = defaultFilters.detachedCopy())
-                } else {
-                    Listing.Search(query = genreName, filters = defaultFilters.detachedCopy())
-                }
-                it.withRepublishedDraftFilters(defaultFilters).copy(
-                    listing = listing,
-                    parkedSearch = null,
-                    toolbarQuery = listing.query,
-                    filterState = FilterUiState.Ready,
-                    appliedFiltersReady = true,
-                )
-            }
-        }
-    }
-
     fun openFilterSheet() {
         if (catalogSource == null) return
         state.update { it.copy(dialog = Dialog.Filter) }
@@ -506,6 +472,7 @@ class CatalogViewModel(
                 it.initializeForSource(
                     sourceFilters = sourceFilters,
                     initialFilterSnapshot = initialFilterSnapshot,
+                    genre = initialGenre,
                 ).copy(
                     filterState = FilterUiState.Ready,
                     draftPresetId = initialPresetId,
@@ -538,10 +505,6 @@ class CatalogViewModel(
     }
 
     // region Library actions
-
-    fun changeFavorite(item: CatalogListItem) {
-        changeFavorite(item.entry)
-    }
 
     fun addFavorite(item: CatalogListItem) {
         addFavorite(item.entry)
@@ -612,7 +575,7 @@ class CatalogViewModel(
                         source = sourceManager.getOrStub(item.entry.source),
                     ),
                 ) is EntryPreviewAvailability.Available,
-                isRelease = isRelease,
+                tapOpensContent = isRelease || getEntryTapTarget.await(item.entry.id) != EntryTapTarget.Details,
             )
         ) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> {
@@ -624,13 +587,20 @@ class CatalogViewModel(
                 BrowseLongPressOutcome.Handled
             }
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> BrowseLongPressOutcome.StartImmersive
-            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenSeries
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenDetails
         }
     }
 
     private suspend fun handleLibraryAction(entry: Entry) {
         if (entry.favorite) {
-            setDialog(Dialog.RemoveEntry(entry))
+            setDialog(
+                Dialog.RemoveEntry(
+                    LibraryRemoval(
+                        question = entryLibraryMembershipFeature.askRemoval(listOf(entry)),
+                        names = listOf(entry.displayTitle),
+                    ),
+                ),
+            )
             return
         }
 
@@ -638,25 +608,19 @@ class CatalogViewModel(
         applyLibraryAdd(EntryLibraryAddRequest(entry))
     }
 
-    fun changeFavorite(entry: Entry) {
-        viewModelScope.launchIO {
-            if (entry.favorite) {
-                when (val result = entryLibraryMembershipFeature.remove(listOf(entry))) {
-                    is EntryLibraryRemovalResult.Failed -> logcat(LogPriority.ERROR, result.cause)
-                    is EntryLibraryRemovalResult.LockedInMerge -> {
-                        val locked = result.members.first()
-                        _events.trySend(
-                            Event.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
-                        )
-                    }
-                    is EntryLibraryRemovalResult.Removed,
-                    EntryLibraryRemovalResult.NoChange,
-                    -> Unit
+    fun removeFromLibrary(removal: LibraryRemoval, removeDownloads: Boolean) {
+        viewModelScope.launchNonCancellable {
+            when (val result = entryLibraryMembershipFeature.remove(removal.question, removeDownloads)) {
+                is EntryLibraryRemovalResult.Failed -> logcat(LogPriority.ERROR, result.cause)
+                is EntryLibraryRemovalResult.LockedInMerge -> {
+                    val locked = result.members.first()
+                    _events.trySend(
+                        Event.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
+                    )
                 }
-            } else {
-                applyLibraryAdd(
-                    EntryLibraryAddRequest(entry, duplicatePolicy = EntryLibraryDuplicatePolicy.ALLOW),
-                )
+                is EntryLibraryRemovalResult.Removed,
+                EntryLibraryRemovalResult.NoChange,
+                -> Unit
             }
         }
     }
@@ -679,6 +643,12 @@ class CatalogViewModel(
             is EntryLibraryAddResult.Added,
             is EntryLibraryAddResult.AlreadyInLibrary,
             -> setDialog(null)
+        }
+    }
+
+    fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
+        categoryEditReturn.leave(picked) { selection, added ->
+            setDialog(Dialog.ChangeEntryCategory(entry, selection, added))
         }
     }
 
@@ -707,7 +677,7 @@ class CatalogViewModel(
     /** Asks for a name to save the filter sheet's draft under, as a preset or, with [addsFeed], a feed of it. */
     fun showSavePresetDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.canSaveFilterDraft) return
+        if ((addsFeed && !feedsEnabled) || !current.canSaveFilterDraft) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.Create,
@@ -725,7 +695,7 @@ class CatalogViewModel(
      */
     fun showSaveSearchDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.searchCanBeSaved) return
+        if ((addsFeed && !feedsEnabled) || !current.searchCanBeSaved) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.CreateFromSearch,
@@ -737,7 +707,7 @@ class CatalogViewModel(
     }
 
     fun showUpdateCurrentPresetDialog() {
-        if (!feedsEnabled || !state.value.canSaveFilterDraft) return
+        if (!state.value.canSaveFilterDraft) return
 
         val preset = draftCustomPreset() ?: return
 
@@ -752,8 +722,6 @@ class CatalogViewModel(
     }
 
     fun showEditPresetDialog(presetId: String) {
-        if (!feedsEnabled) return
-
         val preset = presetHelper.customPreset(presetId) ?: return
 
         setDialog(
@@ -766,26 +734,21 @@ class CatalogViewModel(
         )
     }
 
-    fun draftCustomPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
-        return presetHelper.customPreset(state.value.draftPresetId)
-    }
+    fun draftCustomPreset(): SourceFeedPreset? = presetHelper.customPreset(state.value.draftPresetId)
 
     /** The preset the draft stands for: the custom preset it was loaded from, or the built-in listing it equals. */
     fun draftPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
         val current = state.value
         return presetHelper.customPreset(current.draftPresetId)
             ?: presetHelper.builtInPreset(current.toSavedPresetState(current.defaultFilters).listingMode)
     }
 
-    fun feedPresets(): List<SourceFeedPreset> {
-        if (!feedsEnabled) return emptyList()
-        return presetHelper.feedPresets()
-    }
+    fun isDraftPresetChanged(): Boolean = draftCustomPreset()?.let(state.value::isDraftChangedFrom) == true
+
+    fun feedPresets(): List<SourceFeedPreset> = presetHelper.feedPresets()
 
     fun applyPreset(presetId: String) {
-        if (!feedsEnabled || catalogSource == null) return
+        if (catalogSource == null) return
         val preset = feedPresets().firstOrNull { it.id == presetId } ?: return
         pagedFilterEdits.discard()
         viewModelScope.launchIO {
@@ -817,7 +780,6 @@ class CatalogViewModel(
     }
 
     fun removePreset(presetId: String) {
-        if (!feedsEnabled) return
         if (!presetHelper.canDeletePreset(presetId)) return
 
         viewModelScope.launchIO { presetHelper.removePreset(presetId) }
@@ -831,13 +793,10 @@ class CatalogViewModel(
     }
 
     fun hasPresetName(name: String, excludingPresetId: String? = null): Boolean {
-        if (!feedsEnabled) return false
         return presetHelper.hasPresetName(name, excludingPresetId)
     }
 
     fun savePreset(name: String, chronological: Boolean) {
-        if (!feedsEnabled) return
-
         val trimmed = name.trim()
         if (trimmed.isBlank()) return
 
@@ -857,8 +816,16 @@ class CatalogViewModel(
                         ),
                     )
                 }
-                setDialog(null)
+                dismissPresetDialog()
             }
+        }
+    }
+
+    /** Leaves the open [Dialog.SavePreset] for the filter sheet it was opened from, or for the screen. */
+    fun dismissPresetDialog() {
+        state.update {
+            val dialog = it.dialog as? Dialog.SavePreset ?: return@update it
+            it.copy(dialog = if (dialog.mode == Dialog.SavePreset.Mode.CreateFromSearch) null else Dialog.Filter)
         }
     }
 
@@ -941,7 +908,10 @@ class CatalogViewModel(
     }
 
     fun setToolbarQuery(query: String?) {
-        state.update { it.copy(toolbarQuery = query) }
+        state.update {
+            val next = it.copy(toolbarQuery = query)
+            if (query.isNullOrBlank()) next.withoutSearchedWord() else next
+        }
     }
 
     private fun setDialog(dialog: Dialog?) {
@@ -1010,7 +980,7 @@ class CatalogViewModel(
 
         data object CheckingDuplicates : Dialog
 
-        data class RemoveEntry(val entry: Entry) : Dialog
+        data class RemoveEntry(val removal: LibraryRemoval) : Dialog
 
         data class DuplicateEntry(
             val entry: Entry,
@@ -1021,7 +991,8 @@ class CatalogViewModel(
 
         data class ChangeEntryCategory(
             val entry: Entry,
-            val initialSelection: List<CheckboxState.State<Category>>,
+            val initialSelection: List<CheckboxState<Category>>,
+            val added: Category? = null,
         ) : Dialog
     }
 
@@ -1099,21 +1070,21 @@ internal fun initialCatalogState(listingQuery: String?): CatalogViewModel.State 
 internal enum class BrowseLongPressOutcome {
     Handled,
     StartImmersive,
-    OpenSeries,
+    OpenDetails,
 }
 
 internal fun resolveBrowseLongPressAction(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
     immersiveAvailable: Boolean,
     previewEnabled: Boolean,
-    isRelease: Boolean = false,
+    tapOpensContent: Boolean = false,
 ): CustomPreferences.BrowseLongPressAction {
     return sanitizeBrowseLongPressActionPriority(priority).first { action ->
         when (action) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> true
             CustomPreferences.BrowseLongPressAction.PREVIEW -> previewEnabled
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> immersiveAvailable
-            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> isRelease
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> tapOpensContent
         }
     }
 }

@@ -15,9 +15,11 @@ import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
@@ -60,6 +62,7 @@ class BookReaderDependencies internal constructor(
     childListFeature: Lazy<EntryChildListFeature>,
     bookmarkFeature: Lazy<EntryBookmarkFeature>,
     webViewFeature: Lazy<EntryWebViewFeature>,
+    childUnlocking: Lazy<EntryChildUnlocking>,
     translationFeature: Lazy<TranslationFeature>,
     translationHostActions: Lazy<TranslationHostActions>,
     translationLanguagesFeature: Lazy<EntryTranslationLanguagesFeature>,
@@ -79,6 +82,7 @@ class BookReaderDependencies internal constructor(
     eInkPanel: Lazy<EInkPanel>,
     progressOffers: Lazy<EntryProgressOffers>,
     readingSessionReports: Lazy<ReadingSessionReports>,
+    singleTitles: Lazy<ViewedSingleTitles>,
 ) {
     internal val hostResolver by hostResolver
     internal val sessionFactory by sessionFactory
@@ -92,6 +96,7 @@ class BookReaderDependencies internal constructor(
     internal val childListFeature by childListFeature
     internal val bookmarkFeature by bookmarkFeature
     internal val webViewFeature by webViewFeature
+    internal val childUnlocking by childUnlocking
     internal val translationFeature by translationFeature
     internal val translationHostActions by translationHostActions
     internal val translationLanguagesFeature by translationLanguagesFeature
@@ -111,4 +116,5 @@ class BookReaderDependencies internal constructor(
     internal val eInkPanel by eInkPanel
     internal val progressOffers by progressOffers
     internal val readingSessionReports by readingSessionReports
+    internal val singleTitles by singleTitles
 }

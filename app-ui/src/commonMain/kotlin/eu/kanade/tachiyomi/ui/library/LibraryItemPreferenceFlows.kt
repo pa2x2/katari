@@ -68,8 +68,15 @@ internal fun observeLibraryDisplaySettings(
     return combine(
         badgeSettings,
         preferences.mergedBadge.changes(),
+        preferences.lengthBadge.changes(),
+        preferences.ratingBadge.changes(),
         preferences.pinnedDisplayStyle.changes(),
-    ) { settings, mergedBadge, pinnedDisplayStyle ->
-        settings.copy(mergedBadge = mergedBadge, pinnedDisplayStyle = pinnedDisplayStyle)
+    ) { settings, mergedBadge, lengthBadge, ratingBadge, pinnedDisplayStyle ->
+        settings.copy(
+            mergedBadge = mergedBadge,
+            lengthBadge = lengthBadge,
+            ratingBadge = ratingBadge,
+            pinnedDisplayStyle = pinnedDisplayStyle,
+        )
     }.distinctUntilChanged()
 }

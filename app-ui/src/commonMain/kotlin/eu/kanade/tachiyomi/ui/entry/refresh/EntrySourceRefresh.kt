@@ -11,12 +11,10 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.source.EntryWebViewResolution
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.util.SourceErrorMessages
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
@@ -31,6 +29,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
@@ -126,6 +125,11 @@ class EntrySourceRefresh(
         }
     }
 
+    /** Opens the sign-in page the member's last refresh failed for want of. */
+    fun signIn(memberId: Long) {
+        state.loaded?.refreshFailures?.get(memberId)?.signIn?.let(webViewRequests::trySend)
+    }
+
     suspend fun await() {
         val refreshJob = job
         if (refreshJob?.isActive == true) {
@@ -163,6 +167,25 @@ class EntrySourceRefresh(
 
     /** Refreshes [member] from its source; the failure, if it fails. */
     private suspend fun refreshMember(
+        member: Entry,
+        manualFetch: Boolean,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): MemberFailure? {
+        val failure = fetchMember(member, manualFetch, fetchDetails, fetchChapters)
+        state.update {
+            it.copy(
+                refreshFailures = if (failure == null) {
+                    it.refreshFailures - member.id
+                } else {
+                    it.refreshFailures + (member.id to EntryRefreshFailure(failure.signInPage()))
+                },
+            )
+        }
+        return failure
+    }
+
+    private suspend fun fetchMember(
         member: Entry,
         manualFetch: Boolean,
         fetchDetails: Boolean,
@@ -213,7 +236,7 @@ class EntrySourceRefresh(
             failures.isEmpty() -> Unit
             failure != null && (loaded.memberIds.size <= 1 || failure.signIn != null) -> {
                 // A sign-in message names the source already
-                showFailure(failure.message, failure.member.takeIf { failure.webView }, failure.signIn)
+                showFailure(failure.message, failure.signInPage() ?: failure.entryPage())
             }
             failure != null -> {
                 val name = loaded.memberSourceNameById[failure.member.id]
@@ -221,11 +244,11 @@ class EntrySourceRefresh(
                     ?: failure.member.displayTitle
                 showFailure(
                     context.stringResource(MR.strings.name_value, name, failure.message),
-                    failure.member.takeIf { failure.webView },
+                    failure.entryPage(),
                 )
             }
             else -> scope.launch {
-                val result = snackbarHostState.showSnackbar(
+                val picked = snackbarHostState.showSnackbar(
                     message = context.pluralStringResource(
                         MR.plurals.merge_refresh_failures,
                         failures.size,
@@ -235,30 +258,32 @@ class EntrySourceRefresh(
                     duration = SnackbarDuration.Long,
                     withDismissAction = true,
                 )
-                if (result == SnackbarResult.ActionPerformed) failureReveals.trySend(failures.map { it.member.id })
+                if (picked) failureReveals.trySend(failures.map { it.member.id })
             }
         }
     }
 
-    private fun showFailure(message: String, failedMember: Entry? = null, signIn: EntrySignInPage? = null) {
-        val page = failedMember?.takeIf { webViewDestination.isAvailable }?.let { member ->
-            if (signIn != null) {
-                FailedSourcePage(
-                    member,
-                    EntryWebViewResolution.Available(member.source, signIn.page.url, emptyMap()),
-                    true,
-                )
-            } else {
-                (webViewFeature.resolveEntry(member) as? EntryWebViewResolution.Available)
-                    ?.let { FailedSourcePage(member, it, signsIn = false) }
-            }
-        }
+    private fun MemberFailure.signInPage(): FailedSourcePage? = signIn?.takeIf { webViewDestination.isAvailable }?.let {
+        FailedSourcePage(
+            member,
+            EntryWebViewResolution.Available(member.source, it.page.url, emptyMap()),
+            signsIn = true,
+        )
+    }
+
+    private fun MemberFailure.entryPage(): FailedSourcePage? {
+        if (!webView || !webViewDestination.isAvailable) return null
+        val page = webViewFeature.resolveEntry(member) as? EntryWebViewResolution.Available ?: return null
+        return FailedSourcePage(member, page, signsIn = false)
+    }
+
+    private fun showFailure(message: String, page: FailedSourcePage? = null) {
         scope.launch {
             if (page == null) {
                 snackbarHostState.showSnackbar(message = message)
                 return@launch
             }
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = message,
                 actionLabel = context.stringResource(
                     if (page.signsIn) MR.strings.action_sign_in else MR.strings.action_web_view,
@@ -266,7 +291,7 @@ class EntrySourceRefresh(
                 duration = SnackbarDuration.Long,
                 withDismissAction = true,
             )
-            if (result != SnackbarResult.ActionPerformed) return@launch
+            if (!picked) return@launch
             webViewRequests.trySend(page)
         }
     }
@@ -274,6 +299,9 @@ class EntrySourceRefresh(
 
 /** [webView] is the source's sign-in page when [signsIn], after which the entry is refreshed again. */
 class FailedSourcePage(val entry: Entry, val webView: EntryWebViewResolution.Available, val signsIn: Boolean)
+
+/** Why a member's last refresh got nothing: with [signIn], its source answers once the person signs in there. */
+class EntryRefreshFailure(val signIn: FailedSourcePage?)
 
 /** A member a refresh couldn't fetch, and whether its page may hold what fixes it, such as a bot check. */
 private class MemberFailure(

@@ -5,6 +5,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.EntryLibraryContinueTarget
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
 import tachiyomi.domain.entry.service.EntryLibraryProgressSummary
+import tachiyomi.domain.entry.service.mergedTitleCount
 
 /**
  * Unified library item. A single data class wraps an [Entry] plus progress and
@@ -23,9 +24,19 @@ data class LibraryItem(
     val progressSummary: EntryLibraryProgressResolution,
     val latestUpload: Long,
     val downloadCount: Int,
+    /** Every source its entries are from is turned off, so the library leaves the title out and only counts it. */
+    val isHidden: Boolean = false,
 ) {
     val key: LibraryItemKey
         get() = LibraryItemKey(entry.type, entry.id)
+
+    /** Whether the title is always one chapter; merged with others it is a series. */
+    val isSingleTitle: Boolean
+        get() = entry.singleChapter && !isMerged
+
+    /** How many titles a merged item holds; 1 for a title on its own. */
+    val titleCount: Int
+        get() = if (isMerged) entry.mergedTitleCount(memberEntries.size) else 1
 
     val sourceId: Long
         get() = entry.source
@@ -36,9 +47,12 @@ data class LibraryItem(
     val isMultiSource: Boolean
         get() = sources.size > 1
 
-    /** Distinct non-blank source languages, in member order. */
+    /** Distinct non-blank languages of the members, their own where their source says one, else the source's. */
     val languages: List<String>
-        get() = sources.map(LibraryItemSource::language).filter(String::isNotBlank).distinct()
+        get() = memberEntries
+            .mapNotNull { member -> sources.find { it.id == member.source }?.let { member.language ?: it.language } }
+            .filter(String::isNotBlank)
+            .distinct()
 
     val title: String
         get() = entry.displayTitle

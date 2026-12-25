@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.merge.EntryMergeRejection
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
@@ -20,7 +21,6 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.entry.entryTypePresentation
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.i18n.*
@@ -92,8 +92,8 @@ private fun RefusedTitleRow(item: LibraryItem, showKind: Boolean) {
             showKind -> stringResource(item.entry.type.entryTypePresentation().displayNameLabel)
             item.isMerged -> pluralStringResource(
                 MR.plurals.merge_target_titles,
-                item.memberEntries.size,
-                item.memberEntries.size,
+                item.titleCount,
+                item.titleCount,
             )
             else -> null
         }

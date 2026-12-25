@@ -16,7 +16,9 @@ import playCircle from "../guide/icons/play_circle.svg";
 import queryStats from "../guide/icons/query_stats.svg";
 import settingsBackupRestore from "../guide/icons/settings_backup_restore.svg";
 import storage from "../guide/icons/storage.svg";
+import settings from "../guide/icons/settings.svg";
 import store from "../guide/icons/store.svg";
+import syncProblem from "../guide/icons/sync_problem.svg";
 import translate from "../guide/icons/translate.svg";
 import update from "../guide/icons/update.svg";
 import type { Manual } from "../guide/contents.ts";
@@ -61,14 +63,21 @@ export const docs: Manual = {
         {
           slug: "library-updates",
           title: "Library updates",
-          summary: "When Katari checks for new chapters, and what Upcoming shows.",
+          summary: "Check for new chapters, set a schedule, and see why a title was skipped.",
           icon: update,
-          related: ["docs/merged-entries/", "docs/troubleshooting/"],
+          related: ["docs/downloads/", "docs/merged-entries/", "docs/troubleshooting/"],
+        },
+        {
+          slug: "downloads",
+          title: "Downloads",
+          summary: "Keep chapters and episodes on the device, by hand or as they come out.",
+          icon: download,
+          related: ["docs/library-updates/", "docs/backups-and-storage/", "docs/troubleshooting/"],
         },
         {
           slug: "merged-entries",
           title: "Merged entries",
-          summary: "One entry for every edition of a title.",
+          summary: "Join the same title from several sources or languages into one.",
           icon: callMerge,
           related: ["docs/source-migration/", "docs/library-updates/"],
         },
@@ -87,35 +96,35 @@ export const docs: Manual = {
         {
           slug: "book-reader",
           title: "Book reader",
-          summary: "Themes, fonts, search, hiding repeated text, and listening.",
+          summary: "Text size, fonts and dark mode, search, listening, and hiding repeated text.",
           icon: menuBook,
           related: ["docs/comic-reader/", "docs/translation/", "docs/statistics/"],
         },
         {
           slug: "video",
           title: "Watching video",
-          summary: "The built-in player and mpv, servers, skipping intros, and watching offline.",
+          summary: "Change quality or server, get subtitles in your language, skip intros, and watch offline.",
           icon: playCircle,
           related: ["docs/video-enhancement/", "docs/troubleshooting/", "docs/extension-compatibility/"],
         },
         {
           slug: "translation",
           title: "Translation",
-          summary: "Translate comic pages and typed text, with an engine in the app or a server.",
+          summary: "Translate comic pages as you read or whole chapters ahead, and what each engine costs.",
           icon: translate,
           related: ["docs/comic-reader/", "docs/book-reader/", "docs/backups-and-storage/"],
         },
         {
           slug: "image-enhancement",
           title: "Image enhancement",
-          summary: "Upscale and sharpen comic pages, on your device or a computer of your own.",
+          summary: "Make blurry comic pages sharper, on your device or a computer of your own.",
           icon: autoAwesome,
           related: ["docs/comic-reader/", "docs/video-enhancement/", "docs/sync/"],
         },
         {
           slug: "video-enhancement",
           title: "Video enhancement",
-          summary: "Upscale and sharpen anime as it plays, with Anime4K or your own shaders.",
+          summary: "Make anime sharper as it plays, with Anime4K or your own shaders.",
           icon: hd,
           related: ["docs/video/", "docs/image-enhancement/"],
         },
@@ -134,7 +143,7 @@ export const docs: Manual = {
         {
           slug: "extension-compatibility",
           title: "Extension compatibility",
-          summary: "Which extensions Katari loads, and what a label under Not loaded means.",
+          summary: "Which extensions Katari loads, and what to do about one that isn't loaded.",
           icon: extension,
           related: ["docs/extension-stores/", "docs/troubleshooting/", "developers/"],
         },
@@ -188,7 +197,21 @@ export const docs: Manual = {
           title: "Sync",
           summary: "Your library, progress and settings on every device.",
           icon: cloudSync,
-          related: ["docs/sync-server/", "docs/profiles/", "docs/backups-and-storage/"],
+          related: ["docs/choosing-what-syncs/", "docs/sync-problems/", "docs/sync-server/"],
+        },
+        {
+          slug: "choosing-what-syncs",
+          title: "Choosing what syncs",
+          summary: "Keep a setting, a profile or a kind of data on one device.",
+          icon: settings,
+          related: ["docs/sync/", "docs/sync-problems/", "docs/profiles/"],
+        },
+        {
+          slug: "sync-problems",
+          title: "Sync problems",
+          summary: "An empty device, devices that disagree, and what each message asks for.",
+          icon: syncProblem,
+          related: ["docs/sync/", "docs/sync-server/", "docs/troubleshooting/"],
         },
         {
           slug: "sync-server",
@@ -206,7 +229,7 @@ export const docs: Manual = {
         {
           slug: "troubleshooting",
           title: "Troubleshooting",
-          summary: "Cloudflare checks, missing extensions, video that won't play, stopped updates, failed installs.",
+          summary: "Cloudflare checks, missing extensions, video that won't play, stuck downloads, stopped updates, failed installs.",
           icon: help,
           related: ["docs/extension-compatibility/", "docs/library-updates/", "docs/video/", "docs/backups-and-storage/"],
         },

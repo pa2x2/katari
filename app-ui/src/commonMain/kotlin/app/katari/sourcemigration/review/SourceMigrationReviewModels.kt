@@ -4,6 +4,8 @@ import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionGroupMember
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
+import tachiyomi.domain.entry.model.EntryCover
+import java.io.Serializable
 
 internal enum class SourceMigrationReviewFilter {
     ALL,
@@ -12,7 +14,21 @@ internal enum class SourceMigrationReviewFilter {
     SEARCHING,
     NEEDS_REVIEW,
     NO_MATCH,
+    JOINED,
+    NOT_MOVED,
 }
+
+/** The entry picked in the search by hand to replace [sourceEntryId]; Android saves it with the screen that holds it. */
+internal data class ReceivedMatch(val sourceEntryId: Long, val targetEntryId: Long) : Serializable
+
+/** The cover of an entry that isn't in the library, such as a replacement. */
+internal fun coverOutsideLibrary(sourceId: Long, thumbnailUrl: String?) = EntryCover(
+    entryId = -1L,
+    sourceId = sourceId,
+    isFavorite = false,
+    url = thumbnailUrl,
+    lastModified = 0L,
+)
 
 internal data class SourceMigrationReviewGroup(
     val id: Long,
@@ -31,12 +47,23 @@ internal data class SourceMigrationReviewGroup(
 
 internal data class SourceMigrationReviewMapping(
     val item: SourceMigrationSessionItem,
+    val sourceTitle: String,
+    val sourceCover: EntryCover,
     val sourceName: String,
     val targetSourceName: String?,
-)
+) {
+    val targetCover: EntryCover?
+        get() = item.targetSourceId?.let { coverOutsideLibrary(it, item.targetThumbnailUrl) }
+
+    /** Whether an extension moved the entry onto a series already in the library. */
+    val hasJoined: Boolean
+        get() = item.joinsSeries && item.isMoved
+}
 
 internal data class SourceMigrationReviewMember(
     val member: SourceMigrationSessionGroupMember,
+    val title: String,
+    val cover: EntryCover,
     val sourceName: String,
 )
 
@@ -47,6 +74,8 @@ internal data class SourceMigrationReviewState(
     val groups: List<SourceMigrationReviewGroup> = emptyList(),
     val filter: SourceMigrationReviewFilter = SourceMigrationReviewFilter.ALL,
     val actionInProgress: Boolean = false,
+    /** Replacements can't be searched for until the device is online again. */
+    val isOffline: Boolean = false,
     val discardCompleted: Boolean = false,
 ) {
     val visibleGroups: List<SourceMigrationReviewGroup>
@@ -68,8 +97,16 @@ internal data class SourceMigrationReviewState(
                 SourceMigrationReviewFilter.NO_MATCH -> group.filtered { mapping ->
                     mapping.item.targetTitle == null && mapping.item.state !in SEARCHING_STATES
                 }
+                SourceMigrationReviewFilter.JOINED -> group.filtered { mapping -> mapping.hasJoined }
+                SourceMigrationReviewFilter.NOT_MOVED -> group.filtered { mapping -> mapping.item.state in LEFT_STATES }
             }
         }
+
+    val joinedCount: Int
+        get() = groups.sumOf { group -> group.mappings.count { it.hasJoined } }
+
+    val notMovedCount: Int
+        get() = groups.sumOf { group -> group.mappings.count { it.item.state in LEFT_STATES } }
 
     val foundCount: Int
         get() = groups.sumOf { group ->
@@ -125,6 +162,13 @@ internal data class SourceMigrationReviewState(
             SourceMigrationItemState.CONFLICT,
             SourceMigrationItemState.EXECUTION_FAILED,
             SourceMigrationItemState.APPLIED_INCOMPLETE,
+        )
+
+        /** An entry an extension couldn't move. */
+        val LEFT_STATES = setOf(
+            SourceMigrationItemState.CONFLICT,
+            SourceMigrationItemState.EXECUTION_FAILED,
+            SourceMigrationItemState.CANCELLED,
         )
 
         val REDISCOVERABLE_STATES = setOf(

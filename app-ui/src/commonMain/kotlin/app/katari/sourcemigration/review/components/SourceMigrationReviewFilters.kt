@@ -1,15 +1,8 @@
 package app.katari.sourcemigration.review.components
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.review.SourceMigrationReviewFilter
 import app.katari.sourcemigration.review.SourceMigrationReviewState
 import tachiyomi.i18n.*
@@ -17,7 +10,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The filter chips over the session's groups, each with its count. While replacements are still searched for, the
- * chips follow the search (found, searching); afterwards they follow the review (needs review).
+ * chips follow the search (found, searching); afterwards they follow the review (needs review). For a session an
+ * extension started they follow what became of its series.
  */
 @Composable
 internal fun SourceMigrationReviewFilters(
@@ -25,14 +19,12 @@ internal fun SourceMigrationReviewFilters(
     discoveryActive: Boolean,
     onFilterChange: (SourceMigrationReviewFilter) -> Unit,
 ) {
-    val filters = if (discoveryActive) DISCOVERY_FILTERS else REVIEW_FILTERS
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KatariTheme.spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-    ) {
+    val filters = when {
+        state.session?.extensionName != null -> EXTENSION_FILTERS
+        discoveryActive -> DISCOVERY_FILTERS
+        else -> REVIEW_FILTERS
+    }
+    ChipRow(wrap = false) {
         filters.forEach { filter ->
             FilterChip(
                 label = filterLabel(filter, state),
@@ -66,6 +58,8 @@ private fun filterLabel(
         MR.strings.sourceMigrationReview_noMatch,
         state.noMatchCount,
     )
+    SourceMigrationReviewFilter.JOINED -> stringResource(MR.strings.series_joined_count, state.joinedCount)
+    SourceMigrationReviewFilter.NOT_MOVED -> stringResource(MR.strings.series_not_moved_count, state.notMovedCount)
 }
 
 private val DISCOVERY_FILTERS = listOf(
@@ -81,4 +75,10 @@ private val REVIEW_FILTERS = listOf(
     SourceMigrationReviewFilter.READY,
     SourceMigrationReviewFilter.NEEDS_REVIEW,
     SourceMigrationReviewFilter.NO_MATCH,
+)
+
+private val EXTENSION_FILTERS = listOf(
+    SourceMigrationReviewFilter.ALL,
+    SourceMigrationReviewFilter.JOINED,
+    SourceMigrationReviewFilter.NOT_MOVED,
 )

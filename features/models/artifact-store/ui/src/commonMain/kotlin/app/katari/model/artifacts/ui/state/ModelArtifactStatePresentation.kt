@@ -1,10 +1,12 @@
 package app.katari.model.artifacts.ui.state
 
 import androidx.compose.runtime.Composable
+import app.katari.core.platform.currentPlatformContext
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactFailure
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** One-line description of where [descriptor] stands, including its size. */
@@ -23,7 +25,7 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
         if (state.unmeteredOnly) {
             MR.strings.model_artifacts_state_waiting_unmetered
         } else {
-            MR.strings.model_artifacts_state_waiting_network
+            MR.strings.waiting_for_network
         },
     )
     ModelArtifactState.Preparing -> stringResource(MR.strings.model_artifacts_state_preparing)
@@ -44,7 +46,9 @@ fun modelArtifactFailureLabel(failure: ModelArtifactFailure): String = when (fai
     is ModelArtifactFailure.ChecksumMismatch -> stringResource(MR.strings.model_artifacts_failure_checksum)
     is ModelArtifactFailure.Network -> stringResource(
         MR.strings.model_artifacts_failure_network,
-        failure.message ?: stringResource(MR.strings.model_artifacts_failure_unknown),
+        failure.connection?.let { currentPlatformContext().connectionProblemMessage(it) }
+            ?: failure.message
+            ?: stringResource(MR.strings.model_artifacts_failure_unknown),
     )
     is ModelArtifactFailure.Storage -> stringResource(
         MR.strings.model_artifacts_failure_storage,

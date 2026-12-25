@@ -19,8 +19,9 @@ import app.katari.presentation.kit.theme.TextRole
  * [message], in body text unless it sets a role, and the [controls] end the row. The controls stay beside the message
  * while it keeps a readable line; where they would squeeze it, the message takes the width and the controls go under
  * it, at the end. Controls never shrink either: those that don't fit on one line continue on the next, so group the
- * ones that belong together, such as a set of tool buttons, in a row of their own. The row is as wide as what it
- * holds; fill the width with the modifier to keep the controls at the end of what holds it.
+ * ones that belong together, such as a set of tool buttons, in a row of their own. The row is as wide as what it holds;
+ * fill the width with the modifier to keep the controls at the end of what holds it. Use it instead of a row of text
+ * and buttons of your own.
  */
 @Composable
 fun MessageRow(

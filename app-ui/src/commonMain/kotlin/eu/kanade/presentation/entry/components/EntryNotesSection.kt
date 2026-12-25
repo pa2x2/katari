@@ -16,10 +16,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** The person's own notes about an entry, above its description. */
 @Composable
 fun EntryNotesSection(
     content: String,
-    expanded: Boolean,
     onEditNotes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -30,25 +30,16 @@ fun EntryNotesSection(
     ) {
         EntryNotesDisplay(
             content = content,
-            modifier = modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
         )
-        if (expanded) {
-            Button(
-                label = stringResource(MR.strings.action_edit_notes),
-                onClick = onEditNotes,
-                modifier = Modifier.padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs),
-                style = ButtonStyle.Text,
-                icon = MaterialSymbols.Rounded.EditNote,
-            )
-        }
-
-        PaneDivider(
-            modifier = Modifier
-                .padding(
-                    top = if (expanded) KatariTheme.sizes.none else KatariTheme.spacing.m,
-                    bottom = if (expanded) KatariTheme.spacing.l else KatariTheme.spacing.m,
-                ),
+        Button(
+            label = stringResource(MR.strings.action_edit_notes),
+            onClick = onEditNotes,
+            modifier = Modifier.padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs),
+            style = ButtonStyle.Text,
+            icon = MaterialSymbols.Rounded.EditNote,
         )
+        PaneDivider(modifier = Modifier.padding(bottom = KatariTheme.spacing.l))
     }
 }
 
@@ -57,7 +48,6 @@ fun EntryNotesSection(
 private fun EntryNotesSectionPreview() {
     EntryNotesSection(
         onEditNotes = {},
-        expanded = true,
         content = "# Hello world\ntest1234 hi there!",
     )
 }

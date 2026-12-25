@@ -53,7 +53,6 @@
     <string name="exclude">Përjashtoni: %s</string>
     <string name="multi_lang">Shumë</string>
     <string name="action_update">Përditëso</string>
-    <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
     <string name="information_empty_library">Biblioteka juaj është bosh</string>
     <string name="getting_started_guide">Udhëzues për fillimin</string>
@@ -111,7 +110,6 @@
     <string name="pref_category_appearance">Paraqitja</string>
     <string name="pref_category_reader">Lexues</string>
     <string name="downloads">Shkarkimet</string>
-    <string name="pref_browse_summary">Burimet, zgjerimet, kërkimi global</string>
     <string name="pref_backup_summary">Rezervime manuale &amp; automatike</string>
     <string name="pref_category_advanced">E avancuar</string>
     <string name="pref_reader_summary">Modaliteti i leximit, ekrani, navigimi</string>
@@ -141,7 +139,6 @@
     <string name="manga">Elementet e bibliotekës</string>
     <string name="chapters">Kapituj</string>
     <string name="history">Historia</string>
-    <string name="action_sort_last_manga_update">Kontrolli i përditësimit të fundit</string>
     <string name="action_sort_unread_count">Numër i palexuar</string>
     <string name="action_sort_date_added">Data e shtimit</string>
     <string name="action_search">Kërko</string>
@@ -165,8 +162,6 @@
     <string name="action_add_category">Shto kategori</string>
     <string name="action_edit_categories">Redakto kategoritë</string>
     <string name="action_move_category">Vendosni kategori</string>
-    <string name="delete_category_confirmation">Dëshironi të fshini kategorinë \"%s\"?</string>
-    <string name="delete_category">Fshi kategorinë</string>
     <string name="action_edit_cover">Redakto kopertinën</string>
     <string name="action_view_chapters">Shiko kapitujt</string>
     <string name="action_pause">Ndalo</string>
@@ -174,7 +169,6 @@
     <string name="action_next_chapter">Kapitulli tjetër</string>
     <string name="action_retry">Provo sërish</string>
     <string name="action_remove">Hiq</string>
-    <string name="action_remove_everything">Hiqni gjithçka</string>
     <string name="action_start">Fillo</string>
     <string name="action_resume">Rifillo</string>
     <string name="action_show_manga">Shfaq hyrjen</string>
@@ -185,13 +179,11 @@
     <string name="action_display_mode">Modaliteti i ekranit</string>
     <string name="action_display_grid">Rrjetë kompakte</string>
     <string name="appwidget_updates_description">Shiko përditësimin e fundit të elementeve të bibliotekes tuaj</string>
-    <string name="remove_manga">Ju jeni gati të hiqni \"%s\" nga biblioteka juaj</string>
     <string name="appwidget_unavailable_locked">Miniaplikacioni nuk ofrohet kur kyçja e aplikacionit është aktivizuar</string>
     <string name="ext_pending">Në pritje</string>
     <string name="ext_installing">duke instaluar</string>
     <string name="ext_untrusted">E pabesueshme</string>
     <string name="ext_app_info">Informacioni i aplikacionit</string>
-    <string name="untrusted_extension">Shtesë pabesueshme</string>
     <string name="extension_api_error">Marrja e listës së shtesave dështoi</string>
     <string name="ext_install_service_notif">Po instalon shtesën…</string>
     <string name="ext_installer_pref">Instalues</string>
@@ -228,7 +220,6 @@
     <string name="ext_downloading">Po shkarkohet</string>
     <string name="action_uninstall">Çinstaloni</string>
     <string name="ext_installer_legacy">Trashëgimia</string>
-    <string name="untrusted_extension_message">Kjo shtesë u nënshkrua me një certifikatë të pabesueshme dhe nuk u aktivizua. \n \n Një shtesë me qëllim të keq mund të lexojë çdo kredencial identifikimi të ruajtur në Katari ose të ekzekutojë kod arbitrar. \n \n Duke i besuar kësaj certifikate ju i pranoni këto rreziqe.</string>
     <string name="pref_read_with_volume_keys">Çelsat e volumit</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nuk po kandidon</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaloni dhe filloni Shizuku për të përdorur Shizuku si instalues shtesë.</string>
@@ -311,7 +302,6 @@
     <string name="source_not_installed">Burimi nuk është i instaluar: %1$s</string>
     <string name="unread">Të palexuara</string>
     <string name="error_category_exists">Një kategori me këtë emër ekziston tashmë!</string>
-    <string name="error_no_match">Nuk u gjet asnjë përputhje</string>
     <string name="set_as_cover">Vendos si kopertinë</string>
     <string name="transition_next">Tjetra:</string>
     <string name="pref_clear_history">Pastro historinë</string>
@@ -336,7 +326,6 @@
     <string name="date">Data</string>
     <string name="ongoing">Në vazhdim</string>
     <string name="unknown">E panjohur</string>
-    <string name="unknown_author">Autor i panjohur</string>
     <string name="cancelled">Anuluar</string>
     <string name="on_hiatus">Në pauzë</string>
     <string name="publishing_finished">Botim i përfunduar</string>
@@ -352,7 +341,6 @@
     <string name="transition_finished">Përfunduar:</string>
     <string name="transition_current">Aktuale:</string>
     <string name="transition_previous">E mëparshme:</string>
-    <string name="clear_history_confirmation">A je i sigurt? E gjithë historia do të humbasë.</string>
     <string name="empty_screen">Epo, kjo është e sikletshme</string>
     <string name="not_installed">Nuk është instaluar</string>
     <string name="action_copy">Kopjo</string>
@@ -379,18 +367,15 @@
     <string name="pref_clear_webview_data">Pastro të dhënat e WebView</string>
     <string name="pref_refresh_library_covers">Rifresko kopertinat e bibliotekës</string>
     <string name="pref_reset_viewer_flags">Rivendos cilësimet e lexuesit për seri</string>
-    <string name="pref_reset_viewer_flags_summary">Rivendos modalitetin e leximit dhe orientimin e të gjitha serive</string>
     <string name="pref_reset_viewer_flags_error">Cilësimet e lexuesit nuk mund të rivendoseshin</string>
     <string name="label_background_activity">Aktiviteti në sfond</string>
     <string name="pref_dump_crash_logs_summary">Ruan regjistrat e gabimeve në një skedar për t\'i ndarë me zhvilluesit</string>
     <string name="check_for_updates">Kontrolloni për përditësime</string>
     <string name="label_downloaded_only">Vetëm të shkarkuarat</string>
     <string name="pref_incognito_mode">Modaliteti i fshehtë</string>
-    <string name="pref_incognito_mode_summary">Ndalon leximin e historisë</string>
     <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
     <string name="updating_category">Kategoria po përditësohet</string>
-    <string name="manga_from_library">Nga biblioteka</string>
     <string name="tabs_header">Skedat</string>
     <string name="local_source">Burimi lokal</string>
     <string name="other_source">Tjetër</string>
@@ -413,7 +398,6 @@
     <string name="manga_cover">Kopertina</string>
     <string name="cover_saved">Kopertina u ruajt</string>
     <string name="error_sharing_cover">Gabim në ndarjen e kopertinës</string>
-    <string name="confirm_delete_chapters">Jeni i sigurt që dëshironi të fshini kapitujt e zgjedhur?</string>
     <string name="also_set_chapter_settings_for_library">Aplikoni gjithashtu për të gjitha elementet në bibliotekën time</string>
     <string name="action_set_as_default">Vendose si parësore</string>
     <string name="no_chapters_error">Nuk u gjet asnjë kapitull</string>
@@ -426,7 +410,6 @@
     <string name="custom_filter">Filtri i personalizuar</string>
     <string name="cover_updated">Kopertina u përditësua</string>
     <string name="transition_pages_loading">Po ngarkon faqet…</string>
-    <string name="transition_pages_error">Ngarkimi i faqeve dështoi: %1$s</string>
     <string name="page_list_empty_error">Nuk u gjet asnjë faqe</string>
     <string name="loader_not_implemented_error">Burimi nuk u gjet</string>
     <string name="update_already_running">Një përditësim po funksionon tashmë</string>
@@ -445,7 +428,6 @@
     <string name="pref_user_agent_string">Varg i parazgjedhur i agjentit të përdoruesit</string>
     <string name="pref_clear_database_summary">Fshi historikun për elementet që nuk janë ruajtur në bibliotekën tënde</string>
     <string name="webview_data_deleted">Të dhënat e WebView u pastruan</string>
-    <string name="pref_reset_viewer_flags_success">Të gjitha cilësimet e lexuesit rivendosen</string>
     <string name="last_used_source">Përdorur për herë të fundit</string>
     <string name="remove_from_library">Hiqe nga biblioteka</string>
     <string name="error_saving_cover">Gabim gjatë ruajtjes së kopertinës</string>

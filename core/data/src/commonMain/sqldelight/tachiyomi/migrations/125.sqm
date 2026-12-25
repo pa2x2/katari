@@ -1,0 +1,3 @@
+-- How the source says a title is read (EntryReadingMode's order: 0 right to left, 1 left to right, 2 long strip), kept
+-- when a refresh sends none.
+ALTER TABLE entries ADD COLUMN suggested_reading_mode INTEGER;

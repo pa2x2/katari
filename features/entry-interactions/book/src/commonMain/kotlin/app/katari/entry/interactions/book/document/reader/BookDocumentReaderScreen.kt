@@ -39,12 +39,14 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentMove
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizePill
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizeZoom
+import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.textSizeWheel
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentJumpHistory
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentNavigationTarget
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentSeekControls
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentSeekState
 import app.katari.entry.interactions.book.document.reader.navigation.documentNavigationPresentation
+import app.katari.entry.interactions.book.document.reader.navigation.hasContents
 import app.katari.entry.interactions.book.document.reader.navigation.sectionStep
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentBookSearch
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentBookSearchSheet
@@ -66,6 +68,9 @@ import app.katari.entry.interactions.book.document.reader.tools.bookReaderToolIt
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentLockedChapters
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShowsLanguages
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
@@ -88,6 +93,8 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitle
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
@@ -97,10 +104,15 @@ import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
 import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
+import app.katari.icons.materialsymbols.rounded.EditNote
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
+import app.katari.presentation.kit.focus.tabLeadsToBars
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPaletteTheme
 import app.katari.translation.ui.presentation.TranslationResultSpeechPhase
@@ -120,21 +132,24 @@ internal fun BookDocumentReaderScreen(
     selectionCoordinator: BookSelectionActionCoordinator?,
     keys: BookDocumentReaderKeys,
     eInkRefresh: EInkRefreshState,
+    singleTitle: ViewedSingleTitle,
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
     onLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
     jumpHistory: BookDocumentJumpHistory,
     onReturn: () -> Unit,
+    onReadAgain: () -> Unit,
     onChapterBoundaryReached: (EntryChapter) -> Unit,
     onTransitionRetry: (EntryChapter) -> Unit,
     onChapterEndObservation: (EntryChapter, Boolean, Boolean) -> Unit,
     onNavigationSelected: (BookDocumentNavigationTarget) -> Unit,
     onRevealSearchMatch: (BookDocumentSearchMatch) -> Unit,
-    onSearchClosed: (returnTo: BookDocumentNavigationTarget?) -> Unit,
+    onBookSearchResultSelected: (BookDocumentNavigationTarget) -> Unit,
     onChromeToggle: () -> Unit,
-    onChromeHide: () -> Unit,
+    onChromeVisibleChange: (Boolean) -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onNavigationVisibilityChange: (Boolean) -> Unit,
     onSettingsVisibilityChange: (Boolean) -> Unit,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
@@ -194,9 +209,21 @@ internal fun BookDocumentReaderScreen(
     val search = remember { BookDocumentChapterSearch() }
     val searching = search.query != null
     var bookSearchVisible by remember { mutableStateOf(false) }
-    val closeSearch = {
+    val closeSearch: () -> Unit = {
         bookSearchVisible = false
-        onSearchClosed(search.close())
+        search.close()?.takeUnless(seekState::sharesPage)?.let(jumpHistory::offerReturn)
+    }
+    val bars = rememberViewerBarsFocus(
+        visible = state.chromeVisible || searching,
+        tabLabel = stringResource(MR.strings.reader_shortcut_go_through_menu),
+        onShow = { onChromeVisibleChange(true) },
+        onHide = { onChromeVisibleChange(false) },
+    )
+    // On the bars the keyboard stays where it is, to go on from there
+    val leaveText = { if (!bars.held) focusManager.clearFocus(force = true) }
+    val currentOnNavigationSelected by rememberUpdatedState { target: BookDocumentNavigationTarget ->
+        leaveText()
+        onNavigationSelected(target)
     }
     val scope = rememberCoroutineScope()
     val textSizeZoom = remember(settingBindings.textSize, scope) {
@@ -212,9 +239,9 @@ internal fun BookDocumentReaderScreen(
         when (command) {
             // Section by section, as the position bar's buttons step
             BookDocumentKeyCommand.NextChapter ->
-                seekState.section?.let { state.sectionStep(it, forward = true) }?.let(onNavigationSelected)
+                seekState.section?.let { state.sectionStep(it, forward = true) }?.let(currentOnNavigationSelected)
             BookDocumentKeyCommand.PreviousChapter ->
-                seekState.section?.let { state.sectionStep(it, forward = false) }?.let(onNavigationSelected)
+                seekState.section?.let { state.sectionStep(it, forward = false) }?.let(currentOnNavigationSelected)
             BookDocumentKeyCommand.ToggleMenu -> onChromeToggle()
             BookDocumentKeyCommand.TextSizeUp -> textSizeZoom.step(1)
             BookDocumentKeyCommand.TextSizeDown -> textSizeZoom.step(-1)
@@ -240,26 +267,32 @@ internal fun BookDocumentReaderScreen(
         onSettingsVisibilityChange(true)
     }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
-    val toolLayout by dependencies.settingsProvider.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(
-        BookReaderTool.catalogue,
-        toolLayout,
-        dependencies.settingsProvider.toolLayout::set,
-    )
+    val tools = rememberViewerToolsState(BookReaderTool.catalogue, dependencies.settingsProvider.toolLayout)
+    val viewedTitle by singleTitle.title.collectAsState()
     val toolItems = bookReaderToolItems(
+        singleTitle = viewedTitle,
+        onToggleLibrary = singleTitle::toggleLibrary,
         bookmarked = state.currentChapterId in state.bookmarkedChapterIds,
         onToggleBookmark = onToggleBookmark,
         onOpenSearch = { search.open(jumpHistory.location) },
         readingMode = readingModeSetting.effectiveValue,
         onClickReadingMode = { openSettings(ReaderSettingsSection.Reading) },
+        hasContents = state.hasContents,
         onClickTableOfContents = { onNavigationVisibilityChange(true) },
         onClickSettings = { openSettings(null) },
         childWebView = state.childWebView,
         webViewActions = host.webViewActions,
         onChildWebViewAction = onChildWebViewAction,
     )
+    val currentOnReadAgain by rememberUpdatedState(onReadAgain)
+    val singleTitleEnd: (@Composable (Modifier) -> Unit)? = remember(singleTitle, state.singleTitle) {
+        if (state.singleTitle) {
+            { modifier -> FinishedSingleTitle(singleTitle, read = true, onAgain = { currentOnReadAgain() }, modifier) }
+        } else {
+            null
+        }
+    }
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
-    val currentOnNavigationSelected by rememberUpdatedState(onNavigationSelected)
     val currentOnHideText by rememberUpdatedState(onHideText)
     val observeSelections = selectionCoordinator?.observeSelections?.collectAsState()?.value == true
     val automaticTranslationEnabled =
@@ -346,7 +379,10 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentAuthoredStyling provides authoredStyling,
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
+        LocalBookDocumentLockedChapters provides state.readingOrder::lockedAfter,
+        LocalBookDocumentShowsLanguages provides state.readingOrder.showsLanguages,
         LocalBookDocumentEntryCompleted provides state.entryCompleted,
+        LocalBookDocumentSingleTitleEnd provides singleTitleEnd,
         LocalBookDocumentSearchMarks provides search.marks,
         LocalBookDocumentVerticalText provides uprightGlyphs.takeIf { verticalText },
     ) {
@@ -413,11 +449,15 @@ internal fun BookDocumentReaderScreen(
                         onAnchorMissing = onAnchorMissing,
                         onInternalLinkClick = onInternalLinkClick,
                         onExternalLinkClick = onExternalLinkClick,
-                        onScrollStarted = onChromeHide,
+                        onScrollStarted = {
+                            // With the keyboard on the bars they stay as pages turn under them
+                            if (searching || !bars.held) onChromeVisibleChange(false)
+                        },
                         onUserScrollStarted = {
                             seekState.cancelSeek()
                             onUserScrollStarted()
                         },
+                        onReadOn = onReadOn,
                         onReaderTap = {
                             if (selectionCoordinator?.dismissTranslationOnReaderTap() != true) {
                                 currentOnChromeToggle()
@@ -425,6 +465,7 @@ internal fun BookDocumentReaderScreen(
                         },
                         modifier = Modifier
                             .fillMaxSize()
+                            .tabLeadsToBars(bars)
                             .textSizeWheel(textSizeZoom)
                             .windowInsetsPadding(bookReaderPageInsets),
                     )
@@ -442,8 +483,11 @@ internal fun BookDocumentReaderScreen(
                         visible = state.chromeVisible || searching,
                         tools = tools,
                         toolItems = toolItems,
+                        bars = bars,
                         retainBars = true,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .bookDocumentKeyCommands(keys, enabled = bars.held && !searching),
                         persistentBottomContent = {
                             Box(Modifier.hiddenUnderChrome(state.chromeVisible)) {
                                 progressIndicator()
@@ -458,6 +502,7 @@ internal fun BookDocumentReaderScreen(
                                 onCloseSearch = closeSearch,
                                 tools = tools,
                                 toolItems = toolItems,
+                                onOpenEntry = host.onOpenEntry,
                                 onClose = host.onClose,
                             )
                         },
@@ -484,11 +529,13 @@ internal fun BookDocumentReaderScreen(
                     if (progressOffer != null && !state.chromeVisible) {
                         ProgressOfferNote(
                             deviceName = progressOffer.deviceName,
-                            place = stringResource(
-                                MR.strings.list_pair,
-                                progressOffer.chapter.name,
-                                stringResource(MR.strings.percent, progressOffer.percent),
-                            ),
+                            place = stringResource(MR.strings.percent, progressOffer.percent).let { percent ->
+                                if (state.singleTitle) {
+                                    percent
+                                } else {
+                                    stringResource(MR.strings.list_pair, progressOffer.chapter.name, percent)
+                                }
+                            },
                             onGoThere = onGoToProgressOffer,
                             onDismiss = onDismissProgressOffer,
                             modifier = Modifier
@@ -513,6 +560,8 @@ internal fun BookDocumentReaderScreen(
                     ScreenMessagesOverlay(
                         modifier = Modifier.padding(bottom = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s),
                     )
+                    // After the messages, so Tab goes to theirs first, as it does to what is on the pages
+                    ViewerBarsTabStop(bars)
                     ReaderSettingsPanel(
                         visible = state.settingsVisible,
                         scope = state.entryTitle,
@@ -529,6 +578,7 @@ internal fun BookDocumentReaderScreen(
                             onSettingsVisibilityChange(false)
                             tools.startArranging()
                         },
+                        arrangeToolsReach = stringResource(MR.strings.viewer_setting_for_every_book),
                         sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->
                             mapOf(
                                 BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to
@@ -543,6 +593,16 @@ internal fun BookDocumentReaderScreen(
                             ),
                         ),
                         snackbarHostState = settingsSnackbarHostState,
+                        menuItems = { close ->
+                            DropdownMenuItem(
+                                label = stringResource(MR.strings.pref_book_text_rules),
+                                onClick = {
+                                    close()
+                                    host.onOpenTextRules()
+                                },
+                                icon = MaterialSymbols.Rounded.EditNote,
+                            )
+                        },
                     ) { section, sharedRows ->
                         when (section) {
                             ReaderSettingsSection.Reading -> BookDocumentReaderPagingSettings(
@@ -582,11 +642,12 @@ internal fun BookDocumentReaderScreen(
             if (bookSearchVisible) {
                 BookDocumentBookSearchSheet(
                     query = search.query.orEmpty(),
+                    oneChapter = state.hasOneChapter,
                     bookSearch = bookSearch,
                     onResultClick = { result ->
                         bookSearchVisible = false
                         search.showResult(result)?.let(onRevealSearchMatch)
-                            ?: currentOnNavigationSelected(result.target)
+                            ?: onBookSearchResultSelected(result.target)
                     },
                     onDismissRequest = { bookSearchVisible = false },
                 )
@@ -596,7 +657,7 @@ internal fun BookDocumentReaderScreen(
                 val target = pendingNavigation ?: return@LaunchedEffect
                 if (state.navigationVisible) return@LaunchedEffect
                 withFrameNanos { }
-                focusManager.clearFocus(force = true)
+                leaveText()
                 withFrameNanos { }
                 pendingNavigation = null
                 currentOnNavigationSelected(target)

@@ -21,7 +21,8 @@ data class AutomaticBackupContents(
         fun decode(value: String): AutomaticBackupContents {
             val (flags, excluded) = value.split(';', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             val array = flags.split(',').map { it == "1" }.toBooleanArray()
-            if (array.size != BackupOptions().asBooleanArray().size) return AutomaticBackupContents()
+            // More flags than there are options is what older versions stored, not a damaged value
+            if (array.size < BackupOptions().asBooleanArray().size) return AutomaticBackupContents()
             return AutomaticBackupContents(
                 options = BackupOptions.fromBooleanArray(array, null),
                 excludedProfileIds = excluded.split(',').mapNotNull(String::toLongOrNull).toSet(),

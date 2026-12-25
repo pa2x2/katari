@@ -11,6 +11,7 @@ import app.katari.entry.interactions.child.resolve
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.ChapterRow
@@ -28,7 +29,12 @@ data class EntryReaderNavigationRow<T>(
     val read: Boolean? = null,
     val bookmark: Boolean = false,
     val progressLabel: EntryChildProgressLabel? = null,
+    /** Set while the listed chapters are in several languages. */
+    val language: String? = null,
+    /** Set while the listed chapters come from several groups, whose releases of one chapter otherwise look alike. */
+    val scanlator: String? = null,
     val depth: Int = 0,
+    val hasMusic: Boolean = false,
 )
 
 /** Shared table-of-contents surface for built-in readers. */
@@ -67,10 +73,14 @@ fun <T> EntryReaderNavigationSheet(
                             onItemClick(row.item)
                             onDismissRequest()
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = (if (selected) Modifier.firstKeyLandsHere() else Modifier).fillMaxWidth(),
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
+                        scanlator = row.scanlator,
+                        language = row.language,
                         selected = selected,
                         depth = row.depth,
+                        hasMusic = row.hasMusic,
+                        wholeTitle = true,
                         trailing = if (selected) {
                             {
                                 Icon(

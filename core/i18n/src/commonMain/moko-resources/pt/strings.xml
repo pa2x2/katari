@@ -96,7 +96,6 @@
     <string name="show_chapter_number">Número do capítulo</string>
     <string name="sort_by_source">Por fonte</string>
     <string name="download_unread">Não lidos</string>
-    <string name="confirm_delete_chapters">Tem certeza de que deseja eliminar os capítulos selecionados?</string>
     <string name="completed">Completo</string>
     <string name="title">Título</string>
     <string name="chapters">Capítulos</string>
@@ -135,8 +134,6 @@
     <string name="ext_installing">A instalar</string>
     <string name="ext_installed">Instalado</string>
     <string name="action_uninstall">Desinstalar</string>
-    <string name="untrusted_extension">Extensão não confiável</string>
-    <string name="untrusted_extension_message">Esta extensão maliciosa pode ler qualquer credenciais de sessão guardadas ou executar código arbitrário. \n \nAo confiar neste extensão, você aceita estes riscos.</string>
     <string name="pref_crop_borders">Cortar bordas</string>
     <string name="pref_custom_color_filter">Filtro de cor personalizado</string>
     <string name="pref_read_with_volume_keys_inverted">Inverter teclas de volume</string>
@@ -180,7 +177,6 @@
     <string name="transition_no_next">Não há próximo capítulo</string>
     <string name="transition_no_previous">Não há capítulo anterior</string>
     <string name="transition_pages_loading">A carregar páginas…</string>
-    <string name="transition_pages_error">Falha ao carregar páginas: %1$s</string>
     <string name="migration_dialog_what_to_include">Selecione dados para incluir</string>
     <string name="action_copy">Copiar</string>
     <string name="notification_cover_update_failed">Falha ao atualizar a capa</string>
@@ -199,7 +195,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="ext_obsolete">Obsoleto</string>
     <string name="pref_date_format">Formato da data</string>
     <string name="paused">Pausado</string>
     <string name="label_more">Mais</string>
@@ -279,7 +274,6 @@
     <string name="tapping_inverted_horizontal">Horizontal</string>
     <string name="tapping_inverted_none">Nenhum</string>
     <string name="loader_not_implemented_error">Fonte não encontrada</string>
-    <string name="unknown_author">Autor desconhecido</string>
     <string name="requires_app_restart">Requer reinício da app para ter efeito</string>
     <string name="label_network">Rede</string>
     <string name="whats_new">Novidades</string>
@@ -299,11 +293,8 @@
     <string name="action_set_as_default">Definir como padrão</string>
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="action_search_settings">Definições de pesquisa</string>
-    <string name="manga_from_library">Da biblioteca</string>
-    <string name="pref_incognito_mode_summary">Pausa histórico de leitura</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Eliminar histórico</string>
-    <string name="clear_history_confirmation">Tem a certeza? Todo o histórico será perdido.</string>
     <string name="clear_history_completed">Histórico eliminado</string>
     <string name="action_next_page">Página seguinte</string>
     <string name="action_previous_page">Página anterior</string>
@@ -367,7 +358,6 @@
     <string name="pref_dark_theme_pure_black">Modo escuro preto puro</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="information_empty_category_dialog">Ainda não tens nenhuma categoria.</string>
-    <string name="error_no_match">Nenhuma correspondência encontrada</string>
     <string name="source_unsupported">Fonte não é suportada</string>
     <string name="getting_started_guide">Guia de introdução</string>
     <string name="theme_tealturquoise">Azul-petróleo e Turquesa</string>
@@ -415,22 +405,16 @@
     <string name="pref_landscape_zoom">Ampliar imagem horizontal</string>
     <string name="update_check_open">Abrir no GitHub</string>
     <string name="error_saving_picture">Erro ao guardar a imagem</string>
-    <string name="action_sort_last_manga_update">Última verificação da atualização</string>
     <string name="action_sort_unread_count">Contagem de não lidos</string>
     <string name="empty_screen">Bem, isto é estranho</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível repor as definições do leitor</string>
-    <string name="pref_reset_viewer_flags_success">Todas as definições do leitor reiniciadas</string>
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="pref_reset_viewer_flags">Repor as definições do leitor por série</string>
-    <string name="pref_reset_viewer_flags_summary">Repõe o modo de leitura e orientação de todas as séries</string>
     <string name="multi_lang">Multi</string>
-    <string name="delete_category_confirmation">Deseja eliminar a categoria \"%s\"?</string>
-    <string name="delete_category">Eliminar categoria</string>
     <string name="internal_error">InternalError: Verifique registos de falhas para mais informações</string>
     <string name="are_you_sure">Tem a certeza?</string>
     <string name="updates_last_update_info">Última atualização da biblioteca: %s</string>
     <string name="appwidget_updates_description">Veja os seus itens da biblioteca atualizados recentemente</string>
-    <string name="remove_manga">Está prestes a remover \"%s\" da sua biblioteca</string>
     <string name="theme_tidalwave">Maremoto</string>
     <string name="pref_app_language">Idioma da aplicação</string>
     <string name="description_placeholder">Sem descrição</string>
@@ -442,7 +426,6 @@
     <string name="pref_user_agent_string">Cadeia de agente de utilizador padrão</string>
     <string name="not_installed">Não instalado</string>
     <string name="custom_cover">Capa personalizada</string>
-    <string name="action_remove_everything">Remover tudo</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="popular">Famoso</string>
     <string name="action_search_hint">Pesquisar…</string>
@@ -457,7 +440,6 @@
     <string name="updates_last_update_info_just_now">Agora mesmo</string>
     <string name="crash_screen_restart_application">Reinicie o aplicativo</string>
     <string name="crash_screen_title">Ops!</string>
-    <string name="pref_browse_summary">Fontes, extensões, pesquisa global</string>
     <string name="pref_backup_summary">Backups manuais e automáticos</string>
     <string name="hour_short">%dh</string>
     <string name="pref_skip_dupe_chapters">Pular capítulos duplicados</string>
@@ -528,10 +510,8 @@
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>
     <string name="action_move_to_bottom_all_for_series">Mover série para o fim</string>
     <string name="pref_onboarding_guide">Guia de introdução</string>
-    <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="library_sync_complete">Sincronização da biblioteca finalizada</string>
-    <string name="manga_interval_expected_update">Novos capítulos com previsão de serem lançados em torno de %1$s, verificando em torno de cada %2$s.</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>
     <string name="action_view_upcoming">Exibir as próximas atualizações</string>
     <string name="label_upcoming">A seguir</string>
@@ -561,7 +541,6 @@
     <string name="action_webview_close_tab">Fechar guia</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_monochrome">Monocromático</string>
-    <string name="pref_display_images_description">Renderizar imagens em descrições de mangá</string>
     <string name="pref_behavior">Comportamento</string>
     <string name="pref_disallow_non_ascii_filenames">Não permitir nomes de ficheiros não ASCII</string>
     <string name="pref_flash_duration">Duração do flash</string>
@@ -575,7 +554,6 @@
     <string name="library_list">Lista da biblioteca</string>
     <string name="library_exported">Biblioteca Exportada</string>
     <string name="clear_database_text">Está prestes a remover entradas da base de dados</string>
-    <string name="pref_incognito_mode_extension_summary">Pausar histórico de leitura para extensão</string>
     <string name="possible_duplicates_title">Possíveis duplicatas</string>
     <string name="download_bookmarked">Favoritos</string>
     <string name="notes_placeholder">Gostou da parte onde…</string>

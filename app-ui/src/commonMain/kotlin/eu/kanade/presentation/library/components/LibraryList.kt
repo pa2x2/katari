@@ -1,21 +1,24 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibraryPinnedDisplayStyle
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 internal fun LibraryList(
@@ -28,6 +31,7 @@ internal fun LibraryList(
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
     order: LibraryPageOrder?,
+    end: (@Composable () -> Unit)?,
 ) {
     val listState = rememberLazyListState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
@@ -62,9 +66,9 @@ internal fun LibraryList(
             RowGroupItem(
                 position = RowGroupPosition.of(index, regularItems.size),
                 modifier = if (displaySettings.pinnedDisplayStyle == LibraryPinnedDisplayStyle.TonalGroup) {
-                    Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    itemMotion(fades = false)
                 } else {
-                    Modifier.animateItem(placementSpec = null)
+                    itemMotion(moves = false)
                 },
             ) {
                 LibraryListEntry(
@@ -75,6 +79,11 @@ internal fun LibraryList(
                     isContinueReadingAvailable = isContinueReadingAvailable,
                     displaySettings = displaySettings,
                 )
+            }
+        }
+        if (end != null) {
+            item(key = LIBRARY_END_KEY, contentType = LIBRARY_END_KEY) {
+                Box(itemMotion().padding(horizontal = KatariTheme.spacing.contentInset)) { end() }
             }
         }
     }

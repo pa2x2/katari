@@ -18,29 +18,27 @@ import app.katari.icons.materialsymbols.rounded.SkipNext
 import app.katari.icons.materialsymbols.rounded.Warning
 import app.katari.library.update.report.LibraryUpdateReport
 import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.library.update.report.components.ActionChips
+import eu.kanade.presentation.library.update.report.components.FailedRow
+import eu.kanade.presentation.library.update.report.components.FailingRepeatedlyRow
 import eu.kanade.presentation.library.update.report.components.FailingSourceGroup
 import eu.kanade.presentation.library.update.report.components.NewChaptersRow
-import eu.kanade.presentation.library.update.report.components.PauseChip
 import eu.kanade.presentation.library.update.report.components.PausedSourceGroup
 import eu.kanade.presentation.library.update.report.components.ReportProgressCard
-import eu.kanade.presentation.library.update.report.components.ReportRow
 import eu.kanade.presentation.library.update.report.components.ReportRunNote
 import eu.kanade.presentation.library.update.report.components.ReportSectionHeader
+import eu.kanade.presentation.library.update.report.components.RetryAllButton
 import eu.kanade.presentation.library.update.report.components.SharedFailureGroup
+import eu.kanade.presentation.library.update.report.components.checkedSeparatelySection
 import eu.kanade.presentation.library.update.report.components.foldedSection
 import eu.kanade.presentation.library.update.report.components.reasonGroups
 import eu.kanade.presentation.library.update.report.components.reasonSection
-import eu.kanade.presentation.library.update.report.components.withRecheck
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportViewModel
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -79,6 +77,12 @@ fun LibraryUpdateReportContent(
                 ReportProgressCard(update = update, onStop = actions.onStopUpdate)
             }
         }
+        report.checkedSeparately?.let { separate ->
+            checkedSeparatelySection(separate, state, actions)
+            item(key = "header-run") {
+                RowGroupHeader(text = stringResource(MR.strings.library_update_report_last_update))
+            }
+        }
         item(key = "header") {
             ReportRunNote(report.run, report.checked)
         }
@@ -97,47 +101,8 @@ fun LibraryUpdateReportContent(
             val cardSize = repeatedSources.size + report.failingRepeatedly.size
             failingSourceItems("failing", repeatedSources, cardSize, state, actions)
             itemsIndexed(report.failingRepeatedly, key = { _, it -> "failing-${it.entry.id}" }) { index, item ->
-                val webView = state.webViews[item.entry.id]
-                val migration = state.migrations[item.entry.id]
                 RowGroupItem(position = RowGroupPosition.of(repeatedSources.size + index, cardSize)) {
-                    ReportRow(
-                        entry = item.entry,
-                        title = item.entry.title,
-                        sourceName = sourceNameOf(item.entry),
-                        subtitle = item.withRecheck(
-                            pluralStringResource(
-                                MR.plurals.library_update_report_failed_in_a_row,
-                                item.status.consecutiveFailures,
-                                item.status.error ?: stringResource(MR.strings.unknown_error),
-                                item.status.consecutiveFailures,
-                            ),
-                        ),
-                        isError = true,
-                        onClick = { actions.onClickEntry(item.entry) },
-                        actions = {
-                            ActionChips {
-                                val onMigrate = actions.onMigrate
-                                if (migration != null && onMigrate != null) {
-                                    AssistChip(
-                                        label = stringResource(MR.strings.action_migrate),
-                                        onClick = { onMigrate(listOf(migration)) },
-                                    )
-                                }
-                                val onWebView = actions.onWebView
-                                if (webView != null && onWebView != null) {
-                                    AssistChip(
-                                        label = stringResource(MR.strings.action_web_view),
-                                        onClick = { onWebView(item.entry, webView) },
-                                    )
-                                }
-                                PauseChip(
-                                    paused = item.entry.id in state.pausedEntryIds,
-                                    label = stringResource(MR.strings.action_pause),
-                                    onPausedChange = { actions.onSetPaused(item.entry, it) },
-                                )
-                            }
-                        },
-                    )
+                    FailingRepeatedlyRow(item, state, actions)
                 }
             }
         }
@@ -157,14 +122,7 @@ fun LibraryUpdateReportContent(
                     isError = true,
                     // A single row already retries everything it stands for.
                     trailing = if (cardSize > 1) {
-                        {
-                            Button(
-                                label = stringResource(MR.strings.library_update_report_retry_all),
-                                onClick = { actions.onRetry(failedEntries) },
-                                style = ButtonStyle.Text,
-                                size = ButtonSize.Small,
-                            )
-                        }
+                        { RetryAllButton(onClick = { actions.onRetry(failedEntries) }) }
                     } else {
                         null
                     },
@@ -180,23 +138,7 @@ fun LibraryUpdateReportContent(
             failingSourceItems("failed", failedSources, cardSize, state, actions, offset = sharedRows)
             itemsIndexed(report.failed, key = { _, it -> "failed-${it.entry.id}" }) { index, item ->
                 RowGroupItem(position = RowGroupPosition.of(sharedRows + failedSources.size + index, cardSize)) {
-                    ReportRow(
-                        entry = item.entry,
-                        title = item.entry.title,
-                        sourceName = sourceNameOf(item.entry),
-                        subtitle = item.withRecheck(
-                            item.status.error ?: stringResource(MR.strings.unknown_error),
-                        ),
-                        isError = true,
-                        onClick = { actions.onClickEntry(item.entry) },
-                        trailing = {
-                            IconButton(
-                                icon = MaterialSymbols.Rounded.Refresh,
-                                contentDescription = stringResource(MR.strings.action_retry),
-                                onClick = { actions.onRetry(listOf(item.entry)) },
-                            )
-                        },
-                    )
+                    FailedRow(item, sourceNameOf(item.entry), actions)
                 }
             }
         }
@@ -301,7 +243,7 @@ fun LibraryUpdateReportContent(
 }
 
 /** Sources whose entries failed alike, as rows of their section's card of [cardSize] rows from the [offset]th on. */
-private fun LazyListScope.failingSourceItems(
+internal fun LazyListScope.failingSourceItems(
     key: String,
     sources: List<LibraryUpdateReport.FailingSource>,
     cardSize: Int,

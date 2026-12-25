@@ -79,8 +79,6 @@
     <string name="ext_trust">Веруј</string>
     <string name="ext_untrusted">Неповерљиво</string>
     <string name="action_uninstall">Обриши</string>
-    <string name="untrusted_extension">Неповерљив додатак</string>
-    <string name="untrusted_extension_message">Овај додатак је потписан са непоузданим сертификатом и није активиран. \n \nЗлонамерни додатак може прочитати све податке за пријаву или извршити произвољни код. \n \nВерујући овом сертификату прихватате ове ризике.</string>
     <string name="pref_show_page_number">Прикажи број странице</string>
     <string name="pref_crop_borders">Исеци крајеве</string>
     <string name="pref_custom_brightness">Подесиво осветљење</string>
@@ -155,7 +153,6 @@
     <string name="show_chapter_number">Број поглавља</string>
     <string name="sort_by_source">Према извору</string>
     <string name="download_unread">Непрочитано</string>
-    <string name="confirm_delete_chapters">Да ли сте сигурни да желите да обришете следећа поглавља?</string>
     <string name="action_open_in_web_view">Отвори у WebView</string>
     <string name="pref_skip_read_chapters">Прескочи поглавља означена као прочитана</string>
     <string name="filter_mode_multiply">Помножи</string>
@@ -185,7 +182,6 @@
     <string name="information_no_recent">Нема недавних ажурирања</string>
     <string name="information_no_downloads">Нема преузимања</string>
     <string name="label_sources">Извори</string>
-    <string name="ext_obsolete">Застарело</string>
     <string name="secure_screen_summary">Сакриј приказ апликације приликом пребацивања између апликација и онемогући снимке екрана</string>
     <string name="lock_with_biometrics">Захтевај закључавање</string>
     <string name="action_move_to_bottom">Премести на дно</string>
@@ -203,7 +199,6 @@
     <string name="migration_dialog_what_to_include">Изаберите податке које желите да укључите</string>
     <string name="recent_manga_time">Погл. %1$s - %2$s</string>
     <string name="updating_library">Ажурирање колекције</string>
-    <string name="transition_pages_error">Учитавање страница није успело: %1$s</string>
     <string name="transition_pages_loading">Учитавање страница…</string>
     <string name="transition_no_previous">Нема претходног поглавља</string>
     <string name="transition_no_next">Нема следећег поглавља</string>
@@ -303,7 +298,6 @@
     <string name="nav_zone_right">Десно</string>
     <string name="nav_zone_next">След.</string>
     <string name="pref_verbose_logging">Детаљно извештавање</string>
-    <string name="pref_incognito_mode_summary">Зауставља праћење историје читања</string>
     <string name="tabs_header">Картице</string>
     <string name="local_filter_order_by">Поређај по</string>
     <string name="label_network">Мрежа</string>
@@ -311,7 +305,6 @@
     <string name="pref_refresh_library_covers">Освежи омоте у колекцији</string>
     <string name="whats_new">Шта је ново</string>
     <string name="notification_incognito_text">Деактивирај инкогнито мод</string>
-    <string name="manga_from_library">Из колекције</string>
     <string name="action_global_search_query">Претражи „%1$s” глобално</string>
     <string name="no_pinned_sources">Немате закачених извора</string>
     <string name="chapter_not_found">Поглавље није пронађено</string>
@@ -343,11 +336,9 @@
     <string name="pref_hide_threshold">Осетљивост за сакривање менија при померању</string>
     <string name="automatic_background">Аутоматски</string>
     <string name="licenses">Лиценце отвореног кода</string>
-    <string name="error_no_match">Ништа није пронађено</string>
     <string name="pref_dual_page_split">Раздели широке странице</string>
     <string name="none">Ништа</string>
     <string name="date">Датум</string>
-    <string name="unknown_author">Непознат аутор</string>
     <string name="file_picker_error">Није пронађен програм за бирање датотека</string>
     <string name="channel_errors">Грешке</string>
     <string name="chapter_settings">Подешавања поглавља</string>
@@ -395,7 +386,6 @@
     <string name="loader_not_implemented_error">Извор није пронађен</string>
     <string name="pref_clear_history">Избриши историју</string>
     <string name="clear_history_completed">Историја је избрисана</string>
-    <string name="clear_history_confirmation">Да ли сте сигурни? Цела историја ће бити изгубљена.</string>
     <string name="migration_help_guide">Водич за миграцију извора</string>
     <string name="ext_update_all">Ажурирај све</string>
     <string name="extension_api_error">Преузимање листе додатака није успело</string>
@@ -417,10 +407,8 @@
     <string name="pref_clear_webview_data">Обриши податке WebView-a</string>
     <string name="webview_data_deleted">Подаци WebView-a су обрисани</string>
     <string name="pref_reader_summary">Режим читања, дисплеј, навигација</string>
-    <string name="pref_browse_summary">Извори, додаци, глобална претрага</string>
     <string name="pref_backup_summary">Ручне и аутоматске резервне копије</string>
     <string name="copied_to_clipboard_plain">Копирано</string>
-    <string name="pref_reset_viewer_flags_success">Сва подешавања читача су ресетована</string>
     <string name="not_installed">Није инсталирано</string>
     <string name="appwidget_unavailable_locked">Виџет није доступан када је омогућено закључавање апликације</string>
     <string name="updates_last_update_info">Последње ажурирање колекције било је: %s</string>
@@ -444,19 +432,13 @@
     <string name="internal_error">InternalError: Провери записнике о прекиду програма за даље информације</string>
     <string name="pref_skip_dupe_chapters">Прескочи дупликатска поглавља</string>
     <string name="multi_lang">Више језика</string>
-    <string name="pref_reset_viewer_flags_summary">Ресетуј режим читања и оријентацију свих серија</string>
     <string name="popular">Популарно</string>
     <string name="network_not_metered">Само на мрежи без ограничења</string>
     <string name="error_user_agent_string_invalid">Неважећи низ корисничког агента</string>
     <string name="pref_reset_viewer_flags_error">Није могуће ресетовати подешавања читача</string>
-    <string name="remove_manga">Управо ћете уклонити \"%s\" из своје колекције</string>
     <string name="appwidget_updates_description">Погледај твоје недавно ажуриране наслове у колекцији</string>
     <string name="pref_invalidate_download_cache">Поништи индекс преузимања</string>
     <string name="action_sort_unread_count">Број непрочитаних</string>
-    <string name="action_sort_last_manga_update">Последња провера ажурирања</string>
-    <string name="delete_category">Обриши категорију</string>
-    <string name="delete_category_confirmation">Желиш ли обрисати категорију \"%s\"?</string>
-    <string name="action_remove_everything">Уклони све</string>
     <string name="crash_screen_title">Упс!</string>
     <string name="crash_screen_restart_application">Поново покрени апликацију</string>
     <string name="action_search_hint">Претражи…</string>
@@ -492,11 +474,9 @@
     <string name="pref_relative_format">Релативне временске ознаке</string>
     <string name="pref_relative_format_summary">„%1$s” уместо „%2$s”</string>
     <string name="pref_storage_location">Место складиштења</string>
-    <string name="ext_revoke_trust">Опозови поверење непознатим екстензијама</string>
     <string name="scanlator">Аматерски преводилац</string>
     <string name="no_scanlators_found">Ниједан аматерски преводилац није пронађен</string>
     <string name="exclude_scanlators">Не укључуј аматерске преводиоце</string>
-    <string name="manga_interval_expected_update">Предвиђа се да ће нова поглавља изаћи за %1$s, проверава се сваких %2$s.</string>
     <string name="manga_interval_expected_update_soon">Ускоро</string>
     <string name="onboarding_storage_action_select">Изабери путању</string>
     <string name="onboarding_action_finish">Започни</string>

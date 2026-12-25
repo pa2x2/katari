@@ -11,17 +11,18 @@ import app.katari.library.search.librarySearchQuery
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import eu.kanade.domain.source.service.SourcePreferences
-import eu.kanade.presentation.entry.components.mergedSourceNames
-import eu.kanade.tachiyomi.source.getDisplayNameForEntryInfo
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.runningFold
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
@@ -30,7 +31,9 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.mergeKind
+import tachiyomi.domain.entry.service.mergedTitleCount
 import tachiyomi.domain.source.model.SourceDisplayInfo
+import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 
 /**
@@ -49,7 +52,7 @@ class EntryMembers(
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryMergeMetadataRefreshFeature: EntryMergeMetadataRefreshFeature,
     private val sourceManager: SourceManager,
-    private val sourcePreferences: SourcePreferences,
+    private val sourceNames: SourceInfoNames,
 ) {
 
     @AssistedFactory
@@ -95,13 +98,28 @@ class EntryMembers(
                     getEntryWithChapters.subscribe(target, bypassMerge = false).map { (mergedEntry, chapters) ->
                         MergedEntrySummary(
                             entry = mergedEntry,
-                            titleCount = editor.entries.size,
+                            titleCount = mergedEntry.mergedTitleCount(editor.entries.size),
                             chapterCount = chapters.size,
                         )
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The id the merged entry shows under from now on, each time this title stops being the one it shows under, on this
+     * device or another: another title took over as the main one, or this title, in no merge before, joined one under
+     * another main title. Never on a title opened on its own, or on one that wasn't the main title.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun mainTitleTakeovers(): Flow<Long> {
+        if (bypassMerge) return emptyFlow()
+        return getEntry.subscribe(entryId)
+            .flatMapLatest(entryMergeFeature::observeExisting)
+            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id ?: entryId }
+            .runningFold<Long?, Pair<Long?, Long?>>(null to null) { (_, previous), mainId -> previous to mainId }
+            .mapNotNull { (previous, mainId) -> mainId.takeIf { previous == entryId && it != entryId } }
     }
 
     suspend fun displayedIds(): List<Long> {
@@ -133,25 +151,24 @@ class EntryMembers(
         }
         val membersById = editor?.entries.orEmpty().associateBy { it.entry.id }
         val members = memberIds.mapNotNull { memberId -> membersById[memberId]?.entry ?: entry(memberId) }
-        val sources = members.ifEmpty { listOf(entry) }
+        val shown = members.ifEmpty { listOf(entry) }
+        val sources = shown
             .map(Entry::source)
             .distinct()
             .map(sourceManager::getDisplayInfo)
-        val sourceNameById = sources.associate { it.id to it.getDisplayNameForEntryInfo(sourcePreferences) }
-        val sourceName = mergedSourceNames(sourceNameById.values.toList())
+        val sourceNameByMemberId = shown.associate { it.id to sourceNames.of(it) }
+        val sourceName = sourceNames.of(entry)
         val mergeTargetId = mergeTargetId(editor, entry)
+        val missingSourceIds = sources.filter(SourceDisplayInfo::isMissing).map(SourceDisplayInfo::id)
         return EntryMembersPresentation(
             sourceName = sourceName,
             sourceSearchQuery = sources.singleOrNull()?.librarySearchQuery() ?: sourceName,
             isMultiSource = sources.size > 1,
-            isSourceMissing = sources.any(SourceDisplayInfo::isMissing),
+            missingSourceByMemberId = shown.filter { it.source in missingSourceIds }.associate { it.id to it.source },
+            contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
-            memberTitleById = members.associate { it.id to it.displayTitle },
-            memberSourceNameById = if (sources.size > 1) {
-                members.associate { it.id to sourceNameById.getValue(it.source) }
-            } else {
-                emptyMap()
-            },
+            memberTitleById = members.associate { it.id to entryMergeNavigationFeature.ownTitle(it) },
+            memberSourceNameById = if (sources.size > 1) sourceNameByMemberId else emptyMap(),
             mergeTargetId = mergeTargetId,
             mergeGroupMemberIds = mergeGroupMemberIds,
             mergeKind = members.find { it.id == mergeTargetId }?.mergeKind(members) ?: MergeKind.PARTS,
@@ -180,7 +197,7 @@ class EntryMembers(
             // A merged entry from a source holds no chapters; its members are in the merge already
             !memberEntry.initialized || (
                 !memberEntry.mergedBySource &&
-                    entryChapterRepository.getChaptersByEntryIdAwait(memberEntry.id, applyScanlatorFilter = false)
+                    entryChapterRepository.getChaptersByEntryIdAwait(memberEntry.id, leaveOutHidden = false)
                         .isEmpty()
                 )
         }
@@ -214,11 +231,14 @@ class EntryMembers(
 }
 
 data class EntryMembersPresentation(
+    /** The entry's own source, which for a merged entry is its main title's. */
     val sourceName: String,
     val sourceSearchQuery: String,
     val isMultiSource: Boolean,
-    /** Whether any member's source is missing, not just the visible entry's. */
-    val isSourceMissing: Boolean,
+    /** The source of each shown member whose source is missing. */
+    val missingSourceByMemberId: Map<Long, Long>,
+    /** The highest rating the shown members' sources gave; null while none gave one. */
+    val contentRating: EntryContentRating?,
     val memberIds: ImmutableList<Long>,
     val memberTitleById: Map<Long, String>,
     val memberSourceNameById: Map<Long, String>,

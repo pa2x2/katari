@@ -11,10 +11,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.enhancement.ui.preset.displayName
 import app.katari.enhancement.ui.preset.nameFrom
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -42,15 +44,17 @@ import eu.kanade.tachiyomi.ui.video.player.server.playingServer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What the watch screen shows over the video about its state: loading until the first frame with the server it opens,
  * the held speed boost, a zoom, episode and source switching (an episode change can be cancelled there), a failed
- * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, an upscaling
- * that drops frames with its lighter one, the engine's notices, a playback error, a switch that failed, the subtitle
- * timing and the first-run gesture guide, which waits for a frame and steps aside for a problem screen.
+ * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, a watched episode
+ * that went on from its place with Start over, an upscaling that drops frames with its lighter one, the engine's notices,
+ * a playback error, a switch that failed, the subtitle timing and the first-run gesture guide, which waits for a frame
+ * and steps aside for a problem screen.
  * [heldPlaybackSpeed] is the speed playing while the viewer holds it, otherwise null. [positionMs] is the playback
  * position now.
  */
@@ -67,7 +71,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     endScreenVisible: Boolean,
     seekStepSeconds: Int,
     markerSkip: VideoPlayerMarkerSkip,
-    onUndoSkip: (Long) -> Unit,
+    onSeek: (Long) -> Unit,
     positionMs: () -> Long,
 ) {
     val scope = rememberCoroutineScope()
@@ -78,9 +82,10 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             episodeName = videoPlayerEpisodeLine(
                 current.entryTitle,
                 current.memberTitle,
-                current.chapterName,
-                current.childWindow.current.chapterNumber,
+                current.episodeName,
+                current.childWindow.current.numberLabel,
             ),
+            onOpenTitle = host.onOpenEntry,
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)
                 ?: VideoPlayerViewModel.LoadingStep.Opening(server = playingServer(playbackData)?.label),
@@ -134,9 +139,12 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         val choices = episodeChange.choices
         val sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { episodePickerVisible = true } }
         val signIn = episodeChange.problem.signInAction()
+        val fix = episodeChange.problem.missingSource?.let {
+            missingSourceFix(it, onFixed = viewModel::retryEpisodeChange)
+        }
         VideoPlayerEpisodeChangeError(
             episodeName = episodeChange.episodeName,
-            title = problemTitle(episodeChange.problem),
+            title = problemTitle(episodeChange.problem, fix),
             explanation = problemExplanation(
                 cause = episodeChange.problem.cause,
                 choice = sourceChoice?.choice,
@@ -144,8 +152,10 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                     .filter { it.key in episodeChange.failedServerKeys }
                     .map { it.label },
                 signsIn = signIn != null,
+                fix = fix,
             ),
             onSignIn = signIn,
+            fix = fix,
             sourceChoice = sourceChoice,
             onDismiss = viewModel::dismissEpisodeChange,
             onOpenWebView = episodeChange.webView?.let { webView ->
@@ -228,7 +238,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             actionLabel = stringResource(MR.strings.action_undo),
             onAction = {
                 markerSkip.dismissSkipped()
-                onUndoSkip(skipped.fromMs)
+                onSeek(skipped.fromMs)
             },
             onDismiss = markerSkip::dismissSkipped,
         )
@@ -263,6 +273,39 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         )
     }
 
+    val watchedPlaceMs = current.watchedPlaceMs?.takeUnless { ui.watchedPlaceSeen || ui.startupOverlayVisible }
+    if (watchedPlaceMs != null) {
+        LaunchedEffect(watchedPlaceMs) {
+            delay(WATCHED_PLACE_NOTICE_MS)
+            ui.watchedPlaceSeen = true
+        }
+    }
+    if (
+        watchedPlaceMs != null &&
+        resetUndo == null &&
+        skipped == null &&
+        serverNotice == null &&
+        current.switchFailure == null &&
+        engine.notice == null &&
+        engine.problem == null &&
+        !isInPictureInPictureMode &&
+        !ui.subtitleEditorVisible
+    ) {
+        VideoPlayerNoticePill(
+            label = stringResource(
+                MR.strings.anime_playback_continued_from,
+                formatPlaybackTimestamp(watchedPlaceMs),
+            ),
+            modifier = Modifier.align(Alignment.TopCenter),
+            actionLabel = stringResource(MR.strings.action_start_over),
+            onAction = {
+                ui.watchedPlaceSeen = true
+                onSeek(0L)
+            },
+            onDismiss = { ui.watchedPlaceSeen = true },
+        )
+    }
+
     val lighterUpscaling = ui.lighterUpscaling
     if (lighterUpscaling != null) {
         LaunchedEffect(lighterUpscaling) {
@@ -272,6 +315,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
     if (
         lighterUpscaling != null &&
+        watchedPlaceMs == null &&
         resetUndo == null &&
         skipped == null &&
         serverNotice == null &&
@@ -373,6 +417,8 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 episodeChange is VideoPlayerViewModel.EpisodeChange.Failed ||
                 serverNotice != null ||
                 skipped != null ||
+                resetUndo != null ||
+                watchedPlaceMs != null ||
                 lighterUpscaling != null ||
                 engine.notice != null ||
                 engine.problem != null ||
@@ -405,6 +451,7 @@ private const val SERVER_NOTICE_MS = 8_000L
 private const val LIGHTER_UPSCALING_NOTICE_MS = 8_000L
 private const val SWITCH_FAILURE_MS = 8_000L
 private const val RESET_NOTICE_MS = 8_000L
+private const val WATCHED_PLACE_NOTICE_MS = 8_000L
 
 /**
  * The framing the picture pill shows: a gesture's preview, held a moment after it is saved so that a step the keys

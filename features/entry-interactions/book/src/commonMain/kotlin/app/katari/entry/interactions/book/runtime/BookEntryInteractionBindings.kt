@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.runtime
 
+import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.book.content.BookMaterializationStore
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPreferences
 import app.katari.entry.interactions.book.download.BookDownloadCache
@@ -15,6 +16,7 @@ import app.katari.entry.interactions.book.reader.BookReaderSessionRegistry
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
 import app.katari.entry.interactions.runtime.EntryTypeKey
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -28,6 +30,7 @@ import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 
 /**
@@ -94,6 +97,9 @@ object BookEntryInteractionBindings {
         materializationStore: BookMaterializationStore,
         downloadCache: BookDownloadCache,
         mediaSession: BookMediaSessionProcessor,
+        sourceErrors: SourceErrorMessages,
+        missingSources: ViewedMissingSources,
+        context: PlatformContext,
         documentReaderPreferences: BookDocumentReaderPreferences,
     ): BookReaderSessionFactory = BookReaderSessionFactory(
         entryRepository = entryRepository,
@@ -107,6 +113,9 @@ object BookEntryInteractionBindings {
         materializationStore = materializationStore,
         downloadCache = downloadCache,
         mediaSession = mediaSession,
+        sourceErrors = sourceErrors,
+        missingSources = missingSources,
+        context = context,
         textRules = { documentReaderPreferences.textRules.get() },
     )
 }

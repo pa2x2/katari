@@ -27,9 +27,9 @@ internal enum class ChapterNavigatorType {
 @Composable
 internal fun ChapterNavigator(
     type: ChapterNavigatorType,
-    onNextChapter: () -> Unit,
+    onNextChapter: (() -> Unit)?,
     enabledNext: Boolean,
-    onPreviousChapter: () -> Unit,
+    onPreviousChapter: (() -> Unit)?,
     enabledPrevious: Boolean,
     currentPage: Int,
     totalPages: Int,

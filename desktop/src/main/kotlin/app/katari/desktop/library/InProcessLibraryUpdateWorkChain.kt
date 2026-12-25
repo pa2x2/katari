@@ -45,8 +45,8 @@ class InProcessLibraryUpdateWorkChain(
         return work.currentWorks(WORK_NAME).map { it.toChained(progress) }
     }
 
-    override suspend fun append(input: LibraryUpdateInput) {
-        work.enqueue(
+    override suspend fun append(input: LibraryUpdateInput): String {
+        return work.enqueue(
             WORK_NAME,
             ExistingWorkPolicy.Append,
             InProcessWorkRequest(resumeAs = WORK_NAME, input = input.encode()) { run ->
@@ -74,7 +74,7 @@ class InProcessLibraryUpdateWorkChain(
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
-        LibraryUpdateInput.profileIdOf(input)?.let { append(LibraryUpdateInput.decode(input, it)) }
+        LibraryUpdateInput.profileIdOf(input)?.let { val _ = append(LibraryUpdateInput.decode(input, it)) }
     }
 
     private fun InProcessWorkInfo.toChained(progress: Map<String, LibraryUpdateProgress>) = ChainedLibraryUpdate(

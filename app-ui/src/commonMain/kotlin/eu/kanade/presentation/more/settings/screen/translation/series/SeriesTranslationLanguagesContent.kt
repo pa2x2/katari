@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.DeleteSweep
@@ -27,7 +28,6 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.translation.ui.presentation.language.TranslationDirectionText
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

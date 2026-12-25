@@ -289,6 +289,7 @@ class AndroidNotificationPoster(
             AppNotificationKind.VIDEO_PLAYBACK -> MaterialSymbolsR.drawable.rounded_filled_play_arrow
             AppNotificationKind.INCOGNITO_MODE -> MaterialSymbolsR.drawable.rounded_eyeglasses_2
             AppNotificationKind.COMMON,
+            AppNotificationKind.APP_UPDATES,
             AppNotificationKind.BACKUP_RESTORE_PROGRESS,
             AppNotificationKind.BACKUP_RESTORE_COMPLETE,
             AppNotificationKind.MONTH_RECAP,

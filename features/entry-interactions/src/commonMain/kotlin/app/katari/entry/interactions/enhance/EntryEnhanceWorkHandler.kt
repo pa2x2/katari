@@ -10,6 +10,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -31,19 +32,22 @@ internal class EntryEnhanceWorkHandler(
     override val changes: Flow<Unit>
         get() = enhance.changes
 
-    override suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup =
+    override suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup =
         when (val preparation = enhance.prepare(entry)) {
             is EntryEnhancePreparation.Ready -> EntryChapterWorkSetup.Ready(preparation.preset.value)
-            EntryEnhancePreparation.NeedsSetup -> EntryChapterWorkSetup.NeedsUser
+            EntryEnhancePreparation.NeedsSetup -> EntryChapterWorkSetup.NeedsUser(
+                EntryChapterWorkFailure.SetupRequired,
+            )
             EntryEnhancePreparation.Off -> EntryChapterWorkSetup.Off
         }
 
     override fun turnedOff(entry: Entry): Flow<Boolean> = enhance.upscalingOn(entry).map { !it }
 
-    override fun usesNetwork(setup: String): Boolean {
+    override suspend fun usesNetwork(setup: String): Boolean {
         val catalog = catalog()
         val provider = catalog.presets.value.firstOrNull { it.id.value == setup }?.provider ?: return false
-        return catalog.providers.any { it.id == provider && it.usesNetwork }
+        if (catalog.providers.none { it.id == provider && it.usesNetwork }) return false
+        return catalog.servers.first().none { it.provider.id == provider && it.connection?.onThisDevice == true }
     }
 
     override suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
@@ -58,6 +62,9 @@ internal class EntryEnhanceWorkHandler(
         if (setup.isEmpty()) return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
         return enhance.enhance(entry, chapter, EnhancementPresetId(setup), onProgress)
     }
+
+    // Its enhanced pages show nowhere until the chapter is whole, and save their work if it is queued again
+    override suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>) = Unit
 
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
         enhance.deleteEnhancement(entry, chapters)

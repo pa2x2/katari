@@ -1,0 +1,31 @@
+-- The languages each profile uses sources in, copied from its settings so queries can leave out the others' chapters.
+-- Every write ends with refreshHiddenOfProfile.
+CREATE TABLE source_languages(
+    profile_id INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    PRIMARY KEY(profile_id, language),
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);
+
+getByProfile:
+SELECT language
+FROM source_languages
+WHERE profile_id = :profileId;
+
+insert:
+INSERT OR IGNORE INTO source_languages(profile_id, language)
+VALUES (:profileId, :language);
+
+delete:
+DELETE FROM source_languages
+WHERE profile_id = :profileId AND language = :language;
+
+refreshHiddenOfProfile {
+    DELETE FROM hidden_entry_languages
+    WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
+
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT H.entryId, H.language
+    FROM hiddenEntryLanguages H
+    WHERE H.profileId = :profileId;
+}

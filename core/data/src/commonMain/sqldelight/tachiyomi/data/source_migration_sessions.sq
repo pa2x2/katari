@@ -12,6 +12,8 @@ CREATE TABLE source_migration_sessions(
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     completed_at INTEGER,
+    -- The extension that moves the series of a session it started; null for one the person started
+    extension_name TEXT,
     FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE,
     CHECK(stage IN (
         'DRAFT',
@@ -95,6 +97,8 @@ CREATE TABLE source_migration_items(
     error_code TEXT,
     error_message TEXT,
     updated_at INTEGER NOT NULL,
+    -- Whether the entry becomes one with a series already in the library
+    joins_series INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(session_id, source_entry_id),
     UNIQUE(session_id, position),
     FOREIGN KEY(session_id) REFERENCES source_migration_sessions(session_id) ON DELETE CASCADE,
@@ -252,7 +256,8 @@ INSERT INTO source_migration_sessions(
     error_message,
     created_at,
     updated_at,
-    completed_at
+    completed_at,
+    extension_name
 )
 VALUES (
     :sessionId,
@@ -265,7 +270,8 @@ VALUES (
     NULL,
     :createdAt,
     :updatedAt,
-    NULL
+    NULL,
+    :extensionName
 );
 
 insertTargetSource:
@@ -328,6 +334,88 @@ VALUES (
     0,
     :operationKey,
     :updatedAt
+);
+
+insertExtensionMove:
+INSERT INTO source_migration_items(
+    session_id,
+    source_entry_id,
+    position,
+    source_id,
+    source_title,
+    source_url,
+    source_thumbnail_url,
+    state,
+    included,
+    selected_target_entry_id,
+    target_source_id,
+    target_title,
+    target_url,
+    target_thumbnail_url,
+    operation_key,
+    available_options,
+    execution_attempts,
+    error_code,
+    updated_at,
+    joins_series
+)
+VALUES (
+    :sessionId,
+    :sourceEntryId,
+    :position,
+    :sourceId,
+    :sourceTitle,
+    :sourceUrl,
+    :sourceThumbnailUrl,
+    :state,
+    1,
+    :targetEntryId,
+    :targetSourceId,
+    :targetTitle,
+    :targetUrl,
+    :targetThumbnailUrl,
+    :operationKey,
+    :availableOptions,
+    :executionAttempts,
+    :errorCode,
+    :updatedAt,
+    :joinsSeries
+);
+
+-- How often each entry an extension tried to move was tried so far
+extensionMoveAttempts:
+SELECT item.source_entry_id, CAST(max(item.execution_attempts) AS INTEGER) AS attempts
+FROM source_migration_items AS item
+JOIN source_migration_sessions AS session ON session.session_id = item.session_id
+WHERE session.profile_id = :profileId
+AND session.extension_name IS NOT NULL
+GROUP BY item.source_entry_id;
+
+entriesOfActiveSessions:
+SELECT item.source_entry_id, item.selected_target_entry_id
+FROM source_migration_items AS item
+JOIN source_migration_sessions AS session ON session.session_id = item.session_id
+WHERE session.profile_id = :profileId
+AND session.stage NOT IN ('DRAFT', 'COMPLETED', 'CANCELLED', 'FAILED');
+
+queuedExtensionSessions:
+SELECT session_id
+FROM source_migration_sessions
+WHERE profile_id = :profileId
+AND extension_name IS NOT NULL
+AND stage = 'EXECUTION_QUEUED';
+
+fruitlessExtensionSessions:
+SELECT session_id
+FROM source_migration_sessions
+WHERE profile_id = :profileId
+AND extension_name = :extensionName
+AND stage IN ('COMPLETED', 'CANCELLED', 'FAILED')
+AND NOT EXISTS (
+    SELECT 1
+    FROM source_migration_items AS item
+    WHERE item.session_id = source_migration_sessions.session_id
+    AND item.state IN ('APPLIED', 'APPLIED_INCOMPLETE')
 );
 
 insertCandidate:
@@ -560,6 +648,15 @@ SET state = :state,
     updated_at = :updatedAt
 WHERE session_id = :sessionId
 AND source_entry_id = :sourceEntryId;
+
+-- What an extension moves an entry to has no cover until the source is read
+updateItemTargetFromEntry:
+UPDATE source_migration_items
+SET target_title = (SELECT title FROM entries WHERE _id = selected_target_entry_id),
+    target_thumbnail_url = (SELECT thumbnail_url FROM entries WHERE _id = selected_target_entry_id)
+WHERE session_id = :sessionId
+AND source_entry_id = :sourceEntryId
+AND EXISTS (SELECT 1 FROM entries WHERE _id = selected_target_entry_id);
 
 deleteSession:
 DELETE FROM source_migration_sessions

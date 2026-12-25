@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.extension.aniyomi
 import app.katari.domain.extension.model.ContentWarning
 import eu.kanade.tachiyomi.extension.kind.ExtensionDescription
 import eu.kanade.tachiyomi.extension.kind.ExtensionKind
+import eu.kanade.tachiyomi.extension.kind.classNames
 import eu.kanade.tachiyomi.extension.kind.contentWarningOf
 import eu.kanade.tachiyomi.extension.kind.extensionLibValue
-import eu.kanade.tachiyomi.extension.kind.sourceClassNames
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
 
@@ -57,7 +57,7 @@ internal fun describeAniyomiPackage(
         },
         libVersionName = libVersionName,
         libVersion = libVersionName.toDoubleOrNull(),
-        sourceClassNames = sourceClassNames(packageName, metaData.getString(METADATA_SOURCE_CLASS)),
+        sourceClassNames = classNames(packageName, metaData.getString(METADATA_SOURCE_CLASS)),
         factory = metaData.getString(METADATA_SOURCE_FACTORY),
         refusal = when {
             isTorrent -> Extension.NotLoaded.Reason.Torrent

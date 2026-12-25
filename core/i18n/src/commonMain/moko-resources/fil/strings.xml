@@ -151,8 +151,6 @@
     <string name="pref_show_reading_mode">Ipakita ang paraan ng pagbasa</string>
     <string name="pref_show_page_number">Ipakita ang bilang ng pahina</string>
     <string name="pref_cutout_short">Ipakita ang laman sa cutout area</string>
-    <string name="untrusted_extension_message">Maaaring basahin ng mga mapanganib na extension ang anumang nakatagong kredensyal sa pag-log in o magsagawa ng arbitrary code. \n \nSa pamamagitan ng pagtitiwala sa extension na ito, tinatanggap mo ang mga panganib na ito.</string>
-    <string name="untrusted_extension">Di-pinagkakatiwalaang extension</string>
     <string name="action_uninstall">I-uninstall</string>
     <string name="ext_trust">Itiwala</string>
     <string name="ext_untrusted">Di pinagkakatiwalaan</string>
@@ -168,7 +166,6 @@
     <string name="ext_installing">Ini-install</string>
     <string name="ext_downloading">Dina-download</string>
     <string name="ext_pending">Nakabinbin</string>
-    <string name="ext_obsolete">Naulila</string>
     <string name="action_update">I-update</string>
     <string name="ext_updates_pending">Nakabinbin ang mga update</string>
     <string name="all">Lahat</string>
@@ -215,7 +212,6 @@
     <string name="updating_library">Ina-update ang Aklatan</string>
     <string name="loader_not_implemented_error">Di makita ang source</string>
     <string name="page_list_empty_error">Walang nakitang mga pahina</string>
-    <string name="transition_pages_error">Bigong mai-load ang mga pahinang: %1$s</string>
     <string name="transition_pages_loading">Nilo-load ang mga pahina…</string>
     <string name="transition_no_previous">Walang kabanata bago ito</string>
     <string name="transition_no_next">Wala nang susunod na kabanata</string>
@@ -235,7 +231,6 @@
     <string name="title">Pamagat</string>
     <string name="paused">Naka-pause</string>
     <string name="completed">Kumpleto</string>
-    <string name="confirm_delete_chapters">Sigurado ka bang gusto mong burahin ang mga napiling kabanata?</string>
     <string name="download_unread">Babasahin</string>
     <string name="sort_by_source">Base sa source</string>
     <string name="show_title">Pangalan ng source</string>
@@ -251,7 +246,6 @@
     <string name="in_library">Nasa Aklatan</string>
     <string name="add_to_library">Idagdag sa Aklatan</string>
     <string name="licensed">Lisensiyado</string>
-    <string name="unknown_author">Di alam ang may-akda</string>
     <string name="unknown">Di alam</string>
     <string name="ongoing">Patuloy</string>
     <string name="local_source_help_guide">Gabay sa Lokal na source</string>
@@ -306,13 +300,10 @@
     <string name="share_page_info">%1$s: %2$s, pahina %3$d</string>
     <string name="also_set_chapter_settings_for_library">Ilapat din sa lahat ng mga entry sa aking aklatan</string>
     <string name="chapter_settings">Pagsasaayos ng Kabanata</string>
-    <string name="manga_from_library">Mula sa Aklatan</string>
     <string name="action_search_settings">Maghanap ng setting</string>
-    <string name="pref_incognito_mode_summary">Pinapa-pause ang kasaysayan ng pagbabasa</string>
     <string name="pref_incognito_mode">Incognito na mode</string>
     <string name="pref_clear_history">Linisin ang kasaysayan</string>
     <string name="clear_history_completed">Nabura ang kasaysayan</string>
-    <string name="clear_history_confirmation">Sigurado ka ba talaga? Mawawala ang buong kasaysayan.</string>
     <string name="migration_help_guide">Gabay sa Paglipat ng source</string>
     <string name="action_next_page">Susunod na pahina</string>
     <string name="action_previous_page">Balik</string>
@@ -354,7 +345,6 @@
     <string name="cancel_all_for_series">Kanselahin lahat para sa seryeng ito</string>
     <string name="local_filter_order_by">Ayusin ayon sa</string>
     <string name="restrictions">Mga Restriksyon: %s</string>
-    <string name="error_no_match">Walang natagpuang katugma</string>
     <string name="date">Petsa</string>
     <string name="local_invalid_format">Di-wastong format ng kabanata</string>
     <string name="chapter_not_found">Hindi makita ang kabanata</string>
@@ -424,13 +414,10 @@
     <string name="pref_clear_webview_data">Linisin ang WebView data</string>
     <string name="action_close">Isara</string>
     <string name="source_empty_screen">Walang nakitang source</string>
-    <string name="action_sort_last_manga_update">Huling pag-update</string>
     <string name="action_sort_unread_count">Dami ng di pa nabasa</string>
     <string name="empty_screen">Paano ba \'to</string>
     <string name="pref_reset_viewer_flags_error">Di ma-reset ang pagsasaayos sa reader</string>
-    <string name="pref_reset_viewer_flags_success">Na-reset na ang lahat ng setting sa reader</string>
     <string name="pref_reset_viewer_flags">I-reset ang pagsasaayos sa reader kada serye</string>
-    <string name="pref_reset_viewer_flags_summary">Rine-reset ang paraan ng pagbasa at orientation para sa lahat ng mga serye</string>
     <string name="ext_content_warning_safe">Ligtas</string>
     <string name="ext_content_warning_mixed">Halo</string>
     <string name="ext_content_warning_nsfw">18+</string>
@@ -446,12 +433,9 @@
     <string name="pref_app_language">Wika ng app</string>
     <string name="theme_lavender">Lila</string>
     <string name="description_placeholder">Walang paglalarawan</string>
-    <string name="delete_category">Burahin ang kategorya</string>
     <string name="internal_error">InternalError: Tingnan ang mga crash log para sa karagdagang impormasyon</string>
-    <string name="delete_category_confirmation">Gusto mo bang burahin ang kategoryang \"%s\"?</string>
     <string name="pref_reset_user_agent_string">I-reset ang default na string ng user agent</string>
     <string name="pref_user_agent_string">Default na string ng user agent</string>
-    <string name="action_remove_everything">Burahin lahat</string>
     <string name="appwidget_updates_description">Tingnan ang mga kamakailang nai-update na entry sa iyong aklatan</string>
     <string name="appwidget_unavailable_locked">Di available ang widget kapag nakabukas ang lock</string>
     <string name="update_already_running">May ina-update sa ngayon</string>
@@ -459,13 +443,11 @@
     <string name="download_ahead">I-download agad</string>
     <string name="are_you_sure">Sigurado ka ba?</string>
     <string name="multi_lang">Marami</string>
-    <string name="remove_manga">Tatanggalin mo na ang \"%s\" mula sa iyong aklatan</string>
     <string name="updates_last_update_info">Huling update sa aklatan: %s</string>
     <string name="popular">Sikat</string>
     <string name="action_search_hint">Maghanap…</string>
     <string name="pref_reader_summary">Paraan ng pagbasa, pagpapakita, nabigasyon</string>
     <string name="pref_backup_summary">Mano-mano at awtomatikong pag-backup, espasyo sa storage</string>
-    <string name="pref_browse_summary">Mga source, extension, panlahatang paghanap</string>
     <string name="crash_screen_title">Ay Naku!</string>
     <string name="crash_screen_restart_application">Buksan muli ang app</string>
     <string name="invalid_location">Di-wastong lokasyon: %s</string>
@@ -538,13 +520,11 @@
     <string name="onboarding_permission_install_apps_description">Para mag-install ng mga extension ng source.</string>
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
-    <string name="manga_interval_expected_update">Mga bagong kabanata na nahulaang ilalabas sa loob ng %1$s, na tumitingin bawat %2$s.</string>
     <string name="onboarding_storage_help_info">Nag-a-update mula sa isang mas lumang bersyon at hindi sigurado kung ano ang pipiliin? Sumangguni sa gabay sa storage para sa higit pang impormasyon.</string>
     <string name="onboarding_storage_help_action">Gabay sa storage</string>
     <string name="manga_interval_custom_amount">Custom na frequency sa pag-update:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Malapit na</string>
-    <string name="ext_revoke_trust">Bawiin ang mga pinagkakatiwalaang hindi kilalang extension</string>
     <string name="pref_webtoon_disable_zoom_out">Patayin ang pag-zoom out</string>
     <string name="action_add_anyway">Idagdag pa rin</string>
     <string name="pref_display_profile">Custom na profile sa display</string>
@@ -576,7 +556,6 @@
     <string name="action_sort_random">Random</string>
     <string name="ext_confirm_remove">Alisin ang Extension?</string>
     <string name="remove_private_extension_message">Gusto mo ba talagang tanggalin ang \"%s\" na extension?</string>
-    <string name="pref_incognito_mode_extension_summary">Pinapa-pause ang kasaysayan ng pagbabasa para sa extension</string>
     <string name="library_exported">Na-export ang Aklatan</string>
     <string name="author">May-akda</string>
     <string name="artist">Artista</string>
@@ -616,7 +595,6 @@
     <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
     <string name="action_stop">Ihinto</string>
-    <string name="pref_display_images_description">I-render ang mga imahe sa mga paglalarawan ng manga</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
     <string name="pref_download_concurrent_sources">Kasabay na pag-download ng source</string>
     <string name="pref_download_concurrent_pages">Kasabay na pag-download ng pahina</string>
@@ -632,8 +610,6 @@
     <string name="extensionStoresScreen.addStore.processing">Nagpoproseso…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL ng Store index</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Gusto mo bang idagdag ang extension store na nasa ibaba?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Tanggalin ang extension store</string>
-    <string name="extensionStoresScreen.deleteStore.body">Gusto mo bang tanggalin ang extension store na \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Ilagay ang vertical na navigator sa kaliwa</string>
     <string name="pref_vertical_navigator">Gamitin ang vertical na navigator sa</string>
     <string name="pref_vertical_navigator_height">Taas ng vertical na navigator</string>

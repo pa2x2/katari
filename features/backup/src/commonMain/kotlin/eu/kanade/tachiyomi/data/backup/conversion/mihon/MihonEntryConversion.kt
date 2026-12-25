@@ -1,11 +1,22 @@
 package eu.kanade.tachiyomi.data.backup.conversion.mihon
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.data.backup.conversion.CustomInfo
 import eu.kanade.tachiyomi.data.backup.conversion.validMemo
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupChapterGroup
 import eu.kanade.tachiyomi.data.backup.models.BackupEntry
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.SEntry
+import tachiyomi.domain.entry.adapter.asStored
+import tachiyomi.domain.entry.adapter.otherThan
+import tachiyomi.domain.entry.adapter.storedFacts
+import tachiyomi.domain.entry.adapter.storedLinks
+import tachiyomi.domain.entry.model.chapterVolumeKey
+import tachiyomi.domain.entry.model.volumeChapterGroups
 
 internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     source = source,
@@ -19,7 +30,9 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     status = status.toEntryStatus(),
     thumbnailUrl = thumbnailUrl,
     dateAdded = dateAdded,
-    chapters = chapters.map { it.toBackupChapter() },
+    chapters = chapters.map { it.toBackupChapter(entryLanguage = statedLanguage(language)) },
+    chapterGroups = volumeChapterGroups(chapters.map { chapterVolumeKey(it.volume) })
+        .map { BackupChapterGroup(key = it.key, title = it.title) },
     categories = categories,
     favorite = favorite,
     chapterFlags = chapterFlags.toLong(),
@@ -32,6 +45,16 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     initialized = initialized,
     memo = memo.validMemo(),
     nextUpdate = nextUpdate,
+    backgroundUrl = banner?.takeIf(String::isNotBlank),
+    contentRating = contentRating?.toLong(),
+    suggestedReadingMode = readingMode?.toLong(),
+    alternativeTitles = altTitles.otherThan(title),
+    language = language,
+    originalLanguage = originalLanguage,
+    rating = score?.let { EntryRating(it, votes).asStored() },
+    counts = EntryCounts(views, likes, followers).asStored(),
+    facts = extraInfo.storedFacts(),
+    links = externalLinks.storedLinks(),
     type = EntryType.MANGA,
 )
 
@@ -81,16 +104,28 @@ internal val MihonManga.hasHistoryWithoutChapters: Boolean
 private val MihonManga.chapterUrls: Set<String>
     get() = chapters.mapTo(hashSetOf()) { it.url }
 
-private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
+private fun MihonChapter.toBackupChapter(entryLanguage: String?): BackupChapter = BackupChapter(
     url = url,
     name = name,
     scanlator = scanlator,
+    scanlators = scanlators,
+    language = statedLanguage(language) ?: entryLanguage,
     read = read,
     bookmark = bookmark,
     lastPageRead = lastPageRead,
     dateFetch = dateFetch,
     dateUpload = dateUpload,
     chapterNumber = chapterNumber.toDouble(),
+    numberText = number,
+    groupKey = chapterVolumeKey(volume),
     sourceOrder = sourceOrder,
     memo = memo.validMemo(),
+    previewUrl = thumbnailUrl?.takeIf(String::isNotBlank),
+    // None sends 1:1 on purpose, so it is taken for the shape a source didn't say, as the extensions' own is
+    previewAspectRatio = thumbnailAspectRatio.takeIf { thumbnailUrl != null && it != 1.0 }?.toFloat(),
+    hasMusic = hasMusic,
+    access = contentAccess.toLong(),
+    unlockAt = unlockAt,
+    note = note?.takeIf(String::isNotBlank),
+    counts = ChapterCounts(views, likes).asStored(),
 )
