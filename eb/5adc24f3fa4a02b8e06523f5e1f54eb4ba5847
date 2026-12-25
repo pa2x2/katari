@@ -1,0 +1,19 @@
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/player/MpvPlayer.kt
+  s_fcd3f0d08a1c21::t_41a62ab7cc5afc 123-126,171-172,311-313,543-544,562,564,566-574,576-578,638,910-913,915
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eb5adc24f3fa4a02b8e06523f5e1f54eb4ba5847",
+  "prompts": {},
+  "sessions": {
+    "s_fcd3f0d08a1c21": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c411125-2c48-4971-b2b2-fc43792b92b7",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
