@@ -129,6 +129,7 @@
 - **Book reader:** Back clears selected text instead of leaving the book.
 - **Book reader:** A search match no longer hides behind the keyboard.
 - **Video player:** In mpv, a video whose subtitles load slowly no longer ignores pause or plays on after you leave it.
+- **Video player:** In mpv, an audio track you don't play no longer keeps a video from starting when it loads slowly or not at all.
 - **Video player:** In mpv, the controls no longer cover styled and picture subtitles.
 - **Video player:** In mpv, *Fill* no longer cuts off styled and picture subtitles.
 - **Video player:** Opening another episode replaces the one in picture-in-picture.
