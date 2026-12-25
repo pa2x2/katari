@@ -1,0 +1,21 @@
+desktop/src/main/kotlin/app/katari/desktop/window/AppWindowFrame.kt
+  s_6e80a2d68b4878::t_ce8d5a77c32297 30-32,45,65
+desktop/src/main/kotlin/app/katari/desktop/window/KatariWindow.kt
+  s_6e80a2d68b4878::t_ff21ca5ea5de3d 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f1ed2e86446dd90aa6f4de14754e739d6cd88bb",
+  "prompts": {},
+  "sessions": {
+    "s_6e80a2d68b4878": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22e6e9c-2a09-4ebb-a696-f20eca9a9d5e",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
