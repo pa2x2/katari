@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_372575d6845d03::t_4456838d98a48c 132
+desktop/CHANGELOG.md
+  s_372575d6845d03::t_fa3fb6db9cb673 124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "92474b2a32d2290f8688850918fddf7c4475c411",
+  "prompts": {},
+  "sessions": {
+    "s_372575d6845d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b3088cfb-8c89-4acd-a07d-d2b944c99bb1",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
