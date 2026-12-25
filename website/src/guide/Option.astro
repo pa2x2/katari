@@ -1,0 +1,75 @@
+---
+import PlatformLabel from "./PlatformLabel.astro";
+import type { Platform } from "./platforms.ts";
+
+interface Props {
+  /** The setting's label, exactly as the app shows it. */
+  name: string;
+  /** The tab or group the setting is in, when the list's introduction doesn't already say. */
+  tab?: string;
+  /** What the setting is until someone changes it, in the app's words. */
+  first?: string;
+  platform?: Platform;
+}
+
+const { name, tab, first, platform } = Astro.props;
+---
+
+<div class="option">
+  <dt>
+    {name}{platform && <PlatformLabel platform={platform} />}
+    {/* On a phone the facts follow the name on its line. The en space sets them off and stays behind when one wraps. */}
+    {tab && <>{"\u2002"}<span class="fact">{tab} tab</span></>}
+    {first && <>{"\u2002"}<span class="fact">At first: {first}</span></>}
+  </dt>
+  {" "}
+  <dd><slot /></dd>
+</div>
+
+<style>
+  .option {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: 2rem;
+    padding: 0.95rem 0 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dt {
+    color: var(--text-strong);
+    font-family: var(--ui);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .fact {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  dd {
+    max-width: 38em;
+    margin: 0;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  dd :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (width < 44rem) {
+    .option {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.35rem;
+    }
+
+    .fact {
+      display: inline-block;
+    }
+  }
+</style>

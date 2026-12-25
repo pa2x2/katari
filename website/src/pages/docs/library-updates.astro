@@ -1,125 +1,172 @@
 ---
 import upcoming from "../../captures/upcoming.png";
 import updates from "../../captures/updates.png";
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
-import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage
   manual="docs"
   slug="library-updates"
-  lead="Katari checks your sources for new chapters, episodes and books, either when you ask or on a schedule you set."
+  lead="Check your titles for new chapters, episodes and books, by hand or on a schedule, and find out why one wasn't checked."
 >
   <Task id="check" title="Check for new chapters" shot={{ image: updates, alt: "New episodes listed in the updates feed", caption: "Updates" }}>
-    <ul>
-      <li>Pull down on the library, select its refresh button, or press F5, to check the page you're on, such as one category.</li>
-      <li>When the library is split into categories or groups, its <strong>⋮</strong> menu has <strong>Update entire library</strong> for everything.</li>
-      <li>Pull down on the <strong>Updates</strong> tab, select its refresh button, or press F5 there, to check the whole library.</li>
-    </ul>
-    <p>What's new lands in <strong>Updates</strong>, newest first.</p>
     <p>
-      If another profile's update is running, yours waits its turn and the library says <strong>Waiting for …'s update</strong>. An
-      update keeps checking the profile that started it after you switch.
+      In the <strong>Updates</strong> tab, pull down, select the refresh button or press <kbd>F5</kbd>. Katari checks your whole library and
+      lists what's new there, newest first.
     </p>
+    <p>To check only one category or group, open it in the library and do the same there.</p>
+    <p>
+      From a library split into categories or groups, you can still check everything with <Path>⋮ › Update entire library</Path>.
+    </p>
+
+    <Fragment slot="topics">
+      <Topic id="waiting" title="The library waits for another profile's update">
+        <p>
+          Updates run one profile at a time. Yours starts when the other one ends. An update keeps checking the profile that started it, even
+          after you switch.
+        </p>
+      </Topic>
+    </Fragment>
   </Task>
 
   <Task id="schedule" title="Check on a schedule">
     <ol>
       <li>Open <Path>Settings › Library updates</Path>.</li>
       <li>Under <strong>Schedule</strong>, set <strong>Automatic updates</strong> to how often to check. It is <strong>Off</strong> at first.</li>
-      <li>
-        <PlatformLabel platform="Android" lead />
-        <strong>Automatic updates device restrictions</strong> picks when checks may run: <strong>Only on Wi-Fi</strong>, <strong>Only on unmetered
-        network</strong>, or <strong>When charging</strong>. Only on Wi-Fi is on from the start.
-      </li>
     </ol>
-    <p>The top of the screen says when the next check runs and how many titles it will look at.</p>
+    <p>The top of the screen then says when the next check runs and how many titles it will look at.</p>
     <PlatformAnswers>
-      <p slot="android">Checks run in the background, also while Katari is closed.</p>
+      <p slot="android">Checks also run while Katari is closed.</p>
       <p slot="linux">
-        Checks run while Katari is open. One missed while it was closed runs when Katari next starts, and quitting during a check asks
-        first.
+        Checks run while Katari is open. One missed while it was closed runs when Katari next starts, and quitting during a check asks first.
       </p>
     </PlatformAnswers>
+
+    <Topic id="mobile-data" title="Use only Wi-Fi, or mobile data too" platform="Android">
+      <p>
+        Scheduled checks wait for Wi-Fi at first. To change that, turn off <strong>Only on Wi-Fi</strong> under
+        <strong>Automatic updates device restrictions</strong>. There you can also choose <strong>Only on unmetered network</strong> or
+        <strong>When charging</strong>.
+      </p>
+      <p>Downloads have <a href="/docs/downloads/#network">a Wi-Fi setting of their own</a>.</p>
+    </Topic>
+
+    <Topic id="profiles" title="Schedules with several profiles">
+      <p>
+        Each profile has its own schedule, rules and update notifications. You change those of the profile you're in. Archived profiles aren't
+        checked.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="not-checked" title="Why a title didn't get new chapters">
     <p>
-      These settings, and the rules below, belong to the profile you're in. Each profile checks on its own schedule and gets its own
-      update notifications; archived profiles aren't checked.
+      Titles aren't updated automatically until you <a href="#schedule">set a schedule</a>. If you have one, or checked by hand, Katari may
+      have skipped the title.
     </p>
+    <p>
+      To find out, select the updates button on the title's page. It shows the expected release, such as <strong>3 days</strong>, or the title's state,
+      such as <strong>Skipped</strong>. The sheet that opens gives the reason, and <strong>Next check</strong> says when Katari looks again.
+    </p>
+    <p>The usual reason is a rule that is on at first: Katari skips completed titles, and ones with no release expected yet.</p>
+
+    <Topic id="one-title" title="Always or never check a title">
+      <p>
+        In the same sheet, choose <strong>Always check</strong> or <strong>Never check</strong>. <strong>Follow library rules</strong> goes back
+        to the rules.
+      </p>
+      <p>To set several titles at once, select them in the library, then use <Path>More › Updates…</Path> there.</p>
+    </Topic>
   </Task>
 
   <Task id="what-is-checked" title="Choose what gets checked">
-    <p>Every check follows the library's rules, set on the same screen:</p>
-    <ul>
-      <li><strong>Categories</strong> and <strong>Sources</strong> turn whole categories or sources off.</li>
-      <li><strong>Types</strong> leaves out comics, video or books, once your library holds more than one kind.</li>
-      <li>
-        <strong>Skip an entry when…</strong> skips titles that are completed, that you haven't started, or that still have unread items. It
-        can also check a title only around when its next release is expected. Skipping completed titles and checking near the release are
-        on from the start.
-      </li>
-    </ul>
     <p>
-      Select a category to give it its own <strong>Skip an entry when…</strong> rules and <strong>Check every</strong> schedule; turning
-      <strong>Use library rules</strong> back on drops them.
+      These rules apply to every check, by hand or on a schedule. They are in <Path>Settings › Library updates</Path>. To leave out whole
+      groups of titles, turn them off there:
     </p>
-    <p>
-      To set a different rule for one title, select the updates button on its page, labelled with the expected release, such as
-      <strong>3 days</strong>, or the title's state, such as <strong>Paused</strong>. Choose <strong>Always check</strong> or
-      <strong>Never check</strong>, or for several titles at once, select them in the library and choose <Path>More › Updates…</Path>.
-      <strong>Follow library rules</strong> puts it back. The same sheet says why the title was or wasn't checked, and
-      <strong>Next check</strong> when Katari looks at it again.
-    </p>
+    <Options>
+      <Option name="Categories">All titles of a category.</Option>
+      <Option name="Sources">All titles from a source.</Option>
+      <Option name="Types">Comics, video or books. It shows once your library has more than one kind.</Option>
+    </Options>
+    <p>Under <strong>Skip an entry when…</strong>, leave out titles by how they stand:</p>
+    <Options>
+      <Option name="It's completed" first="On">Skips titles that get no more chapters.</Option>
+      <Option name="It has unread items" first="Off">Skips a title until you've caught up with it.</Option>
+      <Option name="You haven't started it" first="Off">Skips titles you added but haven't begun.</Option>
+      <Option name="Only check near its expected release" first="On">Checks a title around the day its next chapter should come out.</Option>
+    </Options>
+
+    <Topic id="category-rules" title="Give a category its own rules">
+      <p>
+        Select the category to set its own <strong>Skip an entry when…</strong> rules and a <strong>Check every</strong> schedule. To drop them,
+        turn <strong>Use library rules</strong> back on.
+      </p>
+    </Topic>
   </Task>
 
-  <Task id="report" title="See what the last check did">
+  <Task id="report" title="See what the last check found or failed">
     <p>
-      Select <strong>Last update</strong> in <Path>Settings › Library updates</Path>, or the time at the top of Updates, for the
-      <strong>Update report</strong>. It lists what failed, what was new, and what was skipped, and lets you retry failed titles or move
-      them to another source. Titles you checked on their own are under <strong>Checked separately</strong>.
+      Select the time at the top of the <strong>Updates</strong> tab, or <strong>Last update</strong> in
+      <Path>Settings › Library updates</Path>. The <strong>Update report</strong> lists what failed, what was new and what was skipped. You can
+      retry failed titles there or move them to another source.
     </p>
+    <p>Titles you checked on their own are under <strong>Checked separately</strong>.</p>
     <p>
-      While an update runs, the top of Updates shows how far it got and what it found so far, and the report shows the titles it is
-      checking. Both offer <strong>Cancel</strong>.
+      While an update runs, the top of <strong>Updates</strong> and the report show how far it is, with <strong>Cancel</strong> to stop it.
     </p>
-    <p>
-      With sync on, <strong>Last update</strong> shows the latest update from any of your devices and names the device that ran it. Its
-      report gives that update's counts, while each title's result stays on that device. <strong>Last update here</strong> under
-      <strong>On this device</strong> opens this device's own report.
-    </p>
-    <p>
-      <strong>Pause source</strong> leaves a failing source out of updates for a day, three days, a week, until a date and time you pick,
-      or until you resume it. Select it again to resume.
-    </p>
+
+    <Topic id="pause-source" title="Pause a source that keeps failing">
+      <p>
+        In the report, select <strong>Pause source</strong> and choose for how long: a day, three days, a week, until a date you pick, or until
+        you resume it. Updates leave the source out until then. Select it again to resume.
+      </p>
+    </Topic>
+
+    <Topic id="other-device" title="The report is from another device">
+      <p>
+        While you sync, <strong>Last update</strong> is the latest update from any of your devices, and names the device. Its report has only
+        the counts, since each title's result stays on that device.
+      </p>
+      <p>
+        To see this device's own report, select <strong>Last update here</strong> under <strong>On this device</strong>.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="large-updates" title="Why Katari warns about large updates">
     <p>
-      Checking or downloading a lot from one source at once looks like an attack to many sites, and they answer by slowing down or
-      blocking requests, sometimes for everyone using the source. Katari warns when one update checks more than 60 titles from a source,
-      or when many comic downloads from one source queue up.
+      The update or download still runs. The warning is advice: to many sites, a lot of requests at once looks like an attack. They answer by
+      slowing down or blocking, sometimes for everyone using the source.
+    </p>
+    <p>
+      Katari warns when one update checks more than 60 titles from a source, or when many comic downloads from one source queue up. To ask less
+      of a source:
     </p>
     <ul>
       <li>Split your library into categories and turn off the ones you don't follow closely.</li>
       <li>Leave <strong>Only check near its expected release</strong> on.</li>
       <li>Download a few chapters at a time rather than whole series.</li>
     </ul>
-    <Callout label="Not a bug">
-      <p>The warning is advice. The update or download still runs.</p>
-    </Callout>
   </Task>
 
   <Task id="upcoming" title="What Upcoming shows" shot={{ image: upcoming, alt: "A month's calendar marking the day a series' next episode is expected", caption: "Upcoming" }}>
     <p>
-      <Path>Updates › View Upcoming Updates</Path> opens a calendar of when titles are expected to get something new, based on how often
-      they got new chapters before. It's an estimate, not a release date. A series on break or a source with wrong dates throws it off.
+      <Path>Updates › View Upcoming Updates</Path> opens a calendar of the days your titles should get something new. To see only some
+      categories, select <strong>Filter</strong>.
     </p>
     <p>
-      Titles that automatic updates won't check are marked <strong>Won't be checked</strong>, with the reason. <strong>Filter</strong> limits
-      the calendar to some categories.
+      The days are estimates from how often each title got new chapters before, not release dates. A series on break or a source with wrong dates
+      throws them off.
+    </p>
+    <p>
+      <strong>Won't be checked</strong> marks titles that automatic updates leave out, with the reason.
     </p>
   </Task>
 </GuidePage>

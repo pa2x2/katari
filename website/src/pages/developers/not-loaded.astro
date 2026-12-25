@@ -1,0 +1,173 @@
+---
+import { sdk } from "../../developers/sdk.ts";
+import { extensionFamily, versionList } from "../../compatibility/extension-families.ts";
+import GuidePage from "../../guide/GuidePage.astro";
+import Path from "../../guide/Path.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const katari = extensionFamily("katari");
+
+const log = `
+adb logcat
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="not-loaded"
+  lead="Find the label or message Katari shows for your extension, and what to change so that it loads."
+>
+  <Task id="reason" title="Find out why">
+    <ol>
+      <li>Open <Path>Browse › Extensions</Path> and look under <strong>Not loaded</strong>.</li>
+      <li>Read the label beside the extension. If it has none, select its info button for the message.</li>
+    </ol>
+    <p>Katari stops at the first check that fails, so fixing one reason can bring up the next.</p>
+  </Task>
+
+  <Task id="labels" title="The extension has a label">
+    <Topic id="untrusted" title="Untrusted">
+      <p>
+        Select the shield, then <strong>Trust</strong>. Katari remembers it for this package, version code and signing key, so the next
+        <code>versionCode</code> asks again.
+      </p>
+      <p>
+        Users of your store never see this. An extension runs with all of Katari's access, so Katari runs only trusted ones. An extension signed with the key of a store the user added is trusted at once, and stays trusted
+        if they delete the store. <a href="/developers/store/#sign">Sign every release</a> with your store's key.
+      </p>
+    </Topic>
+
+    <Topic id="unsupported-sdk" title="Unsupported SDK">
+      <p>
+        This Katari loads extensions built with SDK {versionList(katari)}. If yours is older, <a href="/developers/upgrade/5.0/">rebuild
+        it</a>. If it is newer, the user needs a newer Katari.
+      </p>
+      <p>
+        If the SDK is right, check <code>versionName</code>: it needs three parts, such as <code>{sdk.family}.0</code>. Katari reads
+        <code>{sdk.family}</code> alone as SDK {sdk.family.split(".")[0]}. A <code>tachiyomix.extensionLib</code> in the manifest counts
+        before the <code>versionName</code>.
+      </p>
+    </Topic>
+
+    <Topic id="filtered" title="Filtered">
+      <p>
+        Your copy of Katari hides extensions with this content warning. Allow it with <strong>Allowed content warnings</strong> under
+        <Path>Settings › Browse</Path>, or turn off <strong>Also apply to installed extensions</strong>.
+      </p>
+    </Topic>
+
+    <Topic id="conflict" title="Conflict">
+      <p>
+        Other installed extensions already provide all of its sources. Uninstall the other one, such as the release from your store. If the
+        extensions are unrelated, two sources have the same <a href="/developers/source/#source-id"><code>id</code></a>.
+      </p>
+    </Topic>
+
+    <Topic id="not-on-desktop" title="Not on desktop yet" platform="Linux">
+      <p>
+        The extension uses a class or member of Android that Katari doesn't have on Linux. The info button names it. The extension still
+        loads on Android; to run on both, do without it.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="messages" title="The info button shows a message">
+    <Topic id="threw-an-error" title="“This extension threw an error while loading”">
+      <p>
+        Creating one of its classes or sources failed. The info button shows the error, with <strong>Copy stack trace</strong>. These are the
+        usual ones:
+      </p>
+      <table class="terms">
+        <thead>
+          <tr><th>Error</th> <th>Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ClassNotFoundException</code></td>
+            <td>The manifest names a class that doesn't exist. A leading dot stands for the <code>applicationId</code>, not the <code>namespace</code>.</td>
+          </tr>
+          <tr>
+            <td><code>Unknown source class type</code></td>
+            <td>The APK holds a copy of the SDK. Make the dependency <a href="/developers/project/#compile-only"><code>compileOnly</code></a>.</td>
+          </tr>
+          <tr>
+            <td><code>NoClassDefFoundError</code> or <code>NoSuchMethodError</code></td>
+            <td>The code uses something Katari doesn't provide. See <a href="/developers/project/#runtime">what it provides</a>.</td>
+          </tr>
+          <tr>
+            <td><code>NoSuchMethodException</code>, naming <code>&lt;init&gt;</code>, or <code>IllegalAccessException</code></td>
+            <td>The class in the manifest needs a public constructor without parameters. That of a Kotlin <code>object</code> is private.</td>
+          </tr>
+          <tr>
+            <td>An error of your own code</td>
+            <td>The factory or a source's constructor threw. Send requests from the source's calls instead.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="missing-information" title="“This extension is missing information the app needs to load it”">
+      <p>
+        The manifest has no <code>tachiyomi.extension.class</code>, or the build has no <code>versionName</code>. Compare yours with
+        <a href="/developers/project/#manifest">the manifest</a>.
+      </p>
+    </Topic>
+
+    <Topic id="not-signed" title="“This extension isn't signed”">
+      <p>The APK has no signature. A debug build is signed for you; <a href="/developers/store/#sign">sign a release build</a> yourself.</p>
+    </Topic>
+
+    <Topic id="unreadable" title="“This extension's file couldn't be read”">
+      <p>A copy that Katari installed itself, with the <strong>Private</strong> installer, is damaged. Uninstall it and install it again.</p>
+    </Topic>
+  </Task>
+
+  <Task id="not-listed" title="It isn't listed at all">
+    <p>
+      The manifest needs <code>&lt;uses-feature android:name="tachiyomi.extension" /&gt;</code>. Katari ignores an app without it.
+    </p>
+    <Topic id="source-not-listed" title="The extension loads, but its source is missing">
+      <p>
+        <Path>Browse › Sources</Path> shows only the languages the user picked, at first English, the system's language and sources in several
+        languages. Turn on the source's language, as in <a href="/docs/first-steps/#source-languages">First steps</a>.
+      </p>
+      <p>
+        A <code>pt-BR</code> source starts hidden even on a system in Brazilian Portuguese, because Katari compares the bare language code
+        at first.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="not-installed" title="Android refuses to install it">
+    <ul>
+      <li>
+        <code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code> means that the installed copy is signed with another key, such as the one from
+        your store. Uninstall it first.
+      </li>
+      <li><code>INSTALL_FAILED_VERSION_DOWNGRADE</code> means that the installed copy has a higher <code>versionCode</code>.</li>
+    </ul>
+    <Topic id="old-copy" title="It installs, but the old one still runs">
+      <p>
+        With <strong>Private</strong> as the installer, Katari keeps its own copy beside yours and runs the one with the higher
+        <code>versionCode</code>, or yours when they are equal. Raise yours, or uninstall the extension first.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="source-errors" title="It loads, but the source shows an error">
+    <p>
+      What a source throws shows where the user was, such as on its list or a title's page. Most errors are also logged with their stack
+      trace:
+    </p>
+    <Snippet lang="shell" code={log} />
+    <p>On Linux, read standard error or <code>~/.local/state/katari/logs/katari.log</code>.</p>
+    <Topic id="serializer" title="A response can't be decoded">
+      <p>
+        If the message says that the serializer for a class is not found, the build is missing
+        <a href="/developers/project/#kotlin-version">the serialization plugin</a>.
+      </p>
+    </Topic>
+  </Task>
+</GuidePage>

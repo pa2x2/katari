@@ -1,8 +1,9 @@
 ---
 import Viewer from "../media/Viewer.astro";
 import { leavesSite, REPOSITORY } from "../site/links.ts";
+import { movedSections } from "../site/moved/moved-sections.ts";
 import Page from "../site/Page.astro";
-import { guideEntry, type ManualId, relatedPages } from "./contents.ts";
+import { entryPath, guideEntry, type ManualId, relatedPages } from "./contents.ts";
 import GuideContents from "./GuideContents.astro";
 import PageSections from "./PageSections.astro";
 import PlatformLabel from "./PlatformLabel.astro";
@@ -20,13 +21,22 @@ interface Props {
 const { manual: manualId, slug, lead } = Astro.props;
 const { manual, entry, group } = guideEntry(manualId, slug);
 const related = relatedPages(entry);
-// The body renders first so that each Task and Question in it has recorded its section before the sidebar lists them.
+const moved = movedSections[entryPath(manual, entry)];
+// The body renders first so that each Task in it has recorded its section before the sidebar lists them.
 Astro.locals.guideSections = [];
 const body = await Astro.slots.render("default");
 const sections = Astro.locals.guideSections;
 ---
 
 <Page title={`${entry.title} · ${manual.titleSuffix}`} description={entry.summary} section={manual.id}>
+  {
+    moved && (
+      <script is:inline define:vars={{ moved }}>
+        const target = moved[location.hash.slice(1)];
+        if (target) location.replace(`/${target}`);
+      </script>
+    )
+  }
   <div class="guide">
     <aside class="pages">
       <GuideContents manual={manual} current={entry} />
@@ -34,7 +44,7 @@ const sections = Astro.locals.guideSections;
     <aside class="sections">
       <PageSections sections={sections} />
     </aside>
-    <main id="content" data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
+    <main id="content" data-guide data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
       <header class="title">
         <p class="kicker" data-pagefind-ignore>{group.title}</p>
         <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>

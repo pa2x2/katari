@@ -1,452 +1,217 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Member from "../../developers/reference/Member.astro";
 import Members from "../../developers/reference/Members.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 
 const pages = `
-override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia {
-    val pages = fetch(baseUrl + chapter.url).select(".reader img").mapIndexed { index, image ->
-        EntryImagePage(index, imageUrl = image.absUrl("src"))
-    }
-    return EntryMedia.ImagePages(pages)
+override suspend fun getMedia(
+    chapter: SEntryChapter,
+    selection: PlaybackSelection,
+): EntryMedia {
+    val images = fetch(baseUrl + chapter.url).select(".reader img")
+    return EntryMedia.ImagePages(
+        images.mapIndexed { index, image ->
+            EntryImagePage(index, imageUrl = image.absUrl("src"))
+        },
+    )
 }
 `;
 
 const lazyPages = `
-override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia {
-    val count = fetch(baseUrl + chapter.url).select(".page-select option").size
-    val pages = (0 until count).map { index ->
+// In getMedia: the chapter's page only tells how many pages there are
+val count = fetch(baseUrl + chapter.url).select(".page-select option").size
+return EntryMedia.ImagePages(
+    List(count) { index ->
         EntryImagePage(index, url = "$baseUrl\${chapter.url}/\${index + 1}")
-    }
-    return EntryMedia.ImagePages(pages)
-}
+    },
+)
+`;
 
+const imageUrl = `
 override suspend fun getImageUrl(page: EntryImagePage): String =
     fetch(page.url).selectFirst("#page img")!!.absUrl("src")
+`;
 
+const imageRequest = `
 override fun imageRequest(page: EntryImagePage, imageUrl: String): Request =
     GET(imageUrl, headers.newBuilder().set("Referer", "$baseUrl/").build())
 `;
 
-const music = `
-override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia {
-    val pages = fetch(baseUrl + chapter.url).select(".reader img").mapIndexed { index, image ->
-        EntryImagePage(
-            index = index,
-            imageUrl = image.absUrl("src"),
-            musicKey = image.attr("data-track").ifEmpty { null },
-        )
-    }
-    return EntryMedia.ImagePages(pages)
-}
-
-override suspend fun musicRequest(page: EntryImagePage): Request {
-    val signedUrl = client.newCall(GET("$baseUrl/api/tracks/\${page.musicKey}", headers)).awaitSuccess()
-        .use { it.body.string() }
-    return GET(signedUrl, headers)
-}
+const markScrambled = `
+// In getMedia
+EntryImagePage(index, imageUrl = image.absUrl("src") + "#scrambled")
 `;
 
 const scrambled = `
 override val client: OkHttpClient by lazy {
-    network.client.newBuilder().addInterceptor(::process).build()
+    network.client.newBuilder().addInterceptor(::unscramble).build()
 }
 
-private fun process(chain: Interceptor.Chain): Response {
-    val response = chain.proceed(chain.request())
-    if (chain.request().url.fragment != "scrambled" || !response.isSuccessful) return response
+private fun unscramble(chain: Interceptor.Chain): Response {
+    val request = chain.request()
+    val response = chain.proceed(request)
+    val isScrambled = request.url.fragment == "scrambled"
+    if (!isScrambled || !response.isSuccessful) return response
 
     val scrambled = response.body.use { ImageDecoder.decode(it.byteStream()) }
-    val image = Bitmap.createBitmap(scrambled.width, scrambled.height, Bitmap.Config.ARGB_8888)
-    // The site swaps the top and bottom halves
-    val half = scrambled.height / 2
+    val width = scrambled.width
+    val height = scrambled.height
+    val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    // This site swaps the top and bottom halves
+    val half = height / 2
     val canvas = Canvas(image)
     canvas.drawBitmap(scrambled, 0f, -half.toFloat(), null)
-    canvas.drawBitmap(scrambled, 0f, (scrambled.height - half).toFloat(), null)
+    canvas.drawBitmap(scrambled, 0f, (height - half).toFloat(), null)
     scrambled.recycle()
 
     val output = Buffer()
     image.compress(Bitmap.CompressFormat.JPEG, 90, output.outputStream())
     image.recycle()
-    return response.newBuilder().body(output.asResponseBody("image/jpeg".toMediaType(), output.size)).build()
+    return response.newBuilder()
+        .body(output.asResponseBody("image/jpeg".toMediaType(), output.size))
+        .build()
 }
 `;
 
-const chapter = `
-fun chapterMedia(chapter: SEntryChapter, html: String): EntryMedia.Book {
-    val location = BookResourceLocation.InlineText(html, "text/html")
-    return EntryMedia.Book(
-        descriptor = BookContentDescriptor("text/html", profile = "prose-chapter"),
-        catalog = BookResourceCatalog(
-            resources = listOf(
-                BookSourceResource(
-                    id = chapter.url,
-                    title = chapter.name,
-                    order = 0,
-                    mediaType = "text/html",
-                    availability = BookResourceAvailability.AVAILABLE,
-                    location = location,
-                ),
-            ),
-            coverage = BookCatalogCoverage.COMPLETE,
-        ),
-        initialResourceId = chapter.url,
-        initialResourceLocation = location,
-        linkedResources = BookLinkedResources(
-            baseUrl = baseUrl + chapter.url,
-            headers = mapOf("Referer" to "$baseUrl/"),
-        ),
-    )
-}
+const music = `
+// In getMedia
+EntryImagePage(
+    index = index,
+    imageUrl = image.absUrl("src"),
+    musicKey = image.attr("data-track").ifEmpty { null },
+)
 `;
 
-const epub = `
-fun epubMedia(chapter: SEntryChapter, epubUrl: String): EntryMedia.Book {
-    val location = BookResourceLocation.RemoteRequest(epubUrl)
-    return EntryMedia.Book(
-        descriptor = BookContentDescriptor("application/epub+zip"),
-        catalog = BookResourceCatalog(
-            resources = listOf(
-                BookSourceResource(
-                    id = chapter.url,
-                    title = chapter.name,
-                    order = 0,
-                    mediaType = "application/epub+zip",
-                    availability = BookResourceAvailability.AVAILABLE,
-                    location = location,
-                ),
-            ),
-            coverage = BookCatalogCoverage.COMPLETE,
-        ),
-        initialResourceId = chapter.url,
-        initialResourceLocation = location,
-    )
+const musicRequest = `
+override suspend fun musicRequest(page: EntryImagePage): Request {
+    val track = GET("$baseUrl/api/tracks/\${page.musicKey}", headers)
+    val signedUrl = client.newCall(track).awaitSuccess().use { it.body.string() }
+    return GET(signedUrl, headers)
 }
 `;
 
 const mixed = `
-override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia =
-    when {
-        chapter.url.startsWith("/watch/") -> playback(chapter, selection)
-        chapter.url.startsWith("/read/") -> pages(chapter)
-        else -> error("Unknown chapter address: \${chapter.url}")
-    }
+override suspend fun getMedia(
+    chapter: SEntryChapter,
+    selection: PlaybackSelection,
+): EntryMedia = when {
+    chapter.url.startsWith("/watch/") -> playback(chapter, selection)
+    chapter.url.startsWith("/read/") -> pages(chapter)
+    else -> error("Unknown chapter address: \${chapter.url}")
+}
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="media"
-  lead="When a chapter opens, Katari calls getMedia and hands what comes back to the comic reader, the video player or the book reader."
->
-  <Task id="kinds" title="What getMedia returns">
+<GuidePage manual="developers" slug="media" lead="Return a chapter's pages for the comic reader, put scrambled ones back in order, and play music with them.">
+  <Task id="kinds" title="What to return for each kind of title">
     <p>
-      <code>getMedia(chapter, selection)</code> returns one of three kinds of <code>EntryMedia</code>, and the title's
-      <code>type</code> decides which Katari expects:
+      When someone opens a chapter, Katari calls the source's <code>getMedia</code>. What to return depends on the <code>type</code> you set on
+      the title:
     </p>
     <table class="terms">
       <thead>
-        <tr><th>Title type</th> <th>Return</th></tr>
+        <tr><th>Title's <code>type</code></th> <th>Return</th> <th>More in</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>MANGA</code></td> <td><code>EntryMedia.ImagePages(pages)</code></td></tr>
-        <tr><td><code>ANIME</code></td> <td><code>EntryMedia.Playback(descriptor)</code>, as <a href="/developers/video/">Video</a> describes</td></tr>
-        <tr><td><code>BOOK</code></td> <td><code>EntryMedia.Book(descriptor, …)</code></td></tr>
+        <tr>
+          <td><code>MANGA</code></td>
+          <td data-label="Return"><code>EntryMedia.ImagePages</code></td>
+          <td data-label="More in"><a href="#pages">Return a chapter's pages</a></td>
+        </tr>
+        <tr>
+          <td><code>ANIME</code></td>
+          <td data-label="Return"><code>EntryMedia.Playback</code></td>
+          <td data-label="More in"><a href="/developers/video/">Video</a></td>
+        </tr>
+        <tr>
+          <td><code>BOOK</code></td>
+          <td data-label="Return"><code>EntryMedia.Book</code></td>
+          <td data-label="More in"><a href="/developers/books/">Novels and books</a></td>
+        </tr>
       </tbody>
     </table>
-    <p>
-      An exception thrown in <code>getMedia</code> shows as an error in the reader or player, with its message.
-      <code>selection</code> only matters for video; comics and books ignore it.
-    </p>
+    <p>To say why a chapter can't be opened, throw an exception. The reader or the player shows its message.</p>
   </Task>
 
-  <Task id="pages" title="Comic pages">
-    <p>A comic chapter is a list of images in reading order. Give each page its image's address when the chapter's page already has it:</p>
-    <Snippet lang="kotlin" code={pages} />
+  <Task id="pages" title="Return a chapter's pages">
+    <p>
+      Extend <code>EntryImageHttpSource</code>, which loads the images for the reader and for downloads. Then list the images in reading
+      order:
+    </p>
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={pages} />
+    <p>
+      <code>fetch</code> is the source's own function that <a href="/developers/requests/#network">loads a page</a>.
+      <code>selection</code> only matters for video. An <code>EntryImagePage</code> holds:
+    </p>
     <Members>
-      <Member signature="class EntryImagePage">
-        One page of the chapter.
-        <Members label="Fields">
-          <Member signature="index: Int">The page's position, from 0, unique within the chapter.</Member>
-          <Member signature={`url: String = ""`}>
-            The address of a page that holds the image, when the image's own address isn't known yet.
-          </Member>
-          <Member signature="imageUrl: String? = null">The image's full address, or null to find it later.</Member>
-          <Member signature="musicKey: String? = null">What plays while the page shows, or null for no <a href="#music">music</a>.</Member>
-        </Members>
+      <Member id="page-index" signature="index: Int" required>The page's position, from 0. Each page of the chapter has its own.</Member>
+      <Member id="page-image-url" signature="imageUrl: String? = null">
+        The image's full address, or null if it takes <a href="#lazy-pages">another request</a> to find.
       </Member>
+      <Member id="page-url" signature={`url: String = ""`}>The address of the web page with the image, for a page without an <code>imageUrl</code>.</Member>
+      <Member id="page-music-key" signature="musicKey: String? = null">What plays while the page shows, or null for no <a href="#music">music</a>.</Member>
     </Members>
-    <p>
-      Comic sources extend <code>EntryImageHttpSource</code>, since the reader and the downloader load images through it. When each image
-      sits on a page of its own, give the page's address as <code>url</code> instead, and find the image in <code>getImageUrl</code>.
-      Katari calls it only for pages without an <code>imageUrl</code>, when the reader nears them or the chapter is downloaded. Override <code>imageRequest</code>
-      when the image host wants other headers:
-    </p>
-    <Snippet lang="kotlin" code={lazyPages} />
+
+    <Topic id="lazy-pages" title="When each image is on a web page of its own">
+      <p>Give each page the address of its web page as <code>url</code>:</p>
+      <Snippet file="ExampleComics.kt" lang="kotlin" code={lazyPages} />
+      <p>Then find the image in <code>getImageUrl</code>. Katari calls it when the reader gets near the page or the chapter is downloaded:</p>
+      <Snippet file="ExampleComics.kt" lang="kotlin" code={imageUrl} />
+    </Topic>
+
+    <Topic id="image-headers" title="When images need other headers">
+      <p>Images are requested with the source's <code>headers</code>. If their server wants others, such as another Referer, override <code>imageRequest</code>:</p>
+      <Snippet file="ExampleComics.kt" lang="kotlin" code={imageRequest} />
+    </Topic>
   </Task>
 
-  <Task id="images-processing" title="Images processing">
+  <Task id="images-processing" title="Put scrambled pages back in order">
     <p>
-      Decode the image with <code>ImageDecoder</code> from <code>eu.kanade.tachiyomi.util</code>:
+      Some sites cut each image into pieces and put them back together in the browser. Do the same on the way to the reader. First mark the
+      addresses of such images. The part after <code>#</code> stays in the app:
     </p>
-    <Snippet lang="kotlin" code={scrambled} />
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={markScrambled} />
+    <p>Then redraw those images in an interceptor on the source's client:</p>
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={scrambled} />
     <p>
-      <code>ImageDecoder.decode(stream)</code> reads AVIF, HEIF and JPEG XL on every device, which Android's
-      <code>BitmapFactory</code> doesn't, besides JPEG, PNG, WebP and GIF. It returns a new <code>ARGB_8888</code> bitmap, the first
-      frame of an animated image, for you to recycle, and throws an <code>IOException</code> when it can't read the image.
+      Use <code>ImageDecoder</code> from <code>eu.kanade.tachiyomi.util</code>, as here, and not Android's <code>BitmapFactory</code>, which
+      can't read AVIF, HEIF and JPEG XL on every device. It returns a new <code>ARGB_8888</code> bitmap for you to recycle, or throws an
+      <code>IOException</code> for an image it can't read. Of an animated image it returns the first frame.
     </p>
   </Task>
 
-  <Task id="music" title="Music">
+  <Task id="music" title="Play music with a chapter">
     <p>
-      A comic chapter can play music as the user reads. Give each page the key of its track in <code>musicKey</code>, and turn the key
-      into a request in <code>musicRequest</code>:
+      Give each page the key of its track. Pages in a row with the same key are one track, which repeats while they show. A page without a
+      key stops the music.
     </p>
-    <Snippet lang="kotlin" code={music} />
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={music} />
+    <p>
+      Turn the key into a request in <code>musicRequest</code>, which Katari calls right before the track plays or downloads. This site wants
+      a signed link:
+    </p>
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={musicRequest} />
     <ul>
+      <li>Katari stores the key with the chapter's pages, so don't use a link that expires.</li>
+      <li>If the key is the track's lasting address, leave <code>musicRequest</code> out. Katari requests that address with <code>headers</code>.</li>
       <li>
-        Pages in a row with the same key are one track, which repeats while they show. A different key starts another track, and a page
-        without one stops the music.
-      </li>
-      <li>
-        Katari stores the key with the chapter's pages, so don't use a link that expires. <code>musicRequest</code> runs right before
-        the track plays or downloads. If the key is the track's lasting address, leave <code>musicRequest</code> out: it requests the
-        key with the source's <code>headers</code>.
-      </li>
-      <li>
-        Set <code>hasMusic</code> on the <a href="/developers/source/#chapters">chapter</a>, so the chapter list marks it. Downloaded
-        chapters keep their music, and users turn it off with <strong>Chapter music</strong> in the reader's settings.
+        Set <a href="/developers/fields/#chapter-music"><code>hasMusic</code></a> on the chapter, so the chapter list marks it.
       </li>
     </ul>
   </Task>
 
-  <Task id="books" title="Books">
+  <Task id="mixed" title="Offer comics and video in one source">
     <p>
-      The book reader opens two formats: a novel's chapter as HTML, and a whole book as EPUB. Which one is set by the
-      <code>BookContentDescriptor(format, profile, protection = "none")</code>:
+      Set each title's <code>type</code>, and let each chapter's <code>url</code> say what it holds. Then <code>getMedia</code> knows what to
+      return:
     </p>
-    <table class="terms">
-      <thead>
-        <tr><th>Format</th> <th>Descriptor</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>HTML chapter</td> <td>Exactly <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>.</td></tr>
-        <tr><td>EPUB</td> <td><code>BookContentDescriptor("application/epub+zip")</code>; the profile is ignored.</td></tr>
-      </tbody>
-    </table>
-    <p>Anything else, or a protection other than <code>none</code>, shows as a format the reader can't open.</p>
-    <Snippet lang="kotlin" code={chapter} />
-    <ul>
-      <li>
-        The HTML is the chapter's text, cleaned of the site's menus and scripts. The reader lays it out in its own style, from the
-        elements and styles listed below.
-      </li>
-      <li>
-        For Arabic, Hebrew and other right-to-left text, put <code>dir="rtl"</code> and the <code>lang</code> on the
-        <code>&lt;body&gt;</code>, and the reader lays the chapter out right to left.
-      </li>
-      <li>
-        The chapter opens at <code>initialResourceId</code>, or the catalog's only resource when that is null. Its
-        <code>InlineText</code> holds the whole chapter, up to the format's 4 MiB. A <code>RemoteRequest</code> to its address works too,
-        and lets Katari fetch it.
-      </li>
-      <li>
-        Pictures can stay as the site wrote them: an <code>&lt;img&gt;</code> whose <code>src</code> is a full address, an address
-        relative to <code>linkedResources.baseUrl</code> (without one, to the chapter's <code>RemoteRequest</code> address), or a
-        <code>data:</code> image. Katari fetches them with <code>linkedResources.headers</code>, reads their type from their bytes and
-        keeps them in downloads. A <code>src</code> that is a resource's ID in the catalog names that resource instead.
-      </li>
-      <li>
-        Images can be JPEG, PNG, WebP, GIF, AVIF or SVG, up to 12 MiB each and 1 MiB for SVG, and at most 32,768 pixels on a side and
-        64 Mi pixels in all. One that is gone shows its <code>alt</code> text, and the chapter still opens and downloads.
-      </li>
-      <li>
-        Fonts that <code>@font-face</code> rules name by address, <code>data:</code> URI or resource ID are used too: TrueType,
-        OpenType, WOFF or WOFF2, up to 4 MiB each.
-      </li>
-      <li>
-        CSS the site applies to every chapter, such as how it draws its notes and boxes, goes in <code>styleSheets</code> once. Katari
-        applies it before each chapter's own styles and keeps it with downloads.
-      </li>
-    </ul>
-    <p>A downloadable book is one EPUB file, fetched and opened by Katari:</p>
-    <Snippet lang="kotlin" code={epub} />
+    <Snippet file="ExampleSite.kt" lang="kotlin" code={mixed} />
     <p>
-      The resource IDs are where Katari keeps the reader's place, so keep them the same for the same text, and give every chapter an ID
-      of its own. The book classes are in
-      <code>eu.kanade.tachiyomi.source.entry</code>, and <code>BookContentDescriptor</code>, <code>BookResourceAvailability</code> and
-      <code>BookCatalogCoverage</code> in <code>app.katari.book.api</code>.
-    </p>
-    <Callout label="No DRM" tone="warning">
-      <p>
-        Katari opens EPUB files without copy protection only; a file encrypted with DRM fails to open. Fonts obfuscated as the EPUB
-        standard allows are fine.
-      </p>
-    </Callout>
-  </Task>
-
-  <Task id="html" title="What the HTML can hold">
-    <p>The reader keeps these elements and drops the tags of all others, keeping their text:</p>
-    <p>
-      <code>a</code>, <code>abbr</code>, <code>address</code>, <code>article</code>, <code>aside</code>, <code>b</code>,
-      <code>blockquote</code>, <code>br</code>, <code>caption</code>, <code>cite</code>, <code>code</code>, <code>dd</code>,
-      <code>del</code>, <code>details</code>, <code>dfn</code>, <code>div</code>, <code>dl</code>, <code>dt</code>, <code>em</code>,
-      <code>figcaption</code>, <code>figure</code>, <code>footer</code>, <code>h1</code>–<code>h6</code>, <code>header</code>,
-      <code>hr</code>, <code>i</code>, <code>img</code>, <code>ins</code>, <code>kbd</code>, <code>li</code>, <code>main</code>,
-      <code>mark</code>, <code>nav</code>, <code>ol</code>, <code>p</code>, <code>pre</code>, <code>q</code>, <code>rb</code>,
-      <code>rp</code>, <code>rt</code>, <code>rtc</code>, <code>ruby</code>, <code>s</code>, <code>samp</code>, <code>section</code>,
-      <code>small</code>, <code>span</code>, <code>strong</code>, <code>sub</code>,
-      <code>summary</code>, <code>sup</code>, <code>table</code>, <code>tbody</code>, <code>td</code>, <code>tfoot</code>,
-      <code>th</code>, <code>thead</code>, <code>tr</code>, <code>u</code>, <code>ul</code>, <code>var</code>.
-    </p>
-    <ul>
-      <li>
-        <code>script</code>, <code>noscript</code>, <code>iframe</code>, <code>object</code>, <code>embed</code> and <code>canvas</code>
-        are removed with their
-        content. <code>audio</code>, <code>video</code> and <code>math</code> become a note that the content isn't supported.
-      </li>
-      <li>
-        Every element keeps <code>id</code>, <code>role</code>, <code>dir</code>, <code>lang</code>, <code>xml:lang</code> and
-        <code>epub:type</code>. Besides those, <code>a</code> keeps <code>href</code> and <code>name</code>; <code>img</code> keeps
-        <code>src</code>, <code>alt</code>, <code>width</code> and <code>height</code>; <code>ol</code> keeps <code>start</code> and
-        <code>type</code>; <code>li</code> keeps <code>value</code>; <code>td</code> and <code>th</code> keep <code>colspan</code>,
-        <code>rowspan</code> and <code>scope</code>; <code>details</code> keeps <code>open</code>.
-      </li>
-      <li>
-        Styles come from <code>&lt;style&gt;</code> elements, <code>style</code> attributes and the book's <code>styleSheets</code>, and
-        cascade as in a browser: tag, class, ID and attribute selectors with combinators and structural pseudo-classes such as
-        <code>:nth-child</code> and <code>:not</code>, specificity, <code>!important</code>, shorthands, colours as names, hex,
-        <code>rgb()</code>,
-        <code>hsl()</code> or <code>hwb()</code>, custom properties with <code>var()</code>, and <code>@media</code> matched against the
-        device's screen rather than Katari's window. Rules with <code>:hover</code>
-        or a pseudo-element never apply, and <code>@import</code> and <code>@keyframes</code> are skipped.
-      </li>
-      <li>
-        The reader draws text colour and fonts, size, weight, style, small caps, alignment including justified, indents, line height,
-        letter spacing, case changes, decoration and text shadows. Around a passage it keeps a box with its background colour or
-        gradient, borders, rounded corners, shadows, padding, margins and width. Flex rows and grids of more than one column sit side
-        by side, floats let the text wrap around them, and text hidden with <code>display: none</code> is left out.
-      </li>
-      <li>
-        Colours are fitted to the reader's theme, and users can turn a book's styles off with <strong>Publisher styles</strong>.
-      </li>
-    </ul>
-    <p>A chapter that goes past any of these limits fails to open as malformed:</p>
-    <table class="terms">
-      <thead>
-        <tr><th>Limit</th> <th>At most</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Size of the HTML</td> <td>4 MiB</td></tr>
-        <tr><td>Elements</td> <td>100,000</td></tr>
-        <tr><td>Text</td> <td>2,000,000 characters</td></tr>
-        <tr><td>Nesting depth</td> <td>32 levels, with lists 8 inside one another</td></tr>
-        <tr><td>Blocks, such as paragraphs and headings</td> <td>20,000</td></tr>
-        <tr><td>Table columns, and a cell's <code>colspan</code> or <code>rowspan</code></td> <td>24</td></tr>
-        <tr><td>CSS rules</td> <td>256 in the chapter and 256 in the book's <code>styleSheets</code>, counting each selector of a list such as <code>h1, h2</code>, with 64 declarations each</td></tr>
-      </tbody>
-    </table>
-    <p>A box nested more than 16 deep is left out, and the chapter still opens.</p>
-  </Task>
-
-  <Task id="book-catalog" title="The book's resources">
-    <p>
-      <code>EntryMedia.Book</code> describes a publication as a catalog of resources, each found at a location. Most sources need only
-      the fields in the snippets above.
-    </p>
-    <Members>
-      <Member signature="class Book : EntryMedia">
-        A publication, from <code>getMedia</code>.
-        <Members label="Fields">
-          <Member signature="descriptor: BookContentDescriptor">The format, as above.</Member>
-          <Member signature="catalog: BookResourceCatalog = BookResourceCatalog()">
-            The resources Katari knows of.
-            <Members label="Fields">
-              <Member signature="resources: List<BookSourceResource> = emptyList()">Up to 10,000, with unique IDs.</Member>
-              <Member signature="revision: String? = null">The catalog's own revision, apart from the publication's.</Member>
-              <Member signature="coverage: BookCatalogCoverage = BookCatalogCoverage.UNKNOWN">
-                Whether the list is <code>COMPLETE</code>, <code>PARTIAL</code> or <code>ONGOING</code>, or <code>UNKNOWN</code>.
-              </Member>
-            </Members>
-          </Member>
-          <Member signature="initialResourceId: String? = null">The resource the chapter opens at.</Member>
-          <Member signature="initialResourceLocation: BookResourceLocation? = null">
-            Where to find that resource. A location needs an <code>initialResourceId</code>.
-          </Member>
-          <Member signature="hierarchy: List<BookResourceHierarchyNode> = emptyList()">
-            Groups of resources, such as volumes, each a <code>BookResourceHierarchyNode(id, title, resourceIds, children)</code>. Katari
-            keeps them with a download but doesn't show them. To group chapters on the title's page, see
-            <a href="/developers/source/#groups">Chapter groups</a>.
-          </Member>
-          <Member signature="publicationRevision: String? = null">
-            Change it only when the text changes. Katari then fetches an EPUB again, and a chapter left halfway opens from its start.
-            Downloads keep the text they were made from.
-          </Member>
-          <Member signature="publicationKeyOverride: String? = null">Tells apart several publications within one title.</Member>
-          <Member signature="linkedResources: BookLinkedResources = BookLinkedResources()">
-            How Katari fetches pictures and fonts the documents name by address.
-            <Members label="Fields">
-              <Member signature="baseUrl: String? = null">
-                The <code>http</code> or <code>https</code> address relative ones resolve against, or null for the chapter's
-                <code>RemoteRequest</code> address.
-              </Member>
-              <Member signature="headers: Map<String, String> = emptyMap()">
-                Sent with every such request, whatever its host. A redirect to another site keeps only <code>Accept</code>,
-                <code>Accept-Language</code>, <code>User-Agent</code> and the <code>Referer</code>'s origin.
-              </Member>
-            </Members>
-          </Member>
-          <Member signature="styleSheets: List<String> = emptyList()">
-            CSS applied to each HTML chapter before its own styles, up to 262,144 characters in all. Addresses in it resolve like the
-            chapter's own. An EPUB keeps only its own styles.
-          </Member>
-        </Members>
-      </Member>
-    </Members>
-    <p>
-      A <code>BookSourceResource</code> has an <code>id</code>, and optionally a <code>title</code>, an <code>order</code> from 0, a
-      <code>groupId</code>, a <code>mediaType</code>, which Katari otherwise reads from the bytes, a <code>size</code> in bytes, a
-      <code>revision</code>, an <code>availability</code> and a <code>location</code>. Only resources whose availability is <code>AVAILABLE</code> or
-      <code>UNKNOWN</code>, the default, can be read; the others, <code>AUTHENTICATION_REQUIRED</code>, <code>PURCHASE_REQUIRED</code>,
-      <code>REGION_RESTRICTED</code>, <code>REMOVED</code> and <code>UNSUPPORTED_APP_ACCESS</code>, can't, and
-      the reader only says that the chapter isn't readable. To tell the user why, throw from <code>getMedia</code> with a message.
-    </p>
-    <p>A resource's <code>location</code> is one of these <code>BookResourceLocation</code>s:</p>
-    <Members>
-      <Member signature="class InlineText(text: String, mediaType: String? = null) : BookResourceLocation">
-        In the text itself, up to 4 Mi characters. An HTML chapter may hold at most 4 MiB as UTF-8.
-      </Member>
-      <Member signature="class InlineBytes(bytes: ByteArray, mediaType: String? = null) : BookResourceLocation">
-        In the bytes themselves, up to 12 MiB, such as a picture the source took out of a chapter it assembled.
-      </Member>
-      <Member signature="class RemoteRequest(url: String, headers: Map<String, String> = emptyMap()) : BookResourceLocation">
-        At an <code>http</code> or <code>https</code> address, fetched with those headers.
-      </Member>
-      <Member signature="class SourceChild(resourceId: String, sourceChildKey: String) : BookResourceLocation">
-        From the source, later: Katari calls <code>getMedia</code> with a chapter whose <code>url</code> and <code>name</code> are
-        <code>sourceChildKey</code>, and takes the resource with the same ID from what it returns. Use it for a chapter whose text takes
-        another call to find. A novel's
-        chapters come from <code>refresh</code>, one <code>SEntryChapter</code> each.
-      </Member>
-    </Members>
-    <p>
-      <code>LocalUri</code> and <code>AppReference</code> are for Katari's own books. Every class checks its fields when created, and an
-      invalid one, such as a blank ID, throws <code>IllegalArgumentException</code> from <code>getMedia</code>.
-    </p>
-  </Task>
-
-  <Task id="mixed" title="Sources with several kinds">
-    <p>
-      A site with comics and video can stay one source. Set each title's <code>type</code>, and make each chapter's <code>url</code> say
-      what it holds, so <code>getMedia</code> knows which to return:
-    </p>
-    <Snippet lang="kotlin" code={mixed} />
-    <p>
-      When the address alone can't tell, keep the kind in the chapter's <code>memo</code>, a JSON object Katari stores with it and passes
-      back.
+      Here <code>playback</code> and <code>pages</code> are functions of the source that return the video and the pages. If the address can't
+      tell, keep the kind in the chapter's <code>memo</code>, a JSON object Katari stores with it and gives back.
     </p>
   </Task>
 </GuidePage>

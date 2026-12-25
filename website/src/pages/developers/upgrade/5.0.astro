@@ -2,6 +2,7 @@
 import GuidePage from "../../../guide/GuidePage.astro";
 import Snippet from "../../../guide/Snippet.astro";
 import Task from "../../../guide/Task.astro";
+import Topic from "../../../guide/Topic.astro";
 
 // This page moves extensions from one release to the next, so it names both versions itself rather than following the
 // newest SDK as the other extension pages do.
@@ -49,39 +50,44 @@ const destructuring = `
     <p>
       Move the SDK to <code>sdk-5.0.1</code>, since release builds against <code>sdk-5.0.0</code> fail on Android Gradle Plugin 9, and
       start the release count over at <code>5.0.0</code>, as
-      <a href="/developers/project/#versions">Version numbers</a> describes.
+      <a href="/developers/project/#versions">Number your releases</a> describes.
     </p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
     <p>
       In your store's index, set the extension's <code>extensionLib</code> to <code>"5.0"</code> along with its new version, as
-      <a href="/developers/store/#index">The index</a> describes.
+      <a href="/developers/store/#extension-fields">Fields of an extension</a> describes.
     </p>
   </Task>
 
   <Task id="compile-errors" title="Fix what no longer compiles">
-    <h3>No <code>copy</code> on the SDK's classes</h3>
-    <p>
-      The SDK's value classes, such as <code>VideoStream</code>, <code>PlaybackSelection</code>, <code>EntryMedia.Book</code>,
-      <code>BookSourceResource</code> and <code>EntryFilter.Sort.Selection</code>, are no longer data classes. They still compare by
-      their properties and print them, but have no <code>copy</code>. Build a new one with the constructor instead, and pass every
-      property you want to keep: one you leave out takes its default. More in
-      <a href="/developers/video/#deferred">Links found later</a>.
-    </p>
-    <Snippet lang="kotlin" code={copy} diff />
+    <Topic id="no-copy" title="No copy on the SDK's classes">
+      <p>
+        The SDK's value classes, such as <code>VideoStream</code>, <code>PlaybackSelection</code>, <code>EntryMedia.Book</code>,
+        <code>BookSourceResource</code> and <code>EntryFilter.Sort.Selection</code>, are no longer data classes. They still compare by
+        their properties and print them, but have no <code>copy</code>.
+      </p>
+      <p>
+        Build a new one with the constructor instead, and pass every property you want to keep: one you leave out takes its default. More
+        in <a href="/developers/video/#deferred">Find a link only when it plays</a>.
+      </p>
+      <Snippet lang="kotlin" code={copy} diff />
+    </Topic>
 
-    <h3>No destructuring</h3>
-    <p>They have no <code>component1()</code> and so on either, so read the properties by name.</p>
-    <Snippet lang="kotlin" code={destructuring} diff />
+    <Topic id="no-destructuring" title="No destructuring">
+      <p>They have no <code>component1()</code> and so on either, so read the properties by name.</p>
+      <Snippet lang="kotlin" code={destructuring} diff />
+    </Topic>
 
-    <h3>The book reader's classes left the SDK</h3>
-    <p>
-      The packages <code>app.katari.book.api.document</code> and <code>app.katari.book.api.model</code> are gone, and so are
-      <code>BookLocator</code>, <code>BookPublication</code>, <code>BookFailure</code>, <code>BookContentResource</code> and the classes
-      that went with them. They were Katari's own book reader model, and no SDK call takes or returns them. A book source still hands
-      Katari HTML or EPUB, and <code>BookContentDescriptor</code>, <code>BookResourceAvailability</code> and
-      <code>BookCatalogCoverage</code> stay in <code>app.katari.book.api</code>. More in
-      <a href="/developers/media/#books">Books</a>.
-    </p>
+    <Topic id="book-reader-classes" title="The book reader's classes left the SDK">
+      <p>
+        The packages <code>app.katari.book.api.document</code> and <code>app.katari.book.api.model</code> are gone, and so are
+        <code>BookLocator</code>, <code>BookPublication</code>, <code>BookFailure</code>, <code>BookContentResource</code> and the classes
+        that went with them. They were Katari's own book reader model, and no SDK call takes or returns them. A book source still hands
+        Katari HTML or EPUB, and <code>BookContentDescriptor</code>, <code>BookResourceAvailability</code> and
+        <code>BookCatalogCoverage</code> stay in <code>app.katari.book.api</code>. More in
+        <a href="/developers/books/">Novels and books</a>.
+      </p>
+    </Topic>
   </Task>
 
   <p>

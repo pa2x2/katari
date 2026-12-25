@@ -4,39 +4,54 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 
 const tachiyomi = extensionFamily("tachiyomi");
 const exampleLibrary = newestVersion(tachiyomi);
 const lnreader = extensionFamily("lnreader");
 ---
 
-<GuidePage manual="docs" slug="extension-compatibility" lead="Which extensions this version of Katari loads, and what a label under Not loaded means.">
+<GuidePage
+  manual="docs"
+  slug="extension-compatibility"
+  lead="Which extensions this version of Katari loads, and what to do about one listed under Not loaded."
+>
   <Task id="versions" title="Which extensions Katari loads">
     <p>
-      Katari comes with no extensions; they come from the stores you add, as in
-      <a href="/docs/extension-stores/#add">Extension stores</a>. An extension loads when it was built with one of these
-      library versions:
+      Extensions made for Mihon, Tachiyomi, Aniyomi and LNReader work in Katari when they were built with a version in this table. You get
+      them from <a href="/docs/extension-stores/#add">the extension stores you add</a>.
     </p>
-    <table>
+    <table class="terms">
       <thead>
         <tr><th>Extensions</th> <th>Built with</th> <th>Versions</th></tr>
       </thead>
       <tbody>
         {extensionFamilies.map((family) => (
-          <tr><td>{family.name}</td> <td>{family.library}</td> <td>{family.versions.join(", ")}</td></tr>
+          <tr>
+            <td>{family.name}</td> <td data-label="Built with">{family.library}</td>
+            <td data-label="Versions">{family.versions.join(", ")}</td>
+          </tr>
         ))}
       </tbody>
     </table>
-    <p>
-      An extension's version usually starts with its library version, so {exampleLibrary}.12 means {tachiyomi.library} {exampleLibrary}.
-      {lnreader.name} are numbered on their own, so Katari takes their library version from their store's address.
-      <Path>Browse › Extensions › ⋮ › Extension compatibility</Path> shows this list for the Katari you have installed.
-    </p>
+    <Topic id="find-version" title="Find an extension's library version">
+      <p>
+        Look at the start of the extension's own version. {exampleLibrary}.12 usually means it was built with {tachiyomi.library}
+        {` ${exampleLibrary}`}.
+      </p>
+      <p>{lnreader.name} are numbered on their own, so Katari takes their library version from their store's address.</p>
+      <p>
+        To see this table for the Katari you have installed, open
+        <Path>Browse › Extensions › ⋮ › Extension compatibility</Path>.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="not-loaded" title="Why an extension isn't loaded">
-    <p>Under <Path>Browse › Extensions</Path>, extensions that can't be used are listed under <strong>Not loaded</strong>:</p>
-    <table>
+    <p>
+      <Path>Browse › Extensions</Path> lists extensions that can't be used under <strong>Not loaded</strong>, with a label that says why.
+    </p>
+    <table class="terms">
       <thead>
         <tr><th>Shown as</th> <th>What to do</th></tr>
       </thead>
@@ -44,18 +59,27 @@ const lnreader = extensionFamily("lnreader");
         <tr>
           <td><strong>Unsupported SDK</strong></td>
           <td>
-            It was built with a library version not in the list above. Select it: when it's older, update the extension from its store; when
-            it's newer, a newer Katari may load it.
+            It was built with a library version not in <a href="#versions">the table of versions</a>. Select it to see which. When it's
+            older, update the extension from its store. When it's newer, a newer Katari may load it.
           </td>
         </tr>
         <tr><td><strong>Torrents only</strong></td> <td>It finds episodes only as torrents, which Katari can't play. Use another extension.</td></tr>
-        <tr><td><strong>Untrusted</strong></td> <td>Select the shield and <strong>Trust</strong> if you trust where it came from.</td></tr>
+        <tr><td><strong>Untrusted</strong></td> <td>If you trust where it came from, select the shield, then <strong>Trust</strong>.</td></tr>
         <tr>
           <td><strong>Damaged</strong></td>
-          <td>An extension from a store that doesn't sign them changed since it was installed, so it isn't run. Select it and <strong>Reinstall</strong>.</td>
+          <td>
+            Its file changed since you installed it, so Katari doesn't run it. Select it, then <strong>Reinstall</strong>. Only extensions
+            from stores that don't sign them can show this.
+          </td>
         </tr>
         <tr><td><strong>Filtered</strong></td> <td>Its content warning is one you didn't allow. Change <strong>Allowed content warnings</strong> under <Path>Settings › Browse</Path>.</td></tr>
-        <tr><td><strong>Conflict</strong></td> <td>Another installed extension provides the same sources. See <a href="/docs/troubleshooting/#extensions">Troubleshooting</a>.</td></tr>
+        <tr>
+          <td><strong>Conflict</strong></td>
+          <td>
+            Other extensions you installed already provide some or all of its sources. Select it, then <strong>Use this one</strong> beside a
+            source to switch. If all are taken, it shows which extensions have them. Uninstall those to use it.
+          </td>
+        </tr>
         <tr>
           <td><strong>Not on desktop yet</strong><PlatformLabel platform="Linux" /></td>
           <td>
@@ -67,33 +91,37 @@ const lnreader = extensionFamily("lnreader");
       </tbody>
     </table>
     <p>
-      A store's extensions with <strong>Unsupported SDK</strong> or <strong>Torrents only</strong> are listed with the same label, but can't
-      be installed.
+      In a store's list, <strong>Unsupported SDK</strong> and <strong>Torrents only</strong> mark extensions you can't install.
     </p>
   </Task>
 
   <Task id="not-signed" title="Stores that don't sign their extensions">
     <p>
-      Stores of {lnreader.name} don't sign what they offer, so adding one asks first. What you install from such a store is labelled
-      <strong>Not signed</strong>:
+      Only add a store like this if you trust it. Its extensions can use your logins on sites you opened in Katari's
+      <strong>WebView</strong>, and send what you type into their settings anywhere.
     </p>
-    <ul>
-      <li>
-        Katari runs it in a sandbox with time and memory limits, and checks its file against the one you installed before running it.
-        Its info screen shows the file's SHA-256.
-      </li>
-      <li>
-        It can still use your logins on sites you opened in Katari's <strong>WebView</strong>, and send what you type into its settings
-        anywhere. Only add stores you trust.
-      </li>
-      <li>
-        Its updates come only from the store you installed it from. Installing another store's copy asks before replacing it, and keeps
-        your library, settings and logins.
-      </li>
-      <li>
-        Its content warning is <strong>Not rated</strong>, since the store doesn't say whether it has 18+ content. Not rated is allowed
-        at first; turn it off under <Path>Settings › Browse › Allowed content warnings</Path> to hide them from the store's list.
-      </li>
-    </ul>
+    <p>
+      Stores of {lnreader.name} don't sign what they offer, so Katari asks before adding one. What you install from one is labelled
+      <strong>Not signed</strong>.
+    </p>
+    <Topic id="unsigned-limits" title="How Katari limits them">
+      <p>
+        Katari runs them in a sandbox with time and memory limits. Before running one, it checks that the file is still the one you
+        installed. The extension's info screen shows the file's SHA-256.
+      </p>
+    </Topic>
+    <Topic id="unsigned-updates" title="Updates and copies from another store">
+      <p>
+        Updates come only from the store you installed the extension from. Installing another store's copy asks before replacing it, and
+        keeps your library, settings and logins.
+      </p>
+    </Topic>
+    <Topic id="not-rated" title="Hide the ones marked Not rated">
+      <p>
+        These stores don't say whether an extension has 18+ content, so its content warning is <strong>Not rated</strong>. Not rated is
+        allowed at first. To hide them from the store's list, turn it off under
+        <Path>Settings › Browse › Allowed content warnings</Path>.
+      </p>
+    </Topic>
   </Task>
 </GuidePage>

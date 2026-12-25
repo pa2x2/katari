@@ -6,6 +6,7 @@ import Members from "../../developers/reference/Members.astro";
 import Path from "../../guide/Path.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 
 const settings = `
 override fun setupPreferenceScreen(screen: EntryPreferenceScreen) {
@@ -25,6 +26,20 @@ override val baseUrl: String
     get() = "https://" + getSourcePreferences().getString("mirror", "shows.example")
 `;
 
+const apiKey = `
+screen.addPreference(
+    EditTextPreference(screen.context).apply {
+        key = "api_key"
+        title = "API key"
+        summary = "From your account page on the site"
+        setOnBindEditTextListener { field ->
+            field.inputType =
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+    },
+)
+`;
+
 const links = `
 override fun getUriType(uri: String): EntryUriType {
     val url = uri.toHttpUrlOrNull() ?: return EntryUriType.Unknown
@@ -39,7 +54,7 @@ override fun getUriType(uri: String): EntryUriType {
 override suspend fun getEntry(uri: String): SEntry? {
     val showUrl = when (getUriType(uri)) {
         EntryUriType.Entry -> uri
-        EntryUriType.Chapter -> fetch(uri).selectFirst(".breadcrumb a.show")?.absUrl("href") ?: return null
+        EntryUriType.Chapter -> showOf(uri) ?: return null
         EntryUriType.Unknown -> return null
     }
     val entry = SEntry.create().apply {
@@ -47,7 +62,12 @@ override suspend fun getEntry(uri: String): SEntry? {
         title = ""
         type = EntryType.ANIME
     }
-    return refresh(entry, emptyList(), fetchDetails = true, fetchChapters = false).entry
+    return refresh(
+        entry = entry,
+        existingChapters = emptyList(),
+        fetchDetails = true,
+        fetchChapters = false,
+    ).entry
 }
 
 override suspend fun getChapter(uri: String): SEntryChapter? =
@@ -55,17 +75,23 @@ override suspend fun getChapter(uri: String): SEntryChapter? =
         url = getUrlWithoutDomain(uri)
         name = ""
     }
+
+private suspend fun showOf(episodeUrl: String): String? =
+    fetch(episodeUrl).selectFirst(".breadcrumb a.show")?.absUrl("href")
 `;
 
 const resolveUri = `
-override fun getUriType(uri: String): EntryUriType =
-    if (uri.toHttpUrlOrNull()?.host == "shows.example") EntryUriType.Entry else EntryUriType.Unknown
+override fun getUriType(uri: String): EntryUriType {
+    val isOurs = uri.toHttpUrlOrNull()?.host == "shows.example"
+    return if (isOurs) EntryUriType.Entry else EntryUriType.Unknown
+}
 
 override suspend fun resolveUri(uri: String): ResolvedUri? {
     val document = fetch(uri)
+    val link = document.selectFirst("a.show") ?: return null
     val show = SEntry.create().apply {
-        setUrlWithoutDomain(document.selectFirst("a.show")?.absUrl("href") ?: return null)
-        title = document.selectFirst("a.show")!!.text()
+        setUrlWithoutDomain(link.absUrl("href"))
+        title = link.text()
         type = EntryType.ANIME
     }
     val episode = document.selectFirst("video[data-episode]")?.let { video ->
@@ -77,31 +103,34 @@ override suspend fun resolveUri(uri: String): ResolvedUri? {
     return ResolvedUri(show, episode)
 }
 
-override suspend fun getEntry(uri: String): SEntry? = resolveUri(uri)?.entry
+override suspend fun getEntry(uri: String) = resolveUri(uri)?.entry
 
-override suspend fun getChapter(uri: String): SEntryChapter? = resolveUri(uri)?.chapter
+override suspend fun getChapter(uri: String) = resolveUri(uri)?.chapter
 `;
 
-const webPages = `
-class ExampleShows : EntryHttpSource(), WebPageSource {
-    override fun webPageSpec(name: String) = WebPageSpec(url = "https://shows.example/")
-
-    // The site's app has started once its search field shows
-    override suspend fun prepareWebPage(name: String, page: WebPage) {
-        page.awaitSelector("input[name=q]")
+const related = `
+override suspend fun getRelatedEntries(entry: SEntry): List<RelatedEntryGroup> =
+    fetch(baseUrl + entry.url).select("section.related").map { section ->
+        RelatedEntryGroup(
+            title = section.selectFirst("h2")?.text(),
+            entries = section.select("a.show").map(::showFromLink),
+        )
     }
+`;
 
-    override suspend fun getSearchContent(
-        page: Int,
-        query: String,
-        filters: EntryFilterList,
-    ): EntryPageResult<SEntry> = webPage { site ->
-        site.type("input[name=q]", query)
-        val response = site.responseTo({ it.url.contains("/api/search") }) {
-            site.press(WebPageKey.ENTER)
-        }
-        searchResults(response.body)
+const preview = `
+override suspend fun getEntryPreview(entry: SEntry): List<EntryPreviewImage> =
+    fetch(baseUrl + entry.url).select(".stills img").mapIndexed { index, image ->
+        EntryPreviewImage(index = index, imageUrl = image.absUrl("src"))
     }
+`;
+
+const storage = `
+override fun saveSiteStorage(storage: SiteStorage) {
+    if (storage.url.toHttpUrlOrNull()?.host != "shows.example") return
+    getSourcePreferences().edit()
+        .putString("token", storage.local["token"])
+        .apply()
 }
 `;
 ---
@@ -109,264 +138,214 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
 <GuidePage
   manual="developers"
   slug="capabilities"
-  lead="A source adds an interface for each thing its site can do beyond the basics, and Katari shows the matching feature only for sources that have it."
+  lead="Give a source settings, related titles, links that open in Katari and whatever else its site can do. For each, add an interface to the source's class."
 >
-  <Task id="list" title="What each one adds">
-    <Members>
-      <Member signature="interface ConfigurableSource : UnifiedSource">
-        A settings screen for the source, as in <a href="#settings">Settings</a>.
-        <Members label="Implement">
-          <Member signature="fun setupPreferenceScreen(screen: EntryPreferenceScreen)" />
-        </Members>
-      </Member>
-      <Member signature="interface RelatedEntriesSource : UnifiedSource">
-        <strong>Related entries</strong> on a title's page, in the order returned. They can be of any kind, so set each one's
-        <code>type</code>.
-        <Members label="Implement">
-          <Member signature="suspend fun getRelatedEntries(entry: SEntry): List<RelatedEntryGroup>">
-            Each <code>RelatedEntryGroup(title, entries)</code> shows as a row of covers under its <code>title</code>, such as
-            <strong>Sequels</strong>. If the site doesn't say how titles relate, return one group with a null title.
-          </Member>
-        </Members>
-      </Member>
-      <Member signature="interface ResolvableSource : UnifiedSource">
-        Addresses on the site open as the title or chapter they point to, as in <a href="#links">Opening links</a>.
-        <Members label="Implement">
-          <Member signature="fun getUriType(uri: String): EntryUriType" />
-          <Member signature="suspend fun getEntry(uri: String): SEntry?" />
-          <Member signature="suspend fun getChapter(uri: String): SEntryChapter?" />
-          <Member signature="suspend fun resolveUri(uri: String): ResolvedUri?">
-            Returns what the two above do, unless overridden.
-          </Member>
-        </Members>
-      </Member>
-      <Member signature="interface MergedEntrySource : UnifiedSource">
-        A title made of other titles of the source, such as a show of several seasons. See
-        <a href="/developers/source/#merged">Merged entries</a>.
-        <Members label="Implement">
-          <Member signature="suspend fun getMergedEntries(entry: SEntry): List<SEntry>" />
-        </Members>
-      </Member>
-      <Member signature="interface EntryFeedSource : UnifiedSource">
-        Feeds of the source's own, such as its new releases or the user's follows, which it pages through itself. See
-        <a href="/developers/feeds/">Feeds</a>.
-        <Members label="Implement">
-          <Member signature="suspend fun getFeeds(): List<EntryFeed>" />
-          <Member signature="suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage" />
-        </Members>
-      </Member>
-      <Member signature="interface DeferredStreamSource : UnifiedSource">
-        Video links that take extra requests to find, looked up only for the stream about to play. See
-        <a href="/developers/video/#deferred">Links found later</a>.
-        <Members label="Implement">
-          <Member signature="suspend fun resolveStream(chapter: SEntryChapter, stream: VideoStream): VideoStream" />
-        </Members>
-      </Member>
-      <Member signature="interface EntryPreviewSource : UnifiedSource">
-        Still images of a video title, such as frames from a film, in the <strong>Preview</strong> section of
-        its page, once the user turns on <strong>Show anime preview</strong> in <Path>Settings › Browse</Path>. Previews show on Android
-        only for now.
-        <Members label="Implement">
-          <Member signature="suspend fun getEntryPreview(entry: SEntry): List<EntryPreviewImage>">
-            Each image is an <code>EntryPreviewImage(index, imageUrl, title = null, url = null)</code>.
-          </Member>
-        </Members>
-      </Member>
-      <Member signature="interface ChapterListPartsSource : UnifiedSource">
-        A long chapter list read in parts, the newest first and the older ones in the background. See
-        <a href="/developers/source/#chapter-parts">Long chapter lists</a>.
-        <Members label="Implement">
-          <Member signature="suspend fun getOlderChapters(entry: SEntry, token: String): ChapterListPart" />
-        </Members>
-      </Member>
-      <Member signature="interface ArtworkSource : UnifiedSource">
-        Covers and chapter stills loaded with the source's client and headers, for a host that serves images only with the site's
-        <code>Referer</code> or cookies. <code>EntryHttpSource</code> and <code>EntryImageSource</code> already have it; without it
-        Katari loads them with its own client and no source headers.
-        <Members label="Implement">
-          <Member signature="val client: OkHttpClient" />
-          <Member signature="val headers: Headers" />
-        </Members>
-      </Member>
-      <Member signature="interface SiteStorageSource : UnifiedSource">
-        The site's web storage, for a site that keeps a login or other state in <code>localStorage</code> or
-        <code>sessionStorage</code>, which unlike cookies Katari's client never sees. While the user browses the source's site in
-        <strong>WebView</strong>, Katari reads the page's storage after each page load and hands over the last reading when WebView
-        closes.
-        <Members label="Implement">
-          <Member signature="fun saveSiteStorage(storage: SiteStorage)">
-            Called on the main thread, so keep it short, such as saving what you need in the source's
-            <a href="#settings">settings</a>. <code>SiteStorage</code> holds the page's <code>url</code>, which may be another site the
-            user went on to, such as a login provider, and its <code>local</code> and <code>session</code> maps.
-          </Member>
-        </Members>
-      </Member>
-      <Member signature="interface WebPageSource : UnifiedSource">
-        Pages of a site that only works with its scripts running, which Katari keeps open out of sight between the source's calls, as
-        in <a href="#web-pages">Sites that need scripts</a>.
-        <Members label="Implement">
-          <Member signature="fun webPageSpec(name: String): WebPageSpec" />
-          <Member signature="suspend fun prepareWebPage(name: String, page: WebPage)" />
-        </Members>
-      </Member>
-      <Member signature="interface ChapterWebViewSource : WebViewSource">
-        <strong>WebView</strong> for a single chapter. <code>EntryImageHttpSource</code> already has it.
-        <Members label="Implement">
-          <Member signature="fun getContentUrl(entry: SEntry): String" />
-          <Member signature="fun getChapterUrl(chapter: SEntryChapter): String" />
-        </Members>
-      </Member>
-      <Member signature="interface ResumableEntryImageSource : EntryImageSource">
-        Comic page downloads that pick up where they stopped: Katari asks for the rest with a <code>Range</code> header and keeps what it
-        has only when the host answers <code>206 Partial Content</code>. A marker; there is nothing to implement.
-      </Member>
-      <Member signature="interface EntryItemOrientationProvider">
-        Wide covers in lists with <code>HORIZONTAL</code>, for sites whose thumbnails are landscape.
-        <Members label="Implement">
-          <Member signature="val itemOrientation: EntryItemOrientation"><code>VERTICAL</code> unless overridden.</Member>
-        </Members>
-      </Member>
-      <Member signature="interface UnmeteredSource">
-        No warning for this source when a library update holds more than 60 of its titles, or comic downloads queue more than 30 chapters
-        or 15 from it. For sources that can take the load, such as your own server. A marker; there is nothing to implement.
-      </Member>
-      <Member signature="interface ChapterNumberRecognitionSource">
-        Katari reads chapter numbers from the names of chapters whose <code>number</code> is unknown, as a new chapter's is. One set to
-        null stays without a number. A marker; there is nothing to implement.
-      </Member>
-      <Member signature="interface EmptyChapterListSource">
-        An empty chapter list is accepted rather than treated as an error. A marker; there is nothing to implement.
-      </Member>
-    </Members>
-    <p>
-      The immersive view, which plays comics and videos one after another, needs none of these: it works with every source. Books don't
-      take part, and a source whose <code>supportedEntryTypes</code> has neither <code>MANGA</code> nor <code>ANIME</code> doesn't offer it.
-    </p>
+  <Task id="list" title="What you can add">
+    <Topic id="for-users" title="What users see">
+      <table class="terms">
+        <thead>
+          <tr><th>To</th> <th>Add</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="#settings">Give the source settings</a></td> <td><code>ConfigurableSource</code></td></tr>
+          <tr><td><a href="#links">Open the site's links in Katari</a></td> <td><code>ResolvableSource</code></td></tr>
+          <tr><td><a href="#related">Show related titles</a></td> <td><code>RelatedEntriesSource</code></td></tr>
+          <tr><td><a href="#previews">Show stills of a film or a show</a></td> <td><code>EntryPreviewSource</code></td></tr>
+          <tr><td><a href="#wide-covers">Show wide covers</a></td> <td><code>EntryItemOrientationProvider</code></td></tr>
+          <tr><td><a href="/developers/feeds/">Offer feeds of the site's own</a></td> <td><code>EntryFeedSource</code></td></tr>
+          <tr><td><a href="#chapter-web-view">Open a chapter in WebView</a></td> <td><code>ChapterWebViewSource</code></td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="for-chapters" title="How chapters are read">
+      <table class="terms">
+        <thead>
+          <tr><th>To</th> <th>Add</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="/developers/chapter-lists/#merged">Offer a show's seasons as one title</a></td> <td><code>MergedEntrySource</code></td></tr>
+          <tr><td><a href="/developers/chapter-lists/#chapter-parts">Load a long chapter list in parts</a></td> <td><code>ChapterListPartsSource</code></td></tr>
+          <tr>
+            <td><a href="/developers/source/#chapter-numbers">Read chapter numbers from the names</a></td>
+            <td><code>ChapterNumberRecognitionSource</code></td>
+          </tr>
+          <tr><td><a href="/developers/source/#no-chapters">Allow a title without chapters</a></td> <td><code>EmptyChapterListSource</code></td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="for-loading" title="How Katari loads things">
+      <table class="terms">
+        <thead>
+          <tr><th>To</th> <th>Add</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="/developers/web-pages/">Use a site that needs its scripts</a></td> <td><code>WebPageSource</code></td></tr>
+          <tr><td><a href="/developers/video/#deferred">Find a video's link only when it plays</a></td> <td><code>DeferredStreamSource</code></td></tr>
+          <tr><td><a href="#site-storage">Read a login the site keeps in web storage</a></td> <td><code>SiteStorageSource</code></td></tr>
+          <tr><td><a href="#cover-headers">Load covers with the source's headers</a></td> <td><code>ArtworkSource</code></td></tr>
+          <tr><td><a href="#resumable">Resume comic pages that stopped halfway</a></td> <td><code>ResumableEntryImageSource</code></td></tr>
+          <tr><td><a href="#unmetered">Skip the warning about many downloads</a></td> <td><code>UnmeteredSource</code></td></tr>
+        </tbody>
+      </table>
+    </Topic>
   </Task>
 
-  <Task id="settings" title="Settings">
+  <Task id="settings" title="Give the source settings">
     <p>
-      Settings are AndroidX preferences, and Katari keeps their values for each source and each <a href="/docs/profiles/">profile</a>.
-      Read them with <code>getSourcePreferences()</code>:
+      Add <code>ConfigurableSource</code> and build the screen from AndroidX preferences. This source lets the user pick a mirror of the
+      site:
     </p>
-    <Snippet lang="kotlin" code={settings} />
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={settings} />
     <p>
-      Users reach them through <Path>Browse › Extensions</Path>, the extension, then the source's settings button. Keep every key once
-      published, or users lose what they chose. <Path>⋮ › Clear data</Path> on the extension's screen deletes its settings, stored
-      logins and saved data in the open profile.
+      <code>getSourcePreferences()</code> reads what the user chose. They find the screen in <Path>Browse › Extensions</Path>: they select
+      the extension, then the source's settings button.
     </p>
-    <Callout label="Read settings where you use them" tone="warning">
+    <Callout label="Read a setting each time you need it" tone="warning">
       <p>
-        Each profile has its own source settings, and a library update or download keeps running for its profile after the user
-        switches. <code>getSourcePreferences()</code> reads the right profile inside the source's calls and in interceptors of
-        <code>network.client</code>. A value read once and kept, in a property, in the <code>headers</code> or in a <code>lazy</code>
-        client, belongs to whichever profile was open at the time. Read the setting each time you need it.
+        A value kept in a property, in <code>headers</code> or in a <code>lazy</code> client goes stale. Each
+        <a href="/docs/profiles/">profile</a> has settings of its own, and a library update or a download goes on for its profile after the
+        user switches.
       </p>
     </Callout>
-  </Task>
+    <p>
+      Inside the source's calls, and in interceptors of <code>network.client</code>, <code>getSourcePreferences()</code> always reads the
+      right profile.
+    </p>
 
-  <Task id="links" title="Opening links">
-    <p>
-      When the user shares a link with Katari or pastes one into its search, Katari asks every <code>ResolvableSource</code> whether the
-      address is its own. If several say so, the user picks one. That source then returns what the address opens:
-    </p>
-    <ol>
-      <li>
-        <code>getUriType(uri)</code> answers quickly, without a request, whether the address belongs to the source:
-        <code>EntryUriType.Entry</code> for a title, <code>Chapter</code> for a chapter, or <code>Unknown</code>. A source that throws
-        here is left out.
-      </li>
-      <li>
-        <code>getEntry(uri)</code> returns the title, also for a chapter's address, where it is the title the chapter belongs to. Katari
-        stores it as returned, so fill in its <code>title</code>. Null means the address opens nothing. When this throws, the user sees the
-        error with <strong>Retry</strong>.
-      </li>
-      <li>
-        For a chapter, <code>getChapter(uri)</code> returns it. Katari only uses its <code>url</code>, to find the chapter among the
-        title's, and refreshes the chapter list once when it isn't there yet.
-      </li>
-    </ol>
-    <Snippet lang="kotlin" code={links} />
-    <p>Here <code>refresh</code> fills in the title, along with the rest of the details.</p>
-    <p>
-      If the site answers both with one page, or its addresses don't say whether they lead to a title or a chapter, override
-      <code>resolveUri</code> to return the two together. Katari calls only <code>getUriType</code> and <code>resolveUri</code>, so
-      <code>getUriType</code> can then answer with either type:
-    </p>
-    <Snippet lang="kotlin" code={resolveUri} />
-    <p>
-      The chapter is found by its <code>url</code>, which must be the same as in the title's chapter list.
-    </p>
-  </Task>
-
-  <Task id="web-pages" title="Sites that need scripts">
-    <p>
-      Some sites send an empty page and build everything with their scripts, or sign their own API requests in a way only those
-      scripts know. A <code>WebPageSource</code> uses such a site the way a person does. Katari loads the address from
-      <code>webPageSpec</code> in a web view nobody sees, calls <code>prepareWebPage</code> once it has loaded, and keeps the page open
-      between the source's calls, so the site's app starts once and later calls move around inside it.
-    </p>
-    <Snippet lang="kotlin" code={webPages} />
-    <p>
-      <code>webPage</code> lends the source its page named <code>"main"</code> for the length of the block. Don't keep the page after
-      the block returns, and don't ask for the same page again inside it, which would wait for itself. One call has a page at a time, and a
-      second call for it waits. Here <code>searchResults</code> stands for the source's own reading of the site's JSON.
-    </p>
-    <Members>
-      <Member signature="class WebPageSpec(url: String, size: WebPageSize = WebPageSize.PHONE, userAgent: String? = null, headers: Map<String, String> = emptyMap())">
-        The window the site lays itself out in is the same on Android and Linux, so the source's selectors meet one layout of the site:
-        <code>PHONE</code> is 412 × 915, <code>DESKTOP</code> 1280 × 800. A null <code>userAgent</code> sends the one Katari's own
-        requests send. <code>headers</code> go with the request for <code>url</code> and with every <code>load</code>, not with what the
-        page's scripts request.
-      </Member>
-      <Member signature="suspend fun load(url: String)">
-        Loads a new document and waits for it to finish. Nothing else waits for a page to load, since a site's app changes route without
-        loading one: wait for what the route shows with <code>awaitSelector</code>, where it leads with <code>awaitUrl</code>, or what it
-        requests with <code>responseTo</code>.
-      </Member>
-      <Member signature="suspend fun evaluate(script: String, timeout: Duration = 30.seconds): String">
-        Runs the script as the page's own scripts run and returns the value of its last statement as JSON. When the script is one
-        expression whose value is a promise, such as <code>(async () =&gt; {"{ … }"})()</code>, it returns what the promise resolves to.
-        It fails with what the script threw or the promise was rejected with, and when the promise hasn't settled after
-        <code>timeout</code>.
-      </Member>
-      <Member signature="suspend fun document(): Document">The page as its scripts rendered it, to read with Jsoup as usual.</Member>
-      <Member signature="suspend fun click(selector: String)">
-        Scrolls the element into view and taps its middle as a finger would, which the page can't tell from a person's tap. It returns
-        once the page has seen the tap, and fails where the tap can't land on the element, such as one under a banner.
-      </Member>
-      <Member signature="suspend fun swipe(selector: String, direction: WebPageDirection)">
-        Moves a finger across the element, for what the site's scripts move, such as a carousel. What the browser scrolls itself answers
-        differently on Android and Linux; bring it into view with <code>scrollTo</code>, <code>scrollToEnd</code> or <code>click</code>.
-      </Member>
-      <Member signature="suspend fun type(selector: String, text: String)">
-        Replaces what the field holds with <code>text</code>, all at once as a keyboard's text entry does, and returns once the page has
-        it.
-      </Member>
-      <Member signature="suspend fun press(key: WebPageKey)">Presses a key, such as <code>ENTER</code>, on whatever has the focus.</Member>
-      <Member signature="suspend fun scrollToEnd()">Scrolls to the end of the document, where a site that loads more as you read asks for the next part.</Member>
-      <Member signature="suspend fun responseTo(matches: (WebPageResponse) -> Boolean, timeout: Duration = 30.seconds, action: suspend () -> Unit): WebPageResponse">
-        Runs <code>action</code> and returns the first response the page's scripts receive that <code>matches</code> accepts, with its
-        <code>url</code>, <code>status</code> and text <code>body</code>. The watch starts before the action, so an immediate answer isn't
-        missed. It sees only what the page's own document requests with <code>fetch</code> or <code>XMLHttpRequest</code>.
-      </Member>
-    </Members>
-    <p>
-      <code>WebPage</code> also has <code>url</code>, <code>scrollTo</code>, <code>awaitSelector</code> and <code>awaitUrl</code>.
-      Selectors are CSS selectors as <code>document.querySelector</code> takes them, and the first match counts.
-    </p>
-    <p>
-      Katari closes a page after five minutes without a call, when memory runs short, or when its renderer stops, and makes and prepares
-      a new one for the next call. It does the same when a call works for another <a href="/docs/profiles/">profile</a>,
-      since the source's settings may differ, and after the extension updates. It keeps two pages per source and three in all on
-      Android, and one per source and two in all on Linux, and closes idle ones to make room. One name too many for the source replaces
-      its idle page, and throws <code>WebPageException</code> while calls still use them all.
-    </p>
-    <Callout label="Errors" tone="warning">
+    <Topic id="account-settings" title="Ask for a username, a password or a key">
       <p>
-        Every call throws <code>WebPageException</code>, an <code>IOException</code> whose message Katari shows as the source's error,
-        when no page can be made, when the page is gone, or when a wait runs out. On Linux, pages run in the Chromium that comes with Katari.
+        Use an <code>EditTextPreference</code> for each. The input type hides what is typed:
       </p>
-    </Callout>
+      <Snippet file="ExampleShows.kt" lang="kotlin" code={apiKey} />
+      <p>
+        If people sign in on the site itself, <a href="/developers/requests/#sign-in">send them there</a> instead, and the source never sees
+        their password.
+      </p>
+    </Topic>
+
+    <Topic id="setting-keys" title="Keep the keys">
+      <p>Never change a setting's <code>key</code> once published, or users lose what they chose.</p>
+      <p>
+        <Path>⋮ › Clear data</Path> on the extension's screen deletes its settings, stored logins and saved data in the open profile, so
+        the source has to work without them.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="links" title="Open the site's links in Katari">
+    <p>
+      When someone shares a link with Katari or pastes one into its search, Katari asks every source with <code>ResolvableSource</code>
+      whether the address is its own:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={links} />
+    <p>Here <code>showOf</code> finds the show's address on an episode's page, and <code>refresh</code> fills in the title.</p>
+
+    <Topic id="link-functions" title="What each function returns">
+      <Members>
+        <Member id="get-uri-type" signature="fun getUriType(uri: String): EntryUriType" required>
+          <code>Entry</code> for a title's address, <code>Chapter</code> for a chapter's, <code>Unknown</code> for any other. Answer without a
+          request. If this throws, Katari leaves the source out. If several sources claim the address, the user picks one.
+        </Member>
+        <Member id="get-entry" signature="suspend fun getEntry(uri: String): SEntry?" required>
+          The title, also for a chapter's address. Katari stores it as it is, so fill in <code>title</code>. Null means the address opens
+          nothing. If this throws, the user sees the error with <strong>Retry</strong>.
+        </Member>
+        <Member id="get-chapter" signature="suspend fun getChapter(uri: String): SEntryChapter?" required>
+          The chapter. Only its <code>url</code> counts, and it must be the same as in the title's chapter list. If it isn't in the list
+          yet, Katari refreshes the list once.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="one-request-for-both" title="When one page answers both">
+      <p>
+        If the site gives the title and the chapter in one page, or its addresses don't say which they lead to, override
+        <code>resolveUri</code> to return the two together:
+      </p>
+      <Snippet file="ExampleShows.kt" lang="kotlin" code={resolveUri} />
+      <p>Katari then calls only this and <code>getUriType</code>, which can answer with either type.</p>
+    </Topic>
+  </Task>
+
+  <Task id="related" title="Show related titles">
+    <p>
+      Add <code>RelatedEntriesSource</code>. Each group you return is a row of covers in <strong>Related entries</strong> on the title's
+      page, in your order:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={related} />
+    <p>
+      Here <code>showFromLink</code> is the function that makes a title from a link in the source's lists. Related titles can be of any
+      kind, so set each one's <code>type</code>.
+    </p>
+    <p>If the site doesn't say how titles relate, return one group with a null title.</p>
+  </Task>
+
+  <Task id="previews" title="Show stills of a film or a show">
+    <p>
+      Add <code>EntryPreviewSource</code> for a site that has still images of a video title, such as frames from a film:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={preview} />
+    <p>
+      An <code>EntryPreviewImage</code> can also have a <code>title</code> and the <code>url</code> of the page it belongs to. The images
+      show in <strong>Preview</strong> on the title's page, on Android only, once the user turns on <strong>Show anime preview</strong> in
+      <Path>Settings › Browse</Path>.
+    </p>
+  </Task>
+
+  <Task id="site-storage" title="Read a login the site keeps in web storage">
+    <p>
+      Some sites keep a login in <code>localStorage</code> or <code>sessionStorage</code>, which, unlike cookies, the source's client
+      never sees. Add <code>SiteStorageSource</code> to receive it when the user closes <strong>WebView</strong>:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={storage} />
+    <p>
+      Katari calls it on the main thread, so only save what you need. <code>local</code> and <code>session</code> hold what the last page
+      stored. Check <code>url</code> first, since the user may have gone on to another site, such as a login provider.
+    </p>
+  </Task>
+
+  <Task id="small-additions" title="Small additions">
+    <Topic id="wide-covers" title="Wide covers">
+      <p>
+        If the site's covers are landscape, add <code>EntryItemOrientationProvider</code> and return
+        <code>EntryItemOrientation.HORIZONTAL</code> from <code>itemOrientation</code>.
+      </p>
+    </Topic>
+
+    <Topic id="chapter-web-view" title="Open a chapter in WebView">
+      <p>
+        <code>EntryImageHttpSource</code> already offers <strong>WebView</strong> for a chapter. For another source, add
+        <code>ChapterWebViewSource</code> and return the chapter's full address from <code>getChapterUrl</code>. A source not built on
+        <code>EntryHttpSource</code> also returns the title's from <code>getContentUrl</code>.
+      </p>
+    </Topic>
+
+    <Topic id="cover-headers" title="Covers that need the source's headers">
+      <p>
+        <code>EntryHttpSource</code> and <code>EntryImageSource</code> already load covers and chapter stills with the source's
+        <code>client</code> and <code>headers</code>. For a source built on neither, add <code>ArtworkSource</code> and provide the two.
+        Without it, a host that checks the <code>Referer</code> or cookies refuses the pictures.
+      </p>
+    </Topic>
+
+    <Topic id="resumable" title="Comic pages that resume">
+      <p>
+        If the image host answers a <code>Range</code> header with <code>206 Partial Content</code>, add
+        <code>ResumableEntryImageSource</code>. A download that stopped halfway through a page then asks only for the rest. There is nothing
+        to implement.
+      </p>
+    </Topic>
+
+    <Topic id="unmetered" title="No warning about many downloads">
+      <p>
+        For a server that can take the load, such as the user's own, add <code>UnmeteredSource</code>. There is nothing to implement.
+      </p>
+      <p>
+        Katari then leaves the source out when it warns that a library update has more than 60 titles of one source, or that more than 30
+        comic chapters are queued, or 15 of one source.
+      </p>
+    </Topic>
   </Task>
 </GuidePage>

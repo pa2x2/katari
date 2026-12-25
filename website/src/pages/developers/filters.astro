@@ -5,8 +5,57 @@ import Member from "../../developers/reference/Member.astro";
 import Members from "../../developers/reference/Members.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 
 const declare = `
+class StatusFilter :
+    EntryFilter.Select<String>("Status", arrayOf("Any", "Ongoing", "Completed")),
+    EntryFilterMetadataProvider {
+    override val filterMetadata = EntryFilterMetadata(
+        id = "status",
+        optionIds = listOf("any", "ongoing", "completed"),
+    )
+}
+
+class Genre(name: String, val slug: String) :
+    EntryFilter.TriState(name),
+    EntryFilterMetadataProvider {
+    override val filterMetadata = EntryFilterMetadata(id = "genre-$slug")
+}
+
+class GenreFilter :
+    EntryFilter.Group<Genre>(
+        "Genres",
+        listOf(Genre("Action", "action"), Genre("Romance", "romance")),
+    ),
+    EntryFilterMetadataProvider {
+    override val filterMetadata = EntryFilterMetadata(id = "genres")
+}
+`;
+
+const filterList = `
+override fun getFilterList() = EntryFilterList(StatusFilter(), GenreFilter())
+`;
+
+const read = `
+fun EntryFilterList.applyTo(url: HttpUrl.Builder) {
+    forEach { filter ->
+        when (filter) {
+            is StatusFilter -> {
+                val status = filter.filterMetadata.optionIds[filter.state]
+                if (status != "any") url.addQueryParameter("status", status)
+            }
+            is GenreFilter -> filter.state.forEach { genre ->
+                if (genre.isIncluded()) url.addQueryParameter("genre", genre.slug)
+                if (genre.isExcluded()) url.addQueryParameter("exclude", genre.slug)
+            }
+            else -> Unit
+        }
+    }
+}
+`;
+
+const sort = `
 class SortFilter :
     EntryFilter.Select<String>("Sort by", arrayOf("Popular", "Newest", "A–Z")),
     EntryFilterMetadataProvider {
@@ -16,65 +65,92 @@ class SortFilter :
         optionIds = listOf("popular", "newest", "title"),
     )
 }
+`;
 
-class StatusFilter :
-    EntryFilter.Select<String>("Status", arrayOf("Any", "Ongoing", "Completed")),
+const siteGenres = `
+class SiteGenre(val slug: String, val name: String)
+
+class GenreFilter(private val load: suspend () -> List<SiteGenre>) :
+    EntryFilter.PagedGroup<Set<String>>(
+        "Genres",
+        initialState = emptySet(),
+        options = EntryFilterPagingOptions(pageSize = 200, search = null),
+    ),
     EntryFilterMetadataProvider {
-    override val filterMetadata = EntryFilterMetadata(
-        id = "status",
-        optionIds = listOf("any", "ongoing", "completed"),
-        neutralOptionId = "any",
-    )
-}
-
-class Genre(name: String, val slug: String) : EntryFilter.TriState(name), EntryFilterMetadataProvider {
-    override val filterMetadata = EntryFilterMetadata(id = "genre-$slug")
-}
-
-class GenreFilter(genres: List<Genre>) : EntryFilter.Group<Genre>("Genres", genres), EntryFilterMetadataProvider {
     override val filterMetadata = EntryFilterMetadata(id = "genres")
-}
 
-fun exampleComicsFilters() = EntryFilterList(
-    SortFilter(),
-    StatusFilter(),
-    GenreFilter(listOf(Genre("Action", "action"), Genre("Romance", "romance"))),
-)
-`;
-
-const filterList = `
-override fun getFilterList() = exampleComicsFilters()
-`;
-
-const read = `
-private val EntryFilter.Select<*>.selectedOption: String
-    get() = (this as EntryFilterMetadataProvider).filterMetadata.optionIds[state]
-
-fun EntryFilterList.applyTo(url: HttpUrl.Builder) {
-    forEach { filter ->
-        when (filter) {
-            is SortFilter -> url.addQueryParameter("sort", filter.selectedOption)
-            is StatusFilter -> if (filter.selectedOption != "any") url.addQueryParameter("status", filter.selectedOption)
-            is GenreFilter -> filter.state.forEach { genre ->
-                when (genre.state) {
-                    EntryFilter.TriState.STATE_INCLUDE -> url.addQueryParameter("genre", genre.slug)
-                    EntryFilter.TriState.STATE_EXCLUDE -> url.addQueryParameter("exclude", genre.slug)
-                }
-            }
-            else -> Unit
+    override suspend fun getPage(request: EntryFilterPageRequest): EntryFilterPage {
+        val shown = when (request.scope) {
+            EntryFilterPageScope.AVAILABLE -> load()
+            EntryFilterPageScope.SELECTED -> load().filter { it.slug in state }
         }
+        return EntryFilterPage(shown.map { EntryFilterPageItem(it.slug, it.name) })
     }
+
+    override fun projectItem(
+        item: EntryFilterPageItem,
+        previous: EntryFilter<*>?,
+    ): EntryFilter<*> =
+        object : EntryFilter.CheckBox(item.label, item.id in state) {}
+
+    override fun reduceItemUpdate(
+        item: EntryFilterPageItem,
+        updatedFilter: EntryFilter<*>,
+    ): Set<String> {
+        val picked = (updatedFilter as EntryFilter.CheckBox).state
+        return if (picked) state + item.id else state - item.id
+    }
+
+    override fun selectedItemCount(state: Set<String>): Int = state.size
+
+    override fun encodeState(state: Set<String>): String =
+        state.sorted().joinToString(",")
+
+    override fun decodeState(value: String): Set<String>? =
+        value.split(",").filter { it.isNotEmpty() }.toSet()
+}
+`;
+
+const siteGenresSource = `
+override fun getFilterList() =
+    EntryFilterList(StatusFilter(), GenreFilter(::siteGenres))
+
+private var genres: List<SiteGenre>? = null
+
+private suspend fun siteGenres(): List<SiteGenre> =
+    genres ?: fetch("$baseUrl/genres").select(".genres a")
+        .map { SiteGenre(slug = it.attr("data-slug"), name = it.text()) }
+        .also { genres = it }
+`;
+
+const migration = `
+// The site used to separate names with commas, and now does with semicolons
+class AuthorsFilter :
+    EntryFilter.Text("Authors"),
+    EntryFilterMetadataProvider,
+    EntryFilterValueMigration {
+    override val filterMetadata = EntryFilterMetadata(id = "authors")
+    override val filterStateVersion = 2
+
+    override fun migrateFilterValue(value: String, previousVersion: Int): String? =
+        when (previousVersion) {
+            1 -> value.replace(",", ";")
+            2 -> value
+            else -> null
+        }
 }
 `;
 
 const legacy = `
 class StatusFilter :
-    EntryFilter.Select<String>("Publication", arrayOf("Any", "Ongoing", "Completed", "On hiatus")),
+    EntryFilter.Select<String>(
+        "Publication",
+        arrayOf("Any", "Ongoing", "Completed", "On hiatus"),
+    ),
     EntryFilterMetadataProvider {
     override val filterMetadata = EntryFilterMetadata(
         id = "status",
         optionIds = listOf("any", "ongoing", "completed", "hiatus"),
-        neutralOptionId = "any",
         legacyNames = setOf("Status"),
         legacyOptionIds = listOf("any", "ongoing", "completed"),
     )
@@ -94,17 +170,28 @@ const range = `
 class ReleasedFilter :
     EntryFilter.Group<ReleaseDate>(
         "Released",
-        listOf(ReleaseDate("From", "released-from"), ReleaseDate("To", "released-to")),
+        listOf(
+            ReleaseDate("From", "released-from"),
+            ReleaseDate("To", "released-to"),
+        ),
     ),
     EntryFilterMetadataProvider,
     EntryFilterValidator {
     override val filterMetadata = EntryFilterMetadata(id = "released")
 
-    override fun validateFilter(values: List<EntryFilter<*>>): List<EntryFilterValidationIssue> {
-        val (from, to) = values.map { EntryPartialDate.parse((it as EntryDateFilter).state) }
-        if (from == null || to == null || from.earliestDayKey() <= to.latestDayKey()) return emptyList()
+    override fun validateFilter(
+        values: List<EntryFilter<*>>,
+    ): List<EntryFilterValidationIssue> {
+        val (from, to) = values.map { date ->
+            EntryPartialDate.parse((date as EntryDateFilter).state)
+        }
+        if (from == null || to == null) return emptyList()
+        if (from.earliestDayKey() <= to.latestDayKey()) return emptyList()
         return listOf(
-            EntryFilterValidationIssue(setOf("released-from", "released-to"), EntryFilterValidationCode.DATE_RANGE),
+            EntryFilterValidationIssue(
+                filterIds = setOf("released-from", "released-to"),
+                code = EntryFilterValidationCode.DATE_RANGE,
+            ),
         )
     }
 
@@ -121,17 +208,26 @@ class AuthorFilter : EntryFilter.Autocomplete(
     "Author",
     options = EntryFilterAutocompleteOptions(minimumQueryLength = 2),
 ) {
-    override fun getSuggestionQuery(input: EntryFilterTextInput): String? = input.text.trim()
+    override fun getSuggestionQuery(input: EntryFilterTextInput): String? =
+        input.text.trim()
 
-    override suspend fun getSuggestions(input: EntryFilterTextInput, query: String): List<EntryFilterSuggestion> =
-        findAuthors(query).map { EntryFilterSuggestion(id = it.slug, label = it.name) }
+    override suspend fun getSuggestions(
+        input: EntryFilterTextInput,
+        query: String,
+    ): List<EntryFilterSuggestion> =
+        findAuthors(query).map { EntryFilterSuggestion(it.slug, it.name) }
 
-    override fun applySuggestion(input: EntryFilterTextInput, suggestion: EntryFilterSuggestion) =
-        EntryFilterTextEdit(suggestion.label, selectionStart = suggestion.label.length)
+    override fun applySuggestion(
+        input: EntryFilterTextInput,
+        suggestion: EntryFilterSuggestion,
+    ) = EntryFilterTextEdit(
+        text = suggestion.label,
+        selectionStart = suggestion.label.length,
+    )
 }
 `;
 
-const paged = `
+const pagedLoad = `
 @Serializable
 data class PickedTag(val label: String, val state: Int)
 
@@ -140,365 +236,505 @@ class TagFilter :
     EntryFilterMetadataProvider {
     override val filterMetadata = EntryFilterMetadata(id = "tags")
 
-    override suspend fun getPage(request: EntryFilterPageRequest): EntryFilterPage {
-        if (request.scope == EntryFilterPageScope.SELECTED) {
-            val picked = state.filterValues { it.label.contains(request.query.orEmpty(), ignoreCase = true) }.toList()
-            val start = request.continuationToken?.toInt() ?: 0
-            val end = minOf(start + request.requestedSize, picked.size)
-            return EntryFilterPage(
-                items = picked.subList(start, end).map { (slug, tag) -> EntryFilterPageItem(slug, tag.label) },
-                nextContinuationToken = if (end < picked.size) end.toString() else null,
-            )
+    override suspend fun getPage(request: EntryFilterPageRequest): EntryFilterPage =
+        when (request.scope) {
+            EntryFilterPageScope.AVAILABLE -> siteTags(request)
+            EntryFilterPageScope.SELECTED -> pickedTags(request)
         }
+
+    private suspend fun siteTags(request: EntryFilterPageRequest): EntryFilterPage {
         val page = request.continuationToken?.toInt() ?: 1
         val result = findTags(request.query, page, request.requestedSize)
         return EntryFilterPage(
-            items = result.tags.map { EntryFilterPageItem(id = it.slug, label = it.name) },
-            nextContinuationToken = if (result.hasMore) (page + 1).toString() else null,
+            items = result.tags.map { EntryFilterPageItem(it.slug, it.name) },
+            nextContinuationToken = if (result.hasMore) "\${page + 1}" else null,
         )
     }
 
-    override fun projectItem(item: EntryFilterPageItem, previous: EntryFilter<*>?): EntryFilter<*> {
-        val current = state[item.id]?.state ?: EntryFilter.TriState.STATE_IGNORE
-        return object : EntryFilter.TriState(item.label, current) {}
+    private fun pickedTags(request: EntryFilterPageRequest): EntryFilterPage {
+        val query = request.query.orEmpty()
+        val picked = state.entries
+            .filter { (_, tag) -> tag.label.contains(query, ignoreCase = true) }
+        val start = request.continuationToken?.toInt() ?: 0
+        val end = minOf(start + request.requestedSize, picked.size)
+        return EntryFilterPage(
+            items = picked.subList(start, end)
+                .map { (slug, tag) -> EntryFilterPageItem(slug, tag.label) },
+            nextContinuationToken = if (end < picked.size) "$end" else null,
+        )
     }
-
-    override fun reduceItemUpdate(item: EntryFilterPageItem, updatedFilter: EntryFilter<*>): Map<String, PickedTag> {
-        val picked = (updatedFilter as EntryFilter.TriState).state
-        return if (picked == EntryFilter.TriState.STATE_IGNORE) {
-            state - item.id
-        } else {
-            state + (item.id to PickedTag(item.label, picked))
-        }
-    }
-
-    override fun selectedItemCount(state: Map<String, PickedTag>): Int = state.size
-
-    override fun encodeState(state: Map<String, PickedTag>): String = Json.encodeToString(state)
-
-    override fun decodeState(value: String): Map<String, PickedTag>? =
-        runCatching { Json.decodeFromString<Map<String, PickedTag>>(value) }.getOrNull()
 }
+`;
+
+const pagedKeep = `
+override fun projectItem(
+    item: EntryFilterPageItem,
+    previous: EntryFilter<*>?,
+): EntryFilter<*> {
+    val current = state[item.id]?.state ?: EntryFilter.TriState.STATE_IGNORE
+    return object : EntryFilter.TriState(item.label, current) {}
+}
+
+override fun reduceItemUpdate(
+    item: EntryFilterPageItem,
+    updatedFilter: EntryFilter<*>,
+): Map<String, PickedTag> {
+    val tag = updatedFilter as EntryFilter.TriState
+    if (tag.isIgnored()) return state - item.id
+    return state + (item.id to PickedTag(item.label, tag.state))
+}
+
+override fun selectedItemCount(state: Map<String, PickedTag>): Int = state.size
+
+override fun encodeState(state: Map<String, PickedTag>): String =
+    Json.encodeToString(state.toSortedMap().toMap())
+
+override fun decodeState(value: String): Map<String, PickedTag>? =
+    runCatching { Json.decodeFromString<Map<String, PickedTag>>(value) }
+        .getOrNull()
 `;
 ---
 
 <GuidePage
   manual="developers"
   slug="filters"
-  lead="Filters are the controls in a source's search sheet. Katari draws them and keeps their state; the source declares them and turns them into a search."
+  lead="Let people narrow a search by genre, status, date or whatever else the site's own search takes."
 >
-  <Task id="controls" title="The controls">
+  <Task id="controls" title="Add filters">
     <p>
-      A filter is a class extending one of the controls below, all nested in <code>EntryFilter</code>. Katari changes its
-      <code>state</code> as the user picks, and passes the whole list to <code>getSearchContent</code>.
+      A filter is a class that extends one of the controls in <code>EntryFilter</code>. These two give the search a status to pick and
+      genres to include or exclude:
     </p>
-    <Members>
-      <Member signature="abstract class Select<V>(name: String, values: Array<V>, state: Int = 0)">
-        One choice from <code>values</code>. The state is the index of the choice.
-      </Member>
-      <Member signature="abstract class Sort(name: String, values: Array<String>, state: Selection? = null)">
-        A sort order and its direction. The state is a <code>Sort.Selection(index, ascending)</code>, or null for the site's default.
-      </Member>
-      <Member signature={`abstract class Text(name: String, state: String = "")`}>A text field. The state is the text.</Member>
-      <Member signature="abstract class CheckBox(name: String, state: Boolean = false)">
-        An on/off switch. The state is <code>true</code> or <code>false</code>.
-      </Member>
-      <Member signature="abstract class TriState(name: String, state: Int = 0)">
-        A choice to include, exclude or ignore, such as one genre. The state is <code>STATE_IGNORE</code> (0),
-        <code>STATE_INCLUDE</code> (1) or <code>STATE_EXCLUDE</code> (2), also read with <code>isIgnored()</code>,
-        <code>isIncluded()</code> and <code>isExcluded()</code>.
-      </Member>
-      <Member signature="abstract class Group<V>(name: String, state: List<V>)">
-        A titled, collapsible set of other filters. The state is the list of filters inside it.
-      </Member>
-      <Member signature="open class Header(name: String)">A heading between filters. It has no state.</Member>
-      <Member signature={`open class Separator(name: String = "")`}>A gap between filters, or a line inside a group. It has no state.</Member>
-    </Members>
+    <Snippet file="Filters.kt" lang="kotlin" code={declare} />
+    <p>Give every filter an <code>id</code> from the start. <a href="#presets">Saved presets</a> depend on it.</p>
     <p>
-      Three more are covered below: <code>EntryDateFilter</code> for <a href="#dates">dates</a>, and <code>Autocomplete</code> and
-      <code>PagedGroup</code> for <a href="#site-options">options the site provides</a> and
-      <a href="#paged-group">long lists</a>. <code>EntryFilter</code> and
-      <code>EntryFilterList</code> are in <code>eu.kanade.tachiyomi.source.entry</code>; the metadata, dates and validation on this page
-      are in <code>eu.kanade.tachiyomi.source.entry.filter</code>.
+      Return the filters from <code>getFilterList</code>. Make a new list on every call, since Katari sets the user's values on it only
+      while it calls your code:
     </p>
-    <p>Here are Example Comics' filters. The metadata in each is explained in the next sections:</p>
-    <Snippet lang="kotlin" code={declare} />
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={filterList} />
     <p>
-      <code>getFilterList</code> returns a new list each time. Katari works on its own copies of the filters and sets the user's values
-      on yours only while it calls your code with them, such as <code>getSearchContent</code>, <code>getSuggestions</code> or
-      <code>getPage</code>:
+      Katari passes the list to <code>getSearchContent</code> with what the user picked. Turn each filter's <code>state</code> into the
+      site's parameters. This function does it, and the search calls it as <code>filters.applyTo(url)</code>:
     </p>
-    <Snippet lang="kotlin" code={filterList} />
-    <p>
-      In <code>getSearchContent</code>, read each filter's state and turn it into the site's parameters. The option IDs from the metadata
-      make good parameter values:
-    </p>
-    <Snippet lang="kotlin" code={read} />
-    <p>
-      An exception thrown by a filter while Katari draws, counts or checks it affects only that filter: Katari carries on without its
-      summary and checks, and says so under it.
-    </p>
+    <Snippet file="Filters.kt" lang="kotlin" code={read} />
+
+    <Topic id="all-controls" title="Every control">
+      <p>These are nested in <code>EntryFilter</code>, in the package <code>eu.kanade.tachiyomi.source.entry</code>:</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Control</th> <th>What people see</th> <th>Its state</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Select(name, values)</code></td>
+            <td>One choice of several.</td>
+            <td data-label="State">The index of the choice, 0 at first.</td>
+          </tr>
+          <tr>
+            <td><code>Sort(name, values)</code></td>
+            <td>An order and its direction.</td>
+            <td data-label="State"><code>Sort.Selection(index, ascending)</code>, or null for the site's own order.</td>
+          </tr>
+          <tr>
+            <td><code>CheckBox(name)</code></td>
+            <td>An on/off switch.</td>
+            <td data-label="State"><code>true</code> or <code>false</code>.</td>
+          </tr>
+          <tr>
+            <td><code>TriState(name)</code></td>
+            <td>Something to include, exclude or ignore.</td>
+            <td data-label="State"><code>STATE_IGNORE</code> (0), <code>STATE_INCLUDE</code> (1) or <code>STATE_EXCLUDE</code> (2).</td>
+          </tr>
+          <tr>
+            <td><code>Text(name)</code></td>
+            <td>A text field.</td>
+            <td data-label="State">The text.</td>
+          </tr>
+          <tr>
+            <td><code>Group(name, state)</code></td>
+            <td>Other filters under a title that folds.</td>
+            <td data-label="State">The list of filters in it.</td>
+          </tr>
+          <tr>
+            <td><code>Autocomplete(name)</code></td>
+            <td>A text field with <a href="#site-options">suggestions</a>.</td>
+            <td data-label="State">The text.</td>
+          </tr>
+          <tr>
+            <td><code>PagedGroup(name, state)</code></td>
+            <td>A <a href="#paged-group">long list</a> on a page of its own.</td>
+            <td data-label="State">A type of your own.</td>
+          </tr>
+          <tr>
+            <td><code>Header(name)</code></td>
+            <td>A heading between filters.</td>
+            <td data-label="State">None.</td>
+          </tr>
+          <tr>
+            <td><code>Separator()</code></td>
+            <td>A gap between filters, or a line inside a group.</td>
+            <td data-label="State">None.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        To start a control with another value, pass it as <code>state</code>. For dates there is <a href="#dates"><code>EntryDateFilter</code></a>.
+        It, the metadata and the validation on this page are in <code>eu.kanade.tachiyomi.source.entry.filter</code>.
+      </p>
+    </Topic>
+
+    <Topic id="sorting" title="Let people sort the results">
+      <p>
+        Use a <code>Select</code> whose metadata has the <code>ORDERING</code> role. Katari then lists it first, above the filters that
+        narrow the search:
+      </p>
+      <Snippet file="Filters.kt" lang="kotlin" code={sort} />
+      <p>If the site can also reverse each order, use <code>Sort</code>, which lets the user pick the direction.</p>
+    </Topic>
+
+    <Topic id="choices-from-site" title="Load a genre list from the site">
+      <p>
+        If the genres change too often to keep them in your code, make them a <code>PagedGroup</code>. Katari then asks for the list when the
+        user opens it. Here one request returns every genre, and the filter's state is the set of picked ones.
+        <a href="#paged-state">Keep what the user picks</a> explains the functions it overrides:
+      </p>
+      <Snippet file="Filters.kt" lang="kotlin" code={siteGenres} />
+      <p>The source gives the filter a function that loads the list and remembers it:</p>
+      <Snippet file="ExampleComics.kt" lang="kotlin" code={siteGenresSource} />
+      <p>
+        To read the picked genres in <code>applyTo</code>, go through <code>filter.state</code>, which holds their slugs. If the request fails,
+        the list offers <strong>Retry</strong>, while the other filters and saved presets work without it.
+      </p>
+      <p>
+        One page holds at most 200 items. For more, see <a href="#paged-group">Lists of thousands of choices</a>.
+      </p>
+      <Callout label="Not in getFilterList" tone="warning">
+        <p>
+          Don't request the genres in <code>getFilterList</code>. Katari calls it when the source opens, when its filters are reset and for
+          every search across sources, and waits for it. Don't add them to a <code>Group</code> once they arrive either: a preset saved with a
+          genre that is missing the next time stops working until the user repairs it.
+        </p>
+      </Callout>
+    </Topic>
   </Task>
 
   <Task id="presets" title="Keep saved presets working">
     <p>
-      Users can save a set of filter values as a <strong>filter preset</strong>, and feeds on the <strong>Feeds</strong> tab can be
-      built on them. Without metadata, Katari finds a saved filter again by its label and its position among the filters, and a choice by its
-      index. Renaming a filter, translating its label or moving it then breaks the presets that use it, and the user is asked to repair
-      each one. Adding a choice before others makes the presets search with a different choice, and nothing tells the user.
+      Give every filter an <code>id</code>, and every choice an option ID, from your first release. Users save filter values as presets and
+      build feeds on them. Without IDs, renaming, translating or moving a filter breaks their presets, and adding a choice before others
+      changes what they search for without a word.
     </p>
     <p>
-      <code>EntryFilterMetadataProvider</code> gives filters an identity that doesn't depend on how they look. Give one to every filter
-      from the first release, since adding it later takes the extra steps below. <code>EntryFilterMetadata</code> holds:
+      Both go in <code>EntryFilterMetadata</code>, which the filter returns as an <code>EntryFilterMetadataProvider</code>:
     </p>
     <Members>
-      <Member signature="val id: String? = null">
-        Names the filter. Unique across all of the source's filters, including those inside groups, and never reused for something else.
+      <Member id="metadata-id" signature="val id: String? = null">
+        Names the filter. Unique across the source's filters, including those inside groups. Never change it, and never use it again for
+        something else.
       </Member>
-      <Member signature="val optionIds: List<String> = emptyList()">
-        Names each choice of a <code>Select</code> or <code>Sort</code>, in the same order as <code>values</code>. Reorder the choices
-        freely; the IDs move with them.
+      <Member id="metadata-option-ids" signature="val optionIds: List<String> = emptyList()">
+        Names each choice of a <code>Select</code> or <code>Sort</code>, in the order of <code>values</code>. When you reorder the choices,
+        move their IDs with them.
       </Member>
-      <Member signature="val neutralOptionId: String? = null">
-        The choice that means no filtering, as in <a href="#counting">Active filters and clearing</a>.
+      <Member id="metadata-role" signature="val role: EntryFilterRole = EntryFilterRole.CONSTRAINT">
+        <code>ORDERING</code> for a <code>Select</code> that <a href="#sorting">sorts</a>.
       </Member>
-      <Member signature="val role: EntryFilterRole = EntryFilterRole.CONSTRAINT">
-        <code>ORDERING</code> for a <code>Select</code> that sets the order, as in <a href="#counting">Active filters and clearing</a>.
+      <Member id="metadata-neutral-option-id" signature="val neutralOptionId: String? = null">
+        The choice that means no filtering, such as "Any". Without it, Katari can't tell whether a <code>Select</code> inside a group
+        <a href="#counting">is selected</a>.
       </Member>
-      <Member signature="val description: String? = null">A line of help under the filter.</Member>
-      <Member signature="val aliases: Set<String> = emptySet()">
-        Former IDs of this filter. Only one saved filter can become this one, so presets that hold two filters you have since merged ask
-        for repair.
+      <Member id="metadata-description" signature="val description: String? = null">A line of help under the filter.</Member>
+      <Member id="metadata-aliases" signature="val aliases: Set<String> = emptySet()">
+        IDs this filter had before, for presets saved with them.
       </Member>
-      <Member signature="val optionAliases: Map<String, String> = emptyMap()">
-        Maps former choice IDs to current ones in <code>optionIds</code>.
+      <Member id="metadata-option-aliases" signature="val optionAliases: Map<String, String> = emptyMap()">
+        Former choice IDs, each with the one in <code>optionIds</code> that replaces it.
       </Member>
-      <Member signature="val legacyNames: Set<String> = emptySet()">
-        The labels the filter had in releases without an <code>id</code>, for presets saved then.
+      <Member id="metadata-legacy-names" signature="val legacyNames: Set<String> = emptySet()">
+        Labels the filter had in releases <a href="#legacy-presets">without an <code>id</code></a>.
       </Member>
-      <Member signature="val legacyOptionIds: List<String> = emptyList()">
-        The IDs of the choices in the order they had in releases without an <code>id</code>.
+      <Member id="metadata-legacy-option-ids" signature="val legacyOptionIds: List<String> = emptyList()">
+        The IDs of the choices, in the order they had in releases without an <code>id</code>.
       </Member>
     </Members>
-    <p>
-      Once a filter has an <code>id</code>, presets saved before it had one find it only through <code>legacyNames</code>, so a source
-      that has already shipped filters without metadata lists each filter's old label there, even if the label hasn't changed. A
-      <code>Select</code> or <code>Sort</code> also needs <code>legacyOptionIds</code>, or its saved choice is lost:
-    </p>
-    <Snippet lang="kotlin" code={legacy} />
-    <p>
-      Katari refuses to search with a filter list whose identities are ambiguous, and shows <strong>Ambiguous filter identity</strong>
-      with the filter's name. That happens when:
-    </p>
-    <ul>
-      <li>An <code>id</code> or alias is blank, or used by two filters.</li>
-      <li>
-        <code>optionIds</code> doesn't have exactly one non-blank, distinct ID per choice, or the state points past the last choice.
-      </li>
-      <li><code>neutralOptionId</code>, or a target in <code>optionAliases</code>, isn't one of <code>optionIds</code>.</li>
-    </ul>
-    <p>
-      A text value is saved as it is. If its format changes, as with a <code>Text</code>, <code>Autocomplete</code>,
-      <code>EntryDateFilter</code> or <code>PagedGroup</code> state, implement <code>EntryFilterValueMigration</code> on the filter. Values saved
-      before it have version 1, so raise <code>filterStateVersion</code> to 2 and above, and convert older values in
-      <code>migrateFilterValue(value, previousVersion)</code>, or return null for ones that can't be converted. Katari also passes values
-      saved at the current version, so return those unchanged. Without it, only values
-      from version 1 restore. A preset whose value can't be restored, or fails <a href="#validation">validation</a> once restored, asks
-      the user for repair.
-    </p>
+
+    <Topic id="legacy-presets" title="Add IDs to filters you already shipped">
+      <p>
+        List the filter's old label in <code>legacyNames</code>, even if it hasn't changed. A <code>Select</code> or <code>Sort</code> also needs
+        its choices' old order in <code>legacyOptionIds</code>. Without these, presets saved before the <code>id</code> ask to be repaired.
+      </p>
+      <p>Here "Status" got an ID, a new label and a fourth choice in one release:</p>
+      <Snippet file="Filters.kt" lang="kotlin" code={legacy} />
+    </Topic>
+
+    <Topic id="merge-filters" title="Change a filter's ID, or merge or remove filters">
+      <p>
+        To change an <code>id</code>, put the old one in <code>aliases</code>. For a choice's ID, map the old one to the new one in
+        <code>optionAliases</code>.
+      </p>
+      <p>
+        If you merge two filters or remove one, presets saved with them ask the user for a repair, and nothing in the source can prevent that.
+        A preset saves every filter, even unchanged ones, so two old values can't both go into one merged filter.
+      </p>
+    </Topic>
+
+    <Topic id="value-migration" title="Change the format of a text value">
+      <p>
+        A preset saves text as it is, so a <code>Text</code>, <code>Autocomplete</code>, date or <code>PagedGroup</code> value in an old format
+        comes back in that format. Implement <code>EntryFilterValueMigration</code> to convert it:
+      </p>
+      <Snippet file="Filters.kt" lang="kotlin" code={migration} />
+      <ul>
+        <li>Values saved before you added the migration have version 1, so start at 2.</li>
+        <li>Return a value saved at the current version unchanged.</li>
+        <li>Return null for one you can't convert. The user is then asked to repair the preset.</li>
+        <li>Keep the migration for good. Without it, only values of version 1 can be restored.</li>
+      </ul>
+    </Topic>
+
+    <Topic id="ambiguous-identity" title="“Ambiguous filter identity”">
+      <p>Katari shows this message with a filter's name, and doesn't search, when:</p>
+      <ul>
+        <li>An <code>id</code> or alias is blank, or two filters use it.</li>
+        <li><code>optionIds</code> doesn't have exactly one ID for each choice, or repeats one or leaves one blank.</li>
+        <li>The state points past the last choice.</li>
+        <li><code>neutralOptionId</code>, or a replacement in <code>optionAliases</code>, isn't one of <code>optionIds</code>.</li>
+      </ul>
+    </Topic>
   </Task>
 
-  <Task id="counting" title="Active filters and clearing">
+  <Task id="dates" title="Ask for a date">
     <p>
-      The search sheet counts the filters the user changed from your defaults, whatever their type, and offers to reset them. Inside a
-      <code>Group</code>, Katari also needs to know which filters hold a selection, to show only those and to offer clearing the whole
-      group when its defaults select something:
+      <code>EntryDateFilter</code> opens a date editor. It takes a year, a month or a full date, whichever you allow:
+    </p>
+    <Snippet file="Filters.kt" lang="kotlin" code={dates} />
+    <Members>
+      <Member signature="name: String" required>The filter's label.</Member>
+      <Member signature="filterMetadata: EntryFilterMetadata" required>
+        Give it an <code>id</code>, which also tells Katari which filter to mark when the date is wrong.
+      </Member>
+      <Member signature="allowedPrecisions: Set<EntryDatePrecision> = setOf(YEAR, MONTH, DAY)">
+        How exact a date the user can pick. It must not be empty.
+      </Member>
+      <Member signature="minimum: EntryPartialDate? = null">The earliest date allowed, or null for no limit.</Member>
+      <Member signature="maximum: EntryPartialDate? = null">The latest date allowed, or null for no limit.</Member>
+      <Member signature="initialValue: EntryPartialDate? = null">The date the filter starts with, or null for an empty one.</Member>
+      <Member signature="required: Boolean = false">When true, the user can't search with the date left empty.</Member>
+    </Members>
+
+    <Topic id="reading-dates" title="Read the picked date">
+      <p>
+        Use <code>dateValue</code>. It is null when the filter is empty, otherwise an <code>EntryPartialDate(year, month, day)</code> whose month
+        and day are null unless the user picked them. Its <code>toString()</code> gives <code>2024</code>, <code>2024-05</code> or
+        <code>2024-05-17</code>.
+      </p>
+      <p>
+        <code>EntryPartialDate.parse</code> reads the same text back, or returns null for text that isn't a date in the years 1 to 9999.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="validation" title="Check several filters together">
+    <p>
+      For a rule across filters, such as a range that must not end before it starts, implement <code>EntryFilterValidator</code> on the
+      <code>Group</code> that holds them. An <code>EntryDateFilter</code> already checks its own limits.
+    </p>
+    <Snippet file="Filters.kt" lang="kotlin" code={range} />
+    <p>
+      Read the <code>values</code> you are given, and don't change them. They are copies, not your own classes, so cast them to
+      <code>EntryDateFilter</code>, <code>EntryFilter.Text</code> and so on.
+    </p>
+    <p>
+      Return an <code>EntryFilterValidationIssue</code> for each problem. Katari marks the filters and doesn't search or save a preset until
+      it is fixed, so <code>getSearchContent</code> only receives valid values. An issue holds:
+    </p>
+    <Members>
+      <Member signature="filterIds: Set<String>" required>The IDs of the filters the problem is in.</Member>
+      <Member signature="code: EntryFilterValidationCode" required>
+        <code>REQUIRED</code>, <code>INVALID_DATE</code>, <code>DATE_PRECISION</code>, <code>DATE_BOUNDS</code> or <code>DATE_RANGE</code>, which
+        Katari puts into words, or <code>SOURCE</code> for a rule of your own.
+      </Member>
+      <Member signature="message: String? = null">
+        The text shown to the user. <code>SOURCE</code> needs it. With another code it replaces Katari's own words.
+      </Member>
+    </Members>
+  </Task>
+
+  <Task id="site-options" title="Suggest values while someone types">
+    <p>
+      <code>Autocomplete</code> is a text field that looks up suggestions on the site, such as author names. Its state is the plain text, so a
+      preset works whether or not the suggestion is still there. Here <code>findAuthors</code> stands for a request that returns the authors
+      whose names match:
+    </p>
+    <Snippet file="Filters.kt" lang="kotlin" code={autocomplete} />
+    <Members>
+      <Member id="get-suggestion-query" signature="fun getSuggestionQuery(input: EntryFilterTextInput): String?" required>
+        Returns the part of the text to look up, or null when there is nothing to suggest. <code>input</code> has the <code>text</code> and the
+        cursor, <code>selectionStart</code> and <code>selectionEnd</code>, which may be reversed.
+      </Member>
+      <Member id="get-suggestions" signature="suspend fun getSuggestions(input: EntryFilterTextInput, query: String): List<EntryFilterSuggestion>" required>
+        Returns an <code>EntryFilterSuggestion(id, label, value = id)</code> for each match. <code>id</code> and <code>label</code> must not be
+        empty.
+      </Member>
+      <Member id="apply-suggestion" signature="fun applySuggestion(input: EntryFilterTextInput, suggestion: EntryFilterSuggestion): EntryFilterTextEdit" required>
+        Returns the field's whole new text and where the cursor goes, so you can keep the separators and quotes the site expects.
+      </Member>
+    </Members>
+    <p>Katari schedules the lookups and cancels those no longer needed.</p>
+
+    <Topic id="autocomplete-options" title="Set when suggestions are looked up">
+      <p>Pass <code>EntryFilterAutocompleteOptions</code> to the constructor:</p>
+      <Members>
+        <Member signature="debounceMillis: Long = 300">How long Katari waits after the last change before asking.</Member>
+        <Member signature="minimumQueryLength: Int = 1">Shorter text isn't looked up.</Member>
+        <Member signature="requestOnFocus: Boolean = false">
+          Also ask when the user enters the field. For suggestions in an empty field, set <code>minimumQueryLength</code> to 0 too.
+        </Member>
+        <Member signature="maximumResults: Int = 20">How many suggestions are shown.</Member>
+      </Members>
+    </Topic>
+  </Task>
+
+  <Task id="paged-group" title="Lists of thousands of choices">
+    <p>
+      A <code>PagedGroup</code> loads its choices page by page as the user scrolls or searches, such as a site's tags. Katari throws loaded
+      items away, so what the user picked lives in the filter's state, an immutable type of your own.
+    </p>
+    <p>
+      First load the pages. <code>findTags</code> stands for a request that returns a page of <code>tags</code> and whether the site
+      <code>hasMore</code>:
+    </p>
+    <Snippet file="Filters.kt" lang="kotlin" code={pagedLoad} />
+    <p>In the same class, show each item as a control, and keep what the user picks:</p>
+    <Snippet file="Filters.kt" lang="kotlin" code={pagedKeep} />
+
+    <Topic id="paged-request" title="Answer a page request">
+      <p><code>getPage</code> receives an <code>EntryFilterPageRequest</code>:</p>
+      <Members>
+        <Member signature="scope: EntryFilterPageScope"><code>AVAILABLE</code> for every item, <code>SELECTED</code> for only what the state holds.</Member>
+        <Member signature="query: String?">What the user searches for, or null.</Member>
+        <Member signature="continuationToken: String?">The token you returned with the page before, or null for the first page.</Member>
+        <Member signature="requestedSize: Int">The most items the page may hold. A longer page fails.</Member>
+      </Members>
+      <p>
+        Return an <code>EntryFilterPage</code> with the <code>items</code> and a <code>nextContinuationToken</code>, or null at the end of the
+        list. Give an item the same <code>id</code> on every page. A page with one <code>id</code> twice fails.
+      </p>
+    </Topic>
+
+    <Topic id="paged-state" title="Keep what the user picks">
+      <Members>
+        <Member signature="fun projectItem(item: EntryFilterPageItem, previous: EntryFilter<*>?): EntryFilter<*>" required>
+          Returns the control for an item, set from the state. <code>previous</code> is the item's last control while it stays on the screen,
+          which you can update and return instead.
+        </Member>
+        <Member signature="fun reduceItemUpdate(item: EntryFilterPageItem, updatedFilter: EntryFilter<*>): S" required>
+          Returns a new state with the user's change to that control.
+        </Member>
+        <Member signature="fun selectedItemCount(state: S): Int" required>How many choices the state holds, which Katari shows.</Member>
+        <Member signature="fun encodeState(state: S): String" required>
+          Returns the text a preset saves. Equal states must give the same text.
+        </Member>
+        <Member signature="fun decodeState(value: String): S?" required>Reads that text back, or returns null for text it can't read.</Member>
+      </Members>
+    </Topic>
+
+    <Topic id="paging-options" title="Set the page size and the search">
+      <p>Pass <code>EntryFilterPagingOptions</code> to the constructor:</p>
+      <Members>
+        <Member signature="pageSize: Int = 50">At most 200.</Member>
+        <Member signature="search: EntryFilterPagingSearchOptions?">
+          Null for no search field. Otherwise it looks up text of <code>minimumQueryLength</code> characters, 1 unless set, after
+          <code>debounceMillis</code>, 300 unless set.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="paged-navigation" title="Let people jump through the list">
+      <p>
+        Override <code>getNavigation</code> to offer places to jump to, such as the letters of the alphabet:
+      </p>
+      <Members>
+        <Member signature="suspend fun getNavigation(request: EntryFilterNavigationRequest): EntryFilterNavigation">
+          The request has the list's <code>scope</code> and <code>query</code>. Return <code>EntryFilterNavigation(targets)</code>, with an
+          <code>EntryFilterNavigationTarget(id, label, anchor)</code> for each place.
+        </Member>
+      </Members>
+      <ul>
+        <li>When the user picks one, the next request's <code>initialAnchor</code> is its <code>anchor</code>. Start the page there.</li>
+        <li>
+          Give that page a <code>previousContinuationToken</code> too, so the user can scroll back up. The request for it has the
+          <code>direction</code> <code>BEFORE</code>.
+        </li>
+        <li>Set each item's <code>navigationTargetId</code>, which shows how far the list has scrolled.</li>
+      </ul>
+    </Topic>
+
+    <Callout label="Keep requests cheap">
+      <p>
+        Suggestions and pages are requested while the user types and scrolls. Use the site's own lookup if it has one, and the source's
+        <a href="/developers/requests/#network">rate limit</a>.
+      </p>
+    </Callout>
+  </Task>
+
+  <Task id="counting" title="What counts as selected in a group">
+    <p>
+      Katari marks the filters that differ from your defaults and can reset them, whatever their type. Inside a <code>Group</code>, people can
+      also show only the selected ones, and clear them even when your defaults select some. Most filters need nothing for that:
     </p>
     <table class="terms">
       <thead>
         <tr><th>Filter</th> <th>Holds a selection</th> <th>Clearing the group</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>CheckBox</code>, <code>TriState</code></td> <td data-label="Holds a selection">When on, or not ignored.</td> <td data-label="Clearing the group">Turns it off, or back to ignored.</td></tr>
-        <tr><td><code>EntryDateFilter</code></td> <td data-label="Holds a selection">When it holds a date.</td> <td data-label="Clearing the group">Empties it, unless it is required.</td></tr>
+        <tr><td><code>CheckBox</code></td> <td data-label="Holds a selection">When on.</td> <td data-label="Clearing the group">Turns it off.</td></tr>
+        <tr><td><code>TriState</code></td> <td data-label="Holds a selection">When not ignored.</td> <td data-label="Clearing the group">Ignores it.</td></tr>
+        <tr><td><code>EntryDateFilter</code></td> <td data-label="Holds a selection">When it has a date.</td> <td data-label="Clearing the group">Empties it. If it is required, the group can't be cleared.</td></tr>
         <tr>
-          <td><code>Select</code> with <code>neutralOptionId</code></td>
+          <td><code>Select</code> with a <code>neutralOptionId</code></td>
           <td data-label="Holds a selection">When another choice is picked.</td>
-          <td data-label="Clearing the group">Goes back to the neutral choice, such as "Any".</td>
+          <td data-label="Clearing the group">Goes back to the neutral choice.</td>
         </tr>
         <tr>
-          <td><code>Sort</code>, and a <code>Select</code> with <code>role = ORDERING</code></td>
-          <td data-label="Holds a selection">Never. They are shown with the sort controls.</td>
-          <td data-label="Clearing the group">Left alone.</td>
-        </tr>
-        <tr><td><code>PagedGroup</code></td> <td data-label="Holds a selection">When its <code>selectedItemCount</code> isn't 0.</td> <td data-label="Clearing the group">The group can't be cleared.</td></tr>
-        <tr><td><code>Group</code></td> <td data-label="Holds a selection">When a filter inside does.</td> <td data-label="Clearing the group">Clears every filter inside, if each of them can be cleared.</td></tr>
-        <tr>
-          <td><code>Text</code>, <code>Autocomplete</code>, <code>Select</code> without <code>neutralOptionId</code></td>
+          <td><code>Select</code> without one, <code>Text</code>, <code>Autocomplete</code></td>
           <td data-label="Holds a selection">Katari can't tell, so it always shows.</td>
           <td data-label="Clearing the group">The group can't be cleared.</td>
         </tr>
+        <tr>
+          <td><code>Sort</code>, and a <code>Select</code> that <a href="#sorting">sorts</a></td>
+          <td data-label="Holds a selection">Never.</td>
+          <td data-label="Clearing the group">Leaves it alone.</td>
+        </tr>
+        <tr><td><code>PagedGroup</code></td> <td data-label="Holds a selection">When its <code>selectedItemCount</code> isn't 0.</td> <td data-label="Clearing the group">The group can't be cleared.</td></tr>
+        <tr><td><code>Group</code></td> <td data-label="Holds a selection">When a filter in it does.</td> <td data-label="Clearing the group">Clears it, if every filter in it can be.</td></tr>
       </tbody>
     </table>
-    <p>
-      For a filter whose selection Katari can't read, implement <code>EntryFilterStateSemantics</code>, as in <a href="#rare">Rarely needed</a>.
-    </p>
-  </Task>
 
-  <Task id="dates" title="Dates">
-    <p>
-      <code>EntryDateFilter</code> opens a date editor instead of a text field. It takes a year, a month or a full date, and needs an
-      <code>id</code> in its metadata:
-    </p>
-    <Snippet lang="kotlin" code={dates} />
-    <Members>
-      <Member signature="initialValue: EntryPartialDate? = null">The date the filter starts with, or null for an empty one.</Member>
-      <Member signature="allowedPrecisions: Set<EntryDatePrecision> = setOf(YEAR, MONTH, DAY)">
-        Which of the <code>EntryDatePrecision</code> values the user can pick. It must not be empty.
-      </Member>
-      <Member signature="minimum: EntryPartialDate? = null">The earliest date allowed, or null for no limit.</Member>
-      <Member signature="maximum: EntryPartialDate? = null">The latest date allowed, or null for no limit.</Member>
-      <Member signature="required: Boolean = false">When true, an empty date fails validation.</Member>
-    </Members>
-    <p>
-      Read the picked date from <code>dateValue</code>, an <code>EntryPartialDate(year, month, day)</code> whose month and day are null
-      when the user didn't pick them, or null when it is empty. Its <code>toString()</code> gives <code>2024</code>,
-      <code>2024-05</code> or <code>2024-05-17</code>. Years run from 1 to 9999, and <code>EntryPartialDate.parse</code> returns null for
-      text that isn't such a date.
-    </p>
-  </Task>
-
-  <Task id="validation" title="Required and related fields">
-    <p>
-      An <code>EntryDateFilter</code> already rejects dates outside its limits, and an empty one when <code>required = true</code>. For a
-      rule across several filters, such as a range whose end must not come before its start, implement
-      <code>EntryFilterValidator</code> on the group that holds them. Katari passes copies of the group's filters to
-      <code>validateFilter</code>. They carry the values but aren't your own classes, so read them as <code>EntryDateFilter</code>,
-      <code>EntryFilter.Text</code> and so on, and don't change them:
-    </p>
-    <Snippet lang="kotlin" code={range} />
-    <p>
-      Each <code>EntryFilterValidationIssue(filterIds, code, message)</code> names the IDs of the filters it is about. Katari marks those
-      filters, shows how many problems there are and the first of them at the top of the sheet, and won't apply the filters or save a
-      preset until they are fixed, so
-      <code>getSearchContent</code> only receives valid values. Katari words the problem from its <code>code</code>:
-      <code>REQUIRED</code>, <code>INVALID_DATE</code>, <code>DATE_PRECISION</code>, <code>DATE_BOUNDS</code> or
-      <code>DATE_RANGE</code>. For a rule of your own, use <code>SOURCE</code> and give the text as <code>message</code>; a <code>message</code> given with any
-      other code replaces Katari's wording too.
-    </p>
-  </Task>
-
-  <Task id="site-options" title="Options the site provides">
-    <p>
-      A <code>Group</code> lists its choices in your code. When the site has too many to list, or they change too often, let Katari ask
-      the site instead:
-    </p>
-    <ul>
-      <li>
-        <strong><code>Autocomplete</code></strong> is a text field that suggests values from the site as the user types, such as author
-        names. Its state is still the plain text, so a preset never depends on a suggestion being found again.
-      </li>
-      <li>
-        <strong><code>PagedGroup</code></strong> is a list of choices that Katari loads page by page, with a search field, such as a
-        site's thousands of tags. It opens on a screen of its own and can show what is selected separately.
-      </li>
-    </ul>
-    <p>
-      An <code>Autocomplete</code> decides what part of the text to look up, fetches suggestions, and returns the text after the user
-      picks one. Katari schedules the lookups and cancels those that are no longer needed:
-    </p>
-    <Snippet lang="kotlin" code={autocomplete} />
-    <Members>
-      <Member signature="fun getSuggestionQuery(input: EntryFilterTextInput): String?">
-        Returns the text to look up from <code>input</code>'s <code>text</code>, <code>selectionStart</code> and <code>selectionEnd</code>,
-        or null when suggestions don't apply where the cursor is. The selection is in UTF-16 indices and its ends may be reversed.
-      </Member>
-      <Member signature="suspend fun getSuggestions(input: EntryFilterTextInput, query: String): List<EntryFilterSuggestion>">
-        Returns <code>EntryFilterSuggestion(id, label, value = id)</code>s. <code>id</code> and <code>label</code> must not be empty.
-      </Member>
-      <Member signature="fun applySuggestion(input: EntryFilterTextInput, suggestion: EntryFilterSuggestion): EntryFilterTextEdit">
-        Returns the whole new text and cursor as <code>EntryFilterTextEdit(text, selectionStart, selectionEnd = selectionStart)</code>,
-        so the source keeps its own separators, quotes and other syntax.
-      </Member>
-      <Member signature="val options: EntryFilterAutocompleteOptions">
-        Passed to the constructor.
-        <Members label="Fields">
-          <Member signature="debounceMillis: Long = 300">How long after the last change Katari waits before asking.</Member>
-          <Member signature="minimumQueryLength: Int = 1">Shorter text isn't looked up.</Member>
-          <Member signature="requestOnFocus: Boolean = false">
-            Also ask when the field gets the focus, after the same delay. For suggestions in an empty field, set
-            <code>minimumQueryLength</code> to 0 too.
-          </Member>
-          <Member signature="maximumResults: Int = 20">How many suggestions are shown.</Member>
-        </Members>
-      </Member>
-    </Members>
-  </Task>
-
-  <Task id="paged-group" title="Lists loaded page by page">
-    <p>
-      A <code>PagedGroup&lt;S&gt;(name, initialState, options)</code> keeps the user's choices in one immutable state of your own type
-      <code>S</code>. The items Katari loads, and the controls made from them, are only views of that state, and Katari throws them away
-      as the user scrolls:
-    </p>
-    <Snippet lang="kotlin" code={paged} />
-    <Members>
-      <Member signature="suspend fun getPage(request: EntryFilterPageRequest): EntryFilterPage">
-        Returns one page as <code>EntryFilterPage(items, nextContinuationToken, previousContinuationToken)</code>. The request's
-        <code>scope</code> is <code>AVAILABLE</code> for everything, or <code>SELECTED</code> for what the state holds; <code>query</code>
-        is the user's search or null; <code>continuationToken</code> is the token you returned for the next or previous page, or null for
-        the first; <code>requestedSize</code> is the most items a page may hold. A longer page, or one with the same <code>id</code> twice,
-        fails. A null next token ends the list. Each item is an
-        <code>EntryFilterPageItem(id, label, value = id)</code> whose <code>id</code> stays the same for the same item on every page.
-      </Member>
-      <Member signature="fun projectItem(item: EntryFilterPageItem, previous: EntryFilter<*>?): EntryFilter<*>">
-        Returns the control shown for an item, such as a <code>TriState</code>, set from the state. <code>previous</code> is the control
-        last made for the same item while it stays visible, which can be updated and returned instead.
-      </Member>
-      <Member signature="fun reduceItemUpdate(item: EntryFilterPageItem, updatedFilter: EntryFilter<*>): S">
-        Returns a new state with the user's change to that control.
-      </Member>
-      <Member signature="fun selectedItemCount(state: S): Int">How many choices the state holds, for the count of changes.</Member>
-      <Member signature="fun encodeState(state: S): String">
-        Turns the state into the text a preset saves. It must give the same text for the same state.
-      </Member>
-      <Member signature="fun decodeState(value: String): S?">Reads saved text back into a state, or returns null for text it can't read.</Member>
-      <Member signature="val options: EntryFilterPagingOptions">
-        Passed to the constructor.
-        <Members label="Fields">
-          <Member signature="pageSize: Int = 50">At most 200.</Member>
-          <Member signature="search: EntryFilterPagingSearchOptions?">
-            <code>EntryFilterPagingSearchOptions(debounceMillis = 300, minimumQueryLength = 1)</code> by default, or null for no search
-            field.
-          </Member>
-        </Members>
-      </Member>
-      <Member signature="open suspend fun getNavigation(request: EntryFilterNavigationRequest): EntryFilterNavigation">
-        Optional. Returns <code>EntryFilterNavigationTarget(id, label, anchor)</code>s, such as letters of the alphabet, for jumping
-        through a long list. Katari passes a picked target's <code>anchor</code> as the next request's <code>initialAnchor</code>, and an
-        item's <code>navigationTargetId</code> tells Katari where the list has scrolled to.
-      </Member>
-    </Members>
-    <Callout label="Keep requests cheap">
+    <Topic id="rare" title="Count and clear a filter Katari can't read">
       <p>
-        Suggestions and pages are fetched while the user types and scrolls. Use the site's own lookup endpoint where it has one, and the
-        same rate limit as the rest of the source. See <a href="/developers/source/#network">Requests</a>.
+        Implement <code>EntryFilterStateSemantics</code>, for example on a <code>Text</code> that holds a whole query. Read and change only the
+        <code>value</code> you are given, never the filter's own state.
       </p>
-    </Callout>
-  </Task>
+      <Members>
+        <Member signature="fun activeSelectionCount(value: EntryFilter<*>): Int?" required>How many selections it holds, or null when you can't tell.</Member>
+        <Member signature="val canClearSelection: Boolean" required>Whether the user can clear it.</Member>
+        <Member signature="fun clearSelection(value: EntryFilter<*>)" required>Clears it.</Member>
+      </Members>
+    </Topic>
 
-  <Task id="rare" title="Rarely needed">
-    <ul>
-      <li>
-        <code>EntryFilterGroupSummary</code> on a <code>Group</code> replaces the text under its title:
-        <code>selectionSummary(values)</code> returns the text for the filters inside, or null to keep Katari's.
-      </li>
-      <li>
-        <code>EntryFilterStateSemantics</code> tells Katari how to count and clear a filter whose state it can't read, such as a
-        <code>Text</code> holding a whole query. <code>activeSelectionCount(value)</code> returns the count, or null when it can't tell;
-        <code>canClearSelection</code> says whether clearing is offered; <code>clearSelection(value)</code> clears it. Read and change
-        only the <code>value</code> Katari passes, never the filter's own state.
-      </li>
-    </ul>
+    <Topic id="group-summary" title="Write the text under a group's title">
+      <p>
+        Implement <code>EntryFilterGroupSummary</code> on the <code>Group</code>. Its <code>selectionSummary(values)</code> returns the text for
+        the filters in the group, or null to keep Katari's own.
+      </p>
+    </Topic>
+
+    <Topic id="failing-filter" title="When a filter throws">
+      <p>
+        If your code throws while Katari draws, counts or checks a filter, only that filter is affected. It loses its summary and checks, and a
+        note under it says so. The stack trace is in the log as <code>Source filter callback failed</code>.
+      </p>
+    </Topic>
   </Task>
 </GuidePage>

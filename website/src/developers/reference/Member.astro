@@ -4,9 +4,14 @@ import { highlightSignature } from "./signature.ts";
 interface Props {
   /** The Kotlin declaration, such as `fun getPage(request: EntryFilterPageRequest): EntryFilterPage`. */
   signature: string;
+  /** The member's address on its page, its own name in kebab case. Set it on a member that other pages point at. */
+  id?: string;
+  /** Set on what a source has to fill in. */
+  required?: boolean;
 }
 
-const pieces = await highlightSignature(Astro.props.signature);
+const { signature, id, required = false } = Astro.props;
+const pieces = await highlightSignature(signature);
 // Written as one string, since whitespace between template elements would show up inside the declaration.
 const html = pieces
   .map((parts) => {
@@ -29,7 +34,11 @@ function escapeHtml(text: string): string {
 ---
 
 <div class="member">
-  <dt><code class="signature" set:html={html} /></dt>
+  <dt id={id}>
+    <code class="signature" set:html={html} />
+    {required && <span class="required">Required</span>}
+    {id && <a class="anchor" href={`#${id}`} aria-label={`Link to ${id}`} data-pagefind-ignore>#</a>}
+  </dt>
   <dd><slot /></dd>
 </div>
 
@@ -58,13 +67,25 @@ function escapeHtml(text: string): string {
     background: none;
     color: var(--text);
     font-family: var(--mono);
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     font-variant-ligatures: none;
     line-height: 1.5;
   }
 
+  .required {
+    margin-left: 0.6rem;
+    color: var(--here);
+    font-family: var(--ui);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  dt:hover :global(.anchor) {
+    opacity: 1;
+  }
+
   :global(.members .members) .signature {
-    font-size: 0.875rem;
+    font-size: 0.95rem;
   }
 
   :global(.members .members) dt {
@@ -88,7 +109,7 @@ function escapeHtml(text: string): string {
      request: EntryFilterNavigationRequest can't break. */
   @media (width < 36rem) {
     .signature {
-      font-size: 0.875rem;
+      font-size: 0.95rem;
     }
 
     .signature :global(.split) {

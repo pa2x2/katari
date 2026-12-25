@@ -1,54 +1,66 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
 <GuidePage
   manual="docs"
   slug="image-enhancement"
-  lead="Katari can upscale comic pages with a model on your device or a computer of your own, and draw them with a sharper scaling filter."
+  lead="Make blurry or small comic pages sharper, on your device or with a computer of your own."
 >
   <Task
     id="series"
-    title="Upscale a series' pages"
+    title="Sharpen a series' pages"
     shot={{ image: plannedCapture("reader-upscaling.png"), alt: "The reader's Appearance tab with the series' upscaling choices", caption: "Upscaling in the reader" }}
   >
+    <p>Upscaling redraws a page larger and cleaner.</p>
     <ol>
-      <li>In the reader, select the upscaling button in the bottom bar. It opens the <strong>Appearance</strong> tab at <strong>Upscaling</strong>.</li>
-      <li>Pick <strong>waifu2x</strong>, or <strong>Fast</strong> for half the time with a slightly softer page.</li>
-      <li>The first time, the tab says how big the model's download is. Select <strong>Download</strong> and approve it.</li>
+      <li>In the reader, select the upscaling button in the bottom bar.</li>
+      <li>Under <strong>Upscaling</strong>, pick <strong>waifu2x</strong>, or <strong>Fast</strong> for half the wait and slightly softer pages.</li>
+      <li>The first time, select <strong>Download</strong> and approve it. The tab says how big it is.</li>
     </ol>
     <p>
-      The choice stays with the series. Pages are upscaled on the device as they open, the shown page first, and redraw when they're
-      done. While it works, a twinkling sparkle shows
-      beside the page number and on the upscaling button, and the Appearance tab says <strong>Enhancing this page…</strong>
+      The choice stays with the series. The page you are on is upscaled first and redraws when it is done. Until then, a sparkle shows beside
+      the page number.
     </p>
-    <p>
-      <strong>Scaling filter</strong> and <strong>Sharpening</strong>, in the same tab, change how pages are drawn at any size and cost
-      almost nothing. <strong>FSR 1</strong> keeps lines crisper than <strong>Standard</strong> when a page is drawn larger than it is.
-    </p>
-    <Callout label="Android 12">
-      <p>Scaling filter and sharpening need Android 13 or newer. Upscaling works on every version.</p>
-    </Callout>
+
+    <Fragment slot="topics">
+    <Topic id="scaling-filter" title="Sharper pages without the wait">
+      <p>These are in the same tab, work at once and need no download:</p>
+      <Options>
+        <Option name="Scaling filter"><strong>FSR 1</strong> keeps lines crisper than <strong>Standard</strong> when a page is drawn larger than it is.</Option>
+        <Option name="Sharpening">Makes edges stand out more, at any size.</Option>
+      </Options>
+      <p>On Android, both need Android 13 or newer. Upscaling works on every version.</p>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task
     id="defaults"
-    title="Choose what every series starts with"
+    title="Upscale every series"
     shot={{ image: plannedCapture("image-enhancement-settings.png"), alt: "Settings for upscaling, the scaling filter and sharpening of pages in the reader", caption: "Image enhancement" }}
   >
     <p>
-      Under <strong>Pages in the reader</strong> in <Path>Settings › Image enhancement</Path>, <strong>Upscaling</strong>,
-      <strong>Scaling filter</strong> and <strong>Sharpening</strong> set what a series uses until you change it in the reader. Upscaling
-      starts <strong>Off</strong>.
+      Set <strong>Upscaling</strong> under <strong>Pages in the reader</strong> in <Path>Settings › Image enhancement</Path>. The scaling
+      filter and sharpening for every series are there too.
+    </p>
+    <p>A series you changed in the reader keeps its own choice.</p>
+  </Task>
+
+  <Task id="wrong-pages" title="Pages come out wrong, or Katari closes while upscaling">
+    <p>
+      Set <strong>Run models on</strong> to <strong>CPU</strong> under <strong>On-device models</strong> in
+      <Path>Settings › Image enhancement</Path>. It is slower but works on every device.
     </p>
     <p>
-      <strong>Run models on</strong>, under <strong>On-device models</strong>, starts on <strong>Automatic</strong>, which uses the GPU
-      when a quick check finds it right and faster. Pick <strong>CPU</strong> if pages come out wrong or the app stops while upscaling.
-      <strong>Downloaded models</strong> lists the models with their size.
+      At first it is <strong>Automatic</strong>, which uses the graphics chip when a quick check finds it right and faster. Some graphics
+      chips still give wrong results.
     </p>
   </Task>
 
@@ -57,87 +69,97 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     title="Compare before and after"
     shot={{ image: plannedCapture("image-enhancement-compare.png"), alt: "A picture split into its original and upscaled halves", caption: "Compare on a picture" }}
   >
-    <p>
-      <Path>Settings › Image enhancement › Compare on a picture</Path> shows a picture you choose <strong>Before</strong> and
-      <strong>After</strong>, with the time the upscaling took. Try any Upscaling, Scaling filter and Sharpening on it. Your settings stay
-      as they are until you select <strong>Use for every series</strong>, which makes those choices the ones every series starts with.
-    </p>
+    <ol>
+      <li>Open <Path>Settings › Image enhancement › Compare on a picture</Path> and choose a picture.</li>
+      <li>Try any upscaling, scaling filter and sharpening. You see both versions and how long the upscaling took.</li>
+      <li>To keep what you picked, select <strong>Use for every series</strong>. Until then your settings stay as they are.</li>
+    </ol>
   </Task>
 
-  <Task id="chapters" title="Enhance whole chapters ahead">
-    <p>
-      Upscaling as pages open can keep you waiting on a slow device. Enhancing a downloaded chapter ahead does the work in the background
-      and keeps the result, so its pages open upscaled.
-    </p>
+  <Task id="chapters" title="Upscale whole chapters ahead">
+    <p>If pages keep you waiting on a slow device, have downloaded chapters done in the background. Their pages then open upscaled.</p>
     <ol>
-      <li>Turn on upscaling for the series in the reader first.</li>
-      <li>On the title's page, long-press chapters to select them and select <strong>Enhance</strong>.</li>
+      <li>Turn on upscaling for the series in the reader.</li>
+      <li>On the title's page, press and hold chapters to select them, then select <strong>Enhance</strong>.</li>
     </ol>
     <p>
-      <Path>More › Queues</Path> shows the work under <strong>Enhancements</strong>, and enhanced chapters carry a small mark in the chapter
-      list. <strong>Delete enhanced pages</strong> frees the space again.
+      <Path>More › Queues</Path> shows the work under <strong>Enhancements</strong>. A small mark in the chapter list shows which chapters are
+      done. To free the space again, use <strong>Delete enhanced pages</strong>.
     </p>
-    <p>
-      Under <Path>Settings › Downloads › Auto-enhance</Path>, Katari can enhance chapters by itself:
-    </p>
-    <ul>
-      <li><strong>Enhance new items</strong>, off at first, works together with <strong>Download new items</strong>.</li>
-      <li>
-        <strong>Enhance ahead while viewing</strong>, off at first, enhances the next 2 to 10 unread chapters once they're downloaded, in
-        series whose new chapters are enhanced: those set to <strong>Always</strong>, or to <strong>Library</strong> while
-        <strong>Enhance new items</strong> is on.
-      </li>
-      <li>
-        <strong>Only while charging</strong> is off. <strong>Only on Wi-Fi</strong>, called <strong>Only on unmetered network</strong> on
-        Linux, is on and holds back upscaling that sends pages to a server.
-      </li>
-    </ul>
-    <p>
-      To set it for one series, open the updates button on its page and pick <strong>Enhance new chapters</strong> under
-      <strong>When it gets new chapters</strong>. It can't be changed while the series' upscaling is off.
-    </p>
+
+    <Topic id="auto-enhance" title="Upscale new chapters automatically">
+      <p>These are under <Path>Settings › Downloads › Auto-enhance</Path>. They cover chapters you have downloaded, in series that upscale.</p>
+      <Options>
+        <Option name="Enhance new items" first="Off">
+          Enhances the new chapters Katari downloads. Turn on <strong>Download new items</strong> too.
+        </Option>
+        <Option name="Enhance ahead while viewing" first="Off">Enhances the next 2 to 10 unread chapters while you read, in series whose new chapters are enhanced.</Option>
+        <Option name="Only while charging" first="Off">Waits for the charger.</Option>
+        <Option name="Only on Wi-Fi" first="On">
+          Holds back upscaling on a server until you are on Wi-Fi. On Linux it is called Only on unmetered network.
+        </Option>
+      </Options>
+    </Topic>
+
+    <Topic id="one-series" title="Choose for one series">
+      <ol>
+        <li>Open the updates button on the series' page.</li>
+        <li>
+          Under <strong>When it gets new chapters</strong>, set <strong>Enhance new chapters</strong> to <strong>Always</strong> or
+          <strong>Never</strong>.
+        </li>
+      </ol>
+      <p>
+        <strong>Library</strong> follows <strong>Enhance new items</strong>. <strong>Always</strong> also turns on
+        downloading new chapters for the series. You can't change the choice while the series' upscaling is off.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="your-upscalers" title="Add your own models">
-    <p>
-      <strong>Add a model</strong>, under <strong>Your upscalers</strong> in <Path>Settings › Image enhancement</Path>, takes a model file you
-      downloaded, for example from OpenModelDB:
-    </p>
+    <ol>
+      <li>
+        In <Path>Settings › Image enhancement</Path>, select <strong>Add a model</strong> under <strong>Your upscalers</strong>.
+      </li>
+      <li>Pick a model file you downloaded, for example from OpenModelDB.</li>
+    </ol>
+    <p>These work, if they are made for colour pictures and scale by ×1 to ×4:</p>
     <ul>
       <li>A PyTorch <code>.pth</code> or <code>.safetensors</code> file of an ESRGAN, Compact or SPAN model.</li>
-      <li>An ncnn model: pick its <code>.param</code> file, then its <code>.bin</code> file.</li>
+      <li>An ncnn model. Pick its <code>.param</code> file, then its <code>.bin</code> file.</li>
     </ul>
-    <p>
-      Models that scale ×1 to ×4 and work on colour images can be added. Katari says why when it refuses one. An added model joins the
-      Upscaling choices under <strong>Your upscalers</strong>, named after its file; select it there to rename or remove it.
-    </p>
-    <p>
-      The name syncs with your profile. On a device without the file, the series keeps its choice greyed out, its pages show as they are,
-      and the reader offers <strong>Add a model</strong>. With <strong>Upscaling models</strong> on in
-      <a href="/docs/sync/#what-syncs">what syncs</a>, the file follows too.
-    </p>
+    <p>The model joins the <strong>Upscaling</strong> choices under its file's name. To rename or remove it, select it in the settings.</p>
+
+    <Topic id="models-elsewhere" title="Use a model on your other devices">
+      <p>
+        With sync, the model comes to your other devices unless <strong>Upscaling models</strong> is off in
+        <a href="/docs/choosing-what-syncs/#kinds">what syncs</a>. Without sync, add the file on each device. A device that doesn't have the
+        model shows the series' pages as they are.
+      </p>
+    </Topic>
+
+    <Topic id="delete-models" title="Free the space models take">
+      <p>
+        <strong>Downloaded models</strong>, in <Path>Settings › Image enhancement</Path>, lists each with its size. Delete the ones you don't
+        use.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="server" title="Upscale on a computer">
-    <p>
-      A computer running Stable Diffusion WebUI or Forge can upscale pages for a phone or a slower computer. Start it with
-      <code>--api</code> and <code>--listen</code>, then:
-    </p>
+    <p>A computer running Stable Diffusion WebUI or Forge can upscale pages for a phone or a slower computer.</p>
     <ol>
+      <li>Start the program with <code>--api</code> and <code>--listen</code>.</li>
       <li>
-        Open <Path>Settings › Image enhancement › Servers › Stable Diffusion WebUI</Path>, enter its address, and the sign-in if you started
-        it with <code>--api-auth</code>.
+        In Katari, open <Path>Settings › Image enhancement › Servers › Stable Diffusion WebUI</Path> and enter its address. If you started it
+        with <code>--api-auth</code>, enter that sign-in too.
       </li>
-      <li>Its upscalers join the Upscaling choices under its name. Pick one for a series.</li>
-      <li>
-        The reader says <strong>Nothing is sent to Stable Diffusion WebUI until you allow it.</strong> Select <strong>Allow</strong>. Each
-        device asks once.
-      </li>
+      <li>In the reader, pick one of its upscalers for a series. They are listed under the server's name.</li>
+      <li>Select <strong>Allow</strong>. Nothing is sent until you do, and each device asks once.</li>
     </ol>
     <p>
       The address and sign-in stay on the device. If the server doesn't answer, pages show as they are and the reader offers
       <strong>Retry</strong>.
     </p>
   </Task>
-
 </GuidePage>

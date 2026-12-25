@@ -6,177 +6,231 @@ import translationAfter from "../../captures/translation-after.png";
 import translationEngines from "../../captures/translation-engines.png";
 import translationPopup from "../../captures/translation-popup.png";
 import translator from "../../captures/translator.png";
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+import { leavesSite } from "../../site/links.ts";
 ---
 
 <GuidePage
   manual="docs"
   slug="translation"
-  lead="Katari translates the text on comic pages and anything you type, with an engine in the app or a server."
+  lead="Read comics in another language: translate a page as you read, or whole chapters ahead."
 >
   <Task id="engine" title="Pick a translation engine" shot={{ image: translationEngines, alt: "The translation engines, each saying whether it is ready", caption: "Translation engine" }}>
-    <p>
-      In <Path>Settings › Translation</Path>, pick one under <strong>Translation engine</strong>, and the language you read under
-      <strong>Translate into</strong>.
-    </p>
+    <ol>
+      <li>Open <Path>Settings › Translation › Translation engine</Path> and pick one. If it isn't ready, select <strong>Configure</strong>.</li>
+      <li>Under <strong>Translate into</strong>, pick the language you read.</li>
+      <li>To try it, type in the box under <strong>Preview</strong>.</li>
+    </ol>
+
+    <Fragment slot="topics">
     <table class="terms">
       <thead>
-        <tr><th>Engine</th> <th>Runs</th> <th>What it needs</th></tr>
+        <tr><th>Engine</th> <th>Works</th> <th>What it needs</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Android System Translation</strong><PlatformLabel platform="Android" /></td> <td data-label="Runs">On the phone</td> <td data-label="Needs">A phone with Android's translation service, and your languages downloaded in Android's settings</td></tr>
-        <tr><td><strong>Offline Translator</strong><PlatformLabel platform="Android" /></td> <td data-label="Runs">On the phone</td> <td data-label="Needs">The Offline Translator app, set up as below</td></tr>
-        <tr><td><strong>DeepL-compatible server</strong></td> <td data-label="Runs">Over the network</td> <td data-label="Needs">For DeepL, an API key, with <strong>DeepL API Free</strong> or <strong>DeepL API Pro</strong> picked as the server; for a server of your own, its URL</td></tr>
-        <tr><td><strong>LibreTranslate Server</strong></td> <td data-label="Runs">Over the network</td> <td data-label="Needs">A server URL, and an API key if the server asks</td></tr>
+        <tr><td><strong>Android System Translation</strong><PlatformLabel platform="Android" /></td> <td data-label="Works">On the phone</td> <td data-label="Needs">A phone with Android's translation service, and your languages downloaded in Android's settings</td></tr>
+        <tr><td><strong>Offline Translator</strong><PlatformLabel platform="Android" /></td> <td data-label="Works">On the phone</td> <td data-label="Needs">The Offline Translator app, <a href="#offline-translator">set up for Katari</a></td></tr>
+        <tr><td><strong>DeepL-compatible server</strong></td> <td data-label="Works">Over the network</td> <td data-label="Needs">For DeepL, an API key, with <strong>DeepL API Free</strong> or <strong>DeepL API Pro</strong> picked as the server. For a server of your own, its URL</td></tr>
+        <tr><td><strong>LibreTranslate Server</strong></td> <td data-label="Works">Over the network</td> <td data-label="Needs">A server URL, and an API key if the server asks</td></tr>
       </tbody>
     </table>
-    <p>To try the engine, type in the box under <strong>Preview</strong> on the same screen.</p>
-  </Task>
 
-  <Task id="offline-translator" title="Set up Offline Translator" platform="Android">
-    <ol>
-      <li>Install Offline Translator from F&#8209;Droid and download its language models.</li>
-      <li>In Offline Translator, turn on its HTTP API and limit it to localhost, so only apps on this phone can reach it.</li>
-      <li>
-        In Katari's list of engines, tap <strong>Configure</strong> on <strong>Offline Translator</strong>, or <strong>Manage</strong> if it is
-        already ready. Confirm the <strong>HTTP API port</strong> (5000 unless you changed it) and tap <strong>Test connection</strong>.
-      </li>
-      <li>Go back to the list and pick <strong>Offline Translator</strong>.</li>
-    </ol>
+    <Topic id="cost" title="What translation costs">
+      <p>Katari charges nothing. What you pay depends on the engine:</p>
+      <ul>
+        <li>The two engines that work on the phone are free.</li>
+        <li>LibreTranslate is free on a server of your own. The one at libretranslate.com sells its API keys.</li>
+        <li>
+          DeepL API Free costs nothing up to <a href="https://developers.deepl.com/docs/resources/usage-limits" {...leavesSite()}>500,000 characters a month</a>. Past that it stops translating until the limit renews. DeepL API Pro bills you for the text you send.
+        </li>
+      </ul>
+    </Topic>
+
+    <Topic id="less-text" title="Send less text to a paid engine">
+      <p>
+        In the reader, turn off <strong>Show translations on the page</strong>, the subtitles button in the translation bar. Katari then
+        translates only the bubbles you select, not every page you open and the ones after it.
+      </p>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task id="page" title="Translate a comic page" shot={{ image: translationAfter, alt: "A comic page with its speech bubbles translated into English", caption: "Translations on the page" }}>
     <ol>
       <li>In the reader, select the translate button in the bottom bar. A translation bar opens.</li>
       <li>
-        The first time, <strong>Before translating</strong> lists what is missing, such as the language of the pages and the models to
-        download, each with a button to settle it. Then select <strong>Translate</strong>. If you closed the list, <strong>Set up</strong>
-        in the bar opens it again.
+        The first time, <strong>Before translating</strong> lists what is missing, such as the language of the pages. Settle each with its
+        button, then select <strong>Translate</strong>.
       </li>
-      <li>Once the bar shows the page's languages, such as Japanese → English, tap or click a speech bubble.</li>
+      <li>The translations appear over the speech bubbles, and on each page you turn to. Select a bubble to see the original.</li>
     </ol>
-    <p>
-      The subtitles button in the bar draws every bubble's translation over the page. The selection button beside it translates text
-      you drag over, for writing outside the bubbles.
-    </p>
-    <p>
-      <PlatformLabel platform="Linux" lead />T turns translation on and off. While the bar offers them, S selects an area and O
-      switches between the original text and the translations; Esc leaves area selection.
-    </p>
-  </Task>
+    <p>If you closed the list, <strong>Set up</strong> in the bar opens it again.</p>
 
-  <Task id="bubble" title="Hear a bubble read aloud" shot={{ image: translationPopup, alt: "One speech bubble's translation with buttons to hear it read aloud", caption: "One bubble" }}>
-    <p>
-      A selected bubble shows its translation beside the original. The speaker beside each language reads that one aloud with the
-      device's text-to-speech voices.
-    </p>
-    <p>
-      Pick the speech engine, the voice, its speed and its pitch under <Path>Settings › Text to speech</Path>, and hear them with
-      <strong>Play preview</strong>. <strong>Speed</strong> goes from 0.25x to 3x, or as far as the speech engine can. A voice that runs over the network asks first, with <strong>Use network voice?</strong>
-    </p>
-  </Task>
+    <Fragment slot="topics">
+    <Topic id="outside-bubbles" title="Translate writing outside the bubbles">
+      <p>Use <strong>Select area</strong> in the bar, then drag over the writing.</p>
+    </Topic>
 
-  <Task id="text-recognition" title="Choose how text is recognized" shot={{ image: textRecognition, alt: "Text recognition models by language, with Japanese downloaded and the rest still to download", caption: "Languages" }}>
-    <p>Katari reads the page with models it downloads once and keeps on the device. The bar picks them by the page's language:</p>
-    <ul>
-      <li><strong>Japanese manga</strong> reads Japanese, vertical text and furigana included.</li>
-      <li>Other languages have their own option, such as <strong>Korean comics</strong> or <strong>Cyrillic comics</strong>.</li>
-      <li>
-        <PlatformLabel platform="Android" lead /><strong>Comics with ML Kit</strong> uses Google's text recognition instead. It reads
-        vertical text less reliably.
-      </li>
-    </ul>
-    <p>
-      <Path>Settings › Text recognition</Path> changes the engine and the choice per language, lists <strong>Downloaded models</strong> with
-      their size, and has a playground for trying a picture.
-    </p>
-    <Callout label="Metered networks" tone="warning">
-      <p>
-        Models only download over Wi-Fi or another unmetered network unless you tick <strong>Allow download on metered networks</strong> in
-        <strong>Download models?</strong> Otherwise the download shows <strong>Waiting for a non-metered network</strong> and goes on by
-        itself once you're on one. To use the metered one, select <strong>Cancel</strong> on the download in
-        <Path>Settings › Text recognition</Path> and start it again with the box ticked.
-      </p>
-    </Callout>
-    <Callout label="Katari FOSS">
-      <p>ML Kit needs Google Play services, so Katari FOSS leaves it out. Every other option works in both.</p>
-    </Callout>
-  </Task>
-
-  <Task id="series" title="Keep a series' languages" shot={{ image: seriesLanguages, alt: "A series' page language and target language, over its translated page", caption: "Languages for this series" }}>
-    <p>
-      Select the language chip in the translation bar to open <strong>Languages for this series</strong>. <strong>Page language</strong> and
-      <strong>Translate to</strong> stay with the series. After you change the page language, Katari reads its pages again. In a merged entry, each member keeps its own languages.
-    </p>
-    <p>
-      <strong>Translate new chapters</strong> is
-      <strong>Library</strong>, <strong>Always</strong> or <strong>Never</strong>: Library follows <strong>Translate new items</strong> in Settings,
-      Always translates the series' new chapters and the ones you download, and Never translates none in the background. If the series' new
-      chapters don't download yet, Always also sets its <strong>Download new chapters</strong> to Always, so there is something to
-      translate. If translation still needs
-      something, <strong>Before translating</strong> lists it when you pick Always.
-    </p>
-    <p>
-      <Path>Settings › Translation › Series languages</Path> lists every series with its own languages, where you can return one or all of
-      them to the defaults.
-    </p>
+    <Topic id="translation-keys" title="Keys" platform="Linux">
+      <table class="terms">
+        <thead>
+          <tr><th>Press</th> <th>To</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>T</kbd></td> <td>Turn translation on or off</td></tr>
+          <tr><td><kbd>O</kbd></td> <td>Switch between the original text and the translations</td></tr>
+          <tr><td><kbd>S</kbd></td> <td>Select an area. <kbd>Esc</kbd> stops</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task id="chapters" title="Translate whole chapters ahead" shot={{ image: beforeTranslating, alt: "What a chapter still needs before it can be translated, each with a button to fix it", caption: "Before translating" }}>
     <ol>
-      <li>On a title's page, long-press chapters to select them and select <strong>Translate</strong>.</li>
+      <li>On a title's page, press and hold chapters to select them, then select <strong>Translate</strong>.</li>
       <li>
-        <strong>Before translating</strong> lists anything still missing, each with a button to fix it. When the engine is in the way, it
-        also offers <strong>Use another translation engine</strong>. Then select <strong>Translate</strong>.
+        If something is missing, <strong>Before translating</strong> lists it, each with a button to fix it. Then select
+        <strong>Translate</strong>.
       </li>
     </ol>
+
+    <Fragment slot="topics">
+    <Topic id="failed" title="When a chapter fails">
+      <p>
+        Select the red mark beside the chapter. It gives the reason and what to do, such as <strong>Retry</strong>, or
+        <strong>Check key</strong> when the server refused your API key. Katari keeps the pages it finished and goes on from there.
+      </p>
+    </Topic>
+
+    <Topic id="auto-translate" title="Translate new chapters automatically">
+      <p>
+        These are under <Path>Settings › Downloads › Auto-translate</Path>. They cover chapters you have downloaded.
+      </p>
+      <Options>
+        <Option name="Translate new items" first="Off">
+          Translates the new chapters Katari downloads. Turn on <strong>Download new items</strong> too.
+        </Option>
+        <Option name="Translate ahead while viewing" first="Off">
+          Translates the next 2 to 10 unread chapters while you read, in series where <strong>Translate new chapters</strong> is on.
+        </Option>
+        <Option name="Only while charging" first="Off">Waits for the charger.</Option>
+        <Option name="Only on Wi-Fi" first="On">
+          Holds back engines that work over the network until you are on Wi-Fi. On Linux it is called Only on unmetered network.
+        </Option>
+      </Options>
+    </Topic>
+
+    <Topic id="one-series" title="Translate new chapters of one series">
+      <ol>
+        <li>Open the updates button on the series' page.</li>
+        <li>Under <strong>When it gets new chapters</strong>, set <strong>Translate new chapters</strong>.</li>
+      </ol>
+      <Options>
+        <Option name="Library">Follows <strong>Translate new items</strong> in the settings.</Option>
+        <Option name="Always">
+          Translates its new chapters and the ones you download. If it doesn't download new chapters yet, this turns that on too.
+        </Option>
+        <Option name="Never">Translates none in the background.</Option>
+      </Options>
+      <p>In the library, <Path>More › Updates…</Path> does this for every series you select.</p>
+    </Topic>
+    </Fragment>
+  </Task>
+
+  <Task id="series" title="Change a series' languages" shot={{ image: seriesLanguages, alt: "A series' page language and target language, over its translated page", caption: "Languages for this series" }}>
     <p>
-      A chapter that fails gets a red mark in the list. Select it for the reason and what to do about it, such as
-      <strong>Retry</strong>, or <strong>Check key</strong> when the server refused your API key. The pages it finished are kept, and it goes
-      on from there.
+      If Katari reads a series in the wrong language, or you want it in another one, select the languages in the translation bar.
+      Katari remembers <strong>Page language</strong> and <strong>Translate to</strong> for that series.
+    </p>
+    <p>After you change the page language, Katari reads the pages again. In a merged entry, each title keeps its own languages.</p>
+
+    <Fragment slot="topics">
+    <Topic id="default-languages" title="Go back to the usual languages">
+      <p>
+        <Path>Settings › Translation › Series languages</Path> lists every series with languages of its own. Reset one there, or all of them.
+      </p>
+    </Topic>
+    </Fragment>
+  </Task>
+
+  <Task id="bubble" title="Hear a bubble read aloud" shot={{ image: translationPopup, alt: "One speech bubble's translation with buttons to hear it read aloud", caption: "One bubble" }}>
+    <p>
+      Select a bubble while translation is on. It shows the translation and the original, each with a speaker button that reads it aloud.
     </p>
     <p>
-      Under <Path>Settings › Downloads › Auto-translate</Path>, Katari can translate downloaded chapters by itself, as they arrive and
-      ahead of the one you're reading:
-    </p>
-    <ul>
-      <li><strong>Translate new items</strong> works together with <strong>Download new items</strong>.</li>
-      <li>
-        <strong>Translate ahead while viewing</strong>, off at first, translates the next 2 to 10 unread chapters once they're downloaded,
-        in series whose new chapters are translated: those set to <strong>Always</strong>, or to <strong>Library</strong> while
-        <strong>Translate new items</strong> is on.
-      </li>
-      <li>
-        <strong>Only on Wi-Fi</strong>, called <strong>Only on unmetered network</strong> on Linux, is on from the start and holds back
-        engines that work over the network; <strong>Only while charging</strong> is off.
-      </li>
-    </ul>
-    <p>
-      A series can override these for itself in the updates button on its page, under <strong>When it gets new chapters</strong>, or
-      for several at once with <Path>More › Updates…</Path> in the library.
+      Pick the voice, <strong>Speed</strong> and <strong>Pitch</strong> under <Path>Settings › Text to speech</Path>, and try them with
+      <strong>Play preview</strong>. A voice that sends the text over the network asks first.
     </p>
   </Task>
 
-  <Task id="translator" title="Translate typed text" shot={{ image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator" }}>
+  <Task id="text-recognition" title="Improve how the page is read" shot={{ image: textRecognition, alt: "Text recognition models by language, with Japanese downloaded and the rest still to download", caption: "Languages" }}>
     <p>
-      The <strong>Translator</strong> tab translates anything you type or paste, with <strong>Detect language</strong> for text you can't
-      place. It is hidden at first; add it under <Path>Settings › Appearance › Home screen tabs</Path>.
+      Katari reads the page with a model for its language, which it downloads once and runs on your device. If it misreads, try another one for
+      that language under <Path>Settings › Text recognition</Path>. The playground there tests it on a picture.
     </p>
-    <p>
-      In books, select a passage to get <strong>Copy</strong>, <strong>Listen</strong> and <strong>Translate</strong> for it. On Linux,
-      they're in the selection's right-click menu.
-    </p>
+
+    <Fragment slot="topics">
+    <Options>
+      <Option name="Japanese manga">Japanese, with vertical text and furigana.</Option>
+      <Option name="Korean comics, Cyrillic comics and others">One for each other language or script.</Option>
+      <Option name="Comics with ML Kit" platform="Android">
+        Google's text recognition. It reads vertical text less reliably, and Katari FOSS doesn't have it.
+      </Option>
+    </Options>
+
+    <Topic id="metered" title="When a download waits for Wi-Fi">
+      <p>
+        Models download only over Wi-Fi or another unmetered network. The download goes on by itself once you are on one. To use mobile
+        data:
+      </p>
+      <ol>
+        <li>In <Path>Settings › Text recognition</Path>, select <strong>Cancel</strong> on the download and start it again.</li>
+        <li>In <strong>Download models?</strong>, tick <strong>Allow download on metered networks</strong>.</li>
+      </ol>
+    </Topic>
+
+    <Topic id="delete-models" title="Free the space models take">
+      <p><strong>Downloaded models</strong>, on the same screen, lists each with its size. A model you delete downloads again when a page needs it.</p>
+    </Topic>
+    </Fragment>
   </Task>
 
-  <Task id="backups" title="What a backup carries over">
+  <Task id="offline-translator" title="Set up Offline Translator" platform="Android">
+    <ol>
+      <li>Install Offline Translator from F&#8209;Droid and download its language models.</li>
+      <li>In Offline Translator, turn on its HTTP API and limit it to localhost, so only apps on this phone can reach it.</li>
+      <li>In Katari, open <Path>Settings › Translation › Translation engine</Path> and tap <strong>Configure</strong> on <strong>Offline Translator</strong>.</li>
+      <li>Check the <strong>HTTP API port</strong>, which is 5000 unless you changed it, and tap <strong>Test connection</strong>.</li>
+      <li>Go back to the list and pick <strong>Offline Translator</strong>.</li>
+    </ol>
+  </Task>
+
+  <Task id="translator" title="Translate text you type or paste" shot={{ image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator" }}>
     <p>
-      Backups keep the engine, target language, voices and text recognition choices with each profile. They leave out server addresses
-      and API keys, which stay with this installation of Katari, and the text recognition models, which download again when a page
-      needs them.
+      The <strong>Translator</strong> tab does this. It is hidden at first. Add it under
+      <Path>Settings › Appearance › Home screen tabs</Path>.
     </p>
+    <p>If you don't know which language a text is in, pick <strong>Detect language</strong>.</p>
+
+    <Fragment slot="topics">
+    <Topic id="in-books" title="Translate a passage in a book">
+      <p>Select it, then <strong>Translate</strong>. <a href="/docs/book-reader/#selection">Book reader</a> has the details.</p>
+    </Topic>
+    </Fragment>
+  </Task>
+
+  <Task id="backups" title="Move your translation settings to another device">
+    <p>
+      A backup keeps the engine, languages, voices and text recognition choices of each profile. Enter server addresses and API keys again
+      after restoring it. They stay on the device they were entered on.
+    </p>
+    <p>Models download again when a page needs them.</p>
   </Task>
 </GuidePage>

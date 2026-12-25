@@ -35,9 +35,7 @@ export const movedPages: Record<string, string> = Object.fromEntries([
   ]),
 ]);
 
-/** The static paths of a catch-all route under `prefix`, each with the page it sends visitors to. */
-export function movedPaths(prefix: string): { params: { slug: string | undefined }; props: { target: string } }[] {
-  return Object.entries(movedPages)
-    .filter(([from]) => from.startsWith(prefix))
-    .map(([from, target]) => ({ params: { slug: from.slice(prefix.length, -1) || undefined }, props: { target } }));
+/** The static paths of the route that serves moved pages, each with the page it sends visitors to. */
+export function movedPaths(): { params: { slug: string }; props: { target: string } }[] {
+  return Object.entries(movedPages).map(([from, target]) => ({ params: { slug: from.slice(0, -1) }, props: { target } }));
 }

@@ -1,0 +1,195 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
+import Path from "../../guide/Path.astro";
+import PlatformAnswers from "../../guide/PlatformAnswers.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage manual="docs" slug="downloads" lead="Keep chapters and episodes on your device, and read or watch them without the internet.">
+  <Task id="download" title="Download chapters or a whole series">
+    <p>To download one chapter, open its title and select the download button at the end of the chapter's row. For more at once:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>To download</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>The next few</td>
+          <td>Select <strong>Download</strong> at the top of the title's page, then an amount, such as <strong>Next 5 chapters</strong>.</td>
+        </tr>
+        <tr>
+          <td>All you haven't read</td>
+          <td>Select <strong>Download</strong> at the top, then <strong>Unread</strong>. For video it is <strong>Unwatched</strong>.</td>
+        </tr>
+        <tr>
+          <td>The whole series</td>
+          <td>Press and hold a chapter, or click it with <kbd>Ctrl</kbd> on Linux. Then use <strong>Select all</strong> and <strong>Download</strong>.</td>
+        </tr>
+        <tr>
+          <td>Several titles</td>
+          <td>Select them in the library, then <strong>Download</strong> and an amount.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Chapters that a filter hides from the list aren't downloaded.</p>
+
+    <Topic id="video" title="Choose the quality and dub of episodes">
+      <p>
+        On a title's page, Katari asks for the quality, dub and subtitles before it downloads episodes.
+        <a href="/docs/video/#offline">Watch offline</a> explains the choices and which videos can't be downloaded.
+      </p>
+    </Topic>
+
+    <Topic id="elsewhere" title="Download on another of your devices">
+      <p>
+        While you sync, one device can ask another to download chapters. See
+        <a href="/docs/sync/#download-elsewhere">Download on another device</a>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="new-chapters" title="Download new chapters automatically">
+    <p>
+      Turn on <strong>Download new items</strong> under <Path>Settings › Downloads › Auto-download</Path>. Katari then downloads what each
+      <a href="/docs/library-updates/">library update</a> finds. To have updates run by themselves,
+      <a href="/docs/library-updates/#schedule">set a schedule</a>.
+    </p>
+
+    <Topic id="one-series" title="Only for some series">
+      <ol>
+        <li>On the title's page, select the updates button. It shows the expected release, such as <strong>3 days</strong>, or the title's state.</li>
+        <li>Set <strong>Download new chapters</strong> to <strong>Always</strong> or <strong>Never</strong>.</li>
+      </ol>
+      <p>
+        <strong>Always</strong> works even while <strong>Download new items</strong> is off. To set several titles at once, select them in the
+        library, then use <Path>More › Updates…</Path> there.
+      </p>
+    </Topic>
+
+    <Topic id="categories" title="Only for some categories">
+      <p>
+        Select <strong>Categories</strong> below <strong>Download new items</strong>, and include or exclude each one. A title in an excluded
+        category isn't downloaded, even if it is in an included one too.
+      </p>
+    </Topic>
+
+    <Topic id="duplicates" title="Skip chapters you've read in another version">
+      <p>
+        Turn on <strong>Skip downloading duplicate read items</strong>. A new chapter then stays out when you've already read one with the same
+        number.
+      </p>
+    </Topic>
+
+    <Topic id="ahead" title="Download the next chapters while you read">
+      <p>
+        Set <strong>Auto download while viewing</strong>, under <Path>Settings › Downloads › Download ahead</Path>, to the next 2 to 10
+        unread chapters. It works only when the chapter you're reading and the one after it are already downloaded.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="network" title="Use only Wi-Fi, or mobile data too">
+    <PlatformAnswers>
+      <Fragment slot="android">
+        <p>Downloads wait for Wi-Fi at first.</p>
+        <p>To use mobile data too, turn off <strong>Only on Wi-Fi</strong> under <Path>Settings › Downloads</Path>.</p>
+        <p>To use it once, select <strong>Use mobile data</strong> in <Path>More › Queues</Path>.</p>
+      </Fragment>
+      <Fragment slot="linux">
+        <p>Downloads wait while the system marks your connection as metered.</p>
+        <p>To download anyway, turn off <strong>Only on unmetered network</strong> under <Path>Settings › Downloads</Path>.</p>
+        <p>To do it once, select <strong>Use this network</strong> in <strong>Queues</strong>.</p>
+      </Fragment>
+    </PlatformAnswers>
+  </Task>
+
+  <Task id="queue" title="Pause, reorder or cancel downloads">
+    <p>
+      Open <Path>More › Queues</Path>. In a wide window, <strong>Queues</strong> is in the sidebar.
+    </p>
+    <table class="terms">
+      <thead>
+        <tr><th>To</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stop everything for now</td> <td>Select <strong>Pause</strong>, and <strong>Resume</strong> to go on.</td></tr>
+        <tr><td>Get a chapter sooner</td> <td>Drag it up within its source, or choose <Path>⋮ › Move to top</Path>.</td></tr>
+        <tr><td>Get it next</td> <td>On the title's page, select its download button, then <strong>Start downloading now</strong>.</td></tr>
+        <tr><td>Cancel one</td> <td>Choose <Path>⋮ › Cancel</Path> beside it.</td></tr>
+        <tr><td>Cancel all</td> <td>Choose <Path>⋮ › Cancel all</Path> at the top.</td></tr>
+        <tr><td>Try failed ones again</td> <td>Choose <Path>⋮ › Retry failed</Path> at the top, or select <strong>Retry all</strong>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      For a download that doesn't start, see <a href="/docs/troubleshooting/#downloads">A download waits or fails</a>.
+    </p>
+
+    <Topic id="closed" title="Downloads after you close Katari">
+      <PlatformAnswers>
+        <p slot="android">Downloads go on in the background.</p>
+        <p slot="linux">Downloads run while Katari is open. If you quit during one, Katari asks first, and goes on the next time it starts.</p>
+      </PlatformAnswers>
+    </Topic>
+
+    <Topic id="warning" title="Katari warns about many downloads">
+      <p>
+        The downloads still run. A site can slow down or block people who take a lot at once, so
+        <a href="/docs/library-updates/#large-updates">download a few chapters at a time</a>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="files" title="Find the downloaded files">
+    <p>
+      They are under <code>downloads/</code> in your <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>, sorted by source
+      and title.
+    </p>
+    <p>
+      Each comic chapter is one CBZ file, which other comic readers open too. For plain folders of pictures, turn off <strong>Save items as CBZ
+      archive</strong> under <Path>Settings › Downloads › Download behavior</Path>. It changes later downloads only.
+    </p>
+  </Task>
+
+  <Task id="delete" title="Delete downloads to free space">
+    <p>
+      <Path>Settings › Data and storage</Path> shows how much space <strong>Downloads</strong> take. Deleting one leaves the chapter in the
+      list, with what you've read.
+    </p>
+    <table class="terms">
+      <thead>
+        <tr><th>To delete</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>One chapter</td> <td>Select its download button, then <strong>Delete download</strong>.</td></tr>
+        <tr><td>Several chapters</td> <td>Select them on the title's page, then <strong>Delete downloads</strong>.</td></tr>
+        <tr><td>Everything of a title</td> <td>Select the title in the library and choose <Path>More › Delete downloads</Path>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      To see which titles have downloads, use the library's <strong>Downloaded</strong> filter. Your profiles share downloads, and Katari says
+      so before you delete one that another profile has too.
+    </p>
+
+    <Topic id="delete-read" title="Delete chapters after you read them">
+      <p>These are under <Path>Settings › Downloads › Delete items</Path>:</p>
+      <Options>
+        <Option name="After reading automatically delete" first="Disabled">
+          Deletes the chapter you just finished, or the one up to four chapters before it, so the latest stay.
+        </Option>
+        <Option name="After manually marked as read" first="Off">Deletes a chapter when you mark it as read yourself.</Option>
+        <Option name="Allow deleting bookmarked items" first="Off">Lets both settings delete bookmarked comic chapters too.</Option>
+        <Option name="Excluded categories">Titles in these categories keep their downloads.</Option>
+      </Options>
+    </Topic>
+  </Task>
+
+  <Task id="offline" title="Show only what you can read offline">
+    <p>
+      Turn on <Path>More › Downloaded only</Path>. In a wide window it is in the menu at the foot of the sidebar. The library and chapter
+      lists then show only what you have downloaded, until you turn it off.
+    </p>
+  </Task>
+</GuidePage>

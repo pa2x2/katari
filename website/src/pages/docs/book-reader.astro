@@ -1,28 +1,108 @@
 ---
 import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import WideShots from "../../guide/WideShots.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage manual="docs" slug="book-reader" lead="How books scroll or turn, how to make the text look the way you like, and how to search and tidy it.">
+<GuidePage manual="docs" slug="book-reader" lead="Make a book comfortable to read, search it, listen to a passage, and remove text that keeps repeating.">
+  <Task id="text" title="Make the text bigger or change the font">
+    <ol>
+      <li>Tap the middle of the page to show the menus.</li>
+      <li>Tap <strong>Settings</strong> and open the <strong>Text</strong> tab.</li>
+      <li>Set <strong>Text size</strong>, from 80% to 200%.</li>
+    </ol>
+    <p>These are in the same tab:</p>
+    <Options>
+      <Option name="Font">Pick a built-in font, or add your own TTF or OTF file with <strong>Import font</strong>.</Option>
+      <Option name="Text weight">Makes thin letters heavier.</Option>
+      <Option name="Line spacing">The space between lines.</Option>
+      <Option name="Margins">The space beside the text.</Option>
+      <Option name="Text alignment">Lines up only the left edge, or both.</Option>
+    </Options>
+
+    <Topic id="book-look" title="Keep or drop the book's own look">
+      <p>
+        <strong>Book</strong> leaves a setting to the book itself, and most settings in the <strong>Text</strong> tab start there. Headings
+        keep the book's look whatever you pick, except for <strong>Text size</strong> and <strong>Margins</strong>.
+      </p>
+      <p>
+        To drop the book's own colours, boxes and borders, turn off <strong>Publisher styles</strong> in the <strong>Appearance</strong> tab.
+      </p>
+    </Topic>
+
+    <Topic id="spacing" title="Spread out paragraphs, words or letters">
+      <p>
+        <strong>Paragraph spacing</strong> puts a gap between paragraphs, and <strong>First-line indent</strong> moves their first line in.
+        <strong>Letter spacing</strong> and <strong>Word spacing</strong> loosen the text itself.
+      </p>
+    </Topic>
+
+    <Topic id="hyphenation" title="Stop words breaking at the end of a line">
+      <p>Turn off <strong>Hyphenation</strong>. It breaks long words with a hyphen, where the book's language allows it.</p>
+    </Topic>
+
+    <Topic id="japanese" title="Vertical text and furigana">
+      <p>
+        Set <strong>Writing</strong> to <strong>Vertical</strong> for columns that run top to bottom, starting on the right, as Japanese
+        novels are printed.
+      </p>
+      <p>To hide furigana and other small text that shows how words are read, turn off <strong>Show readings</strong>.</p>
+    </Topic>
+  </Task>
+
+  <Task
+    id="appearance"
+    title="Read in dark mode or other colours"
+    shot={{ image: plannedCapture("book-appearance.png"), alt: "The Appearance tab with the themes", caption: "Appearance" }}
+  >
+    <p>
+      Tap the middle of the page, then <strong>Settings</strong>, and pick a <strong>Theme</strong> in the <strong>Appearance</strong> tab.
+    </p>
+    <Options>
+      <Option name="App theme">Follows the app, light or dark.</Option>
+      <Option name="Paper">A warm, light page.</Option>
+      <Option name="Dusk">Warm, light text on dark brown.</Option>
+      <Option name="Black">Light text on black.</Option>
+      <Option name="Ink">Black on pure white, for e-ink screens.</Option>
+    </Options>
+
+    <Fragment slot="topics">
+    <Topic id="own-colours" title="Use your own colours">
+      <p>
+        <strong>New colours…</strong> saves a background and a text colour. To change or delete them later, press and hold them in the row.
+      </p>
+    </Topic>
+    </Fragment>
+  </Task>
+
   <Task id="reading-mode" title="Scroll or turn pages">
-    <p>
-      Books open in <strong>Continuous scrolling</strong>. For pages that turn, tap the middle of the page to show the menus, tap
-      <strong>Reading mode</strong> in the bottom bar, and in the <strong>Reading</strong> tab it opens pick <strong>Paged (left to
-      right)</strong>, <strong>Paged (right to left)</strong> or <strong>Paged (vertical)</strong>.
-    </p>
-    <p>
-      In the paged modes you turn pages by tapping the side of the page or swiping. <strong>Tap zones</strong> and <strong>Invert tap
-      zones</strong> work as in the <a href="/docs/comic-reader/#turning-pages">comic reader</a>, and <strong>Volume keys</strong>
-      turn pages on Android. <strong>Pages</strong> set to <strong>Automatic</strong> shows two pages side by side when the screen is wide enough.
-      <strong>Page turn</strong> sets how a page moves: <strong>Off</strong>, <strong>Slide</strong>, or <strong>Book</strong>, which turns
-      it like the leaf of a printed book in the two sideways paged modes. On an e-ink screen, switch on <strong>E-ink screen</strong>, as in
-      the <a href="/docs/comic-reader/#turning-pages">comic reader</a>.
-    </p>
+    <p>A book scrolls at first. To turn pages instead:</p>
+    <ol>
+      <li>Tap the middle of the page to show the menus.</li>
+      <li>Tap <strong>Reading mode</strong> in the bottom bar.</li>
+      <li>Pick one of the three <strong>Paged</strong> modes. Tap the side of the page, or swipe, to turn it.</li>
+    </ol>
+    <p>With a paged mode on, these are in the reader's settings:</p>
+    <Options>
+      <Option name="Pages" tab="Reading" first="Automatic">
+        Shows two pages side by side when the screen is wide enough. <strong>One page</strong> turns that off.
+      </Option>
+      <Option name="Page turn" tab="Reading">
+        How a page moves. <strong>Book</strong> lifts it like a printed page, in the two sideways modes. <strong>Off</strong> changes pages
+        without animation.
+      </Option>
+      <Option name="Tap zones" tab="Controls">
+        Where a tap turns the page. <strong>Invert tap zones</strong> swaps the sides. On Linux they are called Click zones.
+      </Option>
+      <Option name="Volume keys" tab="Controls" platform="Android">Turns pages with the volume keys.</Option>
+    </Options>
     <WideShots
       shots={[
         {
@@ -33,136 +113,127 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         },
       ]}
     />
-    <p>
-      The slider in the bottom bar moves through the chapter. Tap the position beside it for <strong>Go to position</strong>, where you
-      type a page or a percentage. <strong>Table of contents</strong> lists the chapters and the book's own contents inside them.
-    </p>
-  </Task>
 
-  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
-    <p>
-      In the paged modes a click turns the page or shows the menus, following <strong>Click zones</strong>, which offers the same layouts
-      as Tap zones. While scrolling, a click shows the menus. Drag to select text, and right-click a selection to copy or translate it.
-      The wheel scrolls, or turns pages in the paged modes, and Ctrl with the wheel changes the text size.
-    </p>
-    <p>
-      Arrow keys turn pages in the paged modes and scroll while scrolling. Page Up and Page Down turn pages, or move a screen while
-      scrolling. Home and End go to the start and end of the chapter, N and P open the next and previous chapter, and Ctrl with +, - and 0
-      changes the text size. Ctrl+F searches the chapter, Ctrl+Shift+F then looks for what you typed in the whole book, and F3 steps
-      through the matches. After a jump,
-      Alt+← or the mouse's back button returns to the previous position. Ctrl+C copies the selected text and Escape clears the selection.
-      Tab shows the bars and moves through their buttons. Press F for full screen and ? to list every key.
-    </p>
-  </Task>
+    <Topic id="go-to" title="Go to a chapter, page or percentage">
+      <p>
+        Drag the slider in the bottom bar, or tap the position beside it to type a page or a percentage. <strong>Table of contents</strong>
+        lists the chapters and the book's own contents inside them.
+      </p>
+    </Topic>
 
-  <Task
-    id="appearance"
-    title="Change how the page looks"
-    shot={{ image: plannedCapture("book-appearance.png"), alt: "The Appearance tab with the themes", caption: "Appearance" }}
-  >
-    <p>Open the menus, tap <strong>Settings</strong> and go to the <strong>Appearance</strong> tab.</p>
-    <ul>
-      <li>
-        <strong>Theme</strong>: <strong>App theme</strong>, <strong>Paper</strong>, <strong>Dusk</strong>, <strong>Black</strong> or <strong>Ink</strong>, which is black on pure white for e-ink screens.
-        <strong>New colours…</strong> saves your own background and text colours; press and hold a saved one to edit or delete it.
-      </li>
-      <li><strong>Publisher styles</strong> turns the book's own colours, boxes and borders on or off.</li>
-    </ul>
-  </Task>
-
-  <Task id="text" title="Change how the text looks">
-    <p>The <strong>Text</strong> tab, next to Appearance, sets the text itself.</p>
-    <ul>
-      <li><strong>Text size</strong>, from 80% to 200%.</li>
-      <li>
-        <strong>Font</strong>: <strong>Serif</strong>, <strong>Sans serif</strong>, <strong>Monospace</strong>, or a TTF or OTF file
-        you add with <strong>Import font</strong>.
-      </li>
-      <li><strong>Text weight</strong>: <strong>Regular</strong>, <strong>Semibold</strong> or <strong>Bold</strong>.</li>
-      <li><strong>Line spacing</strong>, <strong>Margins</strong> and <strong>Text alignment</strong>.</li>
-      <li>
-        <strong>Paragraph spacing</strong> and <strong>First-line indent</strong>: <strong>None</strong>, <strong>Small</strong> or
-        <strong>Large</strong>, to set paragraphs apart with a gap, an indent or both.
-      </li>
-      <li><strong>Letter spacing</strong> and <strong>Word spacing</strong>: <strong>Normal</strong>, <strong>Wide</strong> or <strong>Wider</strong>.</li>
-      <li>
-        <strong>Writing</strong>: <strong>Horizontal</strong> or <strong>Vertical</strong>. Vertical sets the text in columns that run top
-        to bottom, starting on the right, as Japanese novels are printed.
-      </li>
-      <li>
-        <strong>Hyphenation</strong> breaks long words at the end of a line with a hyphen, where the book's language allows it. It starts
-        on.
-      </li>
-      <li>
-        <strong>Show readings</strong> shows small text above words that gives how they are read, such as furigana over kanji. It starts
-        on.
-      </li>
-    </ul>
-    <p>
-      All but Text size, Text weight, Hyphenation and Show readings also offer <strong>Book</strong>, which keeps what the book itself asks for, and
-      that is where they start. Text size and Margins apply to everything. The others change the body
-      text only, so headings keep the book's look.
-    </p>
+    <Topic id="e-ink" title="Read on an e-ink screen" platform="Android">
+      <p>
+        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. Animations stop, and the screen refreshes on every page to
+        clear ghosting. <strong>Refresh every</strong> makes that less often. It covers the comic reader too.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="search" title="Search the book">
-    <p>
-      Tap the search button at the top and type. Katari finds matches in the open chapter, ignoring case and accents; the arrows step
-      between them. <strong>Search all chapters</strong> looks through the rest of the book, but only through downloaded chapters.
-      In a book of one chapter it is <strong>Show all matches</strong>, a list of every match.
-    </p>
+    <ol>
+      <li>Tap the search button at the top and type. The arrows go through the matches in the open chapter.</li>
+      <li>To look through the rest of the book, select <strong>Search all chapters</strong>. It covers the chapters you have downloaded.</li>
+    </ol>
+    <p>Capital letters and accents don't matter. In a book of one chapter, <strong>Show all matches</strong> lists every match instead.</p>
     <p>
       Closing the search leaves you at the match. <strong>Return to previous position</strong> takes you back to where you were reading.
     </p>
   </Task>
 
+  <Task
+    id="selection"
+    title="Listen to, translate or copy a passage"
+    shot={{ image: plannedCapture("book-selection.png"), alt: "Copy, Listen and Translate on a selected passage", caption: "A selection" }}
+  >
+    <p>
+      Press and hold to select text, then pick <strong>Copy</strong>, <strong>Listen</strong> or <strong>Translate</strong>. On Linux, drag
+      over the text and right-click it.
+    </p>
+    <p>Katari reads the selected text aloud, not whole chapters.</p>
+
+    <Fragment slot="topics">
+    <Topic id="voice" title="Change the voice">
+      <p>Pick the voice, speed and pitch under <Path>Settings › Text to speech</Path>.</p>
+      <p>
+        <PlatformLabel platform="Linux" lead />If nothing is heard, install the <code>speech-dispatcher</code> package and a voice such as
+        <code>espeak-ng</code>.
+      </p>
+    </Topic>
+
+    <Topic id="auto-translate" title="Translate as soon as you select">
+      <p>
+        Turn on <strong>Translate selected text automatically</strong> in the <strong>Translation</strong> tab of the reader's settings. It
+        needs a <a href="/docs/translation/#engine">translation engine</a>.
+      </p>
+    </Topic>
+    </Fragment>
+  </Task>
+
   <Task id="hide-text" title="Hide text that keeps repeating">
     <p>Some sources put the same notice or watermark in every chapter. To remove it:</p>
     <ol>
-      <li>Press and hold to select the text, then tap <strong>Hide text…</strong> in the menu.</li>
+      <li>Select the text, then <strong>Hide text…</strong> in the menu that opens.</li>
       <li>Choose <strong>Hide</strong>, or <strong>Replace with</strong> and type the replacement.</li>
       <li>Under <strong>Applies to</strong>, pick <strong>This series</strong> or <strong>This source</strong>, and confirm.</li>
     </ol>
     <p>The chapter changes at once, and the message that follows has <strong>Undo</strong>.</p>
-    <p>
-      Rules live under <Path>Settings › Readers › Book reader › Text rules</Path>, where you can switch them off, edit them, or add one
-      that matches a <strong>Regular expression</strong>. <Path>⋮ › Text rules</Path> in the reader's settings opens the same list.
-    </p>
+
+    <Topic id="text-rules" title="Change or remove a rule">
+      <p>
+        Every text you hide or replace becomes a rule under <Path>Settings › Readers › Book reader › Text rules</Path>. Turn it off, edit it,
+        or add one there that matches a <strong>Regular expression</strong>.
+      </p>
+    </Topic>
   </Task>
 
-  <Task
-    id="selection"
-    title="Listen, translate or copy"
-    shot={{ image: plannedCapture("book-selection.png"), alt: "Copy, Listen and Translate on a selected passage", caption: "A selection" }}
-  >
-    <p>
-      Select text for <strong>Copy</strong>, <strong>Listen</strong> and <strong>Translate</strong>. <strong>Listen</strong> reads the
-      selection aloud with the voice, speed and pitch set under <Path>Settings › Text to speech</Path>. Katari doesn't read whole
-      chapters aloud.
-    </p>
-    <p>
-      <PlatformLabel platform="Linux" lead />Listen speaks through Speech Dispatcher. Install the <code>speech-dispatcher</code> package and a
-      voice such as <code>espeak-ng</code>.
-    </p>
-    <p>
-      <strong>Translate selected text automatically</strong>, in the <strong>Translation</strong> tab, translates whatever you select without
-      the extra tap. <a href="/docs/translation/#engine">Translation</a> covers the engines.
-    </p>
-  </Task>
-
-  <Task id="one-book" title="Settings for one book, or for all">
-    <p>
-      What you change in the reader's settings applies to the open book only, and a dot after the setting's name marks it, with
-      <strong>Use your default</strong> at the end of its row. Change it under <Path>Settings › Readers › Book reader</Path> to set it for
-      every book that hasn't changed it. In the reader's settings, <Path>⋮ › Default reader settings</Path> opens that screen and
-      <Path>⋮ › Reset settings for this series</Path> drops this book's own choices, with <strong>Undo</strong> to bring them back.
-    </p>
-    <p>
-      To move the buttons in the bars or hide some, use <strong>Arrange tools</strong>, at the end of the <strong>Controls</strong> tab. It
-      works as in the <a href="/docs/comic-reader/#tools">comic reader</a> and applies to every book.
-    </p>
+  <Task id="one-book" title="Change a setting for one book or for all">
+    <p>What you change in the reader's settings applies to the open book only, and a dot marks it.</p>
+    <table class="terms">
+      <thead>
+        <tr><th>To</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Change every other book</td> <td>Use <Path>⋮ › Default reader settings</Path> in the reader's settings, or <Path>Settings › Readers › Book reader</Path>.</td></tr>
+        <tr><td>Undo one setting</td> <td>Select <strong>Use your default</strong> at the end of its row.</td></tr>
+        <tr><td>Undo every setting of this book</td> <td>Use <Path>⋮ › Reset settings for this series</Path> in the reader's settings.</td></tr>
+      </tbody>
+    </table>
     <Callout label="Shared by the profile">
       <p>Saved colours, imported fonts and text rules belong to the profile, so every book in it can use them.</p>
     </Callout>
+  </Task>
+
+  <Task id="tools" title="Move the reader's buttons">
+    <ol>
+      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
+      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
+    </ol>
+    <p>
+      The arrangement applies to every book. <strong>Arrange tools</strong> is also at the end of the <strong>Controls</strong> tab of the
+      reader's settings.
+    </p>
+  </Task>
+
+  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
+    <table class="terms">
+      <thead>
+        <tr><th>Use</th> <th>To</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Click</td> <td>Show the menus. In a paged mode, the sides turn the page</td></tr>
+        <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td> <td>Turn the page, or move a screen while scrolling</td></tr>
+        <tr><td>Arrow keys, or the wheel</td> <td>Turn the page, or scroll</td></tr>
+        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td> <td>Go to the start or end of the chapter</td></tr>
+        <tr><td><kbd>N</kbd> <kbd>P</kbd></td> <td>Open the next or previous chapter</td></tr>
+        <tr><td><kbd>Ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel</td> <td>Change the text size, or go back to the usual one</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>F</kbd></td> <td>Search the chapter. <kbd>F3</kbd> goes to the next match</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd></td> <td>Look for what you typed in the whole book</td></tr>
+        <tr><td><kbd>Alt</kbd> <kbd>←</kbd>, or the mouse's back button</td> <td>Return to where you were before a jump</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>C</kbd></td> <td>Copy the selected text. <kbd>Esc</kbd> clears the selection</td></tr>
+        <tr><td><kbd>Tab</kbd></td> <td>Show the bars and move through their buttons</td></tr>
+        <tr><td><kbd>F</kbd></td> <td>Full screen</td></tr>
+        <tr><td><kbd>?</kbd></td> <td>See every key</td></tr>
+      </tbody>
+    </table>
   </Task>
 </GuidePage>

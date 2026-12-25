@@ -1,102 +1,117 @@
 ---
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
-import Question from "../../guide/Question.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="docs" slug="install" lead="Which file to get, how to start it, how updates work, and what Katari sends.">
-  <Question id="which-file" question="Which file should I download?" open>
+<GuidePage manual="docs" slug="install" lead="Pick the right file, start Katari, keep it updated, and choose what it sends.">
+  <Task id="which-file" title="Which file should I download?">
     <p>Every file is on the <a href="/download/">download page</a>.</p>
     <PlatformAnswers>
-      <p slot="android">
-        Katari runs on phones and tablets with Android 12 or newer. Most people want <strong>Katari</strong>. The same app
-        without Google services is <strong>Katari FOSS</strong>, which sends no crash logs, installation count or usage
-        data. Smaller files made for one type of processor are there too.
-      </p>
+      <Fragment slot="android">
+        <p>Most people want <strong>Katari</strong>. It is an APK file for phones and tablets with Android 12 or newer.</p>
+        <p>
+          <strong>Katari FOSS</strong> is the same app without Google services. It sends no crash logs, installation count or usage data.
+        </p>
+        <p>The smaller files are each for one type of processor.</p>
+      </Fragment>
       <p slot="linux">
-        The AppImage, for computers with a 64-bit Intel or AMD processor (x86_64). It is the whole app in one file, the
-        Chromium WebView runs on included, with nothing to install.
+        Get the AppImage. It needs a computer with a 64-bit Intel or AMD processor (x86_64), and nothing else installed.
       </p>
     </PlatformAnswers>
-  </Question>
+  </Task>
 
-  <Question id="start-appimage" question="How do I start the AppImage?" platform="Linux">
-    <p>
-      Allow the file to run as a program, in its properties in your file manager or with <code>chmod +x</code> in a
-      terminal, then open it. Keep it in a folder of your own, such as <code>~/Applications</code>, so Katari can
-      update it.
-    </p>
-  </Question>
+  <Task id="start-appimage" title="How do I start the AppImage?" platform="Linux">
+    <ol>
+      <li>Move the file to a folder of your own, such as <code>~/Applications</code>. Katari updates itself only in a folder you can write to.</li>
+      <li>In your file manager, open the file's properties and allow it to run as a program. In a terminal, use <code>chmod +x</code>.</li>
+      <li>Open it.</li>
+    </ol>
 
-  <Question id="app-menu" question="How do I add Katari to the app menu?" platform="Linux">
-    <p>
-      Katari doesn't add itself. An AppImage integration tool, such as Gear Lever, adds it to your app menu with its
-      icon.
-    </p>
-  </Question>
+    <Topic id="app-menu" title="Add Katari to the app menu">
+      <p>
+        Katari doesn't add itself. An AppImage integration tool, such as Gear Lever, adds it to your app menu with its icon.
+      </p>
+    </Topic>
+  </Task>
 
-  <Question id="updates" question="Does Katari update itself?">
+  <Task id="updates" title="Does Katari update itself?">
     <p>Yes. When a new version is out, Katari offers to download and install it.</p>
     <PlatformAnswers>
-      <p slot="android">
-        Both builds do. Android asks once for permission to let Katari install apps. Katari also gets a message through Google when a new
-        version is out, so it can tell you while it's closed. Katari FOSS checks only while it's open.
-      </p>
+      <Fragment slot="android">
+        <p>Android asks once for permission to let Katari install apps.</p>
+        <p>
+          Katari can tell you about a new version while it's closed, through a message from Google. Katari FOSS checks only while it's open.
+        </p>
+      </Fragment>
       <p slot="linux">
-        Katari writes the new version over its own AppImage, which keeps its file name, and asks you to restart. That
-        needs the AppImage in a folder you can write to.
+        Katari writes the new version over its own AppImage, under the same file name, and asks you to restart. The AppImage has to be in a
+        folder you can write to.
       </p>
     </PlatformAnswers>
     <p>To stop the checks, turn off <strong>Check for updates automatically</strong> in <Path>Settings › About</Path>.</p>
-  </Question>
+  </Task>
 
-  <Question id="data-folders" question="Where does Katari keep its data?" platform="Linux">
+  <Task id="data-sent" title="What does Katari send, and can I turn it off?">
+    <p>
+      You can turn all of these on or off, during setup or later in <Path>Settings › Security and privacy</Path>:
+    </p>
+    <Options>
+      <Option name="Send crash logs" first="On">What went wrong when Katari crashed.</Option>
+      <Option name="Count this installation" first="On">That you used Katari that day, with its version and your device's details.</Option>
+      <Option name="Allow analytics" first="Off">How you use Katari's features.</Option>
+    </Options>
+    <p>
+      The <a href="/privacy/">privacy policy</a> lists what each contains and everything else Katari sends. Katari FOSS for Android sends none
+      of the three.
+    </p>
+  </Task>
+
+  <Task id="content-source" title="Where does the content come from?">
+    <p>
+      From extensions you choose. Katari comes with no content and has no affiliation with any provider.
+      <a href="/docs/first-steps/">First steps</a> shows how to add your first extension.
+    </p>
+  </Task>
+
+  <Task id="from-mihon" title="Can I bring my library over from another app?">
+    <p>
+      Yes, with a backup from Mihon, Aniyomi, LNReader or an app built on them. See
+      <a href="/docs/coming-from-another-app/">Coming from another app</a>, which also tells you how to keep your downloads.
+    </p>
+  </Task>
+
+  <Task id="mpv-addon" title="Do I need the mpv add-on?" platform="Android">
+    <p>
+      Only for video formats and styled subtitles that the built-in player can't handle. It is an optional app that lets Katari play video in
+      mpv. See <a href="/docs/video/#mpv-addon">the mpv add-on</a>.
+    </p>
+  </Task>
+
+  <Task id="data-folders" title="Where does Katari keep its data?" platform="Linux">
     <p>In a <code>katari</code> folder in each of these:</p>
-    <ul>
-      <li><code>~/.local/share</code>: the library, extensions and custom covers.</li>
-      <li><code>~/.config</code>: settings and profiles.</li>
-      <li><code>~/.cache</code>: covers, images, the web view's data and downloaded updates.</li>
-      <li><code>~/.local/state</code>: logs and crash reports.</li>
-    </ul>
+    <table class="terms">
+      <thead>
+        <tr><th>Folder</th> <th>What is in it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>~/.local/share</code></td> <td>The library, extensions and custom covers</td></tr>
+        <tr><td><code>~/.config</code></td> <td>Settings and profiles</td></tr>
+        <tr><td><code>~/.cache</code></td> <td>Covers, images, the web view's data and downloaded updates</td></tr>
+        <tr><td><code>~/.local/state</code></td> <td>Logs and crash reports</td></tr>
+      </tbody>
+    </table>
+    <p>
+      If you set an XDG variable, such as <code>XDG_DATA_HOME</code>, Katari uses its folder instead. Downloads and backups are in the
+      <a href="/docs/backups-and-storage/#storage-folder">storage folder</a> you picked.
+    </p>
     <p>
       <code>~/.posthog-kmp</code> holds the <a href="/privacy/#crash-logs-and-usage-data">reports</a> waiting to be sent, and their random
       identifier.
     </p>
-    <p>
-      Where an XDG variable such as <code>XDG_DATA_HOME</code> is set, its folder is used instead. Downloads and
-      backups go to the <a href="/docs/backups-and-storage/#storage-folder">storage folder</a> you pick.
-    </p>
-  </Question>
-
-  <Question id="mpv-addon" question="What is the mpv add-on?" platform="Android">
-    <p>
-      An optional app that lets Katari play video in mpv, for formats and styled subtitles the built-in player can't handle. See
-      <a href="/docs/video/#mpv-addon">Watching video</a>.
-    </p>
-  </Question>
-
-  <Question id="from-mihon" question="Can I bring my library over from another app?">
-    <p>
-      Yes, with a backup from Mihon, Aniyomi, LNReader or an app built on them.
-      <a href="/docs/coming-from-another-app/">Coming from another app</a> walks through it, and how to keep your downloads.
-    </p>
-  </Question>
-
-  <Question id="content" question="Where does the content come from?">
-    <p>
-      Katari comes with no content and has no affiliation with any provider. Content comes from extensions you
-      choose. Add an extension store under Browse › Extensions, then install the extensions you want from it.
-      <a href="/docs/first-steps/">First steps</a> walks through it.
-    </p>
-  </Question>
-
-  <Question id="data-sent" question="What does Katari send, and can I turn it off?">
-    <p>
-      Katari can send crash logs, usage data and, on days you use it, that this installation is in use. Its setup shows
-      all three as switches, and you can change them any time in <Path>Settings › Security and privacy</Path>. Crash logs
-      and the installation count are on until you turn them off, and usage data is off until you turn it on. The
-      <a href="/privacy/">privacy policy</a> lists what they contain and everything else Katari sends. Katari FOSS for Android sends none of them.
-    </p>
-  </Question>
+  </Task>
 </GuidePage>

@@ -4,6 +4,7 @@ import type { CodeLanguage } from "astro";
 import { diffLines } from "./diff-lines.ts";
 
 interface Props {
+  /** Blank lines around it and an indent shared by every line are taken off. */
   code: string;
   lang: Extract<CodeLanguage, string>;
   /** The file the code belongs in, such as `build.gradle.kts`, shown above it instead of the language. */
@@ -22,6 +23,10 @@ const LANGUAGE_NAMES: Partial<Record<string, string>> = {
   xml: "XML",
 };
 const label = file ?? LANGUAGE_NAMES[lang];
+
+const lines = code.replace(/^\s*\n|\s+$/g, "").split("\n");
+const indent = Math.min(...lines.filter((line) => line.trim()).map((line) => line.search(/\S/)));
+const flush = lines.map((line) => line.slice(indent)).join("\n");
 ---
 
 <figure class:list={["snippet", { diff }]}>
@@ -37,7 +42,7 @@ const label = file ?? LANGUAGE_NAMES[lang];
   {/* Both themes' colours are written into every token, and the CSS below picks one, so the code follows the page's
       theme switch without a second copy. */}
   <Code
-    code={code.trim()}
+    code={flush}
     lang={lang}
     themes={{ light: "github-light-high-contrast", dark: "github-dark-default" }}
     defaultColor={false}

@@ -4,80 +4,95 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage
   manual="docs"
   slug="source-migration"
-  lead="When a source stops working or a better one appears, move your titles to it and keep what you've read."
+  lead="When a source has died or a better one appears, move your titles to another source of the same kind and keep what you've read."
 >
   <Task id="one-title" title="Move one title">
     <ol>
-      <li>Open the title and choose <Path>⋮ › Migrate</Path>. It has to be in your library.</li>
-      <li>Pick the sources to look in, then the match.</li>
-      <li>Under <strong>Select data to include</strong>, choose what comes along, then select <strong>Migrate</strong>, or <strong>Copy</strong> to keep the old one too.</li>
+      <li>Open the title from your library and choose <Path>⋮ › Migrate</Path>.</li>
+      <li>Pick the sources to look in, then <strong>Continue</strong>.</li>
+      <li>Select the match among the results.</li>
+      <li>
+        Under <strong>Select data to include</strong>, choose <a href="#what-moves">what comes along</a>. If the title has downloads you
+        want to keep, untick <strong>Delete downloaded</strong>.
+      </li>
+      <li>Select <strong>Migrate</strong>, or <strong>Copy</strong> to keep the old title in your library too.</li>
     </ol>
   </Task>
 
   <Task id="many-titles" title="Move many titles" shot={{ image: migration, alt: "Sources to migrate from, each with how many of your titles it has", caption: "Migrate" }}>
     <ol>
       <li>Open <Path>Browse › Migrate</Path> and pick the source to move away from, then the titles.</li>
-      <li>Pick the sources to look in and the data to bring along.</li>
+      <li>Pick the sources to look in, then <strong>Continue</strong>.</li>
       <li>
-        Katari searches in the background; <strong>Review replacements</strong> shows what it found, and you can leave the screen meanwhile.
-        Check the matches and select <strong>Migrate</strong>.
+        Choose <a href="#what-moves">what comes along</a>. To keep the old source's downloads, turn off
+        <strong>Delete downloads of current entry after migration</strong>. Then select <strong>Continue</strong>.
       </li>
+      <li>
+        Katari searches for replacements and lists them under <strong>Review replacements</strong>. You can leave the screen while it
+        searches.
+      </li>
+      <li>Check the matches, then select <strong>Migrate</strong>.</li>
     </ol>
-    <p>
-      When none of the matches for a title is right, select its replacement to open <strong>Choose replacement</strong>, then
-      <strong>Search manually</strong>.
-    </p>
-    <p>You can also select titles in the library and choose <Path>More › Migrate</Path>. Stay on that screen until it is done, since leaving it
-      stops the migration.</p>
+    <Fragment slot="topics">
+      <Topic id="wrong-match" title="Change a wrong match">
+        <p>
+          Select the replacement to open <strong>Choose replacement</strong> and pick another. If none is right, select
+          <strong>Search manually</strong>.
+        </p>
+      </Topic>
+      <Topic id="from-library" title="Move titles picked in the library">
+        <p>Select the titles in the library, then choose <Path>More › Migrate</Path>.</p>
+        <Callout label="Stay on this screen" tone="warning">
+          <p>Migrating from the library stops when you leave its screen. Stay there until it is done.</p>
+        </Callout>
+      </Topic>
+    </Fragment>
   </Task>
 
   <Task id="what-moves" title="What comes along">
+    <p>All of this comes along unless you turn it off.</p>
     <ul>
       <li>
-        <strong>Chapters</strong> or <strong>Episodes</strong>, called <strong>Items</strong> when you move several titles: which ones
-        you've read, and your bookmarks.
+        <strong>Chapters</strong> or <strong>Episodes</strong>: which ones you've read or watched, and your bookmarks. When you move
+        several titles, it's called <strong>Items</strong>.
       </li>
-      <li>
-        <strong>Categories</strong>, a <strong>Custom cover</strong>, <strong>Notes</strong> and a <strong>Display name</strong> you gave it,
-        when the title has them.
-      </li>
+      <li><strong>Categories</strong></li>
+      <li>A <strong>Custom cover</strong>, <strong>Notes</strong> and a <strong>Display name</strong> you gave the title.</li>
     </ul>
-    <p>Every migration starts with all of these ticked. With <strong>Migrate</strong>, the time you spent
-      reading or watching moves to the new title as well.</p>
-    <Callout label="Downloads" tone="warning">
-      <p>
-        <strong>Delete downloaded</strong>, called <strong>Delete downloads of current entry after migration</strong> when you move
-        several titles, is on from the start. Turn it off to keep the old source's downloads.
-      </p>
-    </Callout>
+    <p>
+      With <strong>Migrate</strong>, the time you spent reading or watching moves to the new title as well.
+    </p>
+    <p>
+      Downloads don't move. The old source's downloads are deleted unless you turn that off, and Katari remembers your choice for the next
+      time.
+    </p>
+  </Task>
+
+  <Task id="katari" title="Move titles in a merged entry">
+    <p>
+      In a <a href="/docs/merged-entries/">merged entry</a>, only the titles from the source you're leaving move. If the match is already
+      in the same merged entry, the duplicate goes. If it's in another merged entry, it moves over.
+    </p>
   </Task>
 
   <Task id="extension-moves" title="When an extension moves your titles">
     <p>
       Some extensions know where a site's titles went when it changed its addresses. After such an extension updates, Katari moves the
-      titles in your library by itself, with your progress and downloads. A notification says how many moved and opens the list.
+      titles in your library by itself, with your progress and downloads. A notification says how many moved and opens the list, where a
+      title can be marked:
     </p>
     <ul>
       <li>
-        <strong>Joined</strong> marks a title that was already in your library at its new place. The two are one now, and a chapter read in
-        either stays read.
+        <strong>Joined</strong>: it was already in your library at its new place. The two are one now, and a chapter read in either stays
+        read.
       </li>
-      <li><strong>Not moved</strong> marks one that couldn't move. Katari tries again the next time it starts.</li>
-    </ul>
-  </Task>
-
-  <Task id="katari" title="Comics, video, books and merged entries">
-    <ul>
-      <li>A title moves to a source of the same kind: comics to comics, video to video, books to books.</li>
-      <li>
-        In a merged entry, only the titles from the source you're leaving move. If the match is already in the same merged entry, the
-        duplicate goes; if it's in another, it moves over.
-      </li>
+      <li><strong>Not moved</strong>: it couldn't move. Katari tries again the next time it starts.</li>
     </ul>
   </Task>
 </GuidePage>

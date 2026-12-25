@@ -3,6 +3,7 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage manual="docs" slug="local-source" lead="Read comics from your own files alongside everything else in your library.">
@@ -13,7 +14,7 @@ import Task from "../../guide/Task.astro";
     </p>
   </Callout>
 
-  <Task id="folder" title="Lay out the folder">
+  <Task id="folder" title="Where to put your files">
     <p>
       Put each series in a folder of its own inside <code>local/</code> in the <a href="/docs/backups-and-storage/#storage-folder">storage
       folder</a>, one folder or archive per chapter:
@@ -30,30 +31,39 @@ import Task from "../../guide/Task.astro";
       Then open <strong>Local source</strong> in <Path>Browse › Sources</Path>, listed under <strong>Other</strong>. Series you changed in
       the last week show under its <strong>Latest</strong> list.
     </p>
-    <p>
-      A file placed straight in <code>local/</code> doesn't show, because each series needs a folder of its own. Local source says how many
-      files it left out. A series without a readable chapter, or a chapter without pictures, says what is missing when you open it.
-    </p>
+    <Topic id="not-showing" title="When something doesn't show">
+      <ul>
+        <li>
+          If a file is missing, check that it isn't straight in <code>local/</code>. Each series needs a folder of its own, and Local source
+          says how many files it left out.
+        </li>
+        <li>If a series has no readable chapter, or a chapter has no pictures, open it. It says what is missing.</li>
+        <li>If a name starts with a dot, rename it. Katari ignores such series and chapters.</li>
+      </ul>
+    </Topic>
   </Task>
 
   <Task id="formats" title="Files it reads">
     <ul>
       <li>A chapter is a folder of images, or an archive: <code>.zip</code>, <code>.cbz</code>, <code>.rar</code>, <code>.cbr</code>, <code>.7z</code>, <code>.cb7</code>, <code>.tar</code>, <code>.cbt</code>, or <code>.epub</code>.</li>
-      <li>Chapters are named after their file or folder, or the title inside an EPUB, and numbered from the name of the file or folder.</li>
-      <li>Series and chapters whose names start with a dot are ignored.</li>
+      <li>Chapters are named after their file or folder, or the title inside an EPUB.</li>
+      <li>Their numbers come from the name of the file or folder.</li>
     </ul>
   </Task>
 
-  <Task id="cover-and-details" title="Cover and details">
+  <Task id="cover-and-details" title="Add a cover and details">
     <ul>
       <li>
-        A picture named <code>cover</code>, such as <code>cover.jpg</code> or <code>cover.png</code>, becomes the cover. Without one, Katari
-        takes the first chapter's first page and saves it as <code>cover.jpg</code>.
+        For the cover, add a picture named <code>cover</code>, such as <code>cover.jpg</code> or <code>cover.png</code>. Without one,
+        Katari takes the first chapter's first page and saves it as <code>cover.jpg</code>.
       </li>
       <li>
-        A <code>ComicInfo.xml</code> beside the chapters gives the title, author, artists, description, genres, status and
-        language, and can mark a series as read right to left. If a chapter archive holds one, Katari copies it out. Inside a chapter, its
-        own <code>ComicInfo.xml</code> can name and number that chapter and give its volume.
+        For the series, put a <code>ComicInfo.xml</code> beside the chapters. It gives the title, author, artists, description, genres,
+        status and language, and can mark the series as read right to left. If a chapter archive holds one, Katari copies it out.
+      </li>
+      <li>
+        For one chapter, put a <code>ComicInfo.xml</code> inside its folder or archive. It can name and number the chapter and give its
+        volume.
       </li>
     </ul>
   </Task>
