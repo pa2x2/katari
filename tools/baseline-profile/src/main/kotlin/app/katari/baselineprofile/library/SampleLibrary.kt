@@ -17,6 +17,9 @@ import java.util.regex.Pattern
 internal object SampleLibrary {
     private const val RESTORE_TIMEOUT_MS = 180_000L
 
+    // The button's label counts as enabled even while the button isn't, as it is until the app has read the backup
+    private val restoreButton = By.clickable(true).enabled(true).hasDescendant(By.text("Restore"))
+
     private val anyTitle: Pattern =
         Pattern.compile(SampleLibraryBackup.titles().joinToString("|") { Pattern.quote(it) })
 
@@ -32,7 +35,7 @@ internal object SampleLibrary {
                 .setComponent(ComponentName(packageName, "eu.kanade.tachiyomi.ui.main.MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION),
         )
-        device.waitAndClick(By.text("Restore").enabled(true))
+        device.waitAndClick(restoreButton)
         device.openNotification()
         checkNotNull(device.wait(Until.findObject(By.text("Restore completed")), RESTORE_TIMEOUT_MS)) {
             "The sample library didn't finish restoring"
@@ -42,7 +45,8 @@ internal object SampleLibrary {
 
     /** Waits for the library to show sample titles, then scrolls it and switches categories. */
     fun browse(device: UiDevice) {
-        checkNotNull(device.wait(Until.findObject(By.text(anyTitle)), 30_000)) { "The library shows no sample title" }
+        // A cover gives its title as its description, for screen readers
+        checkNotNull(device.wait(Until.findObject(By.desc(anyTitle)), 30_000)) { "The library shows no sample title" }
         device.flingLibrary()
         device.waitAndClick(By.text("Reading"))
         device.flingLibrary()
