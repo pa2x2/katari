@@ -38,7 +38,10 @@ enum class ViewerPanelBackdrop {
     /** A reader's pages: the panel is opaque. */
     Pages,
 
-    /** A video: the panel is see-through, so the picture shows under the controls. */
+    /**
+     * A video: the panel is see-through, so the picture shows under the controls. The viewer is in a
+     * [app.katari.presentation.kit.theme.VideoViewerTheme], as only a dark panel reads over any picture.
+     */
     Video,
 }
 
