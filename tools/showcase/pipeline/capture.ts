@@ -6,8 +6,8 @@
  * with --group; locally, the groups run one after another.
  *
  * Expects the content server's folder (content/fetch.ts) and the seed with the Mihon backup beside it (seed/generate.ts),
- * and for the phone the three APKs built, with the debug keystore they are signed with and the Android SDK's build tools
- * for the scenes that upscale:
+ * and for the phone the three APKs built, with the Android SDK's build tools, and for the scenes that upscale the debug
+ * keystore the APKs are signed with:
  *
  *   ./gradlew :app:assembleBenchmark :tools:showcase:extension:assembleShowcase :tools:showcase:capture:assembleShowcase
  *
