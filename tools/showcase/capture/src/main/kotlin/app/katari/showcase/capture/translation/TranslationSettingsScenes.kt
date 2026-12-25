@@ -7,6 +7,7 @@ import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
@@ -41,7 +42,7 @@ class TranslationSettingsScenes {
     fun beforeTranslating() {
         openProfile("Family")
         openEntry("Pepper&Carrot")
-        find(By.text("Episode 7: The Wish")).longClick()
+        whileRedrawn { find(By.text("Episode 7: The Wish")).longClick() }
         tap(By.text("More"))
         tap(By.text("Translate"))
         find(By.text("Before translating"))
