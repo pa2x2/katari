@@ -1,0 +1,25 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ViewerPanel.kt
+  s_028b7ce3ede3c3::t_fae9a126e222e9 41-44
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/VideoViewerTheme.kt
+  s_028b7ce3ede3c3::t_18cede2045c457 1-17
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerScreen.kt
+  s_028b7ce3ede3c3::t_55ec5b48b5241b 13,43-62,68
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/MediaStories.kt
+  s_028b7ce3ede3c3::t_337654339403de 92,141,143-147,358-377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96c5c86c79213268c6b6cfdd090b8132a0a7ff72",
+  "prompts": {},
+  "sessions": {
+    "s_028b7ce3ede3c3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0afbecb9-e240-49d4-9269-f0336088f460",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
