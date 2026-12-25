@@ -31,6 +31,7 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.mergeKind
+import tachiyomi.domain.entry.service.mergedTitleCount
 import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
@@ -97,7 +98,7 @@ class EntryMembers(
                     getEntryWithChapters.subscribe(target, bypassMerge = false).map { (mergedEntry, chapters) ->
                         MergedEntrySummary(
                             entry = mergedEntry,
-                            titleCount = editor.entries.size,
+                            titleCount = mergedEntry.mergedTitleCount(editor.entries.size),
                             chapterCount = chapters.size,
                         )
                     }

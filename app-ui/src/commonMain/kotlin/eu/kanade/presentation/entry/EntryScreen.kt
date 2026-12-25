@@ -78,6 +78,7 @@ import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesUi
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.mergedTitleCount
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
 
@@ -405,7 +406,7 @@ fun EntryScreen(
                     onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSourceClicked),
                     onOtherNamesClick = onOtherNamesClicked,
                     onSearch = onSearch,
-                    titleCount = state.memberIds.size,
+                    titleCount = state.entry.mergedTitleCount(state.memberIds.size),
                     onTitlesClick = onTitlesClicked,
                 )
             }

@@ -62,7 +62,7 @@ fun buildMergeTargets(
                 subtitle = mergedSourceNames(
                     item.memberEntries.filter { it.source in item.sourceIds }.map(sourceNames::of).distinct(),
                 ),
-                titleCount = if (item.isMerged) item.memberEntries.size else 1,
+                titleCount = item.titleCount,
             ),
         )
     }.toImmutableList()

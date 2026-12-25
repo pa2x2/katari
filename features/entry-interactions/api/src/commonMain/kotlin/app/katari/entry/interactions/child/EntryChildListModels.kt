@@ -7,6 +7,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.isSourceMergedShow
 
 data class EntryChildListRequest(
     val entry: Entry,
@@ -24,13 +25,19 @@ data class EntryChildListRequest(
      * keeps the sections where they are whatever the filters hide.
      */
     val allChapters: List<EntryChapter> = chapters,
+    /** The members whose last refresh failed. */
+    val failedMemberIds: Set<Long> = emptySet(),
 ) {
     /**
      * Whether a merge of parts lists [memberId] given the [shown] chapters the filters leave it: a title with none yet
      * still gets its header, which says so and shows a failed refresh, while one whose chapters are all hidden doesn't.
+     * A show its source splits into seasons never gets chapters, so its header only shows a failed refresh.
      */
-    fun listsMember(memberId: Long, shown: List<EntryChapter>): Boolean =
-        shown.isNotEmpty() || allChapters.none { it.entryId == memberId }
+    fun listsMember(memberId: Long, shown: List<EntryChapter>): Boolean = when {
+        shown.isNotEmpty() -> true
+        entry.isSourceMergedShow(memberId) -> memberId in failedMemberIds
+        else -> allChapters.none { it.entryId == memberId }
+    }
 }
 
 /** Where a child was left part way through. */

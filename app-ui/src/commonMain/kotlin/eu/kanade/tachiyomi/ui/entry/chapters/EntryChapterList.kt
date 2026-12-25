@@ -15,7 +15,8 @@ sealed class EntryChapterList {
         val title: String,
         /** Null when every member comes from one source. */
         val sourceName: String?,
-        val childCount: Int,
+        /** Null on the show its source splits into seasons, which hold its chapters. */
+        val childCount: Int?,
         val unreadCount: Int,
         val expanded: Boolean,
         /** When the title's newest chapter came out, in a merge of parts; null when it has no dated chapter. */

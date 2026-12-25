@@ -81,12 +81,12 @@ internal fun languageBadgeText(languages: List<String>): String {
 private const val MAX_BADGE_LANGUAGES = 2
 
 @Composable
-internal fun MergedBadge(memberCount: Int) {
+internal fun MergedBadge(titleCount: Int) {
     Badge(
-        text = "$memberCount",
+        text = "$titleCount",
         tone = BadgeTone.Neutral,
         icon = EntryActionIcons.merge,
-        contentDescription = pluralStringResource(MR.plurals.merge_versions_count, memberCount, memberCount),
+        contentDescription = pluralStringResource(MR.plurals.merge_versions_count, titleCount, titleCount),
     )
 }
 
@@ -141,7 +141,7 @@ internal fun LibraryItemOriginBadges(item: LibraryItem, settings: LibraryDisplay
         EntryTypeBadge(entryType = item.entry.type)
     }
     if (settings.mergedBadge && item.isMerged) {
-        MergedBadge(memberCount = item.memberEntries.size)
+        MergedBadge(titleCount = item.titleCount)
     }
     if (settings.lengthBadge && item.isSingleTitle) {
         LengthBadge(item.entry)
@@ -164,7 +164,7 @@ private fun BadgePreview() {
             LocalBadge(isLocal = true)
             LanguageBadge(languages = listOf("en"))
             RatingBadge(EntryRating(score = 92))
-            MergedBadge(memberCount = 6)
+            MergedBadge(titleCount = 6)
             EntryTypeBadge(entryType = EntryType.MANGA)
         }
     }

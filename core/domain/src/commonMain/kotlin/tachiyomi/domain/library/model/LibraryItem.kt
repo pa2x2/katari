@@ -5,6 +5,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.EntryLibraryContinueTarget
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
 import tachiyomi.domain.entry.service.EntryLibraryProgressSummary
+import tachiyomi.domain.entry.service.mergedTitleCount
 
 /**
  * Unified library item. A single data class wraps an [Entry] plus progress and
@@ -32,6 +33,10 @@ data class LibraryItem(
     /** Whether the title is always one chapter; merged with others it is a series. */
     val isSingleTitle: Boolean
         get() = entry.singleChapter && !isMerged
+
+    /** How many titles a merged item holds; 1 for a title on its own. */
+    val titleCount: Int
+        get() = if (isMerged) entry.mergedTitleCount(memberEntries.size) else 1
 
     val sourceId: Long
         get() = entry.source

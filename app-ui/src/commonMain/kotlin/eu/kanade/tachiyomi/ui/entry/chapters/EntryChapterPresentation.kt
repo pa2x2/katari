@@ -27,6 +27,7 @@ import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
 import tachiyomi.domain.entry.service.chapterProgress
 import tachiyomi.domain.entry.service.chapterSections
+import tachiyomi.domain.entry.service.isSourceMergedShow
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 /** What an entry's chapter list is empty because of, though the entry has chapters. */
@@ -223,6 +224,7 @@ internal fun buildChapterPresentation(
             includeGaps = !hideMissingChapters,
             chapterGroups = chapterGroups,
             allChapters = chapters.map(EntryChapterList.Item::chapter),
+            failedMemberIds = memberFailures.keys,
         ),
     )
     if (result is EntryChildListResult.Inapplicable) {
@@ -315,7 +317,7 @@ internal fun buildChapterPresentation(
                         entryId = row.entryId,
                         title = row.title,
                         sourceName = memberSourceNameById[row.entryId],
-                        childCount = memberChapters.size,
+                        childCount = memberChapters.size.takeUnless { entry.isSourceMergedShow(row.entryId) },
                         unreadCount = memberChapters.count { !it.chapter.read },
                         expanded = expanded,
                         lastNewAt = rawChaptersByMember[row.entryId].orEmpty().lastNewAt(),

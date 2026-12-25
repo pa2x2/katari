@@ -32,7 +32,7 @@ internal fun MergedMemberHeader(
     memberId: Long,
     title: String,
     sourceName: String?,
-    childCount: Int,
+    childCount: Int?,
     unreadCount: Int,
     lastNewAt: Long?,
     failure: EntryMergeVersionFailure?,
@@ -43,17 +43,17 @@ internal fun MergedMemberHeader(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val counts = if (childCount == 0) {
-        stringResource(entryType.entryTypePresentation().noChildrenYetLabel)
-    } else {
-        chapterCountSummary(sourceName = null, childCount, unreadCount, entryType)
+    val counts = when (childCount) {
+        null -> null
+        0 -> stringResource(entryType.entryTypePresentation().noChildrenYetLabel)
+        else -> chapterCountSummary(sourceName = null, childCount, unreadCount, entryType)
     }
     // The summary keeps to two lines, so a failure comes right after the source, which tells titles apart: while a
     // title fails, its error matters more than its counts.
     val summary = listOfNotNull(
         sourceName?.let { TonedSpan(it) },
         failure?.let { TonedSpan(failureText(it), ContentTone.Error) },
-        TonedSpan(counts),
+        counts?.let { TonedSpan(it) },
         lastNewAt?.let { TonedSpan(stringResource(MR.strings.merge_version_new, relativeDateText(it))) },
     )
     ContextMenuBox(

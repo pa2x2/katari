@@ -92,8 +92,8 @@ private fun RefusedTitleRow(item: LibraryItem, showKind: Boolean) {
             showKind -> stringResource(item.entry.type.entryTypePresentation().displayNameLabel)
             item.isMerged -> pluralStringResource(
                 MR.plurals.merge_target_titles,
-                item.memberEntries.size,
-                item.memberEntries.size,
+                item.titleCount,
+                item.titleCount,
             )
             else -> null
         }

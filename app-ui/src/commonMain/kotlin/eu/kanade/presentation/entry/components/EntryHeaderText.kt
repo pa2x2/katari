@@ -37,7 +37,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The lines heading an entry's page: its title, other names, people, a line of [facts] ending in its source, and its
  * rating beside its age rating. A line it knows nothing for is left out. A merged entry's source is its main title's,
- * followed by how many of its [titleCount] titles are left.
+ * followed by how many of its [titleCount] titles are left: all of them after a show its source splits into seasons.
  *
  * @param facts what the entry is in a few words, such as a series' status or a film's length.
  */
@@ -72,7 +72,8 @@ internal fun EntryHeaderText(
                     onClick = onSourceClick,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (titleCount > 1 && onTitlesClick != null) MoreTitlesLink(titleCount, onTitlesClick)
+                val moreTitles = if (entry.mergedBySource) titleCount else titleCount - 1
+                if (moreTitles > 0 && onTitlesClick != null) MoreTitlesLink(moreTitles, titleCount, onTitlesClick)
             }
         }
         EntryRatings(entry.rating, contentRating)
@@ -203,7 +204,7 @@ private fun EntryRatings(rating: EntryRating?, contentRating: EntryContentRating
 
 /** How many titles a merged entry holds besides the one whose source is named before it, opening the list of them. */
 @Composable
-private fun MoreTitlesLink(titleCount: Int, onClick: () -> Unit) {
+private fun MoreTitlesLink(moreTitles: Int, titleCount: Int, onClick: () -> Unit) {
     val titles = pluralStringResource(MR.plurals.merge_target_titles, titleCount, titleCount)
     Row(
         modifier = Modifier
@@ -212,7 +213,7 @@ private fun MoreTitlesLink(titleCount: Int, onClick: () -> Unit) {
             .clearAndSetSemantics { contentDescription = titles },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "+${titleCount - 1}", role = TextRole.Body, tone = ContentTone.Primary, maxLines = 1)
+        Text(text = "+$moreTitles", role = TextRole.Body, tone = ContentTone.Primary, maxLines = 1)
         Icon(
             imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
             contentDescription = null,
