@@ -399,7 +399,7 @@ internal class PagedViewer(
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
-    internal val signIn get() = controller.signIn
+    internal val sourceFixer get() = controller.sourceFixer
     internal val openLockedChapter get() = controller.openLockedChapter
 
     internal val singleTitle get() = viewModel.singleTitle

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.entry.ui.source.icon
+import app.katari.entry.ui.source.label
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
@@ -124,14 +126,28 @@ private fun MergeVersionRow(entry: Entry, version: EntryMergeVersion, actions: E
         } else {
             null
         },
-        trailing = failure?.let { { TitleFailureActions(version.entryId, version.name, actions) } },
+        trailing = failure?.let { { TitleFailureActions(version.entryId, version.name, it, actions) } },
     )
 }
 
-/** WebView, where the app has one, and Retry for a title whose refresh failed. */
+/**
+ * Retry for a title whose refresh failed, after what its source needs of the person, or WebView where the source asks
+ * nothing and the app has one.
+ */
 @Composable
-internal fun TitleFailureActions(memberId: Long, name: String, actions: EntryMergeListActions) {
-    actions.onOpenTitleWebView?.let { open ->
+internal fun TitleFailureActions(
+    memberId: Long,
+    name: String,
+    failure: EntryMergeVersionFailure,
+    actions: EntryMergeListActions,
+) {
+    failure.fix?.let { fix ->
+        IconButton(
+            icon = fix.icon,
+            contentDescription = stringResource(fix.label),
+            onClick = { actions.onFixTitle(memberId) },
+        )
+    } ?: actions.onOpenTitleWebView?.let { open ->
         IconButton(
             icon = MaterialSymbols.Rounded.OpenInBrowser,
             contentDescription = stringResource(MR.strings.action_web_view),

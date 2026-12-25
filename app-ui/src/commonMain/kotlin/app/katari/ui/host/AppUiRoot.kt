@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.UriHandler
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
+import app.katari.entry.ui.source.LocalSourceFixing
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.feedback.LocalAppMessages
 import app.katari.presentation.kit.focus.KeyboardFocusHost
@@ -22,16 +23,20 @@ import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.presentation.util.rememberCurrentDate
+import eu.kanade.tachiyomi.ui.browse.source.fix.AppSourceFixing
 
 /**
- * What every composition of the app's screens is given, on every platform: what [CrashUiRoot] gives, and the sync marks
- * of settings rows. The host provides around it only what its platform alone has, such as a desktop window's platform
+ * What every composition of the app's screens is given, on every platform: what [CrashUiRoot] gives, the sync marks of
+ * settings rows, and the way to what a source needs of the person. The host provides around it only what its platform alone has, such as a desktop window's platform
  * context and density; the build fails when a host provides one of these itself.
  */
 @HostEntryPoint
 @Composable
 fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
-    CrashUiRoot(graph) { ProvideSettingSyncMarks(content) }
+    val sourceFixing = remember(graph) { AppSourceFixing(graph.webViewDestination, graph.sourcePreferencesDestination) }
+    CrashUiRoot(graph) {
+        CompositionLocalProvider(LocalSourceFixing provides sourceFixing) { ProvideSettingSyncMarks(content) }
+    }
 }
 
 /**

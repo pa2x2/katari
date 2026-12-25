@@ -26,7 +26,6 @@ import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.entry.ui.grid.EntryCompactGridItem
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -61,6 +60,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
+import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.source.local.io.LocalFolderContents
@@ -87,7 +87,7 @@ fun CatalogContent(
     localFolder: LocalFolderContents? = null,
 ) {
     val context = currentPlatformContext()
-    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
+    val errors = rememberSourceErrorPresentation(sourceId, onFixed = catalogList::refresh)
 
     val errorState = catalogList.loadState.refresh.takeIf { it is LoadState.Error }
         ?: catalogList.loadState.append.takeIf { it is LoadState.Error }
@@ -96,16 +96,14 @@ fun CatalogContent(
 
     LaunchedEffect(errorState) {
         if (catalogList.itemCount > 0 && errorState is LoadState.Error) {
-            val signIn = errors.signIn(errorState.error)
+            val fix = errors.fixAction(errorState.error)
             val picked = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
-                actionLabel = context.coreStringResource(
-                    if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
-                ),
+                actionLabel = fix?.label ?: context.coreStringResource(MR.strings.action_retry),
                 duration = SnackbarDuration.Indefinite,
             )
             if (picked) {
-                signIn?.invoke() ?: catalogList.retry()
+                fix?.onClick?.invoke() ?: catalogList.retry()
             } else {
                 snackbarHostState.dismissCurrent()
             }
@@ -119,10 +117,8 @@ fun CatalogContent(
     }
 
     if (catalogList.itemCount == 0) {
+        val error = (errorState as? LoadState.Error)?.error
         val actions = buildList {
-            (errorState as? LoadState.Error)?.let { errors.signIn(it.error) }?.let { signIn ->
-                add(EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, signIn))
-            }
             add(
                 EmptyScreenAction(
                     stringRes = MR.strings.action_retry,
@@ -139,7 +135,8 @@ fun CatalogContent(
                     ),
                 )
             }
-            onSettingsClick?.let {
+            // The error's own button leads to the settings it needs
+            onSettingsClick?.takeUnless { error?.let(errors.fix) is SourceFix.Settings }?.let {
                 add(
                     EmptyScreenAction(
                         stringRes = MR.strings.label_settings,
@@ -155,7 +152,8 @@ fun CatalogContent(
         } else if (errorState is LoadState.Error) {
             ProblemContent(
                 message = getErrorMessage(errorState),
-                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
+                actions = listOfNotNull(errors.fixAction(errorState.error)) +
+                    actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
                 modifier = Modifier.padding(contentPadding),
             )
         } else {

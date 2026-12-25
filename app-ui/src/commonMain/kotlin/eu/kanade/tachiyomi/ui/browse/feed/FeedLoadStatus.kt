@@ -45,23 +45,20 @@ internal fun SourceErrorMessages.feedErrorMessage(
 }
 
 /**
- * Words a feed's load failures as [feedErrorMessage] does and offers to sign in to [sourceId] where a failure asks for
- * it, for the screen it's called from; once the person comes back, [onSignedIn] loads again what failed.
+ * Words a feed's load failures as [feedErrorMessage] does and leads the person to what [sourceId] asks of them,
+ * for the screen it's called from; once they have done it, [onFixed] loads again what failed.
  */
 @Composable
-internal fun rememberFeedErrorPresentation(sourceId: Long?, onSignedIn: () -> Unit): SourceErrorPresentation {
-    val sourceErrors = rememberSourceErrorPresentation(sourceId, onSignedIn)
+internal fun rememberFeedErrorPresentation(sourceId: Long?, onFixed: () -> Unit): SourceErrorPresentation {
+    val sourceErrors = rememberSourceErrorPresentation(sourceId, onFixed)
     val context = currentPlatformContext()
     val graph = LocalAppUiGraph.current
     val errorMessages = graph.sourceErrorMessages
     val sourceManager = graph.sourceManager
     return remember(sourceErrors, context, errorMessages, sourceManager, sourceId) {
-        SourceErrorPresentation(
-            words = { error ->
-                errorMessages.feedErrorMessage(context, error, sourceId) { sourceManager.getDisplayInfo(it).name }
-            },
-            signIn = sourceErrors.signIn,
-        )
+        sourceErrors.wording { error ->
+            errorMessages.feedErrorMessage(context, error, sourceId) { sourceManager.getDisplayInfo(it).name }
+        }
     }
 }
 
@@ -72,7 +69,7 @@ internal fun FeedViewModel.State.gapStatus(gap: SourceFeedGap, errors: SourceErr
         load != null && load.after == gap.after -> FeedGapStatus.Loading(load.pagesLoaded)
         failure != null && failure.gap == gap -> FeedGapStatus.Failed(
             errors.message(failure.error),
-            errors.signIn(failure.error),
+            errors.fixAction(failure.error),
         )
         else -> FeedGapStatus.Idle
     }

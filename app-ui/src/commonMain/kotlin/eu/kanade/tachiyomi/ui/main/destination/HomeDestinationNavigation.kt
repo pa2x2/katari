@@ -5,7 +5,6 @@ import app.katari.sync.ui.question.SyncQuestionsScreen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
 import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -51,7 +50,6 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
         HomeDestination.SyncQuestions -> fromRoot { push(SyncQuestionsScreen()) }
         HomeDestination.Settings -> push(SettingsScreen())
         HomeDestination.About -> fromRoot { push(SettingsScreen(SettingsScreen.Destination.About)) }
-        is HomeDestination.SourceSettings -> push(SourcePreferencesScreen(destination.sourceId))
         HomeDestination.TranslationSettings -> push(SettingsScreen(SettingsScreen.Destination.Translation))
         is HomeDestination.ViewerSettings -> push(
             SettingsScreen(SettingsScreen.Destination.Readers, destination.surfaceId, destination.highlight),

@@ -6,14 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.EntrySignInPage
-import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
+import app.katari.entry.ui.source.rememberSourceFixer
 import app.katari.presentation.kit.theme.VideoViewerTheme
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
-import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSignIn
+import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSourceFixer
 
 /** The player's content: loading, the watch screen once a stream is ready, or the error that stopped it. */
 @Composable
@@ -34,16 +32,10 @@ internal fun VideoPlayerScreen(
         // Picture-in-picture windows take the video's shape on their own.
         if (!isInPictureInPictureMode) host.orientation?.request(orientation, videoAspectRatio)
     }
-    val signIn = rememberEntrySignIn(
-        openWebView = { signIn: EntrySignInPage ->
-            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, signIn.page, signIn.sourceName)
-        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
-        onSignedIn = viewModel::retryAfterSignIn,
-    )
     VideoViewerTheme {
         CompositionLocalProvider(
             LocalVideoPlayerClipboard provides host.clipboard,
-            LocalVideoPlayerSignIn provides signIn,
+            LocalVideoPlayerSourceFixer provides rememberSourceFixer(viewModel::retryAfterFix),
         ) {
             ProvideReadingSessionReport(viewModel.sessionReport) {
                 when (val current = state) {

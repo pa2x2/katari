@@ -152,6 +152,10 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
         Let the exception through. Katari explains the <code>IOException</code>s OkHttp throws in its own words, and shows an
         <code>HttpException</code> as <strong>HTTP 404, check website in WebView</strong>.
       </p>
+      <p>
+        If it failed for want of a key or another setting of the source,
+        <a href="/developers/capabilities/#required-settings">ask for that setting</a>.
+      </p>
     </Topic>
 
     <Topic id="local-network" title="A server on the user's network" platform="Android">

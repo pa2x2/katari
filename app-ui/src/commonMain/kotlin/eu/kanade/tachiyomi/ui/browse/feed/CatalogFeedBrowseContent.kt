@@ -21,7 +21,6 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Help
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -72,7 +71,7 @@ fun CatalogFeedBrowseContent(
     itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
     val context = currentPlatformContext()
-    val errors = rememberFeedErrorPresentation(source?.id, onSignedIn = viewModel::retryFailed)
+    val errors = rememberFeedErrorPresentation(source?.id, onFixed = viewModel::retryFailed)
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
@@ -91,16 +90,14 @@ fun CatalogFeedBrowseContent(
         val error = state.error ?: return@LaunchedEffect
         if (state.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
 
-        val signIn = errors.signIn(error)
+        val fix = errors.fixAction(error)
         val picked = snackbarHostState.showSnackbar(
             message = errors.message(error),
-            actionLabel = context.coreStringResource(
-                if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
-            ),
+            actionLabel = fix?.label ?: context.coreStringResource(MR.strings.action_retry),
             duration = SnackbarDuration.Indefinite,
         )
         if (picked) {
-            signIn?.invoke() ?: viewModel.refresh()
+            fix?.onClick?.invoke() ?: viewModel.refresh()
         } else {
             snackbarHostState.dismissCurrent()
         }
@@ -214,9 +211,6 @@ fun CatalogFeedBrowseContent(
             listOf(localSourceGuideAction())
         } else {
             listOfNotNull(
-                state.error?.let(errors.signIn)?.let {
-                    EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, it)
-                },
                 EmptyScreenAction(
                     stringRes = MR.strings.action_retry,
                     icon = MaterialSymbols.Rounded.Refresh,
@@ -240,7 +234,8 @@ fun CatalogFeedBrowseContent(
         if (failure != null) {
             ProblemContent(
                 message = errors.message(failure),
-                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
+                actions = listOfNotNull(errors.fixAction(failure)) +
+                    actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
                 modifier = Modifier.padding(contentPadding),
             )
         } else {
@@ -265,7 +260,7 @@ fun CatalogFeedBrowseContent(
                 message = errors.message(appendError),
                 onRetry = viewModel::loadMore,
                 onWebViewClick = onWebViewClick,
-                onSignIn = errors.signIn(appendError),
+                fix = errors.fixAction(appendError),
             )
             else -> FeedEndLine()
         }

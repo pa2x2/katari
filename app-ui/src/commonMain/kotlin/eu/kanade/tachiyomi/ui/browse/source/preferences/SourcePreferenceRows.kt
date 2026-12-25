@@ -25,8 +25,9 @@ internal fun sourcePreferenceItems(sections: List<SourcePreferenceSection>): Lis
         if (title == null) rows else listOf(Preference.PreferenceGroup(title = title, preferenceItems = rows))
     }
 
+/** One of a source's settings as a row, whose changes go through the source at once. */
 @Composable
-private fun SourcePreferenceRow(node: SourcePreferenceNode) {
+internal fun SourcePreferenceRow(node: SourcePreferenceNode) {
     when (node) {
         is SourcePreferenceNode.Toggle -> SwitchPreferenceWidget(
             title = node.title,

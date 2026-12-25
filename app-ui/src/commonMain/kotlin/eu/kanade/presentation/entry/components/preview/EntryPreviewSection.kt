@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.roundedfilled.Image
@@ -23,11 +21,12 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.entry.components.expandCaretPainter
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -108,7 +107,8 @@ fun PreviewContent(
             }
             state.error != null -> {
                 PreviewError(
-                    message = previewErrorMessage(state.error),
+                    error = state.error,
+                    sourceId = state.errorSourceId,
                     onRetry = onRetry,
                     modifier = stateModifier,
                 )
@@ -134,18 +134,16 @@ fun PreviewContent(
 }
 
 @Composable
-private fun previewErrorMessage(error: Throwable): String {
-    val context = currentPlatformContext()
-    val messages = LocalAppUiGraph.current.sourceErrorMessages
-    return remember(error) { messages.message(context, error) }
-}
-
-@Composable
 private fun PreviewError(
-    message: String,
+    error: Throwable,
+    sourceId: Long?,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val errors = rememberSourceErrorPresentation(sourceId, onFixed = onRetry)
+    // The row has room for one button, and retrying before the fix would only fail again
+    val action = errors.fixAction(error)
+        ?: ProblemAction(stringResource(MR.strings.action_retry), onRetry, MaterialSymbols.Rounded.Refresh)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
@@ -153,14 +151,14 @@ private fun PreviewError(
     ) {
         PreviewMessage(
             icon = MaterialSymbols.RoundedFilled.Warning,
-            text = message,
+            text = errors.message(error),
             modifier = Modifier.weight(1f),
         )
         Button(
-            label = stringResource(MR.strings.action_retry),
-            onClick = onRetry,
+            label = action.label,
+            onClick = action.onClick,
             style = ButtonStyle.Text,
-            icon = MaterialSymbols.Rounded.Refresh,
+            icon = action.icon,
         )
     }
 }

@@ -49,10 +49,6 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> HomeDestination.LibraryUpdateReport(profileId)
     StatisticsRecapNavigation.ACTION_OPEN_RECAP ->
         StatisticsRecapNavigation.periodOf(intent)?.let { HomeDestination.StatisticsRecap(profileId, it) }
-    EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS ->
-        intent.getLongExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, -1L)
-            .takeIf { it != -1L }
-            ?.let(HomeDestination::SourceSettings)
     EntrySourceNavigation.ACTION_OPEN_ENTRY ->
         intent.getLongExtra(Constants.ENTRY_EXTRA, -1L).takeIf { it != -1L }?.let(HomeDestination::ViewedEntry)
     EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY ->
@@ -126,8 +122,6 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         HomeDestination.Sources -> intent.setAction(Constants.SHORTCUT_SOURCES)
         HomeDestination.Settings -> intent.setAction(Intent.ACTION_APPLICATION_PREFERENCES)
         HomeDestination.About -> intent.setAction(AboutNavigation.ACTION_OPEN_ABOUT)
-        is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
-            .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
         is HomeDestination.ViewedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_ENTRY)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
         is HomeDestination.RelatedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY)

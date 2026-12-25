@@ -53,7 +53,7 @@ fun SourceFilterDialog(
     defaultFilters: EntryFilterList,
     filterRevision: Int = 0,
     isLoading: Boolean = false,
-    errorMessage: String? = null,
+    error: SourceFilterLoadError? = null,
     presetActions: SourceFilterPresetActions? = null,
     focusPath: List<Int>? = null,
     onReset: () -> Unit,
@@ -104,7 +104,7 @@ fun SourceFilterDialog(
     val validation = filters.validationIssues()
     val filterValidation = FilterValidation(validation)
     val changes = FilterChanges.of(filters, defaultFilters)
-    val isError = errorMessage != null
+    val isError = error != null
     val slideDistance = rememberSlideDistance()
     val leavePagedGroup = { route = SourceFilterRoute.Root }
     val dismissOrLeavePagedGroup = {
@@ -165,7 +165,7 @@ fun SourceFilterDialog(
                             val rows = sourceFilterRows(
                                 filters = filters,
                                 isLoading = isLoading,
-                                errorMessage = errorMessage,
+                                error = error,
                                 validation = validation,
                                 repairIssues = repairIssues,
                                 repairNeedsSave = repairNeedsSave,

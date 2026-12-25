@@ -114,7 +114,6 @@ internal class DesktopBookReader(
             onOpenWebView = { sourceChapter, webView ->
                 webViewActions(navigation).openPage(context, webView, sourceChapter.owner.displayTitle)
             },
-            onOpenSignIn = webViewActions(navigation).signInOpener,
         )
     }
 

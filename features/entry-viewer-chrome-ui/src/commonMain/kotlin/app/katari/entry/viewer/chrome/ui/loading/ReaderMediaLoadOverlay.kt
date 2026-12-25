@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -39,8 +40,8 @@ fun ReaderMediaLoadOverlay(
     previewModel: Any? = null,
     showBackground: Boolean = true,
     onRetry: (() -> Unit)? = null,
-    /** Opens the sign-in page of a source whose call failed because the person isn't signed in. */
-    onSignIn: (() -> Unit)? = null,
+    /** Leads to what the source needs of the person before the media can load, such as signing in. */
+    fix: ProblemAction? = null,
     skip: ReaderMediaSkip? = null,
 ) {
     if (state == ReaderMediaLoadState.Ready) return
@@ -68,10 +69,10 @@ fun ReaderMediaLoadOverlay(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(text = state.message, role = TextRole.Body)
-                        onSignIn?.let { signIn ->
+                        fix?.let {
                             Button(
-                                label = stringResource(MR.strings.action_sign_in),
-                                onClick = signIn,
+                                label = it.label,
+                                onClick = it.onClick,
                                 modifier = Modifier.padding(top = KatariTheme.spacing.m),
                             )
                         }
@@ -80,9 +81,9 @@ fun ReaderMediaLoadOverlay(
                                 label = stringResource(MR.strings.action_retry),
                                 onClick = retry,
                                 modifier = Modifier.padding(
-                                    top = if (onSignIn == null) KatariTheme.spacing.m else KatariTheme.spacing.s,
+                                    top = if (fix == null) KatariTheme.spacing.m else KatariTheme.spacing.s,
                                 ),
-                                style = if (onSignIn == null) ButtonStyle.Filled else ButtonStyle.Tonal,
+                                style = if (fix == null) ButtonStyle.Filled else ButtonStyle.Tonal,
                             )
                         }
                         skip?.let { skip ->

@@ -316,7 +316,7 @@ private fun EntryImmersivePage(
     val noChapters = (itemState as? EntryImmersiveViewModel.ItemState.Unavailable)?.reason ==
         EntryImmersiveUnavailableReason.NoReadingChild
     val nextTitleSkip = nextTitleSkip(onNextTitle)
-    val errors = rememberSourceErrorPresentation(entry?.source, onSignedIn = onRetry)
+    val errors = rememberSourceErrorPresentation(entry?.source, onFixed = onRetry)
     val density = LocalDensity.current
     // Where the title and actions sit beside the media, the media's own controls keep clear of the navigation bar
     // instead: a drag along the window's bottom edge is the system's gesture
@@ -388,7 +388,7 @@ private fun EntryImmersivePage(
                             errors.message(renderer.error),
                         ),
                         onRetry = onRetry,
-                        onSignIn = errors.signIn(renderer.error),
+                        fix = errors.fixAction(renderer.error),
                         skip = nextTitleSkip,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -399,7 +399,7 @@ private fun EntryImmersivePage(
                     errors.message(itemState.throwable),
                 ),
                 onRetry = onRetry,
-                onSignIn = errors.signIn(itemState.throwable),
+                fix = errors.fixAction(itemState.throwable),
                 skip = nextTitleSkip,
                 modifier = Modifier.fillMaxSize(),
             )

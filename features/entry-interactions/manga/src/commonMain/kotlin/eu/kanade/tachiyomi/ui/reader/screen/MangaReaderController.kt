@@ -10,11 +10,13 @@ import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.ui.source.SourceFixer
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
+import eu.kanade.tachiyomi.ui.reader.loader.ReaderLoadException
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
@@ -297,7 +299,9 @@ internal class MangaReaderController(
                 find()?.let { moveToPageIndex(it, keepsMenu) }
             } catch (e: ChapterOpenException) {
                 val onRetry = e.retry?.let { retry -> { moveWhereFound(keepsMenu, retry) } }
-                noticeChannel.trySend(MangaReaderNotice.Text(e.message, onRetry))
+                noticeChannel.trySend(
+                    MangaReaderNotice.Text(e.message, onRetry, (e.cause as? ReaderLoadException)?.fix),
+                )
             }
         }
     }
@@ -365,11 +369,11 @@ internal class MangaReaderController(
         scope.launchIO { viewModel.loadChapterForTransition(chapter) }
     }
 
-    /**
-     * Opens the sign-in page of a source that failed to load a chapter; null where the reader's host has no web view.
-     * The reader's screen sets it.
-     */
-    var signIn by mutableStateOf<((EntrySignInPage) -> Unit)?>(null)
+    /** Opens what a source needs of the person before a chapter or page loads. The reader's screen sets it. */
+    var sourceFixer by mutableStateOf<SourceFixer?>(null)
+
+    /** The move a notice offered a fix for, made again after it. */
+    var moveAfterFix: (() -> Unit)? = null
 
     /**
      * Opens the page at its source of a chapter locked there, such as the next one an end page names; null where the
@@ -377,14 +381,22 @@ internal class MangaReaderController(
      */
     var openLockedChapter by mutableStateOf<((EntryChapter) -> Unit)?>(null)
 
-    /** Loads again the chapters that failed, once the person has signed in to their source. */
-    fun retryAfterSignIn() {
+    /** Loads again what failed, once the person has done what its source needed. */
+    fun retryAfterFix() {
+        moveAfterFix?.invoke()
+        moveAfterFix = null
         viewModel.retryInitialChapter()
         val chapters = viewModel.state.value.viewerChapters ?: return
         listOfNotNull(chapters.previous, chapters.next)
             .filter { it.state is ReaderChapter.State.Error }
             .forEach(::requestTransitionChapterLoad)
+        listOfNotNull(chapters.previous, chapters.current, chapters.next).forEach { chapter ->
+            chapter.pages.orEmpty().filter { it.neededFix() }.forEach { chapter.pageLoader?.retryPage(it) }
+        }
     }
+
+    private fun ReaderPage.neededFix(): Boolean =
+        ((status as? Page.State.Error)?.error as? ReaderLoadException)?.fix != null
 
     /** Stops automatic movement when the viewer detects direct manipulation. */
     fun onViewerDirectManipulation() {

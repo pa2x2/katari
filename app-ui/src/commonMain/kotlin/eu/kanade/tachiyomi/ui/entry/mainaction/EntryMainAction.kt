@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import tachiyomi.domain.entry.model.isLockedAt
+import tachiyomi.domain.source.service.SourceFix
 
 /** What the floating main button of an entry's page does: opens its content, or fixes what keeps it from opening. */
 enum class EntryMainAction {
@@ -13,6 +14,9 @@ enum class EntryMainAction {
     /** Opens a finished single title from its beginning; a finished series has nothing left to continue with. */
     Again,
     SignIn,
+
+    /** Opens the settings the source needs before it answers. */
+    SourceSettings,
     Retry,
     InstallExtension,
     TrustExtension,
@@ -47,7 +51,7 @@ fun EntryViewModel.State.Success.mainAction(
             sourceIsMissing -> missingSourceAction
             isRefreshingData -> EntryMainAction.Start.takeIf { isSingleTitle }
             else -> refreshFailures[entry.id]?.let { failure ->
-                if (failure.signIn != null) EntryMainAction.SignIn else EntryMainAction.Retry
+                failure.fix?.mainAction ?: EntryMainAction.Retry
             }
         }
     }
@@ -56,7 +60,7 @@ fun EntryViewModel.State.Success.mainAction(
     val target = mainActionTarget
     if (target != null && !target.isDownloaded) {
         if (sourceIsMissing && missingSourceAction != null) return missingSourceAction
-        if (refreshFailures[target.chapter.entryId]?.signIn != null) return EntryMainAction.SignIn
+        refreshFailures[target.chapter.entryId]?.fix?.let { return it.mainAction }
     }
     if (target?.chapter?.isLockedAt(lockTime) == true) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
     return when {
@@ -66,6 +70,12 @@ fun EntryViewModel.State.Success.mainAction(
         else -> EntryMainAction.Start
     }
 }
+
+private val SourceFix.mainAction: EntryMainAction
+    get() = when (this) {
+        is SourceFix.SignIn -> EntryMainAction.SignIn
+        is SourceFix.Settings -> EntryMainAction.SourceSettings
+    }
 
 /** What brings back a source missing for this cause, or says why it's missing. */
 val MissingSourceCause.mainAction: EntryMainAction

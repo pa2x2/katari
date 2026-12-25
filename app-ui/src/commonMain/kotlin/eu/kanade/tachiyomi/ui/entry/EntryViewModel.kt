@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.entry.olderchapters.OlderChaptersStatus
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
 import eu.kanade.tachiyomi.ui.entry.refresh.EntryRefreshFailure
 import eu.kanade.tachiyomi.ui.entry.refresh.EntrySourceRefresh
+import eu.kanade.tachiyomi.ui.entry.refresh.withFixes
 import eu.kanade.tachiyomi.util.lang.toStoredDisplayName
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
@@ -632,6 +633,7 @@ class EntryViewModel(
         onToggleVersions = { updateSuccessState { it.copy(versionsExpanded = !it.versionsExpanded) } },
         onSelectTitle = ::toggleMemberSelection,
         onRetryTitle = { sourceRefresh.retry(it) },
+        onFixTitle = { sourceRefresh.openFix(it) },
         onOpenTitleWebView = { memberId: Long -> sourceRefresh.openWebView(memberId) }
             .takeIf { sourceRefresh.opensWebView },
     )
@@ -987,7 +989,7 @@ class EntryViewModel(
                 memberSourceNameById = memberSourceNameById,
                 expandedMemberIds = memberExpansion.shown(chapters.memberOf(continueTargetChapterId)),
                 expandedVersionIds = expandedVersionIds,
-                memberFailures = memberFailures,
+                memberFailures = memberFailures.withFixes(refreshFailures),
                 chapterGroups = chapterGroups,
                 groupExpansion = groupExpansion,
                 continueTargetChapterId = continueTargetChapterId,
@@ -1182,7 +1184,7 @@ class EntryViewModel(
                         memberSourceNameById = memberSourceNameById,
                         expandedMemberIds = expandedMemberIds,
                         expandedVersionIds = expandedVersionIds,
-                        memberFailures = memberFailures,
+                        memberFailures = memberFailures.withFixes(refreshFailures),
                         chapterGroups = chapterGroups,
                         groupExpansion = groupExpansion,
                         continueTargetChapterId = continueTargetChapterId,

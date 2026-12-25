@@ -40,7 +40,8 @@ internal fun SourceFilterRowContent(
             role = TextRole.Body,
         )
         is SourceFilterRow.LoadError -> Column(blockModifier) {
-            Text(row.message, role = TextRole.Body)
+            Text(row.error.message, role = TextRole.Body)
+            row.error.fix?.let { Button(label = it.label, onClick = it.onClick, style = ButtonStyle.Text) }
             onRetry?.let {
                 Button(label = stringResource(MR.strings.action_retry), onClick = it, style = ButtonStyle.Text)
             }

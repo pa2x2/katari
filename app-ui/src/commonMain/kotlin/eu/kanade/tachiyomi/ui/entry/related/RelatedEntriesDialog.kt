@@ -14,7 +14,6 @@ import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
@@ -44,7 +43,7 @@ fun RelatedEntriesDialog(
     onDismissRequest: () -> Unit,
     onEntryClick: (Entry) -> Unit,
 ) {
-    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retry)
+    val errors = rememberSourceErrorPresentation(sourceId, onFixed = viewModel::retry)
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
@@ -92,13 +91,7 @@ fun RelatedEntriesDialog(
                         message = errors.message(currentState.throwable),
                         modifier = Modifier.fillMaxSize(),
                         actions = listOfNotNull(
-                            errors.signIn(currentState.throwable)?.let {
-                                ProblemAction(
-                                    label = stringResource(MR.strings.action_sign_in),
-                                    icon = MaterialSymbols.Rounded.AccountCircle,
-                                    onClick = it,
-                                )
-                            },
+                            errors.fixAction(currentState.throwable),
                             ProblemAction(
                                 label = stringResource(MR.strings.action_retry),
                                 icon = MaterialSymbols.Rounded.Refresh,
