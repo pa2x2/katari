@@ -192,7 +192,7 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
     <p>
       Decode the image with <code>ImageDecoder</code> from <code>eu.kanade.tachiyomi.util</code>:
     </p>
-    <Snippet lang="kotlin" code={image-processing} />
+    <Snippet lang="kotlin" code={scrambled} />
     <p>
       <code>ImageDecoder.decode(stream)</code> reads AVIF, HEIF and JPEG XL on every device, which Android's
       <code>BitmapFactory</code> doesn't, besides JPEG, PNG, WebP and GIF. It returns a new <code>ARGB_8888</code> bitmap, the first
