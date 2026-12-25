@@ -1,0 +1,39 @@
+core/common/src/desktopMain/kotlin/app/katari/core/common/web/ExtensionPages.kt
+  s_87209554435e84::t_435700cec9ef6d 10-12,15
+core/common/src/desktopMain/kotlin/eu/kanade/tachiyomi/network/interceptor/WebViewInterceptor.kt
+  s_87209554435e84::t_9a740347a924ac 17-20
+core/common/src/desktopMain/kotlin/eu/kanade/tachiyomi/util/system/WebViewUtil.kt
+  s_87209554435e84::t_84d8b487b0d6de 4,14-15,22-26,28-29
+desktop/src/main/kotlin/app/katari/desktop/network/DesktopWebViewInterceptorMessages.kt
+  s_87209554435e84::t_998d4a436b276b 8-10
+sources/extension-runtime/android-compat/README.md
+  s_87209554435e84::t_360aa60f3672c4 96-97,125-126
+sources/extension-runtime/android-compat/src/main/java/android/webkit/WebView.java
+  s_87209554435e84::t_2ddf8ae7256554 48,650
+sources/extension-runtime/android-compat/src/main/java/xyz/nulldev/androidcompat/androidimpl/FakePackageManager.java
+  s_87209554435e84::t_304bb2855414f0 28,31,351,356-357
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/webkit/WebViewPackage.kt
+  s_87209554435e84::t_8dc61b91c2d6d3 1-23
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/webkit/WebViewPage.kt
+  s_87209554435e84::t_7908796b485153 268
+sources/extension-runtime/android-compat/src/test/kotlin/app/katari/extension/compat/webkit/ForgottenPagesTest.kt
+  s_87209554435e84::t_ee3156bc039cf7 93
+sources/web-view/jcef/src/main/kotlin/app/katari/webview/jcef/page/extension/ChromiumExtensionPages.kt
+  s_87209554435e84::t_b49e9fd6e35580 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1eb6aefeb6016b651b18325a5779ab87eee5ae7d",
+  "prompts": {},
+  "sessions": {
+    "s_87209554435e84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6ea52d4-c744-42ce-81b6-77d60adb755a",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
