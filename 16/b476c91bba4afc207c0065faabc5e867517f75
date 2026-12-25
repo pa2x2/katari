@@ -1,0 +1,21 @@
+website/src/pages/developers/source.astro
+  s_2030ef1c941076::t_e9dff471dbcca6 664-666
+website/src/pages/docs/first-steps.astro
+  s_2030ef1c941076::t_37655d11acd7aa 75-76,80-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "16b476c91bba4afc207c0065faabc5e867517f75",
+  "prompts": {},
+  "sessions": {
+    "s_2030ef1c941076": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "289e96d4-e45f-47f8-ae28-92627293838f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
