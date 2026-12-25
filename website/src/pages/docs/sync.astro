@@ -19,7 +19,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       </thead>
       <tbody>
         <tr><td>Library, categories, read state and reading progress</td> <td>Downloads</td></tr>
-        <tr><td>History and statistics</td> <td>Tracker logins and cookies</td></tr>
+        <tr><td>History and statistics</td> <td>Cookies and the app lock</td></tr>
         <tr><td>Profiles and merged entries</td> <td>Screen and storage settings</td></tr>
         <tr><td>Your settings, custom covers and fonts, subtitles and upscalers you added, extension repositories</td> <td>The device's own sync options</td></tr>
       </tbody>
@@ -37,9 +37,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     </p>
     <p>
       Settings you set from menus rather than Settings sync as groups, each with its own mark in its menu: <strong>Library sort</strong>,
-      <strong>Library filters</strong>, <strong>Chapter list defaults</strong> and <strong>Updates filters</strong> in the
-      <strong>Library</strong> area, and <strong>Source languages, pinned and hidden sources</strong> and <strong>Saved feeds</strong> in
-      the <strong>Browse</strong> area. With <strong>Saved feeds</strong> syncing, a feed opens where you left it on another device, and
+      <strong>Library filters</strong>, <strong>Chapter list defaults</strong>, <strong>Updates filters</strong> and
+      <strong>Upcoming categories</strong> in the <strong>Library</strong> area, and <strong>Source languages, pinned and hidden
+      sources</strong> and <strong>Saved feeds</strong> in the <strong>Browse</strong> area. With <strong>Saved feeds</strong> syncing, a feed opens where you left it on another device, and
       your devices show the feed you last picked.
     </p>
     <p>
@@ -86,13 +86,13 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       this device's library, or downloads the account's. <a href="#server-use">Sync or only back up</a> explains the other choice.
     </p>
     <p>
-      <PlatformLabel platform="Android" lead />Covers, fonts, subtitles and the first download wait for Wi-Fi unless
-      <strong>Use mobile data for covers, fonts, subtitles and first download</strong> is on. Changes sync on any network unless
+      <PlatformLabel platform="Android" lead />Covers, fonts, subtitles, upscalers and the first download wait for Wi-Fi unless
+      <strong>Use mobile data for covers, fonts, subtitles, models and first download</strong> is on. Changes sync on any network unless
       <strong>Use mobile data for changes</strong> is off.
     </p>
     <p>
       <PlatformLabel platform="Linux" lead />They wait for an unmetered network instead, and the switches are
-      <strong>Use metered networks for covers, fonts, subtitles and first download</strong> and <strong>Use metered networks for changes</strong>.
+      <strong>Use metered networks for covers, fonts, subtitles, models and first download</strong> and <strong>Use metered networks for changes</strong>.
       The system decides which connections are metered.
     </p>
     <p>
@@ -255,11 +255,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         </tr>
         <tr>
           <td><strong>First download waits for Wi-Fi</strong><PlatformLabel platform="Android" /></td>
-          <td>Connect to Wi-Fi, or turn on <strong>Use mobile data for covers, fonts, subtitles and first download</strong>.</td>
+          <td>Connect to Wi-Fi, or turn on <strong>Use mobile data for covers, fonts, subtitles, models and first download</strong>.</td>
         </tr>
         <tr>
           <td><strong>First download waits for an unmetered network</strong><PlatformLabel platform="Linux" /></td>
-          <td>Connect to an unmetered network, or turn on <strong>Use metered networks for covers, fonts, subtitles and first download</strong>.</td>
+          <td>Connect to an unmetered network, or turn on <strong>Use metered networks for covers, fonts, subtitles, models and first download</strong>.</td>
         </tr>
         <tr>
           <td>

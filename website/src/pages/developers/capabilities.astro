@@ -57,6 +57,31 @@ override suspend fun getChapter(uri: String): SEntryChapter? =
     }
 `;
 
+const resolveUri = `
+override fun getUriType(uri: String): EntryUriType =
+    if (uri.toHttpUrlOrNull()?.host == "shows.example") EntryUriType.Entry else EntryUriType.Unknown
+
+override suspend fun resolveUri(uri: String): ResolvedUri? {
+    val document = fetch(uri)
+    val show = SEntry.create().apply {
+        setUrlWithoutDomain(document.selectFirst("a.show")?.absUrl("href") ?: return null)
+        title = document.selectFirst("a.show")!!.text()
+        type = EntryType.ANIME
+    }
+    val episode = document.selectFirst("video[data-episode]")?.let { video ->
+        SEntryChapter.create().apply {
+            url = video.attr("data-episode")
+            name = ""
+        }
+    }
+    return ResolvedUri(show, episode)
+}
+
+override suspend fun getEntry(uri: String): SEntry? = resolveUri(uri)?.entry
+
+override suspend fun getChapter(uri: String): SEntryChapter? = resolveUri(uri)?.chapter
+`;
+
 const webPages = `
 class ExampleShows : EntryHttpSource(), WebPageSource {
     override fun webPageSpec(name: String) = WebPageSpec(url = "https://shows.example/")
@@ -110,6 +135,9 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
           <Member signature="fun getUriType(uri: String): EntryUriType" />
           <Member signature="suspend fun getEntry(uri: String): SEntry?" />
           <Member signature="suspend fun getChapter(uri: String): SEntryChapter?" />
+          <Member signature="suspend fun resolveUri(uri: String): ResolvedUri?">
+            Returns what the two above do, unless overridden.
+          </Member>
         </Members>
       </Member>
       <Member signature="interface MergedEntrySource : UnifiedSource">
@@ -202,8 +230,8 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
         or 15 from it. For sources that can take the load, such as your own server. A marker; there is nothing to implement.
       </Member>
       <Member signature="interface ChapterNumberRecognitionSource">
-        Katari reads chapter numbers from the names of chapters whose <code>chapterNumber</code> is -1. A marker; there is nothing to
-        implement.
+        Katari reads chapter numbers from the names of chapters whose <code>number</code> is unknown, as a new chapter's is. One set to
+        null stays without a number. A marker; there is nothing to implement.
       </Member>
       <Member signature="interface EmptyChapterListSource">
         An empty chapter list is accepted rather than treated as an error. A marker; there is nothing to implement.
@@ -238,17 +266,19 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
 
   <Task id="links" title="Opening links">
     <p>
-      When an address reaches Katari, such as one another app shares with it, Katari asks each <code>ResolvableSource</code> in turn:
+      When the user shares a link with Katari or pastes one into its search, Katari asks every <code>ResolvableSource</code> whether the
+      address is its own. If several say so, the user picks one. That source then returns what the address opens:
     </p>
     <ol>
       <li>
         <code>getUriType(uri)</code> answers quickly, without a request, whether the address belongs to the source:
-        <code>EntryUriType.Entry</code> for a title, <code>Chapter</code> for a chapter, or <code>Unknown</code>. The first source that
-        doesn't answer <code>Unknown</code> gets the address. An exception from any source stops the lookup with an error.
+        <code>EntryUriType.Entry</code> for a title, <code>Chapter</code> for a chapter, or <code>Unknown</code>. A source that throws
+        here is left out.
       </li>
       <li>
         <code>getEntry(uri)</code> returns the title, also for a chapter's address, where it is the title the chapter belongs to. Katari
-        stores it as returned, so fill in its <code>title</code>. Null means the address opens nothing.
+        stores it as returned, so fill in its <code>title</code>. Null means the address opens nothing. When this throws, the user sees the
+        error with <strong>Retry</strong>.
       </li>
       <li>
         For a chapter, <code>getChapter(uri)</code> returns it. Katari only uses its <code>url</code>, to find the chapter among the
@@ -257,6 +287,15 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
     </ol>
     <Snippet lang="kotlin" code={links} />
     <p>Here <code>refresh</code> fills in the title, along with the rest of the details.</p>
+    <p>
+      If the site answers both with one page, or its addresses don't say whether they lead to a title or a chapter, override
+      <code>resolveUri</code> to return the two together. Katari calls only <code>getUriType</code> and <code>resolveUri</code>, so
+      <code>getUriType</code> can then answer with either type:
+    </p>
+    <Snippet lang="kotlin" code={resolveUri} />
+    <p>
+      The chapter is found by its <code>url</code>, which must be the same as in the title's chapter list.
+    </p>
   </Task>
 
   <Task id="web-pages" title="Sites that need scripts">

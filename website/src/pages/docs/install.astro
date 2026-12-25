@@ -39,12 +39,16 @@ import Question from "../../guide/Question.astro";
   <Question id="updates" question="Does Katari update itself?">
     <p>Yes. When a new version is out, Katari offers to download and install it.</p>
     <PlatformAnswers>
-      <p slot="android">Both builds do. Android asks once for permission to let Katari install apps.</p>
+      <p slot="android">
+        Both builds do. Android asks once for permission to let Katari install apps. Katari also gets a message through Google when a new
+        version is out, so it can tell you while it's closed. Katari FOSS checks only while it's open.
+      </p>
       <p slot="linux">
         Katari writes the new version over its own AppImage, which keeps its file name, and asks you to restart. That
         needs the AppImage in a folder you can write to.
       </p>
     </PlatformAnswers>
+    <p>To stop the checks, turn off <strong>Check for updates automatically</strong> in <Path>Settings › About</Path>.</p>
   </Question>
 
   <Question id="data-folders" question="Where does Katari keep its data?" platform="Linux">

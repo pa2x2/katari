@@ -7,7 +7,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
   <main id="content" data-pagefind-body data-pagefind-filter="section:Privacy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 23 December 2026</p>
+    <p class="updated">Last updated 25 December 2026</p>
     <p>
       Katari keeps your library, reading and watching progress, history, downloads, backups and settings on your device.
       It has no accounts, and no server of its own that receives them. This page lists everything that leaves your
@@ -91,16 +91,17 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         Cookies they set stay on your device.
       </li>
       <li>
-        <strong>Sync</strong> sends your library, progress, history, settings and the subtitles you added only to the
-        <a href="/docs/sync-server/">sync server</a> you run yourself.
+        <strong>Sync</strong> sends your library, progress, history, statistics, settings, and the covers, fonts, subtitles
+        and upscalers you added only to the <a href="/docs/sync-server/">sync server</a> you sign in to. Your backups go there
+        too when you turn that on.
       </li>
       <li>
         <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
         <a href="#google-drive">Google Drive</a> below covers what Katari does with your Google account.
       </li>
       <li>
-        <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, asks GitHub for the newest
-        release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
+        <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, is on until you turn it off. It
+        asks GitHub for the newest release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
         GitHub too. Katari for Android as released on GitHub also has Google tell it when a new version comes out: once
         setup is finished, Google's Firebase Cloud Messaging gives the installation a random identifier and keeps it to
         deliver that message. Turning the switch off deletes it. Katari FOSS doesn't use it.
@@ -132,6 +133,11 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       </li>
       <li>
         <strong>Text recognition</strong> reads pages on the device, with models downloaded once from Hugging Face.
+      </li>
+      <li>
+        <strong>Image enhancement</strong> improves pictures on the device, with models downloaded from GitHub when you pick
+        them. With a <strong>Stable Diffusion WebUI</strong> server you set up, the pages it enhances go to that server, and
+        nothing is sent to it until you select <strong>Allow</strong>.
       </li>
       <li>
         <strong>Text to speech</strong> uses the voices your system provides. A network voice sends the text to its

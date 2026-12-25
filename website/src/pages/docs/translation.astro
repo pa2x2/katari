@@ -20,8 +20,8 @@ import Task from "../../guide/Task.astro";
 >
   <Task id="engine" title="Pick a translation engine" shot={{ image: translationEngines, alt: "The translation engines, each saying whether it is ready", caption: "Translation engine" }}>
     <p>
-      Under <strong>Playground</strong> in <Path>Settings › Translation</Path>, select the engine's name to pick another under <strong>Translation engine</strong>, and
-      the language on the right to choose the one to translate into. Select <strong>Save</strong> to keep them.
+      In <Path>Settings › Translation</Path>, pick one under <strong>Translation engine</strong>, and the language you read under
+      <strong>Translate into</strong>.
     </p>
     <table class="terms">
       <thead>
@@ -34,7 +34,7 @@ import Task from "../../guide/Task.astro";
         <tr><td><strong>LibreTranslate Server</strong></td> <td data-label="Runs">Over the network</td> <td data-label="Needs">A server URL, and an API key if the server asks</td></tr>
       </tbody>
     </table>
-    <p>To try the engine, type in the box under its name.</p>
+    <p>To try the engine, type in the box under <strong>Preview</strong> on the same screen.</p>
   </Task>
 
   <Task id="offline-translator" title="Set up Offline Translator" platform="Android">
@@ -70,8 +70,8 @@ import Task from "../../guide/Task.astro";
       device's text-to-speech voices.
     </p>
     <p>
-      Pick the speech engine, the voice and its pitch under <Path>Settings › Text to speech</Path>, and hear them with <strong>Play preview</strong>. A voice
-      that runs over the network asks first, with <strong>Use network voice?</strong>
+      Pick the speech engine, the voice, its speed and its pitch under <Path>Settings › Text to speech</Path>, and hear them with
+      <strong>Play preview</strong>. <strong>Speed</strong> goes from 0.25x to 3x, or as far as the speech engine can. A voice that runs over the network asks first, with <strong>Use network voice?</strong>
     </p>
   </Task>
 
@@ -110,7 +110,8 @@ import Task from "../../guide/Task.astro";
       <strong>Translate new chapters</strong> is
       <strong>Library</strong>, <strong>Always</strong> or <strong>Never</strong>: Library follows <strong>Translate new items</strong> in Settings,
       Always translates the series' new chapters and the ones you download, and Never translates none in the background. Always also sets
-      the series' <strong>Download new chapters</strong> to Always, so there is something to translate.
+      the series' <strong>Download new chapters</strong> to Always, so there is something to translate. If translation still needs
+      something, <strong>Before translating</strong> lists it when you pick Always.
     </p>
     <p>
       <Path>Settings › Translation › Series languages</Path> lists every series with its own languages, where you can return one or all of
@@ -121,8 +122,16 @@ import Task from "../../guide/Task.astro";
   <Task id="chapters" title="Translate whole chapters ahead" shot={{ image: beforeTranslating, alt: "What a chapter still needs before it can be translated, each with a button to fix it", caption: "Before translating" }}>
     <ol>
       <li>On a title's page, long-press chapters to select them and select <strong>Translate</strong>.</li>
-      <li><strong>Before translating</strong> lists anything still missing, each with a button to fix it. Then select <strong>Translate</strong>.</li>
+      <li>
+        <strong>Before translating</strong> lists anything still missing, each with a button to fix it. When the engine is in the way, it
+        also offers <strong>Use another translation engine</strong>. Then select <strong>Translate</strong>.
+      </li>
     </ol>
+    <p>
+      A chapter that fails gets a red mark in the list. Select it for the reason and what to do about it, such as
+      <strong>Retry</strong>, or <strong>Check key</strong> when the server refused your API key. The pages it finished are kept, and it goes
+      on from there.
+    </p>
     <p>
       Under <Path>Settings › Downloads › Auto-translate</Path>, Katari can translate downloaded chapters by itself, as they arrive and
       ahead of the one you're reading:

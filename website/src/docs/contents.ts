@@ -206,7 +206,7 @@ export const docs: Manual = {
         {
           slug: "troubleshooting",
           title: "Troubleshooting",
-          summary: "Cloudflare checks, missing extensions, video that won't play, stopped updates, failed installs.",
+          summary: "Cloudflare checks, missing extensions, video that won't play, stuck downloads, stopped updates, failed installs.",
           icon: help,
           related: ["docs/extension-compatibility/", "docs/library-updates/", "docs/video/", "docs/backups-and-storage/"],
         },

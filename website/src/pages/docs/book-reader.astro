@@ -49,7 +49,8 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       Arrow keys turn pages in the paged modes and scroll while scrolling. Page Up and Page Down turn pages, or move a screen while
       scrolling. Home and End go to the start and end of the chapter, N and P open the next and previous chapter, and Ctrl with +, - and 0
       changes the text size. Ctrl+F searches the chapter, Ctrl+Shift+F searches the book, and F3 steps through the matches. After a jump,
-      Alt+← or the mouse's back button returns to the previous position. Press F for full screen and ? to list every key.
+      Alt+← or the mouse's back button returns to the previous position. Ctrl+C copies the selected text and Escape clears the selection.
+      Tab shows the bars and moves through their buttons. Press F for full screen and ? to list every key.
     </p>
   </Task>
 
@@ -108,6 +109,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       between them. <strong>Search all chapters</strong> looks through the rest of the book, but only through downloaded chapters.
       In a book of one chapter it is <strong>Show all matches</strong>, a list of every match.
     </p>
+    <p>
+      Closing the search leaves you at the match. <strong>Return to previous position</strong> takes you back to where you were reading.
+    </p>
   </Task>
 
   <Task id="hide-text" title="Hide text that keeps repeating">
@@ -117,9 +121,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <li>Choose <strong>Hide</strong>, or <strong>Replace with</strong> and type the replacement.</li>
       <li>Under <strong>Applies to</strong>, pick <strong>This series</strong> or <strong>This source</strong>, and confirm.</li>
     </ol>
+    <p>The chapter changes at once, and the message that follows has <strong>Undo</strong>.</p>
     <p>
       Rules live under <Path>Settings › Readers › Book reader › Text rules</Path>, where you can switch them off, edit them, or add one
-      that matches a <strong>Regular expression</strong>.
+      that matches a <strong>Regular expression</strong>. <Path>⋮ › Text rules</Path> in the reader's settings opens the same list.
     </p>
   </Task>
 
@@ -130,7 +135,8 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   >
     <p>
       Select text for <strong>Copy</strong>, <strong>Listen</strong> and <strong>Translate</strong>. <strong>Listen</strong> reads the
-      selection aloud with the voice set under <Path>Settings › Text to speech</Path>. Katari doesn't read whole chapters aloud.
+      selection aloud with the voice, speed and pitch set under <Path>Settings › Text to speech</Path>. Katari doesn't read whole
+      chapters aloud.
     </p>
     <p>
       <PlatformLabel platform="Linux" lead />Listen speaks through Speech Dispatcher. Install the <code>speech-dispatcher</code> package and a
@@ -144,10 +150,14 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="one-book" title="Settings for one book, or for all">
     <p>
-      Anything you change in the reader's settings applies to the open book only, and a dot after the setting's name marks it, with
+      What you change in the reader's settings applies to the open book only, and a dot after the setting's name marks it, with
       <strong>Use your default</strong> at the end of its row. Change it under <Path>Settings › Readers › Book reader</Path> to set it for
       every book that hasn't changed it. In the reader's settings, <Path>⋮ › Default reader settings</Path> opens that screen and
       <Path>⋮ › Reset settings for this series</Path> drops this book's own choices, with <strong>Undo</strong> to bring them back.
+    </p>
+    <p>
+      To move the buttons in the bars or hide some, use <strong>Arrange tools</strong>, at the end of the <strong>Controls</strong> tab. It
+      works as in the <a href="/docs/comic-reader/#tools">comic reader</a> and applies to every book.
     </p>
     <Callout label="Shared by the profile">
       <p>Saved colours, imported fonts and text rules belong to the profile, so every book in it can use them.</p>

@@ -49,8 +49,10 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       </li>
       <li><strong>No Internet connection</strong> or <strong>Couldn't reach</strong> the site: check the connection, or try <strong>DNS over HTTPS (DoH)</strong> under <Path>Settings › Advanced</Path>.</li>
       <li>
-        <strong>Source not found</strong>: its extension is missing. Select the source's name on the title's page to install it from a store
-        that lists it, or to migrate the title.
+        <strong>Source not installed</strong>: its extension is missing or isn't trusted. The title's page has
+        <strong>Install extension</strong> or <strong>Trust extension</strong> in place of its main button, and the readers and the player
+        offer the same. If no store you added lists the extension, select the source's name on the title's page to add a store or migrate
+        the title.
       </li>
       <li>
         <strong>The source stopped responding</strong>, <strong>ran out of memory on this page</strong> or <strong>couldn't be
@@ -74,8 +76,7 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       Katari loads.
     </p>
     <p>
-      An installed extension marked <strong>Orphaned</strong> still works, but no store you've added lists it any more, so it gets no
-      updates. Uninstall it, or add its store again.
+      An installed extension marked <strong>No updates</strong> still works, but no store you've added lists it any more. Uninstall it, or add its store again.
     </p>
     <p>
       When two extensions provide the same source, only one of them is used. The other's page lists the source under
@@ -95,6 +96,31 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <li>
         <PlatformLabel platform="Android" lead />If <a href="/docs/video/#mpv-addon">the mpv add-on</a> is missing or out of date, its row under
         <Path>Settings › Players › Anime player</Path> says so and offers the fix.
+      </li>
+    </ul>
+  </Task>
+
+  <Task id="downloads" title="A download waits or fails">
+    <p><Path>More › Queues</Path> says what downloads are waiting for.</p>
+    <ul>
+      <li>
+        <PlatformLabel platform="Android" lead /><strong>Waiting for Wi-Fi</strong>: select <strong>Use mobile data</strong> to let the
+        downloads in the queue go ahead this once. To always allow it, switch off <strong>Only on Wi-Fi</strong> under
+        <Path>Settings › Downloads</Path>.
+      </li>
+      <li>
+        <PlatformLabel platform="Linux" lead /><strong>Waiting for an unmetered network</strong>: the system marks your connection as
+        metered. Select <strong>Use this network</strong> to go ahead this once, or switch off
+        <strong>Only on unmetered network</strong> under <Path>Settings › Downloads</Path>.
+      </li>
+      <li>
+        <strong>Waiting for the storage folder</strong>: the folder is gone, such as on a card you took out, or Katari can't save in it.
+        Downloads go on once it is back. To use another one, select <strong>Choose folder</strong>. See
+        <a href="/docs/backups-and-storage/#storage-folder">the storage folder</a>.
+      </li>
+      <li>
+        A failed download shows a red icon on its chapter. Select it for the reason, with <strong>Retry</strong> and
+        <strong>Cancel</strong>.
       </li>
     </ul>
   </Task>

@@ -47,15 +47,16 @@ import Task from "../../guide/Task.astro";
       <strong>Untrusted</strong> until you select the shield beside it and confirm with <strong>Trust</strong>.
     </p>
     <p>
-      That trust covers one version only, so each update of such an extension asks again. <Path>Settings › Advanced › Revoke trusted unknown
-      extensions</Path> takes it back from all of them.
+      That trust covers one version only, so each update of such an extension asks again. <Path>Settings › Advanced › Revoke trusted
+      extensions</Path> takes it back from all of them, and from extensions whose store you deleted.
     </p>
   </Task>
 
   <Task id="remove" title="Remove a store">
     <p>
-      In <Path>Browse › Extensions › ⋮ › Extension stores</Path>, select the delete button beside the store and confirm. Extensions you
-      installed from it keep working, but they show as <strong>Orphaned</strong> and get no more updates.
+      In <Path>Browse › Extensions › ⋮ › Extension stores</Path>, select the delete button beside the store and confirm. Tick
+      <strong>Uninstall them too</strong> to remove the extensions you installed from it as well. The ones you keep go on working, but they
+      show as <strong>No updates</strong> and get none.
     </p>
   </Task>
 </GuidePage>

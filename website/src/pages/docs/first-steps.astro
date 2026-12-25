@@ -2,6 +2,7 @@
 import globalSearch from "../../captures/global-search.png";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
+import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
 ---
 
@@ -24,7 +25,20 @@ import Task from "../../guide/Task.astro";
         <a href="#tabs">below</a>, then add a feed with <strong>+</strong> there.
       </li>
       <li>To search every source at once, type in the search field at the top of <strong>Browse</strong>.</li>
+      <li>
+        To open a title from its web address, paste the address into the same field. It opens when one of your sources is for that site.
+      </li>
     </ul>
+    <p><PlatformLabel platform="Android" lead />Sharing a link from another app to Katari opens it the same way.</p>
+    <p>
+      Films, books, galleries and other titles that are always one chapter or episode can open straight away when you pick them. Choose
+      between <strong>Open the content</strong> and <strong>Open the details</strong> under
+      <Path>Settings › Browse › Single titles</Path>, for all sources or for one.
+    </p>
+    <p>
+      <Path>Settings › Browse › Highest content rating</Path> hides titles rated above the one you pick from catalogs, feeds and search.
+      Titles their source doesn't rate still show.
+    </p>
   </Task>
 
   <Task id="library" title="Add it to your library">
@@ -37,6 +51,40 @@ import Task from "../../guide/Task.astro";
       of everything in your library arrive in the <strong>Updates</strong> tab; <a href="/docs/library-updates/">Library
       updates</a> explains when Katari checks.
     </p>
+    <p>
+      Katari warns when a title has the same name as one in your library, or one of its other names. To find more, turn on
+      <strong>Also compare descriptions and authors</strong> under <Path>Settings › Browse › Duplicate detection</Path>.
+    </p>
+    <p>
+      To remove a title, select <strong>In library</strong>. Katari asks first, and a box there also deletes the title's downloads.
+      Downloads another profile has too are kept.
+    </p>
+  </Task>
+
+  <Task id="title-page" title="Find your way around a title's page">
+    <p>
+      A narrow window splits the page into two tabs: <strong>Chapters</strong>, or <strong>Episodes</strong> for video, and
+      <strong>About</strong>. A wide window shows both side by side. What a page shows beyond the basics depends on what its source gives.
+    </p>
+    <ul>
+      <li>
+        <strong>About</strong> holds the description, your notes, genres, rating and reader counts, links to the title on other sites,
+        <strong>Related entries</strong> and the <a href="/docs/statistics/#title">time you spent</a> on it.
+      </li>
+      <li>
+        Select the other names under the title for <strong>Also known as</strong>, where you can search by a name, copy it, or show the
+        title under it with <strong>Set as display name</strong>.
+      </li>
+      <li>Volumes group their chapters. Select a volume to fold it away, or press and hold it to select all its chapters.</li>
+      <li>
+        A locked chapter says <strong>Locked</strong> or when it unlocks, and doesn't count as unread. Selecting it opens its page on the
+        source's site.
+      </li>
+      <li>
+        When a source mixes languages, the list starts with the ones you use sources in. The line under the chapter count names them and how
+        many are hidden; select it to choose.
+      </li>
+    </ul>
   </Task>
 
   <Task id="tabs" title="Show the Feeds, Translator, Statistics and Switch tabs">

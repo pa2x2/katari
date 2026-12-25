@@ -176,7 +176,10 @@ VideoStream(
           <Member signature="type: VideoStreamType = VideoStreamType.UNKNOWN">How the stream is delivered.</Member>
           <Member signature="mimeType: String? = null">The stream's format. The player uses it when it is set, and the type otherwise.</Member>
           <Member signature={`key: String = ""`}>Identifies the stream in the selection's <code>streamKey</code>.</Member>
-          <Member signature="height: Int? = null">The vertical resolution in pixels.</Member>
+          <Member signature="height: Int? = null">
+            The vertical resolution in pixels. Playback and downloads pick the quality the user chose by it, or by a resolution in
+            <code>label</code> when it is null.
+          </Member>
           <Member signature="bitrate: Long? = null">The average bitrate in bits per second.</Member>
           <Member signature="subtitles: List<VideoSubtitle> = emptyList()">Separate <a href="#subtitles">subtitle files</a>.</Member>
           <Member signature="audioTracks: List<VideoAudioTrack> = emptyList()">Separate <a href="#audio">audio</a>.</Member>

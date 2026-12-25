@@ -56,8 +56,9 @@ import Task from "../../guide/Task.astro";
     </p>
     <ul>
       <li>
-        Pick another <strong>Main title</strong> to take the cover and details from it. The merged entry keeps its name, notes, chapter
-        sort and filters, and update setting. Every title in the merge reads and plays with the main title's reader and player settings.
+        Pick another <strong>Main title</strong> to take the name, cover and details from it. The merged entry keeps a display name you
+        gave it, its notes, chapter sort and filters, and update setting. Every title in the merge reads and plays with the main title's
+        reader and player settings.
       </li>
       <li>
         The <strong>×</strong> button at the end of a title takes it out of the merge. Check <strong>Also remove from library</strong>
@@ -71,7 +72,8 @@ import Task from "../../guide/Task.astro";
       to discard the changes.
     </p>
     <p>
-      The link showing how many titles a merged entry has, such as 3 titles, opens <strong>Titles</strong>, which lists them and marks the <strong>Main</strong> one.
+      The number after the source's name on a merged entry's page, such as <strong>+2</strong>, says how many more titles it holds. Select
+      it to open <strong>Titles</strong>, which lists them and marks the <strong>Main</strong> one.
       Select a title to open it on its own, or <strong>Manage merge</strong> to change the merge. A title opened on its own shows
       <strong>In</strong> and the merged entry's name where <strong>In library</strong> would be, and selecting it opens the merged entry.
     </p>
@@ -82,6 +84,7 @@ import Task from "../../guide/Task.astro";
     <p>
       <strong>Unmerge</strong> in <strong>Manage merge</strong> splits the entry back into its titles straight away. Select
       <strong>Undo</strong> on the message that follows to merge the same titles again, in the same order and under the same main title.
+      Each title gets back the name and notes it had before the merge.
     </p>
     <p>Removing a merged entry from the library removes all of its titles together.</p>
   </Task>
@@ -126,23 +129,23 @@ import Task from "../../guide/Task.astro";
       </li>
       <li>Reading or marking a chapter in one version marks it in all of them.</li>
       <li>
-        Continue goes on after the last chapter you read, in your version where it has the chapter. When it doesn't, a note above the
-        button says which version Continue takes it from, and reading that chapter keeps you in your version.
+        <strong>Resume</strong> goes on after the last chapter you read, in your version where it has the chapter. When it doesn't, a note
+        above the button says which version it takes the chapter from, and reading that chapter keeps you in your version.
       </li>
       <li>
-        The header above the chapters names the version that goes furthest. Unfold it to see each version, how far it goes, when it last
-        got a chapter, and which one you are reading.
+        The heading above the chapters ends with how many versions there are, such as <strong>3 versions</strong>. Select it to see each
+        version, how far it goes, when it last got a chapter, and which one you are reading.
       </li>
       <li>Download amounts, such as the next 5, count each chapter once and download the copy its row shows.</li>
     </ul>
     <p>
       In a merge of parts, each title has a header with its chapter count and when it last got a chapter. Select a header to fold that
-      title away. When Continue moves on to the next part, a note above the button names it.
+      title away. When <strong>Resume</strong> moves on to the next part, a note above the button names it.
     </p>
     <Callout label="Failed refreshes">
       <p>
-        Refreshing carries on with the other titles. The failed title's header shows the error with WebView and Retry until a refresh of
-        it succeeds.
+        Refreshing carries on with the other titles. The failed one shows the error with WebView and Retry until a refresh of it
+        succeeds: in a merge of versions in the unfolded list of versions, and in a merge of parts on its own header.
       </p>
     </Callout>
     <ul>

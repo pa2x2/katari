@@ -154,8 +154,9 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
       kotlinx-datetime yourself with <code>compileOnly</code>, in the version above or older.
     </p>
     <p>
-      Of the SDK itself, use <code>eu.kanade.tachiyomi.source.*</code>, <code>eu.kanade.tachiyomi.network.*</code> and
-      <code>app.katari.book.api.*</code>. Its other packages, and libraries it depends on but that aren't listed above, such as logcat, are
+      Of the SDK itself, use <code>eu.kanade.tachiyomi.source.*</code>, <code>eu.kanade.tachiyomi.network.*</code>,
+      <code>eu.kanade.tachiyomi.util.*</code>, <code>tachiyomi.core.common.util.lang.*</code> and <code>app.katari.book.api.*</code>. Its
+      other packages, and libraries it depends on but that aren't listed above, such as logcat, are
       Katari's own code: they compile, but its release build may have removed or changed them, and the extension then fails with
       <code>NoClassDefFoundError</code> or <code>NoSuchMethodError</code> only in users' copies of Katari. On Linux, an Android class or
       member Katari doesn't provide there shows as <strong>Not on desktop yet</strong> instead. Log with <code>android.util.Log</code>.
@@ -182,6 +183,13 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
           </td>
         </tr>
         <tr>
+          <td><code>tachiyomix.migratorClass</code></td>
+          <td>
+            Optional. The class that <a href="/developers/source/#moving">moves library titles</a>, written like
+            <code>tachiyomi.extension.class</code>, with a public constructor that takes no arguments.
+          </td>
+        </tr>
+        <tr>
           <td><code>tachiyomix.contentWarning</code></td>
           <td>
             <code>0</code> for none, <code>1</code> when some titles are for adults only, <code>2</code> when all of them are. Any other
@@ -191,8 +199,7 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
         <tr>
           <td><code>android:label</code></td>
           <td>
-            The extension's name in the list, with a leading <code>Katari: </code>, <code>Tachiyomi: </code> or <code>K-Mihon: </code>
-            left out.
+            The extension's name in the list, with a leading <code>Katari: </code> or <code>Tachiyomi: </code> left out.
           </td>
         </tr>
         <tr>

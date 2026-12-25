@@ -61,7 +61,8 @@ const lnreader = extensionFamily("lnreader");
       <li><a href={sdkTree("sources/book-api")} {...leavesSite()}><code>book-api</code></a> describes books and their files.</li>
       <li>
         <a href={sdkTree("core/common")} {...leavesSite()}><code>core-common</code></a> holds the network client and what a source sends
-        requests with, as <a href="/developers/source/#network">Requests</a> lists.
+        requests with, as <a href="/developers/source/#network">Requests</a> lists, and the
+        <a href="/developers/media/#scrambled">image decoder</a>.
       </li>
     </ul>
     <p>
@@ -96,7 +97,8 @@ const lnreader = extensionFamily("lnreader");
   <Task id="trust" title="What users see before it runs">
     <p>
       An extension runs inside Katari with all of its access, so Katari checks every one before loading it. It is trusted straight away
-      when one of the keys its APK is signed with is the key of an extension store the user added. Otherwise the user has to trust it,
+      when one of the keys its APK is signed with is the key of an extension store the user added. If the user deletes that store, the
+      installed version stays trusted. Otherwise the user has to trust it,
       and Katari remembers that for this package, version code and key only, so each update asks again.
     </p>
     <p>

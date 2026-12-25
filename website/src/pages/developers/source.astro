@@ -97,16 +97,60 @@ private fun details(entry: SEntry, document: Document): SEntry =
     }
 `;
 
+const about = `
+// In details(), after what is above
+alternativeTitles = document.select(".other-names li").map { it.text() }
+contentRating = when (document.selectFirst(".age")?.text()) {
+    "All ages" -> EntryContentRating.EVERYONE
+    "13+" -> EntryContentRating.TEEN
+    "16+" -> EntryContentRating.MATURE
+    "18+" -> EntryContentRating.ADULTS
+    else -> null
+}
+readingMode = if (document.selectFirst(".tag-webtoon") != null) EntryReadingMode.LONG_STRIP else null
+rating = document.selectFirst(".stars")?.let { stars ->
+    EntryRating(
+        score = (stars.attr("data-average").toDouble() * 20).roundToInt(), // The site gives up to 5 stars
+        votes = stars.attr("data-votes").toIntOrNull(),
+    )
+}
+counts = EntryCounts(followers = document.selectFirst(".followers")?.attr("data-count")?.toLongOrNull())
+facts = document.select(".info tr").map { row ->
+    EntryFact(label = row.selectFirst("th")!!.text(), value = row.selectFirst("td")!!.text())
+}
+links = document.select(".official a").map { EntryLink(label = it.text(), url = it.absUrl("href")) }
+`;
+
 const chapters = `
 private fun chapters(document: Document): List<SEntryChapter> =
     document.select(".chapters li a").map { link ->
         SEntryChapter.create().apply {
             setUrlWithoutDomain(link.absUrl("href"))
             name = link.text()
+            number = link.attr("data-number").ifEmpty { null }
             dateUpload = link.selectFirst("time")?.attr("datetime")
                 ?.let { Instant.parse(it).toEpochMilli() } ?: 0L
         }
     }
+`;
+
+const singleTitle = `
+// In details(), for a site of films
+singleChapter = true
+length = document.selectFirst(".runtime")?.attr("data-minutes")?.toIntOrNull()
+    ?.let { EntryLength.Duration(it.minutes) }
+`;
+
+const locked = `
+// In chapters(), for each chapter's link
+access = when {
+    link.hasClass("free") -> ChapterAccess.Open
+    link.hasClass("bought") -> ChapterAccess.Unlocked
+    link.hasAttr("data-free-at") ->
+        ChapterAccess.Scheduled(Instant.parse(link.attr("data-free-at")).toEpochMilli())
+    else -> ChapterAccess.Locked
+}
+note = link.selectFirst(".price")?.text()
 `;
 
 const groups = `
@@ -192,6 +236,29 @@ override val client: OkHttpClient by lazy {
 }
 `;
 
+const migrators = `
+class ExampleComicsMigrators : SourceMigrators {
+    override fun createMigrators(): List<SourceMigrator> = listOf(NameOnlyAddresses())
+}
+
+// /comic/1234-name became /comic/name, and the Portuguese source became part of this one
+class NameOnlyAddresses : SourceMigrator {
+    override val version = 1
+    override val sourceId = 4316702938517726312L
+    override val fromSourceIds = setOf(7213094417702155803L)
+
+    override suspend fun migrate(entries: List<SourceMigrator.Entry>): List<SEntry?> =
+        entries.map { old ->
+            val address = old.entry.url.replace(Regex("/comic/[0-9]+-"), "/comic/")
+            if (old.sourceId == sourceId && address == old.entry.url) {
+                null
+            } else {
+                SEntry.create().apply { url = address }
+            }
+        }
+}
+`;
+
 const json = `
 private val json: Json by injectLazy()
 
@@ -229,10 +296,11 @@ private suspend fun search(url: String): SearchResponse {
     <Snippet lang="kotlin" code={head} />
     <ul>
       <li>
-        <code>lang</code> is a language code such as <code>en</code>, <code>pt-BR</code> or <code>zh-Hans</code>; <code>all</code> for a
-        source in several languages, or <code>other</code> for one in none. Users see sources in English, in the system's language and
-        under <code>all</code> at first, matched by the bare language code, so a <code>pt-BR</code> source starts hidden even on a system in
-        Brazilian Portuguese, and turn other languages on themselves.
+        <code>lang</code> is the source's language as a BCP 47 tag such as <code>en</code>, <code>pt-BR</code> or <code>zh-Hant</code>;
+        <code>mul</code> for a source in several languages, or <code>und</code> when the language isn't known or the content has no text.
+        The older <code>all</code> and <code>other</code> mean the same as these two. Users see sources in English, in the system's language
+        and in several languages at first, matched by the bare language code, so a <code>pt-BR</code> source starts hidden even on a system
+        in Brazilian Portuguese, and turn other languages on themselves.
       </li>
       <li>
         <code>supportedEntryTypes</code> comes from the optional <code>SourceMetadata</code> and tells Katari which kinds of title to expect
@@ -244,8 +312,8 @@ private suspend fun search(url: String): SearchResponse {
         number once, such as with this command, and never change it:
         <Snippet lang="shell" code={randomId} />
         <p>
-          Left out, it is made from the lowercased name, the language and <code>versionId</code>, and renaming the source would leave
-          library titles pointing at a source that no longer exists.
+          Left out, it is made from the lowercased name, <code>lang</code> and <code>versionId</code>, and changing any of them, even
+          <code>all</code> to <code>mul</code>, would leave library titles pointing at a source that no longer exists.
         </p>
         <p>
           Two sources with the same ID are the same source to Katari, even in different extensions, so a port of a Mihon source keeps
@@ -316,9 +384,16 @@ private suspend fun search(url: String): SearchResponse {
       </li>
       <li>
         <code>url</code> is the title's identity: Katari stores it with each library title and passes it back in every later call. Keep it
-        without the domain, so a site that moves only needs a new <code>baseUrl</code>, and never change its shape once published.
+        without the domain, so a site that moves only needs a new <code>baseUrl</code>, and never change its shape once published. If the site changes its
+        addresses, <a href="#moving">move the library titles</a> along.
       </li>
       <li>A listing needs only the title, address and cover. The rest comes from the details.</li>
+      <li>
+        Users limit what they see with <strong>Highest content rating</strong> under <Path>Settings › Browse</Path>. If the site can
+        filter by age, call <code>highestContentRating()</code> for each request and ask only for what it allows. Katari hides titles
+        whose <code>contentRating</code> is above the limit too, so set it here when the listing shows it. A title without one always
+        shows.
+      </li>
       <li>
         <code>applyTo</code> is the source's own function that turns filters into the site's parameters, as
         <a href="/developers/filters/">Filters</a> shows.
@@ -373,6 +448,78 @@ private suspend fun search(url: String): SearchResponse {
           <td data-label="Holds">The full address of wide art shown behind the title's header, or null.</td>
           <td data-label="When the details leave it empty">Keeps the old one.</td>
         </tr>
+        <tr>
+          <td><code>alternativeTitles</code></td>
+          <td data-label="Holds">Other names, such as translations and romanizations. Library search finds the title by them too.</td>
+          <td data-label="When the details leave it empty">Becomes empty.</td>
+        </tr>
+        <tr>
+          <td><code>language</code></td>
+          <td data-label="Holds">
+            The language the title is in here, as a tag like <code>lang</code>'s, or null when it has several, which its chapters then
+            tell apart.
+          </td>
+          <td data-label="When the details leave it empty">Becomes null.</td>
+        </tr>
+        <tr>
+          <td><code>originalLanguage</code></td>
+          <td data-label="Holds">The language it was first published in, or null.</td>
+          <td data-label="When the details leave it empty">Becomes null.</td>
+        </tr>
+        <tr>
+          <td><code>contentRating</code></td>
+          <td data-label="Holds">
+            <code>EntryContentRating.EVERYONE</code>, <code>TEEN</code>, <code>MATURE</code> or <code>ADULTS</code>, or null when the site
+            doesn't say.
+          </td>
+          <td data-label="When the details leave it empty">Keeps the old one.</td>
+        </tr>
+        <tr>
+          <td><code>readingMode</code></td>
+          <td data-label="Holds">
+            <code>EntryReadingMode.RIGHT_TO_LEFT</code>, <code>LEFT_TO_RIGHT</code> or <code>LONG_STRIP</code>, or null. The comic reader
+            opens the title this way until the user picks a reading mode for it.
+          </td>
+          <td data-label="When the details leave it empty">Keeps the old one.</td>
+        </tr>
+        <tr>
+          <td><code>rating</code></td>
+          <td data-label="Holds">
+            <code>EntryRating(score, votes = null)</code>, with the score from 0 to 100 whatever the site's own scale. Katari shows it out
+            of 10.
+          </td>
+          <td data-label="When the details leave it empty">Becomes null.</td>
+        </tr>
+        <tr>
+          <td><code>counts</code></td>
+          <td data-label="Holds"><code>EntryCounts(views = null, likes = null, followers = null)</code>. Leave out what the site doesn't give.</td>
+          <td data-label="When the details leave it empty">Each count left out is cleared.</td>
+        </tr>
+        <tr>
+          <td><code>facts</code></td>
+          <td data-label="Holds">
+            A list of <code>EntryFact(label, value)</code> for anything else the site says, such as the publisher, shown in this order.
+          </td>
+          <td data-label="When the details leave it empty">Becomes empty.</td>
+        </tr>
+        <tr>
+          <td><code>links</code></td>
+          <td data-label="Holds">
+            A list of <code>EntryLink(label, url, language = null)</code> to pages about the title on other sites. Only
+            <code>http</code> and <code>https</code> addresses show.
+          </td>
+          <td data-label="When the details leave it empty">Becomes empty.</td>
+        </tr>
+        <tr>
+          <td><code>singleChapter</code></td>
+          <td data-label="Holds"><code>true</code> for a <a href="#single-titles">title of one chapter</a>.</td>
+          <td data-label="When the details leave it empty">Becomes <code>false</code>.</td>
+        </tr>
+        <tr>
+          <td><code>length</code></td>
+          <td data-label="Holds">How long a <a href="#single-titles">title of one chapter</a> is, or null.</td>
+          <td data-label="When the details leave it empty">Keeps the old one.</td>
+        </tr>
         <tr><td><code>status</code></td> <td data-label="Holds">One of the constants below.</td> <td data-label="When the details leave it empty">Becomes unknown.</td></tr>
         <tr>
           <td><code>updateStrategy</code></td>
@@ -396,13 +543,15 @@ private suspend fun search(url: String): SearchResponse {
     </table>
     <p>
       <code>status</code> is <code>SEntry.UNKNOWN</code>, <code>ONGOING</code>, <code>COMPLETED</code>, <code>LICENSED</code>,
-      <code>PUBLISHING_FINISHED</code>, <code>CANCELLED</code>, <code>ON_HIATUS</code> or <code>UPCOMING</code> for a title announced
-      but not out yet. Katari sets <code>initialized</code> itself.
+      <code>PUBLISHING_FINISHED</code>, <code>CANCELLED</code>, <code>ON_HIATUS</code>, <code>UPCOMING</code> for a title announced
+      but not out yet, or <code>DROPPED</code> for one the source stopped releasing while it goes on elsewhere. Katari sets <code>initialized</code> itself.
     </p>
     <p>
       Start from a copy of the title Katari passes in, as the snippet does. The details then keep its <code>memo</code> and whatever the
       page doesn't show again.
     </p>
+    <p>What else the site says about a title goes in the same place:</p>
+    <Snippet lang="kotlin" code={about} />
   </Task>
 
   <Task id="chapters" title="Chapters">
@@ -419,17 +568,28 @@ private suspend fun search(url: String): SearchResponse {
         The release time as the site words it, such as <code>3 days ago</code> or <code>Spring 2024</code>, for a chapter whose date
         can't be read. It is shown in place of the date, so leave it null whenever <code>dateUpload</code> is set.
       </Member>
-      <Member signature="var chapterNumber: Double">
-        <code>-1.0</code> when unknown. Add <code>ChapterNumberRecognitionSource</code> to the source to let Katari read unknown numbers
-        from the chapters' names.
+      <Member signature="var number: String?">
+        The number as the site writes it, such as <code>12</code>, <code>12.5</code> or <code>12a</code>, which sorts after 12. Null
+        means the chapter has none, such as a side story. A new chapter holds <code>SEntryChapter.UNKNOWN_NUMBER</code>, so leave it
+        alone when the site doesn't say, and add <code>ChapterNumberRecognitionSource</code> to the source to let Katari read unknown
+        numbers from the chapters' names. It replaces <code>chapterNumber</code>, which is deprecated.
       </Member>
-      <Member signature="var scanlator: String?">
-        The team, translator or provider that released it, or null. Users can filter chapters by it.
+      <Member signature="var scanlators: List<String>">
+        The teams, translators or providers that released it. Users can filter chapters by each one. The older <code>scanlator</code>
+        holds one name.
+      </Member>
+      <Member signature="var language: String?">
+        The chapter's language, as a tag like <code>lang</code>'s, for a title whose chapters come in several, or null for the title's own.
+        Users choose which of a title's languages they see, and start with those they use sources in. Give each language's copy of a
+        chapter its own <code>url</code>.
       </Member>
       <Member signature="var summary: String?">A short synopsis, shown under the chapter's name, or null.</Member>
       <Member signature="var previewUrl: String?">
         The full address of a still or preview image, shown at the start of the chapter's row, or null. It is loaded with the
         source's <code>headers</code>.
+      </Member>
+      <Member signature="var previewAspectRatio: Float?">
+        The preview's width divided by its height, such as <code>5f / 7f</code>, from 0.5 to 2. Null shows it in a 16:9 frame.
       </Member>
       <Member signature="var kind: ChapterKind">
         <code>REGULAR</code>, the default, or <code>FILLER</code> for a chapter or episode outside the main story. Users can hide
@@ -437,6 +597,18 @@ private suspend fun search(url: String): SearchResponse {
       </Member>
       <Member signature="var group: String?">
         The key of the volume or other part of the story the chapter belongs to, or null. See <a href="#groups">Chapter groups</a>.
+      </Member>
+      <Member signature="var access: ChapterAccess">
+        Whether the chapter can be read now, <code>ChapterAccess.Open</code> unless set. See <a href="#locked">Locked chapters</a>.
+      </Member>
+      <Member signature="var note: String?">
+        A few words shown on a line of their own with the chapter, such as its price, or null.
+      </Member>
+      <Member signature="var hasMusic: Boolean">
+        <code>true</code> marks a comic chapter that plays <a href="/developers/media/#music">music</a>.
+      </Member>
+      <Member signature="var counts: ChapterCounts">
+        <code>ChapterCounts(views = null, likes = null)</code>. A refresh replaces both.
       </Member>
       <Member signature="var memo: JsonObject">For the source's own use, stored and passed back with the chapter.</Member>
     </Members>
@@ -449,6 +621,51 @@ private suspend fun search(url: String): SearchResponse {
         really have none adds <code>EmptyChapterListSource</code>.
       </p>
     </Callout>
+  </Task>
+
+  <Task id="single-titles" title="Titles of one chapter">
+    <p>
+      A film, a gallery or a single book never gets a second chapter. Set <code>singleChapter</code> on it, and Katari presents it as one
+      thing instead of a list with one row:
+    </p>
+    <Snippet lang="kotlin" code={singleTitle} />
+    <ul>
+      <li>
+        Opening the title opens its content at once, unless the user picked <strong>Open the details</strong> for
+        <strong>Single titles</strong>. Set <code>singleChapter</code> in listings too, so this works before the details load.
+      </li>
+      <li><code>refresh</code> still returns the one chapter, whose name isn't shown.</li>
+      <li>
+        <code>length</code> is <code>EntryLength.Duration</code>, a <code>kotlin.time.Duration</code>, or
+        <code>EntryLength.Pages(count)</code>. It shows on the title's cover in lists.
+      </li>
+      <li>Leave <code>singleChapter</code> alone for a series with one chapter so far. A title that turns out to have more shows as a series.</li>
+    </ul>
+  </Task>
+
+  <Task id="locked" title="Locked chapters">
+    <p>
+      List the chapters the user can't read yet along with the others, and say so in <code>access</code>:
+    </p>
+    <Snippet lang="kotlin" code={locked} />
+    <Members>
+      <Member signature="data object Open : ChapterAccess">Free to read.</Member>
+      <Member signature="data object Unlocked : ChapterAccess">
+        Unlocked through the user's account on the site, such as bought. It reads like an open chapter.
+      </Member>
+      <Member signature="data object Locked : ChapterAccess">Needs unlocking on the site first, such as by paying.</Member>
+      <Member signature="class Scheduled(unlockAt: Long) : ChapterAccess">
+        Opens on its own at <code>unlockAt</code>, in milliseconds since 1970. Katari checks a library title again once that
+        time comes.
+      </Member>
+    </Members>
+    <p>
+      Locked and scheduled chapters show with a lock, aren't counted as unread and aren't downloaded, and the readers and the player
+      skip them. Selecting one opens its page in <strong>WebView</strong>, and Katari refreshes the title when the user comes back. That
+      needs <code>getChapterUrl</code>, so a source that doesn't extend <code>EntryImageHttpSource</code> adds
+      <a href="/developers/capabilities/#list"><code>ChapterWebViewSource</code></a>. Once a refresh finds the chapter open, it arrives
+      as a new one.
+    </p>
   </Task>
 
   <Task id="groups" title="Chapter groups">
@@ -471,7 +688,7 @@ private suspend fun search(url: String): SearchResponse {
       <li>Katari reads <code>chapterGroups</code> only when <code>fetchChapters</code> asked for chapters.</li>
     </ul>
     <p>
-      A group is a part of the story. A translation team, branch or dub is the chapter's <code>scanlator</code> instead, and a part
+      A group is a part of the story. A translation team, branch or dub is one of the chapter's <code>scanlators</code> instead, and a part
       with a page and details of its own is a title of its own, offered through a <a href="#merged">merged entry</a>.
     </p>
   </Task>
@@ -537,6 +754,47 @@ private suspend fun search(url: String): SearchResponse {
       </li>
       <li>Each season keeps the name you list it under, such as <strong>Season 1</strong>, even if its own page names the show.</li>
       <li>An empty list counts as an error, so a page that fails to load can't empty the merge.</li>
+    </ul>
+  </Task>
+
+  <Task id="moving" title="Moving library titles">
+    <p>
+      When a site changes its addresses, or several of your sources become one, titles already in libraries still have the old address
+      or belong to the old source. A <code>SourceMigrator</code> tells Katari where each of them is now:
+    </p>
+    <Snippet lang="kotlin" code={migrators} />
+    <p>
+      Name the class that lists them in the manifest's <a href="/developers/project/#manifest"><code>tachiyomix.migratorClass</code></a>.
+      Katari runs the migrators after the extension is installed or updated, when the app starts and after a backup is restored.
+      Reading progress and downloads move along, and the user gets a notification with the titles that moved.
+    </p>
+    <Members>
+      <Member signature="val version: Int">
+        Starts at 1 and grows with every migrator you add, across all of the extension's sources. Each title goes through every version
+        once, in order.
+      </Member>
+      <Member signature="val sourceId: Long">
+        The source the titles move into, which must be one of the extension's own. Its own titles are always offered.
+      </Member>
+      <Member signature="val fromSourceIds: Set<Long>">
+        Other sources whose titles move into it, such as ones the extension no longer has. Empty unless overridden. Katari leaves out a
+        source another installed extension provides.
+      </Member>
+      <Member signature="suspend fun migrate(entries: List<Entry>): List<SEntry?>">
+        Returns one result for each title, in the same order: the title it becomes, of which only <code>url</code> is required, or null
+        to leave it as it is. When it throws, the titles stay as they were until the app starts again.
+      </Member>
+    </Members>
+    <ul>
+      <li>
+        Never change a migrator once published, since titles that went through it aren't offered to it again. Add a new one with a higher
+        version, and keep returning the old ones from <code>createMigrators</code> for users who skipped a release.
+      </li>
+      <li>Titles from a restored backup are offered again, so return null for one that already has its new address.</li>
+      <li>
+        Titles that end up the same, or the same as one already in the library, are joined. A chapter read in either stays read, and
+        their categories are combined.
+      </li>
     </ul>
   </Task>
 

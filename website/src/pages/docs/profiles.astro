@@ -18,6 +18,9 @@ import Task from "../../guide/Task.astro";
       <li>Open <Path>Settings › Profiles</Path>.</li>
       <li>Select <strong>+</strong> (<strong>Add profile</strong>), give it a <strong>Name</strong>, and confirm.</li>
     </ol>
+    <p>
+      A new profile starts with its sources turned off. Switch to it and turn on the ones it should use in <strong>Browse</strong>.
+    </p>
     <p>On the same screen, each profile's <strong>⋮</strong> menu has <strong>Rename</strong>, and <strong>Archive</strong> puts away the ones you don't use.</p>
   </Task>
 
@@ -83,14 +86,22 @@ import Task from "../../guide/Task.astro";
     <ol>
       <li>In the library, select the titles, then choose <Path>More › Move to profile</Path>.</li>
       <li>Pick the profile, unlocking it if it asks, and a category there.</li>
-      <li>If the other profile already has a title, choose to overwrite it, remove yours, or leave it.</li>
+      <li>
+        If the other profile already has a title, Katari shows how far each copy is. Keep that profile's copy, replace it with yours, or
+        choose <strong>Don't move it</strong>.
+      </li>
     </ol>
   </Task>
 
   <Task id="delete" title="Delete a profile">
-    <p>Archive it first; an archived profile's <strong>⋮</strong> menu has <strong>Delete</strong>. Deleting removes everything in that profile for good.</p>
-    <Callout label="Can't archive">
-      <p>The profile you're using and the Default profile can't be archived.</p>
+    <p>
+      Choose <strong>Delete</strong> in the profile's <strong>⋮</strong> menu under <Path>Settings › Profiles</Path>. Its library, history,
+      statistics and settings are gone for good, and while it syncs, on your other devices too. Downloads another profile has as well
+      stay. <strong>Archive instead</strong> puts the profile away and keeps everything in it.
+    </p>
+    <p>Archiving or deleting the profile you're in switches Katari to the default profile first.</p>
+    <Callout label="The default profile">
+      <p>The default profile can't be archived or deleted.</p>
     </Callout>
   </Task>
 </GuidePage>

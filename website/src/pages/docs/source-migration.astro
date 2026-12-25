@@ -28,6 +28,10 @@ import Task from "../../guide/Task.astro";
         Check the matches and select <strong>Migrate</strong>.
       </li>
     </ol>
+    <p>
+      When none of the matches for a title is right, select its replacement to open <strong>Choose replacement</strong>, then
+      <strong>Search manually</strong>.
+    </p>
     <p>You can also select titles in the library and choose <Path>More › Migrate</Path>.</p>
   </Task>
 
@@ -37,7 +41,10 @@ import Task from "../../guide/Task.astro";
         <strong>Chapters</strong> or <strong>Episodes</strong>, called <strong>Items</strong> when you move several titles: which ones
         you've read, and your bookmarks.
       </li>
-      <li><strong>Categories</strong>, a <strong>Custom cover</strong> and <strong>Notes</strong>, when the title has them.</li>
+      <li>
+        <strong>Categories</strong>, a <strong>Custom cover</strong>, <strong>Notes</strong> and a <strong>Display name</strong> you gave it,
+        when the title has them.
+      </li>
     </ul>
     <p>Every migration starts with all of these ticked. The time you spent reading or watching moves to the new title as well.</p>
     <Callout label="Downloads" tone="warning">
@@ -46,6 +53,20 @@ import Task from "../../guide/Task.astro";
         several titles, is on from the start. Turn it off to keep the old source's downloads.
       </p>
     </Callout>
+  </Task>
+
+  <Task id="extension-moves" title="When an extension moves your titles">
+    <p>
+      Some extensions know where a site's titles went when it changed its addresses. After such an extension updates, Katari moves the
+      titles in your library by itself, with your progress and downloads. A notification says how many moved and opens the list.
+    </p>
+    <ul>
+      <li>
+        <strong>Joined</strong> marks a title that was already in your library at its new place. The two are one now, and a chapter read in
+        either stays read.
+      </li>
+      <li><strong>Not moved</strong> marks one that couldn't move. Katari tries again the next time it starts.</li>
+    </ul>
   </Task>
 
   <Task id="katari" title="Comics, video, books and merged entries">

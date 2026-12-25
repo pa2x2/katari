@@ -1,0 +1,165 @@
+---
+import GuidePage from "../../../guide/GuidePage.astro";
+import Snippet from "../../../guide/Snippet.astro";
+import Task from "../../../guide/Task.astro";
+
+// This page moves extensions from one release to the next, so it names both versions itself rather than following the
+// newest SDK as the other extension pages do.
+
+const build = `
+  defaultConfig {
+-     versionCode = 16
+-     versionName = "5.1.0"
++     versionCode = 17
++     versionName = "5.2.0"
+  }
+
+  dependencies {
+-     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.1.1")
++     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.2.0")
+  }
+`;
+
+const number = `
+  SEntryChapter.create().apply {
+      url = link.attr("href")
+      name = link.text()
+-     chapterNumber = link.attr("data-number").toDoubleOrNull() ?: -1.0
++     number = link.attr("data-number").ifEmpty { SEntryChapter.UNKNOWN_NUMBER }
+-     scanlator = teams.joinToString()
++     scanlators = teams
+  }
+`;
+
+const receiver = `
+  fun ChapterDto.toChapter() = SEntryChapter.create().apply {
+      url = "/read/$slug"
+-     name = "Chapter $number"
++     name = "Chapter \${this@toChapter.number}"
+  }
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="upgrade/5.2"
+  lead="SDK 5.2 lets a source say more about its titles and chapters: films and other titles of one chapter, other names, age ratings, languages, locked chapters and music. Everything from 5.1 stays, and the build is the same but for the version. Katari loads 5.2 extensions from Android app 3.15.0 and desktop app 1.12.0 on."
+>
+  <Task id="when" title="Decide when to move">
+    <p>
+      Katari 3.15.0 and desktop 1.12.0 load extensions built with 5.0, 5.1 and 5.2 alike. Older Katari doesn't load 5.2 and hides an
+      extension built with it from its store list, so the people who haven't updated Katari don't get that release.
+    </p>
+    <p>Move when you want something from <a href="#new">what 5.2 adds</a>. Until then the extension can stay on 5.1 or 5.0.</p>
+  </Task>
+
+  <Task id="build" title="Build against 5.2">
+    <p>
+      Move the SDK to <code>sdk-5.2.0</code> and start the release count over at <code>5.2.0</code>, as
+      <a href="/developers/project/#versions">Version numbers</a> describes. The Gradle wrapper and plugins stay as they were for 5.1:
+      Gradle 9.9.4, Android Gradle Plugin 9.5.3 and the Kotlin 2.5.0 serialization plugin. From 5.0, follow
+      <a href="/developers/upgrade/5.1/#build">Build against 5.1</a> first.
+    </p>
+    <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
+    <p>
+      In your store's index, set the extension's <code>extensionLib</code> to <code>"5.2"</code> along with its new version, as
+      <a href="/developers/store/#index">The index</a> describes.
+    </p>
+  </Task>
+
+  <Task id="compile-errors" title="Fix what no longer compiles">
+    <p>
+      Nothing was removed. The one thing that can stop the build is a source with a method of its own named like a new one, such as
+      <code>resolveUri</code> in a <code>ResolvableSource</code> or <code>musicRequest</code> in a comic source. Rename it, or make it
+      override the new one.
+    </p>
+  </Task>
+
+  <Task id="warnings" title="Replace what is deprecated">
+    <p>
+      <code>chapterNumber</code> still works, but the compiler warns about it. Set <code>number</code> to the text the site shows, which
+      keeps a number like <code>12a</code>. <code>scanlator</code> gives no warning, but it holds a single name:
+      <code>scanlators</code> lets users filter by each team of a joint release. More in
+      <a href="/developers/source/#chapters">Chapters</a>.
+    </p>
+    <Snippet lang="kotlin" code={number} diff />
+  </Task>
+
+  <Task id="behaviour" title="Check what still compiles">
+    <p>
+      Inside <code>SEntryChapter.create().apply {"{ … }"}</code>, a name that is also a property of the chapter means the chapter's. 5.2
+      adds names such as <code>number</code>, <code>language</code>, <code>note</code> and <code>counts</code>, so code that read a field
+      of that name from your own class now reads the chapter's, which isn't set yet. In a string that compiles without an error, and here
+      every chapter would be named <code>Chapter nan</code>. Say whose field you mean:
+    </p>
+    <Snippet lang="kotlin" code={receiver} diff />
+    <p>
+      The same goes for <code>SEntry</code> and its new <code>rating</code>, <code>language</code>, <code>counts</code>,
+      <code>facts</code>, <code>links</code> and <code>length</code>. Local variables and parameters aren't affected.
+    </p>
+    <p>
+      If the source leaves its <code>id</code> out, keep its <code>lang</code> as it is. <code>all</code> and <code>other</code> still
+      work, and changing them to <code>mul</code> or <code>und</code> would change the ID, as
+      <a href="/developers/source/#base-class">The source class</a> describes.
+    </p>
+  </Task>
+
+  <Task id="new" title="Use what 5.2 adds">
+    <table class="terms">
+      <thead>
+        <tr><th>To</th> <th>Use</th> <th>More in</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Open films, galleries and single books at once, with their length on the cover</td>
+          <td data-label="Use"><code>singleChapter</code>, <code>length</code></td>
+          <td data-label="More in"><a href="/developers/source/#single-titles">Titles of one chapter</a></td>
+        </tr>
+        <tr>
+          <td>Give a title's other names, languages, age rating, reading mode, score, counts, facts and links</td>
+          <td data-label="Use">The new fields of <code>SEntry</code></td>
+          <td data-label="More in"><a href="/developers/source/#details">Details</a></td>
+        </tr>
+        <tr>
+          <td>Ask the site only for what the user's age limit allows</td>
+          <td data-label="Use"><code>highestContentRating()</code></td>
+          <td data-label="More in"><a href="/developers/source/#listings">Popular, latest and search</a></td>
+        </tr>
+        <tr>
+          <td>List paid and early chapters with a lock</td>
+          <td data-label="Use"><code>access</code>, <code>note</code></td>
+          <td data-label="More in"><a href="/developers/source/#locked">Locked chapters</a></td>
+        </tr>
+        <tr>
+          <td>Tell apart the languages of a title's chapters</td>
+          <td data-label="Use"><code>language</code> on chapters</td>
+          <td data-label="More in"><a href="/developers/source/#chapters">Chapters</a></td>
+        </tr>
+        <tr>
+          <td>Move library titles when a site changes its addresses or sources become one</td>
+          <td data-label="Use"><code>SourceMigrators</code></td>
+          <td data-label="More in"><a href="/developers/source/#moving">Moving library titles</a></td>
+        </tr>
+        <tr>
+          <td>Play music with a comic's pages</td>
+          <td data-label="Use"><code>musicKey</code>, <code>musicRequest</code></td>
+          <td data-label="More in"><a href="/developers/media/#music">Music</a></td>
+        </tr>
+        <tr>
+          <td>Put scrambled pictures back in order, AVIF and JPEG XL included</td>
+          <td data-label="Use"><code>ImageDecoder</code></td>
+          <td data-label="More in"><a href="/developers/media/#scrambled">Scrambled images</a></td>
+        </tr>
+        <tr>
+          <td>Find the title and the chapter of a link with one request</td>
+          <td data-label="Use"><code>resolveUri</code></td>
+          <td data-label="More in"><a href="/developers/capabilities/#links">Opening links</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </Task>
+
+  <p>
+    The <a href="/developers/sdk-changelog/#5.2.0">SDK changelog</a> lists every change in 5.2.
+  </p>
+</GuidePage>

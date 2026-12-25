@@ -32,6 +32,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       end of the row, hands it back to the mode every other title uses, which you set under
       <Path>Settings › Readers › Manga reader › Default reading mode</Path>. It starts as <strong>Paged (right to left)</strong>.
     </p>
+    <p>
+      Some sources suggest a mode for a title, such as Long strip for a webtoon. The title then opens in that mode, tagged
+      <strong>source</strong>, instead of your default. You can still pick another, and the button at the end of the row is then
+      <strong>Use the source's suggestion</strong>.
+    </p>
   </Task>
 
   <Task id="turning-pages" title="Turn pages">
@@ -54,8 +59,8 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       covers the book reader too.
     </p>
     <p>
-      <PlatformLabel platform="Android" lead />To turn pages with the volume keys, switch on <strong>Volume keys</strong> under <Path>Settings › Readers › Manga reader</Path>,
-      in the Navigation group. They don't turn pages while the menus are showing.
+      <PlatformLabel platform="Android" lead />To turn pages with the volume keys, switch on <strong>Volume keys</strong> in the
+      <strong>Controls</strong> tab of the reader's settings. They don't turn pages while the menus are showing.
     </p>
     <p>
       The slider in the bottom bar jumps to any page, with <strong>Previous chapter</strong> and <strong>Next chapter</strong> on either
@@ -71,7 +76,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       Double-click to zoom and right-click for the page's actions. The wheel moves through the pages, but scrolls a zoomed page first, and
       Ctrl with the wheel or a touchpad pinch zooms. In the paged modes, a sideways swipe on the touchpad turns one page.
     </p>
-    <p>Press F for full screen and ? to list every key.</p>
+    <p>
+      Press Tab to show the bars and move through their buttons, and Escape to put the bars away. Press F for full screen and ? to list
+      every key.
+    </p>
     <WideShots
       shots={[
         {
@@ -116,10 +124,21 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="auto-scroll" title="Scroll on its own">
     <p>
-      Switch on <strong>Enable auto-scroll</strong> under <Path>Settings › Readers › Manga reader</Path>. Long strip then has a button in
-      its bar that starts and stops it. <strong>Default auto-scroll speed</strong> sets where it starts.
+      In Long strip, switch on <strong>Enable auto-scroll</strong> in the <strong>Controls</strong> tab of the reader's settings. The
+      bottom bar then has a button that starts and stops it. <strong>Auto-scroll speed</strong>, below the switch, sets how fast it goes.
     </p>
     <p><PlatformLabel platform="Android" lead />While it runs, volume up slows it down and volume down speeds it up.</p>
+  </Task>
+
+  <Task id="music" title="Chapter music">
+    <p>
+      Some sources give chapters music, and a note after a chapter's name marks them. A track plays while you read the pages it belongs to.
+      The music button in the bottom bar turns it off or on for this title. <strong>Music volume</strong>, in the <strong>Reading</strong>
+      tab, sets how loud it is.
+    </p>
+    <p>
+      To read every title without music, switch off <strong>Chapter music</strong> under <Path>Settings › Readers › Manga reader</Path>.
+    </p>
   </Task>
 
   <Task id="page-actions" title="Save, share or use a page as cover">
@@ -131,18 +150,37 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     </p>
   </Task>
 
+  <Task id="tools" title="Arrange the buttons">
+    <p>
+      The buttons in the bars can go where you want them. Press and hold one, or right-click it on Linux, to open
+      <strong>Arrange tools</strong>, which is also in the ⋮ menu and at the end of the <strong>Controls</strong> tab.
+    </p>
+    <ul>
+      <li>
+        Drag a button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>. On Android, press and
+        hold it first.
+      </li>
+      <li><strong>Show tool names</strong> puts a name under each button in the bottom bar.</li>
+      <li><strong>Reset</strong> brings back the arrangement Katari starts with.</li>
+    </ul>
+    <p>
+      <strong>Settings</strong> always stays in one of the bars. Buttons that don't fit in the bottom bar show in the ⋮ menu. The
+      arrangement applies to every title. The book reader and the video player each have their own, arranged the same way.
+    </p>
+  </Task>
+
   <Task id="one-title" title="Settings for one title, or for all">
     <p>
-      Anything you change in the reader's settings applies to the open title only, and a dot after the setting's name marks it, with
+      What you change in the reader's settings applies to the open title only, and a dot after the setting's name marks it, with
       <strong>Use your default</strong> at the end of its row. Change the same setting under <Path>Settings › Readers › Manga reader</Path>
       to set it for every title that hasn't changed it. In the reader's settings, <Path>⋮ › Default reader settings</Path> opens that
       screen and <Path>⋮ › Reset settings for this series</Path> drops this title's own choices, with <strong>Undo</strong> to bring them
       back.
     </p>
-    <Callout label="Only in Settings">
+    <Callout label="Not only this title">
       <p>
-        Auto-scroll, skipping read, filtered or duplicate chapters, and on Android the volume keys, are set for all titles at once, under
-        <Path>Settings › Readers › Manga reader</Path>.
+        A few rows in the reader's settings reach further and say so under their name, such as <strong>For every manga</strong> under
+        <strong>Arrange tools</strong> and <strong>For everything you read</strong> under <strong>E-ink screen</strong>.
       </p>
     </Callout>
     <p>

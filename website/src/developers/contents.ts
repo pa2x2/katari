@@ -49,7 +49,7 @@ export const developers: Manual = {
         {
           slug: "source",
           title: "The source",
-          summary: "Lists, search, refreshing details and chapters, and merged entries.",
+          summary: "Lists, search, details, chapters, merged entries, and moving titles when a site changes.",
           icon: editNote,
           related: ["developers/filters/", "developers/media/", "developers/video/"],
         },
@@ -111,7 +111,14 @@ export const developers: Manual = {
           title: "SDK changelog",
           summary: "What each SDK release added, changed and removed.",
           icon: description,
-          related: ["developers/upgrade/5.1/", "developers/project/"],
+          related: ["developers/upgrade/5.2/", "developers/project/"],
+        },
+        {
+          slug: "upgrade/5.2",
+          title: "Upgrade to SDK 5.2",
+          summary: "Move a 5.1 extension to 5.2 to say more about titles and chapters.",
+          icon: arrowUpward,
+          related: ["developers/sdk-changelog/", "developers/source/", "developers/capabilities/"],
         },
         {
           slug: "upgrade/5.1",

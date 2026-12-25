@@ -25,6 +25,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       Inside <code>downloads/</code>, each title has a folder of its own. After moving or deleting files there yourself, select
       <Path>Settings › Advanced › Reindex downloads</Path> so Katari notices.
     </p>
+    <p>
+      If the folder is gone or Katari can't save in it, downloads wait until it is back or you choose another.
+    </p>
   </Task>
 
   <Task id="backup" title="Back up" shot={{ image: createBackup, alt: "What a backup can keep, each with a box to tick", caption: "Create backup" }}>
@@ -146,9 +149,13 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <li>
         Select <strong>Restore backup</strong> in <Path>Settings › Data and storage</Path>, or <strong>I have a backup</strong> in setup.
         Pick a <code>.tachibk</code> file with <strong>Choose a file…</strong>, or select a place under <strong>Destinations</strong>
-        to see its backups by device, this one first.
+        to see its backups by device, this one first. A place this device doesn't use yet, such as Google Drive, can be set up right
+        there.
       </li>
-      <li>Choose what to bring back: library, categories, app settings, extension stores, source settings.</li>
+      <li>
+        Choose what to bring back: library, categories, app settings, extension stores, source settings. The library, categories and
+        stores add what is missing here and remove nothing. Settings replace this device's.
+      </li>
       <li>
         If the backup holds several profiles, untick the ones to skip. Each one is either added as a new profile or merges into the profile
         it came from, and locked ones ask to be unlocked first.

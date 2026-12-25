@@ -31,6 +31,50 @@ override fun imageRequest(page: EntryImagePage, imageUrl: String): Request =
     GET(imageUrl, headers.newBuilder().set("Referer", "$baseUrl/").build())
 `;
 
+const music = `
+override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia {
+    val pages = fetch(baseUrl + chapter.url).select(".reader img").mapIndexed { index, image ->
+        EntryImagePage(
+            index = index,
+            imageUrl = image.absUrl("src"),
+            musicKey = image.attr("data-track").ifEmpty { null },
+        )
+    }
+    return EntryMedia.ImagePages(pages)
+}
+
+override suspend fun musicRequest(page: EntryImagePage): Request {
+    val signedUrl = client.newCall(GET("$baseUrl/api/tracks/\${page.musicKey}", headers)).awaitSuccess()
+        .use { it.body.string() }
+    return GET(signedUrl, headers)
+}
+`;
+
+const scrambled = `
+override val client: OkHttpClient by lazy {
+    network.client.newBuilder().addInterceptor(::process).build()
+}
+
+private fun process(chain: Interceptor.Chain): Response {
+    val response = chain.proceed(chain.request())
+    if (chain.request().url.fragment != "scrambled" || !response.isSuccessful) return response
+
+    val scrambled = response.body.use { ImageDecoder.decode(it.byteStream()) }
+    val image = Bitmap.createBitmap(scrambled.width, scrambled.height, Bitmap.Config.ARGB_8888)
+    // The site swaps the top and bottom halves
+    val half = scrambled.height / 2
+    val canvas = Canvas(image)
+    canvas.drawBitmap(scrambled, 0f, -half.toFloat(), null)
+    canvas.drawBitmap(scrambled, 0f, (scrambled.height - half).toFloat(), null)
+    scrambled.recycle()
+
+    val output = Buffer()
+    image.compress(Bitmap.CompressFormat.JPEG, 90, output.outputStream())
+    image.recycle()
+    return response.newBuilder().body(output.asResponseBody("image/jpeg".toMediaType(), output.size)).build()
+}
+`;
+
 const chapter = `
 fun chapterMedia(chapter: SEntryChapter, html: String): EntryMedia.Book {
     val location = BookResourceLocation.InlineText(html, "text/html")
@@ -131,6 +175,7 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
             The address of a page that holds the image, when the image's own address isn't known yet.
           </Member>
           <Member signature="imageUrl: String? = null">The image's full address, or null to find it later.</Member>
+          <Member signature="musicKey: String? = null">What plays while the page shows, or null for no <a href="#music">music</a>.</Member>
         </Members>
       </Member>
     </Members>
@@ -141,6 +186,41 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       when the image host wants other headers:
     </p>
     <Snippet lang="kotlin" code={lazyPages} />
+  </Task>
+
+  <Task id="images-processing" title="Images processing">
+    <p>
+      Decode the image with <code>ImageDecoder</code> from <code>eu.kanade.tachiyomi.util</code>:
+    </p>
+    <Snippet lang="kotlin" code={image-processing} />
+    <p>
+      <code>ImageDecoder.decode(stream)</code> reads AVIF, HEIF and JPEG XL on every device, which Android's
+      <code>BitmapFactory</code> doesn't, besides JPEG, PNG, WebP and GIF. It returns a new <code>ARGB_8888</code> bitmap, the first
+      frame of an animated image, for you to recycle, and throws an <code>IOException</code> when it can't read the image.
+    </p>
+  </Task>
+
+  <Task id="music" title="Music">
+    <p>
+      A comic chapter can play music as the user reads. Give each page the key of its track in <code>musicKey</code>, and turn the key
+      into a request in <code>musicRequest</code>:
+    </p>
+    <Snippet lang="kotlin" code={music} />
+    <ul>
+      <li>
+        Pages in a row with the same key are one track, which repeats while they show. A different key starts another track, and a page
+        without one stops the music.
+      </li>
+      <li>
+        Katari stores the key with the chapter's pages, so don't use a link that expires. <code>musicRequest</code> runs right before
+        the track plays or downloads. If the key is the track's lasting address, leave <code>musicRequest</code> out: it requests the
+        key with the source's <code>headers</code>.
+      </li>
+      <li>
+        Set <code>hasMusic</code> on the <a href="/developers/source/#chapters">chapter</a>, so the chapter list marks it. Downloaded
+        chapters keep their music, and users turn it off with <strong>Chapter music</strong> in the reader's settings.
+      </li>
+    </ul>
   </Task>
 
   <Task id="books" title="Books">

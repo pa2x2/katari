@@ -30,6 +30,10 @@ import Task from "../../guide/Task.astro";
       Then open <strong>Local source</strong> in <Path>Browse › Sources</Path>, listed under <strong>Other</strong>. Series you changed in
       the last week show under its <strong>Latest</strong> list.
     </p>
+    <p>
+      A file placed straight in <code>local/</code> doesn't show, because each series needs a folder of its own. Local source says how many
+      files it left out. A series without a readable chapter, or a chapter without pictures, says what is missing when you open it.
+    </p>
   </Task>
 
   <Task id="formats" title="Files it reads">
@@ -47,8 +51,9 @@ import Task from "../../guide/Task.astro";
         takes the first chapter's first page and saves it as <code>cover.jpg</code>.
       </li>
       <li>
-        A <code>ComicInfo.xml</code> beside the chapters gives the title, author, artists, description, genres and status. If a chapter
-        archive holds one, Katari copies it out. Inside a chapter, its own <code>ComicInfo.xml</code> can name and number that chapter.
+        A <code>ComicInfo.xml</code> beside the chapters gives the title, author, artists, description, genres, status and
+        language, and can mark a series as read right to left. If a chapter archive holds one, Katari copies it out. Inside a chapter, its
+        own <code>ComicInfo.xml</code> can name and number that chapter and give its volume.
       </li>
     </ul>
   </Task>
