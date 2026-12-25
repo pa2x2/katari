@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.15.1] - 2026-12-25
+
+### Added
+
+- **App:** A source that lacks a setting, such as an API key, offers *Source settings* to fill it in on the spot.
+
+### Fixed
+
+- **Viewer settings:** Buttons moved with *Arrange tools* no longer jump back to their old places after *Done*.
+- **App:** The on-screen keyboard no longer covers part of the text field you type in.
+
 ## [3.15.0] - 2026-12-25
 
 ### Highlights
@@ -2017,7 +2028,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.1...HEAD
+[3.15.1]: https://github.com/pa2x2/katari/releases/tag/v3.15.1
 [3.15.0]: https://github.com/pa2x2/katari/releases/tag/v3.15.0
 [3.14.2]: https://github.com/pa2x2/katari/releases/tag/v3.14.2
 [3.14.1]: https://github.com/pa2x2/katari/releases/tag/v3.14.1

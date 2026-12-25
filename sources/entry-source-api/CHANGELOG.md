@@ -1,5 +1,17 @@
 # SDK Changelog
 
+## [5.3.0] - 2026-12-25
+
+> From SDK 5.2, [Upgrade to SDK 5.3](https://katari.kvit.cc/developers/upgrade/5.3/) walks through the changes.
+
+### Added
+
+- `SourceSettingsRequiredException(message, preferenceKeys)`, in `eu.kanade.tachiyomi.source.entry`, lets any source call ask the user to fill in the source's own settings.
+
+### Fixed
+
+- `WebViewInterceptor` and `WebViewUtil` find the web view Katari for Linux has.
+
 ## [5.2.0] - 2026-12-25
 
 > From SDK 5.1, [Upgrade to SDK 5.2](https://katari.kvit.cc/developers/upgrade/5.2/) walks through the changes.
@@ -190,6 +202,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[5.3.0]: https://github.com/pa2x2/katari/tree/sdk-5.3.0
 [5.2.0]: https://github.com/pa2x2/katari/tree/sdk-5.2.0
 [5.1.1]: https://github.com/pa2x2/katari/tree/sdk-5.1.1
 [5.1.0]: https://github.com/pa2x2/katari/tree/sdk-5.1.0
