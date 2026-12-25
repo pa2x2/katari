@@ -39,7 +39,6 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -164,7 +163,6 @@ internal class BookDocumentReaderController(
         scope = scope,
         retainedSessions = retainedSessions,
         sessionFactory = dependencies.sessionFactory,
-        webViewFeature = dependencies.webViewFeature,
         isNextChapterPreparationEnabled = {
             settingBindings?.prepareNextChapter?.state?.value?.effectiveValue == true
         },
@@ -265,13 +263,10 @@ internal class BookDocumentReaderController(
         dependencies.webViewFeature.resolveChild(sourceChapter.owner, sourceChapter.chapter)
             as? EntryChildWebViewResolution.Available
 
-    fun resolveFailureSignIn(sourceChapter: SourceChapter): EntrySignInPage? =
-        sourceChapter.signIn(dependencies.webViewFeature)
-
-    /** Opens again the chapter, and loads again the chapters beside it, that failed until the person signed in. */
-    fun retryAfterSignIn() {
+    /** Opens again what failed until the person did what its source needed. */
+    fun retryAfterFix() {
         retryOpen()
-        chapterCoordinator.retrySignInFailures()
+        chapterCoordinator.retryAfterFix()
     }
 
     fun retryOpen() {

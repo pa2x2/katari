@@ -16,7 +16,6 @@ import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.ReadingClock
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPolicy
-import app.katari.entry.interactions.source.EntryWebViewFeature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +42,6 @@ internal class BookDocumentChapterCoordinator(
     private val scope: CoroutineScope,
     private val retainedSessions: BookDocumentReaderSessionViewModel,
     private val sessionFactory: BookReaderSessionFactory,
-    private val webViewFeature: EntryWebViewFeature,
     private val isNextChapterPreparationEnabled: () -> Boolean,
     private val currentState: () -> BookDocumentReaderState?,
     private val updateState: (BookDocumentReaderState) -> Unit,
@@ -113,11 +111,13 @@ internal class BookDocumentChapterCoordinator(
         return readingClock.stop()
     }
 
-    /** Loads again the chapters beside the current one that failed until the person signed in to their source. */
-    fun retrySignInFailures() {
+    /** Loads again the selected chapter and those beside the current one whose source needed something of the person. */
+    fun retryAfterFix() {
         val state = currentState() ?: return
+        fun BookDocumentChapterLoadState?.neededFix() = (this as? BookDocumentChapterLoadState.Failed)?.fix != null
+        if (state.chapterSelection?.loadState.neededFix()) retryChapterSelection()
         listOfNotNull(state.window.previous, state.window.next)
-            .filter { (state.loadStates[it.id] as? BookDocumentChapterLoadState.Failed)?.signIn != null }
+            .filter { state.loadStates[it.id].neededFix() }
             .forEach { loadChapter(it, activate = false, retry = true) }
     }
 
@@ -146,7 +146,7 @@ internal class BookDocumentChapterCoordinator(
                         chapter,
                         BookDocumentChapterLoadState.Failed(
                             result.failure.message,
-                            result.sourceChapter?.signIn(webViewFeature),
+                            result.sourceChapter?.fix,
                             result.missingSource,
                         ),
                         selected = chapterSelectionRequests.remove(chapter.id),

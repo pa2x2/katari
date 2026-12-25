@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -72,19 +71,18 @@ internal fun EntryImmersiveFeedContent(
     val timelineState by timelineModel.state.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val retryLabel = stringResource(MR.strings.action_retry)
-    val signInLabel = stringResource(MR.strings.action_sign_in)
-    val errors = rememberFeedErrorPresentation(activeSource.id, onSignedIn = timelineModel::retryFailed)
+    val errors = rememberFeedErrorPresentation(activeSource.id, onFixed = timelineModel::retryFailed)
 
     LaunchedEffect(timelineState.error) {
         val error = timelineState.error ?: return@LaunchedEffect
         if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
-        val signIn = errors.signIn(error)
+        val fix = errors.fixAction(error)
         val picked = snackbarHostState.showSnackbar(
             message = errors.message(error),
-            actionLabel = if (signIn != null) signInLabel else retryLabel,
+            actionLabel = fix?.label ?: retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (picked) signIn?.invoke() ?: timelineModel.refresh()
+        if (picked) fix?.onClick?.invoke() ?: timelineModel.refresh()
     }
 
     if (!timelineState.stateLoaded ||
@@ -102,9 +100,7 @@ internal fun EntryImmersiveFeedContent(
             ProblemContent(
                 message = errors.message(failure),
                 actions = listOfNotNull(
-                    errors.signIn(failure)?.let {
-                        ProblemAction(signInLabel, it, MaterialSymbols.Rounded.AccountCircle)
-                    },
+                    errors.fixAction(failure),
                     ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon),
                 ),
                 modifier = modifier,

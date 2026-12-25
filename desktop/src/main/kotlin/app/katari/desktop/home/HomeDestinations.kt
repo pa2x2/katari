@@ -120,7 +120,6 @@ class HomeDestinations(
         HomeDestination.Sources,
         HomeDestination.Settings,
         HomeDestination.About,
-        is HomeDestination.SourceSettings,
         is HomeDestination.ViewedEntry,
         is HomeDestination.RelatedEntry,
         HomeDestination.TranslationSettings,

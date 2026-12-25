@@ -8,9 +8,8 @@ import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeadin
 import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
-import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
+import app.katari.entry.ui.source.rememberSourceFixer
 
 /** What [controller] shows while a book opens: loading, the choice of reader, or why it couldn't open. */
 @Composable
@@ -18,18 +17,15 @@ internal fun BookReaderHostContent(
     controller: BookReaderHostController,
     onClose: () -> Unit,
     onOpenWebView: (SourceChapter, EntryChildWebViewResolution.Available) -> Unit,
-    /** Opens a source's sign-in page; null where the app has no web view to sign in on. */
-    onOpenSignIn: ((EntrySignInPage) -> Unit)?,
 ) = ProvideReadingSessionReport(controller.sessionReport) {
-    val openSignIn = rememberEntrySignIn(onOpenSignIn, controller::retry)
+    val sourceFixer = rememberSourceFixer(controller::retry)
     when (val state = controller.state) {
         null -> BookReaderLoadingScreen(controller.progress)
         is BookReaderHostState.Unavailable -> {
             val sourceChapter = state.sourceChapter
             val webView = remember(sourceChapter) { sourceChapter?.let(controller::resolveWebView) }
-            val signIn = remember(sourceChapter) { sourceChapter?.let(controller::resolveSignIn) }
             val heading by produceState<BookReaderChapterHeading?>(null) { value = controller.loadHeading() }
-            val fix = state.missingSource?.let { missingSourceFix(it, onFixed = controller::retry) }
+            val missing = state.missingSource?.let { missingSourceFix(it, onFixed = controller::retry) }
             BookReaderFailureScreen(
                 reason = state.failure.reason,
                 message = state.failure.message,
@@ -42,9 +38,8 @@ internal fun BookReaderHostContent(
                 } else {
                     null
                 },
-                signIn = signIn,
-                onSignIn = openSignIn,
-                fix = fix,
+                fix = sourceChapter?.fix?.let(sourceFixer::action),
+                missing = missing,
             )
         }
         is BookReaderHostState.ChoiceRequired -> BookProcessorChooserDialog(

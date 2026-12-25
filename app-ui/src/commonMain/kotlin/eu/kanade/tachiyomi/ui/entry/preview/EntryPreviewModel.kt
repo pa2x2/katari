@@ -242,6 +242,7 @@ class EntryPreviewModel(
                 return@launchIO
             }
 
+            var failedSourceId: Long? = null
             runCatching {
                 val latestEntry = requireNotNull(getEntry.await(entryId)) {
                     "Preview entry $entryId no longer exists"
@@ -257,6 +258,10 @@ class EntryPreviewModel(
                     )
                 ) {
                     is EntryPreviewLoadResult.Loaded -> result.handle
+                    is EntryPreviewLoadResult.Failed -> {
+                        failedSourceId = result.sourceId
+                        throw result.cause
+                    }
                     is EntryPreviewLoadResult.Disabled -> error("Preview was disabled before loading")
                     is EntryPreviewLoadResult.Inapplicable -> error("Preview is not supported for ${result.type}")
                     is EntryPreviewLoadResult.ContextuallyUnavailable -> error(
@@ -290,6 +295,7 @@ class EntryPreviewModel(
                         isExpanded = true,
                         isLoading = false,
                         error = error,
+                        errorSourceId = failedSourceId,
                         chapterId = null,
                         pages = emptyList(),
                         pageCount = pageCount,

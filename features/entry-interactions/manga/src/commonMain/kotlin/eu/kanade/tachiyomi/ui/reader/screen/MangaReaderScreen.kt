@@ -34,12 +34,11 @@ import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberChildUnlocking
-import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.ui.downloads.DeleteDownloadResultsDialog
 import app.katari.entry.ui.downloads.DownloadResultWording
+import app.katari.entry.ui.source.rememberSourceFixer
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -91,13 +90,8 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     val state by viewModel.state.collectAsState()
     val singleTitle by viewModel.singleTitle.title.collectAsState()
     val messages = rememberScreenMessages()
-    val signIn = rememberEntrySignIn(
-        openWebView = { signIn: EntrySignInPage ->
-            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, signIn.page)
-        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
-        onSignedIn = controller::retryAfterSignIn,
-    )
-    SideEffect { controller.signIn = signIn }
+    val sourceFixer = rememberSourceFixer(controller::retryAfterFix)
+    SideEffect { controller.sourceFixer = sourceFixer }
     val openLockedChapter = rememberChildUnlocking(
         unlocking = viewModel.childUnlocking,
         openWebView = { page: EntryChildWebViewResolution.Available ->
@@ -109,14 +103,19 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)
     val retry by rememberUpdatedState(stringResource(MR.strings.action_retry))
-    LaunchedEffect(controller) {
+    LaunchedEffect(controller, sourceFixer) {
         controller.notices.collect { notice ->
             when (notice) {
                 is MangaReaderNotice.Resource -> messages.show(notice.message)
                 is MangaReaderNotice.Text -> messages.show(
                     message = notice.message,
                     long = notice.onRetry != null,
-                    action = notice.onRetry?.let { MessageAction(retry, it) },
+                    action = notice.fix?.let(sourceFixer::action)?.let { fix ->
+                        MessageAction(fix.label) {
+                            controller.moveAfterFix = notice.onRetry
+                            fix.onClick()
+                        }
+                    } ?: notice.onRetry?.let { MessageAction(retry, it) },
                 )
             }
         }
@@ -132,7 +131,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                 singleTitle = singleTitle?.displayTitle,
                 onRetry = viewModel::retryInitialChapter,
                 onClose = host.onClose,
-                onSignIn = signIn,
+                sourceFixer = sourceFixer,
             )
             return
         }

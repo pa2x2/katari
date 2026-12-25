@@ -44,6 +44,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
     val summary = summary?.toString()?.takeIf { it.isNotEmpty() }
     return when (this) {
         is TwoStatePreference -> SourcePreferenceNode.Toggle(
+            key = key,
             title = title,
             // androidx shows the on/off summary in place of the summary when one is set for the current state.
             summary = (if (isChecked) summaryOn else summaryOff)?.toString()?.takeIf { it.isNotEmpty() } ?: summary,
@@ -52,6 +53,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             toggle = { host.toggle(this) },
         )
         is ListPreference -> SourcePreferenceNode.Choice(
+            key = key,
             title = title,
             summary = summary,
             enabled = isEnabled,
@@ -60,6 +62,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             choose = { host.choose(this, it) },
         )
         is MultiSelectListPreference -> SourcePreferenceNode.MultiChoice(
+            key = key,
             title = title,
             summary = summary,
             enabled = isEnabled,
@@ -68,6 +71,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             choose = { host.choose(this, it) },
         )
         is EditTextPreference -> SourcePreferenceNode.Text(
+            key = key,
             title = title,
             summary = summary,
             enabled = isEnabled,
@@ -77,6 +81,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             enter = { host.enter(this, it) },
         )
         is SeekBarPreference -> SourcePreferenceNode.Slider(
+            key = key,
             title = title,
             summary = summary,
             enabled = isEnabled,
@@ -85,6 +90,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             slide = { host.slide(this, it) },
         )
         else -> SourcePreferenceNode.Action(
+            key = key,
             title = title,
             summary = summary,
             enabled = isEnabled,

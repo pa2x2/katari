@@ -172,6 +172,7 @@ internal fun PagerPage(
                 content is PageContent.Failed -> PageProblem(
                     page = page,
                     error = content.error,
+                    sourceFixer = viewer.sourceFixer,
                     onOpenInWebView = viewer.pageWebView(page),
                 )
             }

@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -32,17 +31,16 @@ internal fun VideoPlayerErrorOverlay(
     action: VideoProblemAction? = null,
     onAction: (VideoProblemAction) -> Unit = {},
 ) {
-    val signIn = problem.signInAction()
-    val fix = problem.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
+    val fix = problem.fixAction()
+    val missing = problem.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
     VideoPlayerProblemFrame(
-        title = problemTitle(problem, fix),
+        title = problemTitle(problem, missing),
         explanation = problemExplanation(
-            problem.cause,
+            problem,
             sourceChoice?.choice,
             failedServers,
             action,
-            signsIn = signIn != null,
-            fix = fix,
+            missing = missing,
         ),
         onBack = onBack,
         modifier = modifier,
@@ -50,17 +48,10 @@ internal fun VideoPlayerErrorOverlay(
         details = problem.details,
     ) {
         sourceChoice?.let { SourceChoiceButton(it) }
-        fix?.action?.let { MissingSourceFixButton(it) }
+        missing?.action?.let { SourceFixButton(it) }
             ?: action?.let { VideoProblemActionButton(it) { onAction(it) } }
-        signIn?.let {
-            Button(
-                label = stringResource(MR.strings.action_sign_in),
-                onClick = it,
-                modifier = Modifier.firstKeyTakesOffer(),
-                icon = MaterialSymbols.Rounded.AccountCircle,
-            )
-        }
-        onOpenWebView?.takeIf { problem.cause.offersWebView && signIn == null }?.let {
+        fix?.let { SourceFixButton(it) }
+        onOpenWebView?.takeIf { problem.cause.offersWebView && fix == null }?.let {
             Button(
                 label = stringResource(MR.strings.action_open_in_web_view),
                 onClick = it,
@@ -69,13 +60,13 @@ internal fun VideoPlayerErrorOverlay(
             )
         }
         // The episode opens by itself once its missing source is back
-        if (fix == null) {
+        if (missing == null) {
             Button(
                 label = stringResource(MR.strings.action_retry),
                 onClick = onRetry,
-                modifier = if (signIn != null) Modifier else Modifier.firstKeyTakesOffer(),
-                // Retrying can't help until the person signs in
-                style = if (signIn != null) ButtonStyle.Tonal else ButtonStyle.Filled,
+                modifier = if (fix != null) Modifier else Modifier.firstKeyTakesOffer(),
+                // Retrying can't help until the source has what it needs
+                style = if (fix != null) ButtonStyle.Tonal else ButtonStyle.Filled,
             )
         }
     }

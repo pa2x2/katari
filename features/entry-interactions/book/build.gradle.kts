@@ -32,6 +32,7 @@ kotlin {
                 implementation(projects.core.common)
                 implementation(projects.core.metro)
                 implementation(projects.core.platform)
+                implementation(projects.features.entryUi)
                 implementation(projects.features.entryViewerChromeUi)
                 implementation(projects.features.entryViewerSettingsUi)
                 implementation(projects.core.i18n)

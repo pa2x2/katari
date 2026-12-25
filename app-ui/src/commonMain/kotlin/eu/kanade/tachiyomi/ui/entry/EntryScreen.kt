@@ -25,7 +25,7 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
-import app.katari.entry.interactions.source.rememberSourcePageReturn
+import app.katari.entry.ui.source.rememberSourceFixer
 import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
@@ -341,14 +341,16 @@ class EntryScreen(
             }
         }
 
-        val startSignIn = rememberSourcePageReturn { viewModel.sourceRefresh.fetchAll() }
+        val sourceFixer = rememberSourceFixer { viewModel.sourceRefresh.fetchAll() }
         // A chapter unlocked at its source opens once its list is read again
         val openChapterPage = rememberChapterSourcePage { viewModel.sourceRefresh.fetchAll() }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
-                if (it.signsIn) startSignIn()
                 openEntryInWebView(navigator, webViewDestination, it.entry, it.webView)
             }
+        }
+        LaunchedEffect(viewModel.sourceRefresh, sourceFixer) {
+            viewModel.sourceRefresh.fixOpenings.collect(sourceFixer.open)
         }
 
         // The library holds a title opened on its own as part of its merged entry, so its library choices are made there.
@@ -461,7 +463,8 @@ class EntryScreen(
                             openMessages.report(successState.entry.type, result)
                         }
                     }
-                    EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
+                    EntryMainAction.SignIn, EntryMainAction.SourceSettings ->
+                        viewModel.sourceRefresh.openFix(successState.mainActionMemberId)
                     EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
                     EntryMainAction.InstallExtension,
                     EntryMainAction.TrustExtension,

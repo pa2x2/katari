@@ -15,6 +15,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.more.settings.PreferenceScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberScreenHostFinish
 import eu.kanade.tachiyomi.source.visualName
 
 class SourcePreferencesScreen(val sourceId: Long) : Screen() {
@@ -28,6 +29,7 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
 
         val context = currentPlatformContext()
         val navigator = LocalNavigator.currentOrThrow
+        val finishHost = rememberScreenHostFinish()
         val graph = LocalAppUiGraph.current
         val sourceManager = remember { graph.sourceManager }
         val host = remember(sourceId) { graph.sourcePreferenceHosts.open(sourceId, context) }
@@ -39,7 +41,7 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
             topBar = {
                 AppBar(
                     title = sourceManager.getDisplayInfo(sourceId).visualName(),
-                    navigateUp = navigator::pop,
+                    navigateUp = { if (!navigator.pop()) finishHost() },
                 )
             },
         ) { contentPadding ->

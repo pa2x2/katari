@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
@@ -48,9 +47,9 @@ internal fun CatalogImmersiveContent(
     val refreshError = catalogList.loadState.refresh as? LoadState.Error
     val appendError = catalogList.loadState.append as? LoadState.Error
     val error = refreshError ?: appendError
-    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
-    val signIn = error?.let { errors.signIn(it.error) }
-    val snackbarAction = stringResource(if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry)
+    val errors = rememberSourceErrorPresentation(sourceId, onFixed = catalogList::refresh)
+    val fix = error?.let { errors.fixAction(it.error) }
+    val snackbarAction = fix?.label ?: stringResource(MR.strings.action_retry)
 
     LaunchedEffect(error) {
         if (catalogList.itemCount == 0 || error == null) return@LaunchedEffect
@@ -59,7 +58,7 @@ internal fun CatalogImmersiveContent(
             actionLabel = snackbarAction,
             duration = SnackbarDuration.Indefinite,
         )
-        if (picked) signIn?.invoke() ?: catalogList.retry()
+        if (picked) fix?.onClick?.invoke() ?: catalogList.retry()
     }
 
     if (catalogList.itemCount == 0 && catalogList.loadState.refresh is LoadState.Loading) {
@@ -70,15 +69,12 @@ internal fun CatalogImmersiveContent(
     if (catalogList.itemCount == 0) {
         val retry = EmptyScreenAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh, catalogList::refresh)
         if (error != null) {
-            val actions = listOfNotNull(
-                signIn?.let {
-                    EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, it)
-                },
-                retry,
-            )
             ProblemContent(
                 message = errors.message(error.error),
-                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
+                actions = listOfNotNull(
+                    fix,
+                    ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon),
+                ),
                 modifier = modifier,
             )
         } else {

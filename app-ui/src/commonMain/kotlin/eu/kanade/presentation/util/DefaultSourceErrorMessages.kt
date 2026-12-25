@@ -5,16 +5,20 @@ import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.connectionProblem
 import app.katari.core.platform.network.repeatedCauses
 import app.katari.entry.interactions.catalogue.EntryCatalogueNoResultsException
-import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.script.runtime.ScriptException
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.entry.SignInRequiredException
+import eu.kanade.tachiyomi.source.entry.SourceSettingsRequiredException
 import eu.kanade.tachiyomi.source.failure.ExtensionCodeException
+import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
+import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceErrorMessages
+import tachiyomi.domain.source.service.SourceFix
+import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.WordedError
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
@@ -26,11 +30,14 @@ import tachiyomi.i18n.platform.stringResource
 class DefaultSourceErrorMessages(
     private val explanations: Set<SourceErrorExplanation>,
     private val network: NetworkConnectivity,
-    private val webViewFeature: EntryWebViewFeature,
+    private val sourceManager: SourceManager,
+    private val webView: WebViewDestination,
+    private val settings: SourcePreferencesDestination,
 ) : SourceErrorMessages {
     override fun explanation(context: PlatformContext, error: Throwable, sourceId: Long?): String? {
-        sourceId?.let { webViewFeature.resolveSignIn(it, error) }?.let { signIn ->
-            return context.stringResource(MR.strings.sign_in_to, signIn.sourceName)
+        if (error.asked<SourceSettingsRequiredException>() != null) return null
+        if (sourceId != null && error.asked<SignInRequiredException>() != null) {
+            return context.stringResource(MR.strings.sign_in_to, sourceManager.getDisplayInfo(sourceId).name)
         }
         return explanations.firstNotNullOfOrNull { it.explain(context, error) }
             ?: network.connectionProblem(error)?.let { context.connectionProblemMessage(it) }
@@ -38,7 +45,22 @@ class DefaultSourceErrorMessages(
     }
 
     override fun message(context: PlatformContext, error: Throwable, sourceId: Long?): String =
-        explanation(context, error, sourceId) ?: error.ownWords()
+        explanation(context, error, sourceId)
+            ?: error.asked<SourceSettingsRequiredException>()?.message
+            ?: error.ownWords()
+
+    override fun fix(error: Throwable, sourceId: Long): SourceFix? {
+        error.asked<SignInRequiredException>()?.takeIf { webView.isAvailable }?.let {
+            return SourceFix.SignIn(sourceId, sourceManager.getDisplayInfo(sourceId).name, it.url)
+        }
+        return error.asked<SourceSettingsRequiredException>()?.takeIf { settings.isAvailable(sourceId) }?.let {
+            SourceFix.Settings(sourceId, it.message, it.preferenceKeys)
+        }
+    }
+
+    /** What a source asked of the person by throwing it, which whatever runs its calls may have wrapped. */
+    private inline fun <reified T : Throwable> Throwable.asked(): T? =
+        generateSequence(this) { it.cause }.firstNotNullOfOrNull { it as? T }
 
     private fun PlatformContext.meaning(error: Throwable): String? = when (error) {
         is HttpException -> stringResource(MR.strings.exception_http, error.code)

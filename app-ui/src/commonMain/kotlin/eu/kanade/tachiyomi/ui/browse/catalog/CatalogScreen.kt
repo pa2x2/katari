@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.catalog
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,7 +23,6 @@ import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.entry.ui.library.ChangeCategoryDialog
-import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.ScreenFrame
@@ -40,7 +38,6 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.domain.source.model.SourceFeedPreset
-import eu.kanade.domain.source.model.snapshot
 import eu.kanade.presentation.browse.CatalogContent
 import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
@@ -64,6 +61,7 @@ import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
+import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterLoadError
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.changeLabels
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActions
@@ -399,7 +397,7 @@ data class CatalogScreen(
         val draftPreset = viewModel.draftPreset()
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
-                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
+                val errors = rememberSourceErrorPresentation(sourceId, onFixed = viewModel::retryFilterLoad)
                 val presetChanged = viewModel.isDraftPresetChanged()
                 SourceFilterDialog(
                     onDismissRequest = {
@@ -410,7 +408,9 @@ data class CatalogScreen(
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
+                    error = (state.filterState as? FilterUiState.Error)?.throwable?.let {
+                        SourceFilterLoadError(errors.message(it), errors.fixAction(it))
+                    },
                     presetActions = SourceFilterPresetActions(
                         presets = viewModel.feedPresets(),
                         currentPresetId = draftPreset?.id,

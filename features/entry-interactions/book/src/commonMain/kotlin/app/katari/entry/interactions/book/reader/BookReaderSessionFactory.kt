@@ -155,8 +155,8 @@ internal class BookReaderSessionFactory(
                     owner = owner,
                     chapter = chapter,
                     sourceName = source.name,
-                    cause = error,
                     inSourceWords = sourceErrors.explanation(context, error, owner.source) == null,
+                    fix = sourceErrors.fix(error, owner.source),
                 ),
             )
         } ?: return prepareFailure(
@@ -318,7 +318,13 @@ internal class BookReaderSessionFactory(
         ),
         canRetry = this is PreparedBookContent.Source,
         sourceChapter = (this as? PreparedBookContent.Source)?.let {
-            SourceChapter(owner, chapter, it.source.name, cause = error, inSourceWords = false)
+            SourceChapter(
+                owner = owner,
+                chapter = chapter,
+                sourceName = it.source.name,
+                inSourceWords = false,
+                fix = sourceErrors.fix(error, owner.source),
+            )
         },
     )
 

@@ -22,6 +22,7 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesProblem
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesUi
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntryRow
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntryShelf
@@ -109,12 +110,13 @@ internal fun SingleTitleSidePane(
 }
 
 @Composable
-private fun RelatedProblem(message: String, onRetry: () -> Unit) {
+private fun RelatedProblem(problem: RelatedEntriesProblem, onRetry: () -> Unit) {
     Column {
         RowGroupHeader(text = stringResource(MR.strings.related_entries))
         RowGroupItem(position = RowGroupPosition.Alone) {
-            MessageRow(message = { Text(message) }, modifier = Modifier.fillMaxWidth()) {
+            MessageRow(message = { Text(problem.message) }, modifier = Modifier.fillMaxWidth()) {
                 Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
+                problem.fix?.let { Button(label = it.label, onClick = it.onClick, style = ButtonStyle.Text) }
             }
         }
     }

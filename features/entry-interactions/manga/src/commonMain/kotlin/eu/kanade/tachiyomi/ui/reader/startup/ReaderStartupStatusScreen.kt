@@ -4,10 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
+import app.katari.entry.ui.source.SourceFixer
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemAction
@@ -45,32 +44,22 @@ internal fun ReaderStartupErrorScreen(
     singleTitle: String?,
     onRetry: () -> Unit,
     onClose: () -> Unit,
-    onSignIn: ((EntrySignInPage) -> Unit)?,
+    sourceFixer: SourceFixer,
 ) {
     WaitsOnUser()
-    val signIn = failure.signIn
-    val fix = failure.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
+    val missing = failure.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
     ProblemScreen(
         heading = if (singleTitle != null) {
             stringResource(MR.strings.open_failed_named, singleTitle)
         } else {
             stringResource(MR.strings.transition_chapter_failed)
         },
-        message =
-        signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: fix?.message ?: failure.message,
+        message = missing?.message ?: failure.message,
         navigateUp = onClose,
         actions = listOfNotNull(
-            signIn?.let { page ->
-                onSignIn?.let { open ->
-                    ProblemAction(
-                        stringResource(MR.strings.action_sign_in),
-                        { open(page) },
-                        MaterialSymbols.Rounded.AccountCircle,
-                    )
-                }
-            },
-            fix?.action,
-            if (failure.canRetry && fix == null) {
+            failure.fix?.let(sourceFixer::action),
+            missing?.action,
+            if (failure.canRetry && missing == null) {
                 ProblemAction(stringResource(MR.strings.action_retry), onRetry, MaterialSymbols.Rounded.Refresh)
             } else {
                 ProblemAction(stringResource(MR.strings.action_close), onClose)

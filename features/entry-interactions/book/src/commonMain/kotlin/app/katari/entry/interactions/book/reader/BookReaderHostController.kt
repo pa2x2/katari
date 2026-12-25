@@ -12,7 +12,6 @@ import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -57,10 +56,6 @@ internal class BookReaderHostController(
     fun resolveWebView(sourceChapter: SourceChapter): EntryChildWebViewResolution.Available? =
         dependencies.webViewFeature.resolveChild(sourceChapter.owner, sourceChapter.chapter)
             as? EntryChildWebViewResolution.Available
-
-    fun resolveSignIn(sourceChapter: SourceChapter): EntrySignInPage? = sourceChapter.signIn(
-        dependencies.webViewFeature,
-    )
 
     fun choose(choice: BookReaderHostState.ChoiceRequired, processorId: String, remember: Boolean) {
         open(dependencies.hostResolver.choose(choice, processorId, remember))

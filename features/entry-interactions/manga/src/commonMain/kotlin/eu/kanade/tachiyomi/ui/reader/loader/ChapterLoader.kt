@@ -7,7 +7,6 @@ import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
-import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
@@ -39,7 +38,6 @@ internal class ChapterLoader(
     private val manga: Entry,
     private val sourceManager: SourceManager,
     private val missingSources: ViewedMissingSources,
-    private val webViewFeature: EntryWebViewFeature,
     private val errorMessages: SourceErrorMessages,
     private val pageStore: MangaPageStore,
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
@@ -91,17 +89,20 @@ internal class ChapterLoader(
                         canRetry = false,
                         cause = e,
                     )
-                    else -> ReaderLoadException(
-                        message = errorMessages.message(context, e, manga.source),
-                        canRetry = true,
-                        cause = e,
-                    )
+                    else -> sourceFailure(e, (chapter.manga ?: manga).source)
                 }
-                chapter.state = ReaderChapter.State.Error(failure, webViewFeature.resolveSignIn(manga.source, e))
+                chapter.state = ReaderChapter.State.Error(failure)
                 throw failure
             }
         }
     }
+
+    private fun sourceFailure(error: Throwable, sourceId: Long) = ReaderLoadException(
+        message = errorMessages.message(context, error, sourceId),
+        canRetry = true,
+        cause = error,
+        fix = errorMessages.fix(error, sourceId),
+    )
 
     /** What a chapter without pages tells: a local file, which the person can look into, says that it has no pictures. */
     private fun emptyMessage(chapter: ReaderChapter, loader: PageLoader): StringResource = when {
@@ -169,7 +170,7 @@ internal class ChapterLoader(
                 pageAcquisition,
                 appScope,
                 onRequestPageList = { onStep(ReaderStartupStep.AskingSource(chapterUnifiedSource.name)) },
-                describeError = { errorMessages.message(context, it, chapterManga.source) },
+                describeFailure = { sourceFailure(it, chapterManga.source) },
             )
             chapterUnifiedSource is UnifiedStubSource -> {
                 val missing = missingSources.of(chapterManga)

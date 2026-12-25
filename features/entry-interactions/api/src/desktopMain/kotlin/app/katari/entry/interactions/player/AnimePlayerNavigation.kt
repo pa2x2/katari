@@ -21,8 +21,6 @@ interface AnimePlayerNavigation {
     /** Opens another title, picked at the end of the one shown, in this one's place. */
     fun openRelatedEntry(entryId: Long)
 
-    fun openSourceSettings(sourceId: Long)
-
     /** Only called while [webViewAvailable]. */
     fun openWebView(url: String, title: String?, sourceId: Long?)
 

@@ -19,6 +19,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.MessageRow
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.list.MarkerLine
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
@@ -35,8 +36,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal sealed interface FeedGapStatus {
     data class Loading(val pagesLoaded: Int) : FeedGapStatus
 
-    /** [signIn] opens the source's sign-in page, when signing in is what the load needs. */
-    data class Failed(val message: String, val signIn: (() -> Unit)?) : FeedGapStatus
+    /** [fix] leads to what the source needs of the person before the load can work. */
+    data class Failed(val message: String, val fix: ProblemAction?) : FeedGapStatus
     data object Idle : FeedGapStatus
 }
 
@@ -83,7 +84,7 @@ internal fun FeedGapRow(
         controls = when (status) {
             is FeedGapStatus.Loading -> null
             is FeedGapStatus.Failed -> {
-                { FeedRetryControls(onRetry = onLoad, onSignIn = status.signIn) }
+                { FeedRetryControls(onRetry = onLoad, fix = status.fix) }
             }
             FeedGapStatus.Idle -> {
                 {
@@ -125,8 +126,8 @@ internal fun FeedEndPage(
                     )
                 },
                 controls = {
-                    val signIn = errors.signIn(appendError)
-                    if (signIn == null) {
+                    val fix = errors.fixAction(appendError)
+                    if (fix == null) {
                         onWebViewClick?.let {
                             Button(
                                 label = stringResource(MR.strings.action_open_in_web_view),
@@ -135,7 +136,7 @@ internal fun FeedEndPage(
                             )
                         }
                     }
-                    FeedRetryControls(onRetry = onRetry, onSignIn = signIn)
+                    FeedRetryControls(onRetry = onRetry, fix = fix)
                 },
             )
             state.isAppending || state.nextPageKey != null -> LoadingIndicator()
@@ -215,15 +216,15 @@ internal fun FeedAppendErrorRow(
     message: String,
     onRetry: () -> Unit,
     onWebViewClick: (() -> Unit)?,
-    onSignIn: (() -> Unit)?,
+    fix: ProblemAction?,
     modifier: Modifier = Modifier,
 ) {
     MessageRow(
         message = { Text(text = message, role = TextRole.Supporting, tone = ContentTone.Secondary) },
         modifier = modifier.fillMaxWidth(),
     ) {
-        // Signing in opens the source's site as well, at the page that asks for it
-        if (onSignIn == null) {
+        // The site can't help where the source says itself what it needs
+        if (fix == null) {
             onWebViewClick?.let {
                 Button(
                     label = stringResource(MR.strings.action_open_in_web_view),
@@ -233,20 +234,18 @@ internal fun FeedAppendErrorRow(
             }
         }
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
-        onSignIn?.let {
-            Button(label = stringResource(MR.strings.action_sign_in), onClick = it, style = ButtonStyle.Text)
-        }
+        fix?.let { Button(label = it.label, onClick = it.onClick, style = ButtonStyle.Text) }
     }
 }
 
-/** A failed load's main action: retrying it, or signing in first when [onSignIn] says the source needs that. */
+/** A failed load's main action: retrying it, or first the [fix] its source needs. */
 @Composable
-private fun FeedRetryControls(onRetry: () -> Unit, onSignIn: (() -> Unit)?) {
-    if (onSignIn == null) {
+private fun FeedRetryControls(onRetry: () -> Unit, fix: ProblemAction?) {
+    if (fix == null) {
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Tonal)
     } else {
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
-        Button(label = stringResource(MR.strings.action_sign_in), onClick = onSignIn, style = ButtonStyle.Tonal)
+        Button(label = fix.label, onClick = fix.onClick, style = ButtonStyle.Tonal)
     }
 }
 

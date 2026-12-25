@@ -3,7 +3,6 @@ package app.katari.desktop.player
 import app.katari.entry.interactions.player.AnimePlayerNavigation
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
@@ -48,11 +47,6 @@ internal class WindowPlayerNavigation(
     override fun openRelatedEntry(entryId: Long) {
         leavePlayer()
         navigator.showRelatedEntry(entryId)
-    }
-
-    override fun openSourceSettings(sourceId: Long) {
-        leavePlayer()
-        navigator.push(SourcePreferencesScreen(sourceId))
     }
 
     override fun openWebView(url: String, title: String?, sourceId: Long?) {

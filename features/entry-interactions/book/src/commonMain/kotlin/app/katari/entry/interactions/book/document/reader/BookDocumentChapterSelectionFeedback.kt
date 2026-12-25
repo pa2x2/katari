@@ -12,6 +12,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSourceFixer
 import app.katari.entry.interactions.book.reader.BookOpeningLoadingScreen
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -49,15 +50,16 @@ internal fun BookDocumentChapterSelectionFeedback(
                 state = rememberNavigationEventState(NavigationEventInfo.None),
                 onBackCompleted = onDismiss,
             )
-            val fix = loadState.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
+            val missing = loadState.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
             Box(modifier = background, contentAlignment = Alignment.Center) {
                 ProblemCard(
                     icon = MaterialSymbols.Rounded.Error,
                     heading = stringResource(MR.strings.transition_chapter_failed),
-                    message = fix?.message ?: loadState.message,
+                    message = missing?.message ?: loadState.message,
                     actions = listOfNotNull(
-                        if (fix != null) {
-                            fix.action
+                        loadState.fix?.let(LocalBookDocumentSourceFixer.current::action),
+                        if (missing != null) {
+                            missing.action
                         } else {
                             ProblemAction(
                                 stringResource(MR.strings.action_retry),
