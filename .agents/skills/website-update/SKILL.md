@@ -3,6 +3,9 @@ name: website-update
 description: Bring the Katari website's pages up to date with app and extension SDK changes. Use when asked to update or review the website after a release or a merged change, or when the release-notes skill hands off to it.
 ---
 
+This skill finds what a release or change made wrong or missing. How to write, shape and place it is in the
+`website-pages` skill: load it before editing a page.
+
 ## What already updates itself
 
 Leave these alone; they follow the release without edits here:
@@ -40,34 +43,22 @@ describe what it does.
 
 ## Cover new outcomes
 
-1. For each added outcome, decide whether it belongs in a section of an existing page, earns a page of its own, or
-   needs nothing. Most fixes and small improvements need nothing; the site explains features, it does not repeat the
-   changelog.
-2. A new page follows the existing pages' components (`GuidePage`, `Task`, `Path`, `Callout`) and is registered in
-   its manual's contents, `website/src/docs/contents.ts` or `website/src/developers/contents.ts`, with its icon copied
-   from the symbol the app shows for the feature.
-3. An SDK release that older extensions or older Katari can't load gets a guide at
+1. For each added outcome, decide with `website-pages` whether it needs anything, and where it belongs. Most fixes and
+   small improvements need nothing; the site explains features, it does not repeat the changelog.
+2. A new page's icon in its manual's contents is copied from the symbol the app shows for the feature.
+3. An SDK release adds each new field to the page that lists that type's fields, and each new thing a source can do as a
+   section or topic of its own. One that older extensions or older Katari can't load also gets a guide at
    `website/src/pages/developers/upgrade/<major.minor>.astro`, listed first after the SDK changelog in the developer
-   contents' "SDK releases" group. Follow `upgrade/3.0.astro`: build changes, then what no longer compiles, then what still
-   compiles but behaves differently, each change as a diff `Snippet` with a link to the section that explains it. Write
-   its versions out instead of reading `sdk.ts`. The SDK changelog page renders `sources/entry-source-api/CHANGELOG.md`
-   itself, and the build fails when the file links a guide page that doesn't exist.
+   contents' "SDK releases" group. Follow the newest existing guide: build changes, then what no longer compiles, then
+   what still compiles but behaves differently, each change as a diff `Snippet` with a link to the section that explains
+   it. Write its versions out instead of reading `sdk.ts`. The SDK changelog page renders
+   `sources/entry-source-api/CHANGELOG.md` itself, and the build fails when the file links a guide page that doesn't
+   exist.
 4. When a page needs a still or clip that does not exist, do not make one by hand. Report the scene it needs so it can
    be added to `tools/showcase/capture` and `tools/showcase/pipeline/scenes.ts`.
 
-## Writing rules
+## Finish
 
-1. Name things with the app's own labels and describe what the reader sees and does. Leave out implementation details,
-   class names and internal terms; extension pages may name the SDK's public types.
-2. Use the `unslop` skill to write the text. If it is unavailable, keep sentences plain and factual rather than
-   promotional.
-3. Match the surrounding page's length and tone; do not grow a section beyond what the change needs.
-
-## Verify
-
-1. Run `npm run check` and `npm run build` in `website/`, as pull requests do, and fix every error and warning they
-   report.
-2. Serve the build and screenshot each changed section at 1440, 1100, 820 and 390 px. Read every image, and confirm no
-   page scrolls sideways (`scrollWidth` against `clientWidth`) at any width.
-3. Do not commit. Report the pages changed, the outcomes reviewed that needed no change, and any captures the
+1. Check the changed pages as `website-pages` describes.
+2. Do not commit. Report the pages changed, the outcomes reviewed that needed no change, and any captures the
    showcase still needs.
