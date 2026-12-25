@@ -111,20 +111,22 @@ interface MangaReaderSettings : ViewerSettingsProvider {
             MR.strings.disabled_nav,
         )
 
-        val ImageScaleType = listOf(
-            MR.strings.scale_type_fit_screen,
-            MR.strings.scale_type_stretch,
-            MR.strings.scale_type_fit_width,
-            MR.strings.scale_type_fit_height,
-            MR.strings.scale_type_original_size,
-            MR.strings.scale_type_smart_fit,
+        /** The label of each choice, by the value the setting keeps. */
+        val ImageScaleType = mapOf(
+            1 to MR.strings.scale_type_fit_screen,
+            2 to MR.strings.scale_type_stretch,
+            3 to MR.strings.scale_type_fit_width,
+            4 to MR.strings.scale_type_fit_height,
+            5 to MR.strings.scale_type_original_size,
+            6 to MR.strings.scale_type_smart_fit,
         )
 
-        val ZoomStart = listOf(
-            MR.strings.zoom_start_automatic,
-            MR.strings.zoom_start_left,
-            MR.strings.zoom_start_right,
-            MR.strings.zoom_start_center,
+        /** The label of each choice, by the value the setting keeps. */
+        val ZoomStart = mapOf(
+            1 to MR.strings.zoom_start_automatic,
+            2 to MR.strings.zoom_start_left,
+            3 to MR.strings.zoom_start_right,
+            4 to MR.strings.zoom_start_center,
         )
 
         val ColorFilterMode = listOf(

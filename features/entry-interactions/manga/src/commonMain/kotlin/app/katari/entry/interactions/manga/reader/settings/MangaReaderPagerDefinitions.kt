@@ -19,12 +19,12 @@ internal fun mangaReaderPagerDefinitions(preferences: MangaReaderPreferences): M
         imageScaleType = entryInt(
             "image_scale_type",
             preferences.imageScaleType,
-            validate = { it in MangaReaderSettings.ImageScaleType.indices },
+            validate = { it in MangaReaderSettings.ImageScaleType },
         ),
         zoomStart = entryInt(
             "zoom_start",
             preferences.zoomStart,
-            validate = { it in MangaReaderSettings.ZoomStart.indices },
+            validate = { it in MangaReaderSettings.ZoomStart },
         ),
         cropBorders = entryBoolean("crop_borders", preferences.cropBorders),
         landscapeZoom = entryBoolean("landscape_zoom", preferences.landscapeZoom),
