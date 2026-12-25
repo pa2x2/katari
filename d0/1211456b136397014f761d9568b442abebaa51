@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/PlatformGapMessages.kt
+  s_3c3d5b23aa5e58::t_93d01f6b5e0c7c 12-13
+core/i18n/src/desktopMain/moko-resources/base/strings.xml
+  s_3c3d5b23aa5e58::t_3f9fbb3357ffc5 101
+desktop/src/main/kotlin/app/katari/desktop/network/DesktopWebViewInterceptorMessages.kt
+  s_3c3d5b23aa5e58::t_db01cb7c45f7fa 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d01211456b136397014f761d9568b442abebaa51",
+  "prompts": {},
+  "sessions": {
+    "s_3c3d5b23aa5e58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7e0acc42-1144-49a6-83f1-57f9ba990650",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
