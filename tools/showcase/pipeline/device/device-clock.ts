@@ -1,7 +1,6 @@
 /**
- * The emulator's clock. Setup downloads text recognition and upscaling models over HTTPS, which fails certificate checks
- * at the showcase date, so those downloads run at the real time; the seed restore and the scenes run at the pinned
- * showcase moment.
+ * The emulator's clock. The apps are installed at the real time; the seed restore, the rest of setup and the scenes run
+ * at the pinned showcase moment, at which HTTPS fails certificate checks.
  */
 import { SHOWCASE_NOW } from "../../seed/showcase-clock.ts";
 import type { Device } from "./adb.ts";
@@ -12,16 +11,6 @@ export function useRealClock(device: Device): void {
 
 export function pinShowcaseClock(device: Device): void {
   setClock(device, SHOWCASE_NOW);
-}
-
-/** Runs [work] at the real time, and moves the clock back to the showcase moment once it ends. */
-export async function atRealTime<T>(device: Device, work: () => Promise<T>): Promise<T> {
-  useRealClock(device);
-  try {
-    return await work();
-  } finally {
-    pinShowcaseClock(device);
-  }
 }
 
 function setClock(device: Device, time: number): void {

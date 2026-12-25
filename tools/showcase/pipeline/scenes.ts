@@ -80,10 +80,7 @@ export function platformsOf(scenes: Scene[]): Set<Platform> {
 /** The phone scenes that translate with Offline Translator, which setup then installs and readies on-page translation for. */
 export const TRANSLATION_SCENES = names(SCENE_GROUPS.translation!.scenes);
 
-/**
- * The phone scenes that upscale pages and videos, which setup then installs the mpv add-on and downloads the upscaling
- * models for.
- */
+/** The phone scenes that upscale pages and videos, which setup then installs the mpv add-on and upscaling models for. */
 export const ENHANCEMENT_SCENES = names(SCENE_GROUPS.enhancement!.scenes);
 
 /**

@@ -12,6 +12,7 @@ import app.katari.showcase.capture.ShowcaseDevice.restart
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
 import java.util.regex.Pattern
 
 /** Restarts the app, which asks for a profile on every cold start once there is more than one, and picks [name]. */
@@ -37,15 +38,10 @@ internal fun homeTab(tab: HomeTab): BySelector = By.res("home_tab_${tab.name.low
  */
 internal fun openTab(tab: HomeTab) {
     find(By.res(ANY_HOME_TAB))
-    val item = device.findObject(homeTab(tab))
-    when {
-        item == null -> {
-            tap(By.res(HOME_DOCK_OVERFLOW))
-            tap(homeTab(tab))
-        }
-        item.hasObject(By.selected(true)) -> Unit
-        else -> tap(homeTab(tab))
-    }
+    val selected = whileRedrawn { device.findObject(homeTab(tab))?.hasObject(By.selected(true)) }
+    if (selected == true) return
+    if (selected == null) tap(By.res(HOME_DOCK_OVERFLOW))
+    tap(homeTab(tab))
 }
 
 private val ANY_HOME_TAB: Pattern = Pattern.compile("home_tab_.+")

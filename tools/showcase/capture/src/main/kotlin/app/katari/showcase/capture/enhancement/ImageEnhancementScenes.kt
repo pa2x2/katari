@@ -5,6 +5,7 @@ package app.katari.showcase.capture.enhancement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.awaitGone
+import app.katari.showcase.capture.ShowcaseDevice.boundsOf
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
@@ -67,8 +68,8 @@ class ImageEnhancementScenes {
         settle()
         // The tab scrolls only until the upscaling's choices show at its foot, with its scaling filter and sharpening
         // below them, so it is scrolled on to bring the upscaling up under the tabs.
-        val tabs = find(By.text("Appearance")).visibleBounds.bottom
-        dragUp((find(By.text("Upscaling")).visibleBounds.top - tabs).toFloat() / device.displayHeight)
+        val tabs = boundsOf(By.text("Appearance")).bottom
+        dragUp((boundsOf(By.text("Upscaling")).top - tabs).toFloat() / device.displayHeight)
         capture("reader-upscaling")
     }
 

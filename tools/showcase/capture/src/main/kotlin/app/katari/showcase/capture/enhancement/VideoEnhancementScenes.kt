@@ -4,6 +4,7 @@ package app.katari.showcase.capture.enhancement
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import app.katari.showcase.capture.ShowcaseDevice.boundsOf
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
@@ -35,8 +36,8 @@ class VideoEnhancementScenes {
     fun player() = onSintelShot {
         tap(By.desc("Settings"))
         tap(By.text("Picture"))
-        val panel = find(By.scrollable(true).hasDescendant(By.text("Upscaling"))).visibleBounds
-        val upscaling = find(By.text("Upscaling")).visibleBounds
+        val panel = boundsOf(By.scrollable(true).hasDescendant(By.text("Upscaling")))
+        val upscaling = boundsOf(By.text("Upscaling"))
         // On the panel, since a drag over the video beside it changes the volume or the brightness.
         dragUp((upscaling.top - panel.top).toFloat() / device.displayHeight, x = upscaling.centerX())
         find(By.text("Strength"))

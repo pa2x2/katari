@@ -7,7 +7,6 @@ import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.device
@@ -17,6 +16,7 @@ import app.katari.showcase.capture.ShowcaseDevice.record
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapAt
 import app.katari.showcase.capture.ShowcaseDevice.touch
+import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
 import app.katari.showcase.capture.ShowcaseDevice.withAnimatorScale
 import app.katari.showcase.capture.tapAction
 import org.junit.Test
@@ -140,15 +140,9 @@ class RecapScenes {
         }
     }
 
-    private fun pageText(): String {
-        while (true) {
-            try {
-                return device.findObjects(By.text(ANY_TEXT)).joinToString("\n") { it.text }
-            } catch (_: StaleObjectException) {
-                // A page turned while it was read; reading again gets the new one whole.
-            }
-        }
-    }
+    /** A page that turns while it is read is read again, which gets the new one whole. */
+    private fun pageText(): String =
+        whileRedrawn { device.findObjects(By.text(ANY_TEXT)).joinToString("\n") { it.text } }
 
     private companion object {
         const val CLIP_PAGES = 5
