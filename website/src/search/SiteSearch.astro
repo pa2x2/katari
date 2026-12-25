@@ -46,6 +46,7 @@ const { section } = Astro.props;
     title: string;
     url: string;
     excerpt: string;
+    weighted_locations: { balanced_score: number }[];
   }
   interface ResultData {
     url: string;
@@ -134,6 +135,8 @@ const { section } = Astro.props;
     return excerpt;
   };
 
+  const score = (section: SubResult) => section.weighted_locations.reduce((sum, match) => sum + match.balanced_score, 0);
+
   const search = async () => {
     const query = input.value.trim();
     if (!query) {
@@ -162,7 +165,11 @@ const { section } = Astro.props;
     list.replaceChildren(
       ...pages.map((page) => {
         const item = document.createElement("li");
-        const sections = page.sub_results.filter((section) => section.url !== page.url).slice(0, sectionsShown);
+        // Pagefind lists a page's sections in page order, which would leave out the best match on a long page.
+        const sections = page.sub_results
+          .filter((section) => section.url !== page.url)
+          .sort((one, other) => score(other) - score(one))
+          .slice(0, sectionsShown);
         // The sections' excerpts already show where the words are, which the page's own would only repeat.
         item.append(
           link(page.url, page.meta.title ?? page.url, sections.length ? undefined : page.excerpt, page.filters.section?.[0]),

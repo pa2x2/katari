@@ -1,0 +1,23 @@
+---
+import PlatformLabel from "./PlatformLabel.astro";
+import type { Platform } from "./platforms.ts";
+
+interface Props {
+  /** The topic's address on its page; keep it once published. */
+  id: string;
+  title: string;
+  /** The one app the topic is about; unset when both apps share it. */
+  platform?: Platform;
+}
+
+const { id, title, platform } = Astro.props;
+// Astro renders a section's topics after the section has recorded itself, so the last one is the section this is in.
+(Astro.locals.guideSections!.at(-1)!.topics ??= []).push({ id, title });
+---
+
+{/* One question or exception within a Task: a heading that can be linked, searched and found in On this page. In a Task
+    with a shot, topics go in <Fragment slot="topics">, or the shot of the steps lands below them on a phone. */}
+<h3 id={id} class="topic">
+  {title}{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-label={`Link to "${title}"`} data-pagefind-ignore>#</a>
+</h3>
+<slot />

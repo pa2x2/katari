@@ -2,7 +2,8 @@
 interface Props {
   /** A word or two naming the catch, such as "Not in backups". */
   label: string;
-  /** A warning stands out for things that fail without saying so; a note adds context. */
+  /** A warning is for what deletes, can't be undone or fails without saying so. A note is for a condition that decides whether
+      the section works for the reader at all; anything milder is a sentence of the text. */
   tone?: "note" | "warning";
 }
 
@@ -17,9 +18,8 @@ const { label, tone = "note" } = Astro.props;
 <style>
   /* A panel with its label hung as a caption box on the top edge, so it stands apart from the text around it. */
   .callout {
-    position: relative;
     margin: 1.6rem 0 1.25rem;
-    padding: 1.15rem 1.1rem 0.9rem;
+    padding: 0 1.1rem 0.9rem;
     border: 2px solid var(--note-line);
     background: var(--note-bg);
     color: var(--text);
@@ -32,9 +32,9 @@ const { label, tone = "note" } = Astro.props;
   }
 
   strong {
-    position: absolute;
-    top: -0.85rem;
-    left: 0.8rem;
+    display: block;
+    width: fit-content;
+    margin: -0.85rem 0 0.35rem -0.3rem;
     padding: 0 0.5rem;
     border: 2px solid var(--note-line);
     background: var(--bg);

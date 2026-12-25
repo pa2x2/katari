@@ -14,6 +14,8 @@ interface Props {
   platform?: Platform;
 }
 
+// A section of a guide page, which records itself for On this page. It holds one job from its first step to its exceptions;
+// an exception someone would search for is a Topic.
 const { id, title, shot, platform } = Astro.props;
 (Astro.locals.guideSections ??= []).push({ id, title });
 ---
@@ -21,19 +23,20 @@ const { id, title, shot, platform } = Astro.props;
 <section class:list={["task", { "with-shot": shot }]}>
   {/* The id sits on the heading because Pagefind offers headings with ids as sections of a page in its results. */}
   <h2 id={id}>
-    {title}
-    {platform && <PlatformLabel platform={platform} />}
-    <a class="anchor" href={`#${id}`} aria-label={`Link to "${title}"`} data-pagefind-ignore>#</a>
+    {title}{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-label={`Link to "${title}"`} data-pagefind-ignore>#</a>
   </h2>
   <div class="body">
     <div class="text"><slot /></div>
+    {/* Topics stand under the steps, beside the shot when there is room; on a phone the shot comes between them, right
+        after the steps it shows. */}
+    {Astro.slots.has("topics") && <div class="topics"><slot name="topics" /></div>}
     {shot && <Shot image={shot.image} alt={shot.alt} caption={shot.caption} sizes="(min-width: 44rem) 15rem, 60vw" />}
   </div>
 </section>
 
 <script>
   // Following a heading's link also copies its address, which is what someone clicking it to share wants.
-  for (const anchor of document.querySelectorAll<HTMLAnchorElement>(".task .anchor")) {
+  for (const anchor of document.querySelectorAll<HTMLAnchorElement>(".guide main .anchor")) {
     anchor.addEventListener("click", () => {
       navigator.clipboard?.writeText(anchor.href).catch(() => {});
     });
@@ -42,63 +45,49 @@ const { id, title, shot, platform } = Astro.props;
 
 <style>
   .task {
-    padding-top: 1.5rem;
+    padding-top: 2.75rem;
   }
 
   h2 {
     position: relative;
-    margin: 0 0 1rem;
-    font-size: clamp(1.35rem, 2.4vw, 1.6rem);
-  }
-
-  /* Hidden until the heading is pointed at or the link is focused, so headings read clean. */
-  .anchor {
-    margin-left: 0.5rem;
-    color: var(--text-muted);
-    font-family: var(--body);
-    font-size: 0.8em;
-    text-decoration: none;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-
-  h2:hover .anchor,
-  .anchor:focus-visible {
-    opacity: 1;
-  }
-
-  /* Touch screens can't hover, so the link stays faintly visible there. */
-  @media (hover: none) {
-    .anchor {
-      opacity: 0.5;
-    }
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
   }
 
   .with-shot .body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-rows: auto 1fr;
     align-items: start;
-    gap: 3rem;
+    column-gap: 3rem;
   }
 
   /* The shot beside the steps; one placed among them sets its own width. */
   .body > :global(.shot) {
     --shot-width: 15rem;
+    grid-area: 1 / 2 / span 2;
   }
 
   @media (max-width: 44rem) {
     .with-shot .body {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
       justify-items: center;
-      gap: 0.5rem;
     }
 
-    .text {
+    .text,
+    .topics {
       justify-self: stretch;
+    }
+
+    .topics {
+      order: 1;
     }
 
     .body > :global(.shot) {
       --shot-width: min(16rem, 70vw);
+      grid-area: auto;
+      margin: 0.5rem 0 1rem;
     }
   }
 </style>

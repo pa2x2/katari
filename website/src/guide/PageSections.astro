@@ -19,6 +19,15 @@ const { sections } = Astro.props;
         sections.map((section) => (
           <li>
             <a href={`#${section.id}`}>{section.title}</a>
+            {section.topics && (
+              <ul>
+                {section.topics.map((topic) => (
+                  <li>
+                    <a href={`#${topic.id}`}>{topic.title}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))
       }
@@ -147,6 +156,11 @@ const { sections } = Astro.props;
     text-decoration: none;
   }
 
+  li li a {
+    padding-left: 1.7rem;
+    font-size: 0.95em;
+  }
+
   a:hover {
     color: var(--text-strong);
   }
@@ -167,6 +181,11 @@ const { sections } = Astro.props;
 
     h2 {
       display: block;
+    }
+
+    /* Only the section being read opens its topics, so the list stays short enough to see whole. */
+    li:not(:has(a[aria-current="location"])) > ul {
+      display: none;
     }
   }
 </style>
