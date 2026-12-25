@@ -265,7 +265,7 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
         /**
          * The page behind a new [view]. Where the host has no pages, the view fails as the SDK's stub of it does, which
-         * the host reports as a source needing a web view.
+         * the host reports as a source needing Android's `WebView`.
          */
         @JvmStatic
         fun open(view: WebView): WebViewPage {

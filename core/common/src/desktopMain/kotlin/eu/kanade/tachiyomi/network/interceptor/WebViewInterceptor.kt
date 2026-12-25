@@ -14,10 +14,10 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Android's interceptor for responses only a web view gets through, kept for extensions that subclass it. Extensions
- * can't build a web view on desktop yet, so theirs behave as on an Android device without one: such a response is passed
- * on as it is, and the user is told the source needs a web view. [CloudflareInterceptor] solves in pages of the app's
- * own, where the app has them.
+ * Android's interceptor for responses only a web view gets through, kept for extensions that subclass it. Theirs get
+ * through in web views they build, which run on the app's Chromium. Where the Java runtime carries none, such a response
+ * is passed on as it is and the user told the source needs a web view, as on an Android device without one: a web view
+ * can't be built there, and an extension that tried would wait for it until its time limit.
  */
 abstract class WebViewInterceptor(
     private val context: Context,
@@ -53,7 +53,6 @@ abstract class WebViewInterceptor(
         await(30, TimeUnit.SECONDS)
     }
 
-    /** Throws the stand-in `WebView`'s "Stub!" until desktop has a web view. */
     fun createWebView(request: Request): WebView {
         return WebView(context).apply {
             setDefaultSettings()

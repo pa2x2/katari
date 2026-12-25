@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.util.system
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -10,19 +11,22 @@ import okhttp3.Headers
 import kotlin.coroutines.resume
 
 /**
- * Android's web view helpers, kept for extensions that call them. Desktop has no web view yet: [supportsWebView] says
- * so, as on an Android device without one, and the helpers that drive a [WebView] are Android's, which reach the
- * stand-in's "Stub!".
+ * Android's web view helpers, kept for extensions that call them. The stand-ins answer for desktop: their [WebView] runs
+ * on the app's Chromium, and where the Java runtime carries none they say so as an Android device without a web view does.
  */
 object WebViewUtil {
     private const val CHROME_PACKAGE = "com.android.chrome"
 
     const val MINIMUM_WEBVIEW_VERSION = 118
 
-    /** What Android answers when no web view package is installed. */
-    fun getVersion(context: Context): String = "how did you get here?"
+    fun getVersion(context: Context): String {
+        val webView = WebView.getCurrentWebViewPackage() ?: return "how did you get here?"
+        val label = webView.applicationInfo!!.loadLabel(context.packageManager)
+        return "$label ${webView.versionName}"
+    }
 
-    fun supportsWebView(context: Context): Boolean = false
+    fun supportsWebView(context: Context): Boolean =
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_WEBVIEW)
 
     /** The package Android names first, as desktop has no installed packages to choose among. */
     fun spoofedPackageName(context: Context): String = CHROME_PACKAGE
