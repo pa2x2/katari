@@ -62,7 +62,10 @@ private fun ExtensionPageSurface(display: ExtensionPageDisplay, modifier: Modifi
     val cursor = frame?.cursor ?: Cursor.DEFAULT_CURSOR
     Box(
         modifier = modifier
-            .onSizeChanged { size = it }
+            .onSizeChanged {
+                size = it
+                display.layout(it.width, it.height, scale)
+            }
             .clipToBounds()
             .pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(cursor)))
             .onKeyEvent { event ->
