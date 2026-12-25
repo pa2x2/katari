@@ -432,7 +432,6 @@
     <string name="pref_verbose_logging">Consemnare verbală</string>
     <string name="appwidget_unavailable_locked">Widgetul nu este disponibil atunci când este activată blocarea aplicației</string>
     <string name="pref_reader_summary">Modul de citire, afișare, navigare</string>
-    <string name="pref_browse_summary">Surse, extensii, căutare globală</string>
     <string name="pref_backup_summary">Copii de rezervă manuale și automate</string>
     <string name="pref_user_agent_string">Șirul implicit de agent al utilizatorului</string>
     <string name="crash_screen_title">Ups!</string>

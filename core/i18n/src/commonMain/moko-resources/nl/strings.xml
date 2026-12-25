@@ -419,7 +419,6 @@
     <string name="action_not_now">Niet nu</string>
     <string name="action_open_random_manga">Willekeurige openen</string>
     <string name="pref_reader_summary">Leesmodus, weergave, navigatie</string>
-    <string name="pref_browse_summary">Bronnen, extensies, globaal zoeken</string>
     <string name="pref_backup_summary">Handmatige &amp; automatische back-ups, opslagruimte</string>
     <string name="pref_reset_viewer_flags_error">Kon leesinstellingen niet terugzetten naar standaardwaarden</string>
     <string name="popular">Populair</string>

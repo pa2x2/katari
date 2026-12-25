@@ -444,7 +444,6 @@
     <string name="internal_error">Sisäinen virhe: Lisätietoja saat kaatumisen lokitiedoista</string>
     <string name="onboarding_permission_ignore_battery_opts">Akun käyttö taustalla</string>
     <string name="pref_reader_summary">Lukutila, näyttö, navigointi</string>
-    <string name="pref_browse_summary">Lähteet, laajennokset, globaali haku</string>
     <string name="pref_backup_summary">Manuaaliset ja automaattiset varmuuskopiot, tallennustila</string>
     <string name="theme_nord">Pohjoismainen</string>
     <string name="pref_relative_format">Suhteelliset aikaleimat</string>

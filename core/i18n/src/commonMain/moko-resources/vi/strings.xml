@@ -431,7 +431,6 @@
     <string name="action_search_hint">Tìm kiếm…</string>
     <string name="pref_reader_summary">Dạng đọc, hiển thị, điều hướng</string>
     <string name="pref_backup_summary">Sao lưu thủ công &amp; tự động, lưu trữ</string>
-    <string name="pref_browse_summary">Nguồn, tiện ích mở rộng, tìm kiếm toàn bộ</string>
     <string name="action_open_random_manga">Mở một truyện ngẫu nhiên</string>
     <string name="invalid_location">Vị trí không hợp lệ: %s</string>
     <string name="label_stats">Thống kê</string>

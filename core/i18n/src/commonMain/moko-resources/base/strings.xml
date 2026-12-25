@@ -1087,7 +1087,7 @@
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
     <string name="pref_player_summary">Picture-in-Picture, seek preview, skipping intros</string>
     <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate, auto-enhance</string>
-    <string name="pref_browse_summary">Sources, extensions, global search</string>
+    <string name="pref_browse_summary">Sources, extensions, previews, duplicate detection</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
     <string name="pref_advanced_logs_network_summary">Crash logs, network, extensions</string>
 
@@ -2085,7 +2085,7 @@
     <string name="backup_conversion_incompatible_extension">Can\'t install here: this version of Katari can\'t run it</string>
     <string name="backup_conversion_extension_files">Extension files saved in the backup</string>
     <string name="backup_conversion_custom_button">A custom player button. Katari\'s player has none</string>
-    <string name="backup_conversion_imported_book">An imported book. Import its file in Katari</string>
+    <string name="backup_conversion_imported_book">An imported book. Katari can\'t import books</string>
     <string name="backup_conversion_history_without_chapters">Its chapters weren\'t backed up</string>
     <string name="backup_conversion_history_without_episodes">Its episodes weren\'t backed up</string>
     <string name="backup_conversion_category_renamed">Comes over as %1$s, as Katari\'s own %2$s holds titles in no category</string>
@@ -3837,7 +3837,7 @@
     <string name="sync_what_syncs_title">Synced</string>
     <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers, fonts, added subtitles and upscaling models</string>
     <string name="sync_what_stays_title">Stays on this device</string>
-    <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
+    <string name="sync_what_stays">Downloads, sign-ins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
     <string name="sync_scan_code">Scan a code</string>
     <string name="sync_enter_code">Enter a code</string>
@@ -4007,7 +4007,7 @@
     <string name="sync_menu_place_chapter_list">Saved with Set as default on a title\'s page</string>
     <string name="sync_menu_place_updates">Set in the Updates filter</string>
     <string name="sync_menu_place_sources">Set in Browse\'s source and extension filters</string>
-    <string name="sync_menu_place_feeds">Set in Browse\'s Feeds tab</string>
+    <string name="sync_menu_place_feeds">Set in Feeds</string>
     <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
     <string name="sync_menu_place_migration">Set when you migrate a title</string>
     <string name="sync_menu_place_upcoming">Set in Upcoming\'s filter</string>
@@ -4021,7 +4021,7 @@
     <string name="sync_setting_place_recent_languages">Kept as you pick languages</string>
     <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
     <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
-    <string name="sync_choice_never_logins">Tracker logins, cookies and app lock</string>
+    <string name="sync_choice_never_logins">Sign-ins, API keys, cookies and app lock</string>
     <string name="sync_choice_never_logins_summary">They belong to this device and its sign-in. Logins an extension keeps in its settings sync with Extension settings</string>
     <string name="sync_choice_never_device">Storage, network and screen</string>
     <string name="sync_choice_never_device_summary">Settings made for this device are marked so in Settings</string>

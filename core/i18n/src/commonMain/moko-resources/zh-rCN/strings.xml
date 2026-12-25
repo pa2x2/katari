@@ -445,7 +445,6 @@
     <string name="crash_screen_title">哦豁！</string>
     <string name="crash_screen_restart_application">重启应用</string>
     <string name="pref_backup_summary">手动备份 • 自动备份 • 存储空间</string>
-    <string name="pref_browse_summary">图源 • 插件 • 全局搜索</string>
     <string name="pref_reader_summary">阅读模式 • 显示 • 翻页</string>
     <string name="unknown_title">未知标题</string>
     <string name="invalid_location">无效位置：%s</string>

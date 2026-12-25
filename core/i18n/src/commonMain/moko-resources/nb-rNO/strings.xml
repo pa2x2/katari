@@ -406,7 +406,6 @@
     <string name="pref_clear_webview_data">Slett WebView data</string>
     <string name="webview_data_deleted">WebView data slettet</string>
     <string name="empty_screen">Vel, dette er pinlig</string>
-    <string name="pref_browse_summary">Kilder, utvidelser, globalt søk</string>
     <string name="pref_backup_summary">Manuelle &amp; automatiske sikkerhetskopier</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="network_not_metered">Bare på nettverk uten datamåling</string>

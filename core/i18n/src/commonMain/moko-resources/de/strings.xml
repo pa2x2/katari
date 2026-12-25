@@ -452,7 +452,6 @@
     <string name="action_search_hint">Suchen…</string>
     <string name="pref_reader_summary">Lesemodus, Anzeige, Navigation</string>
     <string name="crash_screen_restart_application">App neustarten</string>
-    <string name="pref_browse_summary">Quellen, Erweiterungen, globale Suche</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="pref_backup_summary">Manuelle und automatische Datensicherungen, Speicherplatz</string>
     <string name="unknown_title">Unbekannter Titel</string>

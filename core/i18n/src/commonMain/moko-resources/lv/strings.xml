@@ -442,7 +442,6 @@
     <string name="copied_to_clipboard_plain">Kopēts starpliktuvē</string>
     <string name="updates_last_update_info">Bibliotēka pēdējo reizi atjaunināta: %s</string>
     <string name="action_copy_to_clipboard">Kopēt starpliktuvē</string>
-    <string name="pref_browse_summary">Avoti, paplašinājumi, globālā meklēšana</string>
     <string name="appwidget_unavailable_locked">Logrīks nav pieejams, ja ir iespējota lietotņu bloķēšana</string>
     <string name="hour_short">%dh</string>
     <string name="internal_error">InternalError: Par plašāku informāciju skatiet avārijas žurnālu</string>

@@ -447,7 +447,6 @@
     <string name="are_you_sure">정말로 실행합니까?</string>
     <string name="action_search_hint">검색…</string>
     <string name="pref_reader_summary">읽기 모드, 디스플레이, 탐색</string>
-    <string name="pref_browse_summary">소스, 확장 기능, 전체 검색</string>
     <string name="pref_backup_summary">수동 및 자동 백업</string>
     <string name="crash_screen_title">앗!</string>
     <string name="crash_screen_restart_application">애플리케이션 재시작</string>

@@ -433,7 +433,6 @@
     <string name="pref_backup_summary">Sandaran manual &amp; automatik, ruang storan</string>
     <string name="crash_screen_title">Aduhai!</string>
     <string name="crash_screen_restart_application">Mulakan semula aplikasi</string>
-    <string name="pref_browse_summary">Sumber, sambungan, carian keseluruhan</string>
     <string name="unknown_title">Tajuk tidak diketahui</string>
     <string name="invalid_location">Lokasi tidak sah: %s</string>
     <string name="error_user_agent_string_invalid">Untaian agen pengguna tidak sah</string>

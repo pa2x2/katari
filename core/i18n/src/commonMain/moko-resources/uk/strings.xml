@@ -429,7 +429,6 @@
     <string name="update_already_running">Оновлення вже розпочато</string>
     <string name="popular">Популярне</string>
     <string name="pref_reader_summary">Режим читання, відображення, навігація</string>
-    <string name="pref_browse_summary">Джерела, розширення, глобальний пошук</string>
     <string name="pref_backup_summary">Ручне та автоматичне резервування, сховище</string>
     <string name="crash_screen_title">Ой!</string>
     <string name="crash_screen_restart_application">Перезапустити застосунок</string>

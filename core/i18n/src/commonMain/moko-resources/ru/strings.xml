@@ -444,7 +444,6 @@
     <string name="action_search_hint">Искать…</string>
     <string name="crash_screen_restart_application">Перезапустить приложение</string>
     <string name="pref_reader_summary">Режим чтения, отображение, навигация</string>
-    <string name="pref_browse_summary">Источники, расширения, глобальный поиск</string>
     <string name="pref_backup_summary">Ручные и автоматические резервные копии, хранилище</string>
     <string name="crash_screen_title">Ой, ошибочка вышла!</string>
     <string name="unknown_title">Неизвестное название</string>

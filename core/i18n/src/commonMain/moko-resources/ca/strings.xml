@@ -447,7 +447,6 @@
     <string name="unknown_title">Títol desconegut</string>
     <string name="updates_last_update_info_just_now">Ara mateix</string>
     <string name="download_ahead">Baixa per avançat</string>
-    <string name="pref_browse_summary">Fonts, extensions i cerca global</string>
     <string name="crash_screen_restart_application">Reinicia l’aplicació</string>
     <string name="action_search_hint">Cerca…</string>
     <string name="updates_last_update_info">Biblioteca actualitzada per darrera vegada: %s</string>

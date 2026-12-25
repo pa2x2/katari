@@ -430,7 +430,6 @@
     <string name="popular">ยอดนิยม</string>
     <string name="action_search_hint">ค้นหา…</string>
     <string name="pref_reader_summary">โหมดการอ่าน, การแสดงผล, การนำทาง</string>
-    <string name="pref_browse_summary">แหล่งที่มา, ส่วนขยาย, การค้นหาทั้งหมด</string>
     <string name="pref_backup_summary">การสำรองข้อมูลและพื้นที่เก็บข้อมูลด้วยตนเองและอัตโนมัติ</string>
     <string name="crash_screen_title">เกิดความผิดพลาด!</string>
     <string name="invalid_location">ตำแหน่งไม่ถูกต้อง: %s</string>
