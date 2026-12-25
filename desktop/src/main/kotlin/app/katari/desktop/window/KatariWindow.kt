@@ -69,8 +69,8 @@ fun ApplicationScope.KatariWindow(
         onQuit = requestQuit,
         uiRoot = { AppUiRoot(graph, it) },
         visible = !hidden,
+        connections = { ConnectsWindow(graph, it, laterLaunches, onQuit = requestQuit) },
     ) { platformContext ->
-        ConnectsWindow(graph, platformContext, laterLaunches, onQuit = requestQuit)
         AppWindowContent(graph, platformContext, screenTitles, onConfirmedQuit = ::exitApplication, content = content)
     }
 }
