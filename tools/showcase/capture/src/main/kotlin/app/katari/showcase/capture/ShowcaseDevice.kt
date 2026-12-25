@@ -31,7 +31,8 @@ internal object ShowcaseDevice {
     const val CAPTURE_DIRECTORY = "/data/local/tmp/showcase"
     const val FAILURE_DIRECTORY = "/data/local/tmp/showcase-failures"
 
-    // The pipeline watches for it while a scene with another alongside it runs (tools/showcase/pipeline/scenes.ts).
+    // The pipeline watches for it while a scene with work alongside it runs
+    // (tools/showcase/pipeline/device/instrumentation.ts).
     private const val READY_SIGNAL = "/data/local/tmp/showcase-ready"
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
@@ -568,7 +569,7 @@ internal object ShowcaseDevice {
         }
     }
 
-    /** Tells the pipeline the scene is ready for the desktop scene that runs alongside it. */
+    /** Tells the pipeline the scene is ready for what runs alongside it. */
     fun signalReady() = writeDeviceFile(READY_SIGNAL, "")
 
     /**

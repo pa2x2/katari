@@ -8,6 +8,7 @@ import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.settle
+import app.katari.showcase.capture.ShowcaseDevice.signalReady
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapLast
 import app.katari.showcase.capture.openProfile
@@ -17,8 +18,8 @@ import org.junit.runner.RunWith
 
 /**
  * Picks waifu2x for the Personal profile's pages and Anime4K for its videos, the upscaling the enhancement scenes show,
- * and downloads what they run, before the scenes run. The files come from GitHub over HTTPS, so this runs with the
- * device clock at the real time; the pinned showcase date fails certificate checks.
+ * and has what they run installed, before the scenes run. The device is offline until this signals that the app waits
+ * to download the files, which the pipeline then hands it (tools/showcase/pipeline/device/model-downloads.ts).
  */
 @RunWith(AndroidJUnit4::class)
 class EnhancementSetup {
@@ -31,6 +32,11 @@ class EnhancementSetup {
         scrollTo(By.text("Video enhancement"))
         tap(By.text("Video enhancement"))
         pickUpscaling("Anime4K")
+        signalReady()
+        awaitInstalled("Anime4K")
+        device.pressBack()
+        tap(By.text("Image enhancement"))
+        awaitInstalled("waifu2x")
     }
 
     private fun pickUpscaling(name: String) {
@@ -38,13 +44,17 @@ class EnhancementSetup {
         tap(By.text(name))
         find(By.text("Download models?"))
         tapLast(By.text("Download"))
-        // The row reads the upscaling's name alone once its files are downloaded and ready, and adds how far they are
-        // until then.
-        find(By.text(name), MODEL_DOWNLOAD_TIMEOUT_MS)
+        find(By.text("$name · Waiting for a non-metered network"))
+    }
+
+    /** The row reads the upscaling's name alone once its files are ready, and adds how far they are until then. */
+    private fun awaitInstalled(name: String) {
+        find(By.text(name), MODEL_INSTALL_TIMEOUT_MS)
         settle()
     }
 
     private companion object {
-        const val MODEL_DOWNLOAD_TIMEOUT_MS = 10 * 60_000L
+        // The pipeline downloads the files meanwhile when its cache lacks them.
+        const val MODEL_INSTALL_TIMEOUT_MS = 10 * 60_000L
     }
 }
