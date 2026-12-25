@@ -117,6 +117,7 @@
 - **Sync:** Titles merged on one device stay merged on the others.
 - **Sync:** Allowing mobile data starts a first download that was waiting for Wi-Fi.
 - **Comic reader:** Choosing *Smart fit* or starting a zoomed page at its *Center* no longer crashes the app.
+- **Comic reader:** A zoomed page no longer shows around the edges of the pages beside it.
 - **Comic reader:** A chapter picked from the *Table of contents* opens where you left off in it.
 - **Comic reader:** Turning back into a chapter or dragging the slider to its end no longer marks it as read.
 - **Comic reader:** Going to a chapter that can't load says why and offers *Retry*, instead of doing nothing.
