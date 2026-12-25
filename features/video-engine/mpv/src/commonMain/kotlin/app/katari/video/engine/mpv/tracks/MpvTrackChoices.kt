@@ -12,12 +12,16 @@ import app.katari.video.engine.spi.tracks.VideoTracks
  * What the player asks of each kind of track: off, a track it picked, or for video a maximum height. A picked video
  * track that is a set of variants comes with the variant picked, [pickedVideoVariant]. Each kind's selection replaces
  * what was asked of that kind before ([with]); a picked video variant leaves the maximum height as it was.
+ *
+ * [externalAudio] is the position of the external audio track picked. It isn't named by its mpv track, which it has
+ * only once mpv has loaded it, and which can be another after the next load.
  */
 internal data class MpvTrackRequest(
     val disabled: Set<MpvTrackKind> = emptySet(),
     val picked: Map<MpvTrackKind, Int> = emptyMap(),
     val maxVideoHeight: Int = Int.MAX_VALUE,
     val pickedVideoVariant: Int? = null,
+    val externalAudio: Int? = null,
 ) {
     /**
      * What plays from the set of variants numbered [programId] among [tracks]: the variant picked only in the set of
@@ -52,7 +56,8 @@ internal data class MpvTrackRequest(
 
     /** An audio group plays whole, so it is picked only when one of its tracks can play. */
     fun with(selection: AudioTrackSelection, tracks: VideoTracks): MpvTrackRequest {
-        val cleared = copy(picked = picked - MpvTrackKind.Audio)
+        val cleared = copy(picked = picked - MpvTrackKind.Audio, externalAudio = null)
+        if (selection is AudioTrackSelection.External) return cleared.copy(externalAudio = selection.position)
         if (selection !is AudioTrackSelection.Group) return cleared
         val supported = tracks.groups.getOrNull(selection.groupIndex)?.tracks
             ?.let { groupTracks -> groupTracks.indices.filter { groupTracks[it].supported } }
@@ -91,6 +96,7 @@ private fun VideoTracks.group(kind: TrackKind, groupIndex: Int, trackIndices: Li
 internal fun mpvTrackChoices(
     request: MpvTrackRequest,
     tracks: List<MpvTrack>,
+    externalAudio: List<MpvExternalAudio>,
     autoVideo: Int? = null,
 ): Map<MpvTrackKind, String> {
     val video = videoChoice(request, tracks, autoVideo)
@@ -98,7 +104,7 @@ internal fun mpvTrackChoices(
         ?.let { id -> tracks.track(MpvTrackKind.Video, id) }
     return mapOf(
         MpvTrackKind.Video to video,
-        MpvTrackKind.Audio to audioChoice(request, tracks, videoTrack),
+        MpvTrackKind.Audio to audioChoice(request, tracks, externalAudio, videoTrack),
         MpvTrackKind.Subtitle to (request.offOrPicked(MpvTrackKind.Subtitle) ?: AUTO),
     )
 }
@@ -116,9 +122,15 @@ private fun videoChoice(request: MpvTrackRequest, tracks: List<MpvTrack>, autoVi
     return autoVideo?.toString() ?: AUTO
 }
 
-private fun audioChoice(request: MpvTrackRequest, tracks: List<MpvTrack>, video: MpvTrack?): String {
+private fun audioChoice(
+    request: MpvTrackRequest,
+    tracks: List<MpvTrack>,
+    externalAudio: List<MpvExternalAudio>,
+    video: MpvTrack?,
+): String {
     if (MpvTrackKind.Audio in request.disabled) return NONE
-    val pickedId = request.picked[MpvTrackKind.Audio]
+    val pickedId = request.externalAudio?.let(externalAudio::getOrNull)?.let(tracks::loadedFrom)?.id
+        ?: request.picked[MpvTrackKind.Audio]
     val picked = pickedId?.let { id -> tracks.track(MpvTrackKind.Audio, id) }
     val audio = picked ?: tracks.selected(MpvTrackKind.Audio)
     val paired = if (video != null && audio != null) tracks.copyIn(video, audio) else audio

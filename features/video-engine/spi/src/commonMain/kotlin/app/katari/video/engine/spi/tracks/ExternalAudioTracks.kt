@@ -10,12 +10,13 @@ fun audioChoiceKey(track: VideoAudioTrack): String {
 }
 
 /**
- * The external audio track a playing track comes from. An engine publishes the tracks it loads for a stream's audio
+ * The position among the stream's external audio tracks of the one a playing track comes from. An engine publishes the tracks it loads for a stream's audio
  * tracks with a [VideoTrack.id] of `<n>:…`, n counting them from 1 in order: the form ExoPlayer's merging media
  * source gives the n-th source merged after the stream, whose own tracks are `0:…`.
  */
-fun externalAudioTrackOf(trackId: String?, audioTracks: List<VideoAudioTrack>): VideoAudioTrack? {
-    if (audioTracks.isEmpty()) return null
-    val position = trackId?.substringBefore(':', missingDelimiterValue = "")?.toIntOrNull() ?: return null
-    return audioTracks.getOrNull(position - 1)
-}
+fun externalAudioPosition(trackId: String?): Int? =
+    trackId?.substringBefore(':', missingDelimiterValue = "")?.toIntOrNull()?.minus(1)?.takeIf { it >= 0 }
+
+/** The external audio track a playing track comes from ([externalAudioPosition]). */
+fun externalAudioTrackOf(trackId: String?, audioTracks: List<VideoAudioTrack>): VideoAudioTrack? =
+    externalAudioPosition(trackId)?.let(audioTracks::getOrNull)

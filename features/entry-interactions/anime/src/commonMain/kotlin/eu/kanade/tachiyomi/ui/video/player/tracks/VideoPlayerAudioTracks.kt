@@ -7,6 +7,7 @@ import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TrackKind
 import app.katari.video.engine.spi.tracks.VideoTrackGroup
 import app.katari.video.engine.spi.tracks.VideoTracks
+import app.katari.video.engine.spi.tracks.externalAudioPosition
 import app.katari.video.engine.spi.tracks.externalAudioTrackOf
 import eu.kanade.tachiyomi.source.entry.VideoAudioTrack
 
@@ -35,8 +36,8 @@ internal fun VideoTracks.availableAudioTracks(externalAudio: List<VideoAudioTrac
         val track = externalAudioTrackOf(groupTrack.id, externalAudio)
             ?.let { groupTrack.copy(label = it.label, language = it.language ?: groupTrack.language) }
             ?: groupTrack
-        val language = track.language?.takeUnless { it.isBlank() || it.equals("und", ignoreCase = true) }
-        val baseKey = "${language.orEmpty()}|${track.label.orEmpty()}"
+        val language = track.language.known()
+        val baseKey = audioTrackKey(track.language, track.label)
         // Groups that name themselves alike still need distinct keys.
         val duplicate = seenKeys.getOrDefault(baseKey, 0)
         seenKeys[baseKey] = duplicate + 1
@@ -51,20 +52,39 @@ internal fun VideoTracks.availableAudioTracks(externalAudio: List<VideoAudioTrac
     }
 }
 
+private fun audioTrackKey(language: String?, label: String?) = "${language.known().orEmpty()}|${label.orEmpty()}"
+
+private fun String?.known(): String? = this?.takeUnless { it.isBlank() || it.equals("und", ignoreCase = true) }
+
 /**
  * Plays the audio track [key] names. When it is null, or this stream has no such track the player can play, the
- * external track the source marks as default plays, else the stream's own default.
+ * external track the source marks as default plays, else the stream's own default. An external track is asked for
+ * before the player lists it too: it may still be loading, and the player waits only for the one it is asked for.
  */
 internal fun VideoPlayer.applyAudioTrack(key: String?, externalAudio: List<VideoAudioTrack>) {
     val tracks = state.value.tracks
     val groups = tracks.audioGroups()
-    val index = key?.let { wanted -> tracks.availableAudioTracks(externalAudio).indexOfFirst { it.key == wanted } }
-        ?.takeIf { it >= 0 && groups[it].value.supported }
-        ?: groups.indexOfFirst { (_, group) ->
-            group.supported && externalAudioTrackOf(group.tracks[0].id, externalAudio)?.isDefault == true
+    val listed = groups.associateBy { (_, group) ->
+        externalAudioPosition(group.tracks[0].id)?.takeIf(externalAudio.indices::contains)
+    }
+    val playable = externalAudio.indices.filter { listed[it]?.value?.supported != false }
+    val group = key?.let { wanted -> tracks.availableAudioTracks(externalAudio).indexOfFirst { it.key == wanted } }
+        ?.let(groups::getOrNull)
+        ?.takeIf { it.value.supported }
+    val external = when {
+        group != null -> externalAudioPosition(group.value.tracks[0].id)?.takeIf(externalAudio.indices::contains)
+        else -> playable.firstOrNull {
+            it !in listed && externalAudio[it].run { audioTrackKey(language, label) } == key
         }
+            // Until the player lists its tracks, the key may still name one of the stream's own.
+            ?: playable.firstOrNull { externalAudio[it].isDefault }.takeIf { key == null || groups.isNotEmpty() }
+    }
     selectAudio(
-        groups.getOrNull(index)?.let { AudioTrackSelection.Group(it.index) } ?: AudioTrackSelection.Default,
+        when {
+            external != null -> AudioTrackSelection.External(external)
+            group != null -> AudioTrackSelection.Group(group.index)
+            else -> AudioTrackSelection.Default
+        },
     )
 }
 

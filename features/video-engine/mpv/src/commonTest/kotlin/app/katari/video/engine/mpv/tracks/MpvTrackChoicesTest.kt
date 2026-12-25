@@ -20,7 +20,12 @@ class MpvTrackChoicesTest {
 
     @Test
     fun `picking another variant's video moves the audio into that variant, so only one variant is downloaded`() {
-        val choices = mpvTrackChoices(MpvTrackRequest(picked = mapOf(MpvTrackKind.Video to 1)), tracks)
+        val choices =
+            mpvTrackChoices(
+                MpvTrackRequest(picked = mapOf(MpvTrackKind.Video to 1)),
+                tracks,
+                externalAudio = emptyList(),
+            )
 
         choices[MpvTrackKind.Video] shouldBe "1"
         choices[MpvTrackKind.Audio] shouldBe "1"

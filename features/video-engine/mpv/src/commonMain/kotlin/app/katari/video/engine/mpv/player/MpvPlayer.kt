@@ -22,6 +22,7 @@ import app.katari.video.engine.mpv.tracks.MpvExternalSubtitle
 import app.katari.video.engine.mpv.tracks.MpvTrack
 import app.katari.video.engine.mpv.tracks.MpvTrackKind
 import app.katari.video.engine.mpv.tracks.MpvTrackRequest
+import app.katari.video.engine.mpv.tracks.loadedFrom
 import app.katari.video.engine.mpv.tracks.mpvTrackChoices
 import app.katari.video.engine.mpv.tracks.mpvVideoTracks
 import app.katari.video.engine.spi.VideoPlayerRole
@@ -125,6 +126,9 @@ internal class MpvPlayer(
     private var removedSubtitleUrls = emptySet<String>()
 
     private var externalAudio = emptyList<MpvExternalAudio>()
+
+    /** What the load's external audio tracks that don't play failed with, by their position. */
+    private var externalAudioFailures = emptyMap<Int, UpstreamFailure>()
     private var streamFailure: () -> StreamFailure? = { null }
     private var variantSets: () -> List<HlsVariantSet> = { emptyList() }
 
@@ -138,9 +142,9 @@ internal class MpvPlayer(
     private var loadCount = 0
 
     /**
-     * The load's external audio isn't added yet. mpv takes tracks only once the file has loaded, and unpaused it would
-     * start the video meanwhile and the audio only once it is opened, its start skipped: until then mpv is held paused
-     * and the load is still loading, so the picture it has shown by then doesn't stand still as if playing.
+     * The external audio the load plays isn't added yet. mpv takes tracks only once the file has loaded, and unpaused
+     * it would start the video meanwhile and the audio only once it is opened, its start skipped: until then mpv is
+     * held paused and the load is still loading, so the picture it has shown by then doesn't stand still as if playing.
      */
     private var addingExternalAudio = false
 
@@ -223,6 +227,7 @@ internal class MpvPlayer(
         loaded = false
         loadCount++
         addingExternalAudio = !preview && stream.audioTracks.isNotEmpty()
+        externalAudioFailures = emptyMap()
         restarted = false
         endReached = false
         loadStartMs = start
@@ -479,7 +484,7 @@ internal class MpvPlayer(
             )
         }
         val request = trackRequest
-        val choices = mpvTrackChoices(request, mpvTracks, autoVideo)
+        val choices = mpvTrackChoices(request, mpvTracks, externalAudio, autoVideo)
         reloadForPickedVariant(request, choices[MpvTrackKind.Video])
         val changed = choices.filter { (kind, choice) -> (sentTrackChoices[kind] ?: MPV_DEFAULT_CHOICE) != choice }
         sentTrackChoices = choices
@@ -513,29 +518,48 @@ internal class MpvPlayer(
         everLoaded = true
         restarted = false
         firstFrameReported = false
-        // A file's external tracks go with it, so every load adds them again. mpv opens each before it returns. The
-        // seek preview shows no sound or subtitles, so it opens none.
+        // A file's external tracks go with it, so every load adds them again. The seek preview shows no sound or
+        // subtitles, so it opens none.
         val load = loadCount
         val audio = if (preview) emptyList() else externalAudio
         if (audio.isEmpty()) {
             externalAudioAdded(load)
         } else {
-            session.post { client ->
-                // mpv chose the file's tracks before these were added, and adds them unselected. ExoPlayer chooses
-                // among the stream's tracks and the merged external ones, so a stream with no audio of its own plays
-                // one of them.
-                val selectAudio = !client.fileHasOwnAudio()
-                audio.forEachIndexed { position, (_, url, track) ->
-                    val flag = if (selectAudio && position == 0) "select" else "auto"
-                    client.command("audio-add", url, flag, track.label, track.language.orEmpty())
-                }
-                onMain { externalAudioAdded(load) }
-            }
+            val picked = trackRequest.externalAudio?.let(audio::getOrNull)
+            session.post { client -> client.addExternalAudio(load, audio, picked) }
         }
         applyTrackChoices()
         val target = pendingPositionMs
         if (target != null && target != loadStartMs) {
             session.post { it.command("seek", seconds(target), "absolute") }
+        }
+    }
+
+    /**
+     * Adds the external audio the [load] plays, waiting until mpv has opened it, then has mpv load the others while the
+     * load plays. It plays [picked], and a file with no audio of its own plays the first that opens, as ExoPlayer
+     * chooses among the stream's tracks and the merged external ones. On the mpv thread.
+     */
+    private fun MpvClient.addExternalAudio(load: Int, audio: List<MpvExternalAudio>, picked: MpvExternalAudio?) {
+        val hasOwnAudio = fileHasOwnAudio()
+        val candidates = listOfNotNull(picked) + if (hasOwnAudio) emptyList() else audio.filter { it != picked }
+        val playing = candidates.firstOrNull { candidate ->
+            command("audio-add", candidate.url, "select", candidate.track.label, candidate.track.language.orEmpty())
+            externalTrackId(MpvTrackKind.Audio, candidate.url) != null
+        }
+        val tried = if (playing == null) candidates else candidates.subList(0, candidates.indexOf(playing) + 1)
+        (audio - tried.toSet()).forEach { (_, url, track) ->
+            command("async", "audio-add", url, "auto", track.label, track.language.orEmpty())
+        }
+        onMain {
+            if (load != loadCount || !prepared) return@onMain
+            // Without any audio, the video would play silent; what a track lost while it opened, it would play past.
+            val failure = when {
+                playing != null -> externalAudioFailures[playing.index]
+                hasOwnAudio -> null
+                else -> candidates.firstNotNullOfOrNull { externalAudioFailures[it.index] }
+            }
+            if (failure != null) mediaLost(failure) else externalAudioAdded(load)
         }
     }
 
@@ -575,7 +599,7 @@ internal class MpvPlayer(
         session.post { client ->
             // Found by its URL again: mpv gives a removed track's id to the next one it adds.
             gone.forEach { url ->
-                client.externalSubtitleTrackId(url)?.let { client.command("sub-remove", it.toString()) }
+                client.externalTrackId(MpvTrackKind.Subtitle, url)?.let { client.command("sub-remove", it.toString()) }
             }
         }
     }
@@ -620,6 +644,19 @@ internal class MpvPlayer(
             duration != null && duration - position > EARLY_END_TOLERANCE_MS ->
                 fail(mpvEndedEarlyError(failure?.failure, position, duration, errorLog.recent()))
             else -> endReached = true
+        }
+    }
+
+    /**
+     * [audioPosition] is the external audio track's whose media it was, null for the stream's own. A track that doesn't
+     * play leaves nothing out, so the video plays on without it.
+     */
+    private fun mediaLost(failure: UpstreamFailure, audioPosition: Int?) {
+        val audio = audioPosition?.let(externalAudio::getOrNull)
+        if (audio == null || mpvTracks.loadedFrom(audio)?.selected == true) {
+            mediaLost(failure)
+        } else {
+            externalAudioFailures = externalAudioFailures + (audio.index to failure)
         }
     }
 
@@ -687,12 +724,12 @@ internal class MpvPlayer(
         pendingEvents += VideoPlayerEvent.Failed(error)
     }
 
-    /** The id of the subtitle track mpv loaded from [url], null when it has none. On the mpv thread. */
-    private fun MpvClient.externalSubtitleTrackId(url: String): Long? {
+    /** The id of the track of [kind] mpv loaded from [url], null when it has none. On the mpv thread. */
+    private fun MpvClient.externalTrackId(kind: MpvTrackKind, url: String): Long? {
         val count = getLong("track-list/count") ?: 0L
         return (0 until count).firstNotNullOfOrNull { n ->
             getLong("track-list/$n/id")?.takeIf {
-                getString("track-list/$n/type") == MpvTrackKind.Subtitle.mpvName &&
+                getString("track-list/$n/type") == kind.mpvName &&
                     getString("track-list/$n/external-filename") == url
             }
         }
@@ -730,7 +767,7 @@ internal class MpvPlayer(
                     bufferedAheadMs = { bufferedMs - positionMs },
                     variantPick = { set -> trackRequest.variantPick(set.programId, mpvTracks) },
                     relayLog = RelayLog(appLog.player, connectionBreaks = !preview),
-                    onMediaLost = { failure -> onMain { mediaLost(failure) } },
+                    onMediaLost = { failure, externalAudio -> onMain { mediaLost(failure, externalAudio) } },
                 )
             } catch (e: IOException) {
                 logcat(LogPriority.ERROR, e) { "The mpv stream proxy didn't start" }

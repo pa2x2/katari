@@ -24,6 +24,10 @@ internal data class MpvExternalAudio(
     val track: VideoAudioTrack,
 )
 
+/** The track mpv loaded from [audio], once it has. */
+internal fun List<MpvTrack>.loadedFrom(audio: MpvExternalAudio): MpvTrack? =
+    firstOrNull { it.kind == MpvTrackKind.Audio && it.externalFilename == audio.url }
+
 /**
  * mpv's tracks as the player's [VideoTracks], one group per track, read and picked as ExoPlayer's are. A group's id
  * names its mpv track ([mpvTrackIdOf]). An external subtitle takes its id, label, language and flags from its
@@ -46,10 +50,13 @@ internal fun mpvVideoTracks(
 ): VideoTracks {
     val subtitlesByUrl = externalSubtitles.associateBy { it.url }
     val audioByUrl = externalAudio.associateBy { it.url }
-    val externalSubtitleTracks = tracks.filter { it.kind == MpvTrackKind.Subtitle && it.external }
-    val externalAudioTracks = tracks.filter { it.kind == MpvTrackKind.Audio && it.external }
+    // mpv lists external files as they finish loading, so the audio is put back in the stream's order.
+    val ordered = tracks.sortedBy { track ->
+        track.externalFilename?.takeIf { track.kind == MpvTrackKind.Audio }?.let(audioByUrl::get)?.let { it.index + 1 }
+            ?: 0
+    }
     val playingVideo = tracks.firstOrNull { it.kind == MpvTrackKind.Video && it.selected }
-    val groups = tracks.mapNotNull { track ->
+    val groups = ordered.mapNotNull { track ->
         val kind = track.kind ?: return@mapNotNull null
         if (track.albumart || track.image) return@mapNotNull null
         if (kind == MpvTrackKind.Audio && playingVideo != null && track.inOtherVariantThan(playingVideo)) {
@@ -60,20 +67,10 @@ internal fun mpvVideoTracks(
                 return@mapNotNull track.variantSetGroup(set, positionMs)
             }
         }
-        // mpv lists external files in the order it opened them, which is the order they were given in.
-        val published = when {
-            !track.external -> track.published(kind)
-            kind == MpvTrackKind.Subtitle ->
-                (
-                    track.externalFilename?.let(subtitlesByUrl::get)
-                        ?: externalSubtitles.getOrNull(externalSubtitleTracks.indexOf(track))
-                    )?.published(track)
-            kind == MpvTrackKind.Audio ->
-                (
-                    track.externalFilename?.let(audioByUrl::get)
-                        ?: externalAudio.getOrNull(externalAudioTracks.indexOf(track))
-                    )?.published(track)
-            else -> null
+        val published = when (kind) {
+            MpvTrackKind.Subtitle -> track.externalFilename?.let(subtitlesByUrl::get)?.published(track)
+            MpvTrackKind.Audio -> track.externalFilename?.let(audioByUrl::get)?.published(track)
+            MpvTrackKind.Video -> null
         } ?: track.published(kind)
         VideoTrackGroup(kind = kind.trackKind, id = groupId(track.id), adaptive = false, tracks = listOf(published))
     }
