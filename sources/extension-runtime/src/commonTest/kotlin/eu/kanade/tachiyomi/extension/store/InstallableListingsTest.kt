@@ -33,7 +33,8 @@ class InstallableListingsTest {
             availableExtension(name = "Entry 5.0 patch", libVersionName = "5.0.1"),
             availableExtension(name = "Entry 5.1", libVersionName = "5.1.0"),
             availableExtension(name = "Entry 5.2", libVersionName = "5.2.0"),
-            availableExtension(name = "Future Entry 5.3", libVersionName = "5.3.0"),
+            availableExtension(name = "Entry 5.3", libVersionName = "5.3.0"),
+            availableExtension(name = "Future Entry 5.4", libVersionName = "5.4.0"),
             availableExtension(name = "Aniyomi 14", libVersionName = "14", sourceIdScheme = SourceIdScheme.ANIYOMI),
             availableExtension(
                 name = "Future Aniyomi 18",
@@ -52,6 +53,7 @@ class InstallableListingsTest {
             "Entry 5.0 patch",
             "Entry 5.1",
             "Entry 5.2",
+            "Entry 5.3",
             "Aniyomi 14",
         )
     }
