@@ -1,0 +1,73 @@
+website/src/docs/contents.ts
+  s_ec71c56149ce62::t_50897fbb566c02 209
+website/src/pages/developers/capabilities.astro
+  s_ec71c56149ce62::t_e800af63afd0f5 60-84,138-140,233-234,269-270,275-276,280-281,290-298
+website/src/pages/developers/index.astro
+  s_ec71c56149ce62::t_c99d4e6551fdbf 64-65,100-101
+website/src/pages/developers/project.astro
+  s_ec71c56149ce62::t_416ef5e13818f2 157-159,185-191,202
+website/src/pages/developers/source.astro
+  s_ec71c56149ce62::t_25455443c86d3b 100-123,130,137-155,239-261,299-303,315-316,387-388,391-396,451-522,546-547,553-554,571-575,577-584,591-593,601-612,626-670,691,760-800
+website/src/pages/developers/store.astro
+  s_ec71c56149ce62::t_54ff2d14052c2a 177
+website/src/pages/developers/upgrade/5.2.astro
+  s_ec71c56149ce62::t_d3ee8222393b50 1-165
+website/src/pages/developers/video.astro
+  s_ec71c56149ce62::t_25d8dd5f59fb4c 179-182
+website/src/pages/docs/backups-and-storage.astro
+  s_ec71c56149ce62::t_4cb36b7ff0fc61 28-30,152-157
+website/src/pages/docs/book-reader.astro
+  s_ec71c56149ce62::t_a56a6bf3251a66 52-53,112-114,124,127,138-139,153,158-161
+website/src/pages/docs/comic-reader.astro
+  s_ec71c56149ce62::t_9a4c2db99cb0dd 35-39,62-63,79-82,127-128,133-143,153-171,174,180,182-183
+website/src/pages/docs/extension-stores.astro
+  s_ec71c56149ce62::t_5b3eaf474bb78b 50-51,57-59
+website/src/pages/docs/first-steps.astro
+  s_ec71c56149ce62::t_6c483cca9e9295 5,28-30,32-41,54-87
+website/src/pages/docs/image-enhancement.astro
+  s_ec71c56149ce62::t_97a969367bfc2e 62-63
+website/src/pages/docs/install.astro
+  s_ec71c56149ce62::t_b177ca79183251 42-45,51
+website/src/pages/docs/library-updates.astro
+  s_ec71c56149ce62::t_3c6f20723a5015 72-74,82
+website/src/pages/docs/local-source.astro
+  s_ec71c56149ce62::t_0d93b94f30f897 33-36,54-56
+website/src/pages/docs/merged-entries.astro
+  s_ec71c56149ce62::t_6089695259fee3 59-61,75-76,87,132-133,136-137,143,147-148
+website/src/pages/docs/profiles.astro
+  s_ec71c56149ce62::t_b605f9aaa316b4 21-23,89-92,97-104
+website/src/pages/docs/source-migration.astro
+  s_ec71c56149ce62::t_453626029ce3e7 31-34,44-47,58-71
+website/src/pages/docs/statistics.astro
+  s_ec71c56149ce62::t_2085d38b202d72 30-33,39,68-69
+website/src/pages/docs/sync-server.astro
+  s_ec71c56149ce62::t_9c34d27095c0e4 326-327
+website/src/pages/docs/sync.astro
+  s_ec71c56149ce62::t_dafe7325186858 22,40-42,89-90,95,258,262
+website/src/pages/docs/translation.astro
+  s_ec71c56149ce62::t_570a27b118968c 23-24,37,73-74,113-114,125-128,130-134
+website/src/pages/docs/troubleshooting.astro
+  s_ec71c56149ce62::t_ac618a67a5da85 52-55,79,103-127
+website/src/pages/docs/video-enhancement.astro
+  s_ec71c56149ce62::t_899566a7a597cd 86-87
+website/src/pages/docs/video.astro
+  s_ec71c56149ce62::t_8f535d2185f5b4 52-53,98-104,122-130,167-180,190,197-198
+website/src/pages/privacy.astro
+  s_ec71c56149ce62::t_b04d16673bfbf6 10,94-96,103-104,138-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "893cf6a642f36ddd5a414f76d922aee4c58cd0e8",
+  "prompts": {},
+  "sessions": {
+    "s_ec71c56149ce62": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1454ee4e-44af-4c94-bfcc-730fb2d06f68",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
