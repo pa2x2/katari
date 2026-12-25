@@ -7,8 +7,12 @@ package app.katari.core.common.web
  * every frame, other sites' frames among them.
  */
 interface ExtensionPages {
+    /** The version of the Chromium the pages run on, as "150.0.7871.129"; null where this run has no such pages. */
+    val chromiumVersion: String?
+
     /** Whether this run has such pages; where it hasn't, an extension's web view fails as it would without one. */
     val isOffered: Boolean
+        get() = chromiumVersion != null
 
     /** The user agent of a page whose extension sets none: the one the app's own requests send. */
     val defaultUserAgent: String

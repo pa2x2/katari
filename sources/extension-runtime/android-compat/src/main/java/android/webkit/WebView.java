@@ -45,6 +45,7 @@ import android.view.textclassifier.TextClassifier;
 import android.widget.AbsoluteLayout;
 
 import app.katari.core.common.web.ExtensionPage;
+import app.katari.extension.compat.webkit.WebViewPackageKt;
 import app.katari.extension.compat.webkit.WebViewPage;
 
 import java.util.List;
@@ -646,7 +647,7 @@ public class WebView extends AbsoluteLayout
 
     @Nullable
     public static PackageInfo getCurrentWebViewPackage() {
-        throw new RuntimeException("Stub!");
+        return WebViewPackageKt.currentWebViewPackage();
     }
 
     public static void startSafeBrowsing(@NonNull Context context,

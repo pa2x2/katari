@@ -90,7 +90,7 @@ class ForgottenPagesTest {
         val closed = CountDownLatch(1)
         private val events = mutableListOf<ExtensionPageEvents>()
 
-        override val isOffered = true
+        override val chromiumVersion = "150.0.0.0"
 
         override val defaultUserAgent = "Test"
 
