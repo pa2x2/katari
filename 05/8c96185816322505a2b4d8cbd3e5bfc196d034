@@ -1,0 +1,21 @@
+app/extension-compatibility.json
+  s_ac93e87f20d953::t_236c5f3617a391 7
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/SourceSettingsRequiredException.kt
+  s_ac93e87f20d953::t_6168c9dc3d619b 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "058c96185816322505a2b4d8cbd3e5bfc196d034",
+  "prompts": {},
+  "sessions": {
+    "s_ac93e87f20d953": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8499680-cb5f-497d-ad24-b91fc8270d4f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
