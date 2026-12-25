@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicReference
  * [routeDashManifest]). The variants of the stream's HLS master playlist that can switch at any segment reach mpv as
  * one per set, whose segments the proxy serves from the variant chosen for each ([variantSets]). A request the network
  * or the host fails for now is made again while mpv waits ([UpstreamCalls]), as is the rest of a body the host stops
- * sending partway ([relayRest]), and media that fails stops playback ([onMediaLost]). The stream's latest upstream
+ * sending partway ([relayRest]), and the player hears of media that fails ([onMediaLost]). The stream's latest upstream
  * failure is kept as [latestStreamFailure], which tells the engine why mpv stopped and whether the end it reached is
  * the stream's. It runs until [close].
  */
@@ -69,9 +69,10 @@ internal class StreamProxy(
     /**
      * Called on a proxy thread when the stream's or an audio track's request that mpv waited for failed: the host
      * refused it, or the network or the host failed it until the time to answer ran out. FFmpeg goes on without what
-     * it asked for, so playback would skip a stretch.
+     * it asked for, so playback would skip a stretch. An audio track's failure comes with its position among the
+     * stream's external ones, since playback skips nothing while that track doesn't play.
      */
-    private val onMediaLost: (UpstreamFailure) -> Unit,
+    private val onMediaLost: (UpstreamFailure, externalAudio: Int?) -> Unit,
 ) : Closeable {
 
     // Grows as subtitles join the playing stream, so an index once given names its subtitle for good. Read on the
@@ -245,11 +246,11 @@ internal class StreamProxy(
 
     /**
      * Answers mpv that its request for [headers] failed; returns false, as the connection is done. FFmpeg goes on
-     * without media that fails, so the stream's and its audio tracks' failures stop playback ([onMediaLost]).
+     * without media that fails, so the player hears of the stream's and its audio tracks' failures ([onMediaLost]).
      */
     private fun failed(headers: HeaderSet, failure: UpstreamFailure, output: MpvConnectionOutput): Boolean {
         recordFailure(headers, failure)
-        if (headers.carriesMedia) onMediaLost(failure)
+        mediaLost(headers, failure)
         output.writeText(BAD_GATEWAY, "Bad Gateway", "text/plain", "", keepAlive = false)
         return false
     }
@@ -413,7 +414,7 @@ internal class StreamProxy(
     private fun lost(body: RelayedBody, failure: UpstreamFailure): Nothing {
         body.state = RelayedBody.State.UpstreamFailed
         recordFailure(body.headers, failure, body)
-        if (body.headers.carriesMedia) onMediaLost(failure)
+        mediaLost(body.headers, failure)
         throw IOException("The rest of $body couldn't be had")
     }
 
@@ -669,8 +670,14 @@ internal class StreamProxy(
                 audioTracks.getOrNull(headerSet.index)?.let { headers.trackExtras(it.request.url) }.orEmpty()
     }
 
-    // FFmpeg goes on without media that doesn't load, unlike a subtitle the player can do without.
-    private val HeaderSet.carriesMedia: Boolean get() = this == HeaderSet.Stream || this is HeaderSet.Audio
+    private fun mediaLost(headers: HeaderSet, failure: UpstreamFailure) {
+        when (headers) {
+            HeaderSet.Stream -> onMediaLost(failure, null)
+            is HeaderSet.Audio -> onMediaLost(failure, headers.index)
+            // The player can do without a subtitle.
+            is HeaderSet.Subtitle -> Unit
+        }
+    }
 
     /** [body] is the one being relayed when the failure came, if any. */
     private fun recordFailure(headers: HeaderSet, failure: UpstreamFailure, body: RelayedBody? = null) {

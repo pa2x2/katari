@@ -22,6 +22,12 @@ sealed interface AudioTrackSelection {
 
     /** The group [groupIndex], all of whose playable tracks stay, so its bitrate variants keep adapting. */
     data class Group(val groupIndex: Int) : AudioTrackSelection
+
+    /**
+     * The external audio track at [position] among the stream's. It can be asked for before the player has loaded it,
+     * and the stream's default plays when it can't be loaded.
+     */
+    data class External(val position: Int) : AudioTrackSelection
 }
 
 sealed interface TextTrackSelection {
