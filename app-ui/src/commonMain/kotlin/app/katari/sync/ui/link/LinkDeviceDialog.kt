@@ -27,6 +27,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /**
  * Link a device (D027): a QR code for a phone to scan and the same code with the server's address for typing on a
@@ -38,8 +39,11 @@ internal fun LinkDeviceDialog(onDismissRequest: () -> Unit) {
     val model = metroViewModel<LinkDeviceViewModel>()
     val state by model.code.collectAsState()
     LaunchedEffect(Unit) { model.newCode() }
-    val now = rememberCurrentTime(every = 1.seconds).toEpochMilliseconds()
     val shown = state as? LinkDeviceViewModel.LinkCodeState.Shown
+    val now = rememberCurrentTime(
+        every = 1.seconds,
+        since = Instant.fromEpochMilliseconds(shown?.expiresAtMillis ?: 0),
+    ).toEpochMilliseconds()
     val expired = shown != null && now >= shown.expiresAtMillis
 
     Dialog(
