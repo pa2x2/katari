@@ -5,6 +5,7 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 
 const key = `
 keytool -genkeypair -keystore extensions.jks -alias extensions -keyalg RSA -keysize 4096 -validity 36500
@@ -68,97 +69,116 @@ const index = `
     <p>Then build each release, align it, sign it, and read the key's fingerprint:</p>
     <Snippet lang="shell" code={sign} />
     <p>
-      <code>zipalign</code> and <code>apksigner</code> are in the Android SDK's <code>build-tools</code>. Of what the last command prints,
-      the store needs the SHA-256 digest, in the same form: 64 lowercase hexadecimal digits without colons. <code>keytool</code> prints
-      it in capitals with colons, which matches nothing.
+      <code>zipalign</code> and <code>apksigner</code> are in the Android SDK's <code>build-tools</code>. Copy the SHA-256 digest that
+      <code>apksigner</code> prints. The store's index needs it as it is:
     </p>
-    <Snippet lang="text" code={fingerprint} />
-    <p>
-      Katari installs an extension from a store only if the APK is signed with the store's key, and trusts it without asking for the same
-      reason.
-    </p>
+    <Snippet lang="plaintext" code={fingerprint} />
+    <p>Don't take it from <code>keytool</code>, which prints capitals and colons that match nothing.</p>
+    <p>Katari installs an extension from a store only if it is signed with the store's key. It then trusts it without asking.</p>
     <Callout label="Keep the key" tone="warning">
       <p>
-        An update installs only when it is signed with the same key as the installed extension. If the key is lost, no extension it signed
-        can be updated again. You would have to uninstall each one and install it again from a store with the new key.
+        If you lose it, no extension it signed can be updated again. Users would have to uninstall each one and install it again from a
+        store with the new key.
       </p>
     </Callout>
   </Task>
 
-  <Task id="index" title="The index">
-    <p>The index describes the store and lists its extensions:</p>
+  <Task id="index" title="List your extensions in the index">
+    <p>Write a JSON file that describes the store and lists its extensions:</p>
     <Snippet file="index.json" lang="json" code={index} />
-    <table class="terms">
-      <thead>
-        <tr><th>Field</th> <th>What it holds</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>name</code>, <code>badgeLabel</code></td> <td>Required. The store's name, and the short label shown on each of its extensions.</td></tr>
-        <tr><td><code>signingKey</code></td> <td>Required. The SHA-256 digest of the signing certificate, as <code>apksigner</code> prints it.</td></tr>
-        <tr>
-          <td><code>contact.website</code>, <code>contact.discord</code></td>
-          <td>Where users find out about the store. The website is required, the Discord invite optional.</td>
-        </tr>
-        <tr>
-          <td><code>iconUrl</code></td>
-          <td>Optional. Full address of the store's icon, a square PNG shown beside its name in <strong>Extension stores</strong>. Without one, Katari shows a label icon.</td>
-        </tr>
-        <tr>
-          <td><code>extensionList.extensions</code></td>
-          <td>The extensions. Leave <code>extensionList</code> out and give <code>extensionListUrl</code> instead to keep the list in a file of its own.</td>
-        </tr>
-      </tbody>
-    </table>
-    <p>Every field of an extension is required:</p>
-    <table class="terms">
-      <thead>
-        <tr><th>Field</th> <th>What it holds</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>name</code>, <code>packageName</code></td> <td>The extension's name and its <code>applicationId</code>.</td></tr>
-        <tr><td><code>resources.apkUrl</code>, <code>resources.iconUrl</code></td> <td>Full addresses of the APK and its icon, which is a square PNG.</td></tr>
-        <tr>
-          <td><code>extensionLib</code></td>
-          <td>
-            The SDK the extension is built with, the first two parts of its <code>versionName</code>, such as
-            <code>"{sdk.family}"</code>. Katari lists an extension built with an SDK it doesn't load as
-            <strong>Unsupported SDK</strong> and doesn't install it. A value that isn't numbers, such as <code>"3.x"</code>, fails the
-            whole store's list.
-          </td>
-        </tr>
-        <tr>
-          <td><code>versionCode</code>, <code>versionName</code></td>
-          <td>The same as in the APK. Katari offers an update when <code>versionCode</code> grows, or the SDK in <code>versionName</code> is newer.</td>
-        </tr>
-        <tr><td><code>contentWarning</code></td> <td><code>SAFE</code>, <code>MIXED</code> or <code>NSFW</code>, matching the manifest.</td></tr>
-        <tr>
-          <td><code>sources</code></td>
-          <td>
-            Each source's <code>id</code>, <code>name</code> and <code>language</code>, required, and <code>homeUrl</code>, optional, as
-            the source itself has them. List at least one. Katari lists each source on its own before the extension is installed, in the
-            languages the user turned on, and uses them to name a source a backup refers to and offer its extension.
-          </td>
-        </tr>
-        <tr>
-          <td><code>supportedEntryTypes</code></td>
-          <td>
-            Optional, on each source: <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>, for the type badges and the
-            <strong>Content types</strong> filter. Leave it out and the source is hidden once the user picks types in that filter without
-            <strong>Not specified</strong>.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <p>
-      The index and a separate extension list can be served gzipped, and as Protobuf instead of JSON. Katari reads Tachiyomi's and
-      Aniyomi's stores as well, but new stores should use this format.
-    </p>
-    <Callout label="Give every extension its sources" tone="warning">
+    <Callout label="Don't leave these out" tone="warning">
       <p>
-        Katari's index looks like Aniyomi's newer one, so Katari tells them apart by which reading gives more extensions with sources and
-        an <code>extensionLib</code>. An index where none has both fails to load.
+        Every extension needs <code>sources</code> and <code>extensionLib</code>. An index where no extension has both fails to load.
       </p>
     </Callout>
+
+    <Topic id="store-fields" title="Fields of the store">
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>name</code></td> <td>Required. The store's name.</td></tr>
+          <tr><td><code>badgeLabel</code></td> <td>Required. A short label shown on each of the store's extensions.</td></tr>
+          <tr><td><code>signingKey</code></td> <td>Required. The SHA-256 digest of the <a href="#sign">key</a>, as <code>apksigner</code> prints it.</td></tr>
+          <tr><td><code>contact.website</code></td> <td>Required. Where users find out about the store.</td></tr>
+          <tr><td><code>contact.discord</code></td> <td>Optional. An invite to its Discord server.</td></tr>
+          <tr>
+            <td><code>iconUrl</code></td>
+            <td>Optional. Full address of a square PNG shown beside the store's name. Without one, Katari shows a label icon.</td>
+          </tr>
+          <tr><td><code>extensionList.extensions</code></td> <td>The extensions.</td></tr>
+          <tr>
+            <td><code>extensionListUrl</code></td>
+            <td>In place of <code>extensionList</code>, the address of a separate file with the list.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="extension-fields" title="Fields of an extension">
+      <p>All are required.</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>name</code></td> <td>The extension's name.</td></tr>
+          <tr><td><code>packageName</code></td> <td>Its <code>applicationId</code>.</td></tr>
+          <tr><td><code>resources.apkUrl</code></td> <td>Full address of the APK.</td></tr>
+          <tr><td><code>resources.iconUrl</code></td> <td>Full address of its icon, a square PNG.</td></tr>
+          <tr>
+            <td><code>extensionLib</code></td>
+            <td>
+              The SDK it is built with, such as <code>"{sdk.family}"</code>, the first two parts of its <code>versionName</code>. A value that
+              isn't numbers, such as <code>"3.x"</code>, fails the whole store's list.
+            </td>
+          </tr>
+          <tr><td><code>versionCode</code>, <code>versionName</code></td> <td>The same as in the APK.</td></tr>
+          <tr>
+            <td><code>contentWarning</code></td>
+            <td><code>SAFE</code>, <code>MIXED</code> or <code>NSFW</code>, matching the manifest.</td>
+          </tr>
+          <tr><td><code>sources</code></td> <td>At least one <a href="#source-fields">source</a>.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Katari doesn't install an extension built with an SDK it doesn't load, and lists it as
+        <a href="/developers/not-loaded/#unsupported-sdk">Unsupported SDK</a>.
+      </p>
+    </Topic>
+
+    <Topic id="source-fields" title="Fields of a source">
+      <p>Give the values the source itself has.</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td>Required. A backup names its sources by this, and Katari then offers the extension that has them.</td>
+          </tr>
+          <tr><td><code>name</code></td> <td>Required. Shown before the extension is installed.</td></tr>
+          <tr><td><code>language</code></td> <td>Required. Katari lists the source to users who turned this language on.</td></tr>
+          <tr><td><code>homeUrl</code></td> <td>Optional. The site's address.</td></tr>
+          <tr>
+            <td><code>supportedEntryTypes</code></td>
+            <td>
+              Optional. <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. Set it, or the source is hidden when a user filters
+              by <strong>Content types</strong> without <strong>Not specified</strong>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="other-formats" title="Other formats">
+      <p>
+        You can serve the index and a separate extension list gzipped, and as Protobuf instead of JSON. Katari reads Tachiyomi's and
+        Aniyomi's stores as well, but use this format for a new one.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="host" title="Put it online">
@@ -173,10 +193,24 @@ const index = `
         a URL parameter. Katari opens and asks the user to confirm.
       </li>
     </ol>
-    <p>
-      To release an update, upload the new APK, raise its <code>versionCode</code> and <code>versionName</code> in the index, and Katari
-      offers it the next time it checks the store. An installed extension the index no longer lists keeps working, marked
-      <strong>No updates</strong>.
-    </p>
+  </Task>
+
+  <Task id="update" title="Release an update">
+    <ol>
+      <li>
+        Raise <code>versionCode</code> and <code>versionName</code> in the extension, as
+        <a href="/developers/project/#versions">Number your releases</a> describes, and sign the APK with the same key.
+      </li>
+      <li>Upload the APK.</li>
+      <li>
+        Change <code>versionCode</code>, <code>versionName</code> and, for another SDK, <code>extensionLib</code> in the index. Katari
+        offers the update the next time it checks the store.
+      </li>
+    </ol>
+    <p>Katari offers it when <code>versionCode</code> is higher than the installed one's, or the SDK in <code>versionName</code> is newer.</p>
+
+    <Topic id="remove-an-extension" title="If you take an extension out of the store">
+      <p>For those who have it installed, it keeps working and shows <strong>No updates</strong>.</p>
+    </Topic>
   </Task>
 </GuidePage>

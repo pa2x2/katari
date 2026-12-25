@@ -2,55 +2,94 @@
 import createBackup from "../../captures/create-backup.png";
 import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage manual="docs" slug="backups-and-storage" lead="Katari keeps your own comics and downloads in one folder you choose, and backs up to that folder, your sync server or Google Drive.">
-  <Task id="storage-folder" title="The storage folder">
-    <p>
-      Setup asks for it, and <Path>Settings › Data and storage › Storage location</Path> changes it. Give Katari a folder of its own; it
-      fills it like this:
-    </p>
-    <pre><code>{`Katari/
-  autobackup/                      automatic backups
-  downloads/                       downloads
-    Pepper&Carrot (EN)/            comics, one folder per source
-    Blender Studio (EN) [anime]/   video
-    Project Gutenberg [book]/      books
-  local/                           your own comics`}</code></pre>
-    <p>
-      Inside <code>downloads/</code>, each title has a folder of its own. After moving or deleting files there yourself, select
-      <Path>Settings › Advanced › Reindex downloads</Path> so Katari notices.
-    </p>
-    <p>
-      If the folder is gone or Katari can't save in it, downloads wait until it is back or you choose another.
-    </p>
-  </Task>
-
+<GuidePage manual="docs" slug="backups-and-storage" lead="Back up your library to a file, your sync server or Google Drive, restore it on another device, and choose the folder Katari keeps its files in.">
   <Task id="backup" title="Back up" shot={{ image: createBackup, alt: "What a backup can keep, each with a box to tick", caption: "Create backup" }}>
     <ol>
       <li>Open <Path>Settings › Data and storage</Path> and select <strong>Create backup</strong>.</li>
-      <li>
-        Under <strong>Save to</strong>, pick <strong>A file you choose</strong> or one of the <a href="#automatic">places automatic
-        backups go</a>. Katari remembers the choice.
-      </li>
-      <li>
-        Tick what to keep: library entries, chapters, history, categories, all read entries, app settings, extension stores and
-        source settings.
-      </li>
+      <li>Under <strong>Save to</strong>, pick <strong>A file you choose</strong> or one of the <a href="#automatic">places for automatic backups</a>.</li>
+      <li>Untick what you don't want in it. With several profiles, you can leave some out.</li>
+      <li>Select <strong>Create</strong>. Locked profiles ask to be unlocked.</li>
     </ol>
-    <p>
-      With more than one profile, the screen also lists them, all ticked. Untick the ones to leave out. Locked ones ask to be unlocked
-      when you select <strong>Create</strong>.
-    </p>
+    <Callout label="Holds your logins" tone="warning">
+      <p>
+        A backup with source settings holds the logins that extensions keep in those settings. Keep it somewhere only you can reach.
+      </p>
+    </Callout>
+  </Task>
+
+  <Task id="restore" title="Restore a backup">
+    <ol>
+      <li>
+        Open <Path>Settings › Data and storage</Path> and select <strong>Restore backup</strong>. On a new install, pick
+        <strong>I have a backup</strong> in setup.
+      </li>
+      <li>
+        Pick a <code>.tachibk</code> file with <strong>Choose a file…</strong>, or a place under <strong>Destinations</strong> to see the
+        backups there. You can set up Google Drive or another place right there.
+      </li>
+      <li>Untick what you don't want back, such as a profile or the app settings.</li>
+      <li>Start the restore. Afterwards the Library offers to install the extensions your titles need.</li>
+    </ol>
+
+    <Fragment slot="topics">
+    <Topic id="restore-existing" title="What happens to what is already here">
+      <ul>
+        <li>The library, categories and extension stores gain what is missing. Nothing is removed.</li>
+        <li>Settings from the backup replace this device's.</li>
+        <li>Each profile merges into the one it came from, or is added as a new one.</li>
+      </ul>
+      <p>
+        On a device that syncs, Katari also asks <a href="/docs/sync/#restore">how far the restore reaches</a>.
+      </p>
+    </Topic>
+
+    <Topic id="mihon" title="Restore a backup from another app">
+      <p>
+        Backups of Mihon, Aniyomi, LNReader and apps built on them have to be converted first. Pick one here and Katari offers to do it.
+        <a href="/docs/coming-from-another-app/">Coming from another app</a> covers the whole move.
+      </p>
+    </Topic>
+
+    <Topic id="drive-file" title="A backup in Google Drive isn't listed">
+      <p>
+        Katari sees only the backups it made there. Download one you put in Drive yourself, and pick it with
+        <strong>Choose a file…</strong>
+      </p>
+    </Topic>
+    </Fragment>
+  </Task>
+
+  <Task id="left-out" title="What a backup leaves out">
+    <table class="terms">
+      <thead>
+        <tr><th>Left out</th> <th>After a restore</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Downloads</td> <td>Keep <a href="#storage-folder">the storage folder</a>, or download again.</td></tr>
+        <tr>
+          <td>Extensions</td>
+          <td>Install them again. LNReader plugins from a restored store install by themselves.</td>
+        </tr>
+        <tr><td>Trust in extensions</td> <td>Trust those again that don't come from a restored store.</td></tr>
+        <tr><td>Translation servers and API keys</td> <td>Enter them again.</td></tr>
+        <tr><td>Text recognition models</td> <td>Katari offers to download them when a page needs one.</td></tr>
+        <tr><td>Sign-ins on a site in WebView</td> <td>Sign in on the site again.</td></tr>
+      </tbody>
+    </table>
   </Task>
 
   <Task
     id="automatic"
-    title="Automatic backups"
+    title="Back up automatically"
     shot={{
       image: plannedCapture("backup-destinations.png"),
       alt: "Automatic backups saving to the storage location and the sync server, with Google Drive to set up",
@@ -58,123 +97,131 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     }}
   >
     <p>
-      Katari backs up every profile by itself every 12 hours. <Path>Settings › Data and storage › Automatic backups</Path> sets
-      <strong>How often</strong>, and under <strong>Save to</strong> a switch for each place backups go:
+      Katari already backs up every profile every 12 hours, to its storage folder. Those backups are lost with the device, so add a second
+      place:
     </p>
-    <ul>
-      <li><strong>Storage location</strong>, the <code>autobackup/</code> folder of the storage folder. It's on until you turn it off.</li>
-      <li>
-        <strong>Sync server</strong>, the <a href="/docs/sync-server/">server</a> this device signed in to. While the device syncs, a
-        backup waits until it has every change from the server, so it never holds an older state. Its backups stay on the server after
-        the device is removed, until you delete them here or on the server's page.
-      </li>
-      <li><strong>Google Drive</strong>, a folder in your Drive, once you <a href="#google-drive">set it up</a>.</li>
-    </ul>
-    <p>
-      Every place gets the same backup, and one that can't take it now doesn't hold up the others. Select a place to see its last backup
-      and back up to it now. <strong>Backups</strong> lists the backups it holds, by device: select one to restore it, or save a copy as a
-      file or delete it from its menu. <strong>Open folder</strong> opens the storage location's folder outside Katari, and
-      <strong>Open on the web</strong> the sync server's page for your account. <strong>Backups to keep</strong> sets how many stay: the
-      newest four, and older ones are deleted. <strong>What's included</strong> picks the profiles and parts automatic backups hold.
-    </p>
-    <PlatformAnswers>
-      <p slot="android">Backups run in the background, also while Katari is closed.</p>
-      <p slot="linux">Backups run while Katari is open. One missed while it was closed runs when Katari next starts.</p>
-    </PlatformAnswers>
-    <p>
-      Each app names its backups after itself, so they can share one folder: <code>katari_2026-10-13_09-30.tachibk</code> from Katari,
-      <code>katari.foss_…</code> from Katari FOSS and <code>katari.desktop_…</code> from Katari for Linux.
-    </p>
-    <Callout label="Logins">
+    <ol>
+      <li>Open <Path>Settings › Data and storage › Automatic backups</Path>.</li>
+      <li>Under <strong>Save to</strong>, turn on <strong>Sync server</strong> or <a href="#google-drive">set up Google Drive</a>.</li>
+    </ol>
+
+    <Fragment slot="topics">
+    <Topic id="automatic-options" title="Change how often and what is saved">
+      <Options>
+        <Option name="How often" first="Every 12 hours">How long Katari waits between backups.</Option>
+        <Option name="What's included" first="Everything">Which profiles and which data automatic backups hold.</Option>
+        <Option name="Backups to keep" first="4">
+          How many stay in one place before the oldest are deleted. Select the place to change it.
+        </Option>
+      </Options>
+    </Topic>
+
+    <Topic id="automatic-closed" title="Backups while Katari is closed">
+      <PlatformAnswers>
+        <p slot="android">Backups run in the background. If they stop, see <a href="/docs/troubleshooting/#background">Troubleshooting</a>.</p>
+        <p slot="linux">Backups run while Katari is open. One it missed runs when Katari next starts.</p>
+      </PlatformAnswers>
+    </Topic>
+
+    <Topic id="find-backups" title="Find, save or delete a backup">
       <p>
-        A backup with source settings holds the logins extensions keep in those settings, so keep it somewhere only you can reach.
-        It leaves out sign-ins you made on a site in WebView.
+        Select the place under <strong>Save to</strong>, then <strong>Backups</strong>. Select a backup to restore it, or save or delete it
+        from its menu. The same page has <strong>Back up now</strong>.
       </p>
-    </Callout>
+      <p>
+        In the storage folder, backups are in <code>autobackup</code>, named after the app and the time, such as
+        <code>katari_2026-10-13_09-30.tachibk</code>. Katari FOSS starts them with <code>katari.foss_</code>, Katari for Linux with
+        <code>katari.desktop_</code>.
+      </p>
+    </Topic>
+
+    <Topic id="sync-server-backups" title="Backups on the sync server">
+      <p>
+        They go to the <a href="/docs/sync-server/">server</a> this device is signed in to. If the device syncs, a backup first waits for
+        every change from the server.
+      </p>
+      <p>
+        They stay on the server when you remove the device. Delete them here or on the server's web page.
+      </p>
+    </Topic>
+    </Fragment>
   </Task>
 
   <Task id="google-drive" title="Back up to Google Drive">
     <ol>
-      <li>In <Path>Settings › Data and storage › Automatic backups</Path>, select <strong>Set up</strong> next to Google Drive.</li>
+      <li>Under <Path>Settings › Data and storage › Automatic backups</Path>, select <strong>Set up</strong> next to Google Drive.</li>
+      <li>Name the folder. Use the same name on every device to keep their backups together.</li>
+      <li>Select <strong>Sign in to Google</strong>. Katari shows a code and copies it.</li>
       <li>
-        Name the folder, <strong>Katari backups</strong> unless you change it. Katari makes it in My Drive with a folder for each device
-        inside, and shows where backups will go, such as <strong>My Drive › Katari backups › Pixel 6a</strong>.
-      </li>
-      <li>
-        Select <strong>Sign in to Google</strong>. Katari shows a code and copies it. On any phone or computer, open
-        <code>google.com/device</code>, enter the code, pick your account and allow Katari. Katari finishes signing in by itself.
+        On any phone or computer, open <code>google.com/device</code>, enter the code, pick your account and allow Katari. Katari finishes
+        by itself.
       </li>
       <li>Turn on Google Drive's switch.</li>
     </ol>
-    <PlatformAnswers>
-      <p slot="android"><strong>Open google.com/device</strong> opens Google's page in your browser.</p>
-      <p slot="linux">
-        Katari also shows a QR code that opens Google's page on a phone. It keeps the sign-in in the desktop's keyring; without one running,
-        such as GNOME Keyring or KWallet, it can't sign in.
+    <p>
+      Backups go to a folder for this device, such as <strong>My Drive › Katari backups › Pixel 6a</strong>. Katari sees only what it made,
+      never the rest of your Drive.
+    </p>
+
+    <Topic id="drive-rename" title="Rename or open the folder">
+      <p>
+        Select Google Drive under <strong>Save to</strong>. <strong>Folder</strong> renames it in Drive too, with the backups in it, and
+        <strong>Open in Drive</strong> shows it. The device's own folder follows <a href="/docs/sync/#rename">the name in Sync</a>.
       </p>
-    </PlatformAnswers>
-    <p>
-      Katari sees only the folders and backups it made, never the rest of your Drive. Give the folder the same name on each device to keep
-      their backups together. Changing <strong>Folder</strong> on Google Drive's page renames the folder in Drive, and the backups stay
-      in it; <strong>Open in Drive</strong> shows this device's folder. Each device's folder carries the device's name, the one
-      <a href="/docs/sync/#remove">Sync</a> shows, and renaming the device there renames its folder.
-    </p>
-    <p>
-      <strong>Sign out</strong> on Google Drive's page leaves the backups in your Drive. If you remove Katari's access in your Google
-      account, the next backup fails with a notification and Google Drive asks you to <strong>Sign in</strong> again.
-    </p>
+    </Topic>
+
+    <Topic id="drive-sign-in" title="Google Drive asks you to sign in again">
+      <p>
+        Katari's access was removed in your Google account, so backups fail. Select <strong>Sign in</strong> on Google Drive's page.
+        Signing out there yourself leaves the backups in your Drive.
+      </p>
+    </Topic>
+
+    <Topic id="drive-keyring" title="Katari can't sign in to Google" platform="Linux">
+      <p>
+        Katari keeps the sign-in in the desktop's keyring. Start one, such as GNOME Keyring or KWallet, and try again.
+      </p>
+    </Topic>
   </Task>
 
-  <Task id="left-out" title="What a backup leaves out">
-    <table>
+  <Task id="storage-folder" title="Choose where Katari keeps its files">
+    <p>
+      Downloads, automatic backups and your own comics are in one folder, which you pick in setup. To change it, open
+      <Path>Settings › Data and storage › Storage location</Path>. Give Katari a folder of its own.
+    </p>
+    <table class="terms">
       <thead>
-        <tr><th>Left out</th> <th>After a restore</th></tr>
+        <tr><th>In the folder</th> <th>What it holds</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Downloads</strong></td> <td>Keep the storage folder, or download again</td></tr>
-        <tr>
-          <td><strong>Extensions and their trust</strong></td>
-          <td>Install them again; LNReader plugins from a restored store install by themselves. Ones that didn't come from a restored extension store need trusting again</td>
-        </tr>
-        <tr><td><strong>Translation servers and API keys</strong></td> <td>Enter them again</td></tr>
-        <tr><td><strong>Text recognition models</strong></td> <td>Katari offers to download them again when a page needs them</td></tr>
-        <tr><td><strong>Sign-ins on a site in WebView</strong></td> <td>Sign in on the site again</td></tr>
+        <tr><td><code>downloads/</code></td> <td>A folder for each source, with a folder for each title in it</td></tr>
+        <tr><td><code>local/</code></td> <td><a href="/docs/local-source/">Your own comics</a></td></tr>
+        <tr><td><code>autobackup/</code></td> <td>Automatic backups</td></tr>
       </tbody>
     </table>
-  </Task>
-
-  <Task id="restore" title="Restore">
-    <ol>
-      <li>
-        Select <strong>Restore backup</strong> in <Path>Settings › Data and storage</Path>, or <strong>I have a backup</strong> in setup.
-        Pick a <code>.tachibk</code> file with <strong>Choose a file…</strong>, or select a place under <strong>Destinations</strong>
-        to see its backups by device, this one first. A place this device doesn't use yet, such as Google Drive, can be set up right
-        there.
-      </li>
-      <li>
-        Choose what to bring back: library, categories, app settings, extension stores, source settings. The library, categories and
-        stores add what is missing here and remove nothing. Settings replace this device's.
-      </li>
-      <li>
-        If the backup holds several profiles, untick the ones to skip. Each one is either added as a new profile or merges into the profile
-        it came from, and locked ones ask to be unlocked first.
-      </li>
-      <li>
-        Katari lists the extensions the backup's titles need. After the restore the Library offers to install them, and a restore started
-        in setup offers them on setup's last page.
-      </li>
-    </ol>
     <p>
-      Google Drive lists only backups Katari made; download one you put in Drive yourself and pick it with <strong>Choose a file…</strong> instead.
-      Restoring doesn't switch the profile you're using. A backup of another app, such as Mihon, Aniyomi or LNReader, is brought over
-      instead: picking one here sends you to <a href="/docs/coming-from-another-app/">Bring over from another app</a>.
+      In <code>downloads/</code>, a source's folder has its name and language, such as <code>Pepper&amp;Carrot (EN)</code>. Folders for video
+      end in <code>[anime]</code> and those for books in <code>[book]</code>.
     </p>
-  </Task>
 
-  <Task id="mihon" title="Move from another app">
-    <p>
-      Katari turns a backup of Mihon, Aniyomi, LNReader or an app built on them into a Katari backup and restores that.
-      <a href="/docs/coming-from-another-app/">Coming from another app</a> covers the whole move, extensions included.
-    </p>
+    <Topic id="moved-files" title="You moved or deleted downloads yourself">
+      <p>Select <Path>Settings › Advanced › Reindex downloads</Path>, so Katari notices.</p>
+    </Topic>
+
+    <Topic id="folder-gone" title="The folder is gone">
+      <p>
+        Downloads wait if Katari can't find the folder or save in it, such as on a card you took out. They go on once it is back or you
+        choose another.
+      </p>
+    </Topic>
+
+    <Topic id="space" title="Katari takes too much space">
+      <p>To free space, start with what takes the most:</p>
+      <ol>
+        <li><a href="/docs/downloads/#delete">Delete downloads</a>.</li>
+        <li>Delete <a href="/docs/image-enhancement/#delete-models">upscaling models</a> you don't use.</li>
+        <li>Lower <strong>Backups to keep</strong> for each place under <Path>Automatic backups</Path>.</li>
+      </ol>
+    </Topic>
   </Task>
 </GuidePage>

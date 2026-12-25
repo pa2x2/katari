@@ -1,111 +1,28 @@
 ---
 import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
 import WideShots from "../../guide/WideShots.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 import { leavesSite } from "../../site/links.ts";
 ---
 
-<GuidePage manual="docs" slug="video" lead="Episodes play in Katari's built-in player, or in mpv once its add-on is installed. On Linux they play in mpv, which comes with Katari.">
-  <Task id="player" title="Choose the player" platform="Android">
+<GuidePage manual="docs" slug="video" lead="Change the quality, server or dub, get subtitles in your language, skip intros, and watch offline.">
+  <Task id="servers" title="Change the quality, dub or server">
+    <p>Select the settings button at the top of the player.</p>
+    <ul>
+      <li>For another quality, open <strong>Playback</strong> and pick one under <strong>Playback quality</strong>.</li>
+      <li>
+        For another dub or server, open <strong>Source</strong>, then <strong>Change source</strong>. Pick what you want and select
+        <strong>Apply</strong>. The episode reloads.
+      </li>
+    </ul>
     <p>
-      Every title starts on <strong>Auto</strong>, which uses the built-in player. If the <a href="#mpv-addon">mpv add-on</a> is
-      installed, Auto switches to mpv for videos, audio or subtitles the built-in player can't handle, and goes back if mpv can't play
-      them either. It also plays a title in mpv when you <a href="/docs/video-enhancement/">upscale or sharpen</a> its episodes.
-    </p>
-    <ol>
-      <li>While an episode plays, tap the settings button at the top.</li>
-      <li>Under <strong>Player</strong>, pick <strong>Auto</strong>, <strong>Built-in</strong> or <strong>mpv</strong>.</li>
-    </ol>
-    <p>The choice applies to the whole title. When Auto has moved to another player, the same row says which one and why.</p>
-  </Task>
-
-  <Task id="mpv-addon" title="The mpv add-on" platform="Android">
-    <p>
-      mpv plays formats and styled subtitles the built-in player can't. It is a separate app, downloaded from the
-      <a href="https://github.com/pa2x2/mpv-android/releases" {...leavesSite()}>pa2x2/mpv-android releases</a>, and Katari only uses a
-      copy signed with its own key.
-    </p>
-    <p>
-      To install it, open <Path>Settings › Players › Anime player</Path> and tap <strong>Install</strong> beside
-      <strong>mpv add-on</strong>. A video that needs mpv offers <strong>Install add-on</strong> as well. The delete button on the same
-      row removes it.
-    </p>
-    <p>
-      Katari keeps the add-on up to date along with itself, and <strong>Check for updates</strong> below its row looks for a newer
-      one right away. After an add-on update, tap <strong>Restart</strong> on its row; until then the old version keeps playing.
-    </p>
-  </Task>
-
-  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
-    <p>
-      Click the picture to play or pause, double-click for full screen, and hold the button to play twice as fast. Right-click opens
-      the settings. The wheel sets the volume, Shift with the wheel sets extra dim, which makes the picture darker than the screen, and Ctrl
-      with the wheel or a touchpad pinch zooms. Ctrl with the
-      arrow keys moves a zoomed picture.
-    </p>
-    <p>
-      Space plays or pauses, or plays twice as fast while held. The arrow keys seek and set the volume, Shift with ↑ and ↓ sets extra dim,
-      Shift+&lt; and Shift+&gt; change the speed by 0.05x, F switches full screen, and I moves the episode to a small
-      picture-in-picture window. Tab shows the controls and moves through them. Press ? to list every key. Hovering a button shows its key
-      as well.
-    </p>
-    <WideShots
-      shots={[
-        { image: plannedCapture("desktop-keys.png"), alt: "The player listing every key it knows", caption: "Every key the player knows", device: "window" },
-        {
-          image: plannedCapture("desktop-pip.png"),
-          alt: "An episode playing in the picture-in-picture window",
-          caption: "Picture-in-picture",
-          device: "picture-in-picture",
-        },
-      ]}
-    />
-  </Task>
-
-  <Task id="servers" title="Pick a server, quality and tracks">
-    <p>
-      The player's settings button opens tabs for <strong>Playback</strong>, <strong>Picture</strong>, <strong>Subtitles &amp; audio</strong>
-      and <strong>Source</strong>. <strong>Change source</strong>, in the Source tab, holds <strong>Dub</strong>, <strong>Server</strong>,
-      <strong>Stream</strong> and <strong>Source quality</strong>. They reload the episode, so they wait for <strong>Apply</strong>.
-      Quality, speed, audio and subtitles change at once.
-    </p>
-    <p>
-      <strong>Playback speed</strong> in the player's settings steps any speed from 0.25x to 4x by 0.05x, with the usual speeds below it;
-      select its value to type one. A speed picked there lasts until you close the player. Holding the video plays it at twice the speed
-      you chose, up to 4x.
-      <Path>Settings › Players › Anime player › Default speed</Path> sets the speed every episode starts at.
-    </p>
-    <p>
-      When subtitles show too early or too late, select <strong>Adjust</strong> on <strong>Subtitle timing</strong> in the player's
-      settings. A bar over the playing video moves them earlier or later in 0.1 s steps, and selecting its value lets you type the seconds.
-      <strong>Sync to a line</strong> works the timing out from two marks: <strong>Subtitle shown</strong> when a subtitle appears and
-      <strong>Line heard</strong> when its line is spoken. The timing stays with the episode and that subtitle, and syncs to your other
-      devices. On Linux, Z and X step it while you watch.
-    </p>
-    <p>
-      When the sound runs ahead of or behind the picture, <strong>Audio timing</strong>, in the same tab, moves it up to 10 seconds
-      either way with the same bar. On Android each sound output, such as the speaker or Bluetooth headphones, keeps its own timing, and
-      the player switches to it when the sound moves there. On Linux, Shift with Z and X steps it.
-    </p>
-    <p>
-      <Path>Settings › Players › Anime player › Default subtitle look</Path> sets how subtitles look in every series without a look of its
-      own. A look set in the player's subtitle settings stays with its series.
-    </p>
-    <p>
-      <strong>Playback quality</strong>, in the Playback tab, lists every quality the site has for the episode. Katari remembers the
-      quality, dub, server and stream you pick for each title, and an episode without that quality plays in the nearest one. A title you
-      haven't picked a quality for starts at <Path>Settings › Players › Anime player › Preferred quality</Path>.
-    </p>
-    <p>
-      To drop those picks, select <strong>Go back to Katari's pick</strong>, the button at the top of <strong>Change source</strong>.
-      <Path>⋮ › Reset settings for this series</Path> keeps them and resets things like the speed, the subtitle track and the picture.
-    </p>
-    <p>
-      If a server fails while an episode loads, the player tells you and tries up to two others. It stays on a server you have just picked
-      yourself; tap <strong>Try another server</strong> then.
+      Katari remembers these for each series. An episode that doesn't have the quality you picked plays in the nearest one.
     </p>
     <WideShots
       shots={[
@@ -117,57 +34,148 @@ import { leavesSite } from "../../site/links.ts";
         },
       ]}
     />
+
+    <Topic id="preferred-quality" title="Start every series at one quality">
+      <p>
+        Set <Path>Settings › Players › Anime player › Preferred quality</Path>. A series where you picked a quality yourself keeps it.
+      </p>
+    </Topic>
+
+    <Topic id="server-fails" title="When a server doesn't work">
+      <p>
+        If a server fails while an episode loads, the player tries up to two others by itself. It doesn't leave a server you have just
+        picked. Select <strong>Try another server</strong> then.
+      </p>
+    </Topic>
+
+    <Topic id="reset" title="Undo your choices for a series">
+      <p>
+        To let Katari pick the dub, server and quality again, open <strong>Change source</strong> and select <strong>Go back to Katari's
+        pick</strong>, the button at its top.
+      </p>
+      <p>
+        <Path>⋮ › Reset settings for this series</Path>, in the player's settings, resets the rest, such as the speed, the subtitles and the
+        picture.
+      </p>
+    </Topic>
   </Task>
 
-  <Task id="tools" title="Arrange the buttons">
+  <Task id="subtitles" title="Choose subtitles and audio">
     <p>
-      To move the player's buttons between the bars and the ⋮ menu, or hide some, press and hold one, or right-click it on Linux.
-      <strong>Arrange tools</strong> opens, which is also at the end of the <strong>Playback</strong> tab. It works as in the
-      <a href="/docs/comic-reader/#tools">comic reader</a> and applies to every video. The playback buttons and the volume stay where they
-      are.
+      In the player's settings, open <strong>Subtitles &amp; audio</strong> and pick from the lists there. If your language isn't
+      in them, you can <a href="#online-subtitles">find subtitles online</a>.
     </p>
+    <p>The audio track you pick stays until you close the player. A dub you pick stays with the series.</p>
+
+    <Topic id="subtitle-language" title="Always get subtitles in your language">
+      <p>
+        Pick them, such as English subtitles, once in each series. Its other episodes then play the subtitles with the same name and language. <strong>Off</strong> is
+        remembered the same way. No setting covers every series at once.
+      </p>
+      <p>
+        Until you pick, or when an episode doesn't have the ones you picked, you get the subtitles the source marks as its default. If it
+        marks none, you get the first in the list.
+      </p>
+    </Topic>
+
+    <Topic id="subtitles-forgotten" title="When every episode starts without subtitles">
+      <p>
+        Some videos carry their subtitles inside the video itself. Katari doesn't remember those, so turn them on again in each episode.
+        On Linux, <kbd>C</kbd> does it.
+      </p>
+    </Topic>
+
+    <Topic id="subtitle-timing" title="Subtitles are too early or too late">
+      <ol>
+        <li>In <strong>Subtitles &amp; audio</strong>, select <strong>Adjust</strong> beside <strong>Subtitle timing</strong>. A bar opens over the video.</li>
+        <li>Move the subtitles earlier or later until they fit. To type the seconds, select the value.</li>
+      </ol>
+      <p>
+        Or let Katari work it out. Select <strong>Sync to a line</strong>, then <strong>Subtitle shown</strong> when a subtitle appears and
+        <strong>Line heard</strong> when it is spoken.
+      </p>
+      <p>The timing stays with this episode and these subtitles, on your other devices too.</p>
+    </Topic>
+
+    <Topic id="audio-timing" title="Sound is ahead of or behind the picture">
+      <p>
+        Select <strong>Adjust</strong> beside <strong>Audio timing</strong> and move the sound, up to 10 seconds either way. On Android, each
+        output keeps its own timing, so correcting your Bluetooth headphones leaves the speaker as it is.
+      </p>
+    </Topic>
+
+    <Topic id="subtitle-look" title="Make subtitles larger or change their colour">
+      <p>
+        In <strong>Subtitles &amp; audio</strong>, select <strong>Edit</strong> beside <strong>Subtitle settings</strong>. That look stays
+        with the series. For every other series, use <Path>Settings › Players › Anime player › Default subtitle look</Path>.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="online-subtitles" title="Find subtitles online">
-    <p>
-      When an episode has no subtitles in your language, select <strong>Find online</strong> in the <strong>Subtitles &amp; audio</strong>
-      tab of the player's settings. Katari matches the series and searches
-      <a href="https://www.opensubtitles.com/" {...leavesSite()}>OpenSubtitles</a> for the episode in the languages you pick there.
-      Selecting a result adds it to the episode, under <strong>Added to this episode</strong>, and plays it. Added subtitles stay with the
-      episode and sync to your other devices.
-    </p>
-    <p>
-      OpenSubtitles allows a few downloads a day without an account. To get more, sign in to your OpenSubtitles account under
-      <Path>Settings › Players › Anime player › Online subtitles</Path>, which also sets the languages and whether
-      <strong>Machine-translated subtitles</strong> show in the results.
-    </p>
+    <p>When an episode has no subtitles in your language:</p>
+    <ol>
+      <li>In the player's settings, open <strong>Subtitles &amp; audio</strong> and select <strong>Find online</strong>.</li>
+      <li>
+        Pick your languages. Katari searches <a href="https://www.opensubtitles.com/" {...leavesSite()}>OpenSubtitles</a> for the episode.
+      </li>
+      <li>Select a result. It plays at once and is listed under <strong>Added to this episode</strong>.</li>
+    </ol>
+    <p>Added subtitles stay with the episode and sync to your other devices.</p>
+
+    <Topic id="opensubtitles-account" title="Download more subtitles a day">
+      <p>
+        OpenSubtitles allows a few downloads a day without an account. To get more, sign in under
+        <Path>Settings › Players › Anime player › Online subtitles</Path>.
+      </p>
+      <p>Machine-translated results are left out. You can turn them on there too.</p>
+    </Topic>
   </Task>
 
   <Task id="skip" title="Skip intros and credits">
     <p>
-      When the source marks intros, recaps, credits or previews, the timeline shows them and a skip button appears while they play. If
-      only credits are left and another episode follows, the button says <strong>Next episode</strong>.
+      When an intro, recap, preview or the credits play, the player shows a button to skip them. To skip without pressing it, set
+      <Path>Settings › Players › Anime player › Intro and credits › Skip intro and credits</Path> to <strong>Skip automatically</strong>. <strong>Off</strong> hides the button.
     </p>
     <p>
-      When the source marks none, <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path>
-      looks them up on <strong>AniSkip</strong>, <strong>TheIntroDB</strong> and <strong>IntroDB</strong>, each with its own switch. Where
-      more than one has times for the same part, the first in that order is used.
+      For one series, use the same setting in the <strong>Playback</strong> tab of the player's settings. You can undo an automatic skip, and
+      an intro that is part of the story is never skipped automatically.
     </p>
+
+    <Topic id="no-skip-button" title="No skip button appears">
+      <p>
+        The source doesn't say where the intro is. Turn on <strong>Find intro and credits times online</strong> under
+        <Path>Settings › Players › Anime player › Intro and credits</Path>. Katari then looks the times up on AniSkip, TheIntroDB and IntroDB,
+        in that order. Each has its own switch.
+      </p>
+    </Topic>
+
+    <Topic id="wrong-times" title="The skip is at the wrong time">
+      <ol>
+        <li>
+          In the player's settings, open <strong>Playback</strong>, then <strong>Intro and credits times</strong>. It shows what each service
+          found.
+        </li>
+        <li>Select <strong>Change</strong>, or <strong>Find</strong> when a service found nothing.</li>
+        <li>Pick the series or film, season and episode. Its times show, and <strong>Use</strong> applies them.</li>
+      </ol>
+    </Topic>
+
+    <Topic id="next-episode" title="Go straight to the next episode">
+      <p>
+        When only credits are left, the skip button says <strong>Next episode</strong>. With <strong>Skip automatically</strong> and
+        <strong>Auto-play next episode</strong> both on, the next episode opens by itself. That skip can't be undone.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="speed" title="Change the playback speed">
     <p>
-      <strong>Intro and credits times</strong>, in the Playback tab of the player's settings, shows what each service matched and the
-      parts and times it found. When its times are wrong or missing, <strong>Change</strong> or <strong>Find</strong> opens a page to pick
-      the series or film, season and episode, which shows their times before you select <strong>Use</strong>.
+      Hold the video to play it twice as fast for a moment. To keep a speed, use <strong>Playback speed</strong> in the
+      <strong>Playback</strong> tab of the player's settings, from 0.25x to 4x. Select the value to type one. It lasts until you close the
+      player.
     </p>
-    <p>
-      <Path>Settings › Players › Anime player › Intro and credits › Skip intro and credits</Path> chooses
-      <strong>Show a button</strong>, <strong>Show a button, then skip</strong>, <strong>Skip automatically</strong> or
-      <strong>Off</strong>. The player's settings have the same row for a single title. An automatic skip can be undone, and an
-      intro that is part of the story is never skipped automatically.
-    </p>
-    <p>
-      With <strong>Auto-play next episode</strong> on, skipping the closing credits automatically goes straight to the next episode when
-      nothing follows them. That skip can't be undone.
-    </p>
+    <p>To start every episode at another speed, set <Path>Settings › Players › Anime player › Default speed</Path>.</p>
   </Task>
 
   <Task id="resume" title="Go on where you stopped">
@@ -175,43 +183,131 @@ import { leavesSite } from "../../site/links.ts";
       <strong>Resume</strong> on a title's page opens the episode you watched last, or the first unwatched one if you finished it.
     </p>
     <p>
-      An episode counts as watched once you're 90% through. If you stop it after that but before its end, it still goes on from there next
-      time, until you start another episode, and so does an episode you are watching again. The player then offers <strong>Start over</strong>.
-    </p>
-  </Task>
-
-  <Task
-    id="episodes"
-    title="Filler, stills and summaries"
-    shot={{ image: plannedCapture("episodes.png"), alt: "Episodes listed with their stills and a summary", caption: "Episodes with stills" }}
-  >
-    <p>
-      Some sources mark filler episodes, and give episodes a still and a short summary. To hide filler, tap the filter button on the
-      title's page and set <strong>Filler</strong> on the <strong>Filter</strong> tab. Resume and the player's next episode then skip
-      it. Stills and summaries can be turned off with <strong>Previews and summaries</strong> on the <strong>Display</strong> tab.
+      An episode counts as watched at 90%. If you stop in its last part, or while watching it again, it still goes on from there until you
+      start another episode. As it opens, the player shows <strong>Start over</strong> for a few seconds.
     </p>
   </Task>
 
   <Task id="offline" title="Watch offline">
     <p>
-      Downloading episodes opens a sheet where you choose the quality, with the approximate size of each where the site tells it, and the
-      dub, server, subtitles and audio when the source offers a choice. Subtitles start on the track the player would show; pick <strong>None</strong> to leave them out.
+      Download the episode. A sheet opens where you choose the quality and, when the source offers a choice, the dub, server, subtitles and
+      audio. It shows about how big each quality is when the site says so.
     </p>
-    <p>After an interruption, a video that comes in parts goes on from the ones it has, and one that is a single file starts over.
-      Downloads keep their skip marks and play in either player.</p>
+    <p>
+      Downloads keep their skip marks. After an interruption, a video that comes in parts goes on from the parts it has, and one that is a
+      single file starts over.
+    </p>
     <Callout label="Can't be downloaded">
       <p>Live streams, copy-protected videos and episodes offered only as torrents.</p>
     </Callout>
   </Task>
 
-  <Task id="extensions" title="Anime extensions">
+  <Task
+    id="episodes"
+    title="Hide filler, pictures and summaries"
+    shot={{ image: plannedCapture("episodes.png"), alt: "Episodes listed with their stills and a summary", caption: "Episodes with stills" }}
+  >
+    <p>Some sources mark filler episodes and give each episode a picture and a summary. Select the filter button on the title's page:</p>
+    <Options>
+      <Option name="Filler" tab="Filter">Hides filler episodes. <strong>Resume</strong> and the next episode skip them too.</Option>
+      <Option name="Previews and summaries" tab="Display">Turn it off to avoid spoilers, or to make the list shorter.</Option>
+    </Options>
+  </Task>
+
+  <Task id="player" title="When a video needs mpv" platform="Android">
     <p>
-      Anime extensions made for Aniyomi work like any other. Add their store as in
+      Katari plays videos in its built-in player. If a video, its sound or its subtitles need more than that, it offers the
+      <a href="#mpv-addon">mpv add-on</a>. Once that is installed, Katari switches to mpv by itself when needed, and back if mpv can't play
+      the video either.
+    </p>
+
+    <Topic id="choose-player" title="Choose the player yourself">
+      <ol>
+        <li>In the player's settings, open <strong>Source</strong>.</li>
+        <li>Under <strong>Player</strong>, pick <strong>Built-in</strong> or <strong>mpv</strong>.</li>
+      </ol>
+      <p>
+        The choice applies to the whole series. <strong>Auto</strong> leaves it to Katari again, and says there why it is using the player it
+        picked. It picks mpv when you <a href="/docs/video-enhancement/">upscale or sharpen</a> the series.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="mpv-addon" title="Install the mpv add-on" platform="Android">
+    <ol>
+      <li>Open <Path>Settings › Players › Anime player</Path>.</li>
+      <li>Tap <strong>Install</strong> beside <strong>mpv add-on</strong>. The delete button on the same row removes it.</li>
+    </ol>
+    <p>
+      mpv plays formats and styled subtitles the built-in player can't. It is a separate app from
+      <a href="https://github.com/pa2x2/mpv-android/releases" {...leavesSite()}>pa2x2/mpv-android</a>, and Katari only uses a copy signed with
+      its own key.
+    </p>
+
+    <Topic id="update-mpv" title="Update the add-on">
+      <p>
+        Katari updates it along with itself. To look for an update now, tap <strong>Check for updates</strong> below its row. After an update,
+        tap <strong>Restart</strong> on the row. Until then the old version keeps playing.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="tools" title="Move the player's buttons">
+    <ol>
+      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
+      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
+    </ol>
+    <p>
+      The arrangement applies to every video. The playback buttons and the volume stay where they are. <strong>Arrange tools</strong> is also
+      at the end of the <strong>Playback</strong> tab of the player's settings.
+    </p>
+  </Task>
+
+  <Task id="extensions" title="Find anime to watch">
+    <p>
+      Anime comes from extensions, like everything else in Katari. Those made for Aniyomi work too. Add their store as in
       <a href="/docs/extension-stores/#add">Extension stores</a>.
     </p>
-    <p>
-      Katari doesn't play torrents. Extensions that only find torrents show as <strong>Torrents only</strong>. If a single episode is only
-      offered as a torrent, pick another dub or server, or look for a streaming option in the source's settings.
-    </p>
+
+    <Topic id="torrents" title="When an episode is only offered as a torrent">
+      <p>
+        Katari doesn't play torrents. Pick another dub or server, or look for a streaming option in the source's settings. Extensions that
+        only find torrents show as <strong>Torrents only</strong>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
+    <table class="terms">
+      <thead>
+        <tr><th>Use</th> <th>To</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Click, or <kbd>Space</kbd></td> <td>Play or pause. Hold either to play twice as fast</td></tr>
+        <tr><td>Double-click, or <kbd>F</kbd></td> <td>Full screen</td></tr>
+        <tr><td>Right-click</td> <td>Open the settings</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td> <td>Go back or forward</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd>, or the wheel</td> <td>Change the volume</td></tr>
+        <tr><td><kbd>Shift</kbd> with <kbd>↑</kbd> <kbd>↓</kbd> or the wheel</td> <td>Dim the picture below the screen's own brightness</td></tr>
+        <tr><td><kbd>Ctrl</kbd> with the wheel, or pinch</td> <td>Zoom. <kbd>Ctrl</kbd> with the arrow keys moves a zoomed picture</td></tr>
+        <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd></td> <td>Slower or faster, by 0.05x</td></tr>
+        <tr><td><kbd>C</kbd></td> <td>Subtitles on or off</td></tr>
+        <tr><td><kbd>Z</kbd> <kbd>X</kbd></td> <td>Subtitles earlier or later. With <kbd>Shift</kbd>, the sound</td></tr>
+        <tr><td><kbd>I</kbd></td> <td>Move the episode to a small picture-in-picture window, or back</td></tr>
+        <tr><td><kbd>Tab</kbd></td> <td>Show the controls and move through them</td></tr>
+        <tr><td><kbd>?</kbd></td> <td>See every key</td></tr>
+      </tbody>
+    </table>
+    <WideShots
+      shots={[
+        { image: plannedCapture("desktop-keys.png"), alt: "The player listing every key it knows", caption: "Every key the player knows", device: "window" },
+        {
+          image: plannedCapture("desktop-pip.png"),
+          alt: "An episode playing in the picture-in-picture window",
+          caption: "Picture-in-picture",
+          device: "picture-in-picture",
+        },
+      ]}
+    />
   </Task>
 </GuidePage>

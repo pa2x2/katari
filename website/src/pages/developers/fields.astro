@@ -1,0 +1,223 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage
+  manual="developers"
+  slug="fields"
+  lead="Everything a source can say about a title and a chapter, and what happens to each field when a refresh leaves it out."
+>
+  <Task id="title" title="Fields of a title">
+    <p>
+      A title is an <code>SEntry</code>, made with <code>SEntry.create()</code>. Its classes are all in
+      <code>eu.kanade.tachiyomi.source.entry</code>. Set what the site shows and leave the rest alone.
+    </p>
+
+    <Topic id="title-left-out" title="When a refresh leaves a field out">
+      <p>
+        Katari keeps what it has, so an empty description never erases the old one. The fields marked
+        "Cleared when left out" are the exception: whatever the refresh returns replaces them.
+      </p>
+      <p>
+        If you start from <code>entry.copy()</code>, as <a href="/developers/source/#details">Fill in the details</a> shows, every field
+        you don't set stays as it was. To clear one of the exceptions, set it to null or an empty list.
+      </p>
+    </Topic>
+
+    <Topic id="title-basics" title="What every title needs">
+      <Members>
+        <Member id="title-url" signature="var url: String" required>
+          Identifies the title in the source, without the domain. It must never change. A refresh can't change it.
+        </Member>
+        <Member id="title-title" signature="var title: String" required>
+          Its name. For a title in the library, a new name counts only while the user has
+          <strong>Update library entry titles to match source</strong> on. A season of a merged entry keeps the name it was listed under.
+        </Member>
+        <Member id="title-type" signature="var type: EntryType" required>
+          <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. Until you set it, it is <code>MANGA</code>, which opens in the comic
+          reader. A refresh can't change it.
+        </Member>
+        <Member id="title-thumbnail-url" signature="var thumbnailUrl: String?">The full address of the cover.</Member>
+      </Members>
+    </Topic>
+
+    <Topic id="title-about" title="What it is about">
+      <Members>
+        <Member id="title-author" signature="var author: String?">Who wrote or made it.</Member>
+        <Member id="title-artist" signature="var artist: String?">Who drew it.</Member>
+        <Member id="title-description" signature="var description: String?">The synopsis.</Member>
+        <Member id="title-genre" signature="var genre: List<String>?">Its genres or tags.</Member>
+        <Member id="title-status" signature="var status: Int">One of the <a href="#title-statuses">statuses</a>. Cleared when left out: it becomes unknown.</Member>
+        <Member id="title-alternative-titles" signature="var alternativeTitles: List<String>">
+          Its other names, such as translations and romanizations. Library search finds the title by them too. Cleared when left out.
+        </Member>
+        <Member id="title-content-rating" signature="var contentRating: EntryContentRating?">
+          <code>EVERYONE</code>, <code>TEEN</code>, <code>MATURE</code> or <code>ADULTS</code>. Katari hides titles
+          <a href="/developers/source/#age-limit">above the user's limit</a>.
+        </Member>
+        <Member id="title-language" signature="var language: String?">
+          The language the title is in here, as a tag such as <code>pt-BR</code>. Leave it null when it has several, which its chapters then
+          tell apart. Cleared when left out.
+        </Member>
+        <Member id="title-original-language" signature="var originalLanguage: String?">
+          The language it was first published in, as a tag. Cleared when left out.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="title-site" title="What else its page shows">
+      <Members>
+        <Member id="title-background-url" signature="var backgroundUrl: String?">The full address of wide art, shown behind the title's header.</Member>
+        <Member id="title-rating" signature="var rating: EntryRating?">
+          <code>EntryRating(score, votes = null)</code>, with a score from 0 to 100 whatever the site's scale. Katari shows it out of 10.
+          Cleared when left out.
+        </Member>
+        <Member id="title-counts" signature="var counts: EntryCounts">
+          <code>EntryCounts(views = null, likes = null, followers = null)</code>. Each count is cleared when left out.
+        </Member>
+        <Member id="title-facts" signature="var facts: List<EntryFact>">
+          Anything without a field of its own, such as the publisher, as <code>EntryFact(label, value)</code>. They show in this order.
+          Cleared when left out.
+        </Member>
+        <Member id="title-links" signature="var links: List<EntryLink>">
+          Pages about the title on other sites, as <code>EntryLink(label, url, language = null)</code>. Only <code>http</code> and
+          <code>https</code> addresses show. Cleared when left out.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="title-behaviour" title="How Katari treats it">
+      <Members>
+        <Member id="title-reading-mode" signature="var readingMode: EntryReadingMode?">
+          <code>RIGHT_TO_LEFT</code>, <code>LEFT_TO_RIGHT</code> or <code>LONG_STRIP</code>. The comic reader opens the title this way until
+          the user picks a mode for it.
+        </Member>
+        <Member id="title-single-chapter" signature="var singleChapter: Boolean">
+          <code>true</code> for a title that is always <a href="/developers/chapter-lists/#single-titles">one chapter</a>, such as a film.
+          Cleared when left out.
+        </Member>
+        <Member id="title-length" signature="var length: EntryLength?">
+          How long a title of one chapter is: <code>EntryLength.Duration(value)</code> or <code>EntryLength.Pages(count)</code>.
+        </Member>
+        <Member id="title-merged" signature="var merged: Boolean">
+          <code>true</code> for a <a href="/developers/chapter-lists/#merged">merged entry</a>, made of other titles. Katari reads it from
+          the first details only.
+        </Member>
+        <Member id="title-update-strategy" signature="var updateStrategy: EntryUpdateStrategy?">
+          <code>ALWAYS_UPDATE</code> at first. With <code>ONLY_FETCH_ONCE</code>, library updates skip the title once it has chapters. Use it
+          for one that never changes, such as a finished book.
+        </Member>
+        <Member id="title-memo" signature="var memo: JsonObject">
+          Your own data. Katari stores it and passes it back, and users never see it. Cleared when left out.
+        </Member>
+        <Member id="title-initialized" signature="var initialized: Boolean">Katari sets this one itself.</Member>
+      </Members>
+    </Topic>
+
+    <Topic id="title-statuses" title="What each status means">
+      <table class="terms">
+        <thead>
+          <tr><th>Status</th> <th>Means</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SEntry.UNKNOWN</code></td> <td>The site doesn't say.</td></tr>
+          <tr><td><code>SEntry.UPCOMING</code></td> <td>Announced, with nothing out yet.</td></tr>
+          <tr><td><code>SEntry.ONGOING</code></td> <td>New chapters still come out.</td></tr>
+          <tr><td><code>SEntry.ON_HIATUS</code></td> <td>Paused.</td></tr>
+          <tr><td><code>SEntry.COMPLETED</code></td> <td>Finished.</td></tr>
+          <tr><td><code>SEntry.PUBLISHING_FINISHED</code></td> <td>No longer published, when the site says nothing more exact.</td></tr>
+          <tr><td><code>SEntry.CANCELLED</code></td> <td>Publication was cancelled.</td></tr>
+          <tr><td><code>SEntry.LICENSED</code></td> <td>Licensed, so the site may not have it any more.</td></tr>
+          <tr><td><code>SEntry.DROPPED</code></td> <td>This source stopped releasing it, while it goes on elsewhere.</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="chapter" title="Fields of a chapter">
+    <p>
+      A chapter, an episode or a book's one file is an <code>SEntryChapter</code>, made with <code>SEntryChapter.create()</code>.
+    </p>
+
+    <Topic id="chapter-left-out" title="When a refresh leaves a field out">
+      <p>
+        The new list replaces what Katari knows about each chapter, so a field you leave out is cleared. Three aren't: a missing
+        <code>dateUpload</code> keeps the old date, <code>language</code> falls back to the title's, and a blank <code>name</code> shows
+        the address.
+      </p>
+    </Topic>
+
+    <Topic id="chapter-basics" title="What every chapter needs">
+      <Members>
+        <Member id="chapter-url" signature="var url: String" required>
+          Identifies the chapter within its title, without the domain. It must never change. Of two chapters with the same address, Katari
+          keeps the first.
+        </Member>
+        <Member id="chapter-name" signature="var name: String" required>The name in the chapter list.</Member>
+        <Member id="chapter-number" signature="var number: String?">
+          The number as the site writes it: <code>12</code>, <code>12.5</code> or <code>12a</code>, which sorts after 12. Null means the
+          chapter has none. Until you set it, it is <code>SEntryChapter.UNKNOWN_NUMBER</code>, which
+          <a href="/developers/source/#chapter-numbers">Katari can read from the name</a>.
+        </Member>
+        <Member id="chapter-date" signature="var dateUpload: Long">
+          When it came out, in milliseconds since 1970, or 0 when unknown.
+        </Member>
+        <Member id="chapter-date-text" signature="var dateText: String?">
+          The date as the site words it, such as "3 days ago" or "Spring 2024", when you can't read a real one. It shows in place of the
+          date, so leave it null whenever you set <code>dateUpload</code>.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="chapter-details" title="What else its row shows">
+      <Members>
+        <Member id="chapter-scanlators" signature="var scanlators: List<String>">
+          The teams, translators or providers behind it. Users can filter by each.
+        </Member>
+        <Member id="chapter-language" signature="var language: String?">
+          For a title whose chapters come in several languages. Give each language's copy its own <code>url</code>. Users choose which
+          languages they see, and start with those they use sources in.
+        </Member>
+        <Member id="chapter-summary" signature="var summary: String?">A short synopsis under the name.</Member>
+        <Member id="chapter-preview" signature="var previewUrl: String?">
+          The full address of a still at the start of the row. Katari loads it with the source's <code>headers</code>.
+        </Member>
+        <Member id="chapter-preview-aspect-ratio" signature="var previewAspectRatio: Float?">
+          The still's width divided by its height, from 0.5 to 2, such as <code>5f / 7f</code>. Null shows it in a 16:9 frame.
+        </Member>
+        <Member id="chapter-note" signature="var note: String?">A few words on a line of their own, such as the price.</Member>
+        <Member id="chapter-counts" signature="var counts: ChapterCounts"><code>ChapterCounts(views = null, likes = null)</code>.</Member>
+        <Member id="chapter-music" signature="var hasMusic: Boolean">
+          <code>true</code> marks a comic chapter that plays <a href="/developers/media/#music">music</a>.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="chapter-behaviour" title="How Katari treats it">
+      <Members>
+        <Member id="chapter-access" signature="var access: ChapterAccess">
+          Whether it can be read now. Open until you say otherwise; see
+          <a href="/developers/chapter-lists/#locked">Chapters that cost money or open later</a>.
+        </Member>
+        <Member id="chapter-group" signature="var group: String?">
+          The key of the <a href="/developers/chapter-lists/#groups">volume or arc</a> it belongs to.
+        </Member>
+        <Member id="chapter-kind" signature="var kind: ChapterKind">
+          <code>REGULAR</code> until you set <code>FILLER</code>, for one outside the main story. Users can hide filler.
+        </Member>
+        <Member id="chapter-memo" signature="var memo: JsonObject">Your own data, stored and passed back. Users never see it.</Member>
+      </Members>
+    </Topic>
+
+    <Topic id="chapter-old-fields" title="Fields from before SDK 5.2">
+      <p>
+        <code>chapterNumber</code> is deprecated; set <code>number</code>. <code>scanlator</code> holds all names as one; set
+        <code>scanlators</code>.
+      </p>
+    </Topic>
+  </Task>
+</GuidePage>

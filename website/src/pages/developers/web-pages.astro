@@ -1,0 +1,229 @@
+---
+import Callout from "../../guide/Callout.astro";
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const imports = `
+import eu.kanade.tachiyomi.source.entry.webpage.WebPage
+import eu.kanade.tachiyomi.source.entry.webpage.WebPageKey
+import eu.kanade.tachiyomi.source.entry.webpage.WebPageSource
+import eu.kanade.tachiyomi.source.entry.webpage.WebPageSpec
+import eu.kanade.tachiyomi.source.entry.webpage.webPage
+`;
+
+const source = `
+class ExampleShows : EntryHttpSource(), WebPageSource {
+    override fun webPageSpec(name: String) =
+        WebPageSpec(url = "https://shows.example/")
+
+    // The site's app has started once its search field shows
+    override suspend fun prepareWebPage(name: String, page: WebPage) {
+        page.awaitSelector("input[name=q]")
+    }
+
+    override suspend fun getSearchContent(
+        page: Int,
+        query: String,
+        filters: EntryFilterList,
+    ): EntryPageResult<SEntry> = webPage { site ->
+        site.type("input[name=q]", query)
+        val response = site.responseTo({ it.url.contains("/api/search") }) {
+            site.press(WebPageKey.ENTER)
+        }
+        searchResults(response.body)
+    }
+}
+`;
+
+const rendered = `
+val document = webPage { site ->
+    site.load(baseUrl + entry.url)
+    site.awaitSelector(".chapter")
+    site.document()
+}
+`;
+
+const evaluate = `
+val answer = webPage { site ->
+    site.evaluate("(async () => { return await window.api.chapters(42) })()")
+}
+`;
+
+const second = `
+override fun webPageSpec(name: String) = when (name) {
+    "reader" -> WebPageSpec(url = "https://shows.example/read")
+    else -> WebPageSpec(url = "https://shows.example/")
+}
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="web-pages"
+  lead="Some sites build everything with their scripts, or sign their requests in a way only the scripts know. A source can open such a site in a hidden web view and use it as a person would."
+>
+  <Task id="open" title="Open the site and use it">
+    <p>
+      First look for a plain request that works, since a page takes far longer. If there is none, add <code>WebPageSource</code>. This
+      source types into the site's search field and reads the answer the site's own script gets:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={source} />
+    <ol>
+      <li>Katari loads the address from <code>webPageSpec</code> in a web view nobody sees.</li>
+      <li><code>prepareWebPage</code> waits until the site is ready for the source's calls.</li>
+      <li><code>webPage</code> lends the source that page for the length of the block.</li>
+    </ol>
+    <p>
+      Here <code>searchResults</code> is the source's own function that makes the list of titles from the site's JSON. The names come from
+      this package:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={imports} />
+    <Callout label="A page can close between two calls" tone="warning">
+      <p>
+        Katari keeps the page open so the site starts only once, but may close it at any time between calls. The next call gets a new page,
+        so <code>prepareWebPage</code> must be able to start from nothing.
+      </p>
+    </Callout>
+
+    <Topic id="inside-the-block" title="Inside the webPage block">
+      <ul>
+        <li>Don't keep the page after the block returns.</li>
+        <li>Don't call <code>webPage</code> for the same page again. It would wait for itself.</li>
+        <li>Expect the page as an earlier call left it, not as <code>prepareWebPage</code> did.</li>
+      </ul>
+      <p>One call has the page at a time. A second one waits for it.</p>
+    </Topic>
+  </Task>
+
+  <Task id="read" title="Read what the site shows">
+    <p>To read what the scripts put on the page, wait for it to appear, then take the document:</p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={rendered} />
+    <p>The document is Jsoup's, as for a plain request.</p>
+
+    <Topic id="waiting" title="Wait for the right thing">
+      <p>Only <code>load</code> waits for a page to finish. A site's app changes what it shows without loading a page, so wait for:</p>
+      <Members>
+        <Member id="await-selector" signature="suspend fun awaitSelector(selector: String, timeout: Duration = 30.seconds)">
+          An element that shows when the site is done.
+        </Member>
+        <Member id="await-url" signature="suspend fun awaitUrl(timeout: Duration = 30.seconds, matches: (url: String) -> Boolean)">
+          The address the site goes to.
+        </Member>
+        <Member
+          id="response-to"
+          signature="suspend fun responseTo(matches: (WebPageResponse) -> Boolean, timeout: Duration = 30.seconds, action: suspend () -> Unit): WebPageResponse"
+        >
+          The first response <code>matches</code> accepts, from the moment <code>action</code> starts. Do what causes the request inside
+          <code>action</code>, or you may miss a quick answer.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="responses" title="What a response holds">
+      <p>
+        A <code>WebPageResponse</code> has the request's <code>url</code>, <code>method</code> and <code>requestBody</code>, and the
+        answer's <code>status</code> and <code>body</code>. <code>body</code> is empty for anything but text, such as an image.
+      </p>
+      <p>
+        <code>responseTo</code> sees only what the page's scripts request with <code>fetch</code> or <code>XMLHttpRequest</code>. It
+        doesn't see requests from inside a frame.
+      </p>
+    </Topic>
+
+    <Topic id="reading" title="Read or run something">
+      <Members>
+        <Member id="page-document" signature="suspend fun document(): Document">The page as it is now, to read with Jsoup.</Member>
+        <Member id="page-url" signature="suspend fun url(): String">The address the site is at now.</Member>
+        <Member id="page-load" signature="suspend fun load(url: String)">Loads another address and waits for it to finish.</Member>
+        <Member id="page-evaluate" signature="suspend fun evaluate(script: String, timeout: Duration = 30.seconds): String">
+          Runs a script as the page's own and returns the value of its last statement as JSON, so text comes in quotes. If the script throws,
+          this throws too.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="async-scripts" title="If the script has to wait">
+      <p>
+        Make it one expression whose value is a promise, such as an async function called on the spot. <code>evaluate</code> then returns
+        what the promise resolves to:
+      </p>
+      <Snippet file="ExampleShows.kt" lang="kotlin" code={evaluate} />
+      <p>A promise at the end of a script of several statements comes back as <code>{"{}"}</code> instead.</p>
+    </Topic>
+  </Task>
+
+  <Task id="act" title="Tap, type and scroll">
+    <p>
+      To the site, these look like a person's taps, swipes and typing. A selector is a CSS selector, and the first element that matches
+      counts. Wait afterwards for what the action <a href="#waiting">brings up</a>.
+    </p>
+    <Members>
+      <Member id="page-click" signature="suspend fun click(selector: String)">
+        Scrolls to the element and taps its middle. Fails if something covers it, such as a banner, so close that first.
+      </Member>
+      <Member id="page-type" signature="suspend fun type(selector: String, text: String)">Replaces what the field holds, all at once.</Member>
+      <Member id="page-press" signature="suspend fun press(key: WebPageKey)">
+        Presses <code>ENTER</code>, <code>TAB</code>, <code>ESCAPE</code>, <code>BACKSPACE</code> or an arrow, such as
+        <code>ARROW_DOWN</code>, in whatever has the focus.
+      </Member>
+      <Member id="page-swipe" signature="suspend fun swipe(selector: String, direction: WebPageDirection)">
+        Moves a finger <code>LEFT</code>, <code>RIGHT</code>, <code>UP</code> or <code>DOWN</code> across the element. Use it for what the
+        site's scripts move, such as a carousel, and the two scrolls below for what the browser scrolls itself.
+      </Member>
+      <Member id="page-scroll-to" signature="suspend fun scrollTo(selector: String)">Scrolls until the element shows.</Member>
+      <Member id="page-scroll-to-end" signature="suspend fun scrollToEnd()">
+        Scrolls to the end, where many sites load the next part.
+      </Member>
+    </Members>
+  </Task>
+
+  <Task id="page-size" title="Pick the window, user agent and headers">
+    <p>The site lays itself out in the same window on Android and Linux, so your selectors meet one layout. Set these in the <code>WebPageSpec</code>:</p>
+    <Members>
+      <Member id="spec-url" signature="url: String" required>The address a new page loads.</Member>
+      <Member id="spec-size" signature="size: WebPageSize = WebPageSize.PHONE">
+        <code>PHONE</code> is 412 × 915 pixels and <code>DESKTOP</code> 1280 × 800. For another, use
+        <code>WebPageSize(width, height)</code>.
+      </Member>
+      <Member id="spec-user-agent" signature="userAgent: String? = null">Null sends the one Katari's requests send.</Member>
+      <Member id="spec-headers" signature="headers: Map<String, String> = emptyMap()">
+        Sent with <code>url</code> and every <code>load</code>, but not with what the page's scripts request.
+      </Member>
+    </Members>
+  </Task>
+
+  <Task id="two-pages" title="Use two pages at once">
+    <p>
+      If two calls must work in different places on the site at the same time, name a second page. <code>webPage</code> without a name uses
+      <code>"main"</code>:
+    </p>
+    <Snippet file="ExampleShows.kt" lang="kotlin" code={second} />
+    <p>
+      The source then calls <code>webPage("reader") {"{ … }"}</code> for it.
+    </p>
+    <p>
+      On Android, Katari keeps two pages for a source, and on Linux one. A page too many replaces one that no call is using. If all are in
+      use, the call throws <code>WebPageException</code>, so on Linux two pages never work at the same time.
+    </p>
+  </Task>
+
+  <Task id="problems" title="When a call fails or a page closes">
+    <p>
+      Every call throws <code>WebPageException</code> when no page can be made, the page is gone, or a wait runs out. It is an
+      <code>IOException</code>, and Katari shows its message as the source's error.
+    </p>
+    <p>Katari closes a page and prepares a new one for the next call when:</p>
+    <ul>
+      <li>no call has used it for five minutes,</li>
+      <li>memory runs short, or the page crashed,</li>
+      <li>the call is for another <a href="/docs/profiles/">profile</a>, whose settings may differ,</li>
+      <li>the extension was updated,</li>
+      <li>other pages need the room. Katari keeps three in all on Android, and two on Linux.</li>
+    </ul>
+    <p>On Linux, pages run in the Chromium that comes with Katari.</p>
+  </Task>
+</GuidePage>

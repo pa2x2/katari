@@ -1,0 +1,285 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+
+const singleTitle = `
+// In details(), for a site of films
+singleChapter = true
+length = document.selectFirst(".runtime")?.attr("data-minutes")?.toIntOrNull()
+    ?.let { EntryLength.Duration(it.minutes) }
+`;
+
+const locked = `
+// In chapters(), for each chapter's link
+access = when {
+    link.hasClass("free") -> ChapterAccess.Open
+    link.hasClass("bought") -> ChapterAccess.Unlocked
+    link.hasAttr("data-free-at") -> {
+        val opens = Instant.parse(link.attr("data-free-at"))
+        ChapterAccess.Scheduled(opens.toEpochMilli())
+    }
+    else -> ChapterAccess.Locked
+}
+note = link.selectFirst(".price")?.text()
+`;
+
+const groups = `
+// In refresh(), for a page that lists its volumes oldest first
+val volumes = document.select(".volume")
+val listed = volumes.flatMap { volume ->
+    volume.select("li a").map { link ->
+        SEntryChapter.create().apply {
+            url = getUrlWithoutDomain(link.absUrl("href"))
+            name = link.text()
+            group = volume.attr("data-id")
+        }
+    }
+}
+val groups = volumes.map { volume ->
+    SEntryChapterGroup.create(
+        key = volume.attr("data-id"),
+        title = volume.selectFirst("h2")!!.text(),
+    )
+}
+return EntryRefresh(entry, listed.reversed(), chapterGroups = groups)
+`;
+
+const parts = `
+class ExampleNovels : EntryHttpSource(), ChapterListPartsSource {
+    override suspend fun refresh(
+        entry: SEntry,
+        existingChapters: List<SEntryChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): EntryRefresh {
+        val details = if (fetchDetails) {
+            details(entry, fetch(baseUrl + entry.url))
+        } else {
+            entry
+        }
+        if (!fetchChapters) return EntryRefresh(details, existingChapters)
+        val newest = chapterPage(entry, 1)
+        // If this page's oldest chapter is already stored, nothing older changed
+        val oldest = newest.chapters.lastOrNull()?.url
+        val known = existingChapters.any { it.url == oldest }
+        return EntryRefresh(
+            details,
+            newest.chapters,
+            rest = if (known) ChapterListRest.Unchanged else newest.rest,
+        )
+    }
+
+    override suspend fun getOlderChapters(
+        entry: SEntry,
+        token: String,
+    ): ChapterListPart =
+        chapterPage(entry, token.toInt())
+
+    private suspend fun chapterPage(entry: SEntry, page: Int): ChapterListPart {
+        val document = fetch("$baseUrl\${entry.url}/chapters?page=$page")
+        val pages = document.select(".pagination a.page").size
+        return ChapterListPart(
+            chapters = chapters(document),
+            rest = if (page < pages) {
+                ChapterListRest.More(
+                    token = "\${page + 1}",
+                    loaded = page,
+                    total = pages,
+                )
+            } else {
+                ChapterListRest.Complete
+            },
+        )
+    }
+}
+`;
+
+const mergedFlag = `
+// In details(): a show page that lists seasons is a merged entry
+merged = document.select(".seasons a").isNotEmpty()
+`;
+
+const merged = `
+class ExampleShows : EntryHttpSource(), MergedEntrySource {
+    override suspend fun getMergedEntries(entry: SEntry): List<SEntry> =
+        fetch(baseUrl + entry.url).select(".seasons a").map { link ->
+            SEntry.create().apply {
+                setUrlWithoutDomain(link.absUrl("href"))
+                title = link.text()
+                thumbnailUrl = link.selectFirst("img")?.absUrl("src")
+                type = EntryType.ANIME
+            }
+        }
+}
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="chapter-lists"
+  lead="A film has one chapter, a novel can have thousands, and a site may lock some or sort them into volumes. Say so, and Katari shows the title the way the site does."
+>
+  <Task id="single-titles" title="Films, galleries and single books">
+    <p>
+      A title that never gets a second chapter sets <code>singleChapter</code>. Katari then shows it as one thing instead of a list with
+      one row, and opening it opens its content.
+    </p>
+    <Snippet lang="kotlin" file="ExampleFilms.kt" code={singleTitle} />
+    <ul>
+      <li>Set <code>singleChapter</code> in lists too, so a title opens at once even before its details load.</li>
+      <li>Still return the one chapter from <code>refresh</code>. Its name isn't shown.</li>
+      <li>
+        <code>length</code> shows on the cover in lists. It is <code>EntryLength.Duration</code> with a <code>kotlin.time.Duration</code>,
+        or <code>EntryLength.Pages(count)</code>.
+      </li>
+      <li>
+        Leave <code>singleChapter</code> alone for a series that has one chapter so far. If a title turns out to have more, it shows as a
+        series.
+      </li>
+    </ul>
+    <p>Users who prefer the title's page first can pick <strong>Open the details</strong> for <strong>Single titles</strong>.</p>
+  </Task>
+
+  <Task id="locked" title="Chapters that cost money or open later">
+    <p>List them with the others, and say in <code>access</code> whether the user can read them:</p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={locked} />
+    <Members>
+      <Member id="access-open" signature="data object Open : ChapterAccess">Free to read. Every chapter is open until you say otherwise.</Member>
+      <Member id="access-unlocked" signature="data object Unlocked : ChapterAccess">
+        Unlocked through the user's account on the site, such as bought. It reads like an open one.
+      </Member>
+      <Member id="access-locked" signature="data object Locked : ChapterAccess">Needs unlocking on the site first, such as by paying.</Member>
+      <Member id="access-scheduled" signature="class Scheduled(unlockAt: Long) : ChapterAccess">
+        Opens on its own at <code>unlockAt</code>, in milliseconds since 1970. Katari checks a library title again when that time comes.
+      </Member>
+    </Members>
+
+    <Topic id="unlocking" title="Let users unlock a chapter">
+      <p>
+        Selecting a locked chapter shows what the source says about it, with <strong>Open in WebView</strong> for the chapter's page.
+        Katari refreshes the title when the user comes back, and the chapter arrives as a new one.
+      </p>
+      <p>
+        Until then, locked and scheduled chapters aren't counted as unread or downloaded, and the readers and the player skip them.
+      </p>
+      <p>
+        Opening the page needs <code>getChapterUrl</code>, which <code>EntryImageHttpSource</code> has. Any other source adds
+        <a href="/developers/capabilities/#chapter-web-view"><code>ChapterWebViewSource</code></a>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="groups" title="Volumes and arcs">
+    <p>
+      If the site sorts chapters into volumes, arcs or books, give each chapter its group's key and list the groups in
+      <code>chapterGroups</code>, in reading order:
+    </p>
+    <Snippet lang="kotlin" file="ExampleComics.kt" code={groups} />
+    <p>
+      With more than one group, Katari shows each as a section, and reads them in the order of <code>chapterGroups</code>. Chapter numbers
+      may start over in every group.
+    </p>
+
+    <Topic id="group-keys" title="Keep a group's key">
+      <p>
+        The <code>key</code> ties chapters to their group and remembers which sections the user closed. Keep it when the group's title
+        changes.
+      </p>
+      <p>
+        A chapter without a group, or with a key you didn't list, goes under <strong>Other chapters</strong>, or
+        <strong>Other episodes</strong> for a show. A group without chapters, such as an announced volume, shows as empty.
+      </p>
+    </Topic>
+
+    <Topic id="not-a-group" title="What isn't a group">
+      <ul>
+        <li>A translation team, a branch or a dub is one of the chapter's <a href="/developers/fields/#chapter-scanlators"><code>scanlators</code></a>.</li>
+        <li>A part with a page and details of its own is a title, listed in a <a href="#merged">merged entry</a>.</li>
+      </ul>
+    </Topic>
+
+    <Topic id="groups-ignored" title="When Katari reads the groups">
+      <p>Only when <code>fetchChapters</code> asked for chapters. Groups returned with details alone are ignored.</p>
+    </Topic>
+  </Task>
+
+  <Task id="chapter-parts" title="Long chapter lists">
+    <p>
+      When a site spreads a title's chapters over many pages, reading them all in <code>refresh</code> keeps the user waiting. Add
+      <code>ChapterListPartsSource</code>, and return the newest page together with what follows it:
+    </p>
+    <Snippet lang="kotlin" file="ExampleNovels.kt" code={parts} />
+    <p>
+      Katari shows the newest chapters at once. It reads the older pages in the background, one at a time, through
+      <code>getOlderChapters</code>. Here <code>fetch</code>, <code>details</code> and <code>chapters</code> are the source's own functions,
+      as in <a href="/developers/source/#base-class">Lists, details and chapters</a>.
+    </p>
+
+    <Topic id="what-follows" title="Say what follows a page">
+      <Members>
+        <Member id="rest-more" signature="class More(token: String, loaded: Int? = null, total: Int? = null) : ChapterListRest">
+          Older chapters follow. <code>getOlderChapters</code> receives <code>token</code>, of up to 4,096 characters. Katari stores it to go
+          on after a restart, so it must stay valid. <code>loaded</code> and <code>total</code> count the site's pages, shown while the list
+          loads.
+        </Member>
+        <Member id="rest-complete" signature="data object Complete : ChapterListRest">
+          Nothing older follows. Only when a list ends with this does Katari remove stored chapters the list no longer has.
+        </Member>
+        <Member id="rest-unchanged" signature="data object Unchanged : ChapterListRest">
+          Nothing older changed, so Katari keeps the stored chapters. Return it from <code>refresh</code> once the newest
+          page reaches chapters Katari has, and a library update stops there. An unfinished list still goes on.
+        </Member>
+      </Members>
+      <p>If the source doesn't add <code>ChapterListPartsSource</code>, Katari takes <code>More</code> as <code>Unchanged</code>.</p>
+    </Topic>
+
+    <Topic id="part-rules" title="What each page returns">
+      <ul>
+        <li>List its chapters newest first, as in a whole list.</li>
+        <li>Pages may shift while new chapters come out. A chapter an earlier page already listed is ignored.</li>
+        <li>Declare the groups of its own chapters in <code>chapterGroups</code>, even those an earlier page declared.</li>
+        <li>
+          If a page fails, throw from <code>getOlderChapters</code>. The chapter list shows why, with <strong>Retry</strong>, and Katari
+          tries the same token again later.
+        </li>
+      </ul>
+    </Topic>
+
+    <Topic id="parts-waiting" title="What waits for the whole list">
+      <p>
+        Migrating a title, and downloading all, unread or the next chapters, wait until the last page is read. Library updates finish lists
+        that stopped.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="merged" title="Seasons as one title">
+    <p>
+      If a site lists a show's seasons as separate titles, offer the show as one <strong>merged entry</strong>, the way users
+      <a href="/docs/merged-entries/">merge titles</a> themselves. First mark the show:
+    </p>
+    <Snippet lang="kotlin" file="ExampleShows.kt" code={mergedFlag} />
+    <p>Then add <code>MergedEntrySource</code> and list the seasons, oldest first:</p>
+    <Snippet lang="kotlin" file="ExampleShows.kt" code={merged} />
+    <p>The show has no chapters of its own. Its seasons are ordinary titles, refreshed like any other.</p>
+
+    <Topic id="merged-first-details" title="Mark a show from its first details">
+      <p>
+        Katari settles whether a title is merged from its first details and doesn't change its mind. Base <code>merged</code> on something
+        the page always shows.
+      </p>
+    </Topic>
+
+    <Topic id="merged-seasons" title="Which seasons Katari takes">
+      <ul>
+        <li>Each must be a title of this source with the show's <code>type</code>, and not merged itself. Katari skips any other.</li>
+        <li>A season keeps the name you list it under, such as "Season 1", even if its own page names the show.</li>
+        <li>An empty list counts as an error, so a page that fails to load can't empty the merge.</li>
+      </ul>
+    </Topic>
+  </Task>
+</GuidePage>

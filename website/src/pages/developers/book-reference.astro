@@ -1,0 +1,313 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage manual="developers" slug="book-reference" lead="What a novel's HTML may contain and how large it may be, and every field of the book classes.">
+  <Task id="html" title="HTML elements and attributes">
+    <p>The reader keeps these elements. Of any other it drops the tag and keeps the text.</p>
+    <table class="terms">
+      <thead>
+        <tr><th>For</th> <th>Elements</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Text blocks</td>
+          <td>
+            <code>p</code>, <code>h1</code>–<code>h6</code>, <code>blockquote</code>, <code>pre</code>, <code>address</code>, <code>br</code>,
+            <code>hr</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Sections</td>
+          <td>
+            <code>div</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>main</code>, <code>nav</code>,
+            <code>header</code>, <code>footer</code>, <code>details</code>, <code>summary</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Words</td>
+          <td>
+            <code>a</code>, <code>span</code>, <code>em</code>, <code>strong</code>, <code>i</code>, <code>b</code>, <code>u</code>,
+            <code>s</code>, <code>del</code>, <code>ins</code>, <code>mark</code>, <code>small</code>, <code>sub</code>, <code>sup</code>,
+            <code>q</code>, <code>cite</code>, <code>abbr</code>, <code>dfn</code>, <code>code</code>, <code>kbd</code>, <code>samp</code>,
+            <code>var</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Readings over text</td>
+          <td><code>ruby</code>, <code>rb</code>, <code>rt</code>, <code>rtc</code>, <code>rp</code></td>
+        </tr>
+        <tr>
+          <td>Lists</td>
+          <td><code>ul</code>, <code>ol</code>, <code>li</code>, <code>dl</code>, <code>dt</code>, <code>dd</code></td>
+        </tr>
+        <tr>
+          <td>Tables</td>
+          <td>
+            <code>table</code>, <code>caption</code>, <code>thead</code>, <code>tbody</code>, <code>tfoot</code>, <code>tr</code>,
+            <code>th</code>, <code>td</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Pictures</td>
+          <td><code>img</code>, <code>figure</code>, <code>figcaption</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <code>script</code>, <code>noscript</code>, <code>iframe</code>, <code>object</code>, <code>embed</code> and <code>canvas</code> are
+      removed with everything in them. <code>audio</code>, <code>video</code> and <code>math</code> become a note that the content isn't
+      supported.
+    </p>
+
+    <Topic id="attributes" title="Attributes">
+      <table class="terms">
+        <thead>
+          <tr><th>Element</th> <th>Attributes the reader uses</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Every element</td>
+            <td>
+              <code>id</code>, <code>class</code>, <code>style</code>, <code>dir</code>, <code>lang</code>, <code>xml:lang</code>,
+              <code>role</code>, <code>epub:type</code>
+            </td>
+          </tr>
+          <tr><td><code>a</code></td> <td><code>href</code>, <code>name</code></td></tr>
+          <tr><td><code>img</code></td> <td><code>src</code>, <code>alt</code>, <code>width</code>, <code>height</code></td></tr>
+          <tr><td><code>ol</code></td> <td><code>start</code>, <code>type</code></td></tr>
+          <tr><td><code>li</code></td> <td><code>value</code></td></tr>
+          <tr><td><code>td</code>, <code>th</code></td> <td><code>colspan</code>, <code>rowspan</code>, <code>scope</code></td></tr>
+          <tr><td><code>details</code></td> <td><code>open</code></td></tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="css" title="CSS">
+    <p>
+      Styles come from <code>&lt;style&gt;</code> elements, <code>style</code> attributes and the book's
+      <a href="#book-style-sheets"><code>styleSheets</code></a>. They cascade as in a browser, with specificity and
+      <code>!important</code>. The reader fits their colours to its theme.
+    </p>
+    <table class="terms">
+      <thead>
+        <tr><th>Part</th> <th>What works</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Selectors</td>
+          <td>
+            Tags, classes, IDs, attributes and combinators, and pseudo-classes about structure, such as <code>:nth-child</code> and
+            <code>:not</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>Values</td>
+          <td>
+            Shorthands, custom properties with <code>var()</code>, and colours as names, hex, <code>rgb()</code>, <code>hsl()</code> or
+            <code>hwb()</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>Text</td>
+          <td>
+            Colour, font, size, weight, style, small caps, case changes, decoration, shadows, letter spacing, line height, indents and
+            alignment, justified too.
+          </td>
+        </tr>
+        <tr>
+          <td>Boxes</td>
+          <td>Background colour or gradient, borders, rounded corners, shadows, padding, margins and width.</td>
+        </tr>
+        <tr>
+          <td>Layout</td>
+          <td>
+            Flex rows and grids of more than one column stand side by side, text wraps around floats, and <code>display: none</code> hides.
+          </td>
+        </tr>
+        <tr>
+          <td><code>@media</code></td>
+          <td>Matched against the device's screen, not Katari's window.</td>
+        </tr>
+        <tr>
+          <td><code>@font-face</code></td>
+          <td>Loads <a href="#images-and-fonts">fonts</a>.</td>
+        </tr>
+        <tr>
+          <td>Never applied</td>
+          <td><code>:hover</code>, pseudo-elements such as <code>::before</code>, <code>@import</code> and <code>@keyframes</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </Task>
+
+  <Task id="limits" title="Limits">
+    <p>A chapter past any of these fails to open as malformed:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>Limit</th> <th>At most</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Size of the HTML</td> <td>4 MiB as UTF-8</td></tr>
+        <tr><td>Text</td> <td>2,000,000 characters</td></tr>
+        <tr><td>Elements</td> <td>100,000</td></tr>
+        <tr><td>Blocks, such as paragraphs and headings</td> <td>20,000</td></tr>
+        <tr><td>Nesting</td> <td>32 levels, with lists 8 inside one another</td></tr>
+        <tr><td>Table columns</td> <td>24, also for a cell's <code>colspan</code> and <code>rowspan</code></td></tr>
+        <tr>
+          <td>CSS rules</td>
+          <td>256 in the chapter and 256 in <code>styleSheets</code>. Each selector of a list such as <code>h1, h2</code> counts as one.</td>
+        </tr>
+        <tr><td>Declarations in a CSS rule</td> <td>64</td></tr>
+      </tbody>
+    </table>
+    <p>A box, such as one with a border or a background, nested more than 16 deep is left out, and the chapter still opens.</p>
+
+    <Topic id="images-and-fonts" title="Pictures and fonts">
+      <table class="terms">
+        <thead>
+          <tr><th>File</th> <th>Formats</th> <th>At most</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Picture</td>
+            <td data-label="Formats">JPEG, PNG, WebP, GIF, AVIF</td>
+            <td data-label="At most">12 MiB, 32,768 pixels on a side, and 67 million pixels in all</td>
+          </tr>
+          <tr>
+            <td>SVG picture</td>
+            <td data-label="Formats">SVG</td>
+            <td data-label="At most">1 MiB, and as many pixels as other pictures</td>
+          </tr>
+          <tr>
+            <td>Font</td>
+            <td data-label="Formats">TrueType, OpenType, WOFF, WOFF2</td>
+            <td data-label="At most">4 MiB</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="book-catalog" title="The classes of a book">
+    <p>
+      <code>getMedia</code> returns an <code>EntryMedia.Book</code>, which lists the book's resources, each with the place Katari finds it.
+      <a href="/developers/books/">Novels and books</a> shows which fields a source needs. A field with an invalid value, such as a blank ID,
+      throws <code>IllegalArgumentException</code>.
+    </p>
+
+    <Topic id="book" title="EntryMedia.Book">
+      <Members>
+        <Member signature="descriptor: BookContentDescriptor" required>
+          <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code> or
+          <code>BookContentDescriptor("application/epub+zip")</code>.
+        </Member>
+        <Member signature="catalog: BookResourceCatalog = BookResourceCatalog()">
+          The book's <a href="#book-resource-catalog">resources</a>.
+        </Member>
+        <Member id="initial-resource-id" signature="initialResourceId: String? = null">
+          The resource the chapter opens. Needed when the catalog has more than one.
+        </Member>
+        <Member signature="initialResourceLocation: BookResourceLocation? = null">
+          Where that resource is, in place of the location in the catalog. It needs an <code>initialResourceId</code>.
+        </Member>
+        <Member signature="linkedResources: BookLinkedResources = BookLinkedResources()">
+          How to load <a href="#book-linked-resources">pictures and fonts</a> the HTML names by address.
+        </Member>
+        <Member id="book-style-sheets" signature="styleSheets: List<String> = emptyList()">
+          CSS applied to each HTML chapter before its own, up to 262,144 characters in all. Addresses in it are relative to the same place as
+          the chapter's. An EPUB uses only its own styles.
+        </Member>
+        <Member id="publication-revision" signature="publicationRevision: String? = null">
+          Changes only <a href="/developers/books/#updated-text">when the text does</a>.
+        </Member>
+        <Member signature="publicationKeyOverride: String? = null">Tells apart several books within one title.</Member>
+        <Member signature="hierarchy: List<BookResourceHierarchyNode> = emptyList()">
+          Groups of resources, such as volumes. Katari keeps them with a download and doesn't show them. To group chapters on the title's page,
+          use <a href="/developers/chapter-lists/#groups">chapter groups</a>.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="book-resource-catalog" title="BookResourceCatalog">
+      <Members>
+        <Member signature="resources: List<BookSourceResource> = emptyList()">Up to 10,000, each with an ID of its own.</Member>
+        <Member signature="coverage: BookCatalogCoverage = BookCatalogCoverage.UNKNOWN">
+          Whether the list is <code>COMPLETE</code>, <code>PARTIAL</code> or still <code>ONGOING</code>.
+        </Member>
+        <Member signature="revision: String? = null">A revision of the list itself, apart from the text's.</Member>
+      </Members>
+    </Topic>
+
+    <Topic id="book-source-resource" title="BookSourceResource">
+      <Members>
+        <Member id="resource-id" signature="id: String" required>
+          Names the resource. Katari keeps the reader's place by it, so never change it for the same text.
+        </Member>
+        <Member id="resource-location" signature="location: BookResourceLocation? = null">
+          <a href="#book-resource-location">Where the resource is</a>. Set it, here or as the book's <code>initialResourceLocation</code>, or it
+          can't be read.
+        </Member>
+        <Member signature="mediaType: String? = null">
+          The format, such as <code>text/html</code>. Katari recognises pictures and fonts without it.
+        </Member>
+        <Member signature="title: String? = null">The resource's title.</Member>
+        <Member signature="order: Long? = null">Its position, from 0.</Member>
+        <Member signature="groupId: String? = null">The group it belongs to.</Member>
+        <Member signature="size: Long? = null">Its size in bytes.</Member>
+        <Member signature="revision: String? = null">A revision of this resource alone, used in place of <code>publicationRevision</code>.</Member>
+        <Member signature="availability: BookResourceAvailability = BookResourceAvailability.UNKNOWN">
+          Leave it out. With a value other than <code>AVAILABLE</code> or <code>UNKNOWN</code> the reader only says that the chapter isn't
+          readable. To tell people why, throw from <code>getMedia</code> with a message.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="book-resource-location" title="BookResourceLocation">
+      <p>One of these classes:</p>
+      <Members>
+        <Member signature="class InlineText(text: String, mediaType: String? = null)">
+          The text itself, such as a chapter's HTML.
+        </Member>
+        <Member signature="class InlineBytes(bytes: ByteArray, mediaType: String? = null)">
+          The bytes themselves, up to 12 MiB, such as a picture you took out of a chapter.
+        </Member>
+        <Member signature="class RemoteRequest(url: String, headers: Map<String, String> = emptyMap())">
+          An <code>http</code> or <code>https</code> address, requested with those headers.
+        </Member>
+        <Member id="source-child" signature="class SourceChild(resourceId: String, sourceChildKey: String)">
+          For text that takes another call to find. Katari calls <code>getMedia</code> with a chapter whose <code>url</code> and
+          <code>name</code> are <code>sourceChildKey</code>, and takes the resource with the same ID from the answer.
+        </Member>
+      </Members>
+      <p><code>LocalUri</code> and <code>AppReference</code> are for Katari's own books.</p>
+    </Topic>
+
+    <Topic id="book-linked-resources" title="BookLinkedResources">
+      <Members>
+        <Member signature="baseUrl: String? = null">
+          The <code>http</code> or <code>https</code> address that others are relative to. Null means the address of the chapter's
+          <code>RemoteRequest</code>.
+        </Member>
+        <Member signature="headers: Map<String, String> = emptyMap()">
+          Sent with every request for a picture or a font, whatever its host. A redirect to another site keeps only <code>Accept</code>,
+          <code>Accept-Language</code>, <code>User-Agent</code> and the site part of the <code>Referer</code>.
+        </Member>
+      </Members>
+    </Topic>
+
+    <Topic id="book-resource-hierarchy-node" title="BookResourceHierarchyNode">
+      <Members>
+        <Member signature="id: String" required>Names the group.</Member>
+        <Member signature="title: String? = null">The group's title.</Member>
+        <Member signature="resourceIds: List<String> = emptyList()">The resources directly in it.</Member>
+        <Member signature="children: List<BookResourceHierarchyNode> = emptyList()">Groups inside it.</Member>
+      </Members>
+    </Topic>
+  </Task>
+</GuidePage>
