@@ -21,8 +21,16 @@ const shots = (screen: string, alt: string) => ({
   <Task id="make-backup" title="Make a backup in the other app">
     <ul>
       <li>
-        <strong>Mihon</strong>, TachiyomiSY, Komikku, TachiyomiJ2K, Yōkai, Tachiyomi:<br />
+        <strong>Mihon</strong>, TachiyomiSY, Komikku, Tachiyomi:<br />
         <Path>More › Settings › Data and storage › Create backup</Path>
+      </li>
+      <li>
+        <strong>TachiyomiJ2K</strong>, from the menu at the top:<br />
+        <Path>Settings › Backup and restore › Create backup</Path>
+      </li>
+      <li>
+        <strong>Yōkai</strong>, from the menu at the top:<br />
+        <Path>Settings › Data and storage › Create backup</Path>
       </li>
       <li>
         <strong>Aniyomi</strong>, Animetail, Anikku, Animiru:<br />
@@ -86,8 +94,9 @@ const shots = (screen: string, alt: string) => ({
 
   <Task id="downloads" title="Keep your downloads" platform="Android">
     <p>
-      When setup asks for a storage folder, pick the one Mihon used. Katari finds the chapters Mihon downloaded there, and the backups
-      too. To switch later, use <Path>Settings › Data and storage › Storage location</Path>. If some downloads don't show up, tap
+      When setup asks for a storage folder, pick the one Mihon used. Katari finds the chapters Mihon downloaded there. It doesn't
+      list Mihon's backups, so pick one yourself as in <a href="#bring-over">Bring it over</a>. To switch later, use <Path>Settings › Data
+      and storage › Storage location</Path>. If some downloads don't show up, tap
       <Path>Settings › Advanced › Reindex downloads</Path>.
     </p>
   </Task>

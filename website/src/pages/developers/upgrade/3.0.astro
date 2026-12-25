@@ -98,7 +98,7 @@ const settings = `
 <GuidePage
   manual="developers"
   slug="upgrade/3.0"
-  lead="SDK 3.0 changed the source interfaces, and Katari no longer loads extensions built with SDK 2.x. Rebuild one with the changes below, in order."
+  lead="SDK 3.0 changed the source interfaces, and Katari no longer loads extensions built with SDK 2.x. Rebuild one with the changes below, in order. Katari now loads only SDK 5.0 and later, so go on with the upgrade guides after this one before you release."
 >
   <Task id="build" title="Build against 3.0">
     <p>
@@ -184,7 +184,9 @@ const settings = `
       </li>
       <li>
         The top-level <code>launchUI</code>, <code>launchIO</code> and <code>launchNow</code> launched in <code>GlobalScope</code>.
-        Launch in a <code>CoroutineScope</code> of your own with the extension functions of the same names.
+        For the first two, use the extension functions of the same names in a <code>CoroutineScope</code> of your own.
+        <code>launchNow</code> has none; call
+        <code>scope.launch(Dispatchers.Main, CoroutineStart.UNDISPATCHED) {"{ … }"}</code> instead.
       </li>
     </ul>
 

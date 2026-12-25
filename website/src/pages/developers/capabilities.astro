@@ -163,8 +163,9 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
         </Members>
       </Member>
       <Member signature="interface EntryPreviewSource : UnifiedSource">
-        Still images of a video title, such as frames from a film, in its <strong>Preview</strong>, which the user opens by pressing and holding it in a list. Previews show on Android only for
-        now.
+        Still images of a video title, such as frames from a film, in the <strong>Preview</strong> section of
+        its page, once the user turns on <strong>Show anime preview</strong> in <Path>Settings › Browse</Path>. Previews show on Android
+        only for now.
         <Members label="Implement">
           <Member signature="suspend fun getEntryPreview(entry: SEntry): List<EntryPreviewImage>">
             Each image is an <code>EntryPreviewImage(index, imageUrl, title = null, url = null)</code>.
@@ -356,9 +357,10 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
     </p>
     <p>
       Katari closes a page after five minutes without a call, when memory runs short, or when its renderer stops, and makes and prepares
-      a new one for the next call. It calls <code>prepareWebPage</code> again for a kept page when the user switches
-      <a href="/docs/profiles/">profile</a>, since the source's settings may differ. It keeps two pages per source on Android
-      and one on Linux, so a second name waits for, or replaces, the source's other page there.
+      a new one for the next call. It does the same when a call works for another <a href="/docs/profiles/">profile</a>,
+      since the source's settings may differ, and after the extension updates. It keeps two pages per source and three in all on
+      Android, and one per source and two in all on Linux, and closes idle ones to make room. One name too many for the source replaces
+      its idle page, and throws <code>WebPageException</code> while calls still use them all.
     </p>
     <Callout label="Errors" tone="warning">
       <p>

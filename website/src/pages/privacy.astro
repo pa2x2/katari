@@ -17,7 +17,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
     <h2 id="crash-logs-and-usage-data">Crash logs, installation count and usage data</h2>
     <p>
       Only Katari and Katari for Linux as released on GitHub send them. <strong>Katari FOSS</strong> and builds made from
-      the source code send nothing.
+      the source code send none of them.
     </p>
     <p>
       Three switches decide what is sent. Setup shows them, and you can change them any time in
@@ -58,14 +58,15 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         as a comic or a video, but never its title.
       </li>
       <li>
-        <strong>All three</strong>: Katari's version. Your device's maker and model, system version, language and screen
-        size, and on Android its network type and mobile carrier. On Linux, the distribution, the desktop and the
-        session type.
+        <strong>All three</strong>: Katari's version, and your system's version, language and time zone. On Android, also
+        your device's maker and model, processor type, screen size, network type and mobile carrier, and whether an app
+        store installed Katari. On Linux, also the distribution, the desktop and the session type.
       </li>
       <li>
         A random identifier created on your device, the same in all three, so that reports from one installation can be
-        told apart. It is not linked to your name, an email address or any account. Clearing Katari's data or
-        installing it again creates a new one.
+        told apart. It is not linked to your name, an email address or any account. On Android,
+        clearing Katari's data or installing it again creates a new one. On Linux, it is kept with reports waiting to be
+        sent in <code>~/.posthog-kmp</code>, and deleting that folder creates a new one.
       </li>
     </ul>
 
@@ -91,9 +92,10 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         Cookies they set stay on your device.
       </li>
       <li>
-        <strong>Sync</strong> sends your library, progress, history, statistics, settings, and the covers, fonts, subtitles
-        and upscalers you added only to the <a href="/docs/sync-server/">sync server</a> you sign in to. Your backups go there
-        too when you turn that on.
+        <strong>Sync</strong> sends data only to the <a href="/docs/sync-server/">sync server</a> you sign in to: your
+        profiles, library, feeds, progress, history, statistics and settings, the covers, fonts, subtitles and upscalers
+        you added, your extension stores and installed extensions, and each device's name, system and Katari version.
+        Your backups go there too when you turn that on.
       </li>
       <li>
         <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
@@ -111,9 +113,9 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       </li>
       <li>
         <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path> is off
-        until you turn it on. Then, when a source marks no intro or credits, Katari sends the series title and episode
-        number to the services you leave on below it: AniSkip, which it finds the series for through AniList, and
-        TheIntroDB and IntroDB, through TVmaze and Wikidata.
+        until you turn it on. Then, when a source marks no intro or credits, Katari sends the series title to AniList
+        for AniSkip, and to Wikidata and TVmaze for TheIntroDB and IntroDB. The services you leave on get the series' id
+        there and the episode number, and AniSkip and TheIntroDB the episode's length too.
       </li>
       <li>
         <strong>Online subtitles</strong> send nothing until you open <strong>Find online</strong> in the player's
@@ -128,16 +130,25 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       </li>
       <li>
         <strong>Translation</strong> with a <strong>DeepL-compatible server</strong> or a
-        <strong>LibreTranslate Server</strong> sends the text to that server. Katari asks you to accept the engine's
-        privacy disclosure before it translates anything. The other engines translate on the device.
+        <strong>LibreTranslate Server</strong> sends the text to that server. A DeepL-compatible server
+        also gets the title and description of what you are reading and the text that comes before. Katari asks you to
+        accept the engine's privacy disclosure before it translates anything. The other engines, on Android, translate on
+        the device.
       </li>
       <li>
-        <strong>Text recognition</strong> reads pages on the device, with models downloaded once from Hugging Face.
+        <strong>Text recognition</strong> reads pages on the device, with models downloaded once from Hugging Face. If you
+        pick <strong>Comics with ML Kit</strong> on Android, Google Play services downloads its models, and ML Kit sends
+        Google details of your device and Katari's version, an identifier, and how well it ran, but never the pages or
+        their text. <a href="https://developers.google.com/ml-kit/terms" {...leavesSite()}>ML Kit's terms</a> apply. Katari
+        FOSS doesn't have it.
       </li>
       <li>
         <strong>Image enhancement</strong> improves pictures on the device, with models downloaded from GitHub when you pick
         them. With a <strong>Stable Diffusion WebUI</strong> server you set up, the pages it enhances go to that server, and
-        nothing is sent to it until you select <strong>Allow</strong>.
+        none is sent to it until you select <strong>Allow</strong>.
+      </li>
+      <li>
+        <strong>Video enhancement</strong> improves video on the device, with Anime4K's shaders downloaded from GitHub.
       </li>
       <li>
         <strong>Text to speech</strong> uses the voices your system provides. A network voice sends the text to its
@@ -164,10 +175,10 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         Katari's own backups, to show them under Restore and to delete the oldest ones past the number you chose to keep.
       </li>
       <li>
-        <strong>What it stores in your Drive</strong>: a folder you name in My Drive, a folder in it for each device, and the backups,
-        which hold what you chose under <strong>What's included</strong>. Each backup carries private labels that only Katari sees: the
-        device's name, a random identifier of the installation that made it, when it was made, how many profiles it holds and whether
-        you made it yourself.
+        <strong>What it stores in your Drive</strong>: a folder you name in My Drive, a folder in it for each device, named
+        after the device, and the backups, which hold what you chose under <strong>What's included</strong>. Each backup carries
+        private labels that only Katari sees: a random identifier of the installation that made it, when it was made, how many
+        profiles it holds and whether you made it yourself.
       </li>
       <li>
         <strong>Where your data goes</strong>: straight between your device and Google. No server of Katari's is in between, and Katari's

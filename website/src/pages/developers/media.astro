@@ -296,14 +296,16 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       <code>del</code>, <code>details</code>, <code>dfn</code>, <code>div</code>, <code>dl</code>, <code>dt</code>, <code>em</code>,
       <code>figcaption</code>, <code>figure</code>, <code>footer</code>, <code>h1</code>–<code>h6</code>, <code>header</code>,
       <code>hr</code>, <code>i</code>, <code>img</code>, <code>ins</code>, <code>kbd</code>, <code>li</code>, <code>main</code>,
-      <code>mark</code>, <code>nav</code>, <code>ol</code>, <code>p</code>, <code>pre</code>, <code>q</code>, <code>s</code>,
-      <code>samp</code>, <code>section</code>, <code>small</code>, <code>span</code>, <code>strong</code>, <code>sub</code>,
+      <code>mark</code>, <code>nav</code>, <code>ol</code>, <code>p</code>, <code>pre</code>, <code>q</code>, <code>rb</code>,
+      <code>rp</code>, <code>rt</code>, <code>rtc</code>, <code>ruby</code>, <code>s</code>, <code>samp</code>, <code>section</code>,
+      <code>small</code>, <code>span</code>, <code>strong</code>, <code>sub</code>,
       <code>summary</code>, <code>sup</code>, <code>table</code>, <code>tbody</code>, <code>td</code>, <code>tfoot</code>,
       <code>th</code>, <code>thead</code>, <code>tr</code>, <code>u</code>, <code>ul</code>, <code>var</code>.
     </p>
     <ul>
       <li>
-        <code>script</code>, <code>iframe</code>, <code>object</code>, <code>embed</code> and <code>canvas</code> are removed with their
+        <code>script</code>, <code>noscript</code>, <code>iframe</code>, <code>object</code>, <code>embed</code> and <code>canvas</code>
+        are removed with their
         content. <code>audio</code>, <code>video</code> and <code>math</code> become a note that the content isn't supported.
       </li>
       <li>
@@ -316,8 +318,10 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       <li>
         Styles come from <code>&lt;style&gt;</code> elements, <code>style</code> attributes and the book's <code>styleSheets</code>, and
         cascade as in a browser: tag, class, ID and attribute selectors with combinators and structural pseudo-classes such as
-        <code>:nth-child</code> and <code>:not</code>, specificity, <code>!important</code>, shorthands, every colour syntax, custom
-        properties with <code>var()</code>, and <code>@media</code> matched against the reader's page. Rules with <code>:hover</code>
+        <code>:nth-child</code> and <code>:not</code>, specificity, <code>!important</code>, shorthands, colours as names, hex,
+        <code>rgb()</code>,
+        <code>hsl()</code> or <code>hwb()</code>, custom properties with <code>var()</code>, and <code>@media</code> matched against the
+        device's screen rather than Katari's window. Rules with <code>:hover</code>
         or a pseudo-element never apply, and <code>@import</code> and <code>@keyframes</code> are skipped.
       </li>
       <li>
@@ -339,12 +343,13 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
         <tr><td>Size of the HTML</td> <td>4 MiB</td></tr>
         <tr><td>Elements</td> <td>100,000</td></tr>
         <tr><td>Text</td> <td>2,000,000 characters</td></tr>
-        <tr><td>Nesting depth</td> <td>32 levels, with lists 8 and boxes 16 inside one another</td></tr>
+        <tr><td>Nesting depth</td> <td>32 levels, with lists 8 inside one another</td></tr>
         <tr><td>Blocks, such as paragraphs and headings</td> <td>20,000</td></tr>
         <tr><td>Table columns, and a cell's <code>colspan</code> or <code>rowspan</code></td> <td>24</td></tr>
-        <tr><td>CSS rules</td> <td>256 in the chapter and 256 in the book's <code>styleSheets</code>, with 64 declarations each</td></tr>
+        <tr><td>CSS rules</td> <td>256 in the chapter and 256 in the book's <code>styleSheets</code>, counting each selector of a list such as <code>h1, h2</code>, with 64 declarations each</td></tr>
       </tbody>
     </table>
+    <p>A box nested more than 16 deep is left out, and the chapter still opens.</p>
   </Task>
 
   <Task id="book-catalog" title="The book's resources">
@@ -372,11 +377,13 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
             Where to find that resource. A location needs an <code>initialResourceId</code>.
           </Member>
           <Member signature="hierarchy: List<BookResourceHierarchyNode> = emptyList()">
-            Groups of resources, such as volumes, for the title's page, each a
-            <code>BookResourceHierarchyNode(id, title, resourceIds, children)</code>.
+            Groups of resources, such as volumes, each a <code>BookResourceHierarchyNode(id, title, resourceIds, children)</code>. Katari
+            keeps them with a download but doesn't show them. To group chapters on the title's page, see
+            <a href="/developers/source/#groups">Chapter groups</a>.
           </Member>
           <Member signature="publicationRevision: String? = null">
-            Change it when the text changes, so Katari drops what it saved of the old one.
+            Change it only when the text changes. Katari then fetches an EPUB again, and a chapter left halfway opens from its start.
+            Downloads keep the text they were made from.
           </Member>
           <Member signature="publicationKeyOverride: String? = null">Tells apart several publications within one title.</Member>
           <Member signature="linkedResources: BookLinkedResources = BookLinkedResources()">
@@ -404,7 +411,8 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       <code>groupId</code>, a <code>mediaType</code>, which Katari otherwise reads from the bytes, a <code>size</code> in bytes, a
       <code>revision</code>, an <code>availability</code> and a <code>location</code>. Only resources whose availability is <code>AVAILABLE</code> or
       <code>UNKNOWN</code>, the default, can be read; the others, <code>AUTHENTICATION_REQUIRED</code>, <code>PURCHASE_REQUIRED</code>,
-      <code>REGION_RESTRICTED</code>, <code>REMOVED</code> and <code>UNSUPPORTED_APP_ACCESS</code>, tell the user why not.
+      <code>REGION_RESTRICTED</code>, <code>REMOVED</code> and <code>UNSUPPORTED_APP_ACCESS</code>, can't, and
+      the reader only says that the chapter isn't readable. To tell the user why, throw from <code>getMedia</code> with a message.
     </p>
     <p>A resource's <code>location</code> is one of these <code>BookResourceLocation</code>s:</p>
     <Members>
@@ -419,8 +427,9 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       </Member>
       <Member signature="class SourceChild(resourceId: String, sourceChildKey: String) : BookResourceLocation">
         From the source, later: Katari calls <code>getMedia</code> with a chapter whose <code>url</code> and <code>name</code> are
-        <code>sourceChildKey</code>, and takes the resource with the same ID from what it returns. Use it to list a whole novel's
-        chapters without fetching each one.
+        <code>sourceChildKey</code>, and takes the resource with the same ID from what it returns. Use it for a chapter whose text takes
+        another call to find. A novel's
+        chapters come from <code>refresh</code>, one <code>SEntryChapter</code> each.
       </Member>
     </Members>
     <p>

@@ -47,8 +47,9 @@ const receiver = `
 >
   <Task id="when" title="Decide when to move">
     <p>
-      Katari 3.15.0 and desktop 1.12.0 load extensions built with 5.0, 5.1 and 5.2 alike. Older Katari doesn't load 5.2 and hides an
-      extension built with it from its store list, so the people who haven't updated Katari don't get that release.
+      Katari 3.15.0 and desktop 1.12.0 load extensions built with 5.0, 5.1 and 5.2 alike. Older Katari doesn't load 5.2 and lists an
+      extension built with it as <strong>Unsupported SDK</strong>, which can't be installed or updated to, so the people who haven't
+      updated Katari don't get that release.
     </p>
     <p>Move when you want something from <a href="#new">what 5.2 adds</a>. Until then the extension can stay on 5.1 or 5.0.</p>
   </Task>
@@ -69,9 +70,10 @@ const receiver = `
 
   <Task id="compile-errors" title="Fix what no longer compiles">
     <p>
-      Nothing was removed. The one thing that can stop the build is a source with a method of its own named like a new one, such as
+      Nothing was removed. Two things can stop the build. One is a source with a method of its own named like a new one, such as
       <code>resolveUri</code> in a <code>ResolvableSource</code> or <code>musicRequest</code> in a comic source. Rename it, or make it
-      override the new one.
+      override the new one. The other is a field of your own class with the same name as a new property but another type, read where
+      <a href="#behaviour">Check what still compiles</a> describes.
     </p>
   </Task>
 

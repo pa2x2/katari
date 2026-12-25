@@ -142,7 +142,13 @@ class TagFilter :
 
     override suspend fun getPage(request: EntryFilterPageRequest): EntryFilterPage {
         if (request.scope == EntryFilterPageScope.SELECTED) {
-            return EntryFilterPage(state.map { (slug, tag) -> EntryFilterPageItem(slug, tag.label) })
+            val picked = state.filterValues { it.label.contains(request.query.orEmpty(), ignoreCase = true) }.toList()
+            val start = request.continuationToken?.toInt() ?: 0
+            val end = minOf(start + request.requestedSize, picked.size)
+            return EntryFilterPage(
+                items = picked.subList(start, end).map { (slug, tag) -> EntryFilterPageItem(slug, tag.label) },
+                nextContinuationToken = if (end < picked.size) end.toString() else null,
+            )
         }
         val page = request.continuationToken?.toInt() ?: 1
         val result = findTags(request.query, page, request.requestedSize)
@@ -206,7 +212,7 @@ class TagFilter :
         A titled, collapsible set of other filters. The state is the list of filters inside it.
       </Member>
       <Member signature="open class Header(name: String)">A heading between filters. It has no state.</Member>
-      <Member signature={`open class Separator(name: String = "")`}>A line between filters. It has no state.</Member>
+      <Member signature={`open class Separator(name: String = "")`}>A gap between filters, or a line inside a group. It has no state.</Member>
     </Members>
     <p>
       Three more are covered below: <code>EntryDateFilter</code> for <a href="#dates">dates</a>, and <code>Autocomplete</code> and
@@ -219,7 +225,8 @@ class TagFilter :
     <Snippet lang="kotlin" code={declare} />
     <p>
       <code>getFilterList</code> returns a new list each time. Katari works on its own copies of the filters and sets the user's values
-      on yours only while it calls <code>getSearchContent</code>:
+      on yours only while it calls your code with them, such as <code>getSearchContent</code>, <code>getSuggestions</code> or
+      <code>getPage</code>:
     </p>
     <Snippet lang="kotlin" code={filterList} />
     <p>
@@ -237,8 +244,8 @@ class TagFilter :
     <p>
       Users can save a set of filter values as a <strong>filter preset</strong>, and feeds on the <strong>Feeds</strong> tab can be
       built on them. Without metadata, Katari finds a saved filter again by its label and its position among the filters, and a choice by its
-      index. Renaming a filter, translating its label, moving it, or adding a choice before others then breaks the presets that use it,
-      and the user is asked to repair each one.
+      index. Renaming a filter, translating its label or moving it then breaks the presets that use it, and the user is asked to repair
+      each one. Adding a choice before others makes the presets search with a different choice, and nothing tells the user.
     </p>
     <p>
       <code>EntryFilterMetadataProvider</code> gives filters an identity that doesn't depend on how they look. Give one to every filter
@@ -259,7 +266,10 @@ class TagFilter :
         <code>ORDERING</code> for a <code>Select</code> that sets the order, as in <a href="#counting">Active filters and clearing</a>.
       </Member>
       <Member signature="val description: String? = null">A line of help under the filter.</Member>
-      <Member signature="val aliases: Set<String> = emptySet()">Former IDs of this filter, such as those of filters merged into it.</Member>
+      <Member signature="val aliases: Set<String> = emptySet()">
+        Former IDs of this filter. Only one saved filter can become this one, so presets that hold two filters you have since merged ask
+        for repair.
+      </Member>
       <Member signature="val optionAliases: Map<String, String> = emptyMap()">
         Maps former choice IDs to current ones in <code>optionIds</code>.
       </Member>
@@ -299,35 +309,39 @@ class TagFilter :
   </Task>
 
   <Task id="counting" title="Active filters and clearing">
-    <p>The search sheet shows how many filters are active and offers to clear them:</p>
+    <p>
+      The search sheet counts the filters the user changed from your defaults, whatever their type, and offers to reset them. Inside a
+      <code>Group</code>, Katari also needs to know which filters hold a selection, to show only those and to offer clearing the whole
+      group when its defaults select something:
+    </p>
     <table class="terms">
       <thead>
-        <tr><th>Filter</th> <th>Counts as active</th> <th>Clearing</th></tr>
+        <tr><th>Filter</th> <th>Holds a selection</th> <th>Clearing the group</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>CheckBox</code>, <code>TriState</code></td> <td data-label="Counts as active">When on, or not ignored.</td> <td data-label="Clearing">Turns it off, or back to ignored.</td></tr>
-        <tr><td><code>EntryDateFilter</code></td> <td data-label="Counts as active">When it holds a date.</td> <td data-label="Clearing">Empties it, unless it is required.</td></tr>
+        <tr><td><code>CheckBox</code>, <code>TriState</code></td> <td data-label="Holds a selection">When on, or not ignored.</td> <td data-label="Clearing the group">Turns it off, or back to ignored.</td></tr>
+        <tr><td><code>EntryDateFilter</code></td> <td data-label="Holds a selection">When it holds a date.</td> <td data-label="Clearing the group">Empties it, unless it is required.</td></tr>
         <tr>
           <td><code>Select</code> with <code>neutralOptionId</code></td>
-          <td data-label="Counts as active">When another choice is picked.</td>
-          <td data-label="Clearing">Goes back to the neutral choice, such as "Any".</td>
+          <td data-label="Holds a selection">When another choice is picked.</td>
+          <td data-label="Clearing the group">Goes back to the neutral choice, such as "Any".</td>
         </tr>
         <tr>
           <td><code>Sort</code>, and a <code>Select</code> with <code>role = ORDERING</code></td>
-          <td data-label="Counts as active">Never. They are shown with the sort controls.</td>
-          <td data-label="Clearing">Left alone.</td>
+          <td data-label="Holds a selection">Never. They are shown with the sort controls.</td>
+          <td data-label="Clearing the group">Left alone.</td>
         </tr>
-        <tr><td><code>PagedGroup</code></td> <td data-label="Counts as active">Its <code>selectedItemCount</code>.</td> <td data-label="Clearing">Not offered.</td></tr>
-        <tr><td><code>Group</code></td> <td data-label="Counts as active">The sum of the filters inside.</td> <td data-label="Clearing">Clears every filter inside, if each of them can be cleared.</td></tr>
+        <tr><td><code>PagedGroup</code></td> <td data-label="Holds a selection">When its <code>selectedItemCount</code> isn't 0.</td> <td data-label="Clearing the group">The group can't be cleared.</td></tr>
+        <tr><td><code>Group</code></td> <td data-label="Holds a selection">When a filter inside does.</td> <td data-label="Clearing the group">Clears every filter inside, if each of them can be cleared.</td></tr>
         <tr>
           <td><code>Text</code>, <code>Autocomplete</code>, <code>Select</code> without <code>neutralOptionId</code></td>
-          <td data-label="Counts as active">Katari can't tell, and neither can a group holding one.</td>
-          <td data-label="Clearing">Not offered.</td>
+          <td data-label="Holds a selection">Katari can't tell, so it always shows.</td>
+          <td data-label="Clearing the group">The group can't be cleared.</td>
         </tr>
       </tbody>
     </table>
     <p>
-      For a filter Katari can't count, implement <code>EntryFilterStateSemantics</code>, as in <a href="#rare">Rarely needed</a>.
+      For a filter whose selection Katari can't read, implement <code>EntryFilterStateSemantics</code>, as in <a href="#rare">Rarely needed</a>.
     </p>
   </Task>
 
@@ -365,7 +379,8 @@ class TagFilter :
     <Snippet lang="kotlin" code={range} />
     <p>
       Each <code>EntryFilterValidationIssue(filterIds, code, message)</code> names the IDs of the filters it is about. Katari marks those
-      filters, lists the problems at the top of the sheet, and won't apply the filters or save a preset until they are fixed, so
+      filters, shows how many problems there are and the first of them at the top of the sheet, and won't apply the filters or save a
+      preset until they are fixed, so
       <code>getSearchContent</code> only receives valid values. Katari words the problem from its <code>code</code>:
       <code>REQUIRED</code>, <code>INVALID_DATE</code>, <code>DATE_PRECISION</code>, <code>DATE_BOUNDS</code> or
       <code>DATE_RANGE</code>. For a rule of your own, use <code>SOURCE</code> and give the text as <code>message</code>; a <code>message</code> given with any
@@ -410,7 +425,10 @@ class TagFilter :
         <Members label="Fields">
           <Member signature="debounceMillis: Long = 300">How long after the last change Katari waits before asking.</Member>
           <Member signature="minimumQueryLength: Int = 1">Shorter text isn't looked up.</Member>
-          <Member signature="requestOnFocus: Boolean = false">Ask as soon as the field is focused, before the user types.</Member>
+          <Member signature="requestOnFocus: Boolean = false">
+            Also ask when the field gets the focus, after the same delay. For suggestions in an empty field, set
+            <code>minimumQueryLength</code> to 0 too.
+          </Member>
           <Member signature="maximumResults: Int = 20">How many suggestions are shown.</Member>
         </Members>
       </Member>
@@ -429,7 +447,8 @@ class TagFilter :
         Returns one page as <code>EntryFilterPage(items, nextContinuationToken, previousContinuationToken)</code>. The request's
         <code>scope</code> is <code>AVAILABLE</code> for everything, or <code>SELECTED</code> for what the state holds; <code>query</code>
         is the user's search or null; <code>continuationToken</code> is the token you returned for the next or previous page, or null for
-        the first; <code>requestedSize</code> is the page size. A null next token ends the list. Each item is an
+        the first; <code>requestedSize</code> is the most items a page may hold. A longer page, or one with the same <code>id</code> twice,
+        fails. A null next token ends the list. Each item is an
         <code>EntryFilterPageItem(id, label, value = id)</code> whose <code>id</code> stays the same for the same item on every page.
       </Member>
       <Member signature="fun projectItem(item: EntryFilterPageItem, previous: EntryFilter<*>?): EntryFilter<*>">
@@ -439,7 +458,7 @@ class TagFilter :
       <Member signature="fun reduceItemUpdate(item: EntryFilterPageItem, updatedFilter: EntryFilter<*>): S">
         Returns a new state with the user's change to that control.
       </Member>
-      <Member signature="fun selectedItemCount(state: S): Int">How many choices the state holds, for the active count.</Member>
+      <Member signature="fun selectedItemCount(state: S): Int">How many choices the state holds, for the count of changes.</Member>
       <Member signature="fun encodeState(state: S): String">
         Turns the state into the text a preset saves. It must give the same text for the same state.
       </Member>
@@ -471,7 +490,7 @@ class TagFilter :
   <Task id="rare" title="Rarely needed">
     <ul>
       <li>
-        <code>EntryFilterGroupSummary</code> on a <code>Group</code> replaces the text under it while it is collapsed:
+        <code>EntryFilterGroupSummary</code> on a <code>Group</code> replaces the text under its title:
         <code>selectionSummary(values)</code> returns the text for the filters inside, or null to keep Katari's.
       </li>
       <li>

@@ -49,7 +49,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       </li>
       <li><strong>No Internet connection</strong> or <strong>Couldn't reach</strong> the site: check the connection, or try <strong>DNS over HTTPS (DoH)</strong> under <Path>Settings › Advanced</Path>.</li>
       <li>
-        <strong>Source not installed</strong>: its extension is missing or isn't trusted. The title's page has
+        <strong>Source not installed</strong>, <strong>Source not found</strong> or a name that <strong>isn't trusted</strong>: the source's
+        extension is missing, or you haven't trusted it yet. The title's page has
         <strong>Install extension</strong> or <strong>Trust extension</strong> in place of its main button, and the readers and the player
         offer the same. If no store you added lists the extension, select the source's name on the title's page to add a store or migrate
         the title.
@@ -135,7 +136,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <p slot="linux">
         Updates and backups run only while Katari runs. Closing the window leaves it running in the tray unless you turn off
         <strong>Keep running in the tray</strong> under <Path>Settings › General</Path>, where <strong>Start at login</strong> also starts
-        it there when you sign in. One missed while Katari wasn't running runs when it next starts, and quitting during one asks first.
+        it there when you sign in. If your desktop shows no tray, closing the window quits Katari. One missed while Katari wasn't running
+        runs when it next starts, and quitting during one asks first.
       </p>
     </PlatformAnswers>
   </Task>
@@ -143,7 +145,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
   <Task id="models" title="Text recognition models don't download">
     <p>
       <strong>Waiting for a non-metered network</strong> means the download was approved for unmetered networks only. Connect to Wi-Fi or
-      another unmetered network, or start it again and tick <strong>Allow download on metered networks</strong>. <strong>Not enough storage</strong> needs space freed first. See
+      another unmetered network, or select <strong>Cancel</strong> on the download, start it again and tick
+      <strong>Allow download on metered networks</strong>. <strong>Not enough storage</strong> needs space freed first. See
       <a href="/docs/translation/#text-recognition">Translation</a>.
     </p>
   </Task>
