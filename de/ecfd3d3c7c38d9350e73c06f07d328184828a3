@@ -1,0 +1,25 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Stepper.kt
+  s_ac93e87f20d953::t_a6f4294f46fb3e 46,211
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/FieldFocus.kt
+  s_ac93e87f20d953::t_42382fb9afc4e2 3-6,14-15,20,22,42-67
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/TextField.kt
+  s_ac93e87f20d953::t_df344a8a429c39 31,137,141,162,175,177,208,211-212,217-218
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/SheetPanel.kt
+  s_ac93e87f20d953::t_cb36141778e0d8 41,102-105,140-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "deecfd3d3c7c38d9350e73c06f07d328184828a3",
+  "prompts": {},
+  "sessions": {
+    "s_ac93e87f20d953": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8499680-cb5f-497d-ad24-b91fc8270d4f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
