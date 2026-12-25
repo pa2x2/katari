@@ -1,5 +1,149 @@
 # Changelog
 
+## [3.15.0] - 2026-12-25
+
+### Highlights
+
+- **Entry page:** A series shows far more of what its source knows, from its other names and rating to volumes and languages.
+- **Viewer settings:** The buttons of the readers and the video player go where you want them.
+
+### Added
+
+- **Viewer settings:** *Arrange tools* moves the buttons of the readers and the player between their bars and the ⋮ menu, or hides them.
+- **Viewer settings:** The color filter and *Publisher styles* can be set for every series in Settings.
+- **Entry page:** A series shows its other names, and Library search finds it by any of them.
+- **Entry page:** A series shows its rating, followers, views, original language and links to other sites when its source gives them.
+- **Entry page:** Chapters are grouped by volume when their source says which one they belong to.
+- **Entry page:** A series with chapters in several languages shows the ones you use sources in, until you choose others under *Languages* in the filter.
+- **Entry page:** Chapters locked at their source show a lock or when they unlock, and don't count as unread.
+- **Entry page:** Films, books and other titles that are always one chapter have a page without a chapter list.
+- **Entry page:** *Updates* shows when Katari checks a series next, or why it doesn't.
+- **Library:** Marking titles or chapters as read or unread can be undone, which brings back your places in them.
+- **Browse:** *Highest content rating* hides titles their source rates above *Everyone*, *Teen* or *Mature*.
+- **Browse:** Titles that are always one chapter open straight to their content, unless you change that under *Single titles*.
+- **Browse:** Mihon extensions built with extensions-lib 1.7 are now supported.
+- **Global search:** Pasting a link to a title or chapter opens it.
+- **Migration:** *Search manually* finds a replacement when none of the matches is right.
+- **Migration:** Series move on their own when their source's extension gives them a new place.
+- **Comic reader:** Chapters play the music their source gives them.
+- **Comic reader:** Volume keys, auto-scroll and which chapters to skip can be set for each series.
+- **Book reader:** Hiding or replacing text can be undone.
+- **Text-to-speech:** *Speed* sets how fast the voice speaks, from 0.25x to 3x.
+- **Downloads:** *Use mobile data* lets downloads waiting for Wi-Fi go ahead once.
+- **Downloads:** *Data and storage* shows how much space your downloads take.
+- **Notifications:** A notification says which chapters failed to translate or enhance, and why.
+- **App:** A notification, sent through Google, says when a new version of Katari is out, even while the app is closed.
+
+### Changed
+
+- **Library:** Removing a title always asks first, and deletes its downloads unless you untick that.
+- **Library:** *Latest item found* replaces the *Last update check* and *Item fetch date* sorts.
+- **Library:** *See all* in search shows the rest of a category without leaving the search.
+- **Library:** *Duplicate detection* has one switch, *Also compare descriptions and authors*, instead of weights and *Minimum match score*.
+- **History:** Clearing History keeps *Statistics* and recaps unless you choose to clear them too.
+- **History:** Removing a title takes all of its chapters off the list, not only the last one.
+- **Entry page:** The page is split into *Chapters* and *About* tabs, with *Related entries* and *Time spent* under *About*.
+- **Entry page:** Selecting a genre of a series opened from a source lists it there, and going back returns to the series.
+- **Comic reader:** A series opens in the reading mode its source suggests until you pick one for it.
+- **Book reader:** Closing a search stays at the match and offers the way back.
+- **Video player:** *Resume* opens the episode you watched last instead of the first one left unfinished.
+- **Video player:** *Reset settings for this series* keeps the dub, server and quality you chose.
+- **Image enhancement:** Choices tried in *Compare on a picture* change your settings only with *Use for every series*.
+- **Translation:** Changes in Translation settings apply at once, without *Save*.
+- **Downloads:** *Queues* lists only the open profile's downloads and counts those of other profiles.
+- **Browse:** Extensions keep working after you delete the store they came from.
+- **Browse:** Selecting a source on its extension's page opens it, and only its switch turns it off.
+- **Profiles:** Switching profile closes a video in picture-in-picture.
+- **App:** Katari counts the installations in use, even with *Allow analytics* off, unless you turn off *Count this installation*.
+- **App:** Sharing a link to Katari opens its title instead of the translator.
+- **App:** Books, mixed lists and settings say read and unread instead of seen and unseen.
+- **App:** What moves on screen settles with a slight bounce.
+
+### Improved
+
+- **Downloads:** A failed download says why it failed and offers *Retry* and *Cancel*.
+- **Downloads:** Episodes can be downloaded in any quality their source has, each with its approximate size.
+- **Downloads:** Downloads wait while the storage folder is missing or read-only, instead of failing.
+- **Downloads:** Deleting downloads says what goes with them and which other profile loses them.
+- **Translation:** A failed translation says what is wrong, such as a refused API key, with a button to fix it.
+- **Translation:** A chapter whose translation stops partway keeps its finished pages and goes on from there.
+- **Translation:** *Translate new chapters* lists what translation still needs, each with a button to set it up.
+- **Translation:** Chapters translated by a server wait for a network instead of failing without one.
+- **Translation:** When Android's translator lacks a language, the message names it and says how to add it.
+- **Settings:** Search finds settings pages, the choices inside a setting and everyday words such as "fingerprint".
+- **Settings:** *Advanced* asks before it clears cookies, WebView data, trusted extensions or per-series settings.
+- **Video player:** An episode stopped near its end, or partway through watching it again, continues from where you left it.
+- **Video player:** *Playback quality* lists every quality the site has.
+- **Video player:** Skipping the closing credits automatically goes straight to the next episode.
+- **Video player:** The controls stay on screen while a screen reader is on.
+- **Video enhancement:** Its settings offer the mpv add-on when it isn't installed.
+- **Entry page:** The chapter list says what hides chapters, such as excluded scanlators or filters, and can show them again.
+- **Entry page:** The main button offers to install or trust a title's extension, or to sign in, when that keeps the title from opening.
+- **Entry page:** Deleting your own cover can be undone.
+- **Comic & Book readers:** The *Table of contents* shows long chapter names whole and names each chapter's group when there are several.
+- **Library:** Library and History say how many titles are hidden because their sources are off.
+- **Library:** An empty category names the filters hiding its titles and can clear them.
+- **Library:** Updating a single title or part of the library says how it went, and why a title failed.
+- **Library:** The duplicate warning recognises a title by its other names.
+- **Updates:** Episodes show a picture from their source, with the series cover in its corner.
+- **Browse:** Searching *Sources* finds the ones you turned off and offers to turn them on.
+- **Browse:** *Local source* says why a series, chapter or file doesn't show.
+- **Global search:** A source that fails to answer offers *Retry*.
+- **Migration:** The name you gave a series can move with it.
+- **Sync:** *What syncs* lists every synced setting, including those set in a reader, in the player or while browsing.
+- **Backups:** Google Drive, your sync server or a folder can be set up while creating or restoring a backup.
+- **Profiles:** A profile can be deleted without archiving it first.
+- **Appearance:** Text is easier to read on its background in every theme.
+- **App:** The buttons for selected titles and chapters show their whole names, with the rest under *More*.
+- **App:** Errors say when you are offline, a site can't be reached or a source took too long.
+- **App:** A chapter or episode whose extension is missing or untrusted offers to install or trust it.
+- **App:** On wide screens, going back from a page opened in the side menu returns to the series you were on.
+- **App:** With a keyboard, a clear frame shows what is selected, and Tab reaches the buttons of the readers and the player.
+- **App:** Screen readers say a cover's title and unread count, and whether a chapter is read.
+
+### Fixed
+
+- **Browse:** Clearing a source's search and filters shows *Popular* again.
+- **App:** With *Require unlock* on, returning to an open chapter, book or video asks for the unlock.
+- **App:** A video in picture-in-picture no longer keeps a locked app open.
+- **App:** The app no longer freezes at launch when the storage folder is slow to answer.
+- **App:** Katari returns to the page and search you left after Android closes it in the background.
+- **App:** Buttons at the bottom of a page and messages with *Undo* stay above the on-screen keyboard.
+- **App:** Buttons, choices and tab names are no longer cut off at large text sizes.
+- **App:** Screen readers say a slider's name and value, and whether a switch is on.
+- **App:** Selecting the search icon puts the cursor in the search field.
+- **App:** "Just now" and "Today" keep up while a screen stays open.
+- **Downloads:** Removing a title from one profile no longer deletes downloads another profile still has.
+- **Sync:** Titles merged on one device stay merged on the others.
+- **Sync:** Allowing mobile data starts a first download that was waiting for Wi-Fi.
+- **Comic reader:** A chapter picked from the *Table of contents* opens where you left off in it.
+- **Comic reader:** Turning back into a chapter or dragging the slider to its end no longer marks it as read.
+- **Comic reader:** Going to a chapter that can't load says why and offers *Retry*, instead of doing nothing.
+- **Comic reader:** Pages no longer go blank for a moment as they finish loading.
+- **Comic reader:** Translated text shrinks to fit its speech bubble.
+- **Book reader:** *Retry* is offered whenever a book or chapter couldn't be loaded from its source.
+- **Book reader:** Footnotes in some books no longer lose their first words.
+- **Book reader:** A book left at a picture opens at that picture.
+- **Book reader:** Back clears selected text instead of leaving the book.
+- **Book reader:** A search match no longer hides behind the keyboard.
+- **Video player:** In mpv, the controls no longer cover styled and picture subtitles.
+- **Video player:** In mpv, *Fill* no longer cuts off styled and picture subtitles.
+- **Video player:** Opening another episode replaces the one in picture-in-picture.
+- **Video player:** Chapters and notifications no longer open inside the picture-in-picture window.
+- **Translation:** A chapter whose translator failed partway no longer counts as translated.
+- **Translation:** Chapters no longer stay at *Waiting for download* after their download has finished.
+- **Translation:** Translators that list each variant of a language, such as Chinese, no longer refuse it.
+- **Text-to-speech:** Opening another profile no longer leaves it without a speech engine.
+- **Entry page:** Chapters hidden by a filter are no longer counted as missing.
+- **Entry page:** A series that stopped releasing no longer shows an expected release or appears in *Upcoming*.
+- **Merged entries:** Unmerging after changing the main title gives each title back its own name and notes.
+- **Merged entries:** A merge of versions stays in the version you are reading, with *Resume* and after marking a chapter as unread.
+- **Merged entries:** The unread count in the library counts each chapter once when several sources have it.
+- **Library:** Making a new category while adding titles no longer drops them.
+- **Library:** Cover grids keep the same titles in view when the phone turns.
+- **Notifications:** Download, translation and enhancement notifications no longer show titles from a locked profile.
+- **Profiles:** Shortcuts and notifications open the right tab in a profile with its own theme.
+
 ## [3.14.2] - 2026-12-23
 
 ### Fixed
@@ -1869,7 +2013,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.14.2...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.0...HEAD
+[3.15.0]: https://github.com/pa2x2/katari/releases/tag/v3.15.0
 [3.14.2]: https://github.com/pa2x2/katari/releases/tag/v3.14.2
 [3.14.1]: https://github.com/pa2x2/katari/releases/tag/v3.14.1
 [3.14.0]: https://github.com/pa2x2/katari/releases/tag/v3.14.0
