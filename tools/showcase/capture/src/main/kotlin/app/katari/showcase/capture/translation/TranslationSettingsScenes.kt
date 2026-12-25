@@ -42,7 +42,8 @@ class TranslationSettingsScenes {
         openProfile("Family")
         openEntry("Pepper&Carrot")
         find(By.text("Episode 7: The Wish")).longClick()
-        tap(By.desc("Translate"))
+        tap(By.text("More"))
+        tap(By.text("Translate"))
         find(By.text("Before translating"))
         capture("before-translating")
     }
