@@ -118,6 +118,7 @@
 - **Book reader:** *Retry* is offered whenever a book or chapter couldn't be loaded from its source.
 - **Book reader:** Footnotes in some books no longer lose their first words.
 - **Book reader:** A book left at a picture opens at that picture.
+- **Video player:** A video whose subtitles load slowly no longer ignores pause or plays on after you leave it.
 - **Video player:** The controls no longer cover styled and picture subtitles.
 - **Video player:** *Fill* no longer cuts off styled and picture subtitles.
 - **Translation:** A chapter whose translator failed partway no longer counts as translated.
