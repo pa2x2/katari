@@ -236,6 +236,8 @@ export class PhoneSession {
     await timed("restoring the seed", () => runInstrumentation(device, APP_ID, "SeedRestore", { seedUri }));
     if (this.scenes.translates) {
       // Text recognition is the slowest work a scene waits for, and the restore may have set the system to work again.
+      // The app is left on More, whose mascot never stops moving, which alone would keep the device from ever settling.
+      device.forceStop(APP_ID);
       await timed("waiting for the device to settle", () => awaitIdle(device));
       await timed("readying on-page translation", () =>
         atRealTime(device, () => runInstrumentation(device, APP_ID, "translation.TranslationSetup")),
