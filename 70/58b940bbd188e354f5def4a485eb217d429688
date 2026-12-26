@@ -1,0 +1,21 @@
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/ChapterRecognition.kt
+  s_b32ccaa3985add::t_10c34337aa480a 49-54,130
+core/domain/src/commonTest/kotlin/tachiyomi/domain/entry/service/ChapterRecognitionTest.kt
+  s_b32ccaa3985add::t_5aa2cd65c4ccdb 92-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7058b940bbd188e354f5def4a485eb217d429688",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
