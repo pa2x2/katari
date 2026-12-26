@@ -1,0 +1,23 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2e45433f28f758::t_3e2429bae073e4 2885-2886
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalTitles.kt
+  s_2e45433f28f758::t_ec0eeca0b632c0 26-27,127-130,132,135-136,141-144
+website/src/pages/docs/local-source.astro
+  s_2e45433f28f758::t_8e55bee4bac1a6 133-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "101a6461b0d4c9108e9e71c4c1ab7647850141d8",
+  "prompts": {},
+  "sessions": {
+    "s_2e45433f28f758": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "96760650-a9c3-42ac-bf9e-a482857521be",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
