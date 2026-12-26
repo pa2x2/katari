@@ -28,6 +28,7 @@ kotlin {
 
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
+        implementation(projects.core.metro)
         implementation(projects.core.platform)
         implementation(projects.core.domain)
 

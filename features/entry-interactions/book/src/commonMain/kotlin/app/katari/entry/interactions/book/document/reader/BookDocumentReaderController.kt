@@ -40,6 +40,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -158,11 +159,16 @@ internal class BookDocumentReaderController(
             logcat(LogPriority.ERROR, error) { "Failed to resolve BOOK child WebView URL" }
         },
     )
+
+    /** Asked before a chapter the person opens downloads on a network that costs them. */
+    val downloadQuestion = ChapterDownloadQuestion()
+
     val chapterCoordinator = BookDocumentChapterCoordinator(
         context = host.context,
         scope = scope,
         retainedSessions = retainedSessions,
         sessionFactory = dependencies.sessionFactory,
+        downloadQuestion = downloadQuestion,
         isNextChapterPreparationEnabled = {
             settingBindings?.prepareNextChapter?.state?.value?.effectiveValue == true
         },
@@ -518,6 +524,7 @@ internal class BookDocumentReaderController(
                 dependencies.sessionFactory.open(
                     startupRequest,
                     BookDocumentReaderProcessor.PROCESSOR_ID,
+                    downloadQuestion,
                 ) { openingProgress = it }
             }
             else -> BookReaderOpenResult.Success(existing)

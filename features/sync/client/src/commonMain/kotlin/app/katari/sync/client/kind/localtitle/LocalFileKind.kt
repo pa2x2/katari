@@ -1,5 +1,6 @@
 package app.katari.sync.client.kind.localtitle
 
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
@@ -14,6 +15,7 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import kotlin.time.Clock
 
 /**
  * The files of the account's local titles, keyed by title and path, changed as [LocalTitleKind] is and known in
@@ -59,8 +61,15 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(
     }
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: LocalFilePayload): ApplyOutcome {
+        val title = LocalTitleId(payload.type, payload.folder)
+        if (!title.canHold(payload.path)) return ApplyOutcome.Applied(null)
         val content = payload.content.value
-        writes.database.sync_local_sourceQueries.upsertFile(
+        val queries = writes.database.sync_local_sourceQueries
+        val before = queries.file(title.type, title.folder, payload.path).awaitAsOneOrNull()
+        // That its device has sent it by now changes nothing about the title
+        val isUnchanged = before != null && before.sha256 == content.file.sha256 &&
+            before.inside == content.inside && before.text == content.text
+        queries.upsertFile(
             recordKey = key,
             type = payload.type,
             folder = payload.folder,
@@ -72,13 +81,17 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(
             inside = content.inside,
             text = content.text,
             sender = content.sender?.value,
+            heardAt = Clock.System.now().toEpochMilliseconds(),
         )
-        writes.takeInEntriesOf(LocalTitleId(payload.type, payload.folder), cause = key)
+        writes.takeInEntriesOf(title, cause = key)
+        if (!isUnchanged) writes.localTitleChanged(title, newFile = payload.path.takeIf { before == null })
         return ApplyOutcome.Applied(null)
     }
 
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
-        writes.database.sync_local_sourceQueries.deleteFile(key)
+        val queries = writes.database.sync_local_sourceQueries
+        queries.fileOf(key).awaitAsOneOrNull()?.let { writes.localTitleChanged(LocalTitleId(it.type, it.folder)) }
+        queries.deleteFile(key)
         return ApplyOutcome.Applied(null)
     }
 }

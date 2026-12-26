@@ -21,6 +21,7 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.metadata.titleInside
+import tachiyomi.source.local.server.ServerTitles
 import java.io.File
 
 /**
@@ -29,16 +30,17 @@ import java.io.File
  */
 internal class LocalComics(
     fileSystem: LocalSourceFileSystem,
+    server: ServerTitles,
     coverManager: LocalCoverManager,
     detailsReader: LocalTitleDetailsReader,
     localize: (StringResource) -> String,
     private val chapterCovers: LocalChapterCovers,
     private val comics: LocalComicOpener,
     private val comicInfo: ComicInfoReader,
-) : LocalTitles(EntryType.MANGA, fileSystem, coverManager, detailsReader, localize) {
+) : LocalTitles(EntryType.MANGA, fileSystem, server, coverManager, detailsReader, localize) {
 
-    override fun titleInside(directory: StorageFile, firstChapter: StorageFile?): LocalTitleDetails? {
-        val titleInfo = directory.findFile(COMIC_INFO_FILE)
+    override fun titleInside(title: LocalTitle, firstChapter: StorageFile?): LocalTitleDetails? {
+        val titleInfo = title.filesHere.find { it.name == COMIC_INFO_FILE }
             ?: return firstChapter?.let { readComic(it, LocalComicFile::titleInside) }
         return readOrNull(titleInfo) { comicInfo.read(it.openInputStream()).titleInside() }
     }
@@ -48,7 +50,7 @@ internal class LocalComics(
     override fun coverInside(titleUrl: String, firstChapter: StorageFile): File? =
         chapterCovers.get(type, titleUrl, firstChapter) { readComic(firstChapter, LocalComicFile::cover) }
 
-    override fun getMedia(chapterUrl: String): EntryMedia {
+    override suspend fun getMedia(chapterUrl: String): EntryMedia {
         val pages = try {
             comics.open(getFormat(chapterUrl)).use(LocalComicFile::pages)
         } catch (e: LibarchiveUnavailableException) {
@@ -59,8 +61,7 @@ internal class LocalComics(
 
     fun getFormat(chapterUrl: String): Format {
         val file = chapterPlace(type, chapterUrl)
-            ?.let { place -> fileSystem.getTitleDirectory(type, place.titleFolder)?.let { it to place.path } }
-            ?.let { (directory, path) -> fileSystem.findFile(directory, path) }
+            ?.let { findChapterHere(it.titleFolder, it.path) }
             ?: throw Exception(localize(MR.strings.chapter_not_found))
         return try {
             Format.valueOf(file)

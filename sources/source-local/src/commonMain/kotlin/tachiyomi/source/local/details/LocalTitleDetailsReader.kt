@@ -1,6 +1,5 @@
 package tachiyomi.source.local.details
 
-import app.katari.core.image.decode.isImageFile
 import app.katari.core.platform.PlatformContext
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
@@ -9,10 +8,11 @@ import app.katari.localtitle.details.UnreadableDetailsException
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
-import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.title.LocalTitle
+import tachiyomi.source.local.title.PlacedTitleFile
+import tachiyomi.source.local.title.isPicture
 
 /**
  * Reads titles' `details.json` files. A file that can't be read, or lists what can't be used, fails with what is wrong
@@ -21,34 +21,36 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
 @Inject
 @SingleIn(AppScope::class)
 class LocalTitleDetailsReader(
-    private val fileSystem: LocalSourceFileSystem,
     private val context: PlatformContext,
 ) {
-    /** The details in the title's [directory], null where it has none. */
-    internal fun read(
-        directory: StorageFile,
-    ): LocalTitleDetails? = directory.findFile(LocalTitleDetailsFile.NAME)?.let(::readFile)
+    /** What the `details.json` of [title] says, null where it has none. */
+    internal fun read(title: LocalTitle): LocalTitleDetails? {
+        val here = title.filesHere.find { it.name == LocalTitleDetailsFile.NAME }
+        val there = title.server?.details
+        val text = when {
+            here == null -> there
+            there != null && title.folder.find(LocalTitleDetailsFile.NAME)?.let(title::isDownload) == true -> there
+            else -> here.openInputStream().use { it.readBytes().decodeToString() }
+        }
+        return text?.let(::parse)
+    }
 
-    /** The details among the [files] of a title's folder, null where it has none. */
-    internal fun read(files: List<StorageFile>): LocalTitleDetails? =
-        files.find { it.name == LocalTitleDetailsFile.NAME }?.let(::readFile)
-
-    private fun readFile(file: StorageFile): LocalTitleDetails = try {
-        LocalTitleDetailsFile.read(file.openInputStream().use { it.readBytes().decodeToString() })
+    private fun parse(text: String): LocalTitleDetails = try {
+        LocalTitleDetailsFile.read(text)
     } catch (e: UnreadableDetailsException) {
         throw Exception(context.stringResource(MR.strings.local_details_unreadable, e.problem), e)
     } catch (e: UnknownDetailsFieldException) {
         throw Exception(context.stringResource(MR.strings.local_details_unknown_field, e.field), e)
     }
 
-    /** The file listed at [path] in the title's [directory], null where it is missing. */
+    /** The file listed at [path] in the folder of [title], null where it is missing. */
     internal fun findListed(
-        directory: StorageFile,
+        title: LocalTitle,
         path: String,
-        isExpected: (StorageFile) -> Boolean,
-    ): StorageFile? {
+        isExpected: (PlacedTitleFile) -> Boolean,
+    ): PlacedTitleFile? {
         val file = try {
-            fileSystem.findFile(directory, path)
+            title.folder.find(path)
         } catch (e: IllegalArgumentException) {
             throw wrongFile(path, e)
         } ?: return null
@@ -57,8 +59,8 @@ class LocalTitleDetailsReader(
     }
 
     /** The picture listed at [path], as [findListed] finds it. */
-    internal fun findPicture(directory: StorageFile, path: String): StorageFile? =
-        findListed(directory, path) { file -> file.isFile && isImageFile(file.name) { file.openInputStream() } }
+    internal fun findPicture(title: LocalTitle, path: String): PlacedTitleFile? =
+        findListed(title, path, PlacedTitleFile::isPicture)
 
     private fun wrongFile(path: String, cause: Throwable? = null) =
         Exception(context.stringResource(MR.strings.local_details_wrong_file, path), cause)

@@ -15,7 +15,7 @@ data class EntryLibraryFilterRequest(
 
 data class EntryLibraryFilterTarget(
     val type: EntryType,
-    val isDownloadedOrLocal: Boolean,
+    val isOnDevice: Boolean,
     val hasUnconsumed: Boolean?,
     val hasStarted: Boolean?,
     val hasBookmarks: Boolean?,

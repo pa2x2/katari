@@ -17,7 +17,6 @@ import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.download.ownNewChapterChoicesRow
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
-import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.i18n.*
@@ -42,7 +41,7 @@ class SettingsDownloadScreen : SearchableSettings() {
         val specializedSettings = downloadSettingsFeature.availableSettings
         val chapterWork = remember(graph) {
             graph.chapterWorkPresentations
-                .filter { work -> EntryType.entries.any(work.feature::isApplicable) }
+                .filter { work -> work.feature.isOffered }
                 .sortedBy { it.order }
         }
         return listOfNotNull(

@@ -4,6 +4,7 @@ import app.katari.core.archive.ArchiveOpener
 import app.katari.core.pdf.PdfOpener
 import app.katari.localtitle.chapter.ChapterInside
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.source.entry.ArtworkSource
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
@@ -16,9 +17,12 @@ import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.SourceMetadata
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import nl.adaptivity.xmlutil.serialization.XML
+import okhttp3.Headers
+import okhttp3.OkHttpClient
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.Entry
@@ -28,12 +32,20 @@ import tachiyomi.source.local.book.LocalBookOpener
 import tachiyomi.source.local.comic.ComicInfoReader
 import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
+import tachiyomi.source.local.download.LocalChapterFiles
+import tachiyomi.source.local.download.MissingChapterFiles
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.TypeFilter
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.server.FilePlace
+import tachiyomi.source.local.server.ListedServerTitle
+import tachiyomi.source.local.server.LocalTitleKey
+import tachiyomi.source.local.server.LocalTitlePlaces
+import tachiyomi.source.local.server.ServerTitleFile
+import tachiyomi.source.local.server.ServerTitles
 import tachiyomi.source.local.title.LocalAnime
 import tachiyomi.source.local.title.LocalBooks
 import tachiyomi.source.local.title.LocalComics
@@ -46,11 +58,14 @@ import tachiyomi.domain.source.model.Source as DomainSource
 
 /**
  * The person's own titles in the storage location: a folder for each type, in it a folder for each title, and in that
- * its chapters, which the type's [LocalTitles] reads. [localize] gives the text of the source's name, filters and errors,
+ * its chapters, which the type's [LocalTitles] reads. Those their other devices keep on the sync server are listed with
+ * them. [localize] gives the text of the source's name, filters and errors,
  * and [typeName] what each type is called.
  */
 class LocalSource(
     private val fileSystem: LocalSourceFileSystem,
+    private val server: ServerTitles,
+    private val places: LocalTitlePlaces,
     coverManager: LocalCoverManager,
     chapterCovers: LocalChapterCovers,
     archives: ArchiveOpener,
@@ -63,12 +78,15 @@ class LocalSource(
     EmptyChapterListSource,
     SourceMetadata,
     UnmeteredSource,
-    LocalTitleFolders {
+    ArtworkSource,
+    LocalTitleFolders,
+    LocalChapterFiles {
 
     private val comicInfoReader = ComicInfoReader(xml)
 
     private val comics = LocalComics(
         fileSystem,
+        server,
         coverManager,
         detailsReader,
         localize,
@@ -79,8 +97,16 @@ class LocalSource(
 
     // Comics last: they take any chapter address no other type knows as its own
     private val titles: Map<EntryType, LocalTitles> = listOf(
-        LocalAnime(fileSystem, coverManager, detailsReader, localize),
-        LocalBooks(fileSystem, coverManager, detailsReader, localize, chapterCovers, LocalBookOpener(archives, pdfs)),
+        LocalAnime(fileSystem, server, coverManager, detailsReader, localize),
+        LocalBooks(
+            fileSystem,
+            server,
+            coverManager,
+            detailsReader,
+            localize,
+            chapterCovers,
+            LocalBookOpener(archives, pdfs),
+        ),
         comics,
     ).associateBy(LocalTitles::type)
 
@@ -102,6 +128,11 @@ class LocalSource(
 
     override val supportsLatest: Boolean = true
 
+    // Only the pictures on the server come over it: those here have addresses of their own
+    override val client: OkHttpClient get() = server.client
+
+    override val headers: Headers = Headers.EMPTY
+
     // Browse related
     override suspend fun getPopularContent(page: Int) = getSearchContent(page, "", PopularFilters)
 
@@ -119,11 +150,10 @@ class LocalSource(
         }
 
         val type = filters.firstNotNullOfOrNull { (it as? TypeFilter)?.type }
-        val directories = titles.values
+        val onServer = server.list().associateBy { it.key }
+        val listed = titles.values
             .filter { type == null || it.type == type }
-            .flatMap { titlesOfType ->
-                fileSystem.getContents(titlesOfType.type).titleDirectories.map { TitleDirectory(titlesOfType, it) }
-            }
+            .flatMap { listTitles(it, onServer) }
             .filter {
                 if (lastModifiedLimit == 0L && query.isBlank()) {
                     true
@@ -136,19 +166,37 @@ class LocalSource(
 
         val order = filters.firstNotNullOfOrNull { it as? OrderBy } ?: OrderBy.title(localize)
         val byChoice = if (order.byDate) {
-            compareBy(TitleDirectory::lastModified)
+            compareBy(ListedTitle::lastModified)
         } else {
-            compareBy(String.CASE_INSENSITIVE_ORDER, TitleDirectory::name)
+            compareBy(String.CASE_INSENSITIVE_ORDER, ListedTitle::name)
         }
 
-        val entries = directories
+        val entries = listed
             .sortedWith(if (order.ascending) byChoice else byChoice.reversed())
-            .map { directory ->
-                async { directory.titles.getListed(directory.name).toSEntry() }
+            .map { title ->
+                async { title.titles.getListed(title.name).toSEntry() }
             }
             .awaitAll()
 
         EntryPageResult(entries, false)
+    }
+
+    private fun listTitles(
+        titlesOfType: LocalTitles,
+        onServer: Map<LocalTitleKey, ListedServerTitle>,
+    ): List<ListedTitle> {
+        val here = fileSystem.getContents(titlesOfType.type).titleDirectories.associateBy { it.name.orEmpty() }
+        val there = onServer.keys.filter { it.type == titlesOfType.type }.map { it.folder }
+        return (here.keys + there).map { name ->
+            val key = LocalTitleKey(titlesOfType.type, name)
+            ListedTitle(titlesOfType, name, here[name], heardAt = onServer[key]?.let(::heardOfAt) ?: 0L)
+        }
+    }
+
+    /** When this device last heard of something in [title] that it didn't have itself. */
+    private fun heardOfAt(title: ListedServerTitle): Long {
+        val place = places.titles[title.key]
+        return title.files.filter { place?.of(it.path) !is FilePlace.Own }.maxOfOrNull { it.heardAt } ?: 0L
     }
 
     override suspend fun refresh(
@@ -158,6 +206,7 @@ class LocalSource(
         fetchChapters: Boolean,
     ): EntryRefresh {
         val titlesOfType = titles.getValue(entry.type)
+        places.lookAgain(LocalTitleKey(entry.type, entry.url))
         val details = if (fetchDetails) titlesOfType.getDetails(entry.toLocalEntryMetadata()).toSEntry() else null
         val list = if (fetchChapters) titlesOfType.getChapters(entry.toLocalEntryMetadata()) else null
         return EntryRefresh(
@@ -171,7 +220,7 @@ class LocalSource(
         chapter: SEntryChapter,
         selection: PlaybackSelection,
     ): EntryMedia = withIOContext {
-        titles.values.firstNotNullOf { it.getMedia(chapter.url) }
+        tellingAway(chapter.url) { titles.values.firstNotNullOf { it.getMedia(chapter.url) } }
     }
 
     override suspend fun readFolder(type: EntryType, url: String): LocalTitleFolder? =
@@ -183,14 +232,48 @@ class LocalSource(
     override suspend fun readChapterInside(type: EntryType, file: StorageFile): ChapterInside? =
         titles.getValue(type).readChapterInside(file)
 
+    override suspend fun missingFiles(type: EntryType, chapterUrl: String): MissingChapterFiles? =
+        titles.getValue(type).missingFiles(chapterUrl)
+
+    override suspend fun missingBesideChapters(title: LocalTitleKey): List<ServerTitleFile> {
+        val place = places.titles[title] ?: return emptyList()
+        return titles.getValue(title.type).missingBesideChapters(title.folder, place::isHere)
+    }
+
+    override suspend fun filesLeavingWith(title: LocalTitleKey, chapterUrls: Collection<String>): Set<String> {
+        val place = places.titles[title] ?: return emptySet()
+        return titles.getValue(title.type).filesLeavingWith(title.folder, chapterUrls, place::isHere)
+    }
+
     /** The file the comic chapter at [chapterUrl] is read from. */
-    fun getFormat(chapterUrl: String): Format = comics.getFormat(chapterUrl)
+    fun getFormat(chapterUrl: String): Format = tellingAway(chapterUrl) { comics.getFormat(chapterUrl) }
 
-    override fun getFilterList() = EntryFilterList(TypeFilter(localize, typeName), OrderBy.title(localize))
+    /** Says that a chapter is only on the server where [read] couldn't find its file here. */
+    private inline fun <T> tellingAway(chapterUrl: String, read: () -> T): T = try {
+        read()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        if (titles.keys.none { places.chapter(it, chapterUrl) is FilePlace.OnServer }) throw e
+        throw Exception(localize(MR.strings.local_file_not_here), e)
+    }
 
-    private class TitleDirectory(val titles: LocalTitles, directory: StorageFile) {
-        val name = directory.name.orEmpty()
-        val lastModified by lazy(LazyThreadSafetyMode.NONE) { titles.lastModified(directory) }
+    override fun getFilterList() = EntryFilterList(
+        listOfNotNull(
+            TypeFilter(localize, typeName),
+            OrderBy.title(localize),
+        ),
+    )
+
+    private class ListedTitle(
+        val titles: LocalTitles,
+        val name: String,
+        private val directory: StorageFile?,
+        private val heardAt: Long,
+    ) {
+        val lastModified by lazy(LazyThreadSafetyMode.NONE) {
+            maxOf(directory?.let(titles::lastModified) ?: 0L, heardAt)
+        }
     }
 
     companion object {

@@ -84,7 +84,7 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
     }
 
     fun showDownloadRequestFailed(failure: DownloadRequestFailure) {
-        val from = failure.from ?: context.stringResource(MR.strings.sync_download_request_unknown_device)
+        val from = failure.from ?: context.stringResource(MR.strings.another_device)
         val chapters = failure.chapters.singleOrNull() ?: context.pluralStringResource(
             MR.plurals.name_and_more,
             failure.chapters.size - 1,

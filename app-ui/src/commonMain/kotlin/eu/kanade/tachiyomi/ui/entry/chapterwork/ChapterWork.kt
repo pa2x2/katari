@@ -21,11 +21,12 @@ class ChapterWork(
 ) {
     val kinds: List<Kind> = presentations.sortedBy { it.order }.map { Kind(it, it.queueing(host)) }
 
-    fun applicable(type: EntryType): List<Kind> = kinds.filter { it.presentation.feature.isApplicable(type) }
+    fun applicable(type: EntryType, sourceId: Long): List<Kind> =
+        kinds.filter { it.presentation.feature.isApplicable(type, sourceId) }
 
     /** Statuses of the chapters of [entries] that are done, queued or failed, by kind. */
     fun statuses(entries: List<Entry>): Flow<ChapterWorkStatuses> = statusesOf { kind ->
-        val flows = entries.filter { kind.feature.isApplicable(it.type) }.map(kind.feature::observeStatuses)
+        val flows = entries.filter { kind.feature.isApplicable(it.type, it.source) }.map(kind.feature::observeStatuses)
         if (flows.isEmpty()) {
             flowOf(emptyMap())
         } else {

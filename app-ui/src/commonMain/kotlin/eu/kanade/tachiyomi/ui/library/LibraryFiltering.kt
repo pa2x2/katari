@@ -38,8 +38,8 @@ data class LibraryFiltering(
 
     /** Whether clearing the library's own filters would bring back none of [hidden]. */
     fun isDownloadedOnlyHiding(hidden: List<LibraryItem>): Boolean =
-        downloadedOnly && hidden.none(LibraryItem::isDownloadedOrLocal)
+        downloadedOnly && hidden.none(LibraryItem::isOnDevice)
 }
 
-internal val LibraryItem.isDownloadedOrLocal: Boolean
-    get() = isLocal || downloadCount > 0
+internal val LibraryItem.isOnDevice: Boolean
+    get() = hasOwnFiles || downloadCount > 0

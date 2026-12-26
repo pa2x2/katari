@@ -35,10 +35,15 @@ CREATE TABLE sync_local_source_files(
     -- The DeviceId of the device that has the file and is still sending it; NULL once the server has it. Set here alone,
     -- unlike in the record, while a file this device has is offered again to a server that may have lost it.
     sender INTEGER,
+    -- Epoch milliseconds when this device first had the record.
+    heard_at INTEGER NOT NULL,
+    -- Whether another device added it, until this one looked whether it goes with a chapter here and brought it.
+    is_new INTEGER AS Boolean NOT NULL DEFAULT 0,
     UNIQUE(type, folder, path)
 );
 
 CREATE INDEX idx_sync_local_source_files_unsent ON sync_local_source_files(type, folder) WHERE sender IS NOT NULL;
+CREATE INDEX idx_sync_local_source_files_new ON sync_local_source_files(type, folder) WHERE is_new = 1;
 
 -- The files of titles on this device, as it last found them.
 CREATE TABLE sync_local_source_copies(
@@ -56,12 +61,27 @@ CREATE TABLE sync_local_source_copies(
     -- The content both this device and the server had last, so that a difference tells which of the two changed; NULL
     -- while they never had the same.
     agreed_sha256 TEXT,
+    -- Whether it was downloaded, and so may be deleted while the server has it; the person's own never is.
+    downloaded INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(type, folder, path)
 );
 
 -- Every sync run looks for these.
 CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
 WHERE agreed_sha256 IS NOT sha256;
+
+-- Files that came from the server in part, each beside the place it is meant for, so that one nothing asks for any more
+-- is found and deleted.
+CREATE TABLE sync_local_source_parts(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    -- Of the content that was coming, which names the part.
+    sha256 TEXT NOT NULL,
+    -- Epoch milliseconds when something last asked for it.
+    asked_at INTEGER NOT NULL,
+    PRIMARY KEY(type, folder, path)
+);
 
 -- What this device does with a title, other than what its type's switch says.
 CREATE TABLE sync_local_source_sending(
@@ -78,4 +98,20 @@ CREATE TABLE sync_local_source_sending(
 -- in what other devices recorded of them, and their folder is compared with the server.
 CREATE TABLE sync_local_source_touched(
     entry_id INTEGER NOT NULL PRIMARY KEY
+);
+
+-- What other devices changed about titles, until the app took it in: a row for each file that is new, and one with an
+-- empty path where anything else changed.
+CREATE TABLE sync_local_source_news(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- Chapters of local source titles that wait to be downloaded from the sync server.
+CREATE TABLE local_download_queue(
+    chapter_id INTEGER NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL,
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE
 );

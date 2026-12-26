@@ -23,19 +23,21 @@ import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.server.ServerTitles
 import java.io.File
 
 /** Books: each file is a chapter, read whole by the book reader. */
 internal class LocalBooks(
     fileSystem: LocalSourceFileSystem,
+    server: ServerTitles,
     coverManager: LocalCoverManager,
     detailsReader: LocalTitleDetailsReader,
     localize: (StringResource) -> String,
     private val chapterCovers: LocalChapterCovers,
     private val books: LocalBookOpener,
-) : LocalTitles(EntryType.BOOK, fileSystem, coverManager, detailsReader, localize) {
+) : LocalTitles(EntryType.BOOK, fileSystem, server, coverManager, detailsReader, localize) {
 
-    override fun titleInside(directory: StorageFile, firstChapter: StorageFile?): LocalTitleDetails? =
+    override fun titleInside(title: LocalTitle, firstChapter: StorageFile?): LocalTitleDetails? =
         firstChapter?.let { readBook(it, LocalBookFile::titleInside) }
 
     override fun chapterInside(file: StorageFile): ChapterInside? =
@@ -44,10 +46,9 @@ internal class LocalBooks(
     override fun coverInside(titleUrl: String, firstChapter: StorageFile): File? =
         chapterCovers.get(type, titleUrl, firstChapter) { readBook(firstChapter, LocalBookFile::cover) }
 
-    override fun getMedia(chapterUrl: String): EntryMedia? {
+    override suspend fun getMedia(chapterUrl: String): EntryMedia? {
         val place = chapterPlace(type, chapterUrl) ?: return null
-        val file = fileSystem.getTitleDirectory(type, place.titleFolder)
-            ?.let { fileSystem.findFile(it, place.path) }
+        val file = findChapterHere(place.titleFolder, place.path)
             ?: throw Exception(localize(MR.strings.chapter_not_found))
         val mediaType = BookFormat.of(file.name.orEmpty())?.mediaType ?: return null
         return EntryMedia.Book(

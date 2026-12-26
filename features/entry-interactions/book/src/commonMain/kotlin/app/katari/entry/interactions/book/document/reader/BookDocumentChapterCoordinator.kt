@@ -16,6 +16,8 @@ import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.ReadingClock
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPolicy
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,8 @@ internal class BookDocumentChapterCoordinator(
     private val scope: CoroutineScope,
     private val retainedSessions: BookDocumentReaderSessionViewModel,
     private val sessionFactory: BookReaderSessionFactory,
+    /** Asked before a chapter the person picked downloads on a network that costs them. */
+    private val downloadQuestion: ChapterDownloadQuestion,
     private val isNextChapterPreparationEnabled: () -> Boolean,
     private val currentState: () -> BookDocumentReaderState?,
     private val updateState: (BookDocumentReaderState) -> Unit,
@@ -121,7 +125,24 @@ internal class BookDocumentChapterCoordinator(
             .forEach { loadChapter(it, activate = false, retry = true) }
     }
 
-    fun loadChapter(chapter: EntryChapter, activate: Boolean, retry: Boolean) {
+    /** Loads the chapter of a transition again; where it waits for a download, pressing that agrees to it. */
+    fun retryTransition(chapter: EntryChapter) {
+        val failed = currentState()?.loadStates[chapter.id] as? BookDocumentChapterLoadState.Failed
+        val agrees = failed?.neededDownload != null
+        loadChapter(
+            chapter,
+            activate = false,
+            retry = true,
+            consent = if (agrees) ChapterDownloadConsent.GIVEN else ChapterDownloadConsent.NOT_ASKED,
+        )
+    }
+
+    fun loadChapter(
+        chapter: EntryChapter,
+        activate: Boolean,
+        retry: Boolean,
+        consent: ChapterDownloadConsent = ChapterDownloadConsent.NOT_ASKED,
+    ) {
         val state = currentState() ?: return
         val adjacent = listOfNotNull(state.window.previous, state.window.next).any { it.id == chapter.id }
         if (!activate && !adjacent) return
@@ -140,17 +161,25 @@ internal class BookDocumentChapterCoordinator(
                     val result = sessionFactory.open(
                         BookReaderRequest(current.entry.id, chapter.id),
                         BookDocumentReaderProcessor.PROCESSOR_ID,
+                        consent,
                     ) { progress -> scope.launch { showSelectionProgress(chapter.id, progress) } }
                 ) {
-                    is BookReaderOpenResult.Failure -> setLoadState(
-                        chapter,
-                        BookDocumentChapterLoadState.Failed(
-                            result.failure.message,
-                            result.sourceChapter?.fix,
-                            result.missingSource,
-                        ),
-                        selected = chapterSelectionRequests.remove(chapter.id),
-                    )
+                    is BookReaderOpenResult.Failure -> {
+                        val wasSelected = chapterSelectionRequests.remove(chapter.id)
+                        // They picked the chapter and then said no to its download, so nothing is left to tell
+                        val wasDeclined = wasSelected && result.neededDownload != null
+                        setLoadState(
+                            chapter,
+                            BookDocumentChapterLoadState.Failed(
+                                result.failure.message,
+                                result.sourceChapter?.fix,
+                                result.missingSource,
+                                result.neededDownload,
+                            ),
+                            selected = wasSelected && !wasDeclined,
+                        )
+                        if (wasDeclined) dismissChapterSelection()
+                    }
                     is BookReaderOpenResult.Success -> {
                         if (!retainedSessions.cache(result.session)) result.session.close()
                         addLoadedSession(
@@ -180,7 +209,7 @@ internal class BookDocumentChapterCoordinator(
         dismissChapterSelection()
         chapterSelectionRequests += chapter.id
         originRecordingChapterId = chapter.id.takeIf { rememberOrigin }
-        loadChapter(chapter, activate = true, retry = retry)
+        loadChapter(chapter, activate = true, retry = retry, consent = downloadQuestion)
     }
 
     fun navigateLink(source: BookDocumentSection<EntryChapter>, target: BookDocumentLinkTarget) {
@@ -289,7 +318,7 @@ internal class BookDocumentChapterCoordinator(
     fun retryChapterSelection() {
         val selection = currentState()?.chapterSelection ?: return
         chapterSelectionRequests += selection.chapter.id
-        loadChapter(selection.chapter, activate = true, retry = true)
+        loadChapter(selection.chapter, activate = true, retry = true, consent = downloadQuestion)
     }
 
     /** Drops the feedback of a pending chapter selection; the reader stays where it is. */

@@ -17,7 +17,10 @@ import java.io.OutputStream
 
 /** Reads the files of local titles as they travel: a folder of pictures as one pack ([PictureFolder]). */
 @Inject
-class LocalFileContents(private val directories: AppPrivateDirectories) {
+class LocalFileContents(directories: AppPrivateDirectories) {
+    /** Where the packs of folders of pictures are kept while they travel. */
+    internal val packs = File(directories.cache, "sync-local-titles")
+
     /** What [file] holds; null when it changed while it was read. */
     suspend fun contentOf(file: LocalTitleFile): SyncedFile? = withContext(Dispatchers.IO) {
         val digest = ContentDigest()
@@ -50,8 +53,8 @@ class LocalFileContents(private val directories: AppPrivateDirectories) {
             )
         }
         val pack = withContext(Dispatchers.IO) {
-            val folder = File(directories.cache, "sync-local-titles").apply { mkdirs() }
-            File.createTempFile("chapter", ".zip", folder)
+            packs.mkdirs()
+            File.createTempFile("chapter", ".zip", packs)
         }
         try {
             withContext(Dispatchers.IO) { pack.outputStream().buffered().use { pack(file, it) } }

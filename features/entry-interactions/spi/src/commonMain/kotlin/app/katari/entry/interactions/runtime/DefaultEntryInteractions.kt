@@ -12,7 +12,9 @@ import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcesso
 import app.katari.entry.interactions.download.EntryDownloadInteraction
 import app.katari.entry.interactions.download.EntryDownloadInteractionDispatch
 import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
+import app.katari.entry.interactions.download.EntryDownloadOwner
 import app.katari.entry.interactions.download.EntryDownloadProcessor
+import app.katari.entry.interactions.download.EntrySourceDownloadProcessor
 import app.katari.entry.interactions.enhance.EntryEnhanceInteraction
 import app.katari.entry.interactions.enhance.EntryEnhanceInteractionDispatch
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
@@ -55,14 +57,23 @@ import app.katari.entry.interactions.translate.EntryTranslateInteraction
 import app.katari.entry.interactions.translate.EntryTranslateInteractionDispatch
 import app.katari.entry.interactions.translate.EntryTranslateProcessor
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 
-/** Dispatches each Entry interaction to the provider that the entry's type contributes. */
+/**
+ * Dispatches each Entry interaction to the provider that the entry's type contributes, or its source where that
+ * downloads its entries itself.
+ */
 class DefaultEntryInteractions(
     openProcessors: Map<EntryType, EntryOpenProcessor> = emptyMap(),
     continueProcessors: Map<EntryType, EntryContinueProcessor> = emptyMap(),
     downloadProcessors: Map<EntryType, EntryDownloadProcessor> = emptyMap(),
     downloadOptionsProcessors: Map<EntryType, EntryDownloadOptionsProcessor> = emptyMap(),
     bulkDownloadCandidateProcessors: Map<EntryType, EntryBulkDownloadCandidateProcessor> = emptyMap(),
+    sourceDownloadProcessors: Map<Long, EntrySourceDownloadProcessor> = emptyMap(),
+    downloadOwners: suspend (Entry, List<EntryChapter>) -> List<EntryDownloadOwner> = { entry, chapters ->
+        listOf(EntryDownloadOwner(entry, chapters))
+    },
     consumptionProcessors: Map<EntryType, EntryConsumptionProcessor> = emptyMap(),
     bookmarkProcessors: Map<EntryType, EntryBookmarkProcessor> = emptyMap(),
     progressProcessors: Map<EntryType, EntryProgressProcessor> = emptyMap(),
@@ -90,6 +101,8 @@ class DefaultEntryInteractions(
             processors = downloadProcessors,
             optionsProcessors = downloadOptionsProcessors,
             bulkCandidateProcessors = bulkDownloadCandidateProcessors,
+            sourceProcessors = sourceDownloadProcessors,
+            downloadOwners = downloadOwners,
         )
     override val consumption: EntryConsumptionInteraction =
         ProviderBackedEntryConsumptionInteraction(consumptionProcessors)

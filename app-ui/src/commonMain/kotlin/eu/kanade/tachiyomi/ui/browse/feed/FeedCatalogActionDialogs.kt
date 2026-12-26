@@ -69,11 +69,11 @@ internal fun Screen.FeedCatalogActionDialogs(
                 added = dialog.added,
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { picked ->
-                    viewModel.leaveToEditCategories(dialog.entry, picked)
+                    viewModel.leaveToEditCategories(dialog.entries, picked)
                     navigator.push(CategoryScreen())
                 },
                 onConfirm = { include, _ ->
-                    viewModel.addFavorite(dialog.entry, include)
+                    viewModel.addFavorites(dialog.entries, include)
                 },
             )
         }

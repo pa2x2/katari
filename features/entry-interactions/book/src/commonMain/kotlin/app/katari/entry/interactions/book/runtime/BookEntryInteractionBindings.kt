@@ -16,6 +16,7 @@ import app.katari.entry.interactions.book.reader.BookReaderSessionRegistry
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
 import app.katari.entry.interactions.runtime.EntryTypeKey
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -99,6 +100,7 @@ object BookEntryInteractionBindings {
         mediaSession: BookMediaSessionProcessor,
         sourceErrors: SourceErrorMessages,
         missingSources: ViewedMissingSources,
+        arrivals: ChapterArrivals,
         context: PlatformContext,
         documentReaderPreferences: BookDocumentReaderPreferences,
     ): BookReaderSessionFactory = BookReaderSessionFactory(
@@ -115,6 +117,7 @@ object BookEntryInteractionBindings {
         mediaSession = mediaSession,
         sourceErrors = sourceErrors,
         missingSources = missingSources,
+        arrivals = arrivals,
         context = context,
         textRules = { documentReaderPreferences.textRules.get() },
     )

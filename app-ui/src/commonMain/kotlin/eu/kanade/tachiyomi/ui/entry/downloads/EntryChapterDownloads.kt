@@ -55,6 +55,8 @@ import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.source.local.server.FilePlace
+import tachiyomi.source.local.server.LocalTitlePlaces
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -77,6 +79,7 @@ class EntryChapterDownloads(
     private val entryRepository: EntryRepository,
     private val olderChapters: EntryOlderChapters,
     private val failureMessages: DownloadFailureMessages,
+    private val titlePlaces: LocalTitlePlaces,
 ) {
 
     @AssistedFactory
@@ -131,36 +134,35 @@ class EntryChapterDownloads(
     suspend fun chapterItems(chapters: List<EntryChapter>, entry: Entry): List<EntryChapterList.Item> {
         val entriesById = mutableMapOf(entry.id to entry)
         val downloadStatuses = mutableMapOf<Long, EntryDownloadStatus>()
+        val filePlaces = mutableMapOf<Long, FilePlace>()
         chapters.groupBy { it.entryId }.forEach { (entryId, memberChapters) ->
             val chapterEntry = entriesById[entryId]
                 ?: (entryRepository.getEntryById(entryId) ?: entry).also { entriesById[entryId] = it }
-            if (chapterEntry.source != LOCAL_SOURCE_ID) {
-                downloadRuntime.statuses(chapterEntry, memberChapters)?.let(downloadStatuses::putAll)
-            }
+            downloadRuntime.statuses(chapterEntry, memberChapters)?.let(downloadStatuses::putAll)
+            if (chapterEntry.source == LOCAL_SOURCE_ID) filePlaces += filePlaces(chapterEntry, memberChapters)
         }
         return chapters.map { chapter ->
             val chapterEntry = entriesById.getValue(chapter.entryId)
-            val isLocal = chapterEntry.source == LOCAL_SOURCE_ID
-            val activeDownload = if (isLocal) {
-                null
-            } else {
-                downloadStatuses[chapter.id]
-                    ?: EntryDownloadStatus(chapterEntry.type, chapter.id, EntryDownloadState.NOT_DOWNLOADED)
-            }
-            val downloadState = when {
-                isLocal -> EntryDownloadState.DOWNLOADED
-                activeDownload != null -> activeDownload.state
-                else -> EntryDownloadState.NOT_DOWNLOADED
-            }
-            activeDownload?.let(::updateDownloadDetails)
+            val download = downloadStatuses[chapter.id]
+                ?: EntryDownloadStatus(chapterEntry.type, chapter.id, EntryDownloadState.NOT_DOWNLOADED)
+            updateDownloadDetails(download)
 
             EntryChapterList.Item(
                 chapter = chapter,
                 entry = chapterEntry,
-                downloadState = downloadState,
+                downloadState = download.state,
                 selected = selection.isSelected(chapter.id),
+                place = filePlaces[chapter.id],
             )
         }.toPersistentList()
+    }
+
+    /** Where the files of [chapters] are; empty while the local title [entry] has every one of its own here. */
+    private fun filePlaces(entry: Entry, chapters: List<EntryChapter>): Map<Long, FilePlace> {
+        val places = chapters.associate { chapter ->
+            chapter.id to (titlePlaces.chapter(entry.type, chapter.url) ?: FilePlace.Own(sizeOfOther = null))
+        }
+        return places.takeIf { it.values.any { place -> place != FilePlace.Own(sizeOfOther = null) } }.orEmpty()
     }
 
     fun start(items: List<EntryChapterList.Item>, startNow: Boolean) {

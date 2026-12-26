@@ -16,96 +16,103 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.isLockedAt
 import kotlin.time.Clock
 
+/**
+ * @param sourceProcessors those that download the entries of a source themselves, by its id; [processors] get the others.
+ * @param downloadOwners the entries whose chapters some of a shown entry's are, as [EntryDownloadOwnerResolver] finds
+ * them.
+ */
 internal class EntryDownloadInteractionDispatch(
     private val processors: Map<EntryType, EntryDownloadProcessor>,
     private val optionsProcessors: Map<EntryType, EntryDownloadOptionsProcessor>,
     private val bulkCandidateProcessors: Map<EntryType, EntryBulkDownloadCandidateProcessor>,
+    private val sourceProcessors: Map<Long, EntrySourceDownloadProcessor>,
+    private val downloadOwners: suspend (Entry, List<EntryChapter>) -> List<EntryDownloadOwner>,
 ) : EntryDownloadInteraction {
+    private val all: List<EntryDownloadProcessor> = processors.values + sourceProcessors.values
+
     private val paused = MutableStateFlow(false)
 
-    override val changes: Flow<Unit> = processors.values.map { it.changes }.combinedLatestUnit()
-    override val isInitializing: Flow<Boolean> = processors.values.map { it.isInitializing }.combinedAny()
-    override val isRunning: Flow<Boolean> = processors.values.map { it.isRunning }.combinedAny()
+    override val changes: Flow<Unit> = all.map { it.changes }.combinedLatestUnit()
+    override val isInitializing: Flow<Boolean> = all.map { it.isInitializing }.combinedAny()
+    override val isRunning: Flow<Boolean> = all.map { it.isRunning }.combinedAny()
     override val isPaused: Flow<Boolean> = paused.asStateFlow()
-    override val queueState: Flow<List<EntryDownloadQueueGroup>> = processors.values
-        .map { it.queueState }
-        .combinedFlatten()
+    override val queueState: Flow<List<EntryDownloadQueueGroup>> = all.map { it.queueState }.combinedFlatten()
 
     override fun updates(): Flow<EntryDownloadStatus> {
-        return processors.values.map { it.updates() }.merged()
+        return all.map { it.updates() }.merged()
     }
 
-    override fun warnings(): Flow<EntryDownloadWarning> = processors.values.map { it.warnings }.merged()
+    override fun warnings(): Flow<EntryDownloadWarning> = all.map { it.warnings }.merged()
 
-    override suspend fun hasPendingDownloads(): Boolean = processors.values.any { it.hasPendingDownloads() }
+    override suspend fun hasPendingDownloads(): Boolean = all.any { it.hasPendingDownloads() }
 
     override suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>?) =
-        runEntryDownloadQueuesUntilIdle(processors.values, only)
+        runEntryDownloadQueuesUntilIdle(all, only)
 
     override fun startDownloads() {
         paused.value = false
-        processors.values.forEach { it.startDownloads() }
+        all.forEach { it.startDownloads() }
     }
 
     override fun pauseDownloads() {
-        processors.values.forEach { it.pauseDownloads() }
+        all.forEach { it.pauseDownloads() }
         paused.value = true
     }
 
     override fun clearQueue() {
-        processors.values.forEach { it.clearQueue() }
+        all.forEach { it.clearQueue() }
         paused.value = false
     }
 
     override fun invalidateCaches() {
-        processors.values.forEach { it.invalidateCache() }
+        all.forEach { it.invalidateCache() }
     }
 
     override fun renameSource(oldSource: UnifiedSource, newSource: UnifiedSource) {
-        processors.values.forEach { it.renameSource(oldSource, newSource) }
+        all.forEach { it.renameSource(oldSource, newSource) }
     }
 
     override suspend fun renameEntry(entry: Entry, newTitle: String) {
-        val processor = processors[entry.type] ?: return
+        val processor = processorOf(entry) ?: return
         processor.renameEntry(entry, newTitle)
     }
 
     override fun reorderQueue(items: List<EntryDownloadQueueItem>) {
-        items.groupBy { it.entryType }
-            .forEach { (type, typedItems) ->
-                processors.requireProcessor("download", type).reorderQueue(typedItems)
-            }
+        items.byProcessor { processor, itsItems -> processor.reorderQueue(itsItems) }
     }
 
-    override fun reorderSeries(entryType: EntryType, entryId: Long, moveToTop: Boolean) {
-        processors.requireProcessor("download", entryType).reorderSeries(entryId, moveToTop)
+    override fun reorderSeries(entryType: EntryType, sourceId: Long, entryId: Long, moveToTop: Boolean) {
+        requireProcessor(entryType, sourceId).reorderSeries(entryId, moveToTop)
     }
 
     override fun retryDownloads(items: List<EntryDownloadQueueItem>) {
-        items.groupBy(EntryDownloadQueueItem::entryType)
-            .forEach { (type, typedItems) ->
-                processors.requireProcessor("download", type)
-                    .retryDownloads(typedItems.map(EntryDownloadQueueItem::childId))
-            }
+        items.byProcessor { processor, itsItems ->
+            processor.retryDownloads(itsItems.map(EntryDownloadQueueItem::childId))
+        }
         paused.value = false
     }
 
     override fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>) {
-        items.groupBy { it.entryType }
-            .forEach { (type, typedItems) ->
-                processors.requireProcessor("download", type).cancelQueuedDownloads(typedItems)
-            }
+        items.byProcessor { processor, itsItems -> processor.cancelQueuedDownloads(itsItems) }
     }
 
     override suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean) {
-        val processor = processors.requireProcessor("download", entry.type)
-        processor.queue(entry, chapters.withoutLocked(), autoStart)
+        val remaining = chapters.withoutLocked().handToSources(entry) { processor, owner ->
+            processor.queue(owner.entry, owner.children, autoStart)
+        }
+        if (remaining.isNotEmpty()) {
+            processors.requireProcessor("download", entry.type).queue(entry, remaining, autoStart)
+        }
         if (autoStart) paused.value = false
     }
 
     override suspend fun download(entry: Entry, chapters: List<EntryChapter>, startNow: Boolean) {
-        val processor = processors.requireProcessor("download", entry.type)
-        processor.download(entry, chapters.withoutLocked(), startNow)
+        val remaining = chapters.withoutLocked().handToSources(entry) { processor, owner ->
+            processor.download(owner.entry, owner.children, startNow)
+        }
+        if (remaining.isNotEmpty()) {
+            processors.requireProcessor("download", entry.type).download(entry, remaining, startNow)
+        }
         paused.value = false
     }
 
@@ -115,8 +122,13 @@ internal class EntryDownloadInteractionDispatch(
         selection: EntryDownloadOptionSelection,
         startNow: Boolean,
     ) {
-        val processor = optionsProcessors.requireProcessor("download options", entry.type)
-        processor.downloadWithOptions(entry, chapters.withoutLocked(), selection, startNow)
+        val remaining = chapters.withoutLocked().handToSources(entry) { processor, owner ->
+            processor.download(owner.entry, owner.children, startNow)
+        }
+        if (remaining.isNotEmpty()) {
+            optionsProcessors.requireProcessor("download options", entry.type)
+                .downloadWithOptions(entry, remaining, selection, startNow)
+        }
         paused.value = false
     }
 
@@ -126,6 +138,7 @@ internal class EntryDownloadInteractionDispatch(
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
     ): Flow<EntryDownloadOptions>? {
+        if (entry.source in sourceProcessors) return null
         val processor = optionsProcessors[entry.type] ?: return null
         return processor.resolveDownloadOptions(context, entry, chapter, selection)
     }
@@ -136,51 +149,61 @@ internal class EntryDownloadInteractionDispatch(
     ): List<EntryChapter> {
         val processor = bulkCandidateProcessors.requireProcessor("bulk download candidates", entry.type)
         // Before a bulk action counts its chapters, so a locked one doesn't take an open one's place
-        return processor.resolveBulkDownloadCandidatePool(entry, candidates).withoutLocked()
+        val pool = processor.resolveBulkDownloadCandidatePool(entry, candidates).withoutLocked()
+        val ofSources = HashSet<Long>()
+        val remaining = pool.handToSources(entry) { sourceProcessor, owner ->
+            sourceProcessor.resolveBulkDownloadCandidatePool(owner.entry, owner.children)
+                .mapTo(ofSources, EntryChapter::id)
+        }
+        if (remaining.size == pool.size) return pool
+        val ids = remaining.mapTo(ofSources, EntryChapter::id)
+        return pool.filter { it.id in ids }
     }
 
     override suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {
-        val processor = processors[entry.type] ?: return
+        val processor = processorOf(entry) ?: return
         processor.delete(entry, chapters)
     }
 
     override suspend fun cleanup(entry: Entry, chapters: List<EntryChapter>) {
-        val processor = processors[entry.type] ?: return
+        val processor = processorOf(entry) ?: return
         processor.cleanup(entry, chapters)
     }
 
     override suspend fun deleteEntryDownloads(entry: Entry): Boolean {
-        val processor = processors[entry.type] ?: return false
+        val processor = processorOf(entry) ?: return false
         return processor.deleteEntryDownloads(entry)
     }
 
     override fun hasDownloads(entry: Entry): Boolean {
-        val processor = processors[entry.type] ?: return false
+        val processor = processorOf(entry) ?: return false
         return processor.hasDownloads(entry)
     }
 
     override fun filterWithDownloads(entries: List<Entry>): List<Entry> {
-        return entries.groupBy(Entry::type).flatMap { (type, typeEntries) ->
-            processors[type]?.filterWithDownloads(typeEntries).orEmpty()
+        return entries.groupBy(::processorOf).flatMap { (processor, itsEntries) ->
+            processor?.filterWithDownloads(itsEntries).orEmpty()
         }
     }
 
     override fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long> {
-        val processor = processors[entry.type] ?: return emptySet()
+        val processor = processorOf(entry) ?: return emptySet()
         return processor.getDownloadedChapterIds(entry, chapters)
     }
 
     override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
         require(from.type == to.type) { "Downloads can't move between entry types" }
-        processors[from.type]?.moveDownloads(from, to, moves)
+        // What one processor stores means nothing to another
+        val processor = processorOf(from)?.takeIf { it === processorOf(to) } ?: return
+        processor.moveDownloads(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {
-        return processors.values.sumOf { it.getTotalDownloadCount() }
+        return all.sumOf { it.getTotalDownloadCount() }
     }
 
     override fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean): Boolean {
-        val processor = processors[entry.type] ?: return false
+        val processor = processorOf(entry) ?: return false
         return processor.isDownloaded(entry, chapter, skipCache)
     }
 
@@ -193,9 +216,10 @@ internal class EntryDownloadInteractionDispatch(
         entryTitle: String,
         sourceId: Long,
     ): EntryDownloadStatus {
-        val processor = processors[entryType]
+        val processor = sourceProcessors[sourceId] ?: processors[entryType]
             ?: return EntryDownloadStatus(entryType, chapterId, EntryDownloadState.NOT_DOWNLOADED)
         return processor.getStatus(
+            entryType = entryType,
             chapterId = chapterId,
             chapterName = chapterName,
             chapterScanlator = chapterScanlator,
@@ -206,7 +230,7 @@ internal class EntryDownloadInteractionDispatch(
     }
 
     override fun getStatuses(entry: Entry, chapters: List<EntryChapter>): Map<Long, EntryDownloadStatus> {
-        val processor = processors[entry.type]
+        val processor = processorOf(entry)
             ?: return chapters.associate {
                 it.id to EntryDownloadStatus(entry.type, it.id, EntryDownloadState.NOT_DOWNLOADED)
             }
@@ -215,6 +239,37 @@ internal class EntryDownloadInteractionDispatch(
 
     override fun cancelQueuedDownload(entryType: EntryType, chapterId: Long): EntryDownloadStatus? {
         return processors[entryType]?.cancelQueuedDownload(chapterId)
+            ?: sourceProcessors.values.firstNotNullOfOrNull { it.cancelQueuedDownload(chapterId) }
+    }
+
+    private fun processorOf(entry: Entry): EntryDownloadProcessor? =
+        sourceProcessors[entry.source] ?: processors[entry.type]
+
+    private fun requireProcessor(type: EntryType, sourceId: Long): EntryDownloadProcessor =
+        sourceProcessors[sourceId] ?: processors.requireProcessor("download", type)
+
+    private inline fun List<EntryDownloadQueueItem>.byProcessor(
+        action: (EntryDownloadProcessor, List<EntryDownloadQueueItem>) -> Unit,
+    ) = groupBy {
+        requireProcessor(it.entryType, it.sourceId)
+    }.forEach { (processor, items) -> action(processor, items) }
+
+    /**
+     * Gives those of these chapters of [entry] whose source downloads them itself to it, and returns the others, which
+     * the processor of their type takes together.
+     */
+    private suspend fun List<EntryChapter>.handToSources(
+        entry: Entry,
+        hand: suspend (EntrySourceDownloadProcessor, EntryDownloadOwner) -> Unit,
+    ): List<EntryChapter> {
+        if (sourceProcessors.isEmpty() || isEmpty()) return this
+        val handed = HashSet<Long>()
+        downloadOwners(entry, this).forEach { owner ->
+            val processor = sourceProcessors[owner.entry.source] ?: return@forEach
+            hand(processor, owner)
+            handed += owner.entry.id
+        }
+        return if (handed.isEmpty()) this else filter { it.entryId !in handed }
     }
 }
 

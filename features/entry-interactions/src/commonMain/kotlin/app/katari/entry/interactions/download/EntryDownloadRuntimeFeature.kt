@@ -80,8 +80,8 @@ internal class DefaultEntryDownloadRuntimeFeature(
         interaction.reorderQueue(items.filter { isApplicable(it.entryType) })
     }
 
-    override fun reorderEntry(type: EntryType, entryId: Long, moveToTop: Boolean) {
-        if (isApplicable(type)) interaction.reorderSeries(type, entryId, moveToTop)
+    override fun reorderEntry(type: EntryType, sourceId: Long, entryId: Long, moveToTop: Boolean) {
+        if (isApplicable(type)) interaction.reorderSeries(type, sourceId, entryId, moveToTop)
     }
 
     override fun retry(items: List<EntryDownloadQueueItem>) {

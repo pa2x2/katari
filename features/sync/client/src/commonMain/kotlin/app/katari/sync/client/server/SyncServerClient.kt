@@ -1,5 +1,6 @@
 package app.katari.sync.client.server
 
+import app.katari.sync.client.file.local.READ_BYTES
 import app.katari.sync.protocol.account.RedeemInviteRequest
 import app.katari.sync.protocol.account.RedeemResetCodeRequest
 import app.katari.sync.protocol.backup.AccountBackup
@@ -17,6 +18,7 @@ import app.katari.sync.protocol.device.RegisterDeviceRequest
 import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.protocol.device.RevokeDeviceRequest
 import app.katari.sync.protocol.error.SyncError
+import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileClaimRequest
 import app.katari.sync.protocol.file.FileClaimResponse
 import app.katari.sync.protocol.file.FileReference
@@ -57,7 +59,6 @@ import okhttp3.Response
 import okio.Buffer
 import okio.GzipSink
 import okio.buffer
-import okio.sink
 import java.io.File
 import java.io.IOException
 
@@ -231,15 +232,23 @@ class SyncServerClient internal constructor(
 
     /**
      * Downloads [file] into [target], from where what [target] holds of it ends; false when the server has no such
-     * file. The bytes are not checked here.
+     * file. The bytes are not checked here. [onReceived] hears how many of them [target] holds.
      */
-    suspend fun downloadFile(file: FileReference, target: File): Boolean {
+    suspend fun downloadFile(
+        file: FileReference,
+        target: DownloadTarget,
+        onReceived: (Long) -> Unit = {},
+    ): Boolean {
         val held = target.length()
         if (held > 0 && held == file.size) return true
-        val builder = Request.Builder().url(url(SyncHttp.filePath(file.category, file.sha256))).get()
-        if (held in 1..<file.size) builder.header(RANGE, "bytes=$held-")
-        return execute(authorized(builder).build(), transports.files) { response -> readInto(response, target) }
+        val request = fileRequest(file.category, file.sha256).newBuilder()
+        if (held in 1..<file.size) request.header(RANGE, "bytes=$held-")
+        return execute(request.build(), transports.files) { response -> readInto(response, target, onReceived) }
     }
+
+    /** What asks for a file with the bytes in the answer's body as they are. */
+    fun fileRequest(category: FileCategory, sha256: String): Request =
+        authorized(Request.Builder().url(url(SyncHttp.filePath(category, sha256))).get()).build()
 
     suspend fun backups(): AccountBackups = call(get(SyncHttp.BACKUPS))
 
@@ -275,7 +284,7 @@ class SyncServerClient internal constructor(
     /** Downloads the backup [id] into [target]; false when the account has no such backup. */
     suspend fun downloadBackup(id: Long, target: File): Boolean {
         val request = authorized(Request.Builder().url(url(SyncHttp.backupPath(id))).get()).build()
-        return execute(request, transports.files) { response -> readInto(response, target) }
+        return execute(request, transports.files) { response -> readInto(response, target.asDownloadTarget()) }
     }
 
     /** False when the account has no such backup. */
@@ -392,9 +401,21 @@ class SyncServerClient internal constructor(
      * Writes the raw bytes [response] answers into [target], after what it holds when they are the rest of a file;
      * false when the server has no such file.
      */
-    private fun readInto(response: Response, target: File): Boolean = when {
+    private fun readInto(response: Response, target: DownloadTarget, onReceived: (Long) -> Unit = {}): Boolean = when {
         response.isSuccessful -> {
-            target.sink(append = response.code == HTTP_PARTIAL_CONTENT).use { response.body.source().readAll(it) }
+            val goesOn = response.code == HTTP_PARTIAL_CONTENT
+            var received = if (goesOn) target.length() else 0
+            target.open(append = goesOn).buffered(READ_BYTES).use { output ->
+                val source = response.body.byteStream()
+                val buffer = ByteArray(READ_BYTES)
+                while (true) {
+                    val read = source.read(buffer)
+                    if (read < 0) break
+                    output.write(buffer, 0, read)
+                    received += read
+                    onReceived(received)
+                }
+            }
             true
         }
         isSyncBody(response) -> throw failureOf(response)

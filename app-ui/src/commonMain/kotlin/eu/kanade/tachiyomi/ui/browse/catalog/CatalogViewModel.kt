@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.filter
@@ -72,6 +73,8 @@ import eu.kanade.tachiyomi.source.entry.filter.validationIssues
 import eu.kanade.tachiyomi.source.entry.supportedEntryTypes
 import eu.kanade.tachiyomi.source.filter.detachedCopy
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
+import eu.kanade.tachiyomi.ui.browse.catalog.local.LocalCatalogTitles
+import eu.kanade.tachiyomi.ui.browse.catalog.local.LocalTitlesShown
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSession
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSessionStore
 import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
@@ -85,6 +88,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
@@ -107,6 +111,7 @@ import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.domain.source.service.SourceManager
@@ -143,6 +148,7 @@ class CatalogViewModel(
     private val entrySourceHomeFeature: EntrySourceHomeFeature,
     private val getIncognitoState: GetIncognitoState,
     getCategories: GetCategories,
+    localCatalogTitles: LocalCatalogTitles,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -205,6 +211,12 @@ class CatalogViewModel(
     )
     val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = {})
 
+    /** Null for every other source. */
+    val localTitles: LocalCatalogTitles? = localCatalogTitles.takeIf { sourceId == LOCAL_SOURCE_ID }
+
+    /** Null where titles join the library one by one. A sync server can hold more of them than anyone adds so. */
+    val selection: CatalogSelection? = if (localTitles != null) CatalogSelection() else null
+
     private val _events = Channel<Event>(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
 
@@ -262,9 +274,21 @@ class CatalogViewModel(
                         .filter { it.value?.isRatedWithin(highestContentRating) != false }
                 }
                     .cachedIn(viewModelScope + Dispatchers.IO)
+                    .placedAsChosen()
             }
         }
         .stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Lazily, emptyFlow())
+
+    /** Local source lists all its titles at once, so choosing between them asks it for nothing. */
+    private fun Flow<PagingData<StateFlow<CatalogListItem?>>>.placedAsChosen() = localTitles?.let { titles ->
+        combine(titles.shown) { pagingData, shown ->
+            if (shown == null || shown == LocalTitlesShown.ALL) {
+                pagingData
+            } else {
+                pagingData.filter { item -> item.value?.let { titles.shows(it.entry, shown) } != false }
+            }
+        }
+    } ?: this
 
     val sourceName: String
         get() = catalogSource?.name ?: ""
@@ -518,17 +542,43 @@ class CatalogViewModel(
         }
     }
 
-    fun addFavorite(entry: Entry, categoryIds: List<Long>) {
+    fun addFavorites(entries: List<Entry>, categoryIds: List<Long>) {
+        viewModelScope.launchIO { addAll(entries, EntryLibraryCategorySelection.Selected(categoryIds)) }
+    }
+
+    fun addSelectionToLibrary() {
+        val ids = selection?.ids?.value.orEmpty()
         viewModelScope.launchIO {
-            applyLibraryAdd(
-                EntryLibraryAddRequest(
-                    entry = entry,
-                    duplicatePolicy = EntryLibraryDuplicatePolicy.ALLOW,
-                    categorySelection = EntryLibraryCategorySelection.Selected(categoryIds),
-                ),
-            )
+            addAll(ids.mapNotNull { getEntry.await(it) }, EntryLibraryCategorySelection.ResolveDefault)
         }
     }
+
+    private suspend fun addAll(entries: List<Entry>, categories: EntryLibraryCategorySelection) {
+        entries.forEachIndexed { index, entry ->
+            val request = EntryLibraryAddRequest(entry, EntryLibraryDuplicatePolicy.ALLOW, categories)
+            when (val result = entryLibraryMembershipFeature.add(request)) {
+                is EntryLibraryAddResult.CategorySelectionRequired -> {
+                    askForCategories(entries.drop(index), result)
+                    return
+                }
+                is EntryLibraryAddResult.Failed -> logcat(LogPriority.ERROR, result.cause)
+                is EntryLibraryAddResult.Added,
+                is EntryLibraryAddResult.AlreadyInLibrary,
+                is EntryLibraryAddResult.DuplicateCandidates,
+                -> Unit
+            }
+        }
+        selection?.clear()
+        setDialog(null)
+    }
+
+    private fun askForCategories(entries: List<Entry>, required: EntryLibraryAddResult.CategorySelectionRequired) =
+        setDialog(
+            Dialog.ChangeEntryCategory(
+                entries,
+                required.categories.mapAsCheckboxState { it.id in required.selectedCategoryIds },
+            ),
+        )
 
     fun confirmBrowseLibraryAction(item: CatalogListItem) {
         confirmBrowseLibraryAction(item.entry)
@@ -630,12 +680,7 @@ class CatalogViewModel(
             is EntryLibraryAddResult.DuplicateCandidates -> setDialog(
                 Dialog.DuplicateEntry(result.entry, result.candidates),
             )
-            is EntryLibraryAddResult.CategorySelectionRequired -> setDialog(
-                Dialog.ChangeEntryCategory(
-                    result.entry,
-                    result.categories.mapAsCheckboxState { it.id in result.selectedCategoryIds },
-                ),
-            )
+            is EntryLibraryAddResult.CategorySelectionRequired -> askForCategories(listOf(result.entry), result)
             is EntryLibraryAddResult.Failed -> {
                 setDialog(null)
                 logcat(LogPriority.ERROR, result.cause)
@@ -646,9 +691,9 @@ class CatalogViewModel(
         }
     }
 
-    fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
+    fun leaveToEditCategories(entries: List<Entry>, picked: List<CheckboxState<Category>>) {
         categoryEditReturn.leave(picked) { selection, added ->
-            setDialog(Dialog.ChangeEntryCategory(entry, selection, added))
+            setDialog(Dialog.ChangeEntryCategory(entries, selection, added))
         }
     }
 
@@ -907,6 +952,10 @@ class CatalogViewModel(
         setDialog(null)
     }
 
+    override fun onCleared() {
+        localTitles?.markSeen()
+    }
+
     fun setToolbarQuery(query: String?) {
         state.update {
             val next = it.copy(toolbarQuery = query)
@@ -919,7 +968,7 @@ class CatalogViewModel(
     }
 
     private suspend fun showLibraryActionChooserOrHandle(entry: Entry) {
-        if (getLibraryEntries.await().isEmpty()) {
+        if (selection == null && getLibraryEntries.await().isEmpty()) {
             handleLibraryAction(entry)
         } else {
             setDialog(Dialog.LibraryActionChooser(entry, offersMergeWith = mergeWith.offers(entry)))
@@ -990,7 +1039,7 @@ class CatalogViewModel(
         data class MigrateEntry(val target: Entry, val current: Entry) : Dialog
 
         data class ChangeEntryCategory(
-            val entry: Entry,
+            val entries: List<Entry>,
             val initialSelection: List<CheckboxState<Category>>,
             val added: Category? = null,
         ) : Dialog

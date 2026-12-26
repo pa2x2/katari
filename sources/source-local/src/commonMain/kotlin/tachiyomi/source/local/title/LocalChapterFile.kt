@@ -1,11 +1,10 @@
 package tachiyomi.source.local.title
 
 import app.katari.localtitle.details.LocalTitleDetails
-import tachiyomi.core.common.storage.StorageFile
 
 /** A file or folder that is a chapter of a title, [path] being where it lies in the title's folder. */
 internal class LocalChapterFile(
-    val file: StorageFile,
+    val file: PlacedTitleFile,
     val path: String,
     val name: String,
     /** What `details.json` lists it with, which then is all there is to say about it; null when found by name. */

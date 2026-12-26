@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.localsource.LocalTitleChoice
 import app.katari.sync.client.localsource.LocalTitleChoices
-import app.katari.sync.client.localsource.LocalTitlePlace
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -34,7 +34,7 @@ class TitleServerChoiceViewModel(
         fun create(entryId: Long): TitleServerChoiceViewModel
     }
 
-    val place: StateFlow<LocalTitlePlace?> = choices.placeOf(entryId)
+    val place: StateFlow<LocalTitleChoice?> = choices.placeOf(entryId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
     fun keepOnServer(title: LocalTitleId) {

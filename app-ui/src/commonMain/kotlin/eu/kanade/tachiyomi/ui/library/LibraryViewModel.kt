@@ -147,6 +147,8 @@ import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.source.local.server.LocalTitleKey
+import tachiyomi.source.local.server.LocalTitlePlaces
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -191,6 +193,7 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
     private val libraryShuffles: LibraryShuffles,
+    private val localTitlePlaces: LocalTitlePlaces,
 ) : GatedStateViewModel<LibraryViewModel.State>(State(searchQuery = savedState[SEARCH_QUERY_KEY])) {
 
     @AssistedFactory
@@ -447,7 +450,7 @@ class LibraryViewModel(
         val targets = map { item ->
             EntryLibraryFilterTarget(
                 type = item.entry.type,
-                isDownloadedOrLocal = item.isDownloadedOrLocal,
+                isOnDevice = item.isOnDevice,
                 hasUnconsumed = item.unconsumedCount?.let { it > 0 },
                 hasStarted = item.hasStarted,
                 hasBookmarks = item.hasBookmarks,
@@ -557,6 +560,9 @@ class LibraryViewModel(
                     ?: EntryItemOrientation.VERTICAL,
                 isLocal = singleSourceId == LOCAL_SOURCE_ID,
                 downloadCount = item.memberEntries.sumOf { downloadCounts[it.id] ?: 0 },
+                hasOwnFiles = item.memberEntries.any {
+                    it.source == LOCAL_SOURCE_ID && localTitlePlaces.hasOwnFiles(LocalTitleKey(it.type, it.url))
+                },
             )
         }
     }

@@ -16,7 +16,7 @@ internal class DefaultEntryTranslateFeature(
         chapterLanguage: String?,
         engine: TranslationEngineId?,
     ): EntryTranslatePreparation? =
-        if (isApplicable(entry.type)) handler.prepare(entry, chapterLanguage, engine) else null
+        if (isApplicable(entry.type, entry.source)) handler.prepare(entry, chapterLanguage, engine) else null
 
     override suspend fun translate(
         entry: Entry,

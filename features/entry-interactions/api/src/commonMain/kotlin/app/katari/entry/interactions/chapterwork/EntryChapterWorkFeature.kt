@@ -13,7 +13,11 @@ import tachiyomi.domain.entry.model.EntryChapter
 interface EntryChapterWorkFeature {
     val kind: EntryChapterWorkKind
 
-    fun isApplicable(type: EntryType): Boolean
+    /** Whether chapters of any Entry type can be worked on, so its settings have a use. */
+    val isOffered: Boolean
+
+    /** Whether chapters of an entry of [type] from the source [sourceId] can be worked on. */
+    fun isApplicable(type: EntryType, sourceId: Long): Boolean
 
     /** The active profile's chapters queued for this kind, in processing order. */
     val queue: Flow<List<EntryChapterWorkQueueItem>>

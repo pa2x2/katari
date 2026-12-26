@@ -28,7 +28,7 @@ internal class DefaultEntryNewChaptersFeature(
 
     override fun observe(entry: Entry): Flow<EntryNewChapters?> {
         if (!automaticDownload.isApplicable(entry.type)) return flowOf(null)
-        val kinds = work.all.filter { it.isApplicable(entry.type) }
+        val kinds = work.all.filter { it.isApplicable(entry) }
         val settings = merge(
             downloadPreferences.downloadNewEntryChapters.changes(),
             downloadPreferences.downloadNewEntryChapterCategories.changes(),
@@ -100,7 +100,7 @@ internal class DefaultEntryNewChaptersFeature(
     private fun isApplicable(action: EntryNewChapterAction, entry: Entry): Boolean = when (action) {
         EntryNewChapterAction.Download -> automaticDownload.isApplicable(entry.type)
         is EntryNewChapterAction.Work -> automaticDownload.isApplicable(entry.type) &&
-            work.find(action.kind)?.isApplicable(entry.type) == true
+            work.find(action.kind)?.isApplicable(entry) == true
     }
 
     private fun Map<String, EntryRuleMode>.modeOf(action: EntryNewChapterAction) =

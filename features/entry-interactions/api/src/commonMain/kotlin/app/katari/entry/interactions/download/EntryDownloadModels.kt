@@ -12,6 +12,18 @@ enum class EntryDownloadState(val value: Int) {
     DOWNLOADING(2),
     DOWNLOADED(3),
     ERROR(4),
+
+    /**
+     * On this device as a download is, but not one to delete: the person put the file there themselves, or keeps the
+     * files of its title.
+     */
+    KEPT(5),
+    ;
+
+    /** Whether the chapter opens without its source. */
+    val isOnDevice: Boolean get() = this == DOWNLOADED || this == KEPT
+
+    val canDownload: Boolean get() = this == NOT_DOWNLOADED || this == ERROR
 }
 
 data class EntryDownloadStatus(
@@ -116,7 +128,7 @@ enum class EntryDownloadPhase {
         EntryDownloadState.NOT_DOWNLOADED -> this == IDLE
         EntryDownloadState.QUEUE -> this == QUEUED
         EntryDownloadState.DOWNLOADING -> this == RESOLVING || this == TRANSFERRING || this == FINALIZING
-        EntryDownloadState.DOWNLOADED -> this == COMPLETED
+        EntryDownloadState.DOWNLOADED, EntryDownloadState.KEPT -> this == COMPLETED
         EntryDownloadState.ERROR -> this == FAILED
     }
 }
@@ -154,7 +166,7 @@ data class EntryDownloadPresentation(
                 EntryDownloadState.NOT_DOWNLOADED -> EntryDownloadPhase.IDLE
                 EntryDownloadState.QUEUE -> EntryDownloadPhase.QUEUED
                 EntryDownloadState.DOWNLOADING -> EntryDownloadPhase.TRANSFERRING
-                EntryDownloadState.DOWNLOADED -> EntryDownloadPhase.COMPLETED
+                EntryDownloadState.DOWNLOADED, EntryDownloadState.KEPT -> EntryDownloadPhase.COMPLETED
                 EntryDownloadState.ERROR -> EntryDownloadPhase.FAILED
             },
         )

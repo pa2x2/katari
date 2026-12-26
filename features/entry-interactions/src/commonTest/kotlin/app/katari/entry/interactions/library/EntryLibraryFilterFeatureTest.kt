@@ -44,7 +44,7 @@ class EntryLibraryFilterFeatureTest {
     ): EntryLibraryFilterTarget {
         return EntryLibraryFilterTarget(
             type = type,
-            isDownloadedOrLocal = downloaded,
+            isOnDevice = downloaded,
             hasUnconsumed = unconsumed,
             hasStarted = started,
             hasBookmarks = bookmarked,

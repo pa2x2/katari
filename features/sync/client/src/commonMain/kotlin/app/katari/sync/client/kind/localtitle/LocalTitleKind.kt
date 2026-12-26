@@ -44,8 +44,12 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(
     }
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: LocalTitlePayload): ApplyOutcome {
+        val title = LocalTitleId(payload.type, payload.folder)
+        if (!title.canHold()) return ApplyOutcome.Applied(null)
         val cover = payload.cover.value
-        writes.database.sync_local_sourceQueries.upsertTitle(
+        val queries = writes.database.sync_local_sourceQueries
+        val before = queries.title(title.type, title.folder).awaitAsOneOrNull()
+        queries.upsertTitle(
             recordKey = key,
             type = payload.type,
             folder = payload.folder,
@@ -53,7 +57,10 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(
             coverSize = cover?.size ?: 0,
             inside = payload.inside.value,
         )
-        writes.takeInEntriesOf(LocalTitleId(payload.type, payload.folder), cause = key)
+        writes.takeInEntriesOf(title, cause = key)
+        if (before?.cover_sha256 != cover?.sha256 || before?.inside != payload.inside.value) {
+            writes.localTitleChanged(title)
+        }
         return ApplyOutcome.Applied(null)
     }
 

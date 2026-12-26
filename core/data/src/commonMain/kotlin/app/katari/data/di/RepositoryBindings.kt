@@ -21,6 +21,7 @@ import tachiyomi.data.entry.EntryProgressRepositoryImpl
 import tachiyomi.data.entry.EntryRepositoryImpl
 import tachiyomi.data.entry.EntryTranslationLanguagesRepositoryImpl
 import tachiyomi.data.entry.IntroTimesMatchRepositoryImpl
+import tachiyomi.data.entry.LocalDownloadQueueRepositoryImpl
 import tachiyomi.data.entry.MediaMatchRepositoryImpl
 import tachiyomi.data.entry.MergedMemberExpansionRepositoryImpl
 import tachiyomi.data.entry.PlaybackPreferencesRepositoryImpl
@@ -54,6 +55,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.EntryTranslationLanguagesRepository
 import tachiyomi.domain.entry.repository.IntroTimesMatchRepository
+import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
 import tachiyomi.domain.entry.repository.MediaMatchRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
@@ -117,6 +119,9 @@ interface RepositoryBindings {
 
     @Binds
     val EntryChapterWorkQueueRepositoryImpl.entryChapterWorkQueueRepository: EntryChapterWorkQueueRepository
+
+    @Binds
+    val LocalDownloadQueueRepositoryImpl.localDownloadQueueRepository: LocalDownloadQueueRepository
 
     @Binds
     val ViewerSettingOverrideRepositoryImpl.viewerSettingOverrideRepository: ViewerSettingOverrideRepository

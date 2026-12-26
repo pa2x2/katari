@@ -29,6 +29,11 @@ fun rememberLocalFolderContents(loading: Boolean): LocalFolderContents? {
     return contents
 }
 
+/** Whether there is no title to list: none in the folders ([this]), and none on the sync server. */
+@Composable
+fun LocalFolderContents.hasNoTitles(): Boolean =
+    titleDirectories.isEmpty() && LocalAppUiGraph.current.localTitlePlaces.titles.isEmpty()
+
 /** Opens the website's page on how Local source's files have to be arranged. */
 @Composable
 fun localSourceGuide(): () -> Unit {

@@ -66,6 +66,12 @@ internal interface LocalWrites {
     /** The title of the local source the entry is; null for an entry of any other source. */
     suspend fun localTitle(entryId: Long): LocalTitleId?
 
+    /**
+     * Notes that another device changed [title], for the app to take in ([app.katari.sync.client.localsource.news.LocalTitleNews]);
+     * [newFile] is where the file lies that it added, null for any other change.
+     */
+    suspend fun localTitleChanged(title: LocalTitleId, newFile: String? = null)
+
     /** Writes the record [key] to the rows again as this device stores it, such as after its profile came back. */
     suspend fun reapply(key: String)
 

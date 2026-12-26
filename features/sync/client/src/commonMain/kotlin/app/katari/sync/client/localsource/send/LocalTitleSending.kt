@@ -18,6 +18,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -101,6 +102,13 @@ class LocalTitleSending(
             merge(handler.subscribeToList { sync_local_sourceQueries.unsentTitles() }, titles.changes())
                 .collect { news.trySend(Unit) }
         }
+        val synced = Channel<Unit>(Channel.CONFLATED)
+        launch {
+            runs.ends.filter { it == SyncOutcome.SYNCED }.collect {
+                synced.trySend(Unit)
+                news.trySend(Unit)
+            }
+        }
         // What a title was left with that couldn't go, and when to try that again
         val left = HashMap<UnsentTitles, Long>()
         var backoff = FIRST_BACKOFF
@@ -113,6 +121,7 @@ class LocalTitleSending(
             if (next == null) {
                 val wait = left.values.minOrNull()?.let { (it - now()).milliseconds } ?: Duration.INFINITE
                 withTimeoutOrNull(wait) { news.receive() }
+                if (synced.tryReceive().isSuccess) left.keys.removeAll(fittingNow())
                 continue
             }
             try {
@@ -135,6 +144,18 @@ class LocalTitleSending(
                 left[next] = now() + TRY_AGAIN.inWholeMilliseconds
             }
         }
+    }
+
+    /**
+     * The titles there is room for by now. Someone told their storage is full deletes something or asks for more, then
+     * syncs to see the rest go.
+     */
+    private suspend fun fittingNow(): Set<UnsentTitles> = try {
+        val fitting = uploads.fittingNow()
+        unsentTitles().filterTo(HashSet()) { LocalTitleId(it.type, it.folder) in fitting }
+    } catch (e: SyncFailure) {
+        logcat(LogPriority.INFO, e) { "How much room the server has isn't known" }
+        emptySet()
     }
 
     private suspend fun unsentTitles(): List<UnsentTitles> {

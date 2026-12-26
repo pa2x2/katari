@@ -5,12 +5,15 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.source.local.server.LocalTitleKey
+import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.title.LocalTitleFolders
 
 /** How many titles of the local source, and how much their files take. */
@@ -26,15 +29,22 @@ class LocalTitleSizes(
     private val handler: DatabaseHandler,
     private val titles: LocalLibraryTitles,
     private val folders: Lazy<LocalTitleFolders>,
+    private val places: LocalTitlePlaces,
 ) {
     fun onServer(): Flow<LocalTitlesSize> = handler.subscribeToOne { sync_local_sourceQueries.serverSize() }
         .map { LocalTitlesSize(it.titles.toInt(), it.bytes) }
         .distinctUntilChanged()
 
-    /** Of the titles in the libraries here, whether or not they are sent, as their folders are read. */
+    /**
+     * Of the titles in the libraries here that the person put on this device, whether or not they are sent, as their
+     * folders are read. What was downloaded doesn't count.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun byType(): Flow<Map<EntryType, LocalTitlesSize>> = titles.changes()
-        .map { titles -> titles.map { it.id }.distinct().groupBy { it.entryType } }
+    fun byType(): Flow<Map<EntryType, LocalTitlesSize>> = combine(titles.changes(), places.changes) { titles, _ ->
+        titles.map { it.id }.distinct()
+            .filter { id -> id.key?.let(places::hasOwnFiles) == true }
+            .groupBy { it.entryType }
+    }
         .distinctUntilChanged()
         .transformLatest { byType ->
             val sizes = EntryType.entries.associateWithTo(LinkedHashMap()) { type ->
@@ -49,7 +59,8 @@ class LocalTitleSizes(
         }
 
     private suspend fun sizeOf(type: EntryType, folder: String): Long = try {
-        folders.value.readFolder(type, folder)?.files.orEmpty().sumOf { it.size }
+        val downloaded = places.titles[LocalTitleKey(type, folder)]?.downloads().orEmpty().mapTo(HashSet()) { it.path }
+        folders.value.readFolder(type, folder)?.files.orEmpty().filter { it.path !in downloaded }.sumOf { it.size }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

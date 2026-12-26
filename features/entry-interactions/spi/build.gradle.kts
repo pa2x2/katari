@@ -29,6 +29,7 @@ kotlin {
                 implementation(projects.core.presentationCore)
                 implementation(projects.core.telemetry)
                 implementation(projects.features.entryUi)
+                implementation(projects.sources.sourceLocal)
                 implementation(libs.compose.multiplatform.foundation)
             }
         }

@@ -308,6 +308,8 @@ internal class StripViewer(
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
+    internal fun downloadTransitionChapter(chapter: ReaderChapter) = controller.downloadTransitionChapter(chapter)
+
     internal val sourceFixer get() = controller.sourceFixer
     internal val openLockedChapter get() = controller.openLockedChapter
 
@@ -315,7 +317,7 @@ internal class StripViewer(
 
     internal fun openFirstPage() = controller.moveToPageIndex(0)
 
-    internal val downloadManager get() = viewModel.downloadManager
+    internal val chapterFiles get() = viewModel.chapterFiles
 
     /** Whether the text features take a tap at ([x], [y]) in the window, as translate mode does. */
     internal fun onTextTap(x: Float, y: Float): Boolean = controller.textInteraction.onTap(x, y)

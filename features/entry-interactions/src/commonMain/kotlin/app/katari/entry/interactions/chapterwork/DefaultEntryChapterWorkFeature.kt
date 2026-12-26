@@ -24,6 +24,7 @@ import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
 import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.model.EntryRuleMode
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultEntryChapterWorkFeature(
@@ -41,13 +42,19 @@ internal class DefaultEntryChapterWorkFeature(
 ) : EntryChapterWorkFeature {
     override val kind: EntryChapterWorkKind = handler.kind
 
-    override fun isApplicable(type: EntryType): Boolean = type in applicableTypes
+    override val isOffered: Boolean get() = applicableTypes.isNotEmpty()
+
+    // Results are kept with the downloads, and those of local titles lie among the person's own files
+    override fun isApplicable(type: EntryType, sourceId: Long): Boolean =
+        type in applicableTypes && sourceId != LOCAL_SOURCE_ID
+
+    fun isApplicable(entry: Entry): Boolean = isApplicable(entry.type, entry.source)
 
     /** What [entry] chose for this kind's work on its new chapters. */
     suspend fun mode(entry: Entry): EntryRuleMode = modes.getByEntryId(entry.id)[kind.id] ?: EntryRuleMode.FOLLOW_RULES
 
     /** Whether this kind works on the new chapters automatic download fetches for [entry]. */
-    suspend fun worksOnNewChapters(entry: Entry): Boolean = isApplicable(entry.type) && worksOn(mode(entry))
+    suspend fun worksOnNewChapters(entry: Entry): Boolean = isApplicable(entry) && worksOn(mode(entry))
 
     /** Whether this kind works on new chapters of an entry that chose [mode]. */
     fun worksOn(mode: EntryRuleMode): Boolean = when (mode) {
@@ -79,7 +86,7 @@ internal class DefaultEntryChapterWorkFeature(
         }
 
     override fun observeStatuses(entry: Entry): Flow<Map<Long, EntryChapterWorkStatus>> {
-        if (!isApplicable(entry.type)) return flowOf(emptyMap())
+        if (!isApplicable(entry)) return flowOf(emptyMap())
         // Only downloaded chapters can have a result, and it goes when they do.
         val done = combine(
             chapters.getChaptersByEntryId(entry.id),
@@ -102,7 +109,7 @@ internal class DefaultEntryChapterWorkFeature(
      * caller queues; when [startNow] is set they go ahead of the rest of the queue.
      */
     suspend fun enqueue(entry: Entry, chapters: List<EntryChapter>, setup: String, startNow: Boolean) {
-        if (!isApplicable(entry.type) || chapters.isEmpty()) return
+        if (!isApplicable(entry) || chapters.isEmpty()) return
         val (downloaded, waiting) = chapters.partition { download.isDownloaded(entry, it) }
         mapOf(
             QueuedChapterWork.State.WaitingForDownload to waiting,
@@ -123,7 +130,7 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun enqueueWithCurrentSettings(entry: Entry, chapters: List<EntryChapter>) {
-        if (!isApplicable(entry.type)) return
+        if (!isApplicable(entry)) return
         chapters.groupBy(EntryChapter::language).forEach { (language, group) ->
             when (val setup = handler.currentSetup(entry, language)) {
                 is EntryChapterWorkSetup.Ready -> enqueue(entry, group, setup.setup, startNow = false)
@@ -201,7 +208,7 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun undoneDownloads(entry: Entry): List<EntryChapter> {
-        if (!isApplicable(entry.type)) return emptyList()
+        if (!isApplicable(entry)) return emptyList()
         val downloaded = chapters.getChaptersByEntryIdAwait(entry.id).filter { download.isDownloaded(entry, it) }
         val done = handler.doneChapters(entry, downloaded)
         val queued = repository.getAll().filter { it.kind == kind.id }.mapTo(HashSet()) { it.chapterId }
@@ -223,7 +230,7 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
-        if (!isApplicable(entry.type)) return
+        if (!isApplicable(entry)) return
         handler.deleteResults(entry, chapters)
     }
 

@@ -64,7 +64,7 @@ fun OtherDeviceUpdateReportContent(
         outcomeItems(summary)
         report.here?.let { here ->
             item(key = "header-here") {
-                RowGroupHeader(text = stringResource(MR.strings.library_update_report_this_device))
+                RowGroupHeader(text = stringResource(MR.strings.place_on_this_device))
             }
             item(key = "here") {
                 RowGroupItem(position = RowGroupPosition.Alone) {

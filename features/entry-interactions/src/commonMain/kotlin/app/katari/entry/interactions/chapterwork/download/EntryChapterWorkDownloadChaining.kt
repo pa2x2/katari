@@ -106,7 +106,11 @@ internal class EntryChapterWorkDownloadChaining(
                     repository.fail(item.workKind, item.chapterId, EntryChapterWorkFailure.DownloadMissing)
                 }
                 // A chapter that failed for want of its download is worked on once the user gets it downloaded.
-                EntryDownloadState.QUEUE, EntryDownloadState.DOWNLOADING, EntryDownloadState.DOWNLOADED ->
+                EntryDownloadState.QUEUE,
+                EntryDownloadState.DOWNLOADING,
+                EntryDownloadState.DOWNLOADED,
+                EntryDownloadState.KEPT,
+                ->
                     if (item.failedForDownload()) {
                         repository.setState(item.kind, item.chapterId, QueuedChapterWork.State.WaitingForDownload)
                     }

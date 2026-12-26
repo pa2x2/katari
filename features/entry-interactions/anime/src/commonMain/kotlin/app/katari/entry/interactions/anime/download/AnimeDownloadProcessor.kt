@@ -294,6 +294,7 @@ internal class AnimeDownloadProcessor(
     }
 
     override fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,

@@ -8,6 +8,7 @@ import app.katari.icons.materialsymbols.rounded.Fullscreen
 import app.katari.icons.materialsymbols.rounded.Newsmode
 import app.katari.icons.materialsymbols.rounded.PlayCircle
 import app.katari.icons.materialsymbols.rounded.Public
+import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.navigation.AppBar
@@ -17,9 +18,14 @@ import app.katari.presentation.kit.refresh.refreshAppBarAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** The picked titles, whose [count] takes the bar over while there are any. */
+internal class CatalogToolbarSelection(val count: Int, val onSelectAll: () -> Unit, val onCancel: () -> Unit)
+
 @Composable
 internal fun CatalogToolbar(
     title: String,
+    /** Null where titles can't be picked. */
+    selection: CatalogToolbarSelection?,
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
     displayAction: AppBar.Action,
@@ -36,6 +42,22 @@ internal fun CatalogToolbar(
     onRefresh: () -> Unit,
     refreshEnabled: Boolean,
 ) {
+    val selectAllAction = selection?.let {
+        AppBar.Action(
+            title = stringResource(MR.strings.action_select_all),
+            icon = MaterialSymbols.Rounded.SelectAll,
+            onClick = it.onSelectAll,
+        )
+    }
+    if (selection != null && selection.count > 0) {
+        AppBar(
+            title = title,
+            actionModeCounter = selection.count,
+            onCancelActionMode = selection.onCancel,
+            actionModeActions = { AppBarActions(listOfNotNull(selectAllAction)) },
+        )
+        return
+    }
     SearchAppBar(
         title = title,
         searchQuery = searchQuery,
@@ -57,6 +79,15 @@ internal fun CatalogToolbar(
                     }
                     add(displayAction)
                     add(refreshAppBarAction(onClick = onRefresh, enabled = refreshEnabled))
+                    selection?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.action_select_all),
+                                onClick = it.onSelectAll,
+                                icon = MaterialSymbols.Rounded.SelectAll,
+                            ),
+                        )
+                    }
                     onSaveSearch?.let {
                         add(
                             AppBar.OverflowAction(

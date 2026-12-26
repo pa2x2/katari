@@ -59,7 +59,7 @@ internal fun problemExplanation(
             }
         action is VideoProblemAction.OpenEntry -> stringResource(MR.strings.anime_problem_not_found_episode_list)
         fix is SourceFix.Settings -> stringResource(MR.strings.anime_problem_torrent_only_source_settings)
-        else -> stringResource(problem.cause.explanation)
+        else -> stringResource(problem.explanation)
     }
 }
 

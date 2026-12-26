@@ -141,7 +141,7 @@ data object UpdatesTab : Tab {
                         viewModel.canUseDownloadActions(selected) && selected.any {
                             it.update is UpdateItem.EntryUpdate &&
                                 it.downloadAvailable &&
-                                it.downloadStateProvider() != EntryDownloadState.DOWNLOADED
+                                !it.downloadStateProvider().isOnDevice
                         }
                     },
                     onDeleteClicked = {
@@ -235,7 +235,7 @@ data object UpdatesTab : Tab {
                 onDownloadChapter = viewModel::downloadChapters,
                 workOf = { item ->
                     val chapterId = (item.update as? UpdateItem.EntryUpdate)?.update?.chapterId
-                    viewModel.chapterWork.applicable(item.update.entryType).map { kind ->
+                    viewModel.chapterWork.applicable(item.update.entryType, item.update.sourceId).map { kind ->
                         val status = chapterId?.let { workStatuses.of(kind.presentation.feature.kind)[it] }
                         ChapterRowWork(kind.presentation, status) { action ->
                             viewModel.runChapterWork(item, kind, action)

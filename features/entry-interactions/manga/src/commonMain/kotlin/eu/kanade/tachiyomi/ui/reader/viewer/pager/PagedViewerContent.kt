@@ -254,10 +254,11 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                 Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
                     ViewerChapterTransition(
                         transition = item.transition,
-                        downloadManager = downloadManager,
+                        chapterFiles = chapterFiles,
                         displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
                         placement = ChapterTransitionPlacement.PAGER,
                         onRetry = ::requestTransitionChapterLoad,
+                        onDownload = ::downloadTransitionChapter,
                         sourceFixer = sourceFixer,
                         onOpenLockedChapter = openLockedChapter,
                     )

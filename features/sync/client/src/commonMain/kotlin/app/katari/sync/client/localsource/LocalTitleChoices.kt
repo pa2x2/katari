@@ -19,7 +19,7 @@ import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.data.DatabaseHandler
 
 /** Where the files of a title of the local source are kept, as the person chose. */
-data class LocalTitlePlace(
+data class LocalTitleChoice(
     val title: LocalTitleId,
     /** Whether this device sends its files, by the choice made for the title or else for its type. */
     val isSent: Boolean,
@@ -44,14 +44,14 @@ class LocalTitleChoices(
     }
 
     /** Where the title of the entry [entryId] is kept; null for one that never leaves, or isn't in the library. */
-    fun placeOf(entryId: Long): Flow<LocalTitlePlace?> = combine(
+    fun placeOf(entryId: Long): Flow<LocalTitleChoice?> = combine(
         handler.subscribeToOneOrNull { sync_local_sourceQueries.titlePlace(entryId) },
         preferences.choicesChanges(),
         preferences.localTypesKept.changes(),
     ) { row, choices, typesKept ->
         if (row == null || !choices.syncs(DataGroup.LOCAL_SOURCE)) return@combine null
         val title = LocalTitleId(row.type, row.folder)
-        LocalTitlePlace(title, isSent = row.on_server ?: (title.entryType?.name !in typesKept), isOnServer = row.kept)
+        LocalTitleChoice(title, isSent = row.on_server ?: (title.entryType?.name !in typesKept), isOnServer = row.kept)
     }.distinctUntilChanged()
 
     /** Sends [title] whatever its type does, and again when it was taken off the server. */

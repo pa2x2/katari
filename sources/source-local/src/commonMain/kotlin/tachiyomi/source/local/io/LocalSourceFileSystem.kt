@@ -42,6 +42,10 @@ class LocalSourceFileSystem(
             ?.takeIf { it.isDirectory }
     }
 
+    /** The same, made where there is none; null where the storage can't be written to. */
+    fun createTitleDirectory(type: EntryType, url: String): StorageFile? =
+        storageManager.getLocalSourceDirectory(type)?.createDirectory(url)
+
     /**
      * The file at [path] in the title's [directory], null where there is none.
      *

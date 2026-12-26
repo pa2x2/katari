@@ -16,6 +16,7 @@ import app.katari.enhancement.ui.preset.displayName
 import app.katari.enhancement.ui.preset.nameFrom
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.viewer.arrival.text
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
@@ -101,7 +102,8 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     var episodePickerVisible by remember(failedEpisodeId) { mutableStateOf(false) }
     val switchingLabel = when {
         episodeChange is VideoPlayerViewModel.EpisodeChange.Loading ->
-            stringResource(MR.strings.anime_playback_loading_episode, episodeChange.episodeName)
+            episodeChange.arrival?.let { episodeChange.episodeName + " · " + it.text() }
+                ?: stringResource(MR.strings.anime_playback_loading_episode, episodeChange.episodeName)
         current.isSourceSwitching -> stringResource(MR.strings.anime_playback_switching_source)
         else -> null
     }

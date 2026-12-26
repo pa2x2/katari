@@ -20,9 +20,12 @@ import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.details.LocalTitleDetailsReader
+import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.server.LocalTitlePlaces
+import tachiyomi.source.local.server.ServerTitles
 import tachiyomi.source.local.title.LocalTitleFolders
 
 /** The sources the app has: those of its extensions and the local source, whose folders sync reads as well. */
@@ -52,6 +55,8 @@ object SourceManagerBindings {
     fun localSource(
         context: PlatformContext,
         fileSystem: LocalSourceFileSystem,
+        serverTitles: ServerTitles,
+        places: LocalTitlePlaces,
         coverManager: LocalCoverManager,
         chapterCovers: LocalChapterCovers,
         archives: ArchiveOpener,
@@ -61,6 +66,8 @@ object SourceManagerBindings {
         typePresentation: Lazy<EntryTypePresentationFeature>,
     ): LocalSource = LocalSource(
         fileSystem = fileSystem,
+        server = serverTitles,
+        places = places,
         coverManager = coverManager,
         chapterCovers = chapterCovers,
         archives = archives,
@@ -73,4 +80,7 @@ object SourceManagerBindings {
 
     @Provides
     fun localTitleFolders(source: LocalSource): LocalTitleFolders = source
+
+    @Provides
+    fun localChapterFiles(source: LocalSource): LocalChapterFiles = source
 }

@@ -2,6 +2,7 @@ package app.katari.sync.client.localsource.check
 
 import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.file.LocalFileContents
+import app.katari.sync.client.localsource.file.describes
 import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.protocol.device.DeviceId
 import dev.zacsweers.metro.Inject
@@ -18,7 +19,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import app.katari.sync.data.Sync_local_source_copies as Copy
 
 /**
  * Compares the folder of a title on this device with what the account has of it, and records what is new or changed
@@ -39,6 +39,10 @@ class LocalTitleCheck(
      */
     suspend fun check(title: LocalTitleId, device: DeviceId, onRecorded: () -> Unit): Duration {
         val type = title.entryType ?: return REGULARLY
+        handler.await { sync_local_sourceQueries.agreeOnCopies() }
+        // Before the folder: a file downloaded meanwhile is then one more of the folder's, not one that went away
+        val known = handler.awaitList { sync_local_sourceQueries.copies(title.type, title.folder) }
+            .associateBy { it.path }
         val folder = readFolder(title) ?: return LATER
         var next = REGULARLY
         fun again(wait: Duration) {
@@ -50,9 +54,6 @@ class LocalTitleCheck(
             if (!insides.record(title, type, folder)) again(COVER_WAITS)
             onRecorded()
         }
-        handler.await { sync_local_sourceQueries.agreeOnCopies() }
-        val known = handler.awaitList { sync_local_sourceQueries.copies(title.type, title.folder) }
-            .associateBy { it.path }
         val listed = folder.files.filter { it.size > 0 }
         val paths = listed.mapTo(HashSet()) { it.path }
         val missing = known.values.filter { it.path !in paths }
@@ -121,9 +122,6 @@ class LocalTitleCheck(
         }
         return content
     }
-
-    private fun Copy.describes(file: LocalTitleFile): Boolean =
-        disk_size == file.size && modified_at == file.modifiedAt && is_picture_folder == file.isPictureFolder
 
     /** So a title with many files, or large ones, is there for other devices before all of it was read here. */
     private fun List<LocalTitleFile>.inBatches(): List<List<LocalTitleFile>> {

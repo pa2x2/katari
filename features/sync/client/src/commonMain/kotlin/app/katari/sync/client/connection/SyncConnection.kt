@@ -174,6 +174,7 @@ class SyncConnection(
         sync_local_sourceQueries.clearTitles()
         sync_local_sourceQueries.clearFiles()
         sync_local_sourceQueries.clearCopies()
+        sync_local_sourceQueries.clearNews()
         sync_local_sourceQueries.clearTouched()
         sync_local_sourceQueries.checkAllAgain()
     }

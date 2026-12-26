@@ -35,7 +35,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 /**
  * A scrolling row of options drawn as one connected group of toggle buttons, such as the library's content types. The
  * selected option rounds out into a pill and carries a check. The row scrolls the selected option into view when it
- * changes elsewhere, such as by swiping the pages it picks between.
+ * changes elsewhere, such as by swiping the pages it picks between. A row under others that start elsewhere, such as a
+ * catalogue's listings, takes their margin as [contentPadding].
  */
 @Composable
 fun <T> ConnectedToggleRow(
@@ -45,6 +46,7 @@ fun <T> ConnectedToggleRow(
     onClick: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = KatariTheme.spacing.l),
 ) {
     val listState = rememberLazyListState()
     val selectedIndex = options.indexOfFirst(selected)
@@ -56,7 +58,7 @@ fun <T> ConnectedToggleRow(
             LazyRow(
                 modifier = rowModifier.fadeScrolledEdges(listState, Orientation.Horizontal),
                 state = listState,
-                contentPadding = PaddingValues(horizontal = KatariTheme.spacing.l),
+                contentPadding = contentPadding,
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
                 itemsIndexed(options, key = { _, option -> key(option) }) { index, option ->

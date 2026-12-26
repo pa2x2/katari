@@ -18,6 +18,7 @@ import app.katari.entry.interactions.anime.stream.resolveDeferredStream
 import app.katari.entry.interactions.anime.stream.retryingOnReplacement
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.runtime.usage.waitingOnSource
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
@@ -328,6 +329,9 @@ internal class ResolveVideoStream(
         data object PickNotOffered : Reason
 
         data class StreamFetchFailed(val cause: Throwable) : Reason
+
+        /** The file of the person's own episode is only on the sync server, and [explanation] says why it didn't come. */
+        data class FileNotHere(val explanation: StringResource) : Reason
     }
 
     private fun tryDownloadedPlayback(

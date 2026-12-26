@@ -154,6 +154,7 @@ internal class BookDownloadProcessor(
     }
 
     override fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,

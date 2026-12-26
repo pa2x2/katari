@@ -63,7 +63,7 @@ internal class DefaultEntrySourceRefreshFeature(
                 updateReport.recordRefreshed(request.entry.id, System.currentTimeMillis(), result.insertedChildren.size)
             }
             if (request.manual && result.insertedChildren.isNotEmpty()) {
-                val _ = automaticDownloads().downloadAfterEntryRefresh(request.entry, result.insertedChildren)
+                val _ = automaticDownloads().downloadNew(request.entry, result.insertedChildren)
             }
             result
         } catch (error: CancellationException) {

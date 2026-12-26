@@ -31,6 +31,7 @@ import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryActionRow
 import eu.kanade.presentation.entry.components.EntryToolbar
 import eu.kanade.presentation.entry.components.entryChapterLock
+import eu.kanade.presentation.entry.components.entryChapterPlace
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
@@ -154,6 +155,9 @@ internal fun SingleTitleScreen(
                 SingleTitleHeader(
                     entry = entry,
                     chapter = chapter?.chapter,
+                    note = chapter?.let { only ->
+                        only.chapter.note ?: entryChapterPlace(only) { downloadProgressProvider(only.id) }
+                    },
                     lock = lock,
                     progress = progress,
                     finishedAt = activity?.lastCompletionAtEpochMillis,

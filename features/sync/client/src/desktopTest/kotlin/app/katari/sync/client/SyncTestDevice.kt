@@ -70,6 +70,9 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         SettingsCapture(handler, preferences.profiles, preferences.sourceFiles, preferences.reads)
     val files = TestFileStore(file.resolveSibling("${file.nameWithoutExtension}-files"), scope)
     val ownedFiles = OwnedFiles(files)
+
+    /** The folders of this device's local source. */
+    val titleFolders = TestTitleFolders(file.resolveSibling("${file.nameWithoutExtension}-storage"), scope)
     val syncPreferences = SyncPreferences(preferences.profiles)
     val fileCapture = FileCapture(handler, ownedFiles, syncPreferences)
 

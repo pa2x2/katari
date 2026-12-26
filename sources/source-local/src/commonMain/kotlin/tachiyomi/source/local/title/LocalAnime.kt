@@ -15,40 +15,42 @@ import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
-import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.i18n.*
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.server.ServerTitleFile
+import tachiyomi.source.local.server.ServerTitles
 
 /** Anime and films: each video file is an episode. */
 internal class LocalAnime(
     fileSystem: LocalSourceFileSystem,
+    server: ServerTitles,
     coverManager: LocalCoverManager,
     detailsReader: LocalTitleDetailsReader,
     localize: (StringResource) -> String,
-) : LocalTitles(EntryType.ANIME, fileSystem, coverManager, detailsReader, localize) {
+) : LocalTitles(EntryType.ANIME, fileSystem, server, coverManager, detailsReader, localize) {
 
-    override fun getMedia(chapterUrl: String): EntryMedia? {
+    override suspend fun getMedia(chapterUrl: String): EntryMedia? {
         val place = chapterPlace(type, chapterUrl) ?: return null
-        val directory = fileSystem.getTitleDirectory(type, place.titleFolder) ?: return null
-        val path = place.path
         // A comic's chapter has the same kind of address, and its title may be named as an anime is
-        if (!isChapterFile(type, path)) return null
-        val video = fileSystem.findFile(directory, path)
-            ?.takeIf { !it.isDirectory }
+        if (!isChapterFile(type, place.path)) return null
+        val path = place.path
+        val title = find(place.titleFolder)
+        if (title.isNowhere) return null
+        val video = title.folder.find(path)
+            ?.takeUnless { it.isFolder }
+            ?.stored
             ?: throw Exception(localize(MR.strings.local_episode_missing).format(path))
 
-        val listed = detailsReader.read(directory)?.chapters?.find { it.file == path }
-        val folder = path.substringBeforeLast('/', "").ifEmpty { null }
-            ?.let { fileSystem.findFile(directory, it) }
-            ?: directory
-        val subtitles = listed?.subtitles?.let { listedTracks(directory, it, ::isSubtitleFile) }
-            ?: findTracks(folder, video, ::isSubtitleFile)
-        val audioTracks = listed?.audio?.let { listedTracks(directory, it, ::isAudioFile) }
-            ?: findTracks(folder, video, ::isAudioFile)
+        val listed = detailsReader.read(title)?.chapters?.find { it.file == path }
+        val folder = title.folder.findFolderOf(path)?.stored?.file
+        val subtitles = listed?.subtitles?.let { listedTracks(title, it, ::isSubtitleFile) }
+            ?: findTracks(folder, video.name, ::isSubtitleFile)
+        val audioTracks = listed?.audio?.let { listedTracks(title, it, ::isAudioFile) }
+            ?: findTracks(folder, video.name, ::isAudioFile)
         val stream = VideoStream(
-            request = VideoRequest(video.uri),
+            request = VideoRequest(video.file.uri),
             label = localize(MR.strings.local_source),
             type = VideoStreamType.PROGRESSIVE,
             subtitles = subtitles
@@ -74,13 +76,28 @@ internal class LocalAnime(
         return EntryMedia.Playback(PlaybackDescriptor(streams = listOf(stream)))
     }
 
+    override fun companionsOf(
+        path: String,
+        listed: LocalTitleDetails.Chapter?,
+        files: List<ServerTitleFile>,
+    ): Set<String> {
+        val videoName = path.substringBeforeLast('.')
+        val named = files.map { it.path }
+            // Without looking closer at the tracks of every other episode
+            .filter { it.startsWith(videoName, ignoreCase = true) && (isSubtitleFile(it) || isAudioFile(it)) }
+            .filter { TrackLabel.of(it, path) != null }
+        val tracks = listed?.subtitles.orEmpty() + listed?.audio.orEmpty()
+        return super.companionsOf(path, listed, files) + named + tracks.map { it.file }
+    }
+
+    /** The [tracks] that are here: those only the server has come with the episode's video. */
     private fun listedTracks(
-        directory: StorageFile,
+        title: LocalTitle,
         tracks: List<LocalTitleDetails.Track>,
         isTrack: (String) -> Boolean,
     ): List<LocalTrackFile> = tracks.mapNotNull { track ->
-        detailsReader.findListed(directory, track.file) {
-            isTrack(it.name.orEmpty()) && !it.isDirectory
-        }?.let { LocalTrackFile(it, TrackLabel(track.language, track.name)) }
+        detailsReader.findListed(title, track.file) { isTrack(it.name) && !it.isFolder }
+            ?.stored
+            ?.let { LocalTrackFile(it.file, TrackLabel(track.language, track.name)) }
     }
 }

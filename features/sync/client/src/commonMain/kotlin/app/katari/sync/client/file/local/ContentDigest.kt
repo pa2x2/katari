@@ -2,6 +2,7 @@ package app.katari.sync.client.file.local
 
 import app.katari.sync.client.payload.SyncedFile
 import java.io.File
+import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 
@@ -22,8 +23,10 @@ internal class ContentDigest : OutputStream() {
 }
 
 /** The content of [file]. */
-internal fun contentOf(file: File): SyncedFile = ContentDigest().also { digest ->
-    file.inputStream().use { it.copyTo(digest, READ_BYTES) }
-}.content()
+internal fun contentOf(file: File): SyncedFile = file.inputStream().use(::contentOf)
+
+/** What [input] gives. */
+internal fun contentOf(input: InputStream): SyncedFile =
+    ContentDigest().also { val _ = input.copyTo(it, READ_BYTES) }.content()
 
 internal const val READ_BYTES = 64 * 1024

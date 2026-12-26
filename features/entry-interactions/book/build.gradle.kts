@@ -42,6 +42,7 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.features.language.api)
                 implementation(projects.core.presentationCore)
+                implementation(projects.sources.sourceLocal)
                 // The automatic translation setting asks the translation host whether an engine is ready.
                 implementation(projects.features.translation.api)
                 implementation(projects.features.translation.ui)

@@ -18,6 +18,8 @@ import tachiyomi.data.DatabaseHandler
 data class HeldFiles(
     /** That don't fit in what the account can store. */
     val withoutRoom: Int,
+    /** The size of the smallest of [withoutRoom], the first to fit once there is room; null when there are none. */
+    val smallestWithoutRoom: Long?,
     /** That the server, or a proxy in front of it, takes no file as large as. */
     val tooLarge: Int,
     val bytes: Long,
@@ -88,6 +90,12 @@ class LocalSendingProgress(
         sentOfCurrent.value = 0
         sentBefore.update { it + bytes }
     }
+
+    /** The titles with a file that fits in [room] now, though it didn't when it was tried. */
+    internal fun fitting(room: Long): Set<LocalTitleId> =
+        held.value.filterValues { files -> files.smallestWithoutRoom?.let { it <= room } == true }.keys
+
+    internal fun lacksRoom(): Boolean = held.value.values.any { it.withoutRoom > 0 }
 
     internal fun hold(title: LocalTitleId, files: HeldFiles?) =
         held.update { if (files == null) it - title else it + (title to files) }

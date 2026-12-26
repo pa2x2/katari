@@ -5,6 +5,7 @@ import app.katari.sync.client.file.local.contentOf
 import app.katari.sync.client.file.local.stored
 import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.server.SyncServerClient
+import app.katari.sync.client.server.asDownloadTarget
 import app.katari.sync.protocol.file.FileReference
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,7 @@ class FileDownloads(private val directories: AppPrivateDirectories) {
     suspend fun download(client: SyncServerClient, file: FileReference, use: suspend (File) -> Unit): DownloadResult {
         val target = withContext(Dispatchers.IO) { File(folder().apply { mkdirs() }, file.partName) }
         val result = when {
-            !client.downloadFile(file, target) -> DownloadResult.NOT_ON_SERVER
+            !client.downloadFile(file, target.asDownloadTarget()) -> DownloadResult.NOT_ON_SERVER
             withContext(Dispatchers.IO) { contentOf(target) } != SyncedFile(file.sha256, file.size) ->
                 DownloadResult.DAMAGED
             else -> DownloadResult.DOWNLOADED

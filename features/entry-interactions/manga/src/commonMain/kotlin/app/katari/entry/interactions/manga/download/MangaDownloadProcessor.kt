@@ -186,6 +186,7 @@ internal class MangaDownloadProcessor(
     }
 
     override fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,

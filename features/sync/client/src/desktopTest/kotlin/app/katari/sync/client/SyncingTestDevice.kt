@@ -14,6 +14,7 @@ import app.katari.sync.client.account.JoinResult
 import app.katari.sync.client.account.SyncAccount
 import app.katari.sync.client.arrival.SettingArrivals
 import app.katari.sync.client.capture.SyncCapture
+import app.katari.sync.client.connection.AccountServer
 import app.katari.sync.client.connection.DeviceNaming
 import app.katari.sync.client.connection.DeviceTokenStore
 import app.katari.sync.client.connection.SyncConnection
@@ -41,7 +42,13 @@ import app.katari.sync.client.localsource.LocalTitleChoices
 import app.katari.sync.client.localsource.check.LocalFileRecords
 import app.katari.sync.client.localsource.check.LocalTitleCheck
 import app.katari.sync.client.localsource.check.LocalTitleInsides
+import app.katari.sync.client.localsource.download.LocalFileDownloads
+import app.katari.sync.client.localsource.download.LocalFileLocks
+import app.katari.sync.client.localsource.download.LocalFileParts
+import app.katari.sync.client.localsource.download.LocalFileRemoval
+import app.katari.sync.client.localsource.download.LocalFileUpdates
 import app.katari.sync.client.localsource.file.LocalFileContents
+import app.katari.sync.client.localsource.news.LocalTitleNews
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.localsource.send.LocalTitleSending
@@ -213,21 +220,32 @@ internal class SyncingTestDevice(
         existingRows,
     )
 
-    /** The folders of this device's local source, beside its database. */
-    val folders = TestTitleFolders(file.resolveSibling("${file.nameWithoutExtension}-local"))
+    val folders get() = local.titleFolders
+    private val accountServer = AccountServer(connection, clients)
     private val libraryTitles = LocalLibraryTitles(local.handler, preferences)
-    private val localProgress = LocalSendingProgress(local.handler, libraryTitles, fileRule)
+    val localProgress = LocalSendingProgress(local.handler, libraryTitles, fileRule)
     private val fileContents = LocalFileContents(local.files.directories)
     private val localUploads = LocalTitleUploads(
         local.handler,
         local.writing,
-        connection,
-        clients,
+        accountServer,
         fileRule,
         lazyOf(folders),
         fileContents,
         localProgress,
     )
+    private val fileLocks = LocalFileLocks()
+    private val fileParts = LocalFileParts(
+        local.handler,
+        accountServer,
+        fileContents,
+        folders.storage,
+        folders.fileSystem,
+        local.files.directories,
+    )
+    val localDownloads =
+        LocalFileDownloads(local.handler, folders.storage, folders.fileSystem, fileParts, fileLocks)
+    val localRemoval = LocalFileRemoval(local.handler, folders.fileSystem, fileParts, fileLocks)
     private val titleCheck = LocalTitleCheck(
         local.handler,
         lazyOf(folders),
@@ -284,6 +302,8 @@ internal class SyncingTestDevice(
             runs,
             localProgress,
         ),
+        LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, fileRule),
+        LocalTitleNews(local.handler) { emptySet() },
         localProgress,
         network,
     )

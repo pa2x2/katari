@@ -12,6 +12,7 @@ import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,9 @@ internal class BookReaderHostController(
     /** The step opening is on while [state] is null; null until the first step reports. */
     var progress by mutableStateOf<BookOpeningProgress?>(null)
         private set
+
+    /** Asked before the chapter downloads on a network that costs the person. */
+    val downloadQuestion = ChapterDownloadQuestion()
 
     private var launchJob: Job? = null
     private var retrySelection: BookReaderHostState.ReaderSelected? = null
@@ -79,7 +83,9 @@ internal class BookReaderHostController(
             return
         }
         runStartup(retrySelection = null) {
-            val resolved = dependencies.hostResolver.resolve(request.entryId, request.chapterId) { progress = it }
+            val resolved = dependencies.hostResolver.resolve(request.entryId, request.chapterId, downloadQuestion) {
+                progress = it
+            }
             when (resolved) {
                 is BookReaderHostState.ReaderSelected -> openSelected(resolved)
                 else -> state = resolved

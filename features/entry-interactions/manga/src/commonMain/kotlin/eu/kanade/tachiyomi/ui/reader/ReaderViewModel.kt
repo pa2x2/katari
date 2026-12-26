@@ -14,7 +14,6 @@ import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
-import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
@@ -58,6 +57,9 @@ import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
 import app.katari.entry.translation.ui.setup.EntryTranslateGroup
@@ -95,13 +97,13 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapterGroup
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
-import eu.kanade.tachiyomi.ui.reader.model.filterDownloaded
 import eu.kanade.tachiyomi.ui.reader.model.ref
 import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.unref
 import eu.kanade.tachiyomi.ui.reader.navigation.ChapterOpenException
 import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
+import eu.kanade.tachiyomi.ui.reader.navigation.ReaderChapterFiles
 import eu.kanade.tachiyomi.ui.reader.progress.ChapterReadingTracker
 import eu.kanade.tachiyomi.ui.reader.progress.PageReading
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
@@ -212,9 +214,8 @@ internal class ReaderViewModel(
     private val customCoverWriter: EntryCustomCoverWriter,
     private val mediaSession: MangaMediaSessionProcessor,
     private val appScope: CoroutineScope,
-    val downloadManager: DownloadManager,
+    private val downloadManager: DownloadManager,
     private val downloadMaintenance: EntryDownloadMaintenanceFeature,
-    private val downloadCache: DownloadCache,
     private val pageSessionLoader: ReaderPageSessionLoader,
     private val chapterTranslationStore: MangaChapterTranslationStore,
     chapterEnhancementStore: MangaChapterEnhancementStore,
@@ -241,11 +242,17 @@ internal class ReaderViewModel(
     videoEngine: VideoEngine,
     musicFocus: ReaderMusicFocus,
     singleTitles: ViewedSingleTitles,
+    private val chapterArrivals: ChapterArrivals,
 ) : ViewModel() {
 
     val singleTitle = singleTitles.start(viewModelScope)
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
+
+    val chapterFiles = ReaderChapterFiles(downloadManager, chapterArrivals)
+
+    /** Asked before a chapter the person opens downloads on a network that costs them. */
+    val downloadQuestion = ChapterDownloadQuestion()
 
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
@@ -512,15 +519,7 @@ internal class ReaderViewModel(
                 val filters = EntryChapterFilters(manga, libraryPreferences.downloadedOnly.get())
                 val shownIds = if (readerSettings.skipFiltered.effectiveValue) {
                     filters.shownIds(chapters, reading) { chapter ->
-                        val chapterManga = mangaById[chapter.entryId] ?: manga
-                        chapterManga.source == LocalSource.ID ||
-                            downloadManager.isChapterDownloaded(
-                                chapter.name,
-                                chapter.scanlator,
-                                chapter.url,
-                                chapterManga.downloadFolderTitle,
-                                chapterManga.source,
-                            )
+                        chapterFiles.isHere(mangaById[chapter.entryId] ?: manga, chapter)
                     }
                 } else {
                     null
@@ -549,7 +548,7 @@ internal class ReaderViewModel(
             }
             .run {
                 if (libraryPreferences.downloadedOnly.get()) {
-                    filterDownloaded(mangaById.filterValues { it != null }.mapValues { it.value!! }, downloadCache)
+                    filter { chapter -> mangaById[chapter.entryId]?.let { chapterFiles.isHere(it, chapter) } == true }
                 } else {
                     this
                 }
@@ -660,7 +659,7 @@ internal class ReaderViewModel(
                     if (!sourceManager.isInitialized.value) showStartupStep(ReaderStartupStep.LoadingExtensions)
                     sourceManager.isInitialized.first { it }
                     installViewerSettingBindings(entry)
-                    pageSessionLoader.chapterLoader(appContext, entry).also { loader = it }
+                    pageSessionLoader.chapterLoader(appContext, entry, chapterArrivals).also { loader = it }
                 }
                 if (chapterList.isEmpty()) {
                     chapterList = loadChapterList(checkNotNull(manga))
@@ -671,7 +670,7 @@ internal class ReaderViewModel(
                         message = "Requested chapter of id $chapterId not found in chapter list",
                         canRetry = false,
                     )
-                val _ = loadChapter(activeLoader, requestedChapter, onStep = ::showStartupStep)
+                val _ = loadChapter(activeLoader, requestedChapter, downloadQuestion, onStep = ::showStartupStep)
                 mutableState.update { it.copy(startupState = ReaderStartupState.Ready) }
             } catch (e: Throwable) {
                 if (e is CancellationException) {
@@ -700,10 +699,11 @@ internal class ReaderViewModel(
     private suspend fun loadChapter(
         loader: ChapterLoader,
         chapter: ReaderChapter,
+        consent: ChapterDownloadConsent,
         pageIndex: Int? = null,
         onStep: (ReaderStartupStep) -> Unit = {},
     ): ViewerChapters {
-        loader.loadChapter(chapter, onStep)
+        loader.loadChapter(chapter, consent, onStep)
 
         if (initialPageIndexPending && chapterPageIndex >= 0) {
             chapter.requestedPage = chapterPageIndex
@@ -782,7 +782,8 @@ internal class ReaderViewModel(
             recordTimeRead(readingClock.lap())
 
             try {
-                val _ = loadChapter(loader, chapter)
+                // Its pages were read to get here, so nothing is left to download
+                val _ = loadChapter(loader, chapter, ChapterDownloadConsent.NOT_ASKED)
             } catch (e: Throwable) {
                 if (e is CancellationException) {
                     throw e
@@ -806,13 +807,15 @@ internal class ReaderViewModel(
         mutableState.update { it.copy(isLoadingAdjacentChapter = true) }
         try {
             withIOContext {
-                loadChapter(loader, chapter, pageIndex)
+                loadChapter(loader, chapter, downloadQuestion, pageIndex)
             }
             return chapter.requestedPage
         } catch (e: Throwable) {
             if (e is CancellationException) {
                 throw e
             }
+            // They said no a moment ago
+            if ((e as? ReaderLoadException)?.neededDownload != null) return null
             logcat(LogPriority.ERROR, e)
             val failed = appContext.stringResource(MR.strings.open_failed_named, chapter.chapter.name)
             val canRetry = (e as? ReaderLoadException)?.canRetry ?: true
@@ -822,10 +825,14 @@ internal class ReaderViewModel(
         }
     }
 
-    /** Loads a destination after its chapter transition becomes active or its failure is retried. */
+    /**
+     * Loads a destination after its chapter transition becomes active or its failure is retried. One that has to be
+     * downloaded where that costs the person fails, and its transition offers the download, which gives [consent].
+     */
     suspend fun loadChapterForTransition(
         chapter: ReaderChapter,
         preloadImages: Boolean = false,
+        consent: ChapterDownloadConsent = ChapterDownloadConsent.NOT_ASKED,
     ) {
         if (chapter.state is ReaderChapter.State.Loaded) {
             if (preloadImages) preloadFirstChapterImages(chapter)
@@ -841,15 +848,8 @@ internal class ReaderViewModel(
 
         if (chapter.pageLoader?.isLocal == false) {
             val chapterManga = chapter.manga ?: manga ?: return
-            val dbChapter = chapter.chapter
-            val isDownloaded = downloadManager.isChapterDownloaded(
-                dbChapter.name,
-                dbChapter.scanlators.joinedScanlators(),
-                dbChapter.url,
-                chapterManga.downloadFolderTitle,
-                chapterManga.source,
-                skipCache = true,
-            )
+            val file = chapter.chapter.toDomainChapter()?.toEntryChapter() ?: return
+            val isDownloaded = chapterFiles.isHere(chapterManga, file, skipCache = true)
             if (isDownloaded) {
                 chapter.state = ReaderChapter.State.Wait
             }
@@ -862,7 +862,7 @@ internal class ReaderViewModel(
         val loader = loader ?: return
         try {
             logcat { "Loading transition destination ${chapter.chapter.url}" }
-            loader.loadChapter(chapter)
+            loader.loadChapter(chapter, consent)
             if (preloadImages) preloadFirstChapterImages(chapter)
         } catch (e: Throwable) {
             if (e is CancellationException) {

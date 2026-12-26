@@ -8,5 +8,5 @@ internal class DefaultEntryEnhanceFeature(
     private val enhance: EntryEnhanceInteraction,
 ) : EntryEnhanceFeature, EntryChapterWorkFeature by work {
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation? =
-        if (isApplicable(entry.type)) enhance.prepare(entry) else null
+        if (isApplicable(entry.type, entry.source)) enhance.prepare(entry) else null
 }

@@ -48,6 +48,12 @@ class GlobalSourcePreferences(
         emptySet(),
     )
 
+    /**
+     * Epoch milliseconds when Local source's list was last left, which tells the titles the sync server got since; 0 until
+     * it was.
+     */
+    val localTitlesSeenAt = preferenceStore.getLong(Preference.appStateKey("local_titles_seen_at"), 0L)
+
     /** Package names of extensions the account's other devices uninstalled that are never to be suggested here. */
     val declinedOtherDeviceUninstalls = preferenceStore.getStringSet(
         Preference.appStateKey("declined_other_device_uninstalls"),

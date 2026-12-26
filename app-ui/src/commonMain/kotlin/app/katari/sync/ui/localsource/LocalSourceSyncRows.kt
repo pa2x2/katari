@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -73,7 +74,7 @@ private fun typeRow(
 
 @Composable
 private fun onServerGroup(use: LocalSourceUse) = Preference.PreferenceGroup(
-    title = stringResource(MR.strings.sync_local_source_on_server),
+    title = stringResource(MR.strings.place_on_server),
     preferenceItems = listOfNotNull(
         use.onServer?.let { size ->
             row("titles") {
@@ -92,7 +93,11 @@ private fun onServerGroup(use: LocalSourceUse) = Preference.PreferenceGroup(
 
 @Composable
 private fun SendingRow(sending: LocalSending) {
-    val amount = stringResource(MR.strings.amount_of_total, fileSize(sending.sentBytes), fileSize(sending.totalBytes))
+    val amount = stringResource(
+        MR.strings.amount_of_total,
+        shortFileSize(sending.sentBytes),
+        shortFileSize(sending.totalBytes),
+    )
     val waits = if (sending.waitsForWifi) stringResource(platformPresentation.waitsForUnmeteredLabel) else null
     SettingsRow(
         title = pluralStringResource(MR.plurals.sync_local_source_sending, sending.titles, sending.titles),

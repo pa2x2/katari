@@ -28,7 +28,6 @@ import tachiyomi.domain.entry.service.SectionExpansion
 import tachiyomi.domain.entry.service.chapterProgress
 import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.isSourceMergedShow
-import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 /** What an entry's chapter list is empty because of, though the entry has chapters. */
 enum class ChapterListEmptiedBy {
@@ -209,8 +208,8 @@ internal fun buildChapterPresentation(
     val emptiedBy = when {
         chapters.isEmpty() || filteredChapters.isNotEmpty() -> null
         unfilteredChapters.isEmpty() -> ChapterListEmptiedBy.GroupsOrLanguages
-        downloadedOnly && entry.source != LOCAL_SOURCE_ID &&
-            unfilteredChapters.none(EntryChapterList.Item::isDownloaded) -> ChapterListEmptiedBy.DownloadedOnly
+        downloadedOnly && unfilteredChapters.none(EntryChapterList.Item::isDownloaded) ->
+            ChapterListEmptiedBy.DownloadedOnly
         else -> ChapterListEmptiedBy.Filters
     }
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
@@ -410,16 +409,7 @@ internal fun List<EntryChapterList.Item>.applyFilters(
 ): List<EntryChapterList.Item> {
     val filters = EntryChapterFilters(entry, downloadedOnly, now)
     if (!filters.active) return this
-    val isLocalEntry = entry.source == LOCAL_SOURCE_ID
-    val downloadedIds = if (isLocalEntry) {
-        null
-    } else {
-        filter(EntryChapterList.Item::isDownloaded).mapTo(hashSetOf()) {
-            it.id
-        }
-    }
-    val shownIds = filters.shownIds(map(EntryChapterList.Item::chapter), reading) { chapter ->
-        downloadedIds == null || chapter.id in downloadedIds
-    }
+    val downloadedIds = filter(EntryChapterList.Item::isDownloaded).mapTo(hashSetOf()) { it.id }
+    val shownIds = filters.shownIds(map(EntryChapterList.Item::chapter), reading) { it.id in downloadedIds }
     return filter { it.id in shownIds }
 }

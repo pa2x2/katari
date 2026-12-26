@@ -7,6 +7,7 @@ import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadRequest
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
@@ -54,6 +55,8 @@ internal sealed interface BookDocumentChapterLoadState {
         val message: String,
         val fix: SourceFix? = null,
         val missingSource: ViewedMissingSource? = null,
+        /** The download the chapter waits for, which the person hasn't agreed to yet. */
+        val neededDownload: ChapterDownloadRequest? = null,
     ) : BookDocumentChapterLoadState
 }
 
