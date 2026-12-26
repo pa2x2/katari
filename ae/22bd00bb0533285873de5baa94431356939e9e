@@ -1,0 +1,41 @@
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/DeclaredReleaseDate.kt
+  s_f42834458fd2a5::t_421bbb019bf215 1-20
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalEntryMetadata.kt
+  s_f42834458fd2a5::t_a9139faeb243d9 4,16,25,34,40,57,66,82-84,91-93
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalSource.kt
+  s_f42834458fd2a5::t_a8aaa13262e885 54,139
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/details/DetailsValues.kt
+  s_f42834458fd2a5::t_78be9cd888356f 1-41
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/details/LocalTitleDetails.kt
+  s_f42834458fd2a5::t_67ea244839ed63 3,8,15,20-21,23-30,45-49,71,73
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/image/LocalCoverManager.kt
+  s_f42834458fd2a5::t_5cb8f1ed0059ec 10-11,17-20,23-28,30-32,34-35,37-38,40,44-47,51-57
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalAnime.kt
+  s_f42834458fd2a5::t_38e64df7727fac 83
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalTitles.kt
+  s_f42834458fd2a5::t_0a105386157443 4,15,25,86-101,107-108,114-116,118-119,121,130,134-138,146-147,151-155,173,182,229
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_f42834458fd2a5::t_67ebd618bf4124 85,229,244
+desktop/src/main/kotlin/app/katari/desktop/di/SourceBindings.kt
+  s_f42834458fd2a5::t_270c1ce2dcc14c 25,54,69
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaMatchScope.kt
+  s_f42834458fd2a5::t_b6c4f7b055c879 5,80,105-114
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalChapterFile.kt
+  s_f42834458fd2a5::t_e9a7452476dd57 4,11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ae22bd00bb0533285873de5baa94431356939e9e",
+  "prompts": {},
+  "sessions": {
+    "s_f42834458fd2a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d3368ea-2782-4cd1-9b0a-25a0fcc6c240",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
