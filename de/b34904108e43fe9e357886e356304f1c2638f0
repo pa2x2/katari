@@ -1,0 +1,19 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerMarkerSkip.kt
+  s_e4774de3868a34::t_ea9a8e108d42cf 157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "deb34904108e43fe9e357886e356304f1c2638f0",
+  "prompts": {},
+  "sessions": {
+    "s_e4774de3868a34": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54b4b2a-f8c5-4265-98ae-97086fd2520b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
