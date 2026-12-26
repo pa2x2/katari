@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.mediamatch
 
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -75,7 +76,8 @@ internal fun mediaMatchEpisode(
     val numbered = scoped.filter { it.wholeNumber != null }
     val first = numbered.minByOrNull { it.chapterNumber }
     val last = numbered.maxByOrNull { it.chapterNumber }
-    val dates = releaseDates(scoped)
+    // A file's date says when it was saved, not when its episode came out.
+    val dates = if (entry.source == LOCAL_SOURCE_ID) emptyMap() else releaseDates(scoped)
     return MediaMatchEpisode(
         scope = MediaMatchScope(
             entryId = entry.id,

@@ -1,5 +1,6 @@
 package tachiyomi.domain.storage.service
 
+import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.TestScope
@@ -34,7 +35,7 @@ class StorageManagerTest {
         val storage = StorageManager(PathStorageFileResolver(), NoMediaScanner, preferences, TestScope())
 
         storage.getAutomaticBackupsDirectory().shouldBeNull()
-        storage.getLocalSourceDirectory().shouldBeNull()
+        storage.getLocalSourceDirectory(EntryType.MANGA).shouldBeNull()
         storage.getDownloadsDirectory().shouldBeNull()
         default.listDirectoryEntries() shouldBe emptyList()
 

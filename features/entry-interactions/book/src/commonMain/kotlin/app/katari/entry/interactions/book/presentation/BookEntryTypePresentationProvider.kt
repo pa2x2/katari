@@ -61,6 +61,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         childNameSettingTitle = MR.strings.name_chapters_by,
         childNumberSettingLabel = MR.strings.show_chapter_number,
         noChildrenFoundLabel = MR.strings.no_chapters_error,
+        noLocalChildrenLabel = MR.strings.local_source_no_book_files,
         noChildrenMatchLabel = MR.strings.chapters_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_chapters,
         noChildrenYetLabel = MR.strings.chapter_group_no_chapters_yet,

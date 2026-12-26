@@ -84,6 +84,22 @@ class FileUploadsTest {
         }
 
     @Test
+    fun `a server without an upload limit takes files and still takes compressed requests`(): Unit = runBlocking {
+        TestSyncServer(directory, maxFileBytes = 0).use { server ->
+            val account = server.account("reader")
+            SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                // Enough records that the device compresses the request carrying them
+                a.sql(*showRows("/show", episodes = 100))
+                a.local.setCustomCover("/show", ByteArray(4096) { it.toByte() })
+                a.join(server, account)
+                a.sync() shouldBe SyncOutcome.SYNCED
+                a.local.pending.count() shouldBe 0
+                server.storedFiles() shouldHaveSize 1
+            }
+        }
+    }
+
+    @Test
     fun `an upload cut off midway is sent again whole and stored once`(): Unit = runBlocking {
         TestSyncServer(directory).use { server ->
             val account = server.account("reader")

@@ -146,8 +146,8 @@ fun CatalogContent(
                 )
             }
         }
-        // An empty page comes back as an error, so the folder is asked first
-        if (localFolder?.seriesDirectories?.isEmpty() == true) {
+        // An empty page comes back as an error, so the folders are asked first
+        if (localFolder?.titleDirectories?.isEmpty() == true) {
             LocalFolderEmpty(Modifier.padding(contentPadding))
         } else if (errorState is LoadState.Error) {
             ProblemContent(
