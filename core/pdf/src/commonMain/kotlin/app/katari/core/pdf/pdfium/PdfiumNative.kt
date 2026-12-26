@@ -90,6 +90,10 @@ internal object PdfiumNative {
     @JvmStatic
     external fun fontFlags(font: Long): Int
 
+    /** How far the font moves on after [character] at a size of 1000, or 0 when it lacks it. */
+    @JvmStatic
+    external fun fontAdvance(font: Long, character: Int): Float
+
     @JvmStatic
     external fun links(page: Long): LongArray
 

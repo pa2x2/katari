@@ -30,24 +30,23 @@ internal interface OpenedBookFile : AutoCloseable {
     /** The writing mode the file declares for the whole book; null leaves it to what most documents declare. */
     val writingMode: BookWritingMode?
 
-    /** The documents read one after another, untitled; each is one of the [documentCount] documents. */
-    val readingOrder: List<BookResource>
-
-    /** Every document, those only links lead to included. */
-    val documentCount: Int
-
     /**
-     * Converts the document at [index], adding to [resources] what its pictures and fonts need beyond the file itself.
-     * Not called when an earlier opening's documents were kept.
+     * Converts every document, those only links lead to included, adding to [resources] what their pictures and fonts
+     * need beyond the file itself. Not called when an earlier opening's documents were kept, so what the reader asks
+     * for afterwards comes from the documents. [onProgress] gets the share done so far, 0..1.
      */
-    suspend fun prepareDocument(
-        index: Int,
+    suspend fun prepareDocuments(
         revision: String,
         resources: BookFileResources,
         viewport: CssViewport,
-    ): PreparedBookFileDocument
+        onProgress: (Float) -> Unit,
+    ): List<PreparedBookFileDocument>
 
-    suspend fun navigation(): List<BookNavigationItem>
+    /** Those of the prepared [documents] read one after another, untitled. */
+    fun readingOrder(documents: List<PreparedBookFileDocument>): List<BookResource>
+
+    /** The contents list, leading into the prepared [documents]. */
+    suspend fun navigation(documents: List<PreparedBookFileDocument>): List<BookNavigationItem>
 
     /** Loads the pictures and fonts of this file and those [resources] derived from it. */
     fun resourceLoader(resources: BookFileResources): BookPublicationResourceLoader

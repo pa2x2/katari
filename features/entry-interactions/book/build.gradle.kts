@@ -30,7 +30,9 @@ kotlin {
                 api(libs.kotlinx.coroutines.core)
 
                 implementation(projects.core.common)
+                implementation(projects.core.image)
                 implementation(projects.core.metro)
+                implementation(projects.core.pdf)
                 implementation(projects.core.platform)
                 implementation(projects.features.entryUi)
                 implementation(projects.features.entryViewerChromeUi)

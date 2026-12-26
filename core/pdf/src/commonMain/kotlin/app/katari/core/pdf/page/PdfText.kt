@@ -41,7 +41,7 @@ class PdfText internal constructor(
  * [name] is the PostScript name, which often names the style too, as in `Garamond-Italic`. [weight] is 400 for regular
  * text and 700 for bold, or 0 when the file doesn't say.
  */
-data class PdfFont(val name: String, val weight: Int, val isItalic: Boolean)
+data class PdfFont(val name: String, val weight: Int, val isItalic: Boolean, val isMonospaced: Boolean)
 
 internal fun PdfiumNative.readText(page: Long, space: PdfPageSpace): PdfText {
     val codePoints = characters(page)
@@ -79,7 +79,21 @@ private fun PdfiumNative.readFont(font: Long): PdfFont {
         isItalic = fontFlags(font).let { it > 0 && it and ITALIC_FLAG != 0 } ||
             name.contains("italic", ignoreCase = true) ||
             name.contains("oblique", ignoreCase = true),
+        isMonospaced = isMonospaced(font),
     )
 }
 
+/** Measured, as files hardly ever set the flag for it. */
+private fun PdfiumNative.isMonospaced(font: Long): Boolean {
+    val narrow = advances(font, NARROW_CHARACTERS)
+    val wide = advances(font, WIDE_CHARACTERS)
+    return narrow.isNotEmpty() && wide.isNotEmpty() && narrow.min() > 0.95f * wide.max()
+}
+
+/** Files leave out the characters they don't use. */
+private fun PdfiumNative.advances(font: Long, characters: String): List<Float> =
+    characters.map { fontAdvance(font, it.code) }.filter { it > 0 }
+
 private const val ITALIC_FLAG = 1 shl 6
+private const val NARROW_CHARACTERS = "iljtfr.,:|"
+private const val WIDE_CHARACTERS = "mwMWGOQ@"

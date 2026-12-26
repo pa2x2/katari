@@ -101,9 +101,8 @@ internal class BookFilePreparer(
             val resources = cached?.let(BookFileResources::of) ?: BookFileResources()
             val preparedDocuments = cached?.model?.documents?.map { document ->
                 PreparedBookFileDocument(document, title = cached.documentTitles[document.resourceId])
-            } ?: List(file.documentCount) { index ->
-                onProgress(BookOpeningProgress.Preparing(index.toFloat() / file.documentCount))
-                file.prepareDocument(index, contentDigest, resources, pageViewport)
+            } ?: file.prepareDocuments(contentDigest, resources, pageViewport) { fraction ->
+                onProgress(BookOpeningProgress.Preparing(fraction))
             }.also { generated ->
                 if (preparedCache != null) onProgress(BookOpeningProgress.Saving)
                 withContext(Dispatchers.IO) {
@@ -118,7 +117,8 @@ internal class BookFilePreparer(
                     )
                 }
             }
-            val readingOrderIds = file.readingOrder.map(BookResource::id).toSet()
+            val readingOrder = file.readingOrder(preparedDocuments)
+            val readingOrderIds = readingOrder.map(BookResource::id).toSet()
             require(preparedDocuments.any { it.hasReadableContent && it.document.resourceId in readingOrderIds }) {
                 "The ${format.name} contains no readable linear documents"
             }
@@ -129,8 +129,8 @@ internal class BookFilePreparer(
                 title = null,
                 languages = (file.languages + content.languages).normalizedBookContentLanguages(),
                 readingDirection = file.readingDirection,
-                readingOrder = file.readingOrder.map { it.copy(title = titles[it.id]) },
-                navigation = file.navigation().withDocumentTitles(titles),
+                readingOrder = readingOrder.map { it.copy(title = titles[it.id]) },
+                navigation = file.navigation(preparedDocuments).withDocumentTitles(titles),
                 writingMode = file.writingMode ?: preparedDocuments.mostDeclaredWritingMode(readingOrderIds),
             )
             val fileResourceLoader = file.resourceLoader(resources)

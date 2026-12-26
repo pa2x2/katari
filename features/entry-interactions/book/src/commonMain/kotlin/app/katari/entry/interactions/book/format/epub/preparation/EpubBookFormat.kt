@@ -42,19 +42,15 @@ private class OpenedEpub(
     override val languages = packageInfo.languages
     override val readingDirection = packageInfo.pageProgression
     override val writingMode = packageInfo.primaryWritingMode
-    override val readingOrder = packageInfo.readingOrder.map { item ->
-        BookResource(item.resourceId, item.mediaType, title = null)
-    }
-    override val documentCount = packageInfo.documents.size
 
-    override suspend fun prepareDocument(
-        index: Int,
+    override suspend fun prepareDocuments(
         revision: String,
         resources: BookFileResources,
         viewport: CssViewport,
-    ): PreparedBookFileDocument {
-        val item = packageInfo.documents[index]
-        return if (!item.isRemote && documentPreparer.supports(item.mediaType)) {
+        onProgress: (Float) -> Unit,
+    ): List<PreparedBookFileDocument> = packageInfo.documents.mapIndexed { index, item ->
+        onProgress(index.toFloat() / packageInfo.documents.size)
+        if (!item.isRemote && documentPreparer.supports(item.mediaType)) {
             documentPreparer.prepare(
                 archive,
                 packageInfo,
@@ -69,7 +65,11 @@ private class OpenedEpub(
         }
     }
 
-    override suspend fun navigation(): List<BookNavigationItem> =
+    override fun readingOrder(documents: List<PreparedBookFileDocument>) = packageInfo.readingOrder.map { item ->
+        BookResource(item.resourceId, item.mediaType, title = null)
+    }
+
+    override suspend fun navigation(documents: List<PreparedBookFileDocument>): List<BookNavigationItem> =
         withContext(Dispatchers.Default) { EpubNavigationParser(archive).parse(packageInfo) }
 
     override fun resourceLoader(resources: BookFileResources) =

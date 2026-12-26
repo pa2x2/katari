@@ -75,3 +75,9 @@ extern "C" JNIEXPORT jint JNICALL PDFIUM_NATIVE(fontWeight)(JNIEnv*, jclass, jlo
 extern "C" JNIEXPORT jint JNICALL PDFIUM_NATIVE(fontFlags)(JNIEnv*, jclass, jlong font) {
     return FPDFFont_GetFlags(fromJava<FPDF_FONT>(font));
 }
+
+extern "C" JNIEXPORT jfloat JNICALL PDFIUM_NATIVE(fontAdvance)(JNIEnv*, jclass, jlong font, jint character) {
+    float width = 0;
+    FPDFFont_GetGlyphWidth(fromJava<FPDF_FONT>(font), static_cast<uint32_t>(character), 1000, &width);
+    return width;
+}

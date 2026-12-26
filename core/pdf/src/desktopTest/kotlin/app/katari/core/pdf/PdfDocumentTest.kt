@@ -40,7 +40,7 @@ class PdfDocumentTest {
             assertEquals(listOf(PdfArea(30f, 40f, 60f, 55f)), link.areas)
             val target = (link.destination as PdfLinkDestination.InDocument).target
             assertEquals(1, target.pageIndex)
-            assertEquals(100f, assertNotNull(pdf.page(1)).topOf(target))
+            assertEquals(100f, assertNotNull(pdf.page(1)).space.topOf(target))
 
             val chapter = pdf.outline().single()
             assertEquals("Chapter é", chapter.title)

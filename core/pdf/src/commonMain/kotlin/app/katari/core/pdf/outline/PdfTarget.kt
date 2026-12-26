@@ -4,7 +4,7 @@ import app.katari.core.pdf.pdfium.PdfiumNative
 
 /**
  * A place the contents list or a link leads to. Where on the page it is takes the page to tell:
- * [app.katari.core.pdf.page.PdfPage.topOf].
+ * [app.katari.core.pdf.page.PdfPageSpace.topOf].
  */
 data class PdfTarget(
     val pageIndex: Int,
