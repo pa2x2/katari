@@ -29,20 +29,20 @@ import tachiyomi.domain.entry.model.PlayerEngineOverride
 
 /** What the player says over the video about its engine; each fades on its own. */
 internal sealed interface EngineNotice {
-    val durationMs: Long
+    val stay: VideoPlayerNoticeStay
 
     /** mpv would play the title better, but its add-on is missing. */
     data class Hint(val reason: EngineSwitchReason) : EngineNotice {
-        override val durationMs: Long get() = LONG_NOTICE_MS
+        override val stay get() = VideoPlayerNoticeStay.Long
     }
 
     /** [engine] plays this episode only; the notice offers Auto for the title. */
     data class TriedOnce(val engine: VideoPlayerEngine) : EngineNotice {
-        override val durationMs: Long get() = LONG_NOTICE_MS
+        override val stay get() = VideoPlayerNoticeStay.Long
     }
 
     data class PlayingInMpvFrom(val positionMs: Long) : EngineNotice {
-        override val durationMs: Long get() = SHORT_NOTICE_MS
+        override val stay get() = VideoPlayerNoticeStay.Short
     }
 }
 
@@ -152,10 +152,9 @@ internal class WatchedPlayerEngine(private val viewModel: VideoPlayerViewModel) 
             // Shown is enough: dismissing or ignoring it both mean it doesn't come back for this title.
             viewModel.markMpvHintShown()
         }
-        LaunchedEffect(notice) {
-            val shown = notice ?: return@LaunchedEffect
-            delay(shown.durationMs)
-            if (notice == shown) notice = null
+        val shown = notice
+        if (shown != null) {
+            VideoPlayerNoticeTimeout(shown, shown.stay) { if (notice == shown) notice = null }
         }
     }
 }
@@ -196,5 +195,3 @@ private fun VideoPlayerEngineRun.autoReason(): EngineSwitchReason? = reason ?: w
 }
 
 private const val HINT_DELAY_MS = 3_000L
-private const val LONG_NOTICE_MS = 8_000L
-private const val SHORT_NOTICE_MS = 4_000L

@@ -17,7 +17,6 @@ import eu.kanade.tachiyomi.ui.video.player.markers.MarkerAutoSkip
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.markers.skipOfferAt
-import kotlinx.coroutines.delay
 
 /** An automatic skip, kept for Undo: [fromMs] is where playback was when it skipped. */
 internal data class VideoPlayerSkippedMarker(val marker: PlaybackMarker, val fromMs: Long)
@@ -126,7 +125,7 @@ internal fun rememberMarkerSkipSetting(
 /**
  * Skips [offer] while the episode plays, when the mode skips by itself and this marker wasn't skipped yet. A skip that
  * [leavesEpisode] for the next one waits while something is open over the video, as the end screen's countdown does.
- * A visit that went on from [placeMs] inside a marker plays it. The Undo notice for the skip clears itself after a while.
+ * A visit that went on from [placeMs] inside a marker plays it.
  */
 @Composable
 internal fun VideoPlayerMarkerSkip.Effects(
@@ -145,14 +144,6 @@ internal fun VideoPlayerMarkerSkip.Effects(
         placeMs?.let { declineAround(it, offer) }
         if (skipsByItself(mode, offer, leavesEpisode) { ui.playbackSnapshot.positionMs }) onSkip(offer)
     }
-    val shown = skipped
-    if (shown != null) {
-        LaunchedEffect(shown) {
-            delay(SKIPPED_NOTICE_MS)
-            dismissSkipped()
-        }
-    }
 }
 
-private const val SKIPPED_NOTICE_MS = 4_000L
 private const val COUNTDOWN_MS = 5_000L

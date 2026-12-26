@@ -188,22 +188,18 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         }
     }
 
+    // One notice shows at a time, and its time runs only once those before it are gone, so each is seen. In
+    // picture-in-picture and under the subtitle editor no notice is drawn but time runs on, so an old one, such as an
+    // Undo far behind, doesn't turn up afterwards.
+    val noticesDrawn = !isInPictureInPictureMode && !ui.subtitleEditorVisible
+
     // Held until the first frame, so it doesn't cover the loading heading and its time on screen counts from then.
     val serverNotice = current.serverNotice?.takeIf { !ui.startupOverlayVisible }
-    if (serverNotice != null) {
-        LaunchedEffect(serverNotice) {
-            delay(SERVER_NOTICE_MS)
-            viewModel.dismissServerNotice()
-        }
+    val covered = current.switchFailure != null || engine.notice != null || engine.problem != null
+    if (serverNotice != null && !covered) {
+        VideoPlayerNoticeTimeout(serverNotice, VideoPlayerNoticeStay.Short, viewModel::dismissServerNotice)
     }
-    if (
-        serverNotice != null &&
-        current.switchFailure == null &&
-        engine.notice == null &&
-        engine.problem == null &&
-        !isInPictureInPictureMode &&
-        !ui.subtitleEditorVisible
-    ) {
+    if (serverNotice != null && !covered && noticesDrawn) {
         VideoPlayerNoticePill(
             label = stringResource(
                 MR.strings.anime_playback_server_fallback,
@@ -221,15 +217,11 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
 
     val skipped = markerSkip.skipped
-    if (
-        skipped != null &&
-        serverNotice == null &&
-        current.switchFailure == null &&
-        engine.notice == null &&
-        engine.problem == null &&
-        !isInPictureInPictureMode &&
-        !ui.subtitleEditorVisible
-    ) {
+    val skippedCovered = covered || serverNotice != null
+    if (skipped != null && !skippedCovered) {
+        VideoPlayerNoticeTimeout(skipped, VideoPlayerNoticeStay.Short, markerSkip::dismissSkipped)
+    }
+    if (skipped != null && !skippedCovered && noticesDrawn) {
         VideoPlayerNoticePill(
             label = stringResource(skipped.marker.kind.skippedLabel),
             modifier = Modifier.align(Alignment.TopCenter),
@@ -243,22 +235,11 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
 
     val resetUndo = ui.settingsResetUndo
-    if (resetUndo != null) {
-        LaunchedEffect(resetUndo) {
-            delay(RESET_NOTICE_MS)
-            ui.settingsResetUndo = null
-        }
+    val resetCovered = skippedCovered || skipped != null
+    if (resetUndo != null && !resetCovered) {
+        VideoPlayerNoticeTimeout(resetUndo, VideoPlayerNoticeStay.Long) { ui.settingsResetUndo = null }
     }
-    if (
-        resetUndo != null &&
-        skipped == null &&
-        serverNotice == null &&
-        current.switchFailure == null &&
-        engine.notice == null &&
-        engine.problem == null &&
-        !isInPictureInPictureMode &&
-        !ui.subtitleEditorVisible
-    ) {
+    if (resetUndo != null && !resetCovered && noticesDrawn) {
         VideoPlayerNoticePill(
             label = viewerSettingsResetMessage(current.entryTitle),
             modifier = Modifier.align(Alignment.TopCenter),
@@ -272,23 +253,11 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
 
     val watchedPlaceMs = current.watchedPlaceMs?.takeUnless { ui.watchedPlaceSeen || ui.startupOverlayVisible }
-    if (watchedPlaceMs != null) {
-        LaunchedEffect(watchedPlaceMs) {
-            delay(WATCHED_PLACE_NOTICE_MS)
-            ui.watchedPlaceSeen = true
-        }
+    val watchedPlaceCovered = resetCovered || resetUndo != null
+    if (watchedPlaceMs != null && !watchedPlaceCovered) {
+        VideoPlayerNoticeTimeout(watchedPlaceMs, VideoPlayerNoticeStay.Short) { ui.watchedPlaceSeen = true }
     }
-    if (
-        watchedPlaceMs != null &&
-        resetUndo == null &&
-        skipped == null &&
-        serverNotice == null &&
-        current.switchFailure == null &&
-        engine.notice == null &&
-        engine.problem == null &&
-        !isInPictureInPictureMode &&
-        !ui.subtitleEditorVisible
-    ) {
+    if (watchedPlaceMs != null && !watchedPlaceCovered && noticesDrawn) {
         VideoPlayerNoticePill(
             label = stringResource(
                 MR.strings.anime_playback_continued_from,
@@ -305,24 +274,11 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
 
     val lighterUpscaling = ui.lighterUpscaling
-    if (lighterUpscaling != null) {
-        LaunchedEffect(lighterUpscaling) {
-            delay(LIGHTER_UPSCALING_NOTICE_MS)
-            ui.lighterUpscaling = null
-        }
+    val lighterUpscalingCovered = watchedPlaceCovered || watchedPlaceMs != null
+    if (lighterUpscaling != null && !lighterUpscalingCovered) {
+        VideoPlayerNoticeTimeout(lighterUpscaling, VideoPlayerNoticeStay.Long) { ui.lighterUpscaling = null }
     }
-    if (
-        lighterUpscaling != null &&
-        watchedPlaceMs == null &&
-        resetUndo == null &&
-        skipped == null &&
-        serverNotice == null &&
-        current.switchFailure == null &&
-        engine.notice == null &&
-        engine.problem == null &&
-        !isInPictureInPictureMode &&
-        !ui.subtitleEditorVisible
-    ) {
+    if (lighterUpscaling != null && !lighterUpscalingCovered && noticesDrawn) {
         val (dropping, lighter) = lighterUpscaling
         VideoPlayerNoticePill(
             label = stringResource(MR.strings.video_enhancement_drops_frames, dropping.displayName()),
@@ -364,10 +320,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     // After the problem screen, so a retry from it that fails again says so over it.
     val switchFailure = current.switchFailure
     if (switchFailure != null) {
-        LaunchedEffect(switchFailure) {
-            delay(SWITCH_FAILURE_MS)
-            viewModel.dismissSwitchFailure()
-        }
+        VideoPlayerNoticeTimeout(switchFailure, VideoPlayerNoticeStay.Long, viewModel::dismissSwitchFailure)
     }
     if (switchFailure != null && !isInPictureInPictureMode && !ui.subtitleEditorVisible) {
         val section = (switchFailure.target?.choice ?: current.playback.playbackData.sourceChoice())?.settingsSection
@@ -440,12 +393,6 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         )
     }
 }
-
-private const val SERVER_NOTICE_MS = 8_000L
-private const val LIGHTER_UPSCALING_NOTICE_MS = 8_000L
-private const val SWITCH_FAILURE_MS = 8_000L
-private const val RESET_NOTICE_MS = 8_000L
-private const val WATCHED_PLACE_NOTICE_MS = 8_000L
 
 /**
  * The framing the picture pill shows: a gesture's preview, held a moment after it is saved so that a step the keys

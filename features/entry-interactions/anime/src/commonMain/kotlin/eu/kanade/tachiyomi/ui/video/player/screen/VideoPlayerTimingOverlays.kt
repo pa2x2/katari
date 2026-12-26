@@ -40,13 +40,11 @@ internal fun BoxScope.VideoPlayerTimingOverlays(
     val keyed = rememberKeyedTiming(ui)
 
     val notice = subtitleTiming.notice.collectAsState().value?.takeIf { !ui.startupOverlayVisible }
-    if (notice != null) {
-        LaunchedEffect(notice) {
-            delay(NOTICE_MS)
-            subtitleTiming.dismissNotice()
-        }
-    }
     val outputNotice = audioTiming.outputNotice.collectAsState().value
+    // Its time runs only once what shows in its place is gone, so it is seen
+    if (notice != null && !statusShown && keyed == null && outputNotice == null) {
+        VideoPlayerNoticeTimeout(notice, VideoPlayerNoticeStay.Short, subtitleTiming::dismissNotice)
+    }
 
     val bar = ui.timingBar?.takeIf { !ui.settingsVisible && !barCovered }
     when {
@@ -117,5 +115,4 @@ private fun rememberKeyedTiming(ui: VideoPlayerWatchUiState): VideoPlayerTiming?
     return step?.timing
 }
 
-private const val NOTICE_MS = 8_000L
 private const val KEYED_PILL_HOLD_MS = 1_500L
