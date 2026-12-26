@@ -18,7 +18,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.tachiyomi.source.entry.EntryType
-import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +43,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.domain.library.update.model.subscribeLatestSummary
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
+import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Clock
 
@@ -190,14 +190,13 @@ class LibraryUpdatesSettingsViewModel(
             sources = entriesPerSource
                 .map { (sourceId, count) ->
                     SourceRow(
-                        id = sourceId,
-                        name = sourceManager.getDisplayInfo(sourceId).visualName(),
+                        source = sourceManager.getDisplayInfo(sourceId).toSource(),
                         entryCount = count,
                         checked = sourceId !in pauses,
                         pausedUntil = pauses[sourceId]?.until,
                     )
                 }
-                .sortedBy { it.name.lowercase() },
+                .sortedBy { it.source.visualName.lowercase() },
             types = entriesPerType
                 .map { (type, count) ->
                     TypeRow(type = type, entryCount = count, checked = type !in settings.excludedEntryTypes)
@@ -240,8 +239,7 @@ class LibraryUpdatesSettingsViewModel(
 
     /** @param pausedUntil when the source's pause ends, or null when it isn't paused or stays paused until resumed. */
     data class SourceRow(
-        val id: Long,
-        val name: String,
+        val source: Source,
         val entryCount: Int,
         val checked: Boolean,
         val pausedUntil: Long?,

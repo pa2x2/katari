@@ -27,6 +27,7 @@ import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.dragsWithMouse
+import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourcePickerSheet
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.source.model.Source
@@ -62,9 +63,9 @@ internal fun LongPressActionsOverview(
     }
     var showSourcePicker by rememberSaveable { mutableStateOf(false) }
     val sourceById = remember(sources) { sources.associateBy(Source::id) }
-    val overriddenSourceIds = overrides.keys.sortedBy { sourceId ->
-        sourceById[sourceId]?.visualName ?: sourceManager.getDisplayInfo(sourceId).name
-    }
+    val overriddenSources = overrides.keys
+        .map { sourceId -> sourceById[sourceId] ?: sourceManager.getDisplayInfo(sourceId).toSource() }
+        .sortedBy { it.visualName.lowercase() }
 
     RowList(
         modifier = Modifier.fillMaxSize(),
@@ -100,15 +101,14 @@ internal fun LongPressActionsOverview(
             }
         }
         // The overriding sources and the row that adds one share a card.
-        val overrideCount = overriddenSourceIds.size + 1
-        itemsIndexed(overriddenSourceIds, key = { _, sourceId -> "source:$sourceId" }) { index, overriddenSourceId ->
+        val overrideCount = overriddenSources.size + 1
+        itemsIndexed(overriddenSources, key = { _, source -> "source:${source.id}" }) { index, source ->
             RowGroupItem(RowGroupPosition.of(index, overrideCount)) {
-                SettingsRow(
-                    title =
-                    sourceById[overriddenSourceId]?.name ?: sourceManager.getDisplayInfo(overriddenSourceId).name,
-                    subtitle = browseLongPressPrioritySummary(overrides.getValue(overriddenSourceId)),
+                BaseSourceItem(
+                    source = source,
+                    detail = browseLongPressPrioritySummary(overrides.getValue(source.id)),
                     opensPage = true,
-                    onClick = { onOpenOverride(overriddenSourceId) },
+                    onClickItem = { onOpenOverride(source.id) },
                 )
             }
         }

@@ -267,7 +267,7 @@ class CatalogViewModel(
         .stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Lazily, emptyFlow())
 
     val sourceName: String
-        get() = catalogSource?.name ?: ""
+        get() = catalogSource?.let { sourceDisplayInfo.name } ?: ""
 
     val sourceDisplayInfo: SourceDisplayInfo
         get() = sourceManager.getDisplayInfo(sourceId)

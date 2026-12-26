@@ -39,11 +39,10 @@ data class BrowseLongPressActionsScreen(
                 .distinctBy(Source::id)
                 .sortedBy { it.visualName.lowercase() }
         }
-        val selectedSource = sourceId?.let { id -> catalogueSources.firstOrNull { it.id == id } }
         val title = if (sourceId == null) {
             stringResource(platformPresentation.browseLongPressPriorityLabel)
         } else {
-            selectedSource?.name ?: sourceManager.getDisplayInfo(sourceId).name
+            sourceManager.getDisplayInfo(sourceId).name
         }
 
         Scaffold(

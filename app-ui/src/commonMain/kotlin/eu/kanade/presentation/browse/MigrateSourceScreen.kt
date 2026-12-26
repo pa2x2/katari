@@ -177,7 +177,6 @@ private fun MigrateSourceItem(
     BaseSourceItem(
         modifier = modifier,
         source = source,
-        showLanguageInContent = source.lang != "",
         onClickItem = onClickItem,
         onLongClickItem = onLongClickItem,
         below = if (source.isStub) {
