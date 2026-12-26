@@ -23,6 +23,8 @@ import tachiyomi.domain.entry.model.volumeChapterGroups
 import tachiyomi.domain.entry.service.ChapterRecognition
 import tachiyomi.domain.entry.service.withDeclaredChapterOrder
 import tachiyomi.domain.entry.service.withDeclaredReleaseDate
+import tachiyomi.domain.storage.service.StorageFolders
+import tachiyomi.i18n.*
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.details.LocalTitleDetails
@@ -122,14 +124,23 @@ internal abstract class LocalTitles(
         entry
     }
 
+    /**
+     * The chapters in the title's folder. A folder that isn't there now, as on a removed SD card, fails instead of
+     * listing none: a refresh would then remove the title's chapters with everything read in them.
+     */
     suspend fun getChapters(entry: LocalEntryMetadata): LocalChapterList = withIOContext {
-        val directory = fileSystem.getTitleDirectory(type, entry.url)
-            ?: return@withIOContext LocalChapterList(emptyList(), emptyList())
+        val directory = fileSystem.getTitleDirectory(type, entry.url) ?: throw folderMissing(entry.url)
         val files = detailsReader.read(directory)?.chapters?.mapNotNull { listedChapter(directory, it) }
             ?: foundChapters(entry.url, directory)
+        // Storage that goes away while it is read lists nothing as well
+        if (files.isEmpty() && directory.listFiles() == null) throw folderMissing(entry.url)
         val chapters = files.map { async(readingDispatcher) { readChapter(entry.url, directory, it) } }.awaitAll()
         LocalChapterList(chapters.asReversed().map { it.toSEntryChapter() }, groupsOf(chapters))
     }
+
+    private fun folderMissing(titleUrl: String) = Exception(
+        localize(MR.strings.local_title_folder_missing).format("${StorageFolders.localSource(type)}/$titleUrl"),
+    )
 
     private fun readChapter(
         titleUrl: String,
