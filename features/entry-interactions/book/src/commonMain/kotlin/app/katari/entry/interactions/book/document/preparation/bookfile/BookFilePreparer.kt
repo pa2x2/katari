@@ -1,40 +1,29 @@
-package app.katari.entry.interactions.book.format.epub.preparation
+package app.katari.entry.interactions.book.document.preparation.bookfile
 
+import app.katari.book.api.BookContentDescriptor
 import app.katari.book.api.BookResourceAvailability
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookResourceCacheState
 import app.katari.entry.interactions.book.content.BookResourceCapability
+import app.katari.entry.interactions.book.content.MaterializedBookResource
 import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.content.normalizedBookMediaType
-import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
-import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedRemoteResource
-import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedResource
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCache
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCacheKey
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCacheValue
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
-import app.katari.entry.interactions.book.format.epub.EpubContract
-import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
-import app.katari.entry.interactions.book.format.epub.navigation.EpubNavigationParser
-import app.katari.entry.interactions.book.format.epub.packageinfo.EpubManifestItem
-import app.katari.entry.interactions.book.format.epub.packageinfo.EpubPackageParser
-import app.katari.entry.interactions.book.format.epub.resource.EpubArchiveResourceLoader
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.currentReaderViewport
 import app.katari.entry.interactions.book.preparation.BookContentPreparer
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
-import app.katari.entry.interactions.book.preparation.BookPublicationResource
-import app.katari.entry.interactions.book.preparation.BookRemoteResourceReference
-import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
 import app.katari.entry.interactions.book.preparation.bookNotGiven
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.book.publication.BookPublication
-import app.katari.entry.interactions.book.publication.BookReadingDirection
 import app.katari.entry.interactions.book.publication.BookResource
 import app.katari.entry.interactions.book.publication.BookWritingMode
 import kotlinx.coroutines.CancellationException
@@ -43,44 +32,48 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
 
-internal class EpubBookPreparer(
+/**
+ * Opens a book kept in one file, whatever its [format]: fetches the file, converts its documents or restores them from
+ * the last opening, and hands both to the reader as one publication that closes the file with it.
+ */
+internal class BookFilePreparer(
+    private val format: BookFileFormat,
     private val preparedCache: BookDocumentPreparedCache? = null,
     private val resourceGatewayFactory: BookPublicationResourceGatewayFactory? = null,
-    private val documentPreparer: EpubDocumentPreparer = EpubDocumentPreparer(),
     private val viewport: () -> CssViewport = ::currentReaderViewport,
 ) : BookContentPreparer {
-    override val id = "epub"
+    override val id = format.id
     override val outputModel = BookDocumentPublicationModel.DESCRIPTOR
 
-    override fun supports(descriptor: app.katari.book.api.BookContentDescriptor): Boolean =
-        descriptor.format.substringBefore(';').trim().equals(EpubContract.FORMAT, true) &&
+    override fun supports(descriptor: BookContentDescriptor): Boolean =
+        descriptor.format.substringBefore(';').trim().equals(format.mediaType, true) &&
             descriptor.protection.equals("none", true)
 
     override suspend fun prepare(
         content: BookContentSession,
         onProgress: (BookOpeningProgress) -> Unit,
     ): BookPreparationResult {
-        if (!supports(
-                content.descriptor,
-            )
-        ) {
-            return failure(BookFailureReason.FORMAT_UNSUPPORTED, "Unsupported EPUB descriptor")
+        if (!supports(content.descriptor)) {
+            return failure(BookFailureReason.FORMAT_UNSUPPORTED, "Unsupported ${format.name} descriptor")
         }
         val resourceId = content.primaryResourceIds.singleOrNull()
-            ?: return failure(BookFailureReason.MALFORMED_CONTENT, "An EPUB must declare exactly one primary resource")
-        var ownedArchive: EpubArchive? = null
-        var ownedMaterialization: app.katari.entry.interactions.book.content.MaterializedBookResource? = null
+            ?: return failure(
+                BookFailureReason.MALFORMED_CONTENT,
+                "A book in ${format.name} must declare exactly one primary resource",
+            )
+        var ownedFile: OpenedBookFile? = null
+        var ownedMaterialization: MaterializedBookResource? = null
         return try {
             val resource = content.getResource(resourceId).getOrElse { return it.bookNotGiven() }
             require(
                 resource.availability == BookResourceAvailability.UNKNOWN ||
                     resource.availability == BookResourceAvailability.AVAILABLE,
-            ) { "The EPUB is not currently readable" }
+            ) { "The ${format.name} is not currently readable" }
             require(BookResourceCapability.MATERIALIZE in resource.capabilities) {
-                "The EPUB cannot be materialized for reading"
+                "The ${format.name} cannot be materialized for reading"
             }
-            require(resource.mediaType.normalizedBookMediaType()?.let { it == EpubContract.FORMAT } != false) {
-                "The primary resource is not an EPUB"
+            require(resource.mediaType.normalizedBookMediaType()?.let { it == format.mediaType } != false) {
+                "The primary resource is not in ${format.name}"
             }
             val fetched = resource.cacheState != BookResourceCacheState.CACHED
             val materialized = content.materializeResource(resourceId) { bytesRead, totalBytes ->
@@ -94,9 +87,8 @@ internal class EpubBookPreparer(
             }.getOrElse { return it.bookNotGiven() }
             ownedMaterialization = materialized
             val contentDigest = withContext(Dispatchers.IO) { materialized.file.sha256() }
-            val archive = withContext(Dispatchers.IO) { EpubArchive(materialized.file) }
-            ownedArchive = archive
-            val packageInfo = withContext(Dispatchers.Default) { EpubPackageParser(archive).parse() }
+            val file = format.open(materialized.file)
+            ownedFile = file
             val pageViewport = viewport()
             val cacheKey = BookDocumentPreparedCacheKey(
                 publicationId = content.publicationId,
@@ -106,130 +98,71 @@ internal class EpubBookPreparer(
             val cached = withContext(Dispatchers.IO) {
                 preparedCache?.read(cacheKey) { fraction -> onProgress(BookOpeningProgress.Restoring(fraction)) }
             }
-            val derivedResources = cached?.derivedResources
-                ?.associateTo(linkedMapOf()) { resource ->
-                    resource.resourceId to BookPublicationResource(
-                        resource.resourceId,
-                        resource.mediaType,
-                        resource.bytes,
-                    )
-                }
-                ?: linkedMapOf()
-            val remoteResources = cached?.remoteResources
-                ?.associateTo(linkedMapOf()) { resource ->
-                    resource.resourceId to BookRemoteResourceReference(
-                        resource.resourceId,
-                        resource.url,
-                        BookRemoteResourceType.valueOf(resource.type),
-                    )
-                }
-                ?: linkedMapOf()
+            val resources = cached?.let(BookFileResources::of) ?: BookFileResources()
             val preparedDocuments = cached?.model?.documents?.map { document ->
-                EpubPreparedDocument(
-                    document = document,
-                    title = cached.documentTitles[document.resourceId],
-                    hasReadableContent = document.blocks.any { it.content !is BookDocumentBlockContent.Unsupported },
-                )
-            } ?: packageInfo.documents.mapIndexed { index, item ->
-                onProgress(BookOpeningProgress.Preparing(index.toFloat() / packageInfo.documents.size))
-                if (!item.isRemote && documentPreparer.supports(item.mediaType)) {
-                    documentPreparer.prepare(
-                        archive,
-                        packageInfo,
-                        item,
-                        contentDigest,
-                        derivedResources,
-                        remoteResources,
-                        pageViewport,
-                    )
-                } else {
-                    EpubPreparedDocument(
-                        document = documentPreparer.unsupported(item.resourceId, contentDigest),
-                        title = null,
-                        hasReadableContent = false,
-                    )
-                }
+                PreparedBookFileDocument(document, title = cached.documentTitles[document.resourceId])
+            } ?: List(file.documentCount) { index ->
+                onProgress(BookOpeningProgress.Preparing(index.toFloat() / file.documentCount))
+                file.prepareDocument(index, contentDigest, resources, pageViewport)
             }.also { generated ->
                 if (preparedCache != null) onProgress(BookOpeningProgress.Saving)
                 withContext(Dispatchers.IO) {
                     val _ = preparedCache?.write(
                         cacheKey,
                         BookDocumentPreparedCacheValue(
-                            model = BookDocumentPublicationModel(generated.map(EpubPreparedDocument::document)),
+                            model = BookDocumentPublicationModel(generated.map(PreparedBookFileDocument::document)),
                             documentTitles = generated.associate { it.document.resourceId to it.title },
-                            derivedResources = derivedResources.values.map { resource ->
-                                BookDocumentCachedResource(
-                                    resource.resourceId,
-                                    requireNotNull(resource.mediaType),
-                                    resource.bytes,
-                                )
-                            },
-                            remoteResources = remoteResources.values.map { resource ->
-                                BookDocumentCachedRemoteResource(
-                                    resource.resourceId,
-                                    resource.url,
-                                    resource.type.name,
-                                )
-                            },
+                            derivedResources = resources.cachedDerived(),
+                            remoteResources = resources.cachedRemote(),
                         ),
                     )
                 }
             }
-            val documents = preparedDocuments.map(EpubPreparedDocument::document)
-            val readingOrderIds = packageInfo.readingOrder.map(EpubManifestItem::resourceId).toSet()
+            val readingOrderIds = file.readingOrder.map(BookResource::id).toSet()
             require(preparedDocuments.any { it.hasReadableContent && it.document.resourceId in readingOrderIds }) {
-                "The EPUB contains no readable linear documents"
+                "The ${format.name} contains no readable linear documents"
             }
             val titles = preparedDocuments.associate { it.document.resourceId to it.title?.withoutEnclosingQuotes() }
             val publication = BookPublication(
                 id = content.publicationId,
                 revision = contentDigest,
                 title = null,
-                languages = (packageInfo.languages + content.languages).normalizedBookContentLanguages(),
-                readingDirection = packageInfo.pageProgression,
-                readingOrder = packageInfo.readingOrder.map { item ->
-                    BookResource(item.resourceId, item.mediaType, titles[item.resourceId])
-                },
-                navigation = withContext(Dispatchers.Default) {
-                    EpubNavigationParser(archive).parse(packageInfo)
-                }.withDocumentTitles(titles),
-                writingMode = packageInfo.primaryWritingMode
-                    ?: preparedDocuments.mostDeclaredWritingMode(readingOrderIds),
+                languages = (file.languages + content.languages).normalizedBookContentLanguages(),
+                readingDirection = file.readingDirection,
+                readingOrder = file.readingOrder.map { it.copy(title = titles[it.id]) },
+                navigation = file.navigation().withDocumentTitles(titles),
+                writingMode = file.writingMode ?: preparedDocuments.mostDeclaredWritingMode(readingOrderIds),
             )
-            val packagedResourceLoader = EpubArchiveResourceLoader(
-                archive,
-                packageInfo,
-                derivedResources,
-            )
-            val resourceLoader = if (remoteResources.isNotEmpty()) {
+            val fileResourceLoader = file.resourceLoader(resources)
+            val resourceLoader = if (resources.remote.isNotEmpty()) {
                 requireNotNull(resourceGatewayFactory) { "No remote publication resource gateway is available" }
-                    .create(content.publicationId, contentDigest, packagedResourceLoader, remoteResources.values)
+                    .create(content.publicationId, contentDigest, fileResourceLoader, resources.remote.values)
             } else {
-                packagedResourceLoader
+                fileResourceLoader
             }
             val prepared = PreparedBookDocumentPublication(
                 publication = publication,
-                model = BookDocumentPublicationModel(documents),
+                model = BookDocumentPublicationModel(preparedDocuments.map(PreparedBookFileDocument::document)),
                 resourceLoader = resourceLoader,
                 locatorRevision = contentDigest,
                 requiredResourceIds = emptySet(),
                 resourceRequirements = emptyMap(),
                 closeAction = {
-                    archive.close()
+                    file.close()
                     materialized.close()
                 },
             )
-            ownedArchive = null
+            ownedFile = null
             ownedMaterialization = null
             BookPreparationResult.Success(prepared)
         } catch (error: CancellationException) {
             throw error
         } catch (error: IllegalArgumentException) {
-            failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The EPUB is malformed")
+            failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The ${format.name} is malformed")
         } catch (error: Exception) {
-            failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The EPUB could not be prepared")
+            failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The ${format.name} could not be prepared")
         } finally {
-            ownedArchive?.close()
+            ownedFile?.close()
             ownedMaterialization?.close()
         }
     }
@@ -274,8 +207,8 @@ private fun File.sha256(): String {
     }
 }
 
-// Without the package's word for it, a book is set the way most of its readable pages are styled
-private fun List<EpubPreparedDocument>.mostDeclaredWritingMode(readingOrderIds: Set<String>): BookWritingMode? =
+// Without the file's word for it, a book is set the way most of its readable pages are styled
+private fun List<PreparedBookFileDocument>.mostDeclaredWritingMode(readingOrderIds: Set<String>): BookWritingMode? =
     filter { it.hasReadableContent && it.document.resourceId in readingOrderIds }
         .groupingBy { it.document.writingMode }
         .eachCount()
