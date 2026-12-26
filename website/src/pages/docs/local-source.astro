@@ -77,7 +77,7 @@ const TRACKS = `
     </Topic>
 
     <Topic id="books" title="Books">
-      <p>Each EPUB in a title's folder is a chapter. A book in one file is a title with one chapter:</p>
+      <p>Each EPUB or PDF in a title's folder is a chapter. A book in one file is a title with one chapter:</p>
       <pre><code>{`localbooks/
   Dracula/
     Dracula.epub
@@ -85,6 +85,10 @@ const TRACKS = `
     cover.jpg
     01 Anne of Green Gables.epub
     02 Anne of Avonlea.epub`}</code></pre>
+      <p>
+        A PDF opens as text you can resize, like an EPUB. One that needs a password, or has only pictures of pages, such as a scan,
+        doesn't open.
+      </p>
       <p>
         Put comics saved as EPUB in <code>local/</code>. There the pictures in them become the pages.
       </p>
@@ -163,7 +167,7 @@ const TRACKS = `
         </tr>
         <tr>
           <td><code>localbooks/</code></td>
-          <td><code>.epub</code></td>
+          <td><code>.epub</code> or <code>.pdf</code></td>
         </tr>
         <tr>
           <td><code>localanime/</code></td>
@@ -174,7 +178,7 @@ const TRACKS = `
         </tr>
       </tbody>
     </table>
-    <p>Each is named and numbered after its file or folder. An EPUB takes its name from the title inside it, if it has one.</p>
+    <p>Each is named and numbered after its file or folder. A book takes its name from the title inside the file, if it has one.</p>
     <p>
       On Android, <code>.m2ts</code> and <code>.wmv</code> need the <a href="/docs/video/#mpv-addon">mpv add-on</a>.
     </p>
@@ -188,8 +192,8 @@ const TRACKS = `
   <Task id="cover-and-details" title="Add a cover and details">
     <p>
       For the cover, put a picture named <code>cover</code> in the title's folder, such as <code>cover.jpg</code> or
-      <code>cover.png</code>. Without one, Katari takes the cover from the first chapter of a comic or book. In <code>local/</code> that is its first page,
-      which is saved as <code>cover.jpg</code>.
+      <code>cover.png</code>. Without one, Katari takes the cover from the first chapter of a comic or book. For a PDF that is its first
+      page. In <code>local/</code> it is the first page too, which is saved as <code>cover.jpg</code>.
     </p>
 
     <Topic id="comic-details" title="In local/: ComicInfo.xml">
@@ -207,7 +211,7 @@ const TRACKS = `
 
     <Topic id="book-details" title="In the other folders: details.json">
       <p>
-        For a book, the first EPUB gives the author, description and language. To set them yourself, put a <code>details.json</code> in the
+        For a book, the first file gives the author, description and language, where it has them. To set them yourself, put a <code>details.json</code> in the
         title's folder, with only the lines you need:
       </p>
       <Snippet lang="json" file="details.json" code={DETAILS} />

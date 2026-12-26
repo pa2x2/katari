@@ -41,6 +41,15 @@ appimage-runtime-sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd8
 # [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt].
 ncnn = "20261020"
 ncnn-sha256 = "699d9acc67489eee0993a551ca1ebc247bbf0f4e33babe1dec810e6a9a52b988"
+# PDFium as https://github.com/bblanchon/pdfium-binaries builds it, without JavaScript and XFA forms, shipped with core/pdf
+# for both apps, with the SHA-256 sums of its archives. .github/renovate/pin-checksums.sh checks that a moved version's
+# archives were built by that repository's own workflow, then writes their sums and the licences screens' entries. Used in
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/pdfium/PdfiumLibraries.kt].
+pdfium = "8230"
+pdfium-android-arm-sha256 = "f570c5c92f8e199fac362122dab1743e7178c1a4670d763ea22b2d504cd31363"
+pdfium-android-arm64-sha256 = "ed3c3ea004f2ebba30b1f9f3866a6fdf16895cf2be135a7d276441e10d07cae8"
+pdfium-android-x64-sha256 = "922abf8b534ad141235f4b8ae42281782b48d7d9d17fc6f91bd290949bc4f1a1"
+pdfium-linux-x64-sha256 = "c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8"
 # libarchive and the libraries built into it, compiled into core/archive for the desktop app, with the SHA-256 sums of
 # their release archives. .github/renovate/pin-checksums.sh checks a moved version against what its project publishes,
 # then writes its sum and its entry in the licences screen. Used in

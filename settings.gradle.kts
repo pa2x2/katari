@@ -154,6 +154,7 @@ include(
     ":core:icons:simple-icons",
     ":core:image",
     ":core:metro",
+    ":core:pdf",
     ":core:platform",
     ":core:platform-presentation",
     ":core:presentation-core",

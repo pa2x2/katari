@@ -6,6 +6,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import java.io.File
 
 /**
  * Registers the task [name], which compiles the CMake project in `src/cpp` with [sources] for x86_64 Linux, and adds the
@@ -35,3 +36,7 @@ internal fun Project.linuxLibrary(
         library.flatMap { it.outputDirectory },
     )
 }
+
+/** The include folder of the JDK running Gradle, for [BuildLinuxLibraryTask.jniHeaders]. */
+internal fun Project.jdkJniHeaders(): Provider<Directory> =
+    layout.dir(providers.systemProperty("java.home").map { File(it, "include") })

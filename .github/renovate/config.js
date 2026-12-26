@@ -14,7 +14,7 @@ module.exports = {
     '^renovate-task tools/\\*/SHA256SUMS sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/\\*\\* sources/script-runtime/src/commonMain/resources/app/katari/script/runtime/web/url\\.js app/licences/\\*\\* -- bash \\.github/renovate/rebuild-bundle\\.sh tools/[\\w-]+$',
     '^renovate-task gradle/wrapper/\\*\\* gradlew gradlew\\.bat -- bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
     '^renovate-task gradle/libs\\.versions\\.toml gradle/verification-metadata\\.xml desktop/licences/\\*\\* -- \\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
-    '^renovate-task gradle/katari\\.versions\\.toml -- bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
+    '^renovate-task gradle/katari\\.versions\\.toml( app/licences/\\*\\*)?( desktop/licences/\\*\\*)? -- bash \\.github/renovate/pin-checksums\\.sh [a-z0-9-]+$',
     '^renovate-task gradle/verification-metadata\\.xml -- python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
     '^renovate-task gradle/libs\\.versions\\.toml -- python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
   ],

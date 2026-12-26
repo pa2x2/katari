@@ -4,10 +4,14 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBlockConten
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import tachiyomi.domain.entry.model.EntryChapter
 
-/** Packs measured fragments into pages, preserving source line boundaries and explicit transitions. */
+/**
+ * Packs measured fragments into pages, preserving source line boundaries and explicit transitions. A block
+ * [takesOwnPage] holds for gets a scrollable page to itself and is not measured.
+ */
 internal fun assembleBookDocumentPages(
     items: List<BookDocumentViewerItem<EntryChapter>>,
     pageHeight: Int,
+    takesOwnPage: (BookDocumentViewerItem.Block<EntryChapter>) -> Boolean,
     measure: (BookDocumentPageFragment) -> Pair<Int, List<Int>>,
 ): List<BookDocumentPage> {
     val pages = mutableListOf<BookDocumentPage>()
@@ -32,7 +36,7 @@ internal fun assembleBookDocumentPages(
             val fragment = BookDocumentPageFragment(item, firstOnPage = true, lastOnPage = true)
             pages += BookDocumentPage(listOf(fragment), scrollable = true)
         } else if (item is BookDocumentViewerItem.Block) {
-            if (item.takesPageOfItsOwn()) {
+            if (takesOwnPage(item)) {
                 flush()
                 pages +=
                     BookDocumentPage(
@@ -98,19 +102,23 @@ internal fun assembleBookDocumentPages(
 
 /**
  * Whether this block takes a scrollable page of its own. Expansion, resource loading and table adaptation can change
- * its height after measurement, so a page of its own keeps the whole block and its actions in reach.
+ * its height after measurement, so a page of its own keeps the whole block and its actions in reach. A picture whose
+ * size is read already ([isPictureSizeKnown], by its resource id) keeps its height and shares the page with the text
+ * around it.
  */
-internal fun BookDocumentViewerItem.Block<*>.takesPageOfItsOwn(): Boolean =
-    content.content.changesHeightAfterMeasurement()
+internal fun BookDocumentViewerItem.Block<*>.takesPageOfItsOwn(isPictureSizeKnown: (String) -> Boolean): Boolean =
+    content.content.changesHeightAfterMeasurement(isPictureSizeKnown)
 
-private fun BookDocumentBlockContent.changesHeightAfterMeasurement(): Boolean = when (this) {
+private fun BookDocumentBlockContent.changesHeightAfterMeasurement(
+    isPictureSizeKnown: (String) -> Boolean,
+): Boolean = when (this) {
+    is BookDocumentBlockContent.Figure -> !isPictureSizeKnown(image.resourceId)
     is BookDocumentBlockContent.Disclosure,
-    is BookDocumentBlockContent.Figure,
     is BookDocumentBlockContent.Table,
     -> true
-    // A row of text items measures once; one holding an image or a table grows when those load or adapt.
+    // A row of text items measures once; one holding a table or an unread image grows when those adapt or load.
     is BookDocumentBlockContent.SideBySide -> items.any { item ->
-        item.body.blocks.any { it.content.changesHeightAfterMeasurement() }
+        item.body.blocks.any { it.content.changesHeightAfterMeasurement(isPictureSizeKnown) }
     }
     else -> false
 }

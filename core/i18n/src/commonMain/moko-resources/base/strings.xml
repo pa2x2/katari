@@ -1000,6 +1000,9 @@
     <string name="book_opening_preparing">Preparing the book for reading…</string>
     <string name="book_opening_saving">Saving the prepared book so it opens faster next time…</string>
     <string name="book_reader_failure_book">Katari can\'t open this book</string>
+    <string name="book_pdf_refused_pictures">This PDF is made of pictures, so there\'s no text to show.</string>
+    <string name="book_pdf_refused_unreadable">The text in this PDF can\'t be read.</string>
+    <string name="book_pdf_refused_protected">This PDF is protected with a password.</string>
     <string name="book_reader_failure_source_message">Message from %1$s</string>
     <string name="book_reader_back_to_book">Back to book</string>
     <string name="book_reader_choose_title">Choose a book reader</string>
@@ -2872,7 +2875,7 @@
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_source_empty">Nothing here yet. Put each title in a folder of its own inside “local”, “localbooks” or “localanime” in the storage folder.</string>
     <string name="local_source_no_chapters">Each chapter needs a folder of pictures or an archive of its own, such as .cbz.</string>
-    <string name="local_source_no_book_files">Each chapter is an .epub file in this book’s folder, or in a folder inside it.</string>
+    <string name="local_source_no_book_files">Each chapter is an .epub or .pdf file in this book’s folder, or in a folder inside it.</string>
     <string name="local_source_no_episodes">Each episode is a video file in this title’s folder, or in a folder inside it, such as “Season 1”.</string>
     <string name="local_file_without_pictures">This file has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
     <string name="local_folder_without_pictures">This folder has no pictures. Books go in “localbooks” and videos in “localanime”.</string>

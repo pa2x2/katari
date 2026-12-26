@@ -29,6 +29,8 @@ import app.katari.core.archive.AndroidArchiveOpener
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.AutomaticCheck
+import app.katari.core.pdf.AndroidPdfOpener
+import app.katari.core.pdf.PdfOpener
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.WebEngine
 import app.katari.core.platform.power.PowerSource
@@ -197,6 +199,9 @@ interface AppBindings {
         fun archiveOpener(context: Context): ArchiveOpener = AndroidArchiveOpener(context)
 
         @Provides
+        fun pdfOpener(context: Context): PdfOpener = AndroidPdfOpener(context)
+
+        @Provides
         @SingleIn(AppScope::class)
         fun storageManager(
             storageFiles: StorageFileResolver,
@@ -219,6 +224,7 @@ interface AppBindings {
             localCoverManager: Lazy<LocalCoverManager>,
             localBookCovers: Lazy<LocalBookCovers>,
             archives: ArchiveOpener,
+            pdfs: PdfOpener,
             json: Json,
             xml: XML,
         ): DefaultSourceManager = DefaultSourceManager(
@@ -233,6 +239,7 @@ interface AppBindings {
                     coverManager = localCoverManager.value,
                     bookCovers = localBookCovers.value,
                     archives = archives,
+                    pdfs = pdfs,
                     json = json,
                     xml = xml,
                     localize = { context.stringResource(it) },

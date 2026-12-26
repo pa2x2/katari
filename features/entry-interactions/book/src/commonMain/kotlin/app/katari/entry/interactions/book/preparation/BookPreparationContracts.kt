@@ -9,6 +9,7 @@ import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.publication.BookPublication
 import app.katari.entry.interactions.book.publication.BookPublicationModel
 import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
+import dev.icerock.moko.resources.StringResource
 
 /** Converts source-facing BOOK resources into one prepared publication model. */
 internal interface BookContentPreparer {
@@ -29,6 +30,9 @@ internal interface BookContentPreparer {
 internal sealed interface BookPreparationResult {
     data class Success(val publication: PreparedBookPublication) : BookPreparationResult
     data class Failure(val failure: BookFailure) : BookPreparationResult
+
+    /** See [BookRefusedException]. */
+    data class Refused(val explanation: StringResource) : BookPreparationResult
 
     /** The book didn't come: whoever holds it failed with [error], so asking again may bring it. */
     data class Unavailable(val error: Throwable) : BookPreparationResult

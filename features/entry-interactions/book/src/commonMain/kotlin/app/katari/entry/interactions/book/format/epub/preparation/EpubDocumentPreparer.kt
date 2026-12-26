@@ -9,6 +9,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
 import app.katari.entry.interactions.book.document.model.BookDocumentContent
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.preparation.bookfile.PreparedBookFileDocument
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchiveReference
@@ -43,7 +44,7 @@ internal class EpubDocumentPreparer {
         derivedResources: MutableMap<String, BookPublicationResource>,
         remoteResources: MutableMap<String, BookRemoteResourceReference>,
         viewport: CssViewport,
-    ): EpubPreparedDocument = withContext(Dispatchers.Default) {
+    ): PreparedBookFileDocument = withContext(Dispatchers.Default) {
         val bytes = withContext(Dispatchers.IO) { archive.read(item.resourceId, EpubContract.MAX_DOCUMENT_BYTES) }
         val sourceDocument = bytes.parseEpubXml()
         val title = sourceDocument.title().trim().takeIf(String::isNotEmpty)
@@ -91,11 +92,7 @@ internal class EpubDocumentPreparer {
             if (error.message?.contains("no readable document blocks") != true) throw error
             unsupported(item.resourceId, revision)
         }
-        EpubPreparedDocument(
-            document = document,
-            title = title,
-            hasReadableContent = document.blocks.any { it.content !is BookDocumentBlockContent.Unsupported },
-        )
+        PreparedBookFileDocument(document, title)
     }
 
     fun unsupported(resourceId: String, revision: String): BookDocument {
@@ -233,12 +230,6 @@ internal class EpubDocumentPreparer {
         fun isHttpUrl(url: String) = url.startsWith("https://", true) || url.startsWith("http://", true)
     }
 }
-
-internal data class EpubPreparedDocument(
-    val document: BookDocument,
-    val title: String?,
-    val hasReadableContent: Boolean,
-)
 
 private data class EpubLinkedStyles(
     val css: List<String>,

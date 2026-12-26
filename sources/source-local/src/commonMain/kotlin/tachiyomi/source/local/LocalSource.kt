@@ -1,6 +1,7 @@
 package tachiyomi.source.local
 
 import app.katari.core.archive.ArchiveOpener
+import app.katari.core.pdf.PdfOpener
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
@@ -23,6 +24,7 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
+import tachiyomi.source.local.book.LocalBookOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.TypeFilter
@@ -47,6 +49,7 @@ class LocalSource(
     coverManager: LocalCoverManager,
     bookCovers: LocalBookCovers,
     archives: ArchiveOpener,
+    pdfs: PdfOpener,
     json: Json,
     xml: XML,
     private val localize: (StringResource) -> String,
@@ -60,7 +63,7 @@ class LocalSource(
     // Comics last: they take any chapter address no other type knows as its own
     private val titles: Map<EntryType, LocalTitles> = listOf(
         LocalAnime(fileSystem, coverManager, detailsReader, localize),
-        LocalBooks(fileSystem, coverManager, detailsReader, localize, bookCovers, archives),
+        LocalBooks(fileSystem, coverManager, detailsReader, localize, bookCovers, LocalBookOpener(archives, pdfs)),
         comics,
     ).associateBy(LocalTitles::type)
 
