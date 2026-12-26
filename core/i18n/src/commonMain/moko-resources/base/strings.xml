@@ -2556,6 +2556,8 @@
     <string name="kind_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
     <string name="season">Season</string>
+    <!-- Heads the episodes of a season, such as "Season 2" -->
+    <string name="season_number">Season %1$s</string>
     <string name="anime_intro_times_episode">Episode</string>
     <string name="anime_intro_times_which_episode">Which episode is playing?</string>
     <string name="anime_intro_times_go_to_episode">Go to episode</string>
@@ -2876,6 +2878,7 @@
     <string name="local_folder_without_pictures">This folder has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
     <string name="local_details_unreadable">details.json can’t be read. %1$s</string>
     <string name="local_details_wrong_file">details.json lists “%1$s”, which isn’t a file Katari can open from this title’s folder.</string>
+    <string name="local_episode_missing">“%1$s” isn’t in this title’s folder any more. Put it back, or refresh the title.</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
     <string name="local_filter_order_by">Order by</string>

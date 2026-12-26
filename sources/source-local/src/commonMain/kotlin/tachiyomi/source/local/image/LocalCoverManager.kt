@@ -22,10 +22,14 @@ class LocalCoverManager(
 ) {
 
     /** The cover the person put beside the files of the title of [type] at [url]. */
-    fun find(type: EntryType, url: String): StorageFile? {
+    fun find(type: EntryType, url: String): StorageFile? = findPicture(type, url, "cover")
+
+    /** The wide picture the person put there to show behind the title's details. */
+    internal fun findBackground(type: EntryType, url: String): StorageFile? = findPicture(type, url, "background")
+
+    private fun findPicture(type: EntryType, url: String, name: String): StorageFile? {
         return fileSystem.getTitleFiles(type, url)
-            // Get all file whose names start with "cover"
-            .filter { it.isFile && it.nameWithoutExtension.equals("cover", ignoreCase = true) }
+            .filter { it.isFile && it.nameWithoutExtension.equals(name, ignoreCase = true) }
             // Get the first actual image
             .firstOrNull { isImageFile(it.name) { it.openInputStream() } }
     }

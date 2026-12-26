@@ -13,6 +13,7 @@ internal data class LocalEntryMetadata(
     var url: String,
     var title: String,
     var thumbnailUrl: String? = null,
+    var backgroundUrl: String? = null,
     var artist: String? = null,
     var author: String? = null,
     var status: Int = SEntry.UNKNOWN,
@@ -35,6 +36,7 @@ internal data class LocalEntryMetadata(
         it.language = language
         it.status = status
         it.thumbnailUrl = thumbnailUrl
+        it.backgroundUrl = backgroundUrl
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo
@@ -48,6 +50,7 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
         url = url,
         title = title,
         thumbnailUrl = thumbnailUrl,
+        backgroundUrl = backgroundUrl,
         artist = artist,
         author = author,
         status = status,

@@ -21,6 +21,8 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.io.isChapterFile
 
+private const val UNKNOWN_NUMBER = -1.0
+
 /**
  * Titles whose chapters are single files, such as an episode's video. The chapters are those `details.json` lists, in
  * its order. Without such a list they are found by name: a file in the title's folder is a chapter, and a folder of
@@ -29,7 +31,7 @@ import tachiyomi.source.local.io.isChapterFile
 internal abstract class LocalFileTitles(
     protected val fileSystem: LocalSourceFileSystem,
     private val coverManager: LocalCoverManager,
-    private val detailsReader: LocalTitleDetailsReader,
+    protected val detailsReader: LocalTitleDetailsReader,
     protected val localize: (StringResource) -> String,
 ) : LocalTitles {
 
@@ -41,6 +43,9 @@ internal abstract class LocalFileTitles(
 
     /** Fills [entry] with what the title's [first] chapter says about it. */
     protected open fun fillFromChapter(entry: LocalEntryMetadata, first: LocalChapterFile) = Unit
+
+    /** The group of the chapters straight in the title's folder that name [season], where they name more than one. */
+    protected open fun seasonGroup(season: String): String? = null
 
     /** The address of a cover the title's [first] chapter holds, for a title without a cover picture. */
     protected open fun coverInside(titleUrl: String, first: LocalChapterFile): String? = null
@@ -74,6 +79,7 @@ internal abstract class LocalFileTitles(
         entry.memo = entry.memo.withDeclaredChapterOrder(details?.chapters != null)
         val cover = coverManager.find(type, entry.url)?.uri ?: first?.let { coverInside(entry.url, it) }
         cover?.let { entry.thumbnailUrl = it }
+        coverManager.findBackground(type, entry.url)?.let { entry.backgroundUrl = it.uri }
         entry
     }
 
@@ -105,12 +111,7 @@ internal abstract class LocalFileTitles(
 
     /** The file [chapter] lists, null where it is missing. */
     private fun listedChapter(directory: StorageFile, chapter: LocalTitleDetails.Chapter): LocalChapterFile? {
-        val file = try {
-            fileSystem.findFile(directory, chapter.file)
-        } catch (e: IllegalArgumentException) {
-            throw wrongFile(chapter, e)
-        } ?: return null
-        if (file.isDirectory || !isChapterFile(type, file)) throw wrongFile(chapter)
+        val file = listedFile(directory, chapter.file) { isChapterFile(type, it) } ?: return null
         return LocalChapterFile(
             file = file,
             path = chapter.file,
@@ -123,31 +124,56 @@ internal abstract class LocalFileTitles(
         )
     }
 
-    private fun wrongFile(chapter: LocalTitleDetails.Chapter, cause: Throwable? = null) =
-        Exception(localize(MR.strings.local_details_wrong_file).format(chapter.file), cause)
+    /** The file `details.json` lists at [path], null where it is missing; fails for one that can't be what it lists. */
+    protected fun listedFile(
+        directory: StorageFile,
+        path: String,
+        isExpected: (StorageFile) -> Boolean,
+    ): StorageFile? {
+        val file = try {
+            fileSystem.findFile(directory, path)
+        } catch (e: IllegalArgumentException) {
+            throw wrongFile(path, e)
+        } ?: return null
+        if (file.isDirectory || !isExpected(file)) throw wrongFile(path)
+        return file
+    }
+
+    private fun wrongFile(path: String, cause: Throwable? = null) =
+        Exception(localize(MR.strings.local_details_wrong_file).format(path), cause)
 
     /** Files and groups follow each other by name. */
-    private fun foundChapters(url: String, directory: StorageFile): Sequence<LocalChapterFile> =
-        directory.sortedChildren().asSequence().flatMap { child ->
+    private fun foundChapters(url: String, directory: StorageFile): Sequence<LocalChapterFile> {
+        val children = directory.sortedChildren()
+        val ungrouped = chaptersIn(url, children, group = null).associateBy(LocalChapterFile::path)
+        return children.asSequence().flatMap { child ->
             if (child.isDirectory) {
-                child.file.sortedChildren().asSequence()
-                    .filterNot { it.isDirectory }
-                    .mapNotNull { foundChapter(url, it, group = child.name) }
+                chaptersIn(url, child.file.sortedChildren(), group = child.name)
             } else {
-                listOfNotNull(foundChapter(url, child, group = null)).asSequence()
+                listOfNotNull(ungrouped[child.name])
             }
         }
+    }
 
-    private fun foundChapter(url: String, listed: ListedStorageFile, group: String?): LocalChapterFile? {
-        val name = listed.name?.takeIf { isChapterFile(type, listed.file) } ?: return null
-        return LocalChapterFile(
-            file = listed.file,
-            path = listOfNotNull(group, name).joinToString("/"),
-            givenName = null,
-            number = ChapterRecognition.parseChapterNumber(url, name.substringBeforeLast('.')),
-            group = group,
-            date = listed.lastModified.coerceAtLeast(0L),
-        )
+    /** The chapters among the files of one folder, numbered together since one name alone doesn't always tell. */
+    private fun chaptersIn(url: String, children: List<ListedStorageFile>, group: String?): List<LocalChapterFile> {
+        val files = children.filter { !it.isDirectory && it.name != null && isChapterFile(type, it.file) }
+        val names = files.map { it.name.orEmpty().substringBeforeLast('.') }
+        val numberings = ChapterRecognition.parseChapterNumbers(
+            url,
+            names.asReversed().map { ChapterRecognition.SourceChapter(it, UNKNOWN_NUMBER) },
+        ).asReversed()
+        val namesSeasons = group == null && numberings.mapNotNullTo(HashSet()) { it.volume }.size > 1
+        return files.zip(numberings) { listed, numbering ->
+            LocalChapterFile(
+                file = listed.file,
+                path = listOfNotNull(group, listed.name).joinToString("/"),
+                givenName = null,
+                number = numbering.chapter,
+                group = group ?: numbering.volume?.takeIf { namesSeasons }?.let(::seasonGroup),
+                date = listed.lastModified.coerceAtLeast(0L),
+            )
+        }
     }
 
     private fun StorageFile.sortedChildren(): List<ListedStorageFile> = listWithDetails()

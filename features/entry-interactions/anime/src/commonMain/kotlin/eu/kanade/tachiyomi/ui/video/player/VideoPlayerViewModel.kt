@@ -1473,8 +1473,11 @@ internal class VideoPlayerViewModel(
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
         return when (reason) {
             ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
-            is ResolveVideoStream.Reason.StreamFetchFailed ->
-                problem.copy(fix = sourceErrors.fix(reason.cause, owner.source))
+            is ResolveVideoStream.Reason.StreamFetchFailed -> problem.copy(
+                fix = sourceErrors.fix(reason.cause, owner.source),
+                // It names the file at fault, where an extension's errors are for its developer
+                sourceMessage = reason.cause.message.takeIf { owner.source == LOCAL_SOURCE_ID },
+            )
             // Its settings may offer a stream in place of a torrent
             ResolveVideoStream.Reason.TorrentOnly -> problem.copy(
                 fix = SourceFix.Settings(owner.source).takeIf {

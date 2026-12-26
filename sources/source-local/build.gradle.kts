@@ -27,6 +27,7 @@ kotlin {
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
         implementation(projects.core.platform)
+        implementation(projects.features.language.api)
 
         // Move ChapterRecognition to separate module?
         implementation(projects.core.domain)

@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -36,6 +37,7 @@ import tachiyomi.domain.entry.model.PlayerQualityMode
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.UnifiedStubSource
 import tachiyomi.domain.source.service.SourceManager
 
@@ -114,6 +116,24 @@ class ResolveVideoStreamTest {
         success.preferences.subtitleTextSize shouldBe 24.0
         visibleSource.mediaRequests shouldBe 0
         ownerSource.mediaRequests shouldBe 0
+    }
+
+    @Test
+    fun `a local episode plays without a network`() = runTest {
+        val entry = entry(ENTRY_ID, sourceId = LOCAL_SOURCE_ID)
+        val resolver = resolver(
+            visibleEntry = entry,
+            ownerEntry = entry,
+            episode = chapter(CHAPTER_ID, ENTRY_ID),
+            sourceManager = sourceManager(
+                initialized = true,
+                LOCAL_SOURCE_ID to TestSource(sourceId = LOCAL_SOURCE_ID),
+            ),
+            provider = mockk { every { findEpisodePackage(any(), any(), any(), any()) } returns null },
+            isOnline = false,
+        )
+
+        val _ = resolver(ENTRY_ID, CHAPTER_ID, ENTRY_ID, null).shouldBeInstanceOf<ResolveVideoStream.Result.Success>()
     }
 
     @Test

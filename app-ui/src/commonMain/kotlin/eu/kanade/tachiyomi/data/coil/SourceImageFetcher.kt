@@ -29,6 +29,11 @@ class SourceImageFetcherFactory(
 ) : Fetcher.Factory<SourceImage> {
 
     override fun create(data: SourceImage, options: Options, imageLoader: ImageLoader): Fetcher? {
+        val uri = data.url.toUri()
+        // The local source's pictures are on the device
+        if (uri.scheme == "file" || uri.scheme == "content") {
+            return imageLoader.components.newFetcher(uri, options, imageLoader)?.first
+        }
         val access = when (val resolution = networkFeature.value.resolve(data.sourceId)) {
             is EntryCoverNetworkResolution.Available -> resolution
             is EntryCoverNetworkResolution.Failed -> throw resolution.cause
@@ -42,7 +47,7 @@ class SourceImageFetcherFactory(
         )
         val callFactory = access?.callFactory ?: defaultCallFactory.value
         return OkHttpNetworkFetcherFactory(callFactory = { callFactory })
-            .create(data.url.toUri(), sourceOptions, imageLoader)
+            .create(uri, sourceOptions, imageLoader)
     }
 }
 

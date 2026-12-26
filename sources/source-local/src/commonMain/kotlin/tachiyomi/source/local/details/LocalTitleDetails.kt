@@ -19,7 +19,7 @@ internal class LocalTitleDetails(
     /** Every chapter of the title in reading order; null leaves the chapters to the files' names. */
     val chapters: List<Chapter>? = null,
 ) {
-    // The name is shown to the person when a chapter misses its file
+    // A type's name is shown to the person when one misses its file
     @Serializable
     @SerialName("chapter")
     class Chapter(
@@ -30,6 +30,19 @@ internal class LocalTitleDetails(
         val number: JsonPrimitive? = null,
         val group: String? = null,
         val date: LocalDate? = null,
+        /** The tracks of an episode; null leaves them to the files named after its video. */
+        val subtitles: List<Track>? = null,
+        val audio: List<Track>? = null,
+    )
+
+    @Serializable
+    @SerialName("track")
+    class Track(
+        /** Path in the title's folder, as a chapter's. */
+        val file: String,
+        /** A BCP 47 tag, such as `en`. */
+        val language: String? = null,
+        val name: String? = null,
     )
 
     fun applyTo(entry: LocalEntryMetadata) {
