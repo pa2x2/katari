@@ -14,3 +14,7 @@ data class ChapterNumberKey(
 
 val EntryChapter.numberKey: ChapterNumberKey
     get() = ChapterNumberKey(groupKey, chapterNumber)
+
+/** What the copies of a chapter within its title share; a chapter without a number has no copies. */
+val EntryChapter.copyKey: Any
+    get() = if (isRecognizedNumber) entryId to numberKey else id
