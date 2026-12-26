@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/LoadingScreen.kt
+  s_b32ccaa3985add::t_1f2487bda18707 20,82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "944189ca90615796aa5a75c799046f3447c4f725",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
