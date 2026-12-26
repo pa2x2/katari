@@ -146,6 +146,7 @@ internal class SourceChapterSaver(
         var newestStoredOrder: Long? = null
         val chapterMatcher = EntrySourceChapterMatcher(
             chapters = representativeChapters,
+            listedNamesByUrl = sourceChapters.associate { it.chapter.url to it.resolvedName },
             currentSourceUrls = currentSourceUrls,
             currentSourceNames = currentSourceNames,
         )
