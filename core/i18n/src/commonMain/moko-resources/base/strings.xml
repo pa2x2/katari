@@ -3772,6 +3772,22 @@
     <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
     <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
+    <string name="sync_use_local_source_off">Have your own files on all your devices</string>
+    <string name="sync_local_source_note">This device sends its titles. Those of other devices are in Browse › Local source.</string>
+    <string name="sync_local_source_off_note">Your titles stay on this device. Choose what to send, then turn this on.</string>
+    <string name="sync_local_source_from_here">From this device</string>
+    <string name="sync_local_source_on_server">On the server</string>
+    <!-- The kinds of titles in the local source, each a row that says how many there are -->
+    <string name="titles_comics">Comics</string>
+    <string name="titles_books">Books</string>
+    <string name="sync_local_source_type_kept">Files stay here, progress syncs</string>
+    <!-- In a title's menu, the one that holds marked -->
+    <string name="sync_local_title_keep_on_server">Keep on the server</string>
+    <string name="sync_local_title_keep_here">Keep only on this device</string>
+    <!-- %1$s is a title -->
+    <string name="sync_local_title_take_off_title">Take “%1$s” off the server?</string>
+    <string name="sync_local_title_take_off_text">Your other devices can no longer download it, and copies they downloaded are removed. The files on this device stay.</string>
+    <string name="sync_local_title_take_off">Take off</string>
     <string name="sync_stop_title">Stop syncing?</string>
     <string name="sync_stop_text">This device keeps its library and settings and stops getting changes; turning sync on again starts with a first sync. To stop briefly, pause instead.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
@@ -3889,7 +3905,7 @@
     <string name="sync_guide_admin_account">Setting up the admin account</string>
     <string name="sync_live">Live</string>
     <string name="sync_live_not_working">Live updates aren\'t working</string>
-    <string name="sync_files_too_large">Covers or fonts too large for the server</string>
+    <string name="sync_files_too_large">Files too large for the server</string>
     <string name="sync_files_no_room">Your storage on the server is full</string>
     <string name="sync_files_no_room_text">Files that don\'t fit stay on this device, and progress keeps syncing. Delete backups on your account\'s page, or ask the server\'s admin for more room.</string>
     <string name="sync_files_missing_title">Covers or fonts not on the server</string>

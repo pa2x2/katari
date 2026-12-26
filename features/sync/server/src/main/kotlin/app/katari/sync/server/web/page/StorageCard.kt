@@ -50,6 +50,7 @@ private fun AccountStorage.parts(): List<StoragePart> =
                 FileCategory.FONT -> "Fonts" to "font"
                 FileCategory.SUBTITLE -> "Subtitles" to "subtitle"
                 FileCategory.UPSCALER -> "Upscaling models" to "model"
+                FileCategory.LOCAL_TITLE -> "Local source" to "file"
             }
             val totals = files[category]
             StoragePart(name, plural(totals?.files ?: 0, unit), totals?.bytes ?: 0, category.name.lowercase())

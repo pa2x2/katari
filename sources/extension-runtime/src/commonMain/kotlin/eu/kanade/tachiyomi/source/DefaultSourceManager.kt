@@ -24,7 +24,6 @@ import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import java.util.concurrent.ConcurrentHashMap
 
-/** @param localSource makes the local source, which is made again with every change to the loaded extensions. */
 @ContributesBinding(AppScope::class)
 class DefaultSourceManager(
     private val extensionManager: ExtensionManager,
@@ -32,7 +31,7 @@ class DefaultSourceManager(
     private val sourceIdentities: SourceIdentityRepository,
     private val scope: CoroutineScope,
     private val downloadMaintenance: Lazy<EntryDownloadMaintenanceFeature>,
-    private val localSource: () -> UnifiedSource,
+    private val localSource: Lazy<UnifiedSource>,
 ) : SourceManager {
 
     private val _isInitialized = MutableStateFlow(false)
@@ -56,7 +55,7 @@ class DefaultSourceManager(
             extensionManager.loadedExtensionsFlow
                 .collectLatest { extensions ->
                     val extensionSources = mapUnifiedSources(extensions)
-                    val localSource = localSource()
+                    val localSource = localSource.value
                     val allSources = extensionSources + (localSource.id to localSource)
 
                     // Replaced in place: a source asked for meanwhile is never missing, only old or new

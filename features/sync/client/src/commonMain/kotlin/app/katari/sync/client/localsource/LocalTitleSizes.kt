@@ -1,0 +1,59 @@
+package app.katari.sync.client.localsource
+
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.data.DatabaseHandler
+import tachiyomi.source.local.title.LocalTitleFolders
+
+/** How many titles of the local source, and how much their files take. */
+data class LocalTitlesSize(
+    val titles: Int,
+    /** Null until all of them were looked at. */
+    val bytes: Long?,
+)
+
+/** How much the local source's titles take, on the server and in the folders here. */
+@Inject
+class LocalTitleSizes(
+    private val handler: DatabaseHandler,
+    private val titles: LocalLibraryTitles,
+    private val folders: Lazy<LocalTitleFolders>,
+) {
+    fun onServer(): Flow<LocalTitlesSize> = handler.subscribeToOne { sync_local_sourceQueries.serverSize() }
+        .map { LocalTitlesSize(it.titles.toInt(), it.bytes) }
+        .distinctUntilChanged()
+
+    /** Of the titles in the libraries here, whether or not they are sent, as their folders are read. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun byType(): Flow<Map<EntryType, LocalTitlesSize>> = titles.changes()
+        .map { titles -> titles.map { it.id }.distinct().groupBy { it.entryType } }
+        .distinctUntilChanged()
+        .transformLatest { byType ->
+            val sizes = EntryType.entries.associateWithTo(LinkedHashMap()) { type ->
+                LocalTitlesSize(byType[type].orEmpty().size, bytes = null)
+            }
+            emit(sizes.toMap())
+            EntryType.entries.forEach { type ->
+                val bytes = byType[type].orEmpty().sumOf { sizeOf(type, it.folder) }
+                sizes[type] = sizes.getValue(type).copy(bytes = bytes)
+                emit(sizes.toMap())
+            }
+        }
+
+    private suspend fun sizeOf(type: EntryType, folder: String): Long = try {
+        folders.value.readFolder(type, folder)?.files.orEmpty().sumOf { it.size }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logcat(LogPriority.WARN, e) { "Can't read the folder of a local title" }
+        0
+    }
+}

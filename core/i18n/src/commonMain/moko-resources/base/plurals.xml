@@ -221,7 +221,7 @@
         <item quantity="one">%1$s like</item>
         <item quantity="other">%1$s likes</item>
     </plurals>
-    <plurals name="statistics_title_count">
+    <plurals name="title_count">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
     </plurals>
@@ -822,9 +822,13 @@
         <item quantity="other">%d rules</item>
     </plurals>
 
+    <plurals name="sync_local_source_sending">
+        <item quantity="one">Sending %d title</item>
+        <item quantity="other">Sending %d titles</item>
+    </plurals>
     <plurals name="sync_files_too_large">
-        <item quantity="one">%d cover, font, subtitle or model is too large for the server</item>
-        <item quantity="other">%d covers, fonts, subtitles and models are too large for the server</item>
+        <item quantity="one">%d file is too large for the server</item>
+        <item quantity="other">%d files are too large for the server</item>
     </plurals>
     <plurals name="sync_files_no_room">
         <item quantity="one">%d file doesn\'t fit in your storage on the server</item>

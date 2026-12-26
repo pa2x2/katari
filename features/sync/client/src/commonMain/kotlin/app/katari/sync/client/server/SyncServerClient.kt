@@ -157,9 +157,13 @@ class SyncServerClient internal constructor(
     /**
      * Uploads [source] as [file] in parts ([SyncHttp.filePartsPath]), from where an earlier upload of it got to. A
      * proxy in front of the server may refuse parts this large, with its own error page rather than a sync error, so
-     * they get smaller until it lets one through.
+     * they get smaller until it lets one through. [onReceived] hears how many bytes of it the server has.
      */
-    suspend fun uploadFile(file: FileReference, source: File): UploadResult {
+    suspend fun uploadFile(
+        file: FileReference,
+        source: UploadSource,
+        onReceived: (Long) -> Unit = {},
+    ): UploadResult {
         var received = 0L
         // One of several parts may be there in part already, which an empty part asks
         var length = if (file.size > partBytes) 0 else file.size
@@ -172,6 +176,7 @@ class SyncServerClient internal constructor(
                     val stoodStill = length > 0 && answer.bytes == received
                     if (isPast || stoodStill) throw SyncFailure.NotASyncServer(HTTP_OK)
                     received = answer.bytes
+                    onReceived(received)
                 }
                 is PartAnswer.Ended -> return answer.result
                 PartAnswer.PartTooLarge -> {
@@ -183,7 +188,12 @@ class SyncServerClient internal constructor(
         }
     }
 
-    private suspend fun uploadPart(file: FileReference, source: File, offset: Long, length: Long): PartAnswer {
+    private suspend fun uploadPart(
+        file: FileReference,
+        source: UploadSource,
+        offset: Long,
+        length: Long,
+    ): PartAnswer {
         val url = url(SyncHttp.filePartsPath(file.category, file.sha256)).newBuilder()
             .addQueryParameter(SyncHttp.PART_OFFSET, offset.toString())
             .addQueryParameter(SyncHttp.FILE_SIZE, file.size.toString())

@@ -6,9 +6,8 @@ import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.core.common.storage.ListedStorageFile
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
-import tachiyomi.source.local.metadata.copyFromComicInfo
+import tachiyomi.source.local.metadata.chapterInside
+import tachiyomi.source.local.metadata.titleInside
 import java.io.InputStream
 
 /** A folder of pictures. */
@@ -22,13 +21,9 @@ internal class LocalComicFolder(
 
     override fun cover(): ByteArray? = pictures().firstOrNull()?.file?.openInputStream()?.use(InputStream::readBytes)
 
-    override fun fillMetadata(entry: LocalEntryMetadata) {
-        readComicInfo()?.let(entry::copyFromComicInfo)
-    }
+    override fun titleInside() = readComicInfo()?.titleInside()
 
-    override fun fillMetadata(chapter: LocalEntryChapterMetadata) {
-        readComicInfo()?.let(chapter::copyFromComicInfo)
-    }
+    override fun chapterInside() = readComicInfo()?.chapterInside()
 
     private fun readComicInfo() = folder.findFile(COMIC_INFO_FILE)?.let { comicInfo.read(it.openInputStream()) }
 

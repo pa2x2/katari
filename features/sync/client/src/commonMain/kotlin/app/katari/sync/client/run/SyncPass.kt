@@ -14,6 +14,7 @@ import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.file.transfer.FileUploads
 import app.katari.sync.client.firstsync.FirstSyncSteps
 import app.katari.sync.client.handoff.EntryHandOff
+import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
 import app.katari.sync.client.outbox.OutboxDrain
@@ -100,6 +101,7 @@ class SyncPass(
     private val settings: SettingsCapture,
     private val fileCapture: FileCapture,
     private val drain: OutboxDrain,
+    private val localRows: LocalTitleRows,
     private val uploads: FileUploads,
     private val placement: FilePlacement,
     private val handOff: EntryHandOff,
@@ -435,14 +437,15 @@ class SyncPass(
     private suspend fun hasChanges(): Boolean = pending.count() > 0 || messageOutbox.count() > 0
 
     /**
-     * Turns the settings and files heard and the outbox into changes ready to send, which only reads and writes the
-     * local database. Only a ready device does: one still in its first sync keeps its edits in the outbox until its
+     * Turns the settings and files heard and the outbox into changes ready to send, and takes in what the account holds
+     * of local titles that got rows here ([LocalTitleRows]), which only reads and writes the local database. Only a ready device does: one still in its first sync keeps its edits in the outbox until its
      * profiles are paired with the account's, which can change the keys they are recorded under (D066).
      */
     private suspend fun record() {
         settings.flush()
         fileCapture.flush()
         drainAll()
+        localRows.settle()
     }
 
     private suspend fun drainAll() {

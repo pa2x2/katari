@@ -35,4 +35,8 @@ enum class FileCategory(val since: Int) {
     /** One file of an upscaling model the person added. */
     @ProtoNumber(4)
     UPSCALER(since = 5),
+
+    /** A file of a title of a local source, or the cover taken out of one. */
+    @ProtoNumber(5)
+    LOCAL_TITLE(since = 6),
 }

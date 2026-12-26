@@ -10,6 +10,7 @@ import app.katari.sync.client.file.local.stored
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.UploadResult
+import app.katari.sync.client.server.asUploadSource
 import app.katari.sync.protocol.file.FileReference
 import dev.zacsweers.metro.Inject
 import logcat.LogPriority
@@ -65,7 +66,7 @@ class FileUploads(
                 refusedLately(reference) -> Unit
                 reference.size > room -> queueForRoom(reference)
                 !rule.allowsNow() -> waiting += queue(reference)
-                else -> when (client.uploadFile(reference, source)) {
+                else -> when (client.uploadFile(reference, source.asUploadSource())) {
                     UploadResult.STORED -> {
                         uploaded(reference)
                         room -= reference.size

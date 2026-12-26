@@ -1,6 +1,9 @@
 package tachiyomi.source.local.title
 
 import app.katari.core.archive.LibarchiveUnavailableException
+import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.chapter.chapterPlace
+import app.katari.localtitle.details.LocalTitleDetails
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -9,8 +12,6 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.i18n.*
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.comic.ComicInfoReader
 import tachiyomi.source.local.comic.LocalComicFile
 import tachiyomi.source.local.comic.LocalComicOpener
@@ -19,7 +20,8 @@ import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.metadata.copyFromComicInfo
+import tachiyomi.source.local.metadata.titleInside
+import java.io.File
 
 /**
  * Comics: folders of images, archives and epubs, each a chapter. A `ComicInfo.xml` in a title's folder describes the
@@ -35,20 +37,15 @@ internal class LocalComics(
     private val comicInfo: ComicInfoReader,
 ) : LocalTitles(EntryType.MANGA, fileSystem, coverManager, detailsReader, localize) {
 
-    override fun fillFromFiles(entry: LocalEntryMetadata, directory: StorageFile, firstChapter: StorageFile?) {
+    override fun titleInside(directory: StorageFile, firstChapter: StorageFile?): LocalTitleDetails? {
         val titleInfo = directory.findFile(COMIC_INFO_FILE)
-        if (titleInfo != null) {
-            val _ = readOrNull(titleInfo) { entry.copyFromComicInfo(comicInfo.read(it.openInputStream())) }
-        } else if (firstChapter != null) {
-            val _ = readComic(firstChapter) { it.fillMetadata(entry) }
-        }
+            ?: return firstChapter?.let { readComic(it, LocalComicFile::titleInside) }
+        return readOrNull(titleInfo) { comicInfo.read(it.openInputStream()).titleInside() }
     }
 
-    override fun fillFromFile(chapter: LocalEntryChapterMetadata, file: StorageFile) {
-        val _ = readComic(file) { it.fillMetadata(chapter) }
-    }
+    override fun chapterInside(file: StorageFile): ChapterInside? = readComic(file, LocalComicFile::chapterInside)
 
-    override fun coverInside(titleUrl: String, firstChapter: StorageFile): String? =
+    override fun coverInside(titleUrl: String, firstChapter: StorageFile): File? =
         chapterCovers.get(type, titleUrl, firstChapter) { readComic(firstChapter, LocalComicFile::cover) }
 
     override fun getMedia(chapterUrl: String): EntryMedia {
@@ -61,8 +58,9 @@ internal class LocalComics(
     }
 
     fun getFormat(chapterUrl: String): Format {
-        val file = fileSystem.getTitleDirectory(type, chapterUrl.substringBefore('/'))
-            ?.let { fileSystem.findFile(it, chapterUrl.substringAfter('/')) }
+        val file = chapterPlace(type, chapterUrl)
+            ?.let { place -> fileSystem.getTitleDirectory(type, place.titleFolder)?.let { it to place.path } }
+            ?.let { (directory, path) -> fileSystem.findFile(directory, path) }
             ?: throw Exception(localize(MR.strings.chapter_not_found))
         return try {
             Format.valueOf(file)

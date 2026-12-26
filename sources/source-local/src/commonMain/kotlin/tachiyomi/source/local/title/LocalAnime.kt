@@ -1,5 +1,6 @@
 package tachiyomi.source.local.title
 
+import app.katari.localtitle.chapter.chapterPlace
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.isAudioFile
 import app.katari.localtitle.file.isChapterFile
@@ -29,8 +30,9 @@ internal class LocalAnime(
 ) : LocalTitles(EntryType.ANIME, fileSystem, coverManager, detailsReader, localize) {
 
     override fun getMedia(chapterUrl: String): EntryMedia? {
-        val directory = fileSystem.getTitleDirectory(type, chapterUrl.substringBefore('/')) ?: return null
-        val path = chapterUrl.substringAfter('/')
+        val place = chapterPlace(type, chapterUrl) ?: return null
+        val directory = fileSystem.getTitleDirectory(type, place.titleFolder) ?: return null
+        val path = place.path
         // A comic's chapter has the same kind of address, and its title may be named as an anime is
         if (!isChapterFile(type, path)) return null
         val video = fileSystem.findFile(directory, path)

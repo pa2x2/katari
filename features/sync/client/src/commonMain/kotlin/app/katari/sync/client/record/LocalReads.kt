@@ -3,6 +3,8 @@ package app.katari.sync.client.record
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.identity.RecordKeys
+import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.data.EntryRow
 import app.katari.sync.protocol.device.DeviceId
@@ -37,21 +39,24 @@ class LocalReads internal constructor(
     suspend fun sourceListing(profileId: Long, rootEntryId: Long): List<Long> =
         database.sync_local_rowsQueries.sourceListing(profileId, rootEntryId).awaitAsList()
 
-    /** The key of the entry, or null when it is gone or never syncs (local-source entries). */
+    /** The key of the entry, or null when it is gone. */
     suspend fun entryKey(entryId: Long): String? = entryKeys.getOrPut(entryId) { entry(entryId)?.let(::entryKeyOf) }
 
-    fun entryKeyOf(entry: EntryRow): String? = entryKey(
+    /**
+     * [entryKey] for a record that names the entry beside something else, as a merge names each title in it: null for
+     * one of the local source as well, which has no row on a device without its files.
+     */
+    suspend fun keyOnEveryDevice(entryId: Long): String? = entryKey(entryId)?.takeUnless { isLocal(entryId) }
+
+    /** Whether the entry is of the local source. */
+    suspend fun isLocal(entryId: Long): Boolean = entry(entryId)?.isLocal == true
+
+    fun entryKeyOf(entry: EntryRow): String = entryKey(
         profileUuid = entry.profile_uuid,
-        idScheme = entry.id_scheme,
-        externalId = entry.external_id,
+        source = SourceReference(entry.id_scheme, entry.external_id),
         url = entry.url,
         type = entry.type,
     )
-
-    fun entryKey(profileUuid: String, idScheme: String, externalId: Long, url: String, type: String): String? {
-        if (idScheme == LOCAL_SCHEME) return null
-        return RecordKeys.derive(ENTRY, profileUuid, idScheme, externalId.toString(), url, type)
-    }
 
     suspend fun chapterKey(chapterId: Long): String? = chapterKeys.getOrPut(chapterId) {
         val chapter = database.sync_local_rowsQueries.chapterRow(chapterId).awaitAsOneOrNull()
@@ -87,7 +92,16 @@ class LocalReads internal constructor(
         const val CHAPTER = "chapter"
         const val CATEGORY = "category"
         const val DEFAULT_CATEGORY = "category.default"
-        private const val LOCAL_SCHEME = "local"
         private const val DEFAULT_CATEGORY_ID = 0L
+
+        fun entryKey(profileUuid: String, source: SourceReference, url: String, type: String): String =
+            RecordKeys.derive(ENTRY, profileUuid, source.idScheme, source.externalId.toString(), url, type)
+
+        /** The key of the entry of the local source's [title] in a profile. */
+        fun entryKey(profileUuid: String, title: LocalTitleId): String =
+            entryKey(profileUuid, LocalTitleId.SOURCE, title.folder, title.type)
     }
 }
+
+/** Whether the entry is of the local source. */
+internal val EntryRow.isLocal: Boolean get() = id_scheme == LocalTitleId.SOURCE.idScheme

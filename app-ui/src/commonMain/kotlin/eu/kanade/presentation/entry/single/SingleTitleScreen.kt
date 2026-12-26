@@ -118,6 +118,7 @@ internal fun SingleTitleScreen(
                 onClickRefresh = onRefresh,
                 onClickMigrate = onMigrateClicked,
                 onClickEditNotes = onEditNotesClicked,
+                serverChoice = sync.serverChoice,
                 entryType = entry.type,
                 onClickMergeWith = onMergeWithClicked,
                 isRead = chapter?.chapter?.read == true,

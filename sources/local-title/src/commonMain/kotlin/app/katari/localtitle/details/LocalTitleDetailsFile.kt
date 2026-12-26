@@ -38,6 +38,9 @@ object LocalTitleDetailsFile {
         }
         return details
     }
+
+    /** The text of a file that says [details]. */
+    fun write(details: LocalTitleDetails): String = json.encodeToString(details)
 }
 
 /** The JSON can't be read; [problem] says in English what is wrong and where. */

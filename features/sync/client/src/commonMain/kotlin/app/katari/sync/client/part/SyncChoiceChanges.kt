@@ -7,6 +7,7 @@ import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.file.capture.FileCapture
 import app.katari.sync.client.file.local.dataGroup
+import app.katari.sync.client.firstsync.ExistingRows
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.outbox.recordEditsMadeNow
@@ -41,15 +42,26 @@ class SyncChoiceChanges(
     private val connection: SyncConnection,
     private val runs: SyncRuns,
     private val fileCapture: FileCapture,
+    private val existingRows: ExistingRows,
 ) {
     /**
      * Turns syncing [group] on or off. Turned on, the files of a group of files that changed here meanwhile are
-     * recorded as changed now ([FileCapture.rescan]).
+     * recorded as changed now ([FileCapture.rescan]), and what the device recorded of local titles before it could sync
+     * them joins, filling in what the account lacks ([ExistingRows]).
      */
     suspend fun syncData(group: DataGroup, on: Boolean) {
         val files = FileCategory.entries.firstOrNull { it.dataGroup == group }
-        change(then = { if (on && files != null) fileCapture.rescan(files) }) {
-            preferences.dataOff.include(group.name, !on)
+        val bringsLocalTitles = on && group == DataGroup.LOCAL_SOURCE
+        if (bringsLocalTitles && connection.state().syncs) existingRows.queueUnrecorded()
+        change(
+            after = { if (bringsLocalTitles) handler.await { sync_local_sourceQueries.touchAll() } },
+            then = { if (on && files != null) fileCapture.rescan(files) },
+        ) {
+            if (group.offAtFirst) {
+                preferences.dataOn.include(group.name, on)
+            } else {
+                preferences.dataOff.include(group.name, !on)
+            }
         }
     }
 

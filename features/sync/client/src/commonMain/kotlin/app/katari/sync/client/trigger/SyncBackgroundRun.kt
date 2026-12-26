@@ -1,6 +1,8 @@
 package app.katari.sync.client.trigger
 
 import app.katari.sync.client.connection.SyncConnection
+import app.katari.sync.client.localsource.send.LocalSending
+import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.run.SyncRequest
@@ -8,9 +10,15 @@ import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.client.status.SyncStatusFlow
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import tachiyomi.domain.work.WorkOutcome
+import kotlin.time.Duration.Companion.minutes
 
 /** What a sync run started by the platform's background work does, the same on every platform. */
 @Inject
@@ -20,6 +28,7 @@ class SyncBackgroundRun(
     private val statusFlow: SyncStatusFlow,
     private val work: SyncBackgroundWork,
     private val preferences: SyncPreferences,
+    private val localTitles: LocalSendingProgress,
 ) {
     /**
      * A periodic sync, unless the person turned background sync off or the system restricts background work now;
@@ -48,6 +57,21 @@ class SyncBackgroundRun(
         }
     }
 
+    /**
+     * Waits until the files of local titles are sent, which goes on by itself while the app runs
+     * ([app.katari.sync.client.localsource.send.LocalTitleSending]), giving [onProgress] how far it got; retried once
+     * it stood still for a while, as while the server can't be reached.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun sendLocalTitles(onProgress: (LocalSending) -> Unit): WorkOutcome = localTitles.changes()
+        .onEach(onProgress)
+        .transformLatest { sending ->
+            if (sending.isDone) emit(WorkOutcome.Done)
+            delay(STANDS_STILL)
+            emit(WorkOutcome.RetryLater)
+        }
+        .first()
+
     /** Sends what changed; retried while the server can't be reached, until it has it. */
     suspend fun handOff(): WorkOutcome = runs.runAndWait(SyncRequest(onlyIfChanged = true)).toWork()
 
@@ -59,5 +83,9 @@ class SyncBackgroundRun(
         SyncOutcome.TOKEN_UNREADABLE,
         -> WorkOutcome.RetryLater
         SyncOutcome.SYNCED, SyncOutcome.IDLE, SyncOutcome.WAITING_FOR_WIFI -> WorkOutcome.Done
+    }
+
+    private companion object {
+        val STANDS_STILL = 5.minutes
     }
 }

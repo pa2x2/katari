@@ -26,6 +26,8 @@ import app.katari.sync.client.kind.feed.FeedStateKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.history.HistoryKind
 import app.katari.sync.client.kind.libraryupdate.LibraryUpdateKind
+import app.katari.sync.client.kind.localtitle.LocalFileKind
+import app.katari.sync.client.kind.localtitle.LocalTitleKind
 import app.katari.sync.client.kind.merge.MergeMemberKind
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.progress.ProgressKind
@@ -89,6 +91,8 @@ object SyncKinds {
         NotesQuestionKind,
         ProfileDeletionQuestionKind,
         DeviceChoicesKind,
+        LocalTitleKind,
+        LocalFileKind,
     )
 
     private val byName = all.associateBy { it.name }

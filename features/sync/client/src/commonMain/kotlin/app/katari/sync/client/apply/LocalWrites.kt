@@ -1,5 +1,6 @@
 package app.katari.sync.client.apply
 
+import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.payload.SourceReference
@@ -51,6 +52,19 @@ internal interface LocalWrites {
      * result to the rows. Nothing changes when the record already holds every edit in [payload].
      */
     suspend fun <P : Any> change(kind: SyncedKind<P>, key: String, payload: P)
+
+    /** Deletes the record [key] and what it stands for here as a person's deletion does, unless it is deleted already. */
+    suspend fun <P : Any> delete(kind: SyncedKind<P>, key: String)
+
+    /**
+     * Writes what the account holds of the entry [entryKey] of the local source to its rows, which may have been made
+     * after those records came. Nothing is written while the entry has no row and gets none
+     * ([app.katari.sync.client.kind.entry.EntryKind]).
+     */
+    suspend fun takeIn(entryKey: String)
+
+    /** The title of the local source the entry is; null for an entry of any other source. */
+    suspend fun localTitle(entryId: Long): LocalTitleId?
 
     /** Writes the record [key] to the rows again as this device stores it, such as after its profile came back. */
     suspend fun reapply(key: String)

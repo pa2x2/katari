@@ -35,7 +35,10 @@ volumes:
   <Task id="requirements" title="What you need">
     <ul>
       <li>An x86_64 or arm64 machine that stays on, with Docker.</li>
-      <li>Disk space, mostly for backups, covers, fonts, subtitles and upscaling models. Libraries and history take little.</li>
+      <li>
+        Disk space, mostly for backups, and for your own files if your devices <a href="/docs/sync/#local-source">sync them</a>, which can
+        be many gigabytes. Libraries and history take little.
+      </li>
       <li>
         An <code>https://</code> address, if devices should sync away from home. Katari accepts <code>http://</code> only on your local
         network.
@@ -372,9 +375,9 @@ docker compose up -d`}
           <td data-label="What it sets">How many reverse proxies are in front of it, from 0 to 10.</td>
         </tr>
         <tr>
-          <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">64 MiB</td>
+          <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">no limit</td>
           <td data-label="What it sets">
-            The largest cover, font, subtitle or upscaling model a device can upload, in bytes. <code>0</code> means no limit.
+            The largest single file a device can upload, such as an episode of its Local source, in bytes. <code>0</code> means no limit.
           </td>
         </tr>
         <tr>

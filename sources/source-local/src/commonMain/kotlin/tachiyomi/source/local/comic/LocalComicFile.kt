@@ -1,8 +1,8 @@
 package tachiyomi.source.local.comic
 
+import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.details.LocalTitleDetails
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
 
 /** An open chapter of a comic, read for its pages and for what it says about itself. */
 internal interface LocalComicFile : AutoCloseable {
@@ -11,8 +11,8 @@ internal interface LocalComicFile : AutoCloseable {
     /** The picture to show the comic with. */
     fun cover(): ByteArray?
 
-    /** Fills in what the file says about the comic it is from. */
-    fun fillMetadata(entry: LocalEntryMetadata)
+    /** What the file says about the comic it is from. */
+    fun titleInside(): LocalTitleDetails?
 
-    fun fillMetadata(chapter: LocalEntryChapterMetadata)
+    fun chapterInside(): ChapterInside?
 }

@@ -15,6 +15,8 @@ import tachiyomi.i18n.*
 /** Type-owned vocabulary and imagery. These values describe a type; they never authorize product behavior. */
 data class EntryTypePresentation(
     val displayNameLabel: StringResource,
+    /** Names the titles of this type together, such as Comics. */
+    val titlesLabel: StringResource,
     val badgeIcon: ImageVector,
     val markAsConsumedLabel: StringResource,
     val markAsUnconsumedLabel: StringResource,
@@ -193,6 +195,7 @@ interface EntryTypePresentationFeature {
 /** Explicit neutral vocabulary for mixed/no-type surfaces; never a fallback for a concrete contributed type. */
 val genericEntryTypePresentation = EntryTypePresentation(
     displayNameLabel = MR.strings.entry_type_generic,
+    titlesLabel = MR.strings.items,
     badgeIcon = MaterialSymbols.Rounded.Info,
     markAsConsumedLabel = MR.strings.action_mark_as_read,
     markAsUnconsumedLabel = MR.strings.action_mark_as_unread,

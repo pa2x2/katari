@@ -171,6 +171,11 @@ class SyncConnection(
         sync_filesQueries.clear()
         sync_filesQueries.clearUploads()
         sync_arrived_settingsQueries.clear()
+        sync_local_sourceQueries.clearTitles()
+        sync_local_sourceQueries.clearFiles()
+        sync_local_sourceQueries.clearCopies()
+        sync_local_sourceQueries.clearTouched()
+        sync_local_sourceQueries.checkAllAgain()
     }
 
     /** Forgets the registration the device left by, and its token, once the server heard of it or never can. */

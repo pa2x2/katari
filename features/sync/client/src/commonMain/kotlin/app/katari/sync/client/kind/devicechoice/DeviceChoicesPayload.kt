@@ -30,6 +30,7 @@ data class PublishedChoices(
     @ProtoNumber(3) val settingsOff: List<String> = emptyList(),
     @ProtoNumber(4) val menusOff: List<String> = emptyList(),
     @ProtoNumber(5) val settingsOn: List<String> = emptyList(),
+    @ProtoNumber(6) val dataOn: List<String> = emptyList(),
 ) {
     fun choiceSet(): ChoiceSet = ChoiceSet(
         dataOff = dataOff.enumsNamed(DataGroup.entries),
@@ -37,6 +38,7 @@ data class PublishedChoices(
         settingsOff = settingsOff.toSet(),
         menusOff = menusOff.enumsNamed(MenuSettings.entries),
         settingsOn = settingsOn.toSet(),
+        dataOn = dataOn.enumsNamed(DataGroup.entries),
     )
 
     companion object {
@@ -46,6 +48,7 @@ data class PublishedChoices(
             settingsOff = choices.settingsOff.sorted(),
             menusOff = choices.menusOff.map { it.name }.sorted(),
             settingsOn = choices.settingsOn.sorted(),
+            dataOn = choices.dataOn.map { it.name }.sorted(),
         )
     }
 }

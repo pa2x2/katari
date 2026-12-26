@@ -2,6 +2,8 @@ package app.katari.sync.client.part
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.kind.entry.EntryPayload
+import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.record.SyncedKind
@@ -12,9 +14,9 @@ import tachiyomi.data.Database
 /**
  * Whether a record belongs to a part of the account this device chose not to sync: one its kind's choice turns off
  * ([SyncedKind.syncsOn]), a title's own value of a setting that doesn't sync here ([SyncedKind.overriddenSetting],
- * found through [viewerSettings]), or one in a profile the device doesn't sync. A record of an entry is in the entry's
- * profile, found from the entry's record, stored or held; one whose entry isn't here at all counts as synced, and waits
- * for its entry as any record does.
+ * found through [viewerSettings]), one of a local title while the local source doesn't sync, or one in a profile the
+ * device doesn't sync. A record of an entry is in the entry's profile and of its source, found from the entry's record,
+ * stored or held; one whose entry isn't here at all counts as synced, and waits for its entry as any record does.
  *
  * With [ChoiceSet.askBeforeNewProfiles], a profile this device never had is off from its first record on, and [ask]
  * hears of it once, to keep it waiting for the person's answer. A profile [admit]ted is never asked about.
@@ -25,7 +27,7 @@ internal class OffParts(
     val viewerSettings: ViewerSettingPreferences,
     private val ask: (profileUuid: String) -> Unit = {},
 ) {
-    private val entryProfiles = HashMap<String, String?>()
+    private val entries = HashMap<String, EntryPayload?>()
     private val asked = HashSet<String>()
     private val known = HashSet<String>()
 
@@ -40,6 +42,7 @@ internal class OffParts(
     suspend fun <P : Any> isOff(kind: SyncedKind<P>, payload: P): Boolean {
         if (!kind.syncsOn(choices, payload)) return true
         if (kind.overriddenSetting(payload, viewerSettings)?.let(choices::syncsSetting) == false) return true
+        if (!choices.syncs(DataGroup.LOCAL_SOURCE) && entryOf(kind, payload)?.source == LocalTitleId.SOURCE) return true
         if (choices.profilesOff.isEmpty() && !choices.askBeforeNewProfiles) return false
         val profile = profileOf(kind, payload) ?: return false
         return !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)
@@ -63,7 +66,11 @@ internal class OffParts(
         profileOf(kind, kind.decode(bytes))
 
     private suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? =
-        kind.profileOf(payload) ?: kind.entryKeyOf(payload)?.let { entryProfile(it) }
+        kind.profileOf(payload) ?: entryOf(kind, payload)?.profileUuid
+
+    /** The entry the record belongs to; null for a record of none, or of one that isn't here. */
+    private suspend fun <P : Any> entryOf(kind: SyncedKind<P>, payload: P): EntryPayload? =
+        kind.entryKeyOf(payload)?.let { entry(it) }
 
     private suspend fun asksAbout(profile: String): Boolean {
         if (!choices.askBeforeNewProfiles || profile == ProfileKind.DEFAULT_UUID || profile in known) return false
@@ -78,8 +85,8 @@ internal class OffParts(
         return isNew
     }
 
-    private suspend fun entryProfile(entryKey: String): String? {
-        if (entryKey in entryProfiles) return entryProfiles[entryKey]
+    private suspend fun entry(entryKey: String): EntryPayload? {
+        if (entryKey in entries) return entries[entryKey]
         val stored = database.sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()
         val state = if (stored != null) {
             RecordState.of(stored.deleted, stored.payload)
@@ -89,9 +96,7 @@ internal class OffParts(
                 ?.takeIf { it.kind == EntryKind.name && EntryKind.reads(it.kindVersion) }
                 ?.let { RecordState.of(it.deleted, it.payload) }
         }
-        val profile = state?.let(::lastPayload)?.let { EntryKind.decode(it).profileUuid }
-        entryProfiles[entryKey] = profile
-        return profile
+        return state?.let(::lastPayload)?.let(EntryKind::decode).also { entries[entryKey] = it }
     }
 
     private fun lastPayload(state: RecordState): ByteArray? = when (state) {

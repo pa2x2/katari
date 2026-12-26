@@ -1,8 +1,11 @@
 package tachiyomi.source.local.title
 
 import app.katari.localtitle.chapter.ChapterFinder
+import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.chapter.chapterAddress
 import app.katari.localtitle.chapter.chapterName
 import app.katari.localtitle.details.LocalTitleDetails
+import app.katari.localtitle.file.isSystemFile
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -31,6 +34,8 @@ import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.metadata.copyFromDetails
+import tachiyomi.source.local.metadata.copyFromInside
+import java.io.File
 
 private const val FILES_READ_AT_ONCE = 4
 
@@ -54,18 +59,14 @@ internal abstract class LocalTitles(
     /** What the chapter at [chapterUrl] opens as; null for an address that isn't of this type. */
     abstract fun getMedia(chapterUrl: String): EntryMedia?
 
-    /** The address of the chapter at [path] in the folder of the title at [titleUrl]. */
-    protected open fun chapterUrl(titleUrl: String, path: String): String = "$titleUrl/$path"
+    /** What the files in a title's [directory] say about it, [firstChapter] being where reading starts. */
+    protected open fun titleInside(directory: StorageFile, firstChapter: StorageFile?): LocalTitleDetails? = null
 
-    /** Fills [entry] with what the files in its [directory] say about it, [firstChapter] being where reading starts. */
-    protected open fun fillFromFiles(entry: LocalEntryMetadata, directory: StorageFile, firstChapter: StorageFile?) =
-        Unit
+    /** What a chapter's [file] says about it. */
+    protected open fun chapterInside(file: StorageFile): ChapterInside? = null
 
-    /** Fills [chapter] with what its [file] says about it. */
-    protected open fun fillFromFile(chapter: LocalEntryChapterMetadata, file: StorageFile) = Unit
-
-    /** The address of a cover taken from the title's [firstChapter], for a title without a cover picture. */
-    protected open fun coverInside(titleUrl: String, firstChapter: StorageFile): String? = null
+    /** A cover taken from the title's [firstChapter], for a title without a cover picture. */
+    protected open fun coverInside(titleUrl: String, firstChapter: StorageFile): File? = null
 
     /**
      * When something in the title's [directory] last changed, as Latest lists it. A folder's own time doesn't change
@@ -84,7 +85,7 @@ internal abstract class LocalTitles(
         try {
             val details = detailsReader.read(files)
             entry.thumbnailUrl = coverManager.findCover(directory, files, details)?.uri
-                ?: firstChapter(directory, details)?.let { coverInside(url, it) }
+                ?: firstChapter(directory, details)?.let { coverInside(url, it) }?.address
             entry.singleChapter = details?.singleChapter == true
         } catch (e: Exception) {
             // The title says what is wrong once opened, and the others are still listed
@@ -102,14 +103,14 @@ internal abstract class LocalTitles(
         val firstChapter = firstChapter(directory, details)
 
         entry.title = entry.url
-        fillFromFiles(entry, directory, firstChapter)
+        titleInside(directory, firstChapter)?.let(entry::copyFromDetails)
         details?.let(entry::copyFromDetails)
         // Nothing else says these, so what the file no longer lists is gone
         entry.alternativeTitles = details?.alternativeTitles.orEmpty()
         entry.singleChapter = details?.singleChapter == true
         entry.memo = entry.memo.withDeclaredChapterOrder(details?.chapters != null)
         val cover = coverManager.findCover(directory, files, details)?.uri
-            ?: firstChapter?.let { coverInside(entry.url, it) }
+            ?: firstChapter?.let { coverInside(entry.url, it) }?.address
         cover?.let { entry.thumbnailUrl = it }
         coverManager.findBackground(directory, files, details)?.let { entry.backgroundUrl = it.uri }
         entry
@@ -129,6 +130,57 @@ internal abstract class LocalTitles(
         LocalChapterList(chapters.asReversed().map { it.toSEntryChapter() }, groupsOf(chapters))
     }
 
+    /** What the folder of the title at [url] holds; null where the folder isn't there now. */
+    suspend fun readFolder(url: String): LocalTitleFolder? = withIOContext {
+        val directory = fileSystem.getTitleDirectory(type, url) ?: return@withIOContext null
+        val details = detailsReader.read(directory)
+        val chapters = (
+            details?.chapters?.map { it.file }
+                ?: chapterFinder.findPaths(StoredTitleFile.of(directory))
+            ).toSet()
+        // Only a comic's chapter can be a folder
+        val pictureFolders = if (type == EntryType.MANGA) chapters else emptySet()
+        LocalTitleFolder(filesIn(directory, path = null, pictureFolders), chapters, details)
+            // Storage that goes away while it is read lists nothing as well
+            .takeUnless { it.files.isEmpty() && directory.listFiles() == null }
+    }
+
+    /** The files in [folder], which lies at [path], and those in its folders; the ones in [pictureFolders] as one. */
+    private fun filesIn(folder: StorageFile, path: String?, pictureFolders: Set<String>): List<LocalTitleFile> =
+        folder.listWithDetails().flatMap { listed ->
+            val name = listed.name?.takeUnless(::isSystemFile) ?: return@flatMap emptyList()
+            val filePath = if (path == null) name else "$path/$name"
+            when {
+                !listed.isDirectory ->
+                    listOf(LocalTitleFile(listed.file, filePath, false, listed.length, listed.lastModified))
+                filePath in pictureFolders -> {
+                    val pictures = listed.file.listWithDetails().filterNot { it.isDirectory }
+                    val modifiedAt = (pictures + listed).maxOf { it.lastModified }
+                    listOf(LocalTitleFile(listed.file, filePath, true, pictures.sumOf { it.length }, modifiedAt))
+                }
+                else -> filesIn(listed.file, filePath, pictureFolders)
+            }
+        }
+
+    /** What the files of the title at [url] say about it inside; null where its folder isn't there now. */
+    suspend fun readTitleInside(url: String): LocalTitleInside? = withIOContext {
+        val directory = fileSystem.getTitleDirectory(type, url) ?: return@withIOContext null
+        val files = directory.listFiles().orEmpty()
+        val details = detailsReader.read(files)
+        val firstChapter = firstChapter(directory, details)
+        LocalTitleInside(
+            details = titleInside(directory, firstChapter),
+            cover = if (coverManager.findCover(directory, files, details) == null) {
+                firstChapter?.let { coverInside(url, it) }
+            } else {
+                null
+            },
+        )
+    }
+
+    /** What the chapter in [file] says about itself inside. */
+    suspend fun readChapterInside(file: StorageFile): ChapterInside? = withIOContext { chapterInside(file) }
+
     private fun folderMissing(titleUrl: String) = Exception(
         localize(MR.strings.local_title_folder_missing).format("${StorageFolders.localSource(type)}/$titleUrl"),
     )
@@ -139,7 +191,7 @@ internal abstract class LocalTitles(
         chapterFile: LocalChapterFile,
     ): LocalEntryChapterMetadata {
         val chapter = LocalEntryChapterMetadata(
-            url = chapterUrl(titleUrl, chapterFile.path),
+            url = chapterAddress(type, titleUrl, chapterFile.path),
             name = chapterFile.name,
             number = chapterFile.number,
             group = chapterFile.group,
@@ -147,7 +199,7 @@ internal abstract class LocalTitles(
         )
         val listed = chapterFile.listed
         if (listed == null) {
-            fillFromFile(chapter, chapterFile.file)
+            chapterInside(chapterFile.file)?.let(chapter::copyFromInside)
             // The folder it was put in says more than the volume a file names
             chapterFile.group?.let { chapter.group = it }
         } else {
@@ -189,6 +241,8 @@ internal abstract class LocalTitles(
                 ?: file.lastModified(),
         )
     }
+
+    private val File.address get() = toPath().toUri().toString()
 
     private fun foundChapters(url: String, directory: StorageFile): List<LocalChapterFile> =
         chapterFinder.findAll(url, StoredTitleFile.of(directory)).map { found ->

@@ -402,6 +402,7 @@ code {
 .part-font { fill: var(--inverse-primary); background: var(--inverse-primary); }
 .part-subtitle { fill: var(--tertiary-container); background: var(--tertiary-container); }
 .part-upscaler { fill: var(--primary-container); background: var(--primary-container); }
+.part-local_title { fill: var(--on-primary-container); background: var(--on-primary-container); }
 .part-backups { fill: var(--outline); background: var(--outline); }
 
 /* Below every page */

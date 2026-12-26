@@ -40,6 +40,8 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "entry.replacement" to (ActivityArea.Library to "migrations and moves"),
     "merge.member" to (ActivityArea.Library to "titles in merges"),
     "library.update" to (ActivityArea.Library to "library updates"),
+    "local.title" to (ActivityArea.Library to "local titles"),
+    "local.file" to (ActivityArea.Library to "files of local titles"),
     "category" to (ActivityArea.Categories to "categories"),
     "category.membership" to (ActivityArea.Categories to "titles in categories"),
     "category.update-rules" to (ActivityArea.Categories to "category update rules"),

@@ -79,8 +79,8 @@ data class ServerConfig(
                 host = value(HOST) ?: "0.0.0.0",
                 port = number(PORT, default = 8080, range = 1L..65535).toInt(),
                 maxRequestBytes = number(MAX_REQUEST_BYTES, default = 32 * MEBIBYTE, range = MEBIBYTE..Int.MAX_VALUE),
-                // Covers are well under this; CJK fonts reach tens of megabytes.
-                maxFileBytes = uploadLimit(MAX_FILE_BYTES, default = 64 * MEBIBYTE),
+                // An episode or a volume of a local source has no usual size; an account's storage limit bounds them all
+                maxFileBytes = uploadLimit(MAX_FILE_BYTES, default = 0),
                 // A large library's backup passes the file limit; 512 MiB leaves room for one many times larger.
                 maxBackupBytes = uploadLimit(MAX_BACKUP_BYTES, default = 512 * MEBIBYTE),
                 // A device applies each page in one transaction, which rewrites every index page its records touch, and

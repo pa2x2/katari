@@ -2,10 +2,8 @@ package tachiyomi.source.local.comic
 
 import app.katari.core.archive.EpubReader
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
-import tachiyomi.source.local.metadata.fillBookMetadata
-import tachiyomi.source.local.metadata.fillChapterMetadata
+import tachiyomi.source.local.metadata.chapterInside
+import tachiyomi.source.local.metadata.titleInside
 
 /** An epub whose pictures are the pages. */
 internal class LocalComicEpub(private val epub: EpubReader) : LocalComicFile, AutoCloseable by epub {
@@ -14,7 +12,7 @@ internal class LocalComicEpub(private val epub: EpubReader) : LocalComicFile, Au
 
     override fun cover(): ByteArray? = epub.getCover()
 
-    override fun fillMetadata(entry: LocalEntryMetadata) = epub.fillBookMetadata(entry)
+    override fun titleInside() = epub.titleInside()
 
-    override fun fillMetadata(chapter: LocalEntryChapterMetadata) = epub.fillChapterMetadata(chapter)
+    override fun chapterInside() = epub.chapterInside()
 }

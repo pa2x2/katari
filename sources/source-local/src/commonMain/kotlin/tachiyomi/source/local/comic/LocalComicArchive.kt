@@ -5,9 +5,8 @@ import app.katari.core.image.decode.isImageFile
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
-import tachiyomi.source.local.metadata.copyFromComicInfo
+import tachiyomi.source.local.metadata.chapterInside
+import tachiyomi.source.local.metadata.titleInside
 import java.io.InputStream
 
 internal class LocalComicArchive(
@@ -21,13 +20,9 @@ internal class LocalComicArchive(
     override fun cover(): ByteArray? =
         readPictures { it.firstOrNull() }?.let(archive::getInputStream)?.use(InputStream::readBytes)
 
-    override fun fillMetadata(entry: LocalEntryMetadata) {
-        readComicInfo()?.let(entry::copyFromComicInfo)
-    }
+    override fun titleInside() = readComicInfo()?.titleInside()
 
-    override fun fillMetadata(chapter: LocalEntryChapterMetadata) {
-        readComicInfo()?.let(chapter::copyFromComicInfo)
-    }
+    override fun chapterInside() = readComicInfo()?.chapterInside()
 
     private fun readComicInfo() = archive.getInputStream(COMIC_INFO_FILE)?.let(comicInfo::read)
 

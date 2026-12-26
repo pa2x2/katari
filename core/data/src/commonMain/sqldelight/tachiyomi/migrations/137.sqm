@@ -1,0 +1,81 @@
+import kotlin.Boolean;
+
+-- Local source titles kept on the sync server.
+-- One row per live `local.title` record.
+CREATE TABLE sync_local_source_titles(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- SHA-256 of the cover taken out of the title's first chapter, as 64 lowercase hex digits; NULL where its files have
+    -- a cover of their own, or none.
+    cover_sha256 TEXT,
+    -- In bytes.
+    cover_size INTEGER NOT NULL DEFAULT 0,
+    -- What the title's files say about it inside, as LocalTitleDetails in JSON; NULL where they say nothing.
+    inside TEXT,
+    UNIQUE(type, folder)
+);
+
+-- One row per live `local.file` record.
+CREATE TABLE sync_local_source_files(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Where the file lies in the title's folder, with `/` between folders.
+    path TEXT NOT NULL,
+    -- Of a folder of pictures, of the pack it travels as (PictureFolder).
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- What the chapter says about itself inside, as ChapterInside in JSON; NULL where it says nothing, or is no chapter.
+    inside TEXT,
+    -- What the title's details.json holds; NULL for any other file.
+    text TEXT,
+    -- The DeviceId of the device that has the file and is still sending it; NULL once the server has it. Set here alone,
+    -- unlike in the record, while a file this device has is offered again to a server that may have lost it.
+    sender INTEGER,
+    UNIQUE(type, folder, path)
+);
+
+CREATE INDEX idx_sync_local_source_files_unsent ON sync_local_source_files(type, folder) WHERE sender IS NOT NULL;
+
+-- The files of titles on this device, as it last found them.
+CREATE TABLE sync_local_source_copies(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- In bytes and epoch milliseconds, which tell a changed file without reading it; of a folder of pictures, of all of
+    -- them together.
+    disk_size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    -- As sync_local_source_files has them.
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    -- The content both this device and the server had last, so that a difference tells which of the two changed; NULL
+    -- while they never had the same.
+    agreed_sha256 TEXT,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- Every sync run looks for these.
+CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
+WHERE agreed_sha256 IS NOT sha256;
+
+-- What this device does with a title, other than what its type's switch says.
+CREATE TABLE sync_local_source_sending(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- The person's choice for this title: to keep it on the server or only on this device; NULL without one.
+    on_server INTEGER AS Boolean,
+    -- Epoch milliseconds when its folder is next compared with what the server has; 0 for now.
+    check_at INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(type, folder)
+);
+
+-- Local source entries whose row or chapters are new here, or changed what keys them, since sync last looked: they take
+-- in what other devices recorded of them, and their folder is compared with the server.
+CREATE TABLE sync_local_source_touched(
+    entry_id INTEGER NOT NULL PRIMARY KEY
+);

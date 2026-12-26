@@ -150,5 +150,6 @@ object SyncHttp {
             FileCategory.FONT -> "fonts"
             FileCategory.SUBTITLE -> "subtitles"
             FileCategory.UPSCALER -> "upscalers"
+            FileCategory.LOCAL_TITLE -> "local-titles"
         }
 }

@@ -113,7 +113,7 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
         reads.database.sync_local_rowsQueries.categoryMembershipRow(entryId, categoryId).awaitAsOneOrNull()
             ?: return LocalRead.Missing
         val entry = reads.entry(entryId) ?: return LocalRead.Missing
-        val entryKey = reads.entryKeyOf(entry) ?: return LocalRead.NotSynced
+        val entryKey = reads.entryKeyOf(entry)
         val categoryKey = reads.categoryKey(categoryId, entry.profile_id) ?: return LocalRead.Missing
         return LocalRead.Found(
             key = RecordKeys.derive(name, entryKey, categoryKey),

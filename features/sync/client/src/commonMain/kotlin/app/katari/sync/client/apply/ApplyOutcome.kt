@@ -7,7 +7,8 @@ import app.katari.sync.client.record.LocalRef
 internal sealed interface ApplyOutcome {
     /**
      * Written. [ref] locates the row that holds the record now, or is null when no row does: a link to a deleted
-     * category, a local-source entry, a replacement, which only redirects other records.
+     * category, a local-source entry whose files neither this device nor the account has, a replacement, which only
+     * redirects other records.
      */
     data class Applied(val ref: LocalRef?) : ApplyOutcome
 

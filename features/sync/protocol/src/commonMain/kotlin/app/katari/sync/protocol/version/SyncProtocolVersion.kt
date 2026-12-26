@@ -13,7 +13,8 @@ package app.katari.sync.protocol.version
  * backups ([app.katari.sync.protocol.backup.AccountBackups]). Version 4 brought added subtitles' files
  * ([app.katari.sync.protocol.file.FileCategory.SUBTITLE]), version 5 added upscaling models' files
  * ([app.katari.sync.protocol.file.FileCategory.UPSCALER]), and version 6 uploads files in parts
- * ([app.katari.sync.protocol.http.SyncHttp.filePartsPath]).
+ * ([app.katari.sync.protocol.http.SyncHttp.filePartsPath]) and brought the files of local titles
+ * ([app.katari.sync.protocol.file.FileCategory.LOCAL_TITLE]).
  *
  * Record payloads are not covered: each kind versions its own format
  * ([app.katari.sync.protocol.record.RecordEnvelope.kindVersion]), and the server never needs to understand it.

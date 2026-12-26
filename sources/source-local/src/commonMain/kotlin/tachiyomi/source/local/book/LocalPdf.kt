@@ -2,7 +2,7 @@ package tachiyomi.source.local.book
 
 import app.katari.core.image.encode.writeLossy
 import app.katari.core.pdf.PdfDocument
-import tachiyomi.source.local.LocalEntryMetadata
+import app.katari.localtitle.details.LocalTitleDetails
 import java.io.ByteArrayOutputStream
 
 /** In pixels, enough for a cover across a phone's screen. */
@@ -21,9 +21,6 @@ internal class LocalPdf(private val pdf: PdfDocument) : LocalBookFile, AutoClose
             .toByteArray()
     }
 
-    override fun fillMetadata(entry: LocalEntryMetadata) {
-        pdf.author?.let { entry.author = it }
-        pdf.subject?.let { entry.description = it }
-        pdf.language?.let { entry.language = it }
-    }
+    override fun titleInside() =
+        LocalTitleDetails(author = pdf.author, description = pdf.subject, language = pdf.language)
 }

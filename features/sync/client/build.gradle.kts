@@ -33,6 +33,8 @@ kotlin {
                 implementation(projects.core.domain)
                 implementation(projects.sources.entrySourceApi)
                 implementation(projects.sources.extensionRuntime)
+                // The titles this device keeps in its local source go to the account.
+                implementation(projects.sources.sourceLocal)
                 // The account's server is one of the places backups go.
                 implementation(projects.features.backup)
                 implementation(projects.core.icons.materialSymbols)

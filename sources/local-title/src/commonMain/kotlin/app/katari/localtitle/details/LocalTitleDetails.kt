@@ -7,9 +7,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
-/** What a title's `details.json` says about it. What it leaves out is left as it was found. */
+/**
+ * What a title's `details.json` says about it, or the title's files say inside. What it leaves out is left as it was
+ * found.
+ */
 @Serializable
-class LocalTitleDetails(
+data class LocalTitleDetails(
     val title: String? = null,
     val alternativeTitles: List<String>? = null,
     val author: String? = null,
@@ -33,7 +36,7 @@ class LocalTitleDetails(
     // A type's name is shown to the person when one misses its file
     @Serializable
     @SerialName("chapter")
-    class Chapter(
+    data class Chapter(
         /** Path in the title's folder, with `/` between folders. */
         val file: String,
         val name: String? = null,
@@ -53,7 +56,7 @@ class LocalTitleDetails(
 
     @Serializable
     @SerialName("track")
-    class Track(
+    data class Track(
         /** Path in the title's folder, as a chapter's. */
         val file: String,
         /** A BCP 47 tag, such as `en`. */

@@ -1,0 +1,132 @@
+package app.katari.sync.ui.localsource
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.CloudDone
+import app.katari.icons.materialsymbols.rounded.CloudUpload
+import app.katari.icons.materialsymbols.rounded.SyncProblem
+import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.ToggleRow
+import app.katari.presentation.kit.progress.WavyProgressIndicator
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.sync.client.localsource.LocalTitlesSize
+import app.katari.sync.client.localsource.send.LocalSending
+import app.katari.sync.ui.page.LocalSourceUse
+import dev.icerock.moko.resources.PluralsResource
+import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.fileSize
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * The Local source page: the titles in this device's library by type, each type sent or kept here by its switch, which
+ * can be set before syncing is turned on; and once it is, what the server has of them and what is on its way.
+ */
+@Composable
+internal fun localSourcePreferences(
+    use: LocalSourceUse,
+    sizes: Map<EntryType, LocalTitlesSize>,
+    typesSent: Set<EntryType>,
+    onSendType: (EntryType, Boolean) -> Unit,
+): List<Preference> = listOfNotNull(
+    Preference.PreferenceItem.InfoPreference(
+        stringResource(
+            if (use.syncs) MR.strings.sync_local_source_note else MR.strings.sync_local_source_off_note,
+        ),
+    ),
+    Preference.PreferenceGroup(
+        title = stringResource(MR.strings.sync_local_source_from_here),
+        preferenceItems = EntryType.entries.map { type ->
+            typeRow(type, sizes[type], sent = type in typesSent, onSendType)
+        },
+    ),
+    if (use.syncs) onServerGroup(use) else null,
+)
+
+@Composable
+private fun typeRow(
+    type: EntryType,
+    size: LocalTitlesSize?,
+    sent: Boolean,
+    onSendType: (EntryType, Boolean) -> Unit,
+): Preference.PreferenceItem.CustomPreference {
+    val presentation = type.entryTypePresentation()
+    val title = stringResource(presentation.titlesLabel)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        val amount = size?.let { sizeText(it) }
+        val kept = if (sent) null else stringResource(MR.strings.sync_local_source_type_kept)
+        ToggleRow(
+            title = title,
+            checked = sent,
+            onCheckedChange = { onSendType(type, it) },
+            subtitle = listOfNotNull(amount, kept).joinToString("\n"),
+            icon = presentation.badgeIcon,
+        )
+    }
+}
+
+@Composable
+private fun onServerGroup(use: LocalSourceUse) = Preference.PreferenceGroup(
+    title = stringResource(MR.strings.sync_local_source_on_server),
+    preferenceItems = listOfNotNull(
+        use.onServer?.let { size ->
+            row("titles") {
+                SettingsRow(
+                    title = pluralStringResource(MR.plurals.title_count, size.titles, size.titles),
+                    subtitle = size.bytes?.let { fileSize(it) },
+                    icon = MaterialSymbols.Rounded.CloudDone,
+                )
+            }
+        },
+        use.sending?.takeUnless { it.isDone }?.let { sending -> row("sending") { SendingRow(sending) } },
+        heldRow("room", MR.plurals.sync_files_no_room, use.sending?.held?.values?.sumOf { it.withoutRoom }),
+        heldRow("large", MR.plurals.sync_files_too_large, use.sending?.held?.values?.sumOf { it.tooLarge }),
+    ),
+)
+
+@Composable
+private fun SendingRow(sending: LocalSending) {
+    val amount = stringResource(MR.strings.amount_of_total, fileSize(sending.sentBytes), fileSize(sending.totalBytes))
+    val waits = if (sending.waitsForWifi) stringResource(platformPresentation.waitsForUnmeteredLabel) else null
+    SettingsRow(
+        title = pluralStringResource(MR.plurals.sync_local_source_sending, sending.titles, sending.titles),
+        subtitle = listOfNotNull(amount, waits).joinToString(" · "),
+        icon = MaterialSymbols.Rounded.CloudUpload,
+        showsProgress = true,
+        below = {
+            WavyProgressIndicator(
+                modifier = Modifier.padding(top = KatariTheme.spacing.s),
+                progress = { sending.fraction },
+                running = !sending.waitsForWifi,
+            )
+        },
+    )
+}
+
+/** Files the server didn't take, by why. */
+private fun heldRow(key: String, text: PluralsResource, files: Int?): Preference.PreferenceItem.CustomPreference? {
+    if (files == null || files == 0) return null
+    return row(key) {
+        SettingsRow(
+            title = pluralStringResource(text, files, files),
+            icon = MaterialSymbols.Rounded.SyncProblem,
+            iconAlert = true,
+        )
+    }
+}
+
+private fun row(key: String, content: @Composable () -> Unit) =
+    Preference.PreferenceItem.CustomPreference(title = key) { content() }
+
+@Composable
+private fun sizeText(size: LocalTitlesSize): String {
+    val titles = pluralStringResource(MR.plurals.title_count, size.titles, size.titles)
+    val bytes = size.bytes?.takeIf { size.titles > 0 }?.let { fileSize(it) }
+    return listOfNotNull(titles, bytes).joinToString(" · ")
+}

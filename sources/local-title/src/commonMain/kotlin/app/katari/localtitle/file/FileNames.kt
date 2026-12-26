@@ -17,6 +17,11 @@ fun isSubtitleFile(fileName: String): Boolean = extensionOf(fileName) in SUBTITL
 
 fun isAudioFile(fileName: String): Boolean = extensionOf(fileName) in AUDIO_EXTENSIONS
 
+private val SYSTEM_FILES = setOf(".nomedia", ".ds_store", "thumbs.db", "desktop.ini", ".directory")
+
+/** Whether [fileName] is a file systems and file managers leave in folders for themselves, which is no part of a title. */
+fun isSystemFile(fileName: String): Boolean = fileName.lowercase() in SYSTEM_FILES || fileName.startsWith("._")
+
 /** Whether Katari leaves out what is named [fileName], as systems hide such files themselves. */
 fun isHiddenFile(fileName: String): Boolean = fileName.startsWith('.')
 

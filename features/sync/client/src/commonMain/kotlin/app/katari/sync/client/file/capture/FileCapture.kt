@@ -113,6 +113,7 @@ class FileCapture(
             FileCategory.SUBTITLE -> handler.await { episode_added_subtitlesQueries.ids().awaitAsList() }
                 .map { FileOwner.AddedSubtitle(it) }
             FileCategory.UPSCALER -> files.locked { upscalers() }.map { FileOwner.Upscaler(it) }
+            FileCategory.LOCAL_TITLE -> emptyList()
         }
         val queued = synchronized(this) {
             val heard = running?.heard ?: return@synchronized false

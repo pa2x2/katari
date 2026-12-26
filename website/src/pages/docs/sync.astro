@@ -30,6 +30,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <p>These stay on each device:</p>
     <ul>
       <li>downloads</li>
+      <li>your own files in the Local source, until you <a href="#local-source">sync them</a></li>
       <li>sign-ins to sites, API keys and the app lock</li>
       <li>screen, storage and network settings</li>
     </ul>
@@ -197,6 +198,46 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         On the Sync page, use the <strong>Sync</strong> and <strong>Backups</strong> switches under <strong>Use this server for</strong>.
         With <strong>Sync</strong> off, the device keeps its library and settings. Turning it on again starts with a first sync, so for a
         short break, <a href="#offline">pause syncing</a> instead.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="local-source" title="Sync your own files">
+    <p>
+      Titles in the <a href="/docs/local-source/">Local source</a> stay on the device they are on until you turn this on. Do it on each
+      device that has some:
+    </p>
+    <ol>
+      <li>On the Sync page, select <strong>Local source</strong> under <strong>Use this server for</strong>.</li>
+      <li>
+        Turn off the kinds of titles whose files should stay on this device. Your progress in them still syncs.
+      </li>
+      <li>Turn on the switch at the top. Katari sends the titles in your library and shows how much is left.</li>
+    </ol>
+    <p>
+      Titles you add to the library later, and files you add to their folders, are sent by themselves. Sending waits for Wi-Fi, or on
+      Linux for a network that isn't metered, and goes on from where it stopped.
+    </p>
+
+    <Topic id="local-source-one-title" title="Send or keep a single title">
+      <p>
+        Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
+        <strong>Keep only on this device</strong>. If the server already has the title, keeping it only on this device takes it off the
+        server.
+      </p>
+    </Topic>
+
+    <Topic id="local-source-same-title" title="Two devices have the same title">
+      <p>
+        If its folder has the same name on both, it becomes one title with the files of both. Where two files with the same name differ,
+        the server keeps the first it got, and each device keeps its own.
+      </p>
+      <p>Progress follows the names of the files, so give a chapter's file the same name on every device.</p>
+    </Topic>
+
+    <Topic id="local-source-missing-files" title="You delete a file or remove a card">
+      <p>
+        The server keeps what it has. To take a title off the server, use <strong>Keep only on this device</strong> in its menu.
       </p>
     </Topic>
   </Task>

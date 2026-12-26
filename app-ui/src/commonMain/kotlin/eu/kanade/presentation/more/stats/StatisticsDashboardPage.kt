@@ -163,7 +163,7 @@ internal fun StatisticsDashboardPage(
                     DashboardGroupHeader(
                         text = stringResource(group.label),
                         count = if (group == StatisticsCardGroup.LIBRARY) {
-                            pluralStringResource(MR.plurals.statistics_title_count, titleCount, titleCount)
+                            pluralStringResource(MR.plurals.title_count, titleCount, titleCount)
                         } else {
                             null
                         },

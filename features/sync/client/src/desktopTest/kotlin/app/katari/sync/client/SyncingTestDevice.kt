@@ -36,6 +36,16 @@ import app.katari.sync.client.handoff.EntryHandOff
 import app.katari.sync.client.handoff.LastReadDevices
 import app.katari.sync.client.identity.SyncedEntries
 import app.katari.sync.client.libraryupdate.OtherDeviceLibraryUpdates
+import app.katari.sync.client.localsource.LocalLibraryTitles
+import app.katari.sync.client.localsource.LocalTitleChoices
+import app.katari.sync.client.localsource.check.LocalFileRecords
+import app.katari.sync.client.localsource.check.LocalTitleCheck
+import app.katari.sync.client.localsource.check.LocalTitleInsides
+import app.katari.sync.client.localsource.file.LocalFileContents
+import app.katari.sync.client.localsource.row.LocalTitleRows
+import app.katari.sync.client.localsource.send.LocalSendingProgress
+import app.katari.sync.client.localsource.send.LocalTitleSending
+import app.katari.sync.client.localsource.send.LocalTitleUploads
 import app.katari.sync.client.message.DeviceMessaging
 import app.katari.sync.client.message.MessageHandler
 import app.katari.sync.client.message.MessageHandlers
@@ -93,15 +103,16 @@ internal class SyncingTestDevice(
     private val capture = SyncCapture(local.handler, local.settingsCapture, local.fileCapture)
     val directory = DeviceDirectory(local.handler)
     val deviceChoices = DeviceChoices(local.handler, local.writing, local.syncPreferences, directory)
-    val handOff = EntryHandOff(local.handler, local.incoming, local.preferences.reads, directory)
+    val handOff = EntryHandOff(local.handler, local.incoming, local.preferences.reads, local.syncPreferences, directory)
     private val disconnection = Disconnection(capture, connection, handOff, directory, clients)
     val lastReadDevices = LastReadDevices(local.handler, connection, directory)
     val otherDeviceLibraryUpdates = OtherDeviceLibraryUpdates(local.handler, connection, directory)
     private val resync = FullResync(local.handler, local.writing)
+    private val existingRows = ExistingRows(local.driver, local.handler, local.drain)
     private val firstSync = FirstSyncSteps(
         local.firstSync,
         connection,
-        ExistingRows(local.driver, local.handler, local.drain),
+        existingRows,
         ExistingFiles(local.handler, local.ownedFiles, local.syncPreferences),
         ExistingSettings(local.handler, local.preferences.reads, local.drain),
         resync,
@@ -163,7 +174,9 @@ internal class SyncingTestDevice(
                 local.incoming,
             ),
             local.incoming, local.pending, local.settingsCapture,
-            local.fileCapture, local.drain, uploads,
+            local.fileCapture, local.drain,
+            LocalTitleRows(local.handler, local.writing, connection, preferences, local.preferences.reads),
+            uploads,
             FilePlacement(
                 local.handler,
                 local.ownedFiles,
@@ -197,7 +210,32 @@ internal class SyncingTestDevice(
         connection,
         runs,
         local.fileCapture,
+        existingRows,
     )
+
+    /** The folders of this device's local source, beside its database. */
+    val folders = TestTitleFolders(file.resolveSibling("${file.nameWithoutExtension}-local"))
+    private val libraryTitles = LocalLibraryTitles(local.handler, preferences)
+    private val localProgress = LocalSendingProgress(local.handler, libraryTitles, fileRule)
+    private val fileContents = LocalFileContents(local.files.directories)
+    private val localUploads = LocalTitleUploads(
+        local.handler,
+        local.writing,
+        connection,
+        clients,
+        fileRule,
+        lazyOf(folders),
+        fileContents,
+        localProgress,
+    )
+    private val titleCheck = LocalTitleCheck(
+        local.handler,
+        lazyOf(folders),
+        fileContents,
+        LocalFileRecords(local.handler, local.writing, lazyOf(folders)),
+        LocalTitleInsides(local.handler, local.writing, lazyOf(folders), localUploads),
+    )
+    val titleChoices = LocalTitleChoices(local.handler, preferences, local.writing, runs)
     val arrivals = SettingArrivals(
         local.handler,
         directory,
@@ -236,6 +274,17 @@ internal class SyncingTestDevice(
         fileRule,
         DeviceListFollowing(deviceChanges, account),
         disconnection,
+        LocalTitleSending(
+            local.handler,
+            libraryTitles,
+            titleCheck,
+            localUploads,
+            connection,
+            fileRule,
+            runs,
+            localProgress,
+        ),
+        localProgress,
         network,
     )
     val status = SyncStatusFlow(
@@ -245,7 +294,7 @@ internal class SyncingTestDevice(
         local.pending,
         local.questions,
         local.held,
-        PendingFiles(local.handler, preferences),
+        PendingFiles(local.handler, preferences, localProgress),
         fileRule,
         steps,
         preferences,
@@ -264,6 +313,14 @@ internal class SyncingTestDevice(
     }
 
     suspend fun sync(): SyncOutcome = runs.runAndWait()
+
+    /** Looks at the folders of the local titles it sends once and sends what the server lacks of them, then syncs. */
+    suspend fun sendLocalTitles() {
+        val titles = libraryTitles.all().filter { it.isSent }.map { it.id }
+        titles.forEach { val _ = titleCheck.check(it, deviceId(), onRecorded = {}) }
+        titles.forEach { localUploads.send(it, onSent = {}) shouldBe true }
+        sync() shouldBe SyncOutcome.SYNCED
+    }
 
     suspend fun sendNote(text: String, to: SyncingTestDevice) {
         val body = MessageBody(kind = NOTE, kindVersion = 1, payload = text.encodeToByteArray())
@@ -363,6 +420,10 @@ internal class SyncingTestDevice(
         override fun longRun(onMetered: Boolean) = Unit
 
         override fun dropLongRun() = Unit
+
+        override fun sendLocalTitles() = Unit
+
+        override fun dropLocalTitles() = Unit
 
         override fun allowsBackgroundSync() = true
     }

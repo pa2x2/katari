@@ -1,58 +1,53 @@
 package tachiyomi.source.local.metadata
 
 import app.katari.core.common.chapter.ChapterNumberText
+import app.katari.core.common.entry.EntryStatus
+import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.details.LocalTitleDetails
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.core.metadata.comicinfo.toEntryReadingMode
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 import tachiyomi.domain.entry.model.chapterVolumeKey
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
 
-internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
-    comicInfo.series?.let { title = it.value }
-    comicInfo.writer?.let { author = it.value }
-    comicInfo.summary?.let { description = it.value }
-
-    listOfNotNull(
-        comicInfo.genre?.value,
-        comicInfo.tags?.value,
-        comicInfo.categories?.value,
+/** What the `ComicInfo.xml` says about the comic. */
+internal fun ComicInfo.titleInside() = LocalTitleDetails(
+    title = series?.value,
+    author = writer?.value,
+    artist = listOfNotNull(
+        penciller?.value,
+        inker?.value,
+        colorist?.value,
+        letterer?.value,
+        coverArtist?.value,
+    )
+        .flatMap { it.split(", ") }
+        .distinct()
+        .joinToString(", ") { it.trim() }
+        .ifEmpty { null },
+    description = summary?.value,
+    genre = listOfNotNull(
+        genre?.value,
+        tags?.value,
+        categories?.value,
     )
         .flatMap { it.split(", ") }
         .distinct()
         .map { it.trim() }
         .filterNot { it.isBlank() }
-        .takeIf { it.isNotEmpty() }
-        ?.let { genre = it }
+        .ifEmpty { null },
+    status = EntryStatus.from(ComicInfoPublishingStatus.toEntryStatus(publishingStatus?.value)),
+    language = language?.value,
+    readingMode = manga?.toEntryReadingMode(),
+)
 
-    listOfNotNull(
-        comicInfo.penciller?.value,
-        comicInfo.inker?.value,
-        comicInfo.colorist?.value,
-        comicInfo.letterer?.value,
-        comicInfo.coverArtist?.value,
-    )
-        .flatMap { it.split(", ") }
-        .distinct()
-        .joinToString(", ") { it.trim() }
-        .takeIf { it.isNotEmpty() }
-        ?.let { artist = it }
-
-    comicInfo.manga?.toEntryReadingMode()?.let { readingMode = it }
-    comicInfo.language?.let { language = it.value }
-
-    status = ComicInfoPublishingStatus.toEntryStatus(comicInfo.publishingStatus?.value)
-}
-
-internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
-    comicInfo.title?.let { name = it.value }
-    ChapterNumberText.normalize(comicInfo.number?.value)?.let { number = it }
-    comicInfo.volume?.let { group = chapterVolumeKey(it.value) }
+/** What the `ComicInfo.xml` says about the chapter it is in. */
+internal fun ComicInfo.chapterInside() = ChapterInside(
+    name = title?.value,
+    number = ChapterNumberText.normalize(number?.value),
+    group = volume?.let { chapterVolumeKey(it.value) },
     // ComicInfo separates the people in a credit with commas
-    comicInfo.translator?.let { translator ->
-        scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)
-    }
-    comicInfo.language?.let { language = it.value }
-    comicInfo.uploadDateMillis()?.let { dateUpload = it }
-}
+    scanlators = translator?.value?.split(',')?.map(String::trim)?.filter(String::isNotEmpty),
+    language = language?.value,
+    date = uploadDateMillis(),
+)

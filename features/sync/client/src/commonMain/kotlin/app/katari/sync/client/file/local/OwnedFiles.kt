@@ -9,7 +9,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.MessageDigest
 
 /**
  * The files sync carries as they are in place on this device, read and changed under one lock. Capture compares what
@@ -43,21 +42,3 @@ class OwnedFiles(private val store: LocalFileStore) {
 
     fun watch(onChange: (FileOwner) -> Unit): AutoCloseable = store.watch(onChange)
 }
-
-/** The content of [file], named by its SHA-256 as the protocol names files. */
-internal fun contentOf(file: File): SyncedFile {
-    val digest = MessageDigest.getInstance("SHA-256")
-    var size = 0L
-    file.inputStream().use { input ->
-        val buffer = ByteArray(BUFFER_BYTES)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            digest.update(buffer, 0, read)
-            size += read
-        }
-    }
-    return SyncedFile(sha256 = digest.digest().toHexString(), size = size)
-}
-
-private const val BUFFER_BYTES = 64 * 1024

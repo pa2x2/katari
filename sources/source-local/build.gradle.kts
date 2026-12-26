@@ -24,12 +24,12 @@ kotlin {
         api(projects.core.archive)
         api(projects.core.pdf)
         api(projects.core.common)
+        api(projects.sources.localTitle)
 
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
         implementation(projects.core.platform)
         implementation(projects.core.domain)
-        implementation(projects.sources.localTitle)
 
         implementation(libs.kotlinx.datetime)
         implementation(libs.kotlinx.serialization.json)

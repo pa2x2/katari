@@ -3,6 +3,9 @@ package tachiyomi.source.local.title
 import app.katari.book.api.BookCatalogCoverage
 import app.katari.book.api.BookContentDescriptor
 import app.katari.book.api.BookResourceAvailability
+import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.chapter.chapterPlace
+import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.BookFormat
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.BookResourceCatalog
@@ -14,17 +17,13 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
-import tachiyomi.source.local.LocalEntryChapterMetadata
-import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.book.LocalBookFile
 import tachiyomi.source.local.book.LocalBookOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
-
-/** Tells a book chapter's address from a comic's, which is only its title's folder and its file. */
-private const val CHAPTER_URL_PREFIX = "localbooks/"
+import java.io.File
 
 /** Books: each file is a chapter, read whole by the book reader. */
 internal class LocalBooks(
@@ -36,26 +35,19 @@ internal class LocalBooks(
     private val books: LocalBookOpener,
 ) : LocalTitles(EntryType.BOOK, fileSystem, coverManager, detailsReader, localize) {
 
-    override fun chapterUrl(titleUrl: String, path: String) = CHAPTER_URL_PREFIX + super.chapterUrl(titleUrl, path)
+    override fun titleInside(directory: StorageFile, firstChapter: StorageFile?): LocalTitleDetails? =
+        firstChapter?.let { readBook(it, LocalBookFile::titleInside) }
 
-    override fun fillFromFiles(entry: LocalEntryMetadata, directory: StorageFile, firstChapter: StorageFile?) {
-        if (firstChapter == null) return
-        val _ = readBook(firstChapter) { it.fillMetadata(entry) }
-    }
+    override fun chapterInside(file: StorageFile): ChapterInside? =
+        readBook(file, LocalBookFile::title)?.let { ChapterInside(name = it) }
 
-    override fun fillFromFile(chapter: LocalEntryChapterMetadata, file: StorageFile) {
-        readBook(file, LocalBookFile::title)?.let { chapter.name = it }
-    }
-
-    override fun coverInside(titleUrl: String, firstChapter: StorageFile): String? =
+    override fun coverInside(titleUrl: String, firstChapter: StorageFile): File? =
         chapterCovers.get(type, titleUrl, firstChapter) { readBook(firstChapter, LocalBookFile::cover) }
 
     override fun getMedia(chapterUrl: String): EntryMedia? {
-        val path = chapterUrl.removePrefix(CHAPTER_URL_PREFIX)
-        if (path == chapterUrl || '/' !in path) return null
-
-        val file = fileSystem.getTitleDirectory(type, path.substringBefore('/'))
-            ?.let { fileSystem.findFile(it, path.substringAfter('/')) }
+        val place = chapterPlace(type, chapterUrl) ?: return null
+        val file = fileSystem.getTitleDirectory(type, place.titleFolder)
+            ?.let { fileSystem.findFile(it, place.path) }
             ?: throw Exception(localize(MR.strings.chapter_not_found))
         val mediaType = BookFormat.of(file.name.orEmpty())?.mediaType ?: return null
         return EntryMedia.Book(

@@ -14,7 +14,7 @@ import tachiyomi.data.query.chunkedForSqlQuery
 /**
  * Writes the merges here as [MergeMemberKind]'s records and the places that never sync make them ([mergesOf]).
  *
- * Places that never sync are those a source gave and those of titles no record names, such as local-source ones. A
+ * Places that never sync are those a source gave and those with a local-source title. A
  * place a source gave stays whatever the title's record says, unless that puts the title in another merge, as a refresh
  * of the source leaves it there. A title whose record names one that isn't here keeps the place it has.
  */

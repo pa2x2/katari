@@ -29,6 +29,9 @@ class ChapterFinder(
     /** The first chapter in the title's [folder], looking at no more of it than it takes to find that. */
     fun <F : TitleFile<F>> findFirst(folder: F): F? = chapterFiles(folder).firstOrNull()?.file
 
+    /** Where the chapters in the title's [folder] lie. */
+    fun <F : TitleFile<F>> findPaths(folder: F): List<String> = chapterFiles(folder).map { it.path }.toList()
+
     /** The chapters in the [folder] of the title named [titleName], in reading order. */
     fun <F : TitleFile<F>> findAll(titleName: String, folder: F): List<FoundChapter<F>> {
         val files = chapterFiles(folder).toList()

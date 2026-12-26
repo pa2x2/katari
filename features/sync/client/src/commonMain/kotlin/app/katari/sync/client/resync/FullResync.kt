@@ -48,7 +48,8 @@ import tachiyomi.data.DatabaseHandler
  * Records of parts of the account this device doesn't sync wait to be pushed until it syncs them again.
  *
  * Pushes are of merged copies and carry change ids, so pushing a record again changes nothing on any device. Every
- * custom cover and font in place here is offered to the server again, which uploads those a lost server lacks, and
+ * custom cover and font in place here is offered to the server again, which uploads those a lost server lacks, as is
+ * every file of a local title, and
  * files the server reported missing are asked for again, as other devices may have uploaded them since.
  */
 @Inject
@@ -109,6 +110,7 @@ class FullResync(
             session.holdBackOffChanges()
             sync_filesQueries.queuePlaced()
             sync_filesQueries.forgetUnavailable()
+            sync_stateQueries.get().awaitAsOne().device_id?.let { sync_local_sourceQueries.offerAgain(it) }
             sync_stateQueries.setStage(next.stored, 0)
         }
     }

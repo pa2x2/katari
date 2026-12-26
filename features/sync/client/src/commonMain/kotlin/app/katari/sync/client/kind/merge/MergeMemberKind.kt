@@ -51,9 +51,9 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
             .awaitAsOneOrNull()
             ?.takeUnless { it.given_by_source }
             ?: return LocalRead.Missing
-        val memberKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
-        val targetKey = reads.entryKey(row.target_entry_id) ?: return LocalRead.NotSynced
-        val swappedKey = row.swapped_entry_id?.let { reads.entryKey(it) }
+        val memberKey = reads.keyOnEveryDevice(row.entry_id) ?: return LocalRead.NotSynced
+        val targetKey = reads.keyOnEveryDevice(row.target_entry_id) ?: return LocalRead.NotSynced
+        val swappedKey = row.swapped_entry_id?.let { reads.keyOnEveryDevice(it) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, memberKey),
             parents = listOf(

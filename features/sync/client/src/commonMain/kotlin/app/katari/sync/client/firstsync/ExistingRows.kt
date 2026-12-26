@@ -46,6 +46,14 @@ class ExistingRows(
         drainAll(replacing = true, progress)
     }
 
+    /**
+     * Puts the rows no record holds in the outbox as [record] does, for the next drain: those of a part of the data
+     * that could not sync when they were written.
+     */
+    suspend fun queueUnrecorded() {
+        unrecordedStatements.forEach { driver.execute(null, it, 0).await() }
+    }
+
     private suspend fun insert() {
         statements.forEach { driver.execute(null, it, 0).await() }
     }
@@ -61,20 +69,30 @@ class ExistingRows(
     }
 
     private companion object {
-        val statements: List<String> = SyncKinds.all
+        val statements: List<String> = insertStatements(onlyUnrecorded = false)
+        val unrecordedStatements: List<String> = insertStatements(onlyUnrecorded = true)
+
+        fun insertStatements(onlyUnrecorded: Boolean): List<String> = SyncKinds.all
             .filter { it != EntryReplacementKind }
             .flatMap { kind ->
-                kind.capture.filter { it.event == CaptureTrigger.Event.INSERT }.map { insertStatement(kind.name, it) }
+                kind.capture.filter { it.event == CaptureTrigger.Event.INSERT }
+                    .map { insertStatement(kind.name, it, onlyUnrecorded) }
             }
 
         // The trigger's own expressions over NEW, with the table read under that name.
-        fun insertStatement(kind: String, trigger: CaptureTrigger): String {
+        fun insertStatement(kind: String, trigger: CaptureTrigger, onlyUnrecorded: Boolean): String {
+            val localRef = "json_array(${trigger.ref.joinToString()})"
             val condition = trigger.condition?.let { " AND ($it)" }.orEmpty()
+            val unrecorded = if (onlyUnrecorded) {
+                " AND NOT EXISTS (SELECT 1 FROM sync_records WHERE kind = '$kind' AND local_ref = $localRef)"
+            } else {
+                ""
+            }
             return """
                 INSERT INTO sync_outbox(kind, local_ref, fields, record_key, changed_at, seen_physical, seen_counter)
-                SELECT '$kind', json_array(${trigger.ref.joinToString()}), 0, NULL, 0, C.seen_physical, C.seen_counter
+                SELECT '$kind', $localRef, 0, NULL, 0, C.seen_physical, C.seen_counter
                 FROM main.${trigger.table} AS NEW, sync_clock AS C
-                WHERE C.id = 0$condition
+                WHERE C.id = 0$condition$unrecorded
             """.trimIndent()
         }
     }

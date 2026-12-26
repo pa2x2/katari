@@ -2,6 +2,7 @@ package tachiyomi.source.local
 
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.pdf.PdfOpener
+import app.katari.localtitle.chapter.ChapterInside
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
@@ -36,6 +37,9 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.title.LocalAnime
 import tachiyomi.source.local.title.LocalBooks
 import tachiyomi.source.local.title.LocalComics
+import tachiyomi.source.local.title.LocalTitleFolder
+import tachiyomi.source.local.title.LocalTitleFolders
+import tachiyomi.source.local.title.LocalTitleInside
 import tachiyomi.source.local.title.LocalTitles
 import kotlin.time.Duration.Companion.days
 import tachiyomi.domain.source.model.Source as DomainSource
@@ -55,7 +59,11 @@ class LocalSource(
     xml: XML,
     private val localize: (StringResource) -> String,
     private val typeName: (EntryType) -> StringResource,
-) : EntryCatalogueSource, EmptyChapterListSource, SourceMetadata, UnmeteredSource {
+) : EntryCatalogueSource,
+    EmptyChapterListSource,
+    SourceMetadata,
+    UnmeteredSource,
+    LocalTitleFolders {
 
     private val comicInfoReader = ComicInfoReader(xml)
 
@@ -165,6 +173,15 @@ class LocalSource(
     ): EntryMedia = withIOContext {
         titles.values.firstNotNullOf { it.getMedia(chapter.url) }
     }
+
+    override suspend fun readFolder(type: EntryType, url: String): LocalTitleFolder? =
+        titles.getValue(type).readFolder(url)
+
+    override suspend fun readTitleInside(type: EntryType, url: String): LocalTitleInside? =
+        titles.getValue(type).readTitleInside(url)
+
+    override suspend fun readChapterInside(type: EntryType, file: StorageFile): ChapterInside? =
+        titles.getValue(type).readChapterInside(file)
 
     /** The file the comic chapter at [chapterUrl] is read from. */
     fun getFormat(chapterUrl: String): Format = comics.getFormat(chapterUrl)
