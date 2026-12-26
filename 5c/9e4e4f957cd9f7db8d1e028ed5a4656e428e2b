@@ -1,0 +1,33 @@
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentResourceAccess.kt
+  s_b32ccaa3985add::t_ea9369d11b6e24 11-13
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentViewerList.kt
+  s_b32ccaa3985add::t_fe087701d54942 20,51
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/figure/BookDocumentFigureHeaderPrefetch.kt
+  s_b32ccaa3985add::t_a9d8695107b4d2 5-6,11,16-18,21-23,25,27,34,37
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/figure/BookDocumentFigureRenderer.kt
+  s_b32ccaa3985add::t_05dd81084b4dfc 29,72,91
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPageAssembly.kt
+  s_b32ccaa3985add::t_8d015675aed471 7-10,14,39,105-107,109-110,112-115,119,121
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagePreparation.kt
+  s_b32ccaa3985add::t_e063c11334269f 10-13,36-40,42,45,54-55
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPaginationLayout.kt
+  s_b32ccaa3985add::t_5f17655309843b 9,21,23,26-27,52-55,80-88,90,92-95
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/vertical/BookDocumentVerticalFrame.kt
+  s_b32ccaa3985add::t_b22f1adb3946da 67-68,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5c9e4e4f957cd9f7db8d1e028ed5a4656e428e2b",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
