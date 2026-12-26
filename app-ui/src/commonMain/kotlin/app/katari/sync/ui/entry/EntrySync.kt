@@ -48,7 +48,7 @@ fun rememberEntrySync(entryId: Long, onChooseQuestion: () -> Unit): EntrySync {
     val leftOffline = assistedMetroViewModel<LeftOfflineViewModel, LeftOfflineViewModel.Factory>(
         key = "sync-left-offline-$entryId",
     ) { create(entryId) }
-    LaunchedEffect(leftOffline) { leftOffline.savedOffline.collect { messages.show(savedOffline) } }
+    LaunchedEffect(leftOffline) { leftOffline.savedOffline.collect { messages.show(savedOffline, long = true) } }
     LifecycleStartEffect(leftOffline) {
         leftOffline.onShown()
         onStopOrDispose { leftOffline.onHidden() }

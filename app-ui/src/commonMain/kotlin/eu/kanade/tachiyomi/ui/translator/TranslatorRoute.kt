@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.ui.di.LocalAppUiGraph
@@ -36,7 +37,10 @@ internal fun TranslatorRoute(
         viewModel.events.collect { event ->
             when (event) {
                 is TranslatorEvent.SpeechFailed ->
-                    snackbarHostState.showSnackbar(event.explanation ?: speechFailureMessage)
+                    snackbarHostState.showSnackbar(
+                        message = event.explanation ?: speechFailureMessage,
+                        duration = if (event.explanation == null) SnackbarDuration.Short else SnackbarDuration.Long,
+                    )
                 TranslatorEvent.SwapUnavailable -> snackbarHostState.showSnackbar(swapUnavailableMessage)
             }
         }

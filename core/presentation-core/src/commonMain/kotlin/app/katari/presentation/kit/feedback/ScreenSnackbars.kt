@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
  * - a snackbar of the screen's own that closes on its own (Short or Long) shows first: a message waits behind it, and
  *   one arriving while a message shows takes its place until it closes, the message then showing for its whole time;
  * - a message shows next;
- * - a never-ending snackbar of the screen's own (Indefinite, which an action with no duration also gets) steps aside
- *   for a message and comes back after it. It stays its queue's current snackbar meanwhile, so it comes back with its
- *   action and the screen's `showSnackbar` doesn't return in between.
+ * - a never-ending snackbar of the screen's own (Indefinite) steps aside for a message and comes back after it. It
+ *   stays its queue's current snackbar meanwhile, so it comes back with its action and the screen's `showSnackbar`
+ *   doesn't return in between.
  */
 internal class ScreenSnackbars(
     private val own: SnackbarHostState?,

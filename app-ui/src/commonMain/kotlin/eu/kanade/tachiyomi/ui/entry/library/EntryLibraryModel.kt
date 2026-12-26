@@ -9,6 +9,7 @@ import app.katari.entry.interactions.library.membership.EntryLibraryMembershipFe
 import app.katari.entry.interactions.library.membership.EntryLibraryRemovalResult
 import app.katari.entry.ui.library.RemovedMergedEntry
 import app.katari.entry.ui.library.RemovedTitle
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -119,6 +120,7 @@ class EntryLibraryModel(
                             locked.member.displayTitle,
                             locked.mergedEntry.displayTitle,
                         ),
+                        duration = SnackbarDuration.Long,
                     )
                 }
                 is EntryLibraryRemovalResult.Removed,

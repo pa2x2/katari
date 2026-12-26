@@ -63,7 +63,7 @@ class SyncQuestionsScreen : Screen() {
                             question.profileName ?: context.stringResource(MR.strings.sync_unknown_profile),
                         ),
                         actionLabel = context.stringResource(MR.strings.action_undo),
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 } finally {
                     if (undone) model.undoDeletion(question) else model.deleteProfile(question)

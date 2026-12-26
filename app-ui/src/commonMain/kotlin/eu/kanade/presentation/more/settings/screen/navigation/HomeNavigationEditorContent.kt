@@ -34,7 +34,6 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.control.DropEdge
 import app.katari.presentation.kit.control.dragSource
 import app.katari.presentation.kit.control.dropInsertionIndicator
-import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
@@ -95,10 +94,7 @@ internal fun HomeNavigationEditorContent(
     fun showValidationMessage(message: String) {
         snackbarHostState.dismissCurrent()
         scope.launch {
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Indefinite,
-            )
+            snackbarHostState.showSnackbar(message)
         }
     }
 

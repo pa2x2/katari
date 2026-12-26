@@ -111,6 +111,7 @@ private fun rememberStarter(
                 scope.launch {
                     snackbarHostState.showSnackbar(
                         context.stringResource(MR.strings.library_update_queued, aheadProfileName),
+                        duration = SnackbarDuration.Long,
                     )
                 }
             },
@@ -120,6 +121,7 @@ private fun rememberStarter(
                     val picked = snackbarHostState.showSnackbar(
                         message = context.stringResource(MR.strings.update_already_running),
                         actionLabel = view?.let { context.stringResource(MR.strings.library_update_view_report) },
+                        duration = SnackbarDuration.Short,
                     )
                     if (picked) view?.invoke()
                 }

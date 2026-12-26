@@ -134,7 +134,7 @@ internal class DesktopBookReader(
                 BookDocumentReaderHost(
                     context = context,
                     webViewActions = webViewActions.offered,
-                    showMessage = { message -> messages.show(message) },
+                    showMessage = { message, long -> messages.show(message, long) },
                     onClose = navigation::close,
                     onOpenEntry = { navigation.openEntry(book.request.entryId) },
                     onOpenRelated = navigation::openRelatedEntry,

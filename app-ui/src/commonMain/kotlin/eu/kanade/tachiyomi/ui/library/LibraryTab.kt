@@ -554,13 +554,19 @@ data object LibraryTab : Tab {
                             }
                         }
                         LibraryViewModel.MoveEvent.Error ->
-                            snackbarHostState.showSnackbar(context.stringResource(MR.strings.move_entries_failed))
+                            snackbarHostState.showSnackbar(
+                                context.stringResource(MR.strings.move_entries_failed),
+                                duration = SnackbarDuration.Long,
+                            )
                     }
                 }
             }
             launch {
                 viewModel.mergeLapsedEvents.receiveAsFlow().collect {
-                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.merge_not_saved_changed))
+                    snackbarHostState.showSnackbar(
+                        context.stringResource(MR.strings.merge_not_saved_changed),
+                        duration = SnackbarDuration.Long,
+                    )
                 }
             }
             launch {
@@ -572,6 +578,7 @@ data object LibraryTab : Tab {
                                 event.memberTitle,
                                 event.mergedEntryTitle,
                             ),
+                            duration = SnackbarDuration.Long,
                         )
                     }
                 }
