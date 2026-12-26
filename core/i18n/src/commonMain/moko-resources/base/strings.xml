@@ -2874,6 +2874,8 @@
     <string name="local_source_no_episodes">Each episode is a video file in this title’s folder, or in a folder inside it, such as “Season 1”.</string>
     <string name="local_file_without_pictures">This file has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
     <string name="local_folder_without_pictures">This folder has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
+    <string name="local_details_unreadable">details.json can’t be read. %1$s</string>
+    <string name="local_details_wrong_file">details.json lists “%1$s”, which isn’t a file Katari can open from this title’s folder.</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
     <string name="local_filter_order_by">Order by</string>

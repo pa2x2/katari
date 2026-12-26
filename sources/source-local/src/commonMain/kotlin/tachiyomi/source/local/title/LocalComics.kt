@@ -7,6 +7,7 @@ import app.katari.core.archive.LibarchiveUnavailableException
 import app.katari.core.image.decode.isImageFile
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
+import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import kotlinx.coroutines.CancellationException
@@ -21,12 +22,12 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo
-import tachiyomi.core.metadata.tachiyomi.MangaDetails
 import tachiyomi.domain.entry.model.volumeGroups
 import tachiyomi.domain.entry.service.ChapterRecognition
 import tachiyomi.i18n.*
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
+import tachiyomi.source.local.details.LocalTitleDetails
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
@@ -51,6 +52,8 @@ internal class LocalComics(
 ) : LocalTitles {
 
     override val type = EntryType.MANGA
+
+    override fun findCover(url: String): String? = coverManager.find(type, url)?.uri
 
     override suspend fun getDetails(entry: LocalEntryMetadata): LocalEntryMetadata = withIOContext {
         coverManager.find(type, entry.url)?.let {
@@ -80,14 +83,7 @@ internal class LocalComics(
                 // Old custom JSON format
                 // TODO: remove support for this entirely after a while
                 legacyJsonDetailsFile != null -> {
-                    json.decodeFromStream<MangaDetails>(legacyJsonDetailsFile.openInputStream()).run {
-                        title?.let { entry.title = it }
-                        author?.let { entry.author = it }
-                        artist?.let { entry.artist = it }
-                        description?.let { entry.description = it }
-                        genre?.let { entry.genre = it }
-                        status?.let { entry.status = it }
-                    }
+                    json.decodeFromStream<LocalTitleDetails>(legacyJsonDetailsFile.openInputStream()).applyTo(entry)
                     // Replace with ComicInfo.xml file
                     val comicInfo = entry.getComicInfo()
                     mangaDir
@@ -225,7 +221,9 @@ internal class LocalComics(
         }
     }
 
-    fun getImagePages(chapterUrl: String): List<EntryImagePage> {
+    override fun getMedia(chapterUrl: String) = EntryMedia.ImagePages(getImagePages(chapterUrl))
+
+    private fun getImagePages(chapterUrl: String): List<EntryImagePage> {
         return when (val format = getFormat(chapterUrl)) {
             is Format.Directory -> {
                 format.file.listFiles()

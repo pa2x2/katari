@@ -1,11 +1,26 @@
 package tachiyomi.source.local.metadata
 
 import app.katari.core.archive.EpubReader
+import eu.kanade.tachiyomi.util.lang.htmlDecode
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
+
+internal fun EpubReader.getTitle(): String? =
+    getPackageDocument(getPackageHref()).getElementsByTag("dc:title").first()?.text()?.ifBlank { null }
+
+/** Fills in who wrote the book, what it is about and its language, where the epub says. */
+internal fun EpubReader.fillBookMetadata(entry: LocalEntryMetadata) {
+    val document = getPackageDocument(getPackageHref())
+    val authors = document.getElementsByTag("dc:creator").map { it.text() }.filter(String::isNotBlank)
+    if (authors.isNotEmpty()) entry.author = authors.joinToString()
+    // Often written as HTML
+    document.getElementsByTag("dc:description").first()?.text()?.htmlDecode()?.trim()?.ifBlank { null }
+        ?.let { entry.description = it }
+    document.getElementsByTag("dc:language").first()?.text()?.ifBlank { null }?.let { entry.language = it }
+}
 
 /**
  * Fills entry and chapter metadata using this epub file's metadata.

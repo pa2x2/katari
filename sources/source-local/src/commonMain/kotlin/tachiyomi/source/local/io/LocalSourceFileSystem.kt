@@ -32,6 +32,17 @@ class LocalSourceFileSystem(private val storageManager: StorageManager) {
             ?.takeIf { it.isDirectory }
     }
 
+    /**
+     * The file at [path] in the title's [directory], null where there is none.
+     *
+     * @throws IllegalArgumentException for a path that could lead out of the folder.
+     */
+    fun findFile(directory: StorageFile, path: String): StorageFile? {
+        val names = path.split('/')
+        require(names.none { it.isBlank() || it == "." || it == ".." }) { "Not a path in the title's folder: $path" }
+        return names.fold<String, StorageFile?>(directory) { folder, name -> folder?.findFile(name) }
+    }
+
     fun getTitleFiles(type: EntryType, url: String): List<StorageFile> {
         return getTitleDirectory(type, url)?.listFiles().orEmpty()
     }

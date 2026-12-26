@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.metro)
 }
 
@@ -25,10 +26,12 @@ kotlin {
 
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
+        implementation(projects.core.platform)
 
         // Move ChapterRecognition to separate module?
         implementation(projects.core.domain)
 
+        implementation(libs.kotlinx.datetime)
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.xmlutil.serialization)
         implementation(libs.jsoup)

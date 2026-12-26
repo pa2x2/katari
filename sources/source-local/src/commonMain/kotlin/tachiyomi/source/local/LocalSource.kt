@@ -23,13 +23,16 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
+import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.TypeFilter
+import tachiyomi.source.local.image.LocalBookCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.title.LocalAnime
+import tachiyomi.source.local.title.LocalBooks
 import tachiyomi.source.local.title.LocalComics
-import tachiyomi.source.local.title.LocalFileTitles
 import tachiyomi.source.local.title.LocalTitles
 import kotlin.time.Duration.Companion.days
 import tachiyomi.domain.source.model.Source as DomainSource
@@ -41,7 +44,8 @@ import tachiyomi.domain.source.model.Source as DomainSource
  */
 class LocalSource(
     private val fileSystem: LocalSourceFileSystem,
-    private val coverManager: LocalCoverManager,
+    coverManager: LocalCoverManager,
+    bookCovers: LocalBookCovers,
     archives: ArchiveOpener,
     json: Json,
     xml: XML,
@@ -51,10 +55,13 @@ class LocalSource(
 
     private val comics = LocalComics(fileSystem, coverManager, archives, json, xml, localize)
 
+    private val detailsReader = LocalTitleDetailsReader(json, localize)
+
+    // Comics last: they take any chapter address no other type knows as its own
     private val titles: Map<EntryType, LocalTitles> = listOf(
+        LocalAnime(fileSystem, coverManager, detailsReader, localize),
+        LocalBooks(fileSystem, coverManager, detailsReader, localize, bookCovers, archives),
         comics,
-        LocalFileTitles(EntryType.ANIME, fileSystem, coverManager),
-        LocalFileTitles(EntryType.BOOK, fileSystem, coverManager),
     ).associateBy(LocalTitles::type)
 
     @Suppress("PrivatePropertyName")
@@ -122,7 +129,7 @@ class LocalSource(
                         type = directory.titles.type,
                         title = directory.name,
                         url = directory.name,
-                        thumbnailUrl = coverManager.find(directory.titles.type, directory.name)?.uri,
+                        thumbnailUrl = directory.titles.findCover(directory.name),
                     ).toSEntry()
                 }
             }
@@ -151,7 +158,7 @@ class LocalSource(
         chapter: SEntryChapter,
         selection: PlaybackSelection,
     ): EntryMedia = withIOContext {
-        EntryMedia.ImagePages(comics.getImagePages(chapter.url))
+        titles.values.firstNotNullOf { it.getMedia(chapter.url) }
     }
 
     /** The file the comic chapter at [chapterUrl] is read from. */

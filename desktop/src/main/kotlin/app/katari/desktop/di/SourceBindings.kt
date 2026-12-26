@@ -22,6 +22,7 @@ import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.i18n.localized.stringResource
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.image.LocalBookCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 
@@ -46,6 +47,7 @@ interface SourceBindings {
             typePresentation: Lazy<EntryTypePresentationFeature>,
             localSourceFileSystem: Lazy<LocalSourceFileSystem>,
             localCoverManager: Lazy<LocalCoverManager>,
+            localBookCovers: Lazy<LocalBookCovers>,
             archives: ArchiveOpener,
             json: Json,
             xml: XML,
@@ -59,6 +61,7 @@ interface SourceBindings {
                 LocalSource(
                     fileSystem = localSourceFileSystem.value,
                     coverManager = localCoverManager.value,
+                    bookCovers = localBookCovers.value,
                     archives = archives,
                     json = json,
                     xml = xml,
