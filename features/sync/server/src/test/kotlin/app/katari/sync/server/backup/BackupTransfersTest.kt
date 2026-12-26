@@ -78,6 +78,18 @@ class BackupTransfersTest {
         }
     }
 
+    @Test
+    fun `a backup cut off midway leaves the one it would have replaced`(@TempDir dataDirectory: Path) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val phone = server.device(account)
+            val whole = server.backUp(account, phone, madeAt = 1, keep = 1)
+
+            server.tryBackUp(account, phone, madeAt = 2, keep = 1, announcedBytes = 100) shouldBe BackupOutcome.CutOff
+            server.services.backups.list(account).map { it.id } shouldBe listOf(whole.id)
+        }
+    }
+
     private fun TestServer.backUp(
         account: Long,
         device: TestServer.LinkedTestDevice,
@@ -90,6 +102,7 @@ class BackupTransfersTest {
         device: TestServer.LinkedTestDevice,
         madeAt: Long,
         keep: Int,
+        announcedBytes: Long? = null,
     ): BackupOutcome = runBlocking {
         services.backups.add(
             accountId = account,
@@ -98,6 +111,7 @@ class BackupTransfersTest {
             madeAtMillis = madeAt,
             profiles = 1,
             keep = keep,
+            announcedBytes = announcedBytes,
             bytes = ByteReadChannel("backup $madeAt"),
         )
     }

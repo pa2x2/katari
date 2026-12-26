@@ -12,6 +12,7 @@ import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.plugins.PayloadTooLargeException
+import io.ktor.server.request.contentLength
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -38,11 +39,13 @@ internal fun Route.backupRoutes(services: SyncServices) {
             madeAtMillis = madeAt,
             profiles = profiles,
             keep = keep,
+            announcedBytes = call.request.contentLength(),
             bytes = call.receiveChannel(),
         )
         when (outcome) {
             is BackupOutcome.Added -> call.respondProto(outcome.backup)
             BackupOutcome.TooLarge -> throw PayloadTooLargeException(services.config.maxBackupBytes)
+            BackupOutcome.CutOff -> throw BadRequestException("The backup was cut off")
             BackupOutcome.StorageFull -> call.respondStorageFull()
         }
     }

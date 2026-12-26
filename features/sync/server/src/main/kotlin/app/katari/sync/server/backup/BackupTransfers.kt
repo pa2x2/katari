@@ -27,7 +27,8 @@ class BackupTransfers(
 ) {
     /**
      * Adds a backup to [device]'s set, or to the uploaded ones when it is null, then deletes the set's oldest past the
-     * newest [keep].
+     * newest [keep]. [announcedBytes] is how long the device said the backup is: a connection that drops midway ends
+     * [bytes] as if they were all, which without it would keep half a backup in place of an older whole one.
      */
     suspend fun add(
         accountId: Long,
@@ -36,11 +37,13 @@ class BackupTransfers(
         madeAtMillis: Long,
         profiles: Int?,
         keep: Int?,
+        announcedBytes: Long?,
         bytes: ByteReadChannel,
     ): BackupOutcome {
         val upload = content.newUpload()
         try {
             val size = receiveUpload(bytes, upload, maxBackupBytes) ?: return BackupOutcome.TooLarge
+            if (announcedBytes != null && size != announcedBytes) return BackupOutcome.CutOff
             return withContext(StorageThreads) {
                 val added = storage.transaction {
                     val id = storage.backups.add(accountId, device?.value, kind, madeAtMillis, size, profiles)
@@ -84,6 +87,8 @@ class BackupTransfers(
         madeAtMillis = clock.now().toEpochMilliseconds(),
         profiles = null,
         keep = null,
+        // The form around the file ends with a boundary, which one cut off lacks and fails for
+        announcedBytes = null,
         bytes = bytes,
     )
 
@@ -122,6 +127,9 @@ sealed interface BackupOutcome {
 
     /** Larger than the server takes; nothing was kept. */
     data object TooLarge : BackupOutcome
+
+    /** The connection dropped before all of it came; nothing was kept. */
+    data object CutOff : BackupOutcome
 
     /** It doesn't fit in what the account can store, so the backups it had all stay. */
     data object StorageFull : BackupOutcome

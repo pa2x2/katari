@@ -81,6 +81,11 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
                         is BackupOutcome.Added -> call.respondSeeOther(Notice.BackupUploaded.path(ACCOUNT_PATH))
                         BackupOutcome.TooLarge ->
                             call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
+                        BackupOutcome.CutOff -> call.respondUploadFailed(
+                            services,
+                            FormMessages.NO_BACKUP_FILE,
+                            HttpStatusCode.BadRequest,
+                        )
                         BackupOutcome.StorageFull -> call.respondUploadFailed(
                             services,
                             FormMessages.STORAGE_FULL,
