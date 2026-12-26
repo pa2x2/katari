@@ -162,6 +162,55 @@ class SyncEntryWithSourceTest {
     }
 
     @Test
+    fun `a chapter sharing its name with one still listed is new and leaves that one read`() = runTest {
+        val existing =
+            listOf(chapter(id = 1L, url = "/group-a/5", name = "Chapter 5", chapterNumber = 5.0, read = true))
+        val source = TestSource(
+            chapters = listOf(
+                sourceChapter(url = "/group-b/5", name = "Chapter 5", number = "5"),
+                sourceChapter(url = "/group-a/5", name = "Chapter 5", number = "5"),
+            ),
+        )
+        val updates = slot<List<EntryChapter>>()
+        val inserts = slot<List<EntryChapter>>()
+        val repository = chapterRepository(existing, updated = updates, inserted = inserts)
+
+        val _ = sync(source, repository = repository)(entry(), fetchDetails = false)
+
+        updates.captured.single().run {
+            url shouldBe "/group-a/5"
+            read shouldBe true
+        }
+        inserts.captured.single().run {
+            url shouldBe "/group-b/5"
+            read shouldBe false
+        }
+    }
+
+    @Test
+    fun `chapters keep their state when one put between them moves their urls`() = runTest {
+        val existing = listOf(
+            chapter(id = 2L, url = "/2", name = "Finale", chapterNumber = 2.0, sourceOrder = 0L, read = true),
+            chapter(id = 1L, url = "/1", name = "Pilot", chapterNumber = 1.0, sourceOrder = 1L),
+        )
+        val source = TestSource(
+            chapters = listOf(
+                sourceChapter(url = "/3", name = "Finale", number = "3"),
+                sourceChapter(url = "/2", name = "Interlude", number = "2"),
+                sourceChapter(url = "/1", name = "Pilot", number = "1"),
+            ),
+        )
+        val updates = slot<List<EntryChapter>>()
+        val inserts = slot<List<EntryChapter>>()
+        val repository = chapterRepository(existing, updated = updates, inserted = inserts)
+
+        val _ = sync(source, repository = repository)(entry(), fetchDetails = false)
+
+        updates.captured.single { it.read }.url shouldBe "/3"
+        inserts.captured.single().url shouldBe "/2"
+    }
+
+    @Test
     fun `first chapter sync after library addition keeps the back catalogue out of updates`() = runTest {
         val insertedChapters = slot<List<EntryChapter>>()
         val chapterRepository = chapterRepository(emptyList(), inserted = insertedChapters)

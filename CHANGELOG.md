@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.15.2] - 2026-12-26
+
+### Changed
+
+- **App:** The messages after removing a feed, or after downloading from a title outside Library, close on their own after 10 seconds.
+
+### Improved
+
+- **Video player:** Notices such as *Skipped intro* go away after 4 seconds instead of 8.
+- **Video player:** Notices stay longer when Android's *Time to take action* setting asks for it.
+- **App:** Messages that say why something failed stay for 10 seconds instead of 4.
+
+### Fixed
+
+- **Entry page:** Chapters that lack a number, or share a date in a list sorted by date, are read oldest first instead of newest first.
+- **Entry page:** A new chapter no longer takes the read mark of another with the same name, such as one from a second scanlator.
+- **Comic reader:** *Skip duplicate chapters* no longer skips chapters without a number.
+- **App:** The label of a selected filter no longer looks cut off.
+
 ## [3.15.1] - 2026-12-25
 
 ### Added
@@ -2028,7 +2047,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.2...HEAD
+[3.15.2]: https://github.com/pa2x2/katari/releases/tag/v3.15.2
 [3.15.1]: https://github.com/pa2x2/katari/releases/tag/v3.15.1
 [3.15.0]: https://github.com/pa2x2/katari/releases/tag/v3.15.0
 [3.14.2]: https://github.com/pa2x2/katari/releases/tag/v3.14.2

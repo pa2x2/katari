@@ -365,11 +365,14 @@ private fun ChipLabel(label: String, struckThrough: Boolean = false, tone: Conte
     }
 }
 
-// Material's filter chip keeps the same. With a mark, what is left of it is SideMarkInset at both ends
+// Material's filter chip keeps the same
 private val ChipSidePadding = 16.dp
+
+// The mark's icon has blank space of its own around what it draws, so it stands closer to the chip's edge and the label
+// than they look apart. Any more here comes off the space after the label, which then looks cut off.
 private val SideMarkSize = 16.dp
-private val SideMarkGap = 4.dp
-private val SideMarkInset = 6.dp
+private val SideMarkGap = 2.dp
+private val SideMarkInset = 4.dp
 
 // The × reaches from the label to the chip's end, and a little past the chip's edges, as the chip's own press does
 private val RemoveSideMargin = 7.dp

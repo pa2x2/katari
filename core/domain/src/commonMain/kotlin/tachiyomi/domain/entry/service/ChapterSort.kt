@@ -14,7 +14,6 @@ fun getChapterSort(
     val comparator = entrySortComparator(
         sorting = entry.sorting,
         sortDescending = sortDescending,
-        sortingSourceFlag = Entry.CHAPTER_SORTING_SOURCE,
         sortingNumberFlag = Entry.CHAPTER_SORTING_NUMBER,
         sortingUploadDateFlag = Entry.CHAPTER_SORTING_UPLOAD_DATE,
         sortingAlphabetFlag = Entry.CHAPTER_SORTING_ALPHABET,

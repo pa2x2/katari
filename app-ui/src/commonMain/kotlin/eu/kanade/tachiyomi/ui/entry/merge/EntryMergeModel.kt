@@ -149,7 +149,10 @@ class EntryMergeModel(
             is MergeSave.Lapsed -> {
                 dismiss()
                 scope.launch {
-                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.merge_not_saved_changed))
+                    snackbarHostState.showSnackbar(
+                        context.stringResource(MR.strings.merge_not_saved_changed),
+                        duration = SnackbarDuration.Long,
+                    )
                 }
             }
         }

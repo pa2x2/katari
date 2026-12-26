@@ -39,7 +39,7 @@ fun rememberStorageLocationPicker(onRefused: ((reason: String?) -> Unit)? = null
         // This also holds for some Samsung devices. Thus, a grant that can't be kept is only reported, and the folder
         // is used anyway.
         if (!pick.accessKept) {
-            messages.show(MR.strings.file_picker_uri_permission_unsupported)
+            messages.show(MR.strings.file_picker_uri_permission_unsupported, long = true)
         }
 
         scope.launch {

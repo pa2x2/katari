@@ -44,8 +44,9 @@ class ScreenSnackbarsTest {
     @Test
     fun `a never-ending screen snackbar steps aside for a message and comes back after it with its action`() = runTest {
         val messages = screenMessages()
-        // An action with no duration never ends, like an Indefinite one
-        val result = async { own.showSnackbar("Couldn't load", actionLabel = "Retry") }
+        val result = async {
+            own.showSnackbar("Couldn't load", actionLabel = "Retry", duration = SnackbarDuration.Indefinite)
+        }
         runCurrent()
 
         messages.show("Backup done")

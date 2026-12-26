@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalAccessibilityManager
 import app.katari.presentation.kit.pointer.LocalAppPointerPresence
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -30,12 +29,7 @@ internal fun VideoPlayerControlsAutoHide(ui: VideoPlayerWatchUiState, controlsPi
         ui.settingsVisible ||
         ui.episodesDrawerVisible ||
         ui.startupOverlayVisible
-    val timeToAct = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
-        originalTimeoutMillis = CONTROLS_AUTO_HIDE_DELAY_MS,
-        containsIcons = true,
-        containsText = true,
-        containsControls = true,
-    ) ?: CONTROLS_AUTO_HIDE_DELAY_MS
+    val timeToAct = timeToAct(CONTROLS_AUTO_HIDE_DELAY_MS)
     LaunchedEffect(timeToAct, held, ui.controlsVisible, ui.controllerInteractionSequence, ui.pointerOverControls) {
         if (held || !ui.controlsVisible || ui.pointerOverControls) return@LaunchedEffect
         delay(timeToAct)

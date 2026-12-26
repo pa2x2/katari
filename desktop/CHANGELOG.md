@@ -1,5 +1,23 @@
 # Desktop Changelog
 
+## [1.12.2] - 2026-12-26
+
+### Changed
+
+- **App:** The messages after removing a feed, or after downloading from a title outside Library, close on their own after 10 seconds.
+
+### Improved
+
+- **Video player:** Notices such as *Skipped intro* go away after 4 seconds instead of 8.
+- **App:** Messages that say why something failed stay for 10 seconds instead of 4.
+
+### Fixed
+
+- **Entry page:** Chapters that lack a number, or share a date in a list sorted by date, are read oldest first instead of newest first.
+- **Entry page:** A new chapter no longer takes the read mark of another with the same name, such as one from a second scanlator.
+- **Comic reader:** *Skip duplicate chapters* no longer skips chapters without a number.
+- **App:** The label of a selected filter no longer looks cut off.
+
 ## [1.12.1] - 2026-12-25
 
 ### Added
@@ -1114,7 +1132,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.12.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.12.2...HEAD
+[1.12.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.2
 [1.12.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.1
 [1.12.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.0
 [1.11.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.1

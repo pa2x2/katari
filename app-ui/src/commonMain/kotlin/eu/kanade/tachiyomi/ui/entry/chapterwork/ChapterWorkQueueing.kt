@@ -61,7 +61,10 @@ class ChapterWorkHost(
         }
     }
 
-    fun showMessage(message: StringResource) {
-        scope.launch { snackbarHostState.showSnackbar(context.stringResource(message)) }
+    /** Says why nothing was queued and where to change that. */
+    fun showRefusal(message: StringResource) {
+        scope.launch {
+            snackbarHostState.showSnackbar(context.stringResource(message), duration = SnackbarDuration.Long)
+        }
     }
 }

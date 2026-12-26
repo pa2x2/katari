@@ -8,6 +8,7 @@ import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.mergedByMember
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.sortedForReading
+import tachiyomi.domain.entry.service.withoutDuplicateNumbers
 
 class MergedChapterSequenceTest {
 
@@ -82,6 +83,19 @@ class MergedChapterSequenceTest {
             mergedEntryIds = listOf(1L, 2L, 3L),
         ).map(EntryChapter::id) shouldBe
             listOf(301L, 101L)
+    }
+
+    @Test
+    fun `skipping duplicates keeps every chapter without a number`() {
+        val chapters = listOf(
+            chapter(id = 101, entryId = 1, chapterNumber = 1.0),
+            chapter(id = 102, entryId = 1, chapterNumber = 1.0),
+            chapter(id = 103, entryId = 1, chapterNumber = -1.0),
+            chapter(id = 104, entryId = 1, chapterNumber = -1.0),
+        )
+
+        chapters.withoutDuplicateNumbers(current = chapters[1]).map(EntryChapter::id) shouldBe
+            listOf(102L, 103L, 104L)
     }
 
     private fun chapter(

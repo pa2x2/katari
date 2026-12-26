@@ -25,6 +25,7 @@ internal fun FeedTimelineMessages(timelineModel: FeedViewModel<*>, snackbarHostS
                         val picked = snackbarHostState.showSnackbar(
                             message = movedElsewhere,
                             actionLabel = undo.takeIf { previous != null },
+                            withDismissAction = previous != null,
                         )
                         if (picked && previous != null) {
                             timelineModel.returnTo(previous)

@@ -52,7 +52,7 @@ class GoogleDriveBackupPage : BackupDestinationPage {
         val context = currentPlatformContext()
         LaunchedEffect(model) {
             model.renameFailures.collect {
-                messages.show(context.stringResource(MR.strings.google_drive_rename_failed, it))
+                messages.show(context.stringResource(MR.strings.google_drive_rename_failed, it), long = true)
             }
         }
         return when (val drive = state) {

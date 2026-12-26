@@ -80,7 +80,7 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
         var dialog by rememberSaveable { mutableStateOf<SyncPageDialog?>(null) }
         val removeFailedMessage = stringResource(MR.strings.sync_remove_device_failed)
         val removeFailed by model.removeFailed.collectAsState()
-        LaunchedEffect(removeFailed) { if (removeFailed > 0) messages.show(removeFailedMessage) }
+        LaunchedEffect(removeFailed) { if (removeFailed > 0) messages.show(removeFailedMessage, long = true) }
 
         val useModel = metroViewModel<ServerUseViewModel>()
         val destinations = metroViewModel<BackupDestinationsViewModel>()
@@ -100,7 +100,7 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                 is ServerUseChange.Syncing -> if (changed.choicesWaiting) navigator.push(FirstSyncScreen())
                 ServerUseChange.BackupsOnly ->
                     if (serverBackups?.isAutomatic == false) dialog = SyncPageDialog.NothingUsesServer
-                ServerUseChange.Failed -> messages.show(useFailed)
+                ServerUseChange.Failed -> messages.show(useFailed, long = true)
             }
             useModel.acted()
         }

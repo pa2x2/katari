@@ -16,7 +16,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
-import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
@@ -108,8 +107,6 @@ fun ReaderSettingsPanel(
                             val picked = snackbarHostState.showSnackbar(
                                 resetMessage,
                                 actionLabel = undoLabel,
-                                // An action would otherwise keep it up until dismissed
-                                duration = SnackbarDuration.Long,
                             )
                             if (picked) restore()
                         }

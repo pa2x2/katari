@@ -5,15 +5,20 @@ import kotlin.math.abs
 
 internal class EntrySourceChapterMatcher(
     private val chapters: List<EntryChapter>,
+    listedNamesByUrl: Map<String, String>,
     currentSourceUrls: Set<String>,
     currentSourceNames: Set<String>,
 ) {
     private val unmatchedChapterIds = chapters.mapTo(mutableSetOf(), EntryChapter::id)
 
+    // A chapter still listed as it was is not renamed, so another of its name, as from a second scanlator, is a new one.
+    // Its URL alone doesn't tell: where URLs are positions, a chapter put in between moves the later ones to other URLs
+    private val renamableChapters = chapters.filterNot { listedNamesByUrl[it.url] == it.name }
+
     private val chaptersByUrl = chapters.groupBy(EntryChapter::url)
 
     private val chaptersByNameAndNumber by lazy(LazyThreadSafetyMode.NONE) {
-        chapters.mapNotNull { chapter ->
+        renamableChapters.mapNotNull { chapter ->
             chapterNumberKey(chapter.chapterNumber)?.let { chapterNumber ->
                 NameAndNumber(chapter.name, chapterNumber) to chapter
             }
@@ -24,7 +29,7 @@ internal class EntrySourceChapterMatcher(
     }
 
     private val chaptersByName by lazy(LazyThreadSafetyMode.NONE) {
-        chapters.groupBy(EntryChapter::name)
+        renamableChapters.groupBy(EntryChapter::name)
     }
 
     private val staleChaptersByNumber by lazy(LazyThreadSafetyMode.NONE) {
@@ -40,7 +45,7 @@ internal class EntrySourceChapterMatcher(
     }
 
     private val chaptersBySourceOrder by lazy(LazyThreadSafetyMode.NONE) {
-        chapters.groupBy(EntryChapter::sourceOrder)
+        renamableChapters.groupBy(EntryChapter::sourceOrder)
     }
 
     fun match(

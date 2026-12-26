@@ -55,7 +55,7 @@ class ServerUseScreen : Screen() {
                     if (shown.choicesWaiting) navigator.push(FirstSyncScreen())
                 }
                 ServerUseChange.BackupsOnly -> navigator.popUntil { it is SyncJoinOrigin }
-                ServerUseChange.Failed -> messages.show(failed)
+                ServerUseChange.Failed -> messages.show(failed, long = true)
             }
             model.acted()
         }

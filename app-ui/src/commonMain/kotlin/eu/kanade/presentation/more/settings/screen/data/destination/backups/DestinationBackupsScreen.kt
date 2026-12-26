@@ -77,7 +77,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                     throw e
                 } catch (e: Exception) {
                     logcat(LogPriority.WARN, e) { "A backup of $destinationId couldn't be used" }
-                    messages.show(listOfNotNull(failed, e.message).joinToString(": "))
+                    messages.show(listOfNotNull(failed, e.message).joinToString(": "), long = true)
                 }
             }
         }

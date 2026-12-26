@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.components.MergeTargetPickerSheet
@@ -26,7 +27,7 @@ fun MergeWithSheets(
     }
     val lapsedMessage = stringResource(MR.strings.merge_not_saved_changed)
     LaunchedEffect(flow) {
-        flow.lapsed.collect { snackbarHostState.showSnackbar(lapsedMessage) }
+        flow.lapsed.collect { snackbarHostState.showSnackbar(lapsedMessage, duration = SnackbarDuration.Long) }
     }
     val current by flow.sheet.collectAsStateWithLifecycle()
     when (val sheet = current) {
