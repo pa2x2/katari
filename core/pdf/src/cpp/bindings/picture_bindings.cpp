@@ -25,6 +25,10 @@ extern "C" JNIEXPORT jlong JNICALL PDFIUM_NATIVE(renderPicture)(JNIEnv*, jclass,
     );
 }
 
+extern "C" JNIEXPORT jlong JNICALL PDFIUM_NATIVE(renderPage)(JNIEnv*, jclass, jlong page, jint maxSide) {
+    return toJava(RenderedPicture::renderPage(fromJava<OpenPage*>(page)->page, maxSide));
+}
+
 extern "C" JNIEXPORT void JNICALL PDFIUM_NATIVE(destroyPicture)(JNIEnv*, jclass, jlong picture) {
     delete fromJava<RenderedPicture*>(picture);
 }

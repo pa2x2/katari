@@ -17,7 +17,19 @@ internal object PdfiumNative {
     @JvmStatic
     external fun openDocument(path: ByteArray): Long
 
-    /** Why the last [openDocument] failed, one of PDFium's `FPDF_ERR_` numbers. */
+    /** The file behind a descriptor, which stays the caller's to close; 0 when it can't be read at any place. */
+    @JvmStatic
+    external fun openDescriptor(descriptor: Int): Long
+
+    /** Only after the document in it is closed. */
+    @JvmStatic
+    external fun closeDescriptor(file: Long)
+
+    /** The document in a [file] of [openDescriptor]. */
+    @JvmStatic
+    external fun openDocumentIn(file: Long): Long
+
+    /** Why the last opening of a document failed, one of PDFium's `FPDF_ERR_` numbers. */
     @JvmStatic
     external fun lastError(): Int
 
@@ -29,6 +41,10 @@ internal object PdfiumNative {
 
     @JvmStatic
     external fun language(document: Long): String?
+
+    /** What the file says about itself under [name], such as `Title`. */
+    @JvmStatic
+    external fun information(document: Long, name: ByteArray): String?
 
     /** [parent] is 0 for the top of the contents list. */
     @JvmStatic
@@ -114,6 +130,10 @@ internal object PdfiumNative {
     /** Changes the page's picture, so the [page] can't be read afterwards. */
     @JvmStatic
     external fun renderPicture(document: Long, page: Long, index: Int, maxSide: Int): Long
+
+    /** The whole page as a picture. */
+    @JvmStatic
+    external fun renderPage(page: Long, maxSide: Int): Long
 
     @JvmStatic
     external fun destroyPicture(picture: Long)

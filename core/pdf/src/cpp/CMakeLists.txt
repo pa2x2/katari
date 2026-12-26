@@ -21,6 +21,7 @@ add_library(katari_pdf SHARED
     bindings/text_bindings.cpp
     bindings/link_bindings.cpp
     bindings/picture_bindings.cpp
+    files/descriptor_file.cpp
     pages/open_page.cpp
     pages/rendered_picture.cpp
 )

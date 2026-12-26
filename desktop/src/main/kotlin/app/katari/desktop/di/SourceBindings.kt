@@ -2,6 +2,7 @@ package app.katari.desktop.di
 
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.core.pdf.PdfOpener
 import app.katari.desktop.source.InProcessChapterListWalkScheduler
 import app.katari.desktop.work.ResumableWork
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
@@ -49,6 +50,7 @@ interface SourceBindings {
             localCoverManager: Lazy<LocalCoverManager>,
             localBookCovers: Lazy<LocalBookCovers>,
             archives: ArchiveOpener,
+            pdfs: PdfOpener,
             json: Json,
             xml: XML,
         ): DefaultSourceManager = DefaultSourceManager(
@@ -63,6 +65,7 @@ interface SourceBindings {
                     coverManager = localCoverManager.value,
                     bookCovers = localBookCovers.value,
                     archives = archives,
+                    pdfs = pdfs,
                     json = json,
                     xml = xml,
                     localize = ::stringResource,

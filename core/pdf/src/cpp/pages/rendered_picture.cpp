@@ -41,6 +41,20 @@ RenderedPicture* RenderedPicture::render(FPDF_DOCUMENT document, FPDF_PAGE page,
     return new RenderedPicture(bitmap, turn);
 }
 
+RenderedPicture* RenderedPicture::renderPage(FPDF_PAGE page, int maxSide) {
+    double pageWidth = FPDF_GetPageWidthF(page);
+    double pageHeight = FPDF_GetPageHeightF(page);
+    if (!(pageWidth > 0) || !(pageHeight > 0)) return nullptr;
+    double scale = maxSide / std::max(pageWidth, pageHeight);
+    int width = static_cast<int>(std::max(1.0, std::round(pageWidth * scale)));
+    int height = static_cast<int>(std::max(1.0, std::round(pageHeight * scale)));
+    FPDF_BITMAP bitmap = FPDFBitmap_Create(width, height, /* alpha */ 1);
+    if (bitmap == nullptr) return nullptr;
+    FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xFFFFFFFF);
+    FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, FPDF_ANNOT);
+    return new RenderedPicture(bitmap, {});
+}
+
 int RenderedPicture::width() const {
     return turn.onSide ? FPDFBitmap_GetHeight(bitmap) : FPDFBitmap_GetWidth(bitmap);
 }

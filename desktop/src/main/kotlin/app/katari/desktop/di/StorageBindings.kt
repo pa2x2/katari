@@ -5,6 +5,8 @@ import app.katari.core.archive.PathArchiveOpener
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.core.pdf.PathPdfOpener
+import app.katari.core.pdf.PdfOpener
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.core.platform.storage.UserPicturesFolder
 import app.katari.desktop.storage.DesktopAppPrivateDirectories
@@ -47,6 +49,9 @@ interface StorageBindings {
 
         @Provides
         fun archiveOpener(): ArchiveOpener = PathArchiveOpener
+
+        @Provides
+        fun pdfOpener(): PdfOpener = PathPdfOpener
 
         @Provides
         fun userPicturesFolder(directories: DesktopDirectories): UserPicturesFolder =

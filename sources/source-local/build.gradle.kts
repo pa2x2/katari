@@ -22,6 +22,7 @@ kotlin {
         api(projects.sources.entrySourceApi)
         api(projects.core.i18n)
         api(projects.core.archive)
+        api(projects.core.pdf)
         api(projects.core.common)
 
         implementation(projects.core.coreMetadata)

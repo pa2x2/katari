@@ -5,6 +5,7 @@ import app.katari.core.pdf.outline.readOutline
 import app.katari.core.pdf.page.PdfPage
 import app.katari.core.pdf.page.PdfPictureImage
 import app.katari.core.pdf.page.readPage
+import app.katari.core.pdf.page.renderPage
 import app.katari.core.pdf.page.renderPicture
 import app.katari.core.pdf.pdfium.PdfiumNative
 import app.katari.core.pdf.pdfium.pdfium
@@ -14,12 +15,20 @@ import java.io.File
  * An open PDF file. Reading it blocks, and only one thread at a time reads any PDF; what is read stays usable after the
  * file is closed.
  */
-class PdfDocument private constructor(private var handle: Long) : AutoCloseable {
+class PdfDocument private constructor(
+    private var handle: Long,
+    private val onClose: PdfiumNative.() -> Unit = {},
+) : AutoCloseable {
 
     val pageCount: Int = pdfium { pageCount(handle) }
 
     /** The language tag the file declares for its text, as it is written there. */
     val language: String? = pdfium { language(handle) }
+
+    /** What the file says about itself, which is often nothing, or what the program that wrote it was given. */
+    val title: String? = information("Title")
+    val author: String? = information("Author")
+    val subject: String? = information("Subject")
 
     /** The file's contents list, empty when it has none. */
     fun outline(): List<PdfOutlineItem> = reading { readOutline(it) }
@@ -34,10 +43,19 @@ class PdfDocument private constructor(private var handle: Long) : AutoCloseable 
     fun picture(pageIndex: Int, pictureIndex: Int, maxSide: Int): PdfPictureImage? =
         reading { renderPicture(it, pageIndex, pictureIndex, maxSide) }
 
+    /** The page as it looks printed, as large as fits within [maxSide]; null when it can't be drawn. */
+    fun pageImage(index: Int, maxSide: Int): PdfPictureImage? = reading { renderPage(it, index, maxSide) }
+
     override fun close() = pdfium {
-        if (handle != 0L) closeDocument(handle)
+        if (handle != 0L) {
+            closeDocument(handle)
+            onClose()
+        }
         handle = 0L
     }
+
+    private fun information(name: String): String? =
+        pdfium { information(handle, name.encodeToByteArray()) }?.trim()?.ifEmpty { null }
 
     private inline fun <T> reading(block: PdfiumNative.(Long) -> T): T = pdfium {
         check(handle != 0L) { "The PDF is closed" }
@@ -47,14 +65,27 @@ class PdfDocument private constructor(private var handle: Long) : AutoCloseable 
     companion object {
         /** Throws a [PdfOpenException] when [file] can't be read. */
         fun open(file: File): PdfDocument = pdfium {
-            val handle = openDocument(file.absolutePath.encodeToByteArray())
-            if (handle == 0L) {
-                throw when (lastError()) {
-                    PASSWORD_ERROR, SECURITY_ERROR -> PdfOpenException.Protected()
-                    else -> PdfOpenException.Unreadable()
-                }
+            PdfDocument(opened(openDocument(file.absolutePath.encodeToByteArray())))
+        }
+
+        /** The same for the file behind [descriptor], which can be closed afterwards. */
+        internal fun open(descriptor: Int): PdfDocument = pdfium {
+            val file = openDescriptor(descriptor)
+            if (file == 0L) throw PdfOpenException.Unreadable()
+            try {
+                PdfDocument(opened(openDocumentIn(file))) { closeDescriptor(file) }
+            } catch (e: PdfOpenException) {
+                closeDescriptor(file)
+                throw e
             }
-            PdfDocument(handle)
+        }
+
+        private fun PdfiumNative.opened(handle: Long): Long {
+            if (handle != 0L) return handle
+            throw when (lastError()) {
+                PASSWORD_ERROR, SECURITY_ERROR -> PdfOpenException.Protected()
+                else -> PdfOpenException.Unreadable()
+            }
         }
 
         private const val PASSWORD_ERROR = 4
