@@ -1,0 +1,89 @@
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/outline/PdfTarget.kt
+  s_b32ccaa3985add::t_2bb31f6978ed59 7
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPage.kt
+  s_b32ccaa3985add::t_0f692b2a6bfffb 7
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPageSpace.kt
+  s_b32ccaa3985add::t_02bfbac14a779e 3-4,6-8,10,20-23,30,38,41,50,55
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfText.kt
+  s_b32ccaa3985add::t_28e4f3497fdb4b 44,82,86-96,98-99
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/pdfium/PdfiumNative.kt
+  s_b32ccaa3985add::t_992f5ad43ce24f 93-96
+core/pdf/src/cpp/bindings/text_bindings.cpp
+  s_b32ccaa3985add::t_cf3fdac3ad7618 78-83
+core/pdf/src/desktopTest/kotlin/app/katari/core/pdf/PdfDocumentTest.kt
+  s_b32ccaa3985add::t_aec4b19be6f7e8 43
+features/entry-interactions/book/build.gradle.kts
+  s_b32ccaa3985add::t_0adf1d859600f5 33,35
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/content/BookResourceFileSuffix.kt
+  s_b32ccaa3985add::t_1c4012ea0616aa 5
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/preparation/bookfile/BookFileFormat.kt
+  s_b32ccaa3985add::t_e3e8c22037261e 34-36,38,42-46,48-49
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/preparation/bookfile/BookFilePreparer.kt
+  s_b32ccaa3985add::t_a9d4ea53b33d45 104-105,120-121,132-133
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/epub/preparation/EpubBookFormat.kt
+  s_b32ccaa3985add::t_d07017c39cf66e 46,50-53,68-72
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/PdfContract.kt
+  s_b32ccaa3985add::t_92b03012106a7a 1-5
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfBlock.kt
+  s_b32ccaa3985add::t_c5dbf1d3dcc052 1-31
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfBlockBuilder.kt
+  s_b32ccaa3985add::t_567be48d29f3ca 1-169
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfColumns.kt
+  s_b32ccaa3985add::t_1e891ee495dd5d 1-50
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfHyphenation.kt
+  s_b32ccaa3985add::t_cc199ebe1669bd 1-45
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/chapter/PdfChapterSplitter.kt
+  s_b32ccaa3985add::t_75c1d9ef2dc817 1-126
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/chapter/PdfContentsEntry.kt
+  s_b32ccaa3985add::t_d1a028f178986f 1-33
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/chapter/PdfPlaces.kt
+  s_b32ccaa3985add::t_f154d1e1f65edf 1-19
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfDropCapitals.kt
+  s_b32ccaa3985add::t_0c38f71ee4b0dd 1-27
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfLineReader.kt
+  s_b32ccaa3985add::t_05d249aa8d4bff 1-141
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfPageContent.kt
+  s_b32ccaa3985add::t_e6c5405e02d5ce 1-50
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfPageItem.kt
+  s_b32ccaa3985add::t_a872aacea43a0c 1-47
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfRunningLines.kt
+  s_b32ccaa3985add::t_7191be4ac3a60f 1-70
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfTextMeasures.kt
+  s_b32ccaa3985add::t_0b019ca77596da 1-44
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/page/PdfTextStyle.kt
+  s_b32ccaa3985add::t_f595984a8306fd 1-30
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfAnchors.kt
+  s_b32ccaa3985add::t_6fd670244631f6 1-69
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfBookFormat.kt
+  s_b32ccaa3985add::t_e3d93f139a410f 1-81
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfChapterHtml.kt
+  s_b32ccaa3985add::t_8ae96525e47d3f 1-160
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfDocumentPreparer.kt
+  s_b32ccaa3985add::t_dcef96bdb50ec6 1-87
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/resource/PdfPictureId.kt
+  s_b32ccaa3985add::t_730ae6f2af559f 1-18
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/resource/PdfPictureLoader.kt
+  s_b32ccaa3985add::t_1472c526d0e999 1-52
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/runtime/BookPreparationBindings.kt
+  s_b32ccaa3985add::t_43fb84ed628371 11,53
+features/entry-interactions/book/src/desktopTest/kotlin/app/katari/entry/interactions/book/format/pdf/PdfFileFixture.kt
+  s_b32ccaa3985add::t_1eb47ef27bc04f 1-44
+features/entry-interactions/book/src/desktopTest/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfBookFormatTest.kt
+  s_b32ccaa3985add::t_65605d5e22515e 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd617abbe2501774272efff31f5871a0e5a01b9f",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
