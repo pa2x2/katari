@@ -1,4 +1,4 @@
-package app.katari.sync.client.merge
+package app.katari.sync.records.payload
 
 import app.katari.sync.protocol.clock.HybridTimestamp
 import kotlinx.serialization.KSerializer
@@ -16,7 +16,7 @@ import kotlinx.serialization.modules.SerializersModule
  * Every payload stores its timestamps as [HybridTimestamp]s, so walking the payload through its serializer finds them
  * all, however deeply they are nested, without each kind listing its fields again.
  */
-internal fun <P> newestEdit(serializer: KSerializer<P>, payload: P): HybridTimestamp? =
+fun <P> newestEdit(serializer: KSerializer<P>, payload: P): HybridTimestamp? =
     TimestampCollector().apply { encodeSerializableValue(serializer, payload) }.newest
 
 private class TimestampCollector : AbstractEncoder() {
@@ -42,19 +42,5 @@ private class TimestampCollector : AbstractEncoder() {
 
     private companion object {
         val TIMESTAMP = HybridTimestamp.serializer().descriptor
-    }
-}
-
-/**
- * [field] of whichever of [a] and [b] was edited last, for fields that carry no timestamp of their own and travel with
- * a record's edits, such as a source's metadata; of the larger value when neither was edited later.
- */
-internal fun <P, T> fieldOfNewer(serializer: KSerializer<P>, a: P, b: P, field: (P) -> T): T {
-    val aEdited = newestEdit(serializer, a)
-    val bEdited = newestEdit(serializer, b)
-    return when {
-        aEdited == bEdited -> larger(field(a), field(b))
-        bEdited == null || (aEdited != null && aEdited > bEdited) -> field(a)
-        else -> field(b)
     }
 }

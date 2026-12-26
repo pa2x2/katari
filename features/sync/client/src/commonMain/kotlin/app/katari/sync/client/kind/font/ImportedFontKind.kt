@@ -5,10 +5,8 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.file.local.FileOwner
-import app.katari.sync.client.file.local.isPlainFileName
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.file.local.wanted
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
@@ -19,6 +17,8 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.file.isPlainFileName
 
 /**
  * Fonts imported for the book reader, keyed by profile uuid and file name. Local ref: `[profile_id, file_name]`

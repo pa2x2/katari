@@ -23,8 +23,10 @@ import app.katari.sync.server.http.SupportedProtocolVersions
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
+import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.record.GroupPull
+import app.katari.sync.server.record.RecordEdits
 import app.katari.sync.server.record.RecordPull
 import app.katari.sync.server.record.RecordPush
 import app.katari.sync.server.record.SnapshotSummary
@@ -72,6 +74,7 @@ class SyncServices(
     val versionRefusals = VersionRefusals(storage, SupportedProtocolVersions, clock)
     val messages = DeviceMessages(storage, changes, connected, clock)
     val push = RecordPush(storage, changes, activity)
+    val localTitles = LocalTitles(storage, RecordEdits(storage, changes, clock))
     val pull = RecordPull(storage, config.pullPageSize, activity)
     val groups = GroupPull(storage)
     val snapshot = SnapshotSummary(storage)

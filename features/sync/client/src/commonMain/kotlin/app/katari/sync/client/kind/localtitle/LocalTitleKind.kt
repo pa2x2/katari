@@ -5,7 +5,6 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
@@ -15,23 +14,19 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitlePayload
+import app.katari.sync.records.localtitle.LocalTitleRecords
 
 /**
  * The titles of local sources the account keeps, keyed by type and folder. No row of the app's holds one: a device
  * compares its folders with them ([app.katari.sync.client.localsource.check.LocalTitleCheck]) and changes them itself,
  * and what every device knows of them is in `sync_local_source_titles`.
  */
-object LocalTitleKind : SyncedKind<LocalTitlePayload>(
-    "local.title",
-    1,
-    LocalTitlePayload.serializer(),
-    Absence.TOMBSTONE,
-) {
+object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, Absence.TOMBSTONE) {
     override val capture: List<CaptureTrigger> = emptyList()
 
     override val dataGroup get() = DataGroup.LOCAL_SOURCE
-
-    fun key(title: LocalTitleId): String = RecordKeys.derive(name, title.type, title.folder)
 
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<LocalTitlePayload> = LocalRead.NotSynced
 

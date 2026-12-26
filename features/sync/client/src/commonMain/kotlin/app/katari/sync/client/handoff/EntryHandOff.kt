@@ -5,9 +5,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.apply.IncomingRecords
 import app.katari.sync.client.kind.progress.ProgressKind
-import app.katari.sync.client.merge.newestEdit
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
@@ -17,6 +15,8 @@ import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.newestEdit
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

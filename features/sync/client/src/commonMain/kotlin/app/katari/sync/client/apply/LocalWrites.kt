@@ -1,12 +1,12 @@
 package app.katari.sync.client.apply
 
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
 /**

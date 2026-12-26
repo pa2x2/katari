@@ -24,7 +24,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(projects.features.sync.protocol)
+                api(projects.features.sync.records)
 
                 implementation(projects.core.common)
                 // Sync waits for networks and Wi-Fi as the platform reports them.

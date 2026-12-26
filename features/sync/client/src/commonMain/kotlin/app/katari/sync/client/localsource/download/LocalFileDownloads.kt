@@ -2,8 +2,9 @@ package app.katari.sync.client.localsource.download
 
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.localtitle.file.namesInPath
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.file.describes
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +36,7 @@ class LocalFileDownloads(
      * @throws ServerFileException where it can't.
      */
     suspend fun download(title: LocalTitleKey, path: String, onProgress: (Long) -> Unit) = withContext(Dispatchers.IO) {
-        val id = LocalTitleId(title)
+        val id = title.id
         locks.withLock(id, path) {
             val file = handler.awaitOneOrNull { sync_local_sourceQueries.file(id.type, id.folder, path) }
                 ?: throw ServerFileException(ServerFileProblem.GONE_FROM_SERVER)
@@ -84,7 +85,7 @@ class LocalFileDownloads(
      * downloading it again. Returns false where it can't be there.
      */
     suspend fun move(title: LocalTitleKey, here: StorageFile, path: String): Boolean = withContext(Dispatchers.IO) {
-        val id = LocalTitleId(title)
+        val id = title.id
         locks.withLock(id, path) {
             val file = handler.awaitOneOrNull { sync_local_sourceQueries.file(id.type, id.folder, path) }
                 ?: return@withLock false

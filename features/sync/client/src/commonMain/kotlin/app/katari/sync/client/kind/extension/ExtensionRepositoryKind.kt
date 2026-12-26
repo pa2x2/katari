@@ -5,7 +5,6 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.merge.larger
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
@@ -13,6 +12,7 @@ import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
 
 /**
  * Extension repositories, keyed by index URL. Local ref: `[index_url]`. Adding and removing one is captured;

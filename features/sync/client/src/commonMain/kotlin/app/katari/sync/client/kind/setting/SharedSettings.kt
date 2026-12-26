@@ -3,7 +3,6 @@ package app.katari.sync.client.kind.setting
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.record.LocalRead
@@ -16,6 +15,7 @@ import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.value.encodeSetting
+import app.katari.sync.records.RecordKeys
 
 /**
  * Preferences of one [scope] of the store all profiles share, one record per key for the whole account. Local ref:

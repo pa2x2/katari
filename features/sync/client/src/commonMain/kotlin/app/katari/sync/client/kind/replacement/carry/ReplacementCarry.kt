@@ -7,10 +7,10 @@ import app.katari.sync.client.kind.replacement.EntryReplacementPayload
 import app.katari.sync.client.kind.replacement.MigratedChapters
 import app.katari.sync.client.kind.replacement.PairedChapter
 import app.katari.sync.client.kind.replacement.Replacement
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.EntryMigrationOption
 
 /** One replacement of the entry [from], and how its later edits carry over to the entry that replaced it. */

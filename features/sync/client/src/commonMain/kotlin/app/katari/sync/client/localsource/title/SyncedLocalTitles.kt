@@ -6,7 +6,8 @@ import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.connection.SyncConnection
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.download.LocalFileDownloads
 import app.katari.sync.client.localsource.download.LocalFileRemoval
 import app.katari.sync.client.localsource.keep.LocalTitleKeeping
@@ -15,6 +16,7 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -79,7 +81,7 @@ class SyncedLocalTitles(
 
     override suspend fun find(title: LocalTitleKey): ServerTitle? {
         if (!takesPart.first()) return null
-        val id = LocalTitleId(title)
+        val id = title.id
         val names = devices.listed()
         return handler.await(inTransaction = true) {
             val files = sync_local_sourceQueries.placedFilesOf(id.type, id.folder, ::PlacedFile).awaitAsList()
@@ -104,7 +106,7 @@ class SyncedLocalTitles(
     override suspend fun deleteDownloads(title: LocalTitleKey, paths: Collection<String>) =
         removal.delete(title, paths)
 
-    override suspend fun stopKeeping(title: LocalTitleKey) = keeping.keep(LocalTitleId(title), keeps = false)
+    override suspend fun stopKeeping(title: LocalTitleKey) = keeping.keep(title.id, keeps = false)
 
     private fun readInside(text: String): LocalTitleDetails? = try {
         LocalTitleDetailsFile.read(text)

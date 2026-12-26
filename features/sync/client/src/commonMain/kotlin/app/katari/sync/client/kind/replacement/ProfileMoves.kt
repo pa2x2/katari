@@ -1,9 +1,9 @@
 package app.katari.sync.client.kind.replacement
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.record.LocalReads
+import app.katari.sync.records.RecordKeys
 import tachiyomi.data.Database
 
 /** The key of the chapter [chapterKey] under the entry its entry moved to, which keeps the chapter's URL. */

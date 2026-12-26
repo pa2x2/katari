@@ -39,8 +39,15 @@ internal fun FlowContent.storageCard(account: AccountSummary, storage: AccountSt
     }
 }
 
-/** [colour] names the part's colour class in the stylesheet. [count] is null for a part whose count means nothing. */
-private class StoragePart(val name: String, val count: String?, val bytes: Long, val colour: String)
+/** How much of [limitBytes] is used, as one bar. */
+internal fun FlowContent.usageBar(usedBytes: Long, limitBytes: Long) =
+    shareBar(listOf(BarPart(usedBytes, colour = "used")), limitBytes)
+
+/** [colour] names the part's colour class in the stylesheet. */
+private open class BarPart(val bytes: Long, val colour: String)
+
+/** [count] is null for a part whose count means nothing. */
+private class StoragePart(val name: String, val count: String?, bytes: Long, colour: String) : BarPart(bytes, colour)
 
 private fun AccountStorage.parts(): List<StoragePart> =
     listOf(StoragePart("Library and settings", null, recordBytes, "records")) +
@@ -59,10 +66,10 @@ private fun AccountStorage.parts(): List<StoragePart> =
 
 /**
  * The parts that hold anything, side by side at their share of the whole, or of the [limit] with what is left of it
- * empty. Drawn in SVG because the pages' content
- * policy refuses the inline styles HTML would size them with. The legend says the same, so screen readers skip it.
+ * empty. Drawn in SVG because the pages' content policy refuses the inline styles HTML would size them with. The text
+ * beside it says the same, so screen readers skip it.
  */
-private fun FlowContent.shareBar(parts: List<StoragePart>, limit: Long?) {
+private fun FlowContent.shareBar(parts: List<BarPart>, limit: Long?) {
     val held = parts.filter { it.bytes > 0 }
     val total = maxOf(held.sumOf { it.bytes }, limit ?: 0).toDouble()
     // A part too small to see still gets a sliver, so every part the legend sizes shows in the bar.
@@ -83,7 +90,7 @@ private fun FlowContent.shareBar(parts: List<StoragePart>, limit: Long?) {
                 "height" to "1",
             )
         }
-        for (x in starts.subList(1, held.size)) {
+        for (x in starts.subList(1, maxOf(held.size, 1))) {
             shape("line", "class" to "gap", "x1" to units(x), "x2" to units(x), "y1" to "0", "y2" to "1")
         }
     }

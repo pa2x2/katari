@@ -2,8 +2,8 @@ package app.katari.sync.client.localsource.keep
 
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.preference.SyncPreferences
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

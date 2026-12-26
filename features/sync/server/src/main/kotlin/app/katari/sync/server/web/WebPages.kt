@@ -7,6 +7,7 @@ import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.request.webRequests
 import app.katari.sync.server.web.route.adminRoutes
 import app.katari.sync.server.web.route.joinRoute
+import app.katari.sync.server.web.route.localSourceRoutes
 import app.katari.sync.server.web.route.ownAccountRoutes
 import app.katari.sync.server.web.route.ownBackupRoutes
 import app.katari.sync.server.web.route.setupRoutes
@@ -35,6 +36,7 @@ fun Application.webPages(services: SyncServices) {
             startRoute(services)
             joinRoute(services)
             adminRoutes(services)
+            localSourceRoutes(services)
             ownAccountRoutes(services)
             ownBackupRoutes(services)
             // Any other address a browser opens, below every route above in precedence.

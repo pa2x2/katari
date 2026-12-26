@@ -3,10 +3,10 @@ package app.katari.sync.client.file.transfer
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.sync.client.file.local.contentOf
 import app.katari.sync.client.file.local.stored
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.asDownloadTarget
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

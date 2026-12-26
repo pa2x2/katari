@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.keep.LocalTitleKeeping
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
@@ -79,7 +79,7 @@ class TitleFilesKeptViewModel(
 
     fun keepFiles(keeps: Boolean) {
         val title = title ?: return
-        appScope.launchIO { keeping.keep(LocalTitleId(title), keeps) }
+        appScope.launchIO { keeping.keep(title.id, keeps) }
     }
 
     private companion object {

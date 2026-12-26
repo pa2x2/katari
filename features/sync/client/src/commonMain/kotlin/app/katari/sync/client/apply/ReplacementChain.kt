@@ -7,7 +7,7 @@ import tachiyomi.data.Database
 
 /**
  * What a record key stands for on this device. A record deleted in favour of another
- * ([app.katari.sync.client.payload.Tombstone.replacedBy]), as two categories merged or a chapter moved to another URL,
+ * ([app.katari.sync.records.payload.Tombstone.replacedBy]), as two categories merged or a chapter moved to another URL,
  * stands for that one.
  */
 internal sealed interface Standing {

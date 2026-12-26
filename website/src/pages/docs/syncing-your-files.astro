@@ -29,6 +29,13 @@ import Topic from "../../guide/Topic.astro";
       Linux for a network that isn't metered, and goes on from where it stopped.
     </p>
 
+    <Topic id="on-the-web" title="See what the server has">
+      <p>
+        Sign in to the server's web page and open <strong>Local source</strong>. It lists your titles, how much space each takes and
+        which devices have it in their library.
+      </p>
+    </Topic>
+
     <Topic id="one-title" title="Send or keep a single title">
       <p>
         Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
@@ -158,13 +165,17 @@ import Topic from "../../guide/Topic.astro";
       Devices delete what they downloaded, and keep the files you put there yourself. A device that is off deletes its downloads when it
       next syncs. Where nothing of the title is left, it leaves the library too.
     </p>
+    <p>
+      Or do it in a browser: on the server's web page, open <strong>Local source</strong> and select <strong>⋮</strong> beside the title.
+      <strong>Delete…</strong> there asks the same.
+    </p>
 
     <Topic id="delete-everywhere" title="Delete the files on all your devices too">
       <Callout label="Leaves no copy" tone="warning">
         <p>This also deletes the files you put on your devices yourself. It can't be undone.</p>
       </Callout>
       <p>
-        After you select <strong>Delete from server</strong>, turn on <strong>Also delete the files devices added</strong>, then select
+        When Katari or the web page asks whether to delete the title, turn on <strong>Also delete the files devices added</strong>, then select
         <strong>Delete everywhere</strong>.
       </p>
       <p>

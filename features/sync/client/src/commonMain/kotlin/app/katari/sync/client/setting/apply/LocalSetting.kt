@@ -5,13 +5,13 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.HoldReason
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.Resolved
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.category.CategoryKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.setting.value.SettingValue
 import app.katari.sync.client.setting.value.decodeSetting
+import app.katari.sync.records.RecordKeys
 
 /** A preference as this device's store holds it, or why it can't be written yet. */
 internal sealed interface LocalSetting {

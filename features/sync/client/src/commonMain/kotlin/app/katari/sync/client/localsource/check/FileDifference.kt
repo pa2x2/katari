@@ -1,6 +1,6 @@
 package app.katari.sync.client.localsource.check
 
-import app.katari.sync.client.payload.SyncedFile
+import app.katari.sync.records.payload.SyncedFile
 import tachiyomi.source.local.title.LocalTitleFile
 
 /** A [file] of a title on this device. */

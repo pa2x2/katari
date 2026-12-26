@@ -4,10 +4,8 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.file.local.FileOwner
-import app.katari.sync.client.file.local.isPlainFileName
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.file.local.wanted
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.record.LocalRead
@@ -16,6 +14,8 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.file.isPlainFileName
 
 /**
  * The upscaling models the person added, keyed by model key. Local ref: `[key]` ([FileOwner.Upscaler]). A device

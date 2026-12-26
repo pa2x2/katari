@@ -1,4 +1,4 @@
-package app.katari.sync.client.payload
+package app.katari.sync.records.payload
 
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId

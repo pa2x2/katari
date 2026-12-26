@@ -1,0 +1,3 @@
+-- The server's page shows the account's local titles.
+CREATE INDEX records_read_index ON records(account_id, kind, sequence)
+WHERE kind IN ('local.title', 'local.file', 'local.holding', 'device.sync-choices');

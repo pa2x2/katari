@@ -13,7 +13,7 @@ import tachiyomi.data.DatabaseHandler
  * Records the rows a device held before it joined an account (step 3 of [FirstSync]): every row a kind's insert
  * trigger would have captured, had sync been on when it was written, goes into the outbox the way the trigger writes
  * it, but touching no field ([app.katari.sync.client.record.FieldStamps]). The drain then stores each as a record
- * whose fields carry no edit time ([app.katari.sync.client.payload.Stamped.UNKNOWN_EDIT]): it fills in what the
+ * whose fields carry no edit time ([app.katari.sync.records.payload.Stamped.UNKNOWN_EDIT]): it fills in what the
  * account lacks and gives way to every edit made anywhere, which is how values from before sync merge. Reading
  * positions are the exception, as their rows keep when they were read
  * ([app.katari.sync.client.record.FieldStamps.positionEditedAt]).

@@ -45,6 +45,8 @@ sqldelight {
 
 dependencies {
     implementation(projects.features.sync.protocol)
+    // The few kinds of records the web page shows and changes; every other record's payload stays unread.
+    implementation(projects.features.sync.records)
 
     implementation(libs.bundles.ktor.server)
     implementation(libs.kotlinx.coroutines.core)

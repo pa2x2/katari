@@ -2,8 +2,8 @@ package app.katari.sync.client.kind.question
 
 import app.katari.sync.client.kind.replacement.LibraryState
 import app.katari.sync.client.kind.replacement.Replacement
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 

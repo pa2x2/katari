@@ -1,11 +1,11 @@
 package app.katari.sync.client.localsource
 
 import app.katari.sync.client.apply.SyncWriting
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow

@@ -27,8 +27,8 @@ internal class ActivityKind(val area: ActivityArea, val name: String, val isKnow
 
 /**
  * The kinds of records the apps sync, by the names the apps give them (`RecordEnvelope.kind` in the protocol, listed
- * in the client's `SyncKinds`). The server stores kinds without knowing them, so one a newer app syncs is still
- * counted, under [ActivityArea.Other] by its stored name.
+ * in the client's `SyncKinds`). The server stores a kind without having to know it, so one a newer app syncs is
+ * still counted, under [ActivityArea.Other] by its stored name.
  */
 internal fun activityKind(kind: String): ActivityKind =
     KINDS[kind]?.let { (area, name) -> ActivityKind(area, name, isKnown = true) }
@@ -42,6 +42,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "library.update" to (ActivityArea.Library to "library updates"),
     "local.title" to (ActivityArea.Library to "local titles"),
     "local.file" to (ActivityArea.Library to "files of local titles"),
+    "local.holding" to (ActivityArea.Library to "what each device has of local titles"),
     "category" to (ActivityArea.Categories to "categories"),
     "category.membership" to (ActivityArea.Categories to "titles in categories"),
     "category.update-rules" to (ActivityArea.Categories to "category update rules"),

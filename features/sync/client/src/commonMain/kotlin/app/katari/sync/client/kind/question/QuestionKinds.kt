@@ -3,7 +3,6 @@ package app.katari.sync.client.kind.question
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.profile.restoreDeletedProfile
 import app.katari.sync.client.merge.latest
@@ -11,6 +10,7 @@ import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
 import kotlinx.serialization.KSerializer
 
 /**

@@ -1,6 +1,6 @@
 package app.katari.sync.client.file.local
 
-import app.katari.sync.client.payload.SyncedFile
+import app.katari.sync.records.payload.SyncedFile
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream

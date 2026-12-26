@@ -6,6 +6,7 @@ import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.server.record.RecordStore
 import app.katari.sync.server.record.RecordTotals
+import app.katari.sync.server.record.StoredPayload
 
 internal class SqliteRecordStore(private val database: SyncServerDatabase) : RecordStore {
     private val accounts = database.accountsQueries
@@ -114,6 +115,11 @@ internal class SqliteRecordStore(private val database: SyncServerDatabase) : Rec
         }
         return map { row -> SequencedRecord(row.sequence, row.envelope(filesByKey[row.key].orEmpty())) }
     }
+
+    override fun live(accountId: Long, kind: String): List<StoredPayload> =
+        records.liveOfKind(accountId, kind) { key, kindVersion, payload ->
+            StoredPayload(key, kindVersion.toInt(), payload)
+        }.executeAsList()
 
     override fun liveTotals(accountId: Long): RecordTotals = records.liveTotals(accountId) { count, bytes ->
         RecordTotals(records = count, payloadBytes = bytes ?: 0)

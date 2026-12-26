@@ -42,6 +42,7 @@ internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
             val settingUp = isPost && call.request.path() == SETUP_PATH
             if (services.firstAdminSetup.setupCode != null && !settingUp) call.respondSetupPage()
         }
+        onCallRespond { call -> WebSecurityHeaders.applyCaching(call) }
         on(CallFailed) { call, cause ->
             // A refusal Ktor answers with its own status (a form too large) and a dropped connection stay as they are.
             if (cause is CancellationException || defaultExceptionStatusCode(cause) != null) return@on

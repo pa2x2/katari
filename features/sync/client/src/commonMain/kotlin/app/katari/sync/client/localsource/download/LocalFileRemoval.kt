@@ -1,7 +1,8 @@
 package app.katari.sync.client.localsource.download
 
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.file.describes
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,7 +22,7 @@ class LocalFileRemoval(
 ) {
     /** Deletes those of [paths] in the folder of [title] that were downloaded, and what came of others so far. */
     suspend fun delete(title: LocalTitleKey, paths: Collection<String>) = withContext(Dispatchers.IO) {
-        val id = LocalTitleId(title)
+        val id = title.id
         val directory = fileSystem.getTitleDirectory(title.type, title.folder) ?: return@withContext
         paths.forEach { path ->
             locks.withLock(id, path) {

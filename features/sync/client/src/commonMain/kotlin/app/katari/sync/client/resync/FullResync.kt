@@ -5,8 +5,6 @@ import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.kind.SyncKinds
-import app.katari.sync.client.merge.newestEdit
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.record.newChangeId
 import app.katari.sync.protocol.clock.HybridTimestamp
@@ -14,6 +12,8 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.protocol.server.ServerIdentity
+import app.katari.sync.records.payload.Tombstone
+import app.katari.sync.records.payload.newestEdit
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database

@@ -13,11 +13,11 @@ import app.katari.sync.client.kind.profile.restoreDeletedProfile
 import app.katari.sync.client.kind.replacement.EntryReplacementKind
 import app.katari.sync.client.kind.replacement.EntryReplacementPayload
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.merge.newestEdit
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.Sync_records
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.newestEdit
 
 /**
  * Notices, while a pulled record is merged, the conflicts that come to the person (D018), and raises the question

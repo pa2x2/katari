@@ -4,17 +4,20 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.localtitle.LocalFileContent
+import app.katari.sync.records.localtitle.LocalFilePayload
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitleRecords
+import app.katari.sync.records.payload.Stamped
 import kotlin.time.Clock
 
 /**
@@ -22,17 +25,10 @@ import kotlin.time.Clock
  * `sync_local_source_files`. A record is there before its file is on the server, naming the device that sends it, so
  * the others show the chapter meanwhile; the envelope lists the file only once the server has it.
  */
-object LocalFileKind : SyncedKind<LocalFilePayload>(
-    "local.file",
-    1,
-    LocalFilePayload.serializer(),
-    Absence.TOMBSTONE,
-) {
+object LocalFileKind : SyncedKind<LocalFilePayload>(LocalTitleRecords.FILE, Absence.TOMBSTONE) {
     override val capture: List<CaptureTrigger> = emptyList()
 
     override val dataGroup get() = DataGroup.LOCAL_SOURCE
-
-    fun key(title: LocalTitleId, path: String): String = RecordKeys.derive(name, title.type, title.folder, path)
 
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<LocalFilePayload> = LocalRead.NotSynced
 

@@ -4,12 +4,10 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.arrival.ArrivalNotes
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.question.QuestionDetection
@@ -17,12 +15,10 @@ import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.merge.merge
-import app.katari.sync.client.merge.newestEdit
 import app.katari.sync.client.outbox.EditStamper
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.OffParts
 import app.katari.sync.client.payload.SourceReference
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhere
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
@@ -38,6 +34,10 @@ import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.Tombstone
+import app.katari.sync.records.payload.newestEdit
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database

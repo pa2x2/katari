@@ -1,4 +1,4 @@
-package app.katari.sync.client.payload
+package app.katari.sync.records.payload
 
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -15,7 +15,7 @@ import okio.Buffer
  * payload for every version. Only top-level fields are carried: a newer version adds data as new top-level fields,
  * never inside a message an older version already reads, where this one would drop it.
  */
-internal object UnknownFields {
+object UnknownFields {
     fun numbersOf(descriptor: SerialDescriptor): Set<Int> = (0 until descriptor.elementsCount).mapTo(HashSet()) { i ->
         descriptor.getElementAnnotations(i).filterIsInstance<ProtoNumber>().firstOrNull()?.number ?: (i + 1)
     }

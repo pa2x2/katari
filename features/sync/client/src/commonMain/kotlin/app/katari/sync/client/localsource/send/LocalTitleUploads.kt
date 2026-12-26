@@ -5,15 +5,15 @@ import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.AccountServer
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.kind.localtitle.LocalFileKind
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.file.LocalFileContents
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.UploadResult
 import app.katari.sync.client.server.UploadSource
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat

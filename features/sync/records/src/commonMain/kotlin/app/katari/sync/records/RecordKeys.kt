@@ -1,4 +1,4 @@
-package app.katari.sync.client.identity
+package app.katari.sync.records
 
 import okio.Buffer
 import kotlin.uuid.Uuid

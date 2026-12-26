@@ -1,9 +1,9 @@
 package app.katari.sync.client.localsource
 
 import app.katari.sync.client.SyncingTestDevice
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.rows
 import app.katari.sync.client.run.SyncOutcome
+import app.katari.sync.records.localtitle.LocalTitleId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize

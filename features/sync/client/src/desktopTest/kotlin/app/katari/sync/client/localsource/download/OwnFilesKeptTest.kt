@@ -1,7 +1,7 @@
 package app.katari.sync.client.localsource.download
 
 import app.katari.sync.client.SyncingTestDevice
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.SHOW
 import app.katari.sync.client.localsource.localShow
 import app.katari.sync.client.localsource.syncLocalSource
@@ -38,7 +38,7 @@ class OwnFilesKeptTest {
                 EPISODES.forEach { a.folders.put(SHOW, it, "second, longer cut") }
                 a.sendLocalTitles()
                 b.sync() shouldBe SyncOutcome.SYNCED
-                EPISODES.forEach { b.localDownloads.update(LocalTitleId(TITLE), it) }
+                EPISODES.forEach { b.localDownloads.update(TITLE.id, it) }
 
                 b.content(DOWNLOADED) shouldBe "second, longer cut"
                 b.content(EDITED) shouldBe "edited on b"

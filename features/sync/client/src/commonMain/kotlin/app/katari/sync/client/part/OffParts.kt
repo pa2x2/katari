@@ -3,11 +3,12 @@ package app.katari.sync.client.part
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.LOCAL_SOURCE_REFERENCE
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.localtitle.LocalTitleId
 import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database
 
@@ -42,7 +43,11 @@ internal class OffParts(
     suspend fun <P : Any> isOff(kind: SyncedKind<P>, payload: P): Boolean {
         if (!kind.syncsOn(choices, payload)) return true
         if (kind.overriddenSetting(payload, viewerSettings)?.let(choices::syncsSetting) == false) return true
-        if (!choices.syncs(DataGroup.LOCAL_SOURCE) && entryOf(kind, payload)?.source == LocalTitleId.SOURCE) return true
+        if (!choices.syncs(DataGroup.LOCAL_SOURCE) &&
+            entryOf(kind, payload)?.source == LOCAL_SOURCE_REFERENCE
+        ) {
+            return true
+        }
         if (choices.profilesOff.isEmpty() && !choices.askBeforeNewProfiles) return false
         val profile = profileOf(kind, payload) ?: return false
         return !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)

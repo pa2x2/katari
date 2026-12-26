@@ -1,6 +1,7 @@
 package app.katari.localtitle.chapter
 
 import app.katari.core.common.chapter.ChapterRecognition
+import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.TitleFile
 import app.katari.localtitle.file.isChapterFile
 import app.katari.localtitle.file.isHiddenFile
@@ -29,8 +30,9 @@ class ChapterFinder(
     /** The first chapter in the title's [folder], looking at no more of it than it takes to find that. */
     fun <F : TitleFile<F>> findFirst(folder: F): F? = chapterFiles(folder).firstOrNull()?.file
 
-    /** Where the chapters in the title's [folder] lie. */
-    fun <F : TitleFile<F>> findPaths(folder: F): List<String> = chapterFiles(folder).map { it.path }.toList()
+    /** Where the chapters of the title in [folder] lie: those its [details] list, or else those found by name. */
+    fun <F : TitleFile<F>> chapterPaths(folder: F, details: LocalTitleDetails?): List<String> =
+        details?.chapters?.map { it.file } ?: chapterFiles(folder).map { it.path }.toList()
 
     /** The chapters in the [folder] of the title named [titleName], in reading order. */
     fun <F : TitleFile<F>> findAll(titleName: String, folder: F): List<FoundChapter<F>> {

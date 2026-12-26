@@ -1,10 +1,10 @@
 package app.katari.sync.client.localsource.check
 
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.file.LocalFileContents
 import app.katari.sync.client.localsource.file.describes
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority

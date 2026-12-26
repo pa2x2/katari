@@ -1,7 +1,7 @@
 package app.katari.sync.client.localsource.download
 
 import app.katari.core.common.concurrency.KeyedMutex
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

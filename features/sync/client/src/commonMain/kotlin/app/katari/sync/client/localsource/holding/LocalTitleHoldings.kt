@@ -2,20 +2,21 @@ package app.katari.sync.client.localsource.holding
 
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncConnection
-import app.katari.sync.client.kind.localtitle.HeldFiles
-import app.katari.sync.client.kind.localtitle.HeldTitle
 import app.katari.sync.client.kind.localtitle.LocalHoldingKind
-import app.katari.sync.client.kind.localtitle.LocalHoldingPayload
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.LocalLibraryTitles
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.part.DeviceChoices
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.data.FilesHeld
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkedDevice
+import app.katari.sync.records.localtitle.HeldFiles
+import app.katari.sync.records.localtitle.HeldTitle
+import app.katari.sync.records.localtitle.LocalHoldingPayload
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitleRecords
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -76,7 +77,7 @@ class LocalTitleHoldings(
         (changed.keys + gone).chunked(BATCH).forEach { batch ->
             writing.write { session ->
                 batch.forEach { title ->
-                    val key = LocalHoldingKind.key(title, device)
+                    val key = LocalTitleRecords.holdingKey(title, device)
                     val now = changed[title]
                     if (now == null) {
                         session.delete(LocalHoldingKind, key)

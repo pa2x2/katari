@@ -4,9 +4,9 @@ import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.localtitle.chapter.PictureFolder
 import app.katari.sync.client.file.local.ContentDigest
 import app.katari.sync.client.file.local.READ_BYTES
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.server.UploadSource
 import app.katari.sync.client.server.asUploadSource
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive

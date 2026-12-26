@@ -2,12 +2,13 @@ package app.katari.sync.client.record
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.sync.client.identity.RecordKeys
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.LOCAL_SOURCE_REFERENCE
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.data.EntryRow
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
 /**
@@ -99,9 +100,9 @@ class LocalReads internal constructor(
 
         /** The key of the entry of the local source's [title] in a profile. */
         fun entryKey(profileUuid: String, title: LocalTitleId): String =
-            entryKey(profileUuid, LocalTitleId.SOURCE, title.folder, title.type)
+            entryKey(profileUuid, LOCAL_SOURCE_REFERENCE, title.folder, title.type)
     }
 }
 
 /** Whether the entry is of the local source. */
-internal val EntryRow.isLocal: Boolean get() = id_scheme == LocalTitleId.SOURCE.idScheme
+internal val EntryRow.isLocal: Boolean get() = id_scheme == LOCAL_SOURCE_REFERENCE.idScheme

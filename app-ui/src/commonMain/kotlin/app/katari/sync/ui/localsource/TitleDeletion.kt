@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.LocalTitleDeletion
 import app.katari.sync.client.localsource.LocalTitleLoss
 import app.katari.ui.di.AppUiScope
@@ -94,14 +94,14 @@ class TitleDeletionViewModel(
         .distinctUntilChanged()
         .flatMapLatest { named ->
             val (title, name) = named ?: return@flatMapLatest flowOf(null)
-            titleDeletion.lossOf(LocalTitleId(title)).map { Deletion(title, name, it) }
+            titleDeletion.lossOf(title.id).map { Deletion(title, name, it) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
     fun hasOwnFiles(title: LocalTitleKey): Boolean = places.hasOwnFiles(title)
 
     fun delete(title: LocalTitleKey, ownFilesToo: Boolean) {
-        appScope.launchIO { titleDeletion.delete(LocalTitleId(title), ownFilesToo) }
+        appScope.launchIO { titleDeletion.delete(title.id, ownFilesToo) }
     }
 
     private companion object {

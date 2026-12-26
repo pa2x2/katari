@@ -1,11 +1,11 @@
 package tachiyomi.source.local.title
 
 import app.katari.core.image.decode.isImageFile
+import app.katari.localtitle.details.TitlePicture
+import app.katari.localtitle.file.isPictureFile
 import tachiyomi.core.common.storage.StorageFile
-import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.source.local.server.ServerTitle
 import tachiyomi.source.local.server.ServerTitleFile
-import java.net.URLConnection
 
 /** A title: its [directory] here, null where there is none, and what the server has of it, null where that is nothing. */
 internal class LocalTitle(val directory: StorageFile?, val server: ServerTitle?) {
@@ -24,14 +24,14 @@ internal class LocalTitle(val directory: StorageFile?, val server: ServerTitle?)
     /** Where an image loader finds the picture [file]. */
     fun address(file: PlacedTitleFile): String? = file.stored?.file?.uri ?: onServer(file)?.address
 
-    /** The picture straight in the folder that is called [name], whatever its extension. */
-    fun pictureNamed(name: String): PlacedTitleFile? {
+    /** The one straight in the folder that is named for [picture]. */
+    fun pictureNamedFor(picture: TitlePicture): PlacedTitleFile? {
         // The name first: Android's storage is asked again for whether each is a file
         val here = filesHere.asSequence()
-            .filter { it.nameWithoutExtension.equals(name, ignoreCase = true) }
+            .filter { picture.isNamedBy(it.name.orEmpty()) }
             .map { PlacedTitleFile(StoredTitleFile.of(it), there = null) }
         val there = server?.folder?.files().orEmpty().asSequence()
-            .filter { it.name.substringBeforeLast('.').equals(name, ignoreCase = true) }
+            .filter { picture.isNamedBy(it.name) }
             .map { PlacedTitleFile(here = null, it) }
         return (here + there).firstOrNull(PlacedTitleFile::isPicture)
     }
@@ -54,7 +54,6 @@ internal class LocalTitle(val directory: StorageFile?, val server: ServerTitle?)
 /** Whether it is a picture: of one only the server has, by its name alone. */
 internal fun PlacedTitleFile.isPicture(): Boolean {
     val file = stored?.file
-        ?: return !isFolder &&
-            (isImageFile(name) || URLConnection.guessContentTypeFromName(name)?.startsWith("image/") == true)
+        ?: return !isFolder && isPictureFile(name)
     return file.isFile && isImageFile(name) { file.openInputStream() }
 }

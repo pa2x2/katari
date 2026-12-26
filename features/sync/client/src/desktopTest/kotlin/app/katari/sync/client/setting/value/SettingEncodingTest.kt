@@ -5,7 +5,7 @@ import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.kind.setting.ProfileSettingKind
 import app.katari.sync.client.kind.setting.ProfileSettingPayload
 import app.katari.sync.client.payload.SourceReference
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.records.payload.Stamped
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking

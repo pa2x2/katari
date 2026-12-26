@@ -1,10 +1,10 @@
 package app.katari.sync.client.record
 
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.RecordState
+import app.katari.sync.records.RecordKeys
 import kotlinx.serialization.SerializationException
 
 /**

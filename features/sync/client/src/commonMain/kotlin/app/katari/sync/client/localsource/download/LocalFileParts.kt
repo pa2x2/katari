@@ -5,14 +5,14 @@ import app.katari.localtitle.chapter.PictureFolder
 import app.katari.sync.client.connection.AccountServer
 import app.katari.sync.client.file.local.ContentDigest
 import app.katari.sync.client.file.local.contentOf
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.file.LocalFileContents
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.server.DownloadTarget
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.asDownloadTarget
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive

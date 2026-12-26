@@ -3,9 +3,10 @@ package app.katari.sync.ui.localsource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.LocalTitleChoice
 import app.katari.sync.client.localsource.LocalTitleChoices
+import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory

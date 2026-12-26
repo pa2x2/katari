@@ -3,6 +3,8 @@ package app.katari.localtitle.file
 import eu.kanade.tachiyomi.source.entry.EntryType
 
 private val VIDEO_EXTENSIONS = setOf("mkv", "mp4", "m4v", "webm", "mov", "avi", "ts", "m2ts", "flv", "wmv")
+private val PICTURE_EXTENSIONS =
+    setOf("jpg", "jpeg", "jfif", "png", "webp", "gif", "bmp", "avif", "heif", "heic", "jxl")
 private val SUBTITLE_EXTENSIONS = setOf("srt", "ass", "ssa", "vtt")
 private val AUDIO_EXTENSIONS = setOf("mka", "m4a", "aac", "ac3", "flac", "mp3", "ogg", "opus")
 
@@ -12,6 +14,9 @@ fun isChapterFile(type: EntryType, fileName: String): Boolean = when (type) {
     EntryType.ANIME -> extensionOf(fileName) in VIDEO_EXTENSIONS
     EntryType.BOOK -> BookFormat.of(fileName) != null
 }
+
+/** Whether [fileName] is a picture's by its ending. */
+fun isPictureFile(fileName: String): Boolean = extensionOf(fileName) in PICTURE_EXTENSIONS
 
 fun isSubtitleFile(fileName: String): Boolean = extensionOf(fileName) in SUBTITLE_EXTENSIONS
 

@@ -221,6 +221,7 @@ include(
     ":features:subtitle-search:ui",
     ":features:sync:client",
     ":features:sync:protocol",
+    ":features:sync:records",
     ":features:sync:server",
     ":features:text-recognition:api",
     ":features:text-recognition:providers:mlkit",

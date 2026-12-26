@@ -1,8 +1,8 @@
 package app.katari.sync.client.localsource.send
 
 import app.katari.sync.client.file.transfer.FileTransferRule
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.LocalLibraryTitles
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

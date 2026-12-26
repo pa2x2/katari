@@ -7,6 +7,7 @@ import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.devicechoice.DeviceChoicesRecords
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.flow.first
@@ -64,7 +65,7 @@ class DeviceChoicesTest {
 
     /** When this device's choices were last told, as its record holds them. */
     private suspend fun SyncingTestDevice.toldAt(): HybridTimestamp {
-        val key = DeviceChoicesKind.key(deviceId())
+        val key = DeviceChoicesRecords.key(deviceId())
         val record = local.handler.await { sync_recordsQueries.getByKey(key).awaitAsOne() }
         return DeviceChoicesKind.decode(record.payload).choices.at
     }

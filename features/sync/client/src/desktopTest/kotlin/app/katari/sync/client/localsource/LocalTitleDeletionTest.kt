@@ -1,7 +1,7 @@
 package app.katari.sync.client.localsource
 
 import app.katari.sync.client.SyncingTestDevice
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.rows
 import app.katari.sync.client.run.SyncOutcome
@@ -32,7 +32,7 @@ class LocalTitleDeletionTest {
                 listOf(ONE, TWO).forEach { b.localDownloads.download(TITLE, it) {} }
                 b.folders.put(SHOW, TWO, "edited on b")
 
-                a.titleDeletion.delete(LocalTitleId(TITLE), ownFilesToo = false)
+                a.titleDeletion.delete(TITLE.id, ownFilesToo = false)
                 a.sync() shouldBe SyncOutcome.SYNCED
                 a.localDeletions.deleteAll() shouldBe true
                 b.sync() shouldBe SyncOutcome.SYNCED
@@ -61,7 +61,7 @@ class LocalTitleDeletionTest {
             // The card with b's files is out as it hears of it
             val card = directory.resolve("card")
             b.folders.folder(SHOW).renameTo(card) shouldBe true
-            a.titleDeletion.delete(LocalTitleId(TITLE), ownFilesToo = true)
+            a.titleDeletion.delete(TITLE.id, ownFilesToo = true)
             a.sync() shouldBe SyncOutcome.SYNCED
             a.localDeletions.deleteAll() shouldBe true
             b.sync() shouldBe SyncOutcome.SYNCED
@@ -89,7 +89,7 @@ class LocalTitleDeletionTest {
 
             b.choiceChanges.syncData(DataGroup.LOCAL_SOURCE, on = false)
             b.sync() shouldBe SyncOutcome.SYNCED
-            a.titleDeletion.delete(LocalTitleId(TITLE), ownFilesToo = true)
+            a.titleDeletion.delete(TITLE.id, ownFilesToo = true)
             a.sync() shouldBe SyncOutcome.SYNCED
             b.sync() shouldBe SyncOutcome.SYNCED
             b.syncLocalSource()

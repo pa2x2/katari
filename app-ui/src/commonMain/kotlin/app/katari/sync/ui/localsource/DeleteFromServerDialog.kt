@@ -19,8 +19,8 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.sync.client.kind.localtitle.HeldFiles
 import app.katari.sync.client.localsource.LocalTitleLoss
+import app.katari.sync.records.localtitle.HeldFiles
 import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*

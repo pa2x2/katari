@@ -16,13 +16,13 @@ import app.katari.sync.client.capture.CaptureTrigger.Rows
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.merge.fieldOfNewer
 import app.katari.sync.client.merge.latest
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.ChapterRow
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.joinedScanlators

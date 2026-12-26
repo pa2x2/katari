@@ -8,9 +8,9 @@ import kotlinx.serialization.protobuf.ProtoNumber
 import kotlinx.serialization.protobuf.ProtoType
 
 /**
- * One synced record as it travels and as the server stores it. Everything the server acts on is outside [payload]:
- * it keeps the newest envelope per [key] and accepts a push only when [basedOn] is the sequence it holds for that key,
- * which needs no look inside. Payloads could therefore be encrypted end to end without changing the protocol.
+ * One synced record as it travels and as the server stores it. Everything syncing needs is outside [payload]: the
+ * server keeps the newest envelope per [key] and accepts a push only when [basedOn] is the sequence it holds for that
+ * key, which needs no look inside. Only its web page reads payloads, of the few kinds it shows (:features:sync:records).
  */
 @Serializable
 data class RecordEnvelope(
@@ -30,11 +30,12 @@ data class RecordEnvelope(
     @ProtoNumber(6) @ProtoType(ProtoIntegerType.FIXED) val device: DeviceId,
     /** A deletion, kept as a marker until every device has synced past it. */
     @ProtoNumber(7) val deleted: Boolean = false,
-    /** Never read by the server. A deletion's payload may still carry the timestamps it is merged by. */
+    /** A deletion's still carries the timestamps it is merged by. */
     @ProtoNumber(8) val payload: ByteArray = ByteArray(0),
     /**
-     * Every file [payload] refers to. The server cannot read payloads, so this list is how it knows which files are
-     * still in use: it keeps a file while the newest copy of some live record lists it. A deletion lists none.
+     * Every file [payload] refers to. The server doesn't read the payloads of most kinds, so this list is how it
+     * knows which files are still in use: it keeps a file while the newest copy of some live record lists it. A
+     * deletion lists none.
      */
     @ProtoNumber(9) val files: List<FileReference> = emptyList(),
     /**

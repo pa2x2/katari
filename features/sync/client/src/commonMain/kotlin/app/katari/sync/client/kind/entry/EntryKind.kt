@@ -15,7 +15,7 @@ import app.katari.sync.client.capture.CaptureTrigger.Owner
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.file.local.wanted
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.LOCAL_SOURCE_REFERENCE
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.replacement.StandingReplacement
 import app.katari.sync.client.kind.replacement.movedTo
@@ -26,7 +26,6 @@ import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.payload.SourceReference
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
@@ -36,6 +35,8 @@ import app.katari.sync.client.record.isLocal
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.Stamped
 import eu.kanade.tachiyomi.source.entry.EntryRating
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.UpdateStrategyColumnAdapter
@@ -231,7 +232,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
     )
 
     override fun syncsOn(choices: ChoiceSet, payload: EntryPayload) =
-        payload.source != LocalTitleId.SOURCE || choices.syncs(DataGroup.LOCAL_SOURCE)
+        payload.source != LOCAL_SOURCE_REFERENCE || choices.syncs(DataGroup.LOCAL_SOURCE)
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
         listOfNotNull(payload.customCover.value?.reference(FileCategory.COVER))
@@ -262,7 +263,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         }
         val source = writes.sourceKey(payload.source)
         val queries = writes.database.sync_applyQueries
-        if (payload.source == LocalTitleId.SOURCE) return applyLocal(writes, profileId, source, payload)
+        if (payload.source == LOCAL_SOURCE_REFERENCE) return applyLocal(writes, profileId, source, payload)
         payload.sourceName?.let { queries.nameSource(source, it) }
         val favorite = payload.favorite.value && writes.database.replacementOf(key) == null
         val pinned = payload.libraryPinned.value && favorite

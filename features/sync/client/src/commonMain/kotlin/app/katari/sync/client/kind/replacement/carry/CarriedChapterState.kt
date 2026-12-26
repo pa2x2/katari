@@ -3,7 +3,6 @@ package app.katari.sync.client.kind.replacement.carry
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.sync.client.apply.Resolved
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.chapter.ChapterPayload
 import app.katari.sync.client.kind.entry.EntryKind
@@ -14,10 +13,11 @@ import app.katari.sync.client.kind.progress.ProgressPayload
 import app.katari.sync.client.kind.replacement.EntryReplacementKind
 import app.katari.sync.client.kind.subtitletiming.SubtitleTimingKind
 import app.katari.sync.client.kind.subtitletiming.SubtitleTimingPayload
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.data.ChaptersOfEntry
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.migration.EntryMigrationOption
 import tachiyomi.domain.entry.migration.MigrationChapterMarks

@@ -1,5 +1,6 @@
 package app.katari.sync.client.localsource
 
+import app.katari.sync.client.kind.localtitle.key
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException

@@ -8,13 +8,14 @@ import app.katari.localtitle.file.TitleFilePath
 import app.katari.localtitle.file.TitleFileTree
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.file.local.contentOf
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.localtitle.LocalTitleKind
-import app.katari.sync.client.kind.localtitle.LocalTitlePayload
 import app.katari.sync.client.localsource.send.LocalTitleUploads
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.server.asUploadSource
 import app.katari.sync.protocol.file.FileCategory
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitlePayload
+import app.katari.sync.records.localtitle.LocalTitleRecords
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
@@ -41,7 +42,7 @@ class LocalTitleInsides(
 ) {
     /** What the account has of the title; null while it doesn't keep it. */
     suspend fun recorded(title: LocalTitleId): LocalTitlePayload? =
-        handler.await { sync_recordsQueries.getByKey(LocalTitleKind.key(title)).awaitAsOneOrNull() }
+        handler.await { sync_recordsQueries.getByKey(LocalTitleRecords.titleKey(title)).awaitAsOneOrNull() }
             ?.takeUnless { it.deleted }
             ?.let { LocalTitleKind.decode(it.payload) }
 
@@ -58,7 +59,7 @@ class LocalTitleInsides(
         val coverIsThere = cover == null || cover.second == before?.cover?.value ||
             uploads.put(cover.second.reference(FileCategory.LOCAL_TITLE), cover.first.asUploadSource())
         writing.write { session ->
-            val key = LocalTitleKind.key(title)
+            val key = LocalTitleRecords.titleKey(title)
             val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
             val last = stored?.takeUnless { it.deleted }?.let { LocalTitleKind.decode(it.payload) }
             suspend fun <T> field(value: T, last: Stamped<T>?): Stamped<T> = when {

@@ -1,7 +1,8 @@
 package app.katari.sync.client.localsource.download
 
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.file.describes
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

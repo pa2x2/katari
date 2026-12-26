@@ -2,9 +2,10 @@ package app.katari.sync.client.localsource.news
 
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.localtitle.file.isHiddenFile
-import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.LocalTitleLibrary
 import app.katari.sync.data.Sync_local_source_news
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject

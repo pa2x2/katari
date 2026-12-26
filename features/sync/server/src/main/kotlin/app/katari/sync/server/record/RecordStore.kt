@@ -47,6 +47,12 @@ interface RecordStore {
      */
     fun group(accountId: Long, group: String, after: Long, limit: Int): List<SequencedRecord>
 
+    /**
+     * The live copies of a [kind] the server reads itself, in sequence order. Only those are found without going
+     * through all of the account's records (`records_read_index`).
+     */
+    fun live(accountId: Long, kind: String): List<StoredPayload>
+
     fun liveTotals(accountId: Long): RecordTotals
 
     /** Drops the deletion markers up to [through] and returns the newest sequence dropped, or null if none was. */
@@ -66,6 +72,8 @@ interface RecordStore {
      */
     fun forgetChainBefore(accountId: Long, before: Long)
 }
+
+class StoredPayload(val key: String, val kindVersion: Int, val payload: ByteArray)
 
 data class RecordTotals(
     val records: Long,

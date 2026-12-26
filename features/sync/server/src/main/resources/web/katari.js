@@ -1,7 +1,7 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
-// status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
-// on a click elsewhere or Escape, sync times, backup times and the Activity list move into the viewer's time zone, and
-// a sent form's button shows that it is waiting. An invite link's page fills in its code.
+// status line, show only with it: every value is shown as text either way. Menus, each a <details>, also close on a
+// click elsewhere or Escape, sync times, backup times and the Activity list move into the viewer's time zone, and a
+// sent form's button shows that it is waiting. An invite link's page fills in its code.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -42,17 +42,20 @@ async function copy(text) {
   }
 }
 
-const accountMenu = document.querySelector(".account-menu");
-if (accountMenu) {
-  document.addEventListener("click", (event) => {
-    if (!accountMenu.contains(event.target)) accountMenu.open = false;
+const openMenus = () => document.querySelectorAll(".menu-of[open]");
+document.addEventListener("click", (event) => {
+  openMenus().forEach((menu) => {
+    // An item that opens a dialog leaves its menu behind it
+    if (!menu.contains(event.target) || event.target.closest("[popovertarget]")) menu.open = false;
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !accountMenu.open) return;
-    accountMenu.open = false;
-    accountMenu.querySelector("summary").focus();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  openMenus().forEach((menu) => {
+    menu.open = false;
+    menu.querySelector("summary").focus();
   });
-}
+});
 
 // Sync times in the viewer's time zone: the exact time on hover, and the date of one older than a week. A backup's
 // time is exact already.

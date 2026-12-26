@@ -4,14 +4,15 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
-import app.katari.sync.client.kind.localtitle.LocalFileContent
 import app.katari.sync.client.kind.localtitle.LocalFileKind
-import app.katari.sync.client.kind.localtitle.LocalFilePayload
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.localtitle.LocalFileContent
+import app.katari.sync.records.localtitle.LocalFilePayload
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitleRecords
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
@@ -57,7 +58,7 @@ class LocalFileRecords(
                     file.path,
                     Stamped(contents.getValue(file.path), at),
                 )
-                session.change(LocalFileKind, LocalFileKind.key(title, file.path), payload)
+                session.change(LocalFileKind, LocalTitleRecords.fileKey(title, file.path), payload)
                 true
             }
             deleteReplaced(session, title, here, recorded, missing)
@@ -71,7 +72,7 @@ class LocalFileRecords(
         file: FileHere,
         now: suspend () -> HybridTimestamp,
     ): HybridTimestamp? {
-        val stored = sync_recordsQueries.getByKey(LocalFileKind.key(title, file.path)).awaitAsOneOrNull()
+        val stored = sync_recordsQueries.getByKey(LocalTitleRecords.fileKey(title, file.path)).awaitAsOneOrNull()
         val content = stored?.let { LocalFileKind.lastContent(RecordState.of(it.deleted, it.payload)) }
         val there = when {
             stored == null || content == null -> null
@@ -128,7 +129,7 @@ class LocalFileRecords(
         missing.filter { it.agreed_sha256 == it.sha256 }
             .filter { gone -> gone.sha256 in newContents || here.any { it.isOtherFormOf(gone) } }
             .forEach { gone ->
-                val key = LocalFileKind.key(title, gone.path)
+                val key = LocalTitleRecords.fileKey(title, gone.path)
                 val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return@forEach
                 val content = LocalFileKind.lastContent(RecordState.of(stored.deleted, stored.payload))
                 if (content?.value?.file?.sha256 == gone.sha256) session.delete(LocalFileKind, key)

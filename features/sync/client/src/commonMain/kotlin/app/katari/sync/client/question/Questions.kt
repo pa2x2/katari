@@ -14,9 +14,9 @@ import app.katari.sync.client.kind.replacement.EntryReplacementKind
 import app.katari.sync.client.kind.replacement.withMigrationKept
 import app.katari.sync.client.kind.replacement.withoutMigration
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

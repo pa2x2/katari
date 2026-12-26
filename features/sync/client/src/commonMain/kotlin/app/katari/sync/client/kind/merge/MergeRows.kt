@@ -4,10 +4,10 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.Standing
 import app.katari.sync.client.apply.standing
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.data.MergeMemberRows
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
 import tachiyomi.data.Database
 import tachiyomi.data.query.chunkedForSqlQuery
 

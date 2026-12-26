@@ -1,6 +1,7 @@
 package tachiyomi.source.local.image
 
 import app.katari.localtitle.details.LocalTitleDetails
+import app.katari.localtitle.details.TitlePicture
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -23,14 +24,14 @@ class LocalCoverManager(
     private val detailsReader: LocalTitleDetailsReader,
     private val server: ServerTitles,
 ) {
-    internal fun findCover(title: LocalTitle, details: LocalTitleDetails?) = find(title, details?.cover, "cover")
+    internal fun findCover(title: LocalTitle, details: LocalTitleDetails?) = find(title, details, TitlePicture.COVER)
 
     /** The wide picture shown behind the title's details. */
     internal fun findBackground(title: LocalTitle, details: LocalTitleDetails?) =
-        find(title, details?.background, "background")
+        find(title, details, TitlePicture.BACKGROUND)
 
-    private fun find(title: LocalTitle, listed: String?, name: String): PlacedTitleFile? =
-        listed?.ifBlank { null }?.let { detailsReader.findPicture(title, it) } ?: title.pictureNamed(name)
+    private fun find(title: LocalTitle, details: LocalTitleDetails?, picture: TitlePicture): PlacedTitleFile? =
+        picture.listedIn(details)?.let { detailsReader.findPicture(title, it) } ?: title.pictureNamedFor(picture)
 
     /** Saves [inputStream] as the cover of the title of [type] at [url], in place of the one it has. */
     suspend fun update(type: EntryType, url: String, inputStream: InputStream) {

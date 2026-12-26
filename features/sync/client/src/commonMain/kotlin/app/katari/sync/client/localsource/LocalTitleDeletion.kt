@@ -4,15 +4,16 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
-import app.katari.sync.client.kind.localtitle.HeldFiles
 import app.katari.sync.client.kind.localtitle.LocalFileKind
 import app.katari.sync.client.kind.localtitle.LocalHoldingKind
-import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.kind.localtitle.LocalTitleKind
 import app.katari.sync.client.localsource.holding.LocalTitleHolding
 import app.katari.sync.client.localsource.holding.LocalTitleHoldings
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
+import app.katari.sync.records.localtitle.HeldFiles
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.localtitle.LocalTitleRecords
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -49,7 +50,7 @@ class LocalTitleDeletion(
             sync_local_sourceQueries.letDownloadsGo(title.type, title.folder)
             if (ownFilesToo) {
                 sync_local_sourceQueries.letOwnGo(title.type, title.folder)
-                val key = LocalTitleKind.key(title)
+                val key = LocalTitleRecords.titleKey(title)
                 sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.takeUnless { it.deleted }?.let { stored ->
                     val payload = LocalTitleKind.decode(stored.payload).copy(deletesOwnFiles = true)
                     session.change(LocalTitleKind, key, payload)
@@ -66,5 +67,5 @@ internal suspend fun ApplySession.deleteLocalTitle(title: LocalTitleId) {
     val queries = database.sync_local_sourceQueries
     queries.files(title.type, title.folder).awaitAsList().forEach { delete(LocalFileKind, it.record_key) }
     queries.holdings(title.type, title.folder).awaitAsList().forEach { delete(LocalHoldingKind, it.record_key) }
-    delete(LocalTitleKind, LocalTitleKind.key(title))
+    delete(LocalTitleKind, LocalTitleRecords.titleKey(title))
 }

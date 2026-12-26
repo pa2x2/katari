@@ -3,10 +3,10 @@ package app.katari.sync.client.apply
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.part.OffParts
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.record.newChangeId
+import app.katari.sync.records.payload.Tombstone
 
 /**
  * Edits of a record whose row moved to another key ([SyncedKind.moveInto]), as a refresh found a chapter at a new

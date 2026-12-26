@@ -21,6 +21,7 @@ internal enum class Notice(val key: String, val text: String) {
     DeviceRemoved("device-removed", "Device removed. It stops syncing and keeps everything it holds."),
     BackupDeleted("backup-deleted", "Backup deleted."),
     BackupUploaded("backup-uploaded", "Backup uploaded. Every device lists it under Restore backup."),
+    LocalTitleDeleted("title-deleted", "Title deleted from the server. Each device follows when it next syncs."),
     PasswordChanged("password-changed", "Password changed. Every other web sign-in has ended."),
     SyncedDataDeleted(
         "synced-data-deleted",

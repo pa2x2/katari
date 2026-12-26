@@ -163,7 +163,7 @@ internal abstract class LocalTitles(
         val title = findHere(url) ?: return@withIOContext null
         val directory = checkNotNull(title.directory)
         val details = detailsReader.read(title)
-        val chapters = (details?.chapters?.map { it.file } ?: chapterFinder.findPaths(title.folder)).toSet()
+        val chapters = chapterFinder.chapterPaths(title.folder, details).toSet()
         // Only a comic's chapter can be a folder
         val pictureFolders = if (type == EntryType.MANGA) chapters else emptySet()
         LocalTitleFolder(filesIn(directory, path = null, pictureFolders), chapters, details)
@@ -257,7 +257,7 @@ internal abstract class LocalTitles(
     /** The title's chapters by where they lie, each with the files that go with it alone. */
     private fun companionsByChapter(title: LocalTitle, onServer: ServerTitle): Map<String, Set<String>> {
         val details = detailsReader.read(title)
-        val chapters = (details?.chapters?.map { it.file } ?: chapterFinder.findPaths(title.folder)).toSet()
+        val chapters = chapterFinder.chapterPaths(title.folder, details).toSet()
         return chapters.associateWith { path ->
             companionsOf(path, details?.chapters?.find { it.file == path }, onServer.files)
         }

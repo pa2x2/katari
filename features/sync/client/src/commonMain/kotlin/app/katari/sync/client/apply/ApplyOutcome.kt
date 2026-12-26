@@ -1,7 +1,7 @@
 package app.katari.sync.client.apply
 
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.records.payload.Tombstone
 
 /** What became of a record written to this device's rows. */
 internal sealed interface ApplyOutcome {

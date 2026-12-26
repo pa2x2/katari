@@ -18,6 +18,7 @@ import kotlinx.html.summary
 /** The part of the pages a page belongs to, which the header's tabs mark as the current one. */
 internal enum class PageSection {
     Accounts,
+    LocalSource,
     MyAccount,
 }
 
@@ -35,6 +36,7 @@ internal fun FlowContent.pageHeader(visitor: WebVisitor?, section: PageSection?)
         nav("tabs") {
             attributes["aria-label"] = "Pages"
             if (account.isAdmin) tab("Accounts", "/", isCurrent = section == PageSection.Accounts)
+            tab("Local source", LOCAL_SOURCE_PATH, isCurrent = section == PageSection.LocalSource)
             tab("My account", ACCOUNT_PATH, isCurrent = section == PageSection.MyAccount)
         }
         accountMenu(account, FormTokens.forSession(checkNotNull(visitor.sessionToken)))
@@ -49,7 +51,7 @@ private fun FlowContent.tab(label: String, href: String, isCurrent: Boolean) {
 }
 
 private fun FlowContent.accountMenu(account: Account, formToken: String) {
-    details("account-menu") {
+    details("menu-of account-menu") {
         summary("chip") {
             span("avatar") {
                 attributes["aria-hidden"] = "true"
