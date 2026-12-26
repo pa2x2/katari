@@ -1593,7 +1593,7 @@ internal class ReaderViewModel(
 
     private suspend fun setPageAsCover(manga: Entry, inputStream: InputStream) {
         if (manga.source == LocalSource.ID) {
-            val _ = localCoverManager.update(manga.url, inputStream)
+            val _ = localCoverManager.update(manga.type, manga.url, inputStream)
             val _ = updateCoverLastModified(manga.id)
             return
         }

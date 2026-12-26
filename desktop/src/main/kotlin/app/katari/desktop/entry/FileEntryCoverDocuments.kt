@@ -24,6 +24,6 @@ class FileEntryCoverDocuments(
         runCatching { Files.newInputStream(Path.of(URI(document.value))) }.getOrNull()
 
     override fun replaceLocalCover(entry: Entry, image: InputStream) {
-        val _ = localCoverManager.update(entry.url, image)
+        val _ = localCoverManager.update(entry.type, entry.url, image)
     }
 }

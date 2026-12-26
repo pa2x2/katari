@@ -299,7 +299,7 @@ data class CatalogScreen(
                                 onSearchButtonClick = viewModel::onSearchButtonClick,
                             )
                         }
-                        localFolder?.looseChapters?.size?.takeIf { it > 0 }?.let { count ->
+                        localFolder?.looseFiles?.size?.takeIf { it > 0 }?.let { count ->
                             AppBarExtension { LooseLocalFilesNotice(count) }
                         }
                         if (state.listing is CatalogViewModel.Listing.Search && appliedFilterLabels.isNotEmpty()) {

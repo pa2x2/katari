@@ -14,8 +14,10 @@ sealed interface Format {
     companion object {
 
         /** Whether [file] can be a chapter, going by its name. */
-        fun isSupported(file: StorageFile) =
-            file.isDirectory || file.extension.equals("epub", true) || isArchiveSupported(file)
+        fun isSupported(file: StorageFile) = file.isDirectory || isSupportedFile(file)
+
+        /** Whether [file], known not to be a folder, can be a chapter. */
+        fun isSupportedFile(file: StorageFile) = file.extension.equals("epub", true) || isArchiveSupported(file)
 
         fun valueOf(file: StorageFile) = when {
             file.isDirectory -> Directory(file)

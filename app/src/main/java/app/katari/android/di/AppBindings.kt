@@ -39,6 +39,7 @@ import app.katari.data.database.TemporarySchema
 import app.katari.data.database.createSqlDriver
 import app.katari.domain.app.AppIdentity
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
+import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
@@ -212,6 +213,7 @@ interface AppBindings {
             sourceIdentities: SourceIdentityRepository,
             @AppCoroutineScope scope: CoroutineScope,
             downloadMaintenance: Lazy<EntryDownloadMaintenanceFeature>,
+            typePresentation: Lazy<EntryTypePresentationFeature>,
             localSourceFileSystem: Lazy<LocalSourceFileSystem>,
             localCoverManager: Lazy<LocalCoverManager>,
             archives: ArchiveOpener,
@@ -231,6 +233,7 @@ interface AppBindings {
                     json = json,
                     xml = xml,
                     localize = { context.stringResource(it) },
+                    typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },
                 )
             },
         )

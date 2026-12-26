@@ -507,7 +507,7 @@ fun EntryScreen(
                             key = EntryScreenItem.LOCAL_NO_CHAPTERS,
                             contentType = EntryScreenItem.LOCAL_NO_CHAPTERS,
                         ) {
-                            LocalChaptersMissing()
+                            LocalChaptersMissing(state.entry.type)
                         }
                     }
                     entryChapterRows(

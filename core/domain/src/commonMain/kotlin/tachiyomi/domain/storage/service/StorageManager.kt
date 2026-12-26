@@ -1,5 +1,6 @@
 package tachiyomi.domain.storage.service
 
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -53,7 +54,7 @@ class StorageManager(
                 storagePreferences.downloadsSize.delete()
                 baseDir()?.let { parent ->
                     parent.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
-                    parent.createDirectory(StorageFolders.LOCAL_SOURCE)
+                    EntryType.entries.forEach { parent.createDirectory(StorageFolders.localSource(it)) }
                     parent.createDirectory(StorageFolders.DOWNLOADS)?.let(mediaScanner::exclude)
                 }
                 _changes.send(Unit)
@@ -65,7 +66,8 @@ class StorageManager(
 
     fun getDownloadsDirectory(): StorageFile? = baseDir()?.createDirectory(StorageFolders.DOWNLOADS)
 
-    fun getLocalSourceDirectory(): StorageFile? = baseDir()?.createDirectory(StorageFolders.LOCAL_SOURCE)
+    fun getLocalSourceDirectory(type: EntryType): StorageFile? =
+        baseDir()?.createDirectory(StorageFolders.localSource(type))
 
     /**
      * Asks the storage about the location the user picked, so it is current also after the folder was removed or made

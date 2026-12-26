@@ -2868,10 +2868,12 @@
     <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
     <string name="action_search_instead">Search instead</string>
     <string name="chapter_not_found">Chapter not found</string>
-    <string name="local_source_empty">No comics here yet. Put each series in a folder of its own inside “local” in the storage folder.</string>
+    <string name="local_source_empty">Nothing here yet. Put each title in a folder of its own inside “local”, “localbooks” or “localanime” in the storage folder.</string>
     <string name="local_source_no_chapters">Each chapter needs a folder of pictures or an archive of its own, such as .cbz.</string>
-    <string name="local_file_without_pictures">This file has no pictures. Local source reads comics only.</string>
-    <string name="local_folder_without_pictures">This folder has no pictures. Local source reads comics only.</string>
+    <string name="local_source_no_book_files">Each chapter is an .epub file in this book’s folder, or in a folder inside it.</string>
+    <string name="local_source_no_episodes">Each episode is a video file in this title’s folder, or in a folder inside it, such as “Season 1”.</string>
+    <string name="local_file_without_pictures">This file has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
+    <string name="local_folder_without_pictures">This folder has no pictures. Books go in “localbooks” and videos in “localanime”.</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
     <string name="local_filter_order_by">Order by</string>

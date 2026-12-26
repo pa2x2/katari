@@ -61,6 +61,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childNameSettingTitle = MR.strings.name_episodes_by,
         childNumberSettingLabel = MR.strings.show_episode_number,
         noChildrenFoundLabel = MR.strings.anime_no_episodes,
+        noLocalChildrenLabel = MR.strings.local_source_no_episodes,
         noChildrenMatchLabel = MR.strings.episodes_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_episodes,
         noChildrenYetLabel = MR.strings.chapter_group_no_episodes_yet,

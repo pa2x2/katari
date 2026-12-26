@@ -4,6 +4,7 @@ import app.katari.core.image.decode.isImageFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.nameWithoutExtension
@@ -20,8 +21,9 @@ class LocalCoverManager(
     private val mediaScanner: MediaScanner,
 ) {
 
-    fun find(mangaUrl: String): StorageFile? {
-        return fileSystem.getFilesInMangaDirectory(mangaUrl)
+    /** The cover the person put beside the files of the title of [type] at [url]. */
+    fun find(type: EntryType, url: String): StorageFile? {
+        return fileSystem.getTitleFiles(type, url)
             // Get all file whose names start with "cover"
             .filter { it.isFile && it.nameWithoutExtension.equals("cover", ignoreCase = true) }
             // Get the first actual image
@@ -32,13 +34,13 @@ class LocalCoverManager(
         entry: LocalEntryMetadata,
         inputStream: InputStream,
     ): StorageFile? {
-        val directory = fileSystem.getMangaDirectory(entry.url)
+        val directory = fileSystem.getTitleDirectory(entry.type, entry.url)
         if (directory == null) {
             inputStream.close()
             return null
         }
 
-        val targetFile = find(entry.url) ?: directory.createFile(DEFAULT_COVER_NAME)!!
+        val targetFile = find(entry.type, entry.url) ?: directory.createFile(DEFAULT_COVER_NAME)!!
 
         inputStream.use { input ->
             targetFile.openOutputStream().use { output ->
@@ -52,7 +54,7 @@ class LocalCoverManager(
         return targetFile
     }
 
-    fun update(mangaUrl: String, inputStream: InputStream): StorageFile? {
-        return update(LocalEntryMetadata(url = mangaUrl, title = mangaUrl), inputStream)
+    fun update(type: EntryType, url: String, inputStream: InputStream): StorageFile? {
+        return update(LocalEntryMetadata(type = type, url = url, title = url), inputStream)
     }
 }
