@@ -3,18 +3,12 @@ package app.katari.sync.client.localsource.download
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.kind.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.server.ServerFileException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Brings the files here that another device changed to what they are now, on networks files may use freely, and those
@@ -29,25 +23,14 @@ class LocalFileUpdates(
     private val rule: FileTransferRule,
 ) {
     /** Goes on until cancelled. */
-    suspend fun follow() = coroutineScope {
+    suspend fun follow() {
         parts.forgetOld()
-        val news = Channel<Unit>(Channel.CONFLATED)
-        launch {
-            merge(
-                handler.subscribeToList { sync_local_sourceQueries.changedElsewhere() },
-                handler.subscribeToList { sync_local_sourceQueries.newFiles() },
-                rule.allowsLocalTitles(),
-            ).collect { news.trySend(Unit) }
-        }
-        var wait = Duration.INFINITE
-        while (true) {
-            withTimeoutOrNull(wait) { news.receive() }
-            wait = when {
-                bringChanged() and bringNew() -> Duration.INFINITE
-                wait == Duration.INFINITE -> FIRST_WAIT
-                else -> minOf(wait * 2, LONGEST_WAIT)
-            }
-        }
+        val news = merge(
+            handler.subscribeToList { sync_local_sourceQueries.changedElsewhere() },
+            handler.subscribeToList { sync_local_sourceQueries.newFiles() },
+            rule.allowsLocalTitles(),
+        )
+        workOn(news) { bringChanged() and bringNew() }
     }
 
     /** Returns false when some have to be tried again. */
@@ -86,10 +69,5 @@ class LocalFileUpdates(
     } catch (e: ServerFileException) {
         logcat(LogPriority.WARN, e) { "A file of a local title didn't come" }
         false
-    }
-
-    private companion object {
-        val FIRST_WAIT = 1.minutes
-        val LONGEST_WAIT = 60.minutes
     }
 }

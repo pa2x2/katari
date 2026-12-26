@@ -6,6 +6,7 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.identity.RecordKeys
+import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.record.LocalRead
@@ -37,6 +38,7 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(
     override fun merge(local: LocalTitlePayload, incoming: LocalTitlePayload) = local.copy(
         cover = latest(local.cover, incoming.cover),
         inside = latest(local.inside, incoming.inside),
+        deletesOwnFiles = local.deletesOwnFiles || incoming.deletesOwnFiles,
     )
 
     override val files: (LocalTitlePayload) -> List<FileReference> = { payload ->
@@ -64,16 +66,23 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(
         return ApplyOutcome.Applied(null)
     }
 
-    /** A device whose own files the title is made of keeps them, and doesn't send them again by itself. */
+    /** What stays here of the title isn't sent again by itself. */
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
         val queries = writes.database.sync_local_sourceQueries
         queries.titleOf(key).awaitAsOneOrNull()?.let { title ->
-            if (queries.copies(title.type, title.folder).awaitAsList().isNotEmpty()) {
-                queries.keepOnServer(title.type, title.folder, onServer = false)
-            }
+            if (writes.isArriving && writes.deletesOwnFiles(key)) queries.letOwnGo(title.type, title.folder)
+            queries.keepOnServer(title.type, title.folder, onServer = false)
+            // Whoever deleted it, the app looks what is left
+            queries.noteNews(title.type, title.folder, path = "")
         }
         queries.deleteTitle(key)
         return ApplyOutcome.Applied(null)
+    }
+
+    private suspend fun LocalWrites.deletesOwnFiles(key: String): Boolean {
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return false
+        val state = RecordState.of(stored.deleted, stored.payload) as? RecordState.Deleted ?: return false
+        return state.tombstone.last.takeIf { it.isNotEmpty() }?.let(::decode)?.deletesOwnFiles == true
     }
 }
 

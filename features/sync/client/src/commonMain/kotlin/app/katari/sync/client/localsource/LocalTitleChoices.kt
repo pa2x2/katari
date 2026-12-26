@@ -1,10 +1,7 @@
 package app.katari.sync.client.localsource
 
-import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.apply.SyncWriting
-import app.katari.sync.client.kind.localtitle.LocalFileKind
 import app.katari.sync.client.kind.localtitle.LocalTitleId
-import app.katari.sync.client.kind.localtitle.LocalTitleKind
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.run.SyncRequest
@@ -62,14 +59,11 @@ class LocalTitleChoices(
         }
     }
 
-    /** Stops sending [title] and takes it off the server, for every device; what lies in their own folders stays. */
+    /** Stops sending [title] and takes it off the server, for every device; what is here of it stays. */
     suspend fun keepHere(title: LocalTitleId) {
         writing.write { session ->
             sync_local_sourceQueries.keepOnServer(title.type, title.folder, onServer = false)
-            sync_local_sourceQueries.files(title.type, title.folder).awaitAsList().forEach { file ->
-                session.delete(LocalFileKind, file.record_key)
-            }
-            session.delete(LocalTitleKind, LocalTitleKind.key(title))
+            session.deleteLocalTitle(title)
         }
         runs.request(SyncRequest(onlyIfChanged = true))
     }

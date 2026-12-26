@@ -80,6 +80,7 @@ internal class ApplySession(
     private val arrivals: ArrivalNotes?,
     private val now: () -> Long,
 ) : LocalWrites {
+    override val isArriving get() = arrivals != null
     private val resolving = HashSet<String>()
     private val questions = QuestionDetection(this)
     private val movedEdits = MovedRecordEdits(this, parts)

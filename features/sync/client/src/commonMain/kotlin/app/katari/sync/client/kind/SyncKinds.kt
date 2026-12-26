@@ -27,6 +27,7 @@ import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.history.HistoryKind
 import app.katari.sync.client.kind.libraryupdate.LibraryUpdateKind
 import app.katari.sync.client.kind.localtitle.LocalFileKind
+import app.katari.sync.client.kind.localtitle.LocalHoldingKind
 import app.katari.sync.client.kind.localtitle.LocalTitleKind
 import app.katari.sync.client.kind.merge.MergeMemberKind
 import app.katari.sync.client.kind.profile.ProfileKind
@@ -93,6 +94,7 @@ object SyncKinds {
         DeviceChoicesKind,
         LocalTitleKind,
         LocalFileKind,
+        LocalHoldingKind,
     )
 
     private val byName = all.associateBy { it.name }

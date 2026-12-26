@@ -26,6 +26,12 @@ internal interface LocalWrites {
     /** The profile open on this device, which sync never deletes from under the person. */
     val activeProfileId: Long
 
+    /**
+     * Whether what is applied just came from other devices of an account this one was in step with, so that a deletion
+     * may take files from the person's folders. It may not in a first sync, or as a part is synced again after it was off.
+     */
+    val isArriving: Boolean
+
     suspend fun profileId(uuid: String): Resolved
 
     suspend fun entryId(entryKey: String): Resolved

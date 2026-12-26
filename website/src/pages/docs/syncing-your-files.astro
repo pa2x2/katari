@@ -1,4 +1,5 @@
 ---
+import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
@@ -31,8 +32,8 @@ import Topic from "../../guide/Topic.astro";
     <Topic id="one-title" title="Send or keep a single title">
       <p>
         Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
-        <strong>Keep only on this device</strong>. If the server already has the title, keeping it only on this device takes it off the
-        server.
+        <strong>Keep only on this device</strong>. If the server already has the title, keeping it only on this device deletes it from the
+        server, along with what your other devices downloaded of it.
       </p>
     </Topic>
 
@@ -45,9 +46,7 @@ import Topic from "../../guide/Topic.astro";
     </Topic>
 
     <Topic id="missing-files" title="You delete a file or remove a card">
-      <p>
-        The server keeps what it has. To take a title off the server, use <strong>Keep only on this device</strong> in its menu.
-      </p>
+      <p>The server keeps what it has. To have it gone there too, <a href="#delete">delete the title from the server</a>.</p>
     </Topic>
 
     <Topic id="not-sent" title="Some files aren't sent">
@@ -144,6 +143,34 @@ import Topic from "../../guide/Topic.astro";
         download them again.
       </p>
       <p>Files you put on this device yourself, and those of titles that keep all their files here, aren't deleted.</p>
+    </Topic>
+  </Task>
+
+  <Task id="delete" title="Delete a title from the server">
+    <ol>
+      <li>
+        Open the title and select <strong>⋮</strong>, then <strong>Delete from server</strong>. Katari lists what each device has of the
+        title, and what becomes of it.
+      </li>
+      <li>Select <strong>Delete</strong>.</li>
+    </ol>
+    <p>
+      Devices delete what they downloaded, and keep the files you put there yourself. A device that is off deletes its downloads when it
+      next syncs. Where nothing of the title is left, it leaves the library too.
+    </p>
+
+    <Topic id="delete-everywhere" title="Delete the files on all your devices too">
+      <Callout label="Leaves no copy" tone="warning">
+        <p>This also deletes the files you put on your devices yourself. It can't be undone.</p>
+      </Callout>
+      <p>
+        After you select <strong>Delete from server</strong>, turn on <strong>Also delete the files devices added</strong>, then select
+        <strong>Delete everywhere</strong>.
+      </p>
+      <p>
+        A device keeps files that were added or changed there and not sent yet. One where <strong>Local source</strong> is off on the
+        Sync page keeps everything.
+      </p>
     </Topic>
   </Task>
 

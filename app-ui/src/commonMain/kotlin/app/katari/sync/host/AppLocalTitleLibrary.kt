@@ -5,6 +5,7 @@ import app.katari.entry.interactions.library.membership.EntryLibraryAddResult
 import app.katari.entry.interactions.library.membership.EntryLibraryCategorySelection
 import app.katari.entry.interactions.library.membership.EntryLibraryDuplicatePolicy
 import app.katari.entry.interactions.library.membership.EntryLibraryMembershipFeature
+import app.katari.entry.interactions.library.membership.EntryLibraryRemovalResult
 import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshRequest
 import app.katari.entry.interactions.source.EntrySourceRefreshResult
@@ -24,8 +25,9 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.source.local.server.LocalTitleKey
 
 /**
- * Adds local titles to a library as the person does from Browse, with the categories new titles get by themselves. A
- * title in the library lists its chapters afterwards, which downloading them takes.
+ * Adds local titles to a library as the person does from Browse, with the categories new titles get by themselves, and
+ * takes them out of every library that has them. A title added lists its chapters afterwards, which downloading them
+ * takes.
  */
 @Inject
 @ContributesBinding(AppScope::class)
@@ -38,9 +40,7 @@ class AppLocalTitleLibrary(
     private val membership: EntryLibraryMembershipFeature,
 ) : LocalTitleLibrary {
     override suspend fun add(title: LocalTitleKey, profileUuid: String): Boolean {
-        val inLibrary = profiles.getProfiles().firstNotNullOfOrNull { profile ->
-            find(title, profile.id)?.takeIf { it.favorite }
-        }
+        val inLibrary = inLibraries(title).firstOrNull()
         // One added from Browse lists no chapters until it is opened
         if (inLibrary != null) return hasChapters(inLibrary) || refresh(inLibrary)
         val profileId = profiles.getProfileByUuid(profileUuid)?.id ?: ProfileConstants.DEFAULT_PROFILE_ID
@@ -48,6 +48,16 @@ class AppLocalTitleLibrary(
         // First, as a title in the library keeps the name it joined with
         return refresh(entry) && add(entries.getEntryById(entry.id, profileId) ?: return false)
     }
+
+    override suspend fun remove(title: LocalTitleKey) = inLibraries(title).forEach { entry ->
+        val result = membership.remove(membership.askRemoval(listOf(entry)), removeDownloads = false)
+        if (result is EntryLibraryRemovalResult.Failed) {
+            logcat(LogPriority.ERROR, result.cause) { "A local title that is gone couldn't leave the library" }
+        }
+    }
+
+    private suspend fun inLibraries(title: LocalTitleKey): List<Entry> = profiles.getProfiles()
+        .mapNotNull { profile -> find(title, profile.id)?.takeIf { it.favorite } }
 
     private suspend fun hasChapters(entry: Entry) = chapters.getChaptersByEntryIdAwait(entry.id).isNotEmpty()
 

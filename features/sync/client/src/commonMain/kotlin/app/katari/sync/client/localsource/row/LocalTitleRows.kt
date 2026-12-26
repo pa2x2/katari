@@ -25,7 +25,7 @@ class LocalTitleRows(
 ) {
     /** Brings in step what was noted so far, before a sync run asks the server for anything newer. */
     suspend fun settle() {
-        handler.await { sync_local_sourceQueries.agreeOnCopies() }
+        agree()
         if (!preferences.choices().syncs(DataGroup.LOCAL_SOURCE)) {
             handler.await { sync_local_sourceQueries.clearTouched() }
             return
@@ -46,6 +46,11 @@ class LocalTitleRows(
                 }
             }
         } while (true)
+    }
+
+    /** Notes the files here that the account now has as well, as it gave them or once it took them. */
+    suspend fun agree() {
+        handler.await { sync_local_sourceQueries.agreeOnCopies() }
     }
 
     private companion object {

@@ -66,12 +66,32 @@ CREATE TABLE sync_local_source_copies(
     agreed_sha256 TEXT,
     -- Whether it was downloaded, and so may be deleted while the server has it; the person's own never is.
     downloaded INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was deleted from the account and is to be deleted here too, which waits while the storage is away.
+    goes INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(type, folder, path)
 );
 
 -- Every sync run looks for these.
 CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
 WHERE agreed_sha256 IS NOT sha256;
+
+CREATE INDEX idx_sync_local_source_copies_going ON sync_local_source_copies(type, folder) WHERE goes = 1;
+
+-- What each device of the account has of a title, as it told the others: one row per live `local.holding` record.
+CREATE TABLE sync_local_source_holdings(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Its DeviceId.
+    device INTEGER NOT NULL,
+    in_library INTEGER AS Boolean NOT NULL,
+    -- The files the person put there that the server has as well, and their bytes.
+    own_files INTEGER NOT NULL,
+    own_bytes INTEGER NOT NULL,
+    downloaded_files INTEGER NOT NULL,
+    downloaded_bytes INTEGER NOT NULL,
+    UNIQUE(type, folder, device)
+);
 
 -- Files that came from the server in part, each beside the place it is meant for, so that one nothing asks for any more
 -- is found and deleted.
@@ -146,7 +166,7 @@ FROM sync_local_source_titles
 WHERE record_key = :recordKey;
 
 fileOf:
-SELECT type, folder
+SELECT type, folder, path
 FROM sync_local_source_files
 WHERE record_key = :recordKey;
 
@@ -264,6 +284,7 @@ ON CONFLICT(type, folder, path) DO UPDATE SET
     modified_at = excluded.modified_at,
     -- A changed file is the person's own
     downloaded = downloaded AND sha256 = excluded.sha256,
+    goes = goes AND sha256 = excluded.sha256,
     sha256 = excluded.sha256,
     size = excluded.size;
 
@@ -329,6 +350,59 @@ forgetCopy:
 DELETE FROM sync_local_source_copies
 WHERE type = :type AND folder = :folder AND path = :path;
 
+-- The account deleted the file at the path, or the whole title: what was downloaded of it goes, and so do the files the
+-- person put here once they asked for that, but for those the server never had, or of a title kept only on this device.
+letDownloadGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND path = :path AND downloaded = 1;
+
+letDownloadsGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND downloaded = 1;
+
+letOwnGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND agreed_sha256 = sha256 AND NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_sending S
+    WHERE S.type = sync_local_source_copies.type AND S.folder = sync_local_source_copies.folder AND S.on_server = 0
+);
+
+-- With the account's gone, a download that stays is the only one there is.
+ownWhatStays:
+UPDATE sync_local_source_copies
+SET downloaded = 0
+WHERE type = :type AND folder = :folder AND path = :path AND goes = 0;
+
+keepAfterAll:
+UPDATE sync_local_source_copies
+SET goes = 0
+WHERE type = :type AND folder = :folder AND path = :path;
+
+goingCopies:
+SELECT *
+FROM sync_local_source_copies
+WHERE goes = 1
+ORDER BY type, folder, path;
+
+hasCopies:
+SELECT EXISTS(SELECT 1 FROM sync_local_source_copies WHERE type = :type AND folder = :folder);
+
+-- The files of the title with this content that aren't here, one of which another device may have moved a file to.
+filesNotHereLike:
+SELECT F.path
+FROM sync_local_source_files F
+WHERE F.type = :type AND F.folder = :folder AND F.sha256 = :sha256 AND F.is_picture_folder = :isPictureFolder
+AND NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_copies C
+    WHERE C.type = F.type AND C.folder = F.folder AND C.path = F.path
+)
+ORDER BY F.path;
+
 -- The file is to be read again, whatever its size and time say.
 readAgain:
 UPDATE sync_local_source_copies
@@ -383,6 +457,11 @@ INSERT INTO sync_local_source_sending(type, folder, keeps_files)
 VALUES (:type, :folder, :keeps)
 ON CONFLICT(type, folder) DO UPDATE SET keeps_files = excluded.keeps_files;
 
+-- Once nothing of the title is left: one of the same name is another title.
+forgetChoices:
+DELETE FROM sync_local_source_sending
+WHERE type = :type AND folder = :folder;
+
 titlesKeepingFiles:
 SELECT type, folder
 FROM sync_local_source_sending
@@ -429,6 +508,11 @@ serverSize:
 SELECT
     (SELECT count(*) FROM sync_local_source_titles) AS titles,
     (SELECT coalesce(sum(size), 0) FROM sync_local_source_files WHERE sender IS NULL) AS bytes;
+
+serverSizeOf:
+SELECT count(*) AS files, sum(size) AS bytes
+FROM sync_local_source_files
+WHERE type = :type AND folder = :folder AND sender IS NULL;
 
 -- The titles with files here that no device has finished sending, with how many those are and their bytes.
 unsentTitles:
@@ -494,14 +578,69 @@ noteNews:
 INSERT OR IGNORE INTO sync_local_source_news(type, folder, path)
 VALUES (:type, :folder, :path);
 
+-- Not of a title some of whose files are still to be deleted, which would be listed as it was.
 news:
-SELECT type, folder, path
-FROM sync_local_source_news
-ORDER BY type, folder, path;
+SELECT N.type, N.folder, N.path
+FROM sync_local_source_news N
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_copies C
+    WHERE C.type = N.type AND C.folder = N.folder AND C.goes = 1
+)
+ORDER BY N.type, N.folder, N.path;
 
 forgetNews:
 DELETE FROM sync_local_source_news
 WHERE type = :type AND folder = :folder AND path = :path;
+
+putHolding:
+INSERT INTO sync_local_source_holdings(
+    record_key, type, folder, device, in_library, own_files, own_bytes, downloaded_files, downloaded_bytes
+)
+VALUES (
+    :recordKey, :type, :folder, :device, :inLibrary, :ownFiles, :ownBytes, :downloadedFiles, :downloadedBytes
+)
+ON CONFLICT(record_key) DO UPDATE SET
+    in_library = excluded.in_library,
+    own_files = excluded.own_files,
+    own_bytes = excluded.own_bytes,
+    downloaded_files = excluded.downloaded_files,
+    downloaded_bytes = excluded.downloaded_bytes;
+
+deleteHolding:
+DELETE FROM sync_local_source_holdings
+WHERE record_key = :recordKey;
+
+holdings:
+SELECT *
+FROM sync_local_source_holdings
+WHERE type = :type AND folder = :folder
+ORDER BY device;
+
+holdingsOfDevice:
+SELECT *
+FROM sync_local_source_holdings
+WHERE device = :device
+ORDER BY type, folder;
+
+titles:
+SELECT type, folder
+FROM sync_local_source_titles
+ORDER BY type, folder;
+
+-- What is here of the titles the account keeps, for this device's own holdings: its own files apart from the downloaded
+-- ones. Files of a title the person keeps only on this device are none of the account's.
+filesHeld:
+SELECT C.type, C.folder, C.downloaded, count(*) AS files, sum(C.size) AS bytes
+FROM sync_local_source_copies C
+JOIN sync_local_source_titles T ON T.type = C.type AND T.folder = C.folder
+WHERE C.agreed_sha256 = C.sha256 AND C.goes = 0 AND (C.downloaded = 1 OR NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_sending S
+    WHERE S.type = C.type AND S.folder = C.folder AND S.on_server = 0
+))
+GROUP BY C.type, C.folder, C.downloaded
+ORDER BY C.type, C.folder;
 
 entriesOf:
 SELECT Entry._id
@@ -519,6 +658,9 @@ DELETE FROM sync_local_source_files;
 
 clearCopies:
 DELETE FROM sync_local_source_copies;
+
+clearHoldings:
+DELETE FROM sync_local_source_holdings;
 
 clearNews:
 DELETE FROM sync_local_source_news;

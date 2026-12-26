@@ -39,15 +39,20 @@ import app.katari.sync.client.identity.SyncedEntries
 import app.katari.sync.client.libraryupdate.OtherDeviceLibraryUpdates
 import app.katari.sync.client.localsource.LocalLibraryTitles
 import app.katari.sync.client.localsource.LocalTitleChoices
+import app.katari.sync.client.localsource.LocalTitleDeletion
+import app.katari.sync.client.localsource.LocalTitleLibrary
+import app.katari.sync.client.localsource.LocalTitleUpkeep
 import app.katari.sync.client.localsource.check.LocalFileRecords
 import app.katari.sync.client.localsource.check.LocalTitleCheck
 import app.katari.sync.client.localsource.check.LocalTitleInsides
+import app.katari.sync.client.localsource.download.LocalFileDeletions
 import app.katari.sync.client.localsource.download.LocalFileDownloads
 import app.katari.sync.client.localsource.download.LocalFileLocks
 import app.katari.sync.client.localsource.download.LocalFileParts
 import app.katari.sync.client.localsource.download.LocalFileRemoval
 import app.katari.sync.client.localsource.download.LocalFileUpdates
 import app.katari.sync.client.localsource.file.LocalFileContents
+import app.katari.sync.client.localsource.holding.LocalTitleHoldings
 import app.katari.sync.client.localsource.keep.KeptTitlesJoining
 import app.katari.sync.client.localsource.news.LocalTitleNews
 import app.katari.sync.client.localsource.row.LocalTitleRows
@@ -88,6 +93,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
+import tachiyomi.source.local.server.LocalTitleKey
 import java.io.File
 import java.io.IOException
 import java.util.Collections
@@ -247,6 +253,24 @@ internal class SyncingTestDevice(
     val localDownloads =
         LocalFileDownloads(local.handler, folders.storage, folders.fileSystem, fileParts, fileLocks)
     val localRemoval = LocalFileRemoval(local.handler, folders.fileSystem, fileParts, fileLocks)
+    val localDeletions = LocalFileDeletions(
+        local.handler,
+        folders.storage,
+        folders.fileSystem,
+        localDownloads,
+        fileParts,
+        fileLocks,
+    )
+    private val holdings =
+        LocalTitleHoldings(local.handler, libraryTitles, deviceChoices, connection, local.writing, runs)
+    val titleDeletion = LocalTitleDeletion(local.handler, holdings, local.writing, runs)
+
+    /** Takes in every title, and lets it go again. */
+    private val titleLibrary = object : LocalTitleLibrary {
+        override suspend fun add(title: LocalTitleKey, profileUuid: String) = true
+
+        override suspend fun remove(title: LocalTitleKey) = Unit
+    }
     private val titleCheck = LocalTitleCheck(
         local.handler,
         lazyOf(folders),
@@ -293,19 +317,23 @@ internal class SyncingTestDevice(
         fileRule,
         DeviceListFollowing(deviceChanges, account),
         disconnection,
-        LocalTitleSending(
-            local.handler,
-            libraryTitles,
-            titleCheck,
-            localUploads,
-            connection,
-            fileRule,
-            runs,
-            localProgress,
+        LocalTitleUpkeep(
+            LocalTitleSending(
+                local.handler,
+                libraryTitles,
+                titleCheck,
+                localUploads,
+                connection,
+                fileRule,
+                runs,
+                localProgress,
+            ),
+            LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, fileRule),
+            localDeletions,
+            LocalTitleNews(local.handler, folders.fileSystem, titleLibrary) { emptySet() },
+            KeptTitlesJoining(local.handler, preferences, titleLibrary),
+            holdings,
         ),
-        LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, fileRule),
-        LocalTitleNews(local.handler) { emptySet() },
-        KeptTitlesJoining(local.handler, preferences) { _, _ -> true },
         localProgress,
         network,
     )

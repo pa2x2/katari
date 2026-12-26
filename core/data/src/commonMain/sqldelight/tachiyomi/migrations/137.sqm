@@ -63,12 +63,32 @@ CREATE TABLE sync_local_source_copies(
     agreed_sha256 TEXT,
     -- Whether it was downloaded, and so may be deleted while the server has it; the person's own never is.
     downloaded INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was deleted from the account and is to be deleted here too, which waits while the storage is away.
+    goes INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(type, folder, path)
 );
 
 -- Every sync run looks for these.
 CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
 WHERE agreed_sha256 IS NOT sha256;
+
+CREATE INDEX idx_sync_local_source_copies_going ON sync_local_source_copies(type, folder) WHERE goes = 1;
+
+-- What each device of the account has of a title, as it told the others: one row per live `local.holding` record.
+CREATE TABLE sync_local_source_holdings(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Its DeviceId.
+    device INTEGER NOT NULL,
+    in_library INTEGER AS Boolean NOT NULL,
+    -- The files the person put there that the server has as well, and their bytes.
+    own_files INTEGER NOT NULL,
+    own_bytes INTEGER NOT NULL,
+    downloaded_files INTEGER NOT NULL,
+    downloaded_bytes INTEGER NOT NULL,
+    UNIQUE(type, folder, device)
+);
 
 -- Files that came from the server in part, each beside the place it is meant for, so that one nothing asks for any more
 -- is found and deleted.

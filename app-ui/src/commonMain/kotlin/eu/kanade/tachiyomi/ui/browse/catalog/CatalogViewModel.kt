@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.InvalidatingPagingSourceFactory
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -217,6 +218,10 @@ class CatalogViewModel(
     /** Null where titles join the library one by one. A sync server can hold more of them than anyone adds so. */
     val selection: CatalogSelection? = if (localTitles != null) CatalogSelection() else null
 
+    /** Where the pages of the listing shown now come from, to have them read again. */
+    @Volatile
+    private var listedPages: InvalidatingPagingSourceFactory<Long, CatalogListItem>? = null
+
     private val _events = Channel<Event>(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
 
@@ -227,6 +232,9 @@ class CatalogViewModel(
             EntryImmersiveSourceAvailability.Available
 
     init {
+        if (localTitles != null) {
+            viewModelScope.launchIO { localTitles.gone.collect { listedPages?.invalidate() } }
+        }
         if (catalogSource == null) {
             state.update { it.copy(filterState = FilterUiState.Unavailable) }
         } else {
@@ -260,11 +268,10 @@ class CatalogViewModel(
             if (catalogSource == null || listing == null) {
                 emptyFlow()
             } else {
-                Pager(PagingConfig(pageSize = 25)) {
-                    entryCatalogueFeature.paging(
-                        EntryCatalogueBrowseRequest(sourceId, listing.toFeatureListing()),
-                    )
-                }.flow.map { pagingData ->
+                val request = EntryCatalogueBrowseRequest(sourceId, listing.toFeatureListing())
+                val pages = InvalidatingPagingSourceFactory { entryCatalogueFeature.paging(request) }
+                listedPages = pages
+                Pager(PagingConfig(pageSize = 25), pagingSourceFactory = pages).flow.map { pagingData ->
                     pagingData.map<CatalogListItem, StateFlow<CatalogListItem?>> { item ->
                         val entryItem = item as CatalogListItem.EntryItem
                         catalogItemStore.seed(entryItem)

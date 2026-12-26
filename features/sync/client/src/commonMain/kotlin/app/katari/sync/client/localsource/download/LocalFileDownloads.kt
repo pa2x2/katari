@@ -1,12 +1,15 @@
 package app.katari.sync.client.localsource.download
 
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.localtitle.file.namesInPath
 import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.file.describes
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -39,7 +42,7 @@ class LocalFileDownloads(
             if (file.sender != null) throw ServerFileException(ServerFileProblem.NOT_SENT_YET)
             val folder = folderFor(title, path)
             if (folder.findFile(file.name) != null) return@withLock
-            if (!folder.takes(file.name)) throw ServerFileException(ServerFileProblem.NAME_NOT_ALLOWED)
+            if (!folder.takesName(file.name)) throw ServerFileException(ServerFileProblem.NAME_NOT_ALLOWED)
             val part = parts.bring(id, file, folder, onProgress)
             // The person may have put one there meanwhile
             if (folder.findFile(file.name) == null) {
@@ -65,11 +68,7 @@ class LocalFileDownloads(
             val here = fileSystem.findFile(directory, path) ?: return@withLock
             fun isUnchanged() = copy.describes(LocalTitleFile.of(here, path, copy.is_picture_folder))
             if (!isUnchanged()) return@withLock
-            val folder = if ('/' in path) {
-                fileSystem.findFile(directory, path.substringBeforeLast('/')) ?: return@withLock
-            } else {
-                directory
-            }
+            val folder = fileSystem.folderOf(directory, path) ?: return@withLock
             val part = parts.bring(title, file, folder, onProgress = {})
             if (isUnchanged()) {
                 if (!here.delete()) throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
@@ -80,8 +79,34 @@ class LocalFileDownloads(
         }
     }
 
+    /**
+     * Puts [here], a download whose file another device moved in the folder of [title], at its [path] now, which spares
+     * downloading it again. Returns false where it can't be there.
+     */
+    suspend fun move(title: LocalTitleKey, here: StorageFile, path: String): Boolean = withContext(Dispatchers.IO) {
+        val id = LocalTitleId(title)
+        locks.withLock(id, path) {
+            val file = handler.awaitOneOrNull { sync_local_sourceQueries.file(id.type, id.folder, path) }
+                ?: return@withLock false
+            val folder = try {
+                folderFor(title, path)
+            } catch (e: ServerFileException) {
+                logcat(LogPriority.WARN, e) { "A file of a local title can't be where another device moved it" }
+                return@withLock false
+            }
+            if (folder.findFile(file.name) != null || !folder.takesName(file.name)) return@withLock false
+            val placed = here.moveTo(folder, file.name) ?: return@withLock false
+            noteDownload(id, file, placed, isDownload = true)
+            true
+        }
+    }
+
     private suspend fun put(title: LocalTitleId, file: FileRow, part: StorageFile, isDownload: Boolean) {
         val placed = part.renameTo(file.name) ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
+        noteDownload(title, file, placed, isDownload)
+    }
+
+    private suspend fun noteDownload(title: LocalTitleId, file: FileRow, placed: StorageFile, isDownload: Boolean) {
         val here = LocalTitleFile.of(placed, file.path, file.is_picture_folder)
         handler.await(inTransaction = true) {
             sync_local_sourceQueries.putDownloaded(
@@ -96,6 +121,10 @@ class LocalFileDownloads(
                 downloaded = isDownload,
             )
             sync_local_sourceQueries.forgetPart(title.type, title.folder, file.path)
+            // Deleted from the account while it came
+            if (!sync_local_sourceQueries.fileExists(title.type, title.folder, file.path).awaitAsOne()) {
+                sync_local_sourceQueries.letDownloadGo(title.type, title.folder, file.path)
+            }
         }
     }
 
@@ -115,7 +144,7 @@ class LocalFileDownloads(
         // Android's storage gives a folder another name where it can't have this one
         if (made != null && made.listFiles()?.isEmpty() == true) made.delete()
         throw ServerFileException(
-            if (name.any { it in OFTEN_REFUSED }) {
+            if (name.any { it in OFTEN_REFUSED_IN_NAMES }) {
                 ServerFileProblem.NAME_NOT_ALLOWED
             } else {
                 ServerFileProblem.STORAGE_UNAVAILABLE
@@ -123,17 +152,5 @@ class LocalFileDownloads(
         )
     }
 
-    /** Whether the storage can hold a file called [name], found out before gigabytes came for nothing. */
-    private fun StorageFile.takes(name: String): Boolean {
-        if (name.none { it in OFTEN_REFUSED }) return true
-        val made = createFile(name)
-        return (made != null && findFile(name) != null).also { made?.delete() }
-    }
-
     private val FileRow.name: String get() = path.substringAfterLast('/')
-
-    private companion object {
-        /** What names on Android and on cards made for it can't hold, but those on other systems do. */
-        const val OFTEN_REFUSED = "\"*:<>?\\|"
-    }
 }

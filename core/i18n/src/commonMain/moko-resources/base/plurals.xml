@@ -839,6 +839,19 @@
         <item quantity="one">%1$d of %2$d file</item>
         <item quantity="other">%1$d of %2$d files</item>
     </plurals>
+    <plurals name="files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <!-- Files of a title a device has: those copied there from the server, and those it brought itself -->
+    <plurals name="sync_local_title_downloaded_files">
+        <item quantity="one">%d downloaded file</item>
+        <item quantity="other">%d downloaded files</item>
+    </plurals>
+    <plurals name="sync_local_title_added_files">
+        <item quantity="one">%d file it added</item>
+        <item quantity="other">%d files it added</item>
+    </plurals>
     <plurals name="sync_local_files_free_up_text">
         <item quantity="one">%1$d downloaded file is deleted from this device. The server keeps it, and your own files stay.</item>
         <item quantity="other">%1$d downloaded files are deleted from this device. The server keeps them, and your own files stay.</item>

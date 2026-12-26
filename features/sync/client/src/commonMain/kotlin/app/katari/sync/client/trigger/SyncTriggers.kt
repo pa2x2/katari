@@ -9,11 +9,8 @@ import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.handoff.EntryHandOff
-import app.katari.sync.client.localsource.download.LocalFileUpdates
-import app.katari.sync.client.localsource.keep.KeptTitlesJoining
-import app.katari.sync.client.localsource.news.LocalTitleNews
+import app.katari.sync.client.localsource.LocalTitleUpkeep
 import app.katari.sync.client.localsource.send.LocalSendingProgress
-import app.katari.sync.client.localsource.send.LocalTitleSending
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
@@ -66,9 +63,7 @@ import kotlin.time.Duration.Companion.minutes
  *   progress and goes on when the app leaves the front.
  * - A run that left work, or couldn't read the device's token ([SyncOutcome.leavesWork]): the platform's retry work
  *   ([SyncBackgroundWork.retry]), which backs off while runs keep leaving it.
- * - Files of local titles: beside the runs, while the device syncs them, those sent from here ([LocalTitleSending]) and
- *   the ones here that another device changed ([LocalFileUpdates]). The app hears of the titles that changed
- *   ([LocalTitleNews]), and its library gets every title while this device keeps them all ([KeptTitlesJoining]).
+ * - Files of local titles, beside the runs while the device syncs them ([LocalTitleUpkeep]).
  * - Syncing stopped in a way the server may end, such as a disabled account or a protocol version mismatch
  *   ([app.katari.sync.client.connection.SyncStop.checksAgain]): a run once a day while the app is open, besides the
  *   one each time it comes to the front.
@@ -93,10 +88,7 @@ class SyncTriggers(
     private val fileRule: FileTransferRule,
     private val deviceList: DeviceListFollowing,
     private val disconnection: Disconnection,
-    private val localTitles: LocalTitleSending,
-    private val localUpdates: LocalFileUpdates,
-    private val localNews: LocalTitleNews,
-    private val keptTitles: KeptTitlesJoining,
+    private val localTitles: LocalTitleUpkeep,
     private val localProgress: LocalSendingProgress,
     private val network: NetworkConnectivity,
 ) {
@@ -194,9 +186,6 @@ class SyncTriggers(
 
     private suspend fun moveLocalTitles() = coroutineScope {
         launch { localTitles.follow() }
-        launch { localUpdates.follow() }
-        launch { localNews.follow() }
-        launch { keptTitles.follow() }
         localProgress.changes()
             .map { it.totalBytes - it.sentBytes > LONG_SENDING }
             .distinctUntilChanged()

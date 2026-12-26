@@ -25,12 +25,12 @@ class LocalFileRemoval(
         val directory = fileSystem.getTitleDirectory(title.type, title.folder) ?: return@withContext
         paths.forEach { path ->
             locks.withLock(id, path) {
-                val folder = directory.folderOf(path) ?: return@withLock
+                val folder = fileSystem.folderOf(directory, path) ?: return@withLock
                 parts.forget(id, path, folder)
                 delete(id, path, folder)
             }
         }
-        deleteEmptyFolders(directory, paths)
+        fileSystem.deleteEmptyFolders(directory, paths)
     }
 
     private suspend fun delete(title: LocalTitleId, path: String, folder: StorageFile) {
@@ -47,22 +47,4 @@ class LocalFileRemoval(
         }
         if (isGone) handler.await { sync_local_sourceQueries.forgetCopy(title.type, title.folder, path) }
     }
-
-    /** Takes away the folders that held nothing but what was deleted, that of the title itself last. */
-    private fun deleteEmptyFolders(directory: StorageFile, paths: Collection<String>) {
-        paths.flatMap { path -> generateSequence(path.parent) { it.parent } }
-            .distinct()
-            .sortedByDescending { it.count { char -> char == '/' } }
-            .forEach { path -> fileSystem.findFile(directory, path)?.deleteIfEmpty() }
-        directory.deleteIfEmpty()
-    }
-
-    private fun StorageFile.deleteIfEmpty() {
-        if (listFiles()?.isEmpty() == true) delete()
-    }
-
-    private fun StorageFile.folderOf(path: String): StorageFile? =
-        path.parent?.let { fileSystem.findFile(this, it) } ?: takeIf { path.parent == null }
-
-    private val String.parent: String? get() = substringBeforeLast('/', missingDelimiterValue = "").ifEmpty { null }
 }

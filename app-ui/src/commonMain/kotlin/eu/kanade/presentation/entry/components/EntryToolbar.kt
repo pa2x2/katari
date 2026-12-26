@@ -11,14 +11,11 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.Label
 import app.katari.icons.materialsymbols.rounded.Check
-import app.katari.icons.materialsymbols.rounded.CloudDone
-import app.katari.icons.materialsymbols.rounded.CloudDownload
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.EditNote
 import app.katari.icons.materialsymbols.rounded.FilterList
-import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.icons.materialsymbols.rounded.Share
@@ -29,8 +26,7 @@ import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
-import app.katari.sync.ui.localsource.TitleFilesKept
-import app.katari.sync.ui.localsource.TitleServerChoice
+import app.katari.sync.ui.localsource.LocalTitleMenu
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -52,8 +48,7 @@ fun EntryToolbar(
     onClickRefresh: () -> Unit,
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
-    serverChoice: TitleServerChoice?,
-    filesKept: TitleFilesKept?,
+    localTitle: LocalTitleMenu?,
     modifier: Modifier = Modifier,
     entryType: EntryType? = null,
     hasFilters: Boolean = false,
@@ -218,37 +213,7 @@ fun EntryToolbar(
                             ),
                         )
                     }
-                    if (serverChoice != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.sync_local_title_keep_on_server),
-                                onClick = serverChoice.onKeepOnServer,
-                                icon = MaterialSymbols.Rounded.CloudDone,
-                                group = 3,
-                                selected = serverChoice.keepsOnServer,
-                            ),
-                        )
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.sync_local_title_keep_here),
-                                onClick = serverChoice.onKeepHere,
-                                icon = MaterialSymbols.Rounded.Lock,
-                                group = 3,
-                                selected = !serverChoice.keepsOnServer,
-                            ),
-                        )
-                    }
-                    if (filesKept != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.sync_local_title_keep_files),
-                                onClick = { filesKept.onChange(!filesKept.keepsFiles) },
-                                icon = MaterialSymbols.Rounded.CloudDownload,
-                                group = 3,
-                                selected = filesKept.keepsFiles,
-                            ),
-                        )
-                    }
+                    localTitle?.let { addAll(it.actions(group = 3)) }
                     if (onClickShare != null) {
                         add(
                             AppBar.OverflowAction(

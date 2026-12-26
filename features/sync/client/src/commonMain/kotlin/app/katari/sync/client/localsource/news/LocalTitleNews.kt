@@ -1,16 +1,22 @@
 package app.katari.sync.client.localsource.news
 
+import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.katari.localtitle.file.isHiddenFile
 import app.katari.sync.client.kind.localtitle.LocalTitleId
+import app.katari.sync.client.localsource.LocalTitleLibrary
 import app.katari.sync.data.Sync_local_source_news
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Multibinds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.source.local.io.LocalSourceFileSystem
 
 /** What another device changed about a title of the local source that is among the entries here. */
 data class ChangedLocalTitle(
@@ -33,12 +39,15 @@ interface ChangedLocalTitleBindings {
 }
 
 /**
- * Tells the app of the titles other devices changed. What it was told of is forgotten only then, so a change that came
- * while the app was about to close is told when it runs again.
+ * Tells the app of the titles other devices changed, and takes those out of its libraries of which nothing is left. What
+ * it was told of is forgotten only then, so a change that came while the app was about to close is told when it runs
+ * again.
  */
 @Inject
 class LocalTitleNews(
     private val handler: DatabaseHandler,
+    private val fileSystem: LocalSourceFileSystem,
+    private val library: LocalTitleLibrary,
     private val listeners: () -> Set<ChangedLocalTitleListener>,
 ) {
     /** Goes on until cancelled. */
@@ -50,7 +59,10 @@ class LocalTitleNews(
 
     private suspend fun tell(title: LocalTitleId, news: List<Sync_local_source_news>) {
         val entryIds = handler.awaitList { sync_local_sourceQueries.entriesOf(title.type, title.folder) }
-        if (entryIds.isNotEmpty()) {
+        if (isGone(title)) {
+            title.key?.let { library.remove(it) }
+            handler.await { sync_local_sourceQueries.forgetChoices(title.type, title.folder) }
+        } else if (entryIds.isNotEmpty()) {
             val changed = ChangedLocalTitle(entryIds, news.mapNotNullTo(HashSet()) { it.path.ifEmpty { null } })
             listeners().forEach { listener ->
                 try {
@@ -64,6 +76,20 @@ class LocalTitleNews(
         }
         handler.await(inTransaction = true) {
             news.forEach { sync_local_sourceQueries.forgetNews(it.type, it.folder, it.path) }
+        }
+    }
+
+    /** Whether the account doesn't have [title] and nothing of it is here, not even on a card that was taken out. */
+    private suspend fun isGone(title: LocalTitleId): Boolean {
+        val type = title.entryType ?: return false
+        val isKnown = handler.await {
+            sync_local_sourceQueries.titleExists(title.type, title.folder).awaitAsOne() ||
+                sync_local_sourceQueries.hasCopies(title.type, title.folder).awaitAsOne()
+        }
+        if (isKnown) return false
+        return withContext(Dispatchers.IO) {
+            fileSystem.getTitleDirectory(type, title.folder)?.listFiles().orEmpty()
+                .none { !isHiddenFile(it.name.orEmpty()) }
         }
     }
 }

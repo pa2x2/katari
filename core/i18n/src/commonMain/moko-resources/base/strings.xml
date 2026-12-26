@@ -3824,6 +3824,19 @@
     <string name="sync_local_title_take_off_title">Take “%1$s” off the server?</string>
     <string name="sync_local_title_take_off_text">Your other devices can no longer download it, and copies they downloaded are removed. The files on this device stay.</string>
     <string name="sync_local_title_take_off">Take off</string>
+    <string name="sync_local_title_delete">Delete from server</string>
+    <!-- %1$s is a title; under it a row each for the server and every device that has some of it -->
+    <string name="sync_local_title_delete_title">Delete “%1$s” from the server?</string>
+    <!-- What becomes of the files a row names: gone, or left on another device or this one -->
+    <string name="sync_local_title_files_deleted">Deleted</string>
+    <string name="sync_local_title_files_stay_there">Stays there</string>
+    <string name="sync_local_title_files_stay_here">Stays here</string>
+    <!-- What becomes of a title in the library of a device that has no files of it -->
+    <string name="sync_local_title_taken_out">Taken out</string>
+    <string name="sync_local_title_delete_own">Also delete the files devices added</string>
+    <string name="sync_local_title_delete_own_off">Nothing is left anywhere then.</string>
+    <string name="sync_local_title_delete_nothing_left">No copy is left. This can\'t be undone.</string>
+    <string name="sync_local_title_delete_everywhere">Delete everywhere</string>
     <string name="sync_stop_title">Stop syncing?</string>
     <string name="sync_stop_text">This device keeps its library and settings and stops getting changes; turning sync on again starts with a first sync. To stop briefly, pause instead.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>

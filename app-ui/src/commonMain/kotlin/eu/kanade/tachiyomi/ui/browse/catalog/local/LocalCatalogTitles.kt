@@ -21,6 +21,9 @@ class LocalCatalogTitles(private val places: LocalTitlePlaces, private val prefe
         shown.takeIf { titles.isNotEmpty() }
     }.distinctUntilChanged()
 
+    /** Emits when a title the list may still show was deleted from the server and from this device. */
+    val gone: Flow<Unit> get() = places.gone
+
     fun show(shown: LocalTitlesShown) {
         chosen.value = shown
     }

@@ -22,6 +22,11 @@ data class LocalTitlePayload(
     @ProtoNumber(3) val cover: Stamped<SyncedFile?>,
     /** What the files say about the title inside, as [app.katari.localtitle.details.LocalTitleDetails] in JSON. */
     @ProtoNumber(4) val inside: Stamped<String?>,
+    /**
+     * Set as the title is deleted, for the tombstone to hold: devices then also delete the files the person put there,
+     * rather than only what was downloaded.
+     */
+    @ProtoNumber(5) val deletesOwnFiles: Boolean = false,
 )
 
 /** One file in a title's folder, or the folder of pictures that is one of its chapters. */

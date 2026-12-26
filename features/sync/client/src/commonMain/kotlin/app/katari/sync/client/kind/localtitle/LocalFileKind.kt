@@ -83,6 +83,7 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(
             sender = content.sender?.value,
             heardAt = Clock.System.now().toEpochMilliseconds(),
         )
+        queries.keepAfterAll(title.type, title.folder, payload.path)
         writes.takeInEntriesOf(title, cause = key)
         if (!isUnchanged) writes.localTitleChanged(title, newFile = payload.path.takeIf { before == null })
         return ApplyOutcome.Applied(null)
@@ -90,7 +91,11 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(
 
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
         val queries = writes.database.sync_local_sourceQueries
-        queries.fileOf(key).awaitAsOneOrNull()?.let { writes.localTitleChanged(LocalTitleId(it.type, it.folder)) }
+        queries.fileOf(key).awaitAsOneOrNull()?.let { file ->
+            if (writes.isArriving) queries.letDownloadGo(file.type, file.folder, file.path)
+            queries.ownWhatStays(file.type, file.folder, file.path)
+            writes.localTitleChanged(LocalTitleId(file.type, file.folder))
+        }
         queries.deleteFile(key)
         return ApplyOutcome.Applied(null)
     }

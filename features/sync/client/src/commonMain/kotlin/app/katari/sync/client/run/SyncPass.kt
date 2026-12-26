@@ -376,6 +376,7 @@ class SyncPass(
                 }
             }
         }
+        localRows.agree()
         val filesMoved = moveFiles(client)
         // A change still waiting waits for nothing a later run lacks when the server kept refusing it as stale, or when
         // files may move, as one naming a file whose bytes changed while they were uploaded
@@ -438,8 +439,9 @@ class SyncPass(
 
     /**
      * Turns the settings and files heard and the outbox into changes ready to send, and takes in what the account holds
-     * of local titles that got rows here ([LocalTitleRows]), which only reads and writes the local database. Only a ready device does: one still in its first sync keeps its edits in the outbox until its
-     * profiles are paired with the account's, which can change the keys they are recorded under (D066).
+     * of local titles that got rows here ([LocalTitleRows]), which only reads and writes the local database. Only a
+     * ready device does: one still in its first sync keeps its edits in the outbox until its profiles are paired with
+     * the account's, which can change the keys they are recorded under (D066).
      */
     private suspend fun record() {
         settings.flush()

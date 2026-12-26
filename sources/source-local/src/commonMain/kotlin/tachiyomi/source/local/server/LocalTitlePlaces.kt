@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -46,6 +47,14 @@ class LocalTitlePlaces(
 
     private val reading = Mutex()
     private val read = MutableStateFlow<Map<LocalTitleKey, LocalTitlePlace>?>(null)
+
+    /** Titles the server doesn't have any more whose folder is still here, which may be about to go too. */
+    private var leaving = emptySet<LocalTitleKey>()
+
+    private val _gone = MutableSharedFlow<Unit>()
+
+    /** Emits when nothing was left of a title the server had, neither there nor here. */
+    val gone: Flow<Unit> = _gone.asSharedFlow()
 
     /** The titles the server has; empty until they were first looked at. */
     val titles: Map<LocalTitleKey, LocalTitlePlace> get() = read.value.orEmpty()
@@ -102,9 +111,11 @@ class LocalTitlePlaces(
             val outdated = synchronized(outdated) { outdated.toSet().also { outdated.clear() } }
             val before = titles.takeUnless { null in outdated }.orEmpty() - outdated.filterNotNull().toSet()
             val listed = server.list()
-            val folders = listed.mapTo(HashSet()) { it.key.type }.associateWith { type ->
+            val left = leaving + titles.keys - listed.mapTo(HashSet()) { it.key }
+            val folders = (listed.map { it.key.type } + left.map { it.type }).distinct().associateWith { type ->
                 fileSystem.getContents(type).titleDirectories.associateBy { it.name }
             }
+            leaving = left.filterTo(HashSet()) { it.folder in folders.getValue(it.type) }
             read.value = listed.associate { title ->
                 val directory = folders.getValue(title.key.type)[title.key.folder]
                 val known = before[title.key]
@@ -112,6 +123,7 @@ class LocalTitlePlaces(
                     known.keptBy == title.keptBy && known.hasFilesHere == (directory != null)
                 title.key to if (isUnchanged) known else placeOf(title, directory)
             }
+            if (leaving.size < left.size) _gone.emit(Unit)
         }
     }
 
