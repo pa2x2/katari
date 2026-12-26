@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/chip/Chips.kt
+  s_2b601d4c715960::t_52b9c71577161b 368,370-372,374-375
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6ffe6e0d0e65b7605eaa52771642dcb4bec7bc1",
+  "prompts": {},
+  "sessions": {
+    "s_2b601d4c715960": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57c2eca0-b012-4d90-8f8b-b866a4c6568e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
