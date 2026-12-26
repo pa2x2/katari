@@ -1,0 +1,59 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigScreen.kt
+  s_30b94e473dc637::t_2fc207c188118d 85,120,126
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigViewModel.kt
+  s_30b94e473dc637::t_91de4e92e24a4b 6,8,31,38,47,55,83-84,97-105,228
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/SourceMigrationCandidateDiscovery.kt
+  s_30b94e473dc637::t_bfb0d252666971 52
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/SourceMigrationCandidateRanker.kt
+  s_30b94e473dc637::t_f62f6619901966 40-47,55
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/SourceMigrationDiscoveryRunner.kt
+  s_30b94e473dc637::t_45e6c2aa372bdd 160,274
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/model/SourceMigrationDiscovery.kt
+  s_30b94e473dc637::t_34f1592b5e8740 13-14
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/extension/ExtensionSeriesMover.kt
+  s_30b94e473dc637::t_6a27e9fd505b11 100-101
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/entry/MigrateEntriesViewModel.kt
+  s_30b94e473dc637::t_d23de214819c05 92,94,131-132,139,168-170,173-175,177-180,265-267,293
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/entry/components/MigrateEntrySelectionGroup.kt
+  s_30b94e473dc637::t_cfc36396ff984e 35,76,79-80,83-85,154-185,213,230
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/entry/models/MigrationEntrySelection.kt
+  s_30b94e473dc637::t_a1469e0ab4cfe9 24-30,45-47
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/sources/MigrateSourceViewModel.kt
+  s_30b94e473dc637::t_50c7d9f8859990 68-69,72
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_30b94e473dc637::t_01105a4a91c490 3443-3444
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeMigrationFeature.kt
+  s_30b94e473dc637::t_0e87f44330c656 20-22
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/migration/EntryMigrationFeature.kt
+  s_30b94e473dc637::t_ac42bf11fcd7c6 21-27
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/migration/EntryMigrationResults.kt
+  s_30b94e473dc637::t_9dd99b9db825e5 39-43
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeLibraryLifecycleCoordinator.kt
+  s_30b94e473dc637::t_46122aab30c88c 7,62,64
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeMigrationCoordinator.kt
+  s_30b94e473dc637::t_10fbdecbd453b6 9,107-111
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/source/EntryMergeSourceGroups.kt
+  s_30b94e473dc637::t_b15a08104d450f 51-64
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/migration/DefaultEntryMigrationFeature.kt
+  s_30b94e473dc637::t_50f57478395bc9 74-76,197,201-212
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/merge/EntryMergeMigrationLockingRootsTest.kt
+  s_30b94e473dc637::t_e83cdda4bfc731 1-49
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/migration/EntryMigrationFeatureTest.kt
+  s_30b94e473dc637::t_b4c0012e0f277f 178-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d7ae7de483b572f9dbbbb8986464fcf13acecdd",
+  "prompts": {},
+  "sessions": {
+    "s_30b94e473dc637": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "969d17ed-6e74-409f-af8b-7b94d56b54aa",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
