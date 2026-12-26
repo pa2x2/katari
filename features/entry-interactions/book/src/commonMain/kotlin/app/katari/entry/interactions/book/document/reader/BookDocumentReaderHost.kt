@@ -15,7 +15,7 @@ internal class BookDocumentReaderHost(
     /** What the chapter's web menu offers, which leaves out what the platform can't do, such as sharing on desktop. */
     val webViewActions: List<EntryChildWebViewAction>,
     /** Shows a short message about what the reader just did, outside its own snackbars. */
-    val showMessage: (String) -> Unit,
+    val showMessage: (message: String, long: Boolean) -> Unit,
     val onClose: () -> Unit,
     /** Leaves the reader for the details page of the title it shows. */
     val onOpenEntry: () -> Unit,

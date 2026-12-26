@@ -109,7 +109,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                 is MangaReaderNotice.Resource -> messages.show(notice.message)
                 is MangaReaderNotice.Text -> messages.show(
                     message = notice.message,
-                    long = notice.onRetry != null,
+                    long = true,
                     action = notice.fix?.let(sourceFixer::action)?.let { fix ->
                         MessageAction(fix.label) {
                             controller.moveAfterFix = notice.onRetry

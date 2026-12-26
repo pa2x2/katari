@@ -43,6 +43,7 @@ fun CatalogScreenEventsEffect(
                         event.memberTitle,
                         event.mergedEntryTitle,
                     ),
+                    duration = SnackbarDuration.Long,
                 )
                 is CatalogViewModel.Event.FeedAdded -> {
                     val onAdded = feedAdded

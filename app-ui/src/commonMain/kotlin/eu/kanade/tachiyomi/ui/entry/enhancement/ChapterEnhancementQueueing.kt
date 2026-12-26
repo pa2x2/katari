@@ -31,8 +31,8 @@ class ChapterEnhancementQueueing(
                     host.queued(ready, feature, MR.plurals.chapter_enhancement_queued)
                 }
                 preparations.values.any { it == EntryEnhancePreparation.NeedsSetup } ->
-                    host.showMessage(MR.strings.chapter_enhancement_setup_required)
-                else -> host.showMessage(MR.strings.chapter_enhancement_upscaling_off)
+                    host.showRefusal(MR.strings.chapter_enhancement_setup_required)
+                else -> host.showRefusal(MR.strings.chapter_enhancement_upscaling_off)
             }
         }
     }

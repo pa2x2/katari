@@ -83,7 +83,10 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                     if (error == null) {
                         messages.show(MR.strings.backup_conversion_saved)
                     } else {
-                        messages.show(context.stringResource(MR.strings.backup_conversion_save_failed, error))
+                        messages.show(
+                            context.stringResource(MR.strings.backup_conversion_save_failed, error),
+                            long = true,
+                        )
                     }
                 }
             }
@@ -96,6 +99,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                         is IssueSaved.Saved -> uriHandler.openUri(saved.url)
                         is IssueSaved.Failed -> messages.show(
                             context.stringResource(MR.strings.backup_conversion_report_save_failed, saved.message),
+                            long = true,
                         )
                     }
                 }

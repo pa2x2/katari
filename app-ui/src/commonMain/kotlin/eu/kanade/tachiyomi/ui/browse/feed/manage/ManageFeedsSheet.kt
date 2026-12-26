@@ -103,7 +103,7 @@ internal fun ManageFeedsSheet(
         val removeFeed: (String) -> Unit = { feedId ->
             scope.launch {
                 val removed = onRemove(feedId) ?: return@launch
-                messages.show(removedMessage, action = MessageAction(undoLabel) { onRestore(removed) })
+                messages.show(removedMessage, long = true, action = MessageAction(undoLabel) { onRestore(removed) })
             }
         }
         Column {

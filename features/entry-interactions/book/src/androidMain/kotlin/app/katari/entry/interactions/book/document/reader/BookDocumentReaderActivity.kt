@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.snapshotFlow
@@ -66,7 +67,7 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         val host = BookDocumentReaderHost(
             context = this,
             webViewActions = chapterWebViewActions.offered,
-            showMessage = { message -> toast(message) },
+            showMessage = { message, long -> toast(message, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT) },
             onClose = ::finish,
             onOpenEntry = { openEntry(request.entryId) },
             onOpenRelated = ::openRelatedEntry,

@@ -47,7 +47,7 @@ class DesktopProfileUnlock(
 
     private suspend fun ask(context: PlatformContext, names: String, title: String, detail: String?): Boolean {
         if (!signIn.isAvailable) {
-            messages.show(context.stringResource(PlatformStrings.profile_locked_cant_check, names))
+            messages.show(context.stringResource(PlatformStrings.profile_locked_cant_check, names), long = true)
             return false
         }
         return prompts.ask(title, detail, confirmLabel = context.stringResource(MR.strings.action_unlock))

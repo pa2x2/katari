@@ -281,10 +281,6 @@ class EntrySourceRefresh(
             else -> null
         }
         scope.launch {
-            if (action == null) {
-                snackbarHostState.showSnackbar(message = message)
-                return@launch
-            }
             val picked = snackbarHostState.showSnackbar(
                 message = message,
                 actionLabel = action,

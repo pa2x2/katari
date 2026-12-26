@@ -658,7 +658,8 @@ internal class BookDocumentReaderController(
             is ShortFormSpeechFailure.PlaybackFailed ->
                 MR.strings.reader_text_speech_failed
         }
-        host.showMessage(failure.explanation ?: host.context.stringResource(message))
+        val explanation = failure.explanation
+        host.showMessage(explanation ?: host.context.stringResource(message), explanation != null)
     }
 
     private fun updateSystemBars() {

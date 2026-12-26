@@ -549,7 +549,11 @@ private fun Screen.FeedsTabContent(
                     onRemove = {
                         scope.launch {
                             val removed = viewModel.removeFeed(activeFeed.id) ?: return@launch
-                            val picked = snackbarHostState.showSnackbar(feedRemovedMessage, actionLabel = undoLabel)
+                            val picked = snackbarHostState.showSnackbar(
+                                feedRemovedMessage,
+                                actionLabel = undoLabel,
+                                withDismissAction = true,
+                            )
                             if (picked) viewModel.restoreFeed(removed)
                         }
                     },
