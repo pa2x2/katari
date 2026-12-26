@@ -10,8 +10,9 @@ data class ServerConfig(
     val port: Int,
     /** The largest protobuf body the server reads, after decompression. */
     val maxRequestBytes: Long,
+    /** [NO_LIMIT] when files of any size are taken. */
     val maxFileBytes: Long,
-    /** The largest backup a device or the web page can upload. */
+    /** The largest backup a device or the web page can upload, [NO_LIMIT] when any size is taken. */
     val maxBackupBytes: Long,
     /** The most records one pull page holds; a device asking for more, or for 0, gets this many. */
     val pullPageSize: Int,
@@ -27,6 +28,9 @@ data class ServerConfig(
         get() = dataDirectory.resolve("katari-sync.db")
 
     companion object {
+        /** Every size is within it, but adding to it overflows. */
+        const val NO_LIMIT = Long.MAX_VALUE
+
         const val DATA_DIRECTORY = "KATARI_SYNC_DATA_DIR"
         const val HOST = "KATARI_SYNC_HOST"
         const val PORT = "KATARI_SYNC_PORT"
@@ -62,6 +66,9 @@ data class ServerConfig(
                 return parsed
             }
 
+            fun uploadLimit(name: String, default: Long): Long =
+                number(name, default, range = 0L..Long.MAX_VALUE).let { if (it == 0L) NO_LIMIT else it }
+
             fun switch(name: String, default: Boolean): Boolean {
                 val text = value(name) ?: return default
                 return requireNotNull(text.toBooleanStrictOrNull()) { "$name must be true or false, not \"$text\"" }
@@ -73,9 +80,9 @@ data class ServerConfig(
                 port = number(PORT, default = 8080, range = 1L..65535).toInt(),
                 maxRequestBytes = number(MAX_REQUEST_BYTES, default = 32 * MEBIBYTE, range = MEBIBYTE..Int.MAX_VALUE),
                 // Covers are well under this; CJK fonts reach tens of megabytes.
-                maxFileBytes = number(MAX_FILE_BYTES, default = 64 * MEBIBYTE, range = 1L..Long.MAX_VALUE),
+                maxFileBytes = uploadLimit(MAX_FILE_BYTES, default = 64 * MEBIBYTE),
                 // A large library's backup passes the file limit; 512 MiB leaves room for one many times larger.
-                maxBackupBytes = number(MAX_BACKUP_BYTES, default = 512 * MEBIBYTE, range = 1L..Long.MAX_VALUE),
+                maxBackupBytes = uploadLimit(MAX_BACKUP_BYTES, default = 512 * MEBIBYTE),
                 // A device applies each page in one transaction, which rewrites every index page its records touch, and
                 // a first sync's records are spread over the whole of those indexes: larger pages write each page once
                 // for more records, which halved what a device downloading a library wrote.

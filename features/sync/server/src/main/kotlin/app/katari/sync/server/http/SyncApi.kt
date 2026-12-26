@@ -1,6 +1,7 @@
 package app.katari.sync.server.http
 
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.config.ServerConfig
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
@@ -18,11 +19,13 @@ fun Application.syncApi(services: SyncServices) {
     install(Compression) {
         encoder(AnswerGzip) { matchContentType(ProtobufContentType) }
         deflate { matchContentType(ProtobufContentType) }
-        maxDecodedContentLength = maxOf(
+        val largestBody = maxOf(
             services.config.maxRequestBytes,
             services.config.maxFileBytes,
             services.config.maxBackupBytes,
         )
+        // Ktor adds to its limit, so NO_LIMIT would overflow there and refuse every compressed request; 0 turns it off.
+        maxDecodedContentLength = if (largestBody == ServerConfig.NO_LIMIT) 0 else largestBody
     }
     install(WebSockets) {
         // Under the idle timeouts of common reverse proxies, so a quiet live channel stays open.

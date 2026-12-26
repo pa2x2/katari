@@ -108,6 +108,10 @@ volumes:
     client_max_body_size 512m;
 }`}
     />
+      <p>
+        If you change <code>KATARI_SYNC_MAX_BACKUP_BYTES</code>, set <code>client_max_body_size</code> to match. For both, <code>0</code>
+        means no limit.
+      </p>
     </Topic>
 
     <Topic id="other-proxy" title="With another proxy">
@@ -116,7 +120,7 @@ volumes:
         <li>passes the <code>Host</code> header on unchanged, because invites show that address</li>
         <li>appends to <code>X-Forwarded-For</code> and sets <code>X-Forwarded-Proto</code></li>
         <li>allows WebSocket upgrades. Without them, changes from other devices take minutes instead of seconds</li>
-        <li>accepts request bodies up to 512 MB, the largest backup a device uploads</li>
+        <li>accepts request bodies as large as <code>KATARI_SYNC_MAX_BACKUP_BYTES</code> allows, which is 512 MiB unless you change it</li>
       </ul>
     </Topic>
   </Task>
@@ -361,11 +365,13 @@ docker compose up -d`}
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">64 MiB</td>
-          <td data-label="What it sets">The largest cover, font, subtitle or upscaling model a device can upload, in bytes.</td>
+          <td data-label="What it sets">
+            The largest cover, font, subtitle or upscaling model a device can upload, in bytes. <code>0</code> means no limit.
+          </td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_BACKUP_BYTES</code></td> <td data-label="Default">512 MiB</td>
-          <td data-label="What it sets">The largest backup a device or the web page can upload, in bytes.</td>
+          <td data-label="What it sets">The largest backup a device or the web page can upload, in bytes. <code>0</code> means no limit.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_REQUEST_BYTES</code></td> <td data-label="Default">32 MiB</td>

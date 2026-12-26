@@ -62,8 +62,9 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
             val tooLarge = FormMessages.backupTooLarge(maxBytes)
             // The form's length bounds every part in it. The parser's limit has to stay above the file's, or it fails
             // reading ahead before the upload can refuse the file as too large.
-            val formBytes = call.request.contentLength() ?: (maxBytes + FORM_OVERHEAD_BYTES)
-            if (formBytes > maxBytes + FORM_OVERHEAD_BYTES) {
+            val maxFormBytes = maxBytes.coerceAtMost(Long.MAX_VALUE - FORM_OVERHEAD_BYTES) + FORM_OVERHEAD_BYTES
+            val formBytes = call.request.contentLength() ?: maxFormBytes
+            if (formBytes > maxFormBytes) {
                 return@post call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
             }
             val parts = call.receiveMultipart(formFieldLimit = formBytes)
