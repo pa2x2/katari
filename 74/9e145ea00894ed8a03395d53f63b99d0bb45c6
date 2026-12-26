@@ -1,0 +1,115 @@
+.github/renovate.json5
+  s_6fc618860506ad::t_b6b4701f605063 145-154,386-395
+.github/renovate/config.js
+  s_b32ccaa3985add::t_3c660f3d87ee55 17
+.github/renovate/pin-checksums.sh
+  s_6fc618860506ad::t_3fe6ca53a83d9a 5-6,8,65-100,132-137
+app/licences/libraries/pdfium.json
+  s_6fc618860506ad::t_a3a2217a776b86 1-10
+app/licences/licenses/pdfium.json
+  s_6fc618860506ad::t_08a6d15b796089 1-5
+core/pdf/build.gradle.kts
+  s_b32ccaa3985add::t_7da2443d9c56be 1-31
+core/pdf/src/androidMain/kotlin/app/katari/core/pdf/pdfium/PdfiumLibrary.android.kt
+  s_b32ccaa3985add::t_2f809ae469146d 1-5
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/PdfDocument.kt
+  s_b32ccaa3985add::t_8df4118bbc4960 1-63
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/PdfOpenException.kt
+  s_b32ccaa3985add::t_ad24cce723b77d 1-10
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/outline/PdfOutlineItem.kt
+  s_b32ccaa3985add::t_317003861ee5ae 1-38
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/outline/PdfTarget.kt
+  s_b32ccaa3985add::t_a3b25249d42d3d 1-20
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfArea.kt
+  s_b32ccaa3985add::t_5f328b5fc9d7e3 1-7
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfLink.kt
+  s_b32ccaa3985add::t_18fde4b2b6efc8 1-24
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPage.kt
+  s_b32ccaa3985add::t_c6b9a85f6061af 1-39
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPageSpace.kt
+  s_b32ccaa3985add::t_f340bf18d8d9b0 1-59
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPictureImage.kt
+  s_b32ccaa3985add::t_7e9f8ed93a5db3 1-21
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfText.kt
+  s_6fc618860506ad::t_ba92b9b1d5e69c 1-85
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/pdfium/PdfiumLibrary.kt
+  s_b32ccaa3985add::t_31c1034ce6b330 1-5
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/pdfium/PdfiumNative.kt
+  s_b32ccaa3985add::t_034d9ecf15f543 1-129
+core/pdf/src/cpp/CMakeLists.txt
+  s_b32ccaa3985add::t_1e9a1e7ab9cc0c 1-39
+core/pdf/src/cpp/bindings/document_bindings.cpp
+  s_b32ccaa3985add::t_3a1cfaedd30605 1-36
+core/pdf/src/cpp/bindings/java_values.h
+  s_b32ccaa3985add::t_b87d8d74c59ce4 1-65
+core/pdf/src/cpp/bindings/link_bindings.cpp
+  s_b32ccaa3985add::t_98932babb4c446 1-48
+core/pdf/src/cpp/bindings/native_names.h
+  s_b32ccaa3985add::t_e5a3a937869dfd 1-3
+core/pdf/src/cpp/bindings/outline_bindings.cpp
+  s_b32ccaa3985add::t_2e38b90a52dd5a 1-62
+core/pdf/src/cpp/bindings/page_bindings.cpp
+  s_b32ccaa3985add::t_f47d097f7a32bc 1-24
+core/pdf/src/cpp/bindings/picture_bindings.cpp
+  s_b32ccaa3985add::t_3749af00610481 1-52
+core/pdf/src/cpp/bindings/text_bindings.cpp
+  s_b32ccaa3985add::t_152ba02fc84945 1-77
+core/pdf/src/cpp/exports.map
+  s_b32ccaa3985add::t_304d800d4de985 1-4
+core/pdf/src/cpp/pages/open_page.cpp
+  s_b32ccaa3985add::t_d6fb5341b1b087 1-58
+core/pdf/src/cpp/pages/open_page.h
+  s_b32ccaa3985add::t_54e6b0db31ef5b 1-30
+core/pdf/src/cpp/pages/rendered_picture.cpp
+  s_b32ccaa3985add::t_31a451be50f214 1-70
+core/pdf/src/cpp/pages/rendered_picture.h
+  s_b32ccaa3985add::t_9748c7e1d41fcd 1-37
+core/pdf/src/desktopMain/kotlin/app/katari/core/pdf/pdfium/PdfiumLibrary.desktop.kt
+  s_b32ccaa3985add::t_f84b65c072eb05 1-10
+core/pdf/src/desktopTest/kotlin/app/katari/core/pdf/PdfDocumentTest.kt
+  s_b32ccaa3985add::t_77762259081fea 1-83
+desktop/licences/libraries/pdfium.json
+  s_b32ccaa3985add::t_024d03a02137e2 1-10
+desktop/licences/licenses/pdfium.json
+  s_b32ccaa3985add::t_fe53897311980d 1-5
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/AndroidLibraries.kt
+  s_b32ccaa3985add::t_2b5e0de9a1dba6 1-48
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/BuildLinuxLibraryTask.kt
+  s_b32ccaa3985add::t_ab0b84475e6060 24
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/LinuxLibrary.kt
+  s_b32ccaa3985add::t_ac253264a26a1a 9,39-42
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt
+  s_b32ccaa3985add::t_c7ebc5228a410b 47
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt
+  s_b32ccaa3985add::t_70dff1b942d39f 6-7,20,25-26,28,31
+gradle/build-logic/src/main/kotlin/app/katari/gradle/pdfium/PdfiumLibraries.kt
+  s_b32ccaa3985add::t_b6c5f0d2250522 1-54
+gradle/katari.versions.toml
+  s_b32ccaa3985add::t_06b610d80575ed 44-52
+settings.gradle.kts
+  s_b32ccaa3985add::t_db40d9e7de7490 157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "749e145ea00894ed8a03395d53f63b99d0bb45c6",
+  "prompts": {},
+  "sessions": {
+    "s_6fc618860506ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a89d3824-0429-4a37-acc2-2597461214f7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
