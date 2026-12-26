@@ -64,10 +64,11 @@ internal fun BookDocumentTextFrame(modifier: Modifier = Modifier, content: @Comp
 
 /**
  * Whether [item] stands upright in vertical text rather than turning with it: a chapter transition, whose buttons and
- * words are the app's, or a block that takes a page of its own, such as a picture or a table.
+ * words are the app's, or a block such as a picture or a table, which takes a page of its own there even once its
+ * height is known.
  */
 internal fun BookDocumentViewerItem<*>.standsUprightInVerticalText(): Boolean =
-    this is BookDocumentViewerItem.Transition || (this is BookDocumentViewerItem.Block && takesPageOfItsOwn())
+    this is BookDocumentViewerItem.Transition || (this is BookDocumentViewerItem.Block && takesPageOfItsOwn { false })
 
 /**
  * How the reader sets the open book's text in vertical columns, null while it sets it in horizontal lines: the

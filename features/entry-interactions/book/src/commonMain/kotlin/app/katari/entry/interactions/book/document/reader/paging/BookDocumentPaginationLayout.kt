@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -17,9 +18,13 @@ import androidx.compose.ui.unit.offset
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentChapterSelection
+import app.katari.entry.interactions.book.document.reader.LocalBookDocumentMeasuringOnly
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
+import app.katari.entry.interactions.book.document.reader.figure.prefetchBookDocumentFigureHeaders
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.bookDocumentLineLength
+import app.katari.entry.interactions.book.document.reader.vertical.standsUprightInVerticalText
+import app.katari.entry.interactions.book.document.resource.BookDocumentImageHeaders
 import app.katari.presentation.kit.progress.LoadingIndicator
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -44,6 +49,10 @@ internal fun BookDocumentPaginationLayout(
     val textMeasurer = rememberBookDocumentPageTextMeasurer(items)
     val lineLength = bookDocumentLineLength()
     val verticalText = LocalBookDocumentVerticalText.current != null
+    val sections = remember(items) {
+        items.filterIsInstance<BookDocumentViewerItem.Block<EntryChapter>>().map { it.section }.distinctBy { it.key }
+    }
+    val readSections = prefetchBookDocumentFigureHeaders(sections)
     SubcomposeLayout { constraints ->
         val footerHeight = subcompose("footer", footer)
             .maxOfOrNull { it.measure(constraints.copy(minWidth = 0, minHeight = 0)).height } ?: 0
@@ -68,16 +77,22 @@ internal fun BookDocumentPaginationLayout(
         val rowConstraints = Constraints(minWidth = measuredWidth, maxWidth = measuredWidth)
         val richHeights = buildMap {
             items.filterIsInstance<BookDocumentViewerItem.Block<EntryChapter>>().forEach { item ->
-                when (item.content.content) {
-                    is BookDocumentBlockContent.Text,
-                    is BookDocumentBlockContent.Disclosure,
-                    is BookDocumentBlockContent.Figure,
-                    is BookDocumentBlockContent.Table,
-                    -> return@forEach
-                    else -> Unit
+                if (item.content.content is BookDocumentBlockContent.Text) return@forEach
+                val takesOwnPage = if (verticalText) {
+                    item.standsUprightInVerticalText()
+                } else {
+                    item.takesPageOfItsOwn { resourceId ->
+                        val loader = item.section.resourceLoader
+                        loader != null && readSections[item.section.key] === loader &&
+                            BookDocumentImageHeaders.cached(loader, resourceId) != null
+                    }
                 }
+                if (takesOwnPage) return@forEach
                 val height = subcompose(item.key) {
-                    CompositionLocalProvider(LocalBookDocumentChapterSelection provides null) {
+                    CompositionLocalProvider(
+                        LocalBookDocumentChapterSelection provides null,
+                        LocalBookDocumentMeasuringOnly provides true,
+                    ) {
                         DisableSelection {
                             Box(Modifier.clearAndSetSemantics {}) {
                                 BookDocumentPageFragmentContent(
