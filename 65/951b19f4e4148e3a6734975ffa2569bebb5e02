@@ -1,0 +1,77 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/enhancement/ChapterEnhancementQueueing.kt
+  s_e4774de3868a34::t_0cb7013c047ee4 34-35
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderHost.kt
+  s_e4774de3868a34::t_1ef8ad149bc576 18
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_e4774de3868a34::t_d40718eaca2cf1 557-560,566-569,581
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_e4774de3868a34::t_227f78149fc80f 55
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/ScreenSnackbars.kt
+  s_e4774de3868a34::t_444c0a0fcd9cd9 14-16
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/screen/MangaReaderScreen.kt
+  s_e4774de3868a34::t_4102ad144fe831 112
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/BringOverScreen.kt
+  s_e4774de3868a34::t_e995e56bb3a271 86-89,102
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/library/EntryLibraryModel.kt
+  s_e4774de3868a34::t_419188afcab86a 12,123
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWorkQueueing.kt
+  s_e4774de3868a34::t_e22ebd2c3a2580 64-68
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/DesktopBookReader.kt
+  s_e4774de3868a34::t_c19c73cf1a9ff5 137
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_e4774de3868a34::t_e957d089b8355d 661-662
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_e4774de3868a34::t_bbe604f9b4d816 106
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/Snackbar.kt
+  s_e4774de3868a34::t_381ac23c553164 17,25,37,39,41-42,44-45
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeModel.kt
+  s_e4774de3868a34::t_a6d60256ea3358 152-155
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/question/SyncQuestionsScreen.kt
+  s_e4774de3868a34::t_e67a47543c3ec2 66
+core/presentation-core/src/commonTest/kotlin/app/katari/presentation/kit/feedback/ScreenSnackbarsTest.kt
+  s_e4774de3868a34::t_60c45b16801e5d 47-49
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithSheets.kt
+  s_e4774de3868a34::t_78b068b5dcce2e 7,30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/navigation/HomeNavigationEditorContent.kt
+  s_e4774de3868a34::t_cffc313a89a567 97
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/DestinationBackupsScreen.kt
+  s_e4774de3868a34::t_0a329023945360 80
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/StorageLocationPicker.kt
+  s_e4774de3868a34::t_10689fd9f2f8ea 42
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/LibraryUpdateStarter.kt
+  s_e4774de3868a34::t_af6c1251d3fd5a 114,124
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/translator/TranslatorRoute.kt
+  s_e4774de3868a34::t_9e22f693da1da3 11,40-43
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderActivity.kt
+  s_e4774de3868a34::t_a0a7f1ea599ae2 9,70
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreenEvents.kt
+  s_e4774de3868a34::t_78ccd8d7fae643 46
+desktop/src/main/kotlin/app/katari/desktop/profile/DesktopProfileUnlock.kt
+  s_e4774de3868a34::t_96ff2991a5bf40 50
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/entry/EntrySync.kt
+  s_e4774de3868a34::t_d91fab66e8088b 51
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncScreen.kt
+  s_e4774de3868a34::t_30dc35d1c62326 83,103
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/serveruse/ServerUseScreen.kt
+  s_e4774de3868a34::t_896ecc032e574e 58
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedTimelineMessages.kt
+  s_e4774de3868a34::t_4c6162607a3ee2 28
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_e4774de3868a34::t_b99eac2053dbed 552-556
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "65951b19f4e4148e3a6734975ffa2569bebb5e02",
+  "prompts": {},
+  "sessions": {
+    "s_e4774de3868a34": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54b4b2a-f8c5-4265-98ae-97086fd2520b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
