@@ -89,6 +89,8 @@ class ChapterRecognitionTest {
         assertNumbers("D.I.C.E", "D.I.C.E[Season 001] Ep. 007" to ChapterNumbering("1", "7"))
         assertNumbers("The Gamer", "S3 - Chapter 20" to ChapterNumbering("3", "20"))
         assertNumbers("Vol-3 Chapter 2" to ChapterNumbering("3", "2"))
+        assertNumbers("Show (2019) S02E05 1080p" to ChapterNumbering("2", "5"))
+        assertNumbers("S01E05-E06" to ChapterNumbering("1", "5"))
         assertNumbers("Mokushiroku Alice", "Mokushiroku Alice Vol.3" to ChapterNumbering("3", null))
         assertNumbers("Mokushiroku Alice", "Vol.3 12" to ChapterNumbering("3", "12"))
         assertNumbers("One Outs", "One Outs 001" to ChapterNumbering(null, "1"))

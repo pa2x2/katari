@@ -47,6 +47,12 @@ object ChapterRecognition {
     private val volume = Regex("""\b(?:(?:vol(?:ume)?|season)[^a-z0-9]? *|[vs]\.?)([0-9]+(?:\.[0-9]+)?)\b""")
 
     /**
+     * The season and episode as video files are named; of several episodes in one file, the first.
+     * Example: Pioneer One S01E05 -R> s01 ch.05
+     */
+    private val seasonEpisode = Regex("""\bs([0-9]+)[ .]?e([0-9]+)(?:-?e[0-9]+)*""")
+
+    /**
      * Example: Chapter 1.5 Part II -R> b
      */
     private val part = Regex("""\bpart\.? *([0-9]+|i{1,3}|iv|vi{0,3}|ix|x)\b""")
@@ -121,7 +127,7 @@ object ChapterRecognition {
     }
 
     private fun cleanName(entryTitle: String, chapterName: String): String {
-        return chapterName.lowercase().replace(entryTitle.lowercase(), "")
+        return chapterName.lowercase().replace(entryTitle.lowercase(), "").replace(seasonEpisode, "s$1 ch.$2")
     }
 
     /**
