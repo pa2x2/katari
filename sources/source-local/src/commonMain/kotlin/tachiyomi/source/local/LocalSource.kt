@@ -17,7 +17,6 @@ import eu.kanade.tachiyomi.source.entry.SourceMetadata
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.serialization.json.Json
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.lang.withIOContext
@@ -25,10 +24,12 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.source.local.book.LocalBookOpener
+import tachiyomi.source.local.comic.ComicInfoReader
+import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.TypeFilter
-import tachiyomi.source.local.image.LocalBookCovers
+import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -47,23 +48,31 @@ import tachiyomi.domain.source.model.Source as DomainSource
 class LocalSource(
     private val fileSystem: LocalSourceFileSystem,
     coverManager: LocalCoverManager,
-    bookCovers: LocalBookCovers,
+    chapterCovers: LocalChapterCovers,
     archives: ArchiveOpener,
     pdfs: PdfOpener,
-    json: Json,
+    detailsReader: LocalTitleDetailsReader,
     xml: XML,
     private val localize: (StringResource) -> String,
     private val typeName: (EntryType) -> StringResource,
 ) : EntryCatalogueSource, EmptyChapterListSource, SourceMetadata, UnmeteredSource {
 
-    private val comics = LocalComics(fileSystem, coverManager, archives, json, xml, localize)
+    private val comicInfoReader = ComicInfoReader(xml)
 
-    private val detailsReader = LocalTitleDetailsReader(json, localize)
+    private val comics = LocalComics(
+        fileSystem,
+        coverManager,
+        detailsReader,
+        localize,
+        chapterCovers,
+        LocalComicOpener(archives, comicInfoReader),
+        comicInfoReader,
+    )
 
     // Comics last: they take any chapter address no other type knows as its own
     private val titles: Map<EntryType, LocalTitles> = listOf(
         LocalAnime(fileSystem, coverManager, detailsReader, localize),
-        LocalBooks(fileSystem, coverManager, detailsReader, localize, bookCovers, LocalBookOpener(archives, pdfs)),
+        LocalBooks(fileSystem, coverManager, detailsReader, localize, chapterCovers, LocalBookOpener(archives, pdfs)),
         comics,
     ).associateBy(LocalTitles::type)
 
@@ -127,14 +136,7 @@ class LocalSource(
         val entries = directories
             .sortedWith(if (order.ascending) byChoice else byChoice.reversed())
             .map { directory ->
-                async {
-                    LocalEntryMetadata(
-                        type = directory.titles.type,
-                        title = directory.name,
-                        url = directory.name,
-                        thumbnailUrl = directory.titles.findCover(directory.name),
-                    ).toSEntry()
-                }
+                async { directory.titles.getListed(directory.name).toSEntry() }
             }
             .awaitAll()
 

@@ -1,6 +1,7 @@
 package tachiyomi.source.local
 
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
@@ -12,6 +13,7 @@ internal data class LocalEntryMetadata(
     val type: EntryType,
     var url: String,
     var title: String,
+    var alternativeTitles: List<String> = emptyList(),
     var thumbnailUrl: String? = null,
     var backgroundUrl: String? = null,
     var artist: String? = null,
@@ -20,6 +22,7 @@ internal data class LocalEntryMetadata(
     var description: String? = null,
     var genre: List<String>? = null,
     var readingMode: EntryReadingMode? = null,
+    var singleChapter: Boolean = false,
     var language: String? = null,
     var updateStrategy: EntryUpdateStrategy = EntryUpdateStrategy.ALWAYS_UPDATE,
     var initialized: Boolean = false,
@@ -28,11 +31,13 @@ internal data class LocalEntryMetadata(
     fun toSEntry(): SEntry = SEntry.create().also {
         it.url = url
         it.title = title
+        it.alternativeTitles = alternativeTitles
         it.artist = artist
         it.author = author
         it.description = description
         it.genre = genre
         it.readingMode = readingMode
+        it.singleChapter = singleChapter
         it.language = language
         it.status = status
         it.thumbnailUrl = thumbnailUrl
@@ -49,6 +54,7 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
         type = type,
         url = url,
         title = title,
+        alternativeTitles = alternativeTitles,
         thumbnailUrl = thumbnailUrl,
         backgroundUrl = backgroundUrl,
         artist = artist,
@@ -57,6 +63,7 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
         description = description,
         genre = genre,
         readingMode = readingMode,
+        singleChapter = singleChapter,
         language = language,
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
@@ -72,12 +79,18 @@ internal data class LocalEntryChapterMetadata(
     var scanlators: List<String> = emptyList(),
     var language: String? = null,
     var dateUpload: Long = 0,
+    var summary: String? = null,
+    var previewUrl: String? = null,
+    var kind: ChapterKind = ChapterKind.REGULAR,
     var memo: JsonObject = JsonObject.EMPTY,
 ) {
     fun toSEntryChapter(): SEntryChapter = SEntryChapter.create().also {
         it.url = url
         it.name = name
         it.dateUpload = dateUpload
+        it.summary = summary
+        it.previewUrl = previewUrl
+        it.kind = kind
         it.number = number
         it.group = group
         it.scanlators = scanlators

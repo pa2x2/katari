@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.mediamatch
 
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.declaredReleaseDate
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import java.time.Instant
 import java.time.LocalDate
@@ -76,8 +77,7 @@ internal fun mediaMatchEpisode(
     val numbered = scoped.filter { it.wholeNumber != null }
     val first = numbered.minByOrNull { it.chapterNumber }
     val last = numbered.maxByOrNull { it.chapterNumber }
-    // A file's date says when it was saved, not when its episode came out.
-    val dates = if (entry.source == LOCAL_SOURCE_ID) emptyMap() else releaseDates(scoped)
+    val dates = releaseDates(entry, scoped)
     return MediaMatchEpisode(
         scope = MediaMatchScope(
             entryId = entry.id,
@@ -102,11 +102,16 @@ internal fun mediaMatchEpisode(
 private val EntryChapter.wholeNumber: Int?
     get() = chapterNumber.takeIf { it >= 1.0 && it % 1.0 == 0.0 }?.toInt()
 
-/** The days [episodes] came out, by episode id, when their source dates them by release. */
-private fun releaseDates(episodes: List<EntryChapter>): Map<Long, LocalDate> {
-    // Estimated dates say nothing of when the series aired.
-    val dated = episodes.filter { it.dateUpload > 0L && it.dateText == null }
-        .associateWith { Instant.ofEpochMilli(it.dateUpload).atZone(ZoneOffset.UTC).toLocalDate() }
+/** The days [episodes] of [entry] came out, by episode id, when their source dates them by release. */
+private fun releaseDates(entry: Entry, episodes: List<EntryChapter>): Map<Long, LocalDate> {
+    val dated = if (entry.source == LOCAL_SOURCE_ID) {
+        // A file's date says when it was saved, not when its episode came out.
+        episodes.mapNotNull { episode -> episode.declaredReleaseDate?.let { episode to it } }.toMap()
+    } else {
+        // Estimated dates say nothing of when the series aired.
+        episodes.filter { it.dateUpload > 0L && it.dateText == null }
+            .associateWith { Instant.ofEpochMilli(it.dateUpload).atZone(ZoneOffset.UTC).toLocalDate() }
+    }
     // Nor do the days a source put most of its episodes up together, long after they aired. An episode listed twice,
     // as subbed and dubbed, shares its own day.
     val numbersByDay = dated.entries.groupBy({ it.value }, { it.key.chapterNumber }).values.map { it.distinct().size }

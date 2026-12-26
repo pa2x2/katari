@@ -16,14 +16,14 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.DefaultSourceManager
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.serialization.json.Json
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.domain.entry.service.ChapterListWalkScheduler
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.i18n.localized.stringResource
 import tachiyomi.source.local.LocalSource
-import tachiyomi.source.local.image.LocalBookCovers
+import tachiyomi.source.local.details.LocalTitleDetailsReader
+import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 
@@ -48,10 +48,10 @@ interface SourceBindings {
             typePresentation: Lazy<EntryTypePresentationFeature>,
             localSourceFileSystem: Lazy<LocalSourceFileSystem>,
             localCoverManager: Lazy<LocalCoverManager>,
-            localBookCovers: Lazy<LocalBookCovers>,
+            localChapterCovers: Lazy<LocalChapterCovers>,
             archives: ArchiveOpener,
             pdfs: PdfOpener,
-            json: Json,
+            localDetailsReader: Lazy<LocalTitleDetailsReader>,
             xml: XML,
         ): DefaultSourceManager = DefaultSourceManager(
             extensionManager = extensionManager,
@@ -63,10 +63,10 @@ interface SourceBindings {
                 LocalSource(
                     fileSystem = localSourceFileSystem.value,
                     coverManager = localCoverManager.value,
-                    bookCovers = localBookCovers.value,
+                    chapterCovers = localChapterCovers.value,
                     archives = archives,
                     pdfs = pdfs,
-                    json = json,
+                    detailsReader = localDetailsReader.value,
                     xml = xml,
                     localize = ::stringResource,
                     typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },

@@ -25,7 +25,7 @@ internal class LocalAnime(
     coverManager: LocalCoverManager,
     detailsReader: LocalTitleDetailsReader,
     localize: (StringResource) -> String,
-) : LocalFileTitles(fileSystem, coverManager, detailsReader, localize) {
+) : LocalTitles(fileSystem, coverManager, detailsReader, localize) {
     override val type = EntryType.ANIME
 
     // Episodes are counted from 1 again in each season, so the numbers alone would take two seasons for copies
@@ -80,6 +80,8 @@ internal class LocalAnime(
         tracks: List<LocalTitleDetails.Track>,
         isTrack: (StorageFile) -> Boolean,
     ): List<LocalTrackFile> = tracks.mapNotNull { track ->
-        listedFile(directory, track.file, isTrack)?.let { LocalTrackFile(it, track.language, track.name) }
+        detailsReader.findListed(directory, track.file) {
+            !it.isDirectory && isTrack(it)
+        }?.let { LocalTrackFile(it, track.language, track.name) }
     }
 }
