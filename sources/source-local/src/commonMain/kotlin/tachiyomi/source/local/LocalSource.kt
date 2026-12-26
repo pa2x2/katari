@@ -58,10 +58,10 @@ class LocalSource(
     ).associateBy(LocalTitles::type)
 
     @Suppress("PrivatePropertyName")
-    private val PopularFilters = EntryFilterList(OrderBy.Popular(localize))
+    private val PopularFilters = EntryFilterList(OrderBy.title(localize))
 
     @Suppress("PrivatePropertyName")
-    private val LatestFilters = EntryFilterList(OrderBy.Latest(localize))
+    private val LatestFilters = EntryFilterList(OrderBy.newest(localize))
 
     override val name: String = localize(MR.strings.local_source)
 
@@ -92,7 +92,7 @@ class LocalSource(
         }
 
         val type = filters.firstNotNullOfOrNull { (it as? TypeFilter)?.type }
-        var directories = titles.values
+        val directories = titles.values
             .filter { type == null || it.type == type }
             .flatMap { titlesOfType ->
                 fileSystem.getContents(titlesOfType.type).titleDirectories.map { TitleDirectory(titlesOfType, it) }
@@ -107,29 +107,15 @@ class LocalSource(
                 }
             }
 
-        filters.forEach { filter ->
-            when (filter) {
-                is OrderBy.Popular -> {
-                    directories = if (filter.state!!.ascending) {
-                        directories.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, TitleDirectory::name))
-                    } else {
-                        directories.sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER, TitleDirectory::name))
-                    }
-                }
-                is OrderBy.Latest -> {
-                    directories = if (filter.state!!.ascending) {
-                        directories.sortedBy(TitleDirectory::lastModified)
-                    } else {
-                        directories.sortedByDescending(TitleDirectory::lastModified)
-                    }
-                }
-                else -> {
-                    /* Do nothing */
-                }
-            }
+        val order = filters.firstNotNullOfOrNull { it as? OrderBy } ?: OrderBy.title(localize)
+        val byChoice = if (order.byDate) {
+            compareBy(TitleDirectory::lastModified)
+        } else {
+            compareBy(String.CASE_INSENSITIVE_ORDER, TitleDirectory::name)
         }
 
         val entries = directories
+            .sortedWith(if (order.ascending) byChoice else byChoice.reversed())
             .map { directory ->
                 async {
                     LocalEntryMetadata(
@@ -171,7 +157,7 @@ class LocalSource(
     /** The file the comic chapter at [chapterUrl] is read from. */
     fun getFormat(chapterUrl: String): Format = comics.getFormat(chapterUrl)
 
-    override fun getFilterList() = EntryFilterList(TypeFilter(localize, typeName), OrderBy.Popular(localize))
+    override fun getFilterList() = EntryFilterList(TypeFilter(localize, typeName), OrderBy.title(localize))
 
     private class TitleDirectory(val titles: LocalTitles, directory: StorageFile) {
         val name = directory.name.orEmpty()
