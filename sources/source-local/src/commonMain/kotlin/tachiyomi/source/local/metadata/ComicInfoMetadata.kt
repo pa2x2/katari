@@ -6,6 +6,7 @@ import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.core.metadata.comicinfo.toComicInfoManga
 import tachiyomi.core.metadata.comicinfo.toEntryReadingMode
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
+import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 
@@ -74,7 +75,7 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
 internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.title?.let { name = it.value }
     ChapterNumberText.normalize(comicInfo.number?.value)?.let { number = it }
-    comicInfo.volume?.let { volume = it.value }
+    comicInfo.volume?.let { group = chapterVolumeKey(it.value) }
     // ComicInfo separates the people in a credit with commas
     comicInfo.translator?.let { translator ->
         scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)

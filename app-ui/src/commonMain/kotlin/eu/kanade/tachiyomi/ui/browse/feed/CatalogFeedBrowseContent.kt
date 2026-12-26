@@ -200,7 +200,7 @@ fun CatalogFeedBrowseContent(
                 LoadingScreen(Modifier.padding(contentPadding))
                 return
             }
-            if (folder.seriesDirectories.isEmpty()) {
+            if (folder.titleDirectories.isEmpty()) {
                 LocalFolderEmpty(Modifier.padding(contentPadding))
                 return
             }

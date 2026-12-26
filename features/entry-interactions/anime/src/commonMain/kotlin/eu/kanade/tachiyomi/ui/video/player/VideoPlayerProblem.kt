@@ -19,6 +19,8 @@ internal data class VideoPlayerProblem(
     val fix: SourceFix? = null,
     /** The episode's source under [Cause.SourceMissing], which the screens offer to bring back. */
     val missingSource: ViewedMissingSource? = null,
+    /** What the source says about the failure in words meant for the viewer, shown in place of the cause's own. */
+    val sourceMessage: String? = null,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the

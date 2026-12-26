@@ -157,9 +157,9 @@ export const docs: Manual = {
         {
           slug: "local-source",
           title: "Local source",
-          summary: "Read comics from your own files.",
+          summary: "Open your own files in Katari.",
           icon: folder,
-          related: ["docs/backups-and-storage/", "docs/comic-reader/"],
+          related: ["docs/backups-and-storage/"],
         },
       ],
     },

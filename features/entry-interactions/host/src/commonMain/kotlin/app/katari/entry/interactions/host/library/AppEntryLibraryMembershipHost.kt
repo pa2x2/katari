@@ -10,6 +10,7 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.entry.EntryMapper
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.defaultChapterFlags
 import tachiyomi.domain.library.service.LibraryPreferences
 
 class AppEntryLibraryMembershipHost(
@@ -33,7 +34,7 @@ class AppEntryLibraryMembershipHost(
             categories = categories,
             defaultCategoryId = preferences.defaultCategory.get().toLong(),
             selectedCategoryIds = selectedCategoryIds,
-            defaultChildFlags = preferences.defaultChapterFlags(),
+            defaultChildFlags = preferences.defaultChapterFlags(entry),
         )
     }
 

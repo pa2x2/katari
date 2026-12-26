@@ -3,35 +3,47 @@ package tachiyomi.source.local.io
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.domain.storage.service.StorageManager
 
+/** The folders in the storage location that hold the person's own titles, one folder for each entry type. */
 @Inject
 @SingleIn(AppScope::class)
 class LocalSourceFileSystem(private val storageManager: StorageManager) {
 
-    /** The local source's folder in the storage location; null while there is none. */
-    fun getBaseDirectory(): StorageFile? {
-        return storageManager.getLocalSourceDirectory()
-    }
+    /** What the folders of all types hold together. */
+    fun getContents(): LocalFolderContents = EntryType.entries.map(::getContents).reduce(LocalFolderContents::plus)
 
-    fun getContents(): LocalFolderContents {
-        val (directories, files) = getBaseDirectory()?.listFiles().orEmpty()
+    fun getContents(type: EntryType): LocalFolderContents {
+        val (directories, files) = storageManager.getLocalSourceDirectory(type)?.listFiles().orEmpty()
             .filterNot { it.name.orEmpty().startsWith('.') }
             .partition { it.isDirectory }
         return LocalFolderContents(
-            seriesDirectories = directories.distinctBy { it.name },
-            looseChapters = files.filter(Format::isSupported),
+            titleDirectories = directories.distinctBy { it.name },
+            looseFiles = files.filter { isChapterFile(type, it) },
         )
     }
 
-    fun getMangaDirectory(name: String): StorageFile? {
-        return getBaseDirectory()
-            ?.findFile(name)
+    /** The folder of the title of [type] at [url]; null where there is none. */
+    fun getTitleDirectory(type: EntryType, url: String): StorageFile? {
+        return storageManager.getLocalSourceDirectory(type)
+            ?.findFile(url)
             ?.takeIf { it.isDirectory }
     }
 
-    fun getFilesInMangaDirectory(name: String): List<StorageFile> {
-        return getMangaDirectory(name)?.listFiles().orEmpty()
+    /**
+     * The file at [path] in the title's [directory], null where there is none.
+     *
+     * @throws IllegalArgumentException for a path that could lead out of the folder.
+     */
+    fun findFile(directory: StorageFile, path: String): StorageFile? {
+        val names = path.split('/')
+        require(names.none { it.isBlank() || it == "." || it == ".." }) { "Not a path in the title's folder: $path" }
+        return names.fold<String, StorageFile?>(directory) { folder, name -> folder?.findFile(name) }
+    }
+
+    fun getTitleFiles(type: EntryType, url: String): List<StorageFile> {
+        return getTitleDirectory(type, url)?.listFiles().orEmpty()
     }
 }

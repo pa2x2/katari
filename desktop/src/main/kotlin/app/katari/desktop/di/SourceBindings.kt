@@ -5,6 +5,7 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.source.InProcessChapterListWalkScheduler
 import app.katari.desktop.work.ResumableWork
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
+import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -21,6 +22,7 @@ import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.i18n.localized.stringResource
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.image.LocalBookCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 
@@ -42,8 +44,10 @@ interface SourceBindings {
             sourceIdentities: SourceIdentityRepository,
             @AppCoroutineScope scope: CoroutineScope,
             downloadMaintenance: Lazy<EntryDownloadMaintenanceFeature>,
+            typePresentation: Lazy<EntryTypePresentationFeature>,
             localSourceFileSystem: Lazy<LocalSourceFileSystem>,
             localCoverManager: Lazy<LocalCoverManager>,
+            localBookCovers: Lazy<LocalBookCovers>,
             archives: ArchiveOpener,
             json: Json,
             xml: XML,
@@ -57,10 +61,12 @@ interface SourceBindings {
                 LocalSource(
                     fileSystem = localSourceFileSystem.value,
                     coverManager = localCoverManager.value,
+                    bookCovers = localBookCovers.value,
                     archives = archives,
                     json = json,
                     xml = xml,
                     localize = ::stringResource,
+                    typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },
                 )
             },
         )

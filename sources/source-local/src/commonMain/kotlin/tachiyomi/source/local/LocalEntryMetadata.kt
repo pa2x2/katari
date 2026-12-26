@@ -7,12 +7,13 @@ import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.serialization.json.JsonObject
-import tachiyomi.domain.entry.model.chapterVolumeKey
 
 internal data class LocalEntryMetadata(
+    val type: EntryType,
     var url: String,
     var title: String,
     var thumbnailUrl: String? = null,
+    var backgroundUrl: String? = null,
     var artist: String? = null,
     var author: String? = null,
     var status: Int = SEntry.UNKNOWN,
@@ -35,19 +36,21 @@ internal data class LocalEntryMetadata(
         it.language = language
         it.status = status
         it.thumbnailUrl = thumbnailUrl
+        it.backgroundUrl = backgroundUrl
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo
-        it.type = EntryType.MANGA
+        it.type = type
     }
 }
 
 internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
-    require(type == EntryType.MANGA) { "Local source only supports manga entries" }
     return LocalEntryMetadata(
+        type = type,
         url = url,
         title = title,
         thumbnailUrl = thumbnailUrl,
+        backgroundUrl = backgroundUrl,
         artist = artist,
         author = author,
         status = status,
@@ -65,7 +68,7 @@ internal data class LocalEntryChapterMetadata(
     var url: String,
     var name: String,
     var number: String? = null,
-    var volume: String? = null,
+    var group: String? = null,
     var scanlators: List<String> = emptyList(),
     var language: String? = null,
     var dateUpload: Long = 0,
@@ -76,7 +79,7 @@ internal data class LocalEntryChapterMetadata(
         it.name = name
         it.dateUpload = dateUpload
         it.number = number
-        it.group = chapterVolumeKey(volume)
+        it.group = group
         it.scanlators = scanlators
         it.language = language
         it.memo = memo

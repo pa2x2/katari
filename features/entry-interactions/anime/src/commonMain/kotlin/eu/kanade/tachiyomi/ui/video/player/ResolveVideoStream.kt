@@ -46,6 +46,7 @@ import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -56,7 +57,7 @@ internal class ResolveVideoStream(
     private val videoSourceManager: SourceManager,
     private val animeDownloadProvider: AnimeDownloadProvider,
     private val streamTypeProbe: StreamTypeProbe,
-    /** Whether the device is on a network now; without one, a downloaded episode is the only one that can play. */
+    /** Whether the device is on a network now; without one, only episodes on the device can play. */
     private val isOnline: () -> Boolean,
     private val sourceInitTimeoutMs: Long = SOURCE_INIT_TIMEOUT_MS,
     private val streamFetchTimeoutMs: Long = STREAM_FETCH_TIMEOUT_MS,
@@ -100,8 +101,8 @@ internal class ResolveVideoStream(
             tryDownloadedPlayback(visibleEntry, ownerEntry, chapter, savedPreferences)?.let { return it }
         }
 
-        // No downloaded episode found — if offline, fail with a clear message.
-        if (!isOnline()) {
+        // No downloaded episode found — if offline, fail with a clear message. The person's own files are on the device.
+        if (ownerEntry.source != LOCAL_SOURCE_ID && !isOnline()) {
             return Result.Error(Reason.OfflineNoDownload)
         }
 

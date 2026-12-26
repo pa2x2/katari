@@ -410,6 +410,7 @@ updateFromSourceSync {
         update_strategy = :updateStrategy,
         calculate_interval = :calculateInterval,
         memo = :memo,
+        chapter_flags = chapter_flags & ~:clearedChapterFlags,
         -- Whether an entry is a merged entry is fixed once it has stored chapters or listed members.
         merged_by_source = CASE
             WHEN EXISTS (SELECT 1 FROM chapters WHERE chapters.entry_id = entries._id)

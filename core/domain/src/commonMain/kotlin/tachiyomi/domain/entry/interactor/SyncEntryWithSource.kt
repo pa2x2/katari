@@ -29,6 +29,7 @@ import tachiyomi.domain.entry.repository.EntrySourceSyncRepository
 import tachiyomi.domain.entry.service.ChapterListWalkLocks
 import tachiyomi.domain.entry.service.ChapterListWalkScheduler
 import tachiyomi.domain.entry.service.EntryMetadataChangeNotifier
+import tachiyomi.domain.entry.service.hasDeclaredChapterOrder
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -212,6 +213,7 @@ class SyncEntryWithSource(
                 entry = updatedEntry,
                 explicitProfileId = explicitProfileId,
                 updateTitle = updatedEntry.title != entry.title,
+                sortBySource = updatedEntry.hasDeclaredChapterOrder && !entry.hasDeclaredChapterOrder,
             ) ?: error("Failed to update entry ${entry.id}")
         } else {
             entry
@@ -412,6 +414,7 @@ class SyncEntryWithSource(
         entry: Entry,
         explicitProfileId: Long?,
         updateTitle: Boolean,
+        sortBySource: Boolean = false,
     ): Entry? {
         val sourceSyncRepository = this as? EntrySourceSyncRepository
         if (sourceSyncRepository != null) {
@@ -419,6 +422,7 @@ class SyncEntryWithSource(
                 entry = entry,
                 profileId = explicitProfileId ?: entry.profileId,
                 updateTitle = updateTitle,
+                sortBySource = sortBySource,
             )
         }
 

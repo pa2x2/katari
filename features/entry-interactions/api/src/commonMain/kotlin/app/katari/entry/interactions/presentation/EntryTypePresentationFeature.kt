@@ -54,6 +54,8 @@ data class EntryTypePresentation(
     val childNameSettingTitle: StringResource,
     val childNumberSettingLabel: StringResource,
     val noChildrenFoundLabel: StringResource,
+    /** Says how the folder of a Local source title has to be filled, while it holds no child. */
+    val noLocalChildrenLabel: StringResource,
     /** Says the filters it names hide every child. */
     val noChildrenMatchLabel: StringResource,
     /** Heads the children in none of the entry's groups. */
@@ -235,6 +237,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     childNameSettingTitle = MR.strings.name_items_by,
     childNumberSettingLabel = MR.strings.show_item_number,
     noChildrenFoundLabel = MR.strings.no_items_error,
+    noLocalChildrenLabel = MR.strings.no_items_error,
     noChildrenMatchLabel = MR.strings.items_no_match,
     otherChildrenLabel = MR.strings.chapter_group_other_items,
     noChildrenYetLabel = MR.strings.chapter_group_no_items_yet,
