@@ -1,0 +1,27 @@
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfBlock.kt
+  s_b32ccaa3985add::t_67a1f51abb8b33 23-24
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfBlockBuilder.kt
+  s_b32ccaa3985add::t_951df0e78828cc 36,74,81,95,101,105-109,122-129,160,177-182
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfColumns.kt
+  s_b32ccaa3985add::t_647dfcf75aa5db 30
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/preparation/PdfChapterHtml.kt
+  s_b32ccaa3985add::t_42af1d1c026faf 57-60,70,84,91,138,156
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/pdf/block/PdfHyphenation.kt
+  s_b32ccaa3985add::t_3612e0bc48dd48 14-16,37-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b2325357733fb480dafb94ab8bb4c7262bae8c61",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
