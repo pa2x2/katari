@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/progress/ProgressIndicators.kt
+  s_e8c794b960eedb::t_253f97ded8d85c 91-92,94,103,106
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/FeedbackStories.kt
+  s_e8c794b960eedb::t_4971c02c19d0cf 85,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7a3f9ebcf11d5ff5b3bc665fe18a1073730c70d",
+  "prompts": {},
+  "sessions": {
+    "s_e8c794b960eedb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "faa25ada-7383-441d-9a1e-82e06b00dad9",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
