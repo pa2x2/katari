@@ -1,11 +1,11 @@
-package tachiyomi.domain.entry.service
+package app.katari.core.common.chapter
 
+import app.katari.core.common.chapter.ChapterRecognition.ChapterNumbering
+import app.katari.core.common.chapter.ChapterRecognition.SourceChapter
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import tachiyomi.domain.entry.service.ChapterRecognition.ChapterNumbering
-import tachiyomi.domain.entry.service.ChapterRecognition.SourceChapter
 
 @Execution(ExecutionMode.CONCURRENT)
 class ChapterRecognitionTest {

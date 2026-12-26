@@ -1,6 +1,5 @@
-package tachiyomi.domain.entry.service
+package app.katari.core.common.chapter
 
-import app.katari.core.common.chapter.ChapterNumberText
 import kotlin.math.floor
 import kotlin.math.round
 

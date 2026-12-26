@@ -1,7 +1,7 @@
 package eu.kanade.presentation.more.stats.data
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.EntryType
-import tachiyomi.domain.entry.model.EntryStatus
 
 data class StatsProgress(
     val notStarted: Int,

@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import app.katari.core.common.entry.EntryStatus
 import app.katari.core.common.utils.mutate
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
@@ -122,7 +123,6 @@ import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.interactor.SetEntryCategories
 import tachiyomi.domain.entry.interactor.SetLibraryPinned
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.library.model.EntryRuleMode

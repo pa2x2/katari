@@ -1,7 +1,7 @@
 package tachiyomi.source.local.title
 
+import app.katari.localtitle.details.LocalTitleDetails
 import tachiyomi.core.common.storage.StorageFile
-import tachiyomi.source.local.details.LocalTitleDetails
 
 /** A file or folder that is a chapter of a title, [path] being where it lies in the title's folder. */
 internal class LocalChapterFile(

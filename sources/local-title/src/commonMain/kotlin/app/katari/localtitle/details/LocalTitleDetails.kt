@@ -1,16 +1,15 @@
-package tachiyomi.source.local.details
+package app.katari.localtitle.details
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
-import tachiyomi.domain.entry.model.EntryStatus
-import tachiyomi.source.local.LocalEntryMetadata
 
 /** What a title's `details.json` says about it. What it leaves out is left as it was found. */
 @Serializable
-internal class LocalTitleDetails(
+class LocalTitleDetails(
     val title: String? = null,
     val alternativeTitles: List<String>? = null,
     val author: String? = null,
@@ -61,15 +60,4 @@ internal class LocalTitleDetails(
         val language: String? = null,
         val name: String? = null,
     )
-
-    fun applyTo(entry: LocalEntryMetadata) {
-        title?.let { entry.title = it }
-        author?.let { entry.author = it }
-        artist?.let { entry.artist = it }
-        description?.let { entry.description = it }
-        genre?.let { entry.genre = it }
-        status?.let { entry.status = it.value }
-        language?.let { entry.language = it }
-        readingMode?.let { entry.readingMode = it }
-    }
 }

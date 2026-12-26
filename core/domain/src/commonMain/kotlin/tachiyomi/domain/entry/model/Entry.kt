@@ -1,6 +1,7 @@
 package tachiyomi.domain.entry.model
 
 import androidx.compose.runtime.Immutable
+import app.katari.core.common.entry.EntryStatus
 import app.katari.core.common.extensions.EMPTY
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryCounts

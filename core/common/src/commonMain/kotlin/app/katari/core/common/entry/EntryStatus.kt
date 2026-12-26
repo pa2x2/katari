@@ -1,4 +1,4 @@
-package tachiyomi.domain.entry.model
+package app.katari.core.common.entry
 
 import kotlinx.serialization.Serializable
 

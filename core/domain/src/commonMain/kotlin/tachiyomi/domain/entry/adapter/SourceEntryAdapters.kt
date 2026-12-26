@@ -1,10 +1,10 @@
 package tachiyomi.domain.entry.adapter
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryStatus
 
 fun SEntry.toEntry(sourceId: Long): Entry {
     return Entry.create().copy(

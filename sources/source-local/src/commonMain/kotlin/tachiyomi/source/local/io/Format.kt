@@ -1,8 +1,7 @@
 package tachiyomi.source.local.io
 
+import app.katari.localtitle.file.ComicFormat
 import tachiyomi.core.common.storage.StorageFile
-import tachiyomi.core.common.storage.extension
-import tachiyomi.source.local.io.Archive.isSupported as isArchiveSupported
 
 sealed interface Format {
     data class Directory(val file: StorageFile) : Format
@@ -12,15 +11,14 @@ sealed interface Format {
     class UnknownFormatException : Exception()
 
     companion object {
-
-        /** Whether [file], known not to be a folder, can be a chapter, going by its name. */
-        fun isSupportedFile(file: StorageFile) = file.extension.equals("epub", true) || isArchiveSupported(file)
-
-        fun valueOf(file: StorageFile) = when {
-            file.isDirectory -> Directory(file)
-            file.extension.equals("epub", true) -> Epub(file)
-            isArchiveSupported(file) -> Archive(file)
-            else -> throw UnknownFormatException()
+        fun valueOf(file: StorageFile): Format = if (file.isDirectory) {
+            Directory(file)
+        } else {
+            when (ComicFormat.of(file.name.orEmpty())) {
+                ComicFormat.ARCHIVE -> Archive(file)
+                ComicFormat.EPUB -> Epub(file)
+                null -> throw UnknownFormatException()
+            }
         }
     }
 }

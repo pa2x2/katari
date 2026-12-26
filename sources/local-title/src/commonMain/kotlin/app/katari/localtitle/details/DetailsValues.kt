@@ -1,5 +1,6 @@
-package tachiyomi.source.local.details
+package app.katari.localtitle.details
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
@@ -9,14 +10,13 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
-import tachiyomi.domain.entry.model.EntryStatus
 
 /** Reads the one of [values] that [field] names in words, such as `on hiatus`. */
 internal abstract class NamedValueSerializer<T : Enum<T>>(
     private val field: String,
     private val values: List<T>,
 ) : KSerializer<T> {
-    override val descriptor = PrimitiveSerialDescriptor("tachiyomi.source.local.details.$field", PrimitiveKind.STRING)
+    override val descriptor = PrimitiveSerialDescriptor("app.katari.localtitle.details.$field", PrimitiveKind.STRING)
 
     protected open fun find(written: String): T? = values.find { it.words.equals(written, ignoreCase = true) }
 

@@ -1,5 +1,6 @@
 package app.katari.library.update.planning
 
+import app.katari.core.common.entry.EntryStatus
 import app.katari.entry.interactions.state.EntryUpdateEligibility
 import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
 import app.katari.entry.interactions.state.EntryUpdateEligibilityRequest
@@ -9,7 +10,6 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.model.LibraryItem

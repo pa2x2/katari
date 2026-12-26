@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.katari.core.common.entry.EntryStatus
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
 import app.katari.entry.interactions.book.document.reader.handoff.BookProgressOffer
@@ -61,7 +62,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.model.heading
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource

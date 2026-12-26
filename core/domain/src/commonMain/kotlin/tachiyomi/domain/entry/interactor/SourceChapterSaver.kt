@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import app.katari.core.common.chapter.ChapterRecognition
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
@@ -16,7 +17,6 @@ import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
-import tachiyomi.domain.entry.service.ChapterRecognition
 import tachiyomi.domain.entry.service.mergeChapterGroups
 
 /**

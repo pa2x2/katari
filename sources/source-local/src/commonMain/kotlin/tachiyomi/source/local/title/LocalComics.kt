@@ -13,7 +13,6 @@ import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.comic.ComicInfoReader
 import tachiyomi.source.local.comic.LocalComicFile
-import tachiyomi.source.local.comic.LocalComicFolder
 import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
@@ -34,11 +33,7 @@ internal class LocalComics(
     private val chapterCovers: LocalChapterCovers,
     private val comics: LocalComicOpener,
     private val comicInfo: ComicInfoReader,
-) : LocalTitles(fileSystem, coverManager, detailsReader, localize) {
-
-    override val type = EntryType.MANGA
-
-    override fun isChapterFolder(folder: StorageFile): Boolean = LocalComicFolder.holdsPictures(folder)
+) : LocalTitles(EntryType.MANGA, fileSystem, coverManager, detailsReader, localize) {
 
     override fun fillFromFiles(entry: LocalEntryMetadata, directory: StorageFile, firstChapter: StorageFile?) {
         val titleInfo = directory.findFile(COMIC_INFO_FILE)

@@ -1,5 +1,10 @@
 package tachiyomi.source.local.title
 
+import app.katari.localtitle.details.LocalTitleDetails
+import app.katari.localtitle.file.isAudioFile
+import app.katari.localtitle.file.isChapterFile
+import app.katari.localtitle.file.isSubtitleFile
+import app.katari.localtitle.track.TrackLabel
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -11,13 +16,9 @@ import eu.kanade.tachiyomi.source.entry.VideoStreamType
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.i18n.*
-import tachiyomi.source.local.details.LocalTitleDetails
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.io.isAudioFile
-import tachiyomi.source.local.io.isSubtitleFile
-import tachiyomi.source.local.io.isVideoPath
 
 /** Anime and films: each video file is an episode. */
 internal class LocalAnime(
@@ -25,17 +26,13 @@ internal class LocalAnime(
     coverManager: LocalCoverManager,
     detailsReader: LocalTitleDetailsReader,
     localize: (StringResource) -> String,
-) : LocalTitles(fileSystem, coverManager, detailsReader, localize) {
-    override val type = EntryType.ANIME
-
-    // Episodes are counted from 1 again in each season, so the numbers alone would take two seasons for copies
-    override fun seasonGroup(season: String): String = localize(MR.strings.season_number).format(season)
+) : LocalTitles(EntryType.ANIME, fileSystem, coverManager, detailsReader, localize) {
 
     override fun getMedia(chapterUrl: String): EntryMedia? {
         val directory = fileSystem.getTitleDirectory(type, chapterUrl.substringBefore('/')) ?: return null
         val path = chapterUrl.substringAfter('/')
         // A comic's chapter has the same kind of address, and its title may be named as an anime is
-        if (!isVideoPath(path)) return null
+        if (!isChapterFile(type, path)) return null
         val video = fileSystem.findFile(directory, path)
             ?.takeIf { !it.isDirectory }
             ?: throw Exception(localize(MR.strings.local_episode_missing).format(path))
@@ -54,20 +51,20 @@ internal class LocalAnime(
             type = VideoStreamType.PROGRESSIVE,
             subtitles = subtitles
                 // Without a saved choice the player shows the first, and a forced one has only a few lines
-                .sortedBy(LocalTrackFile::isForced)
+                .sortedBy { it.label.isForced }
                 .map { track ->
                     VideoSubtitle(
                         request = VideoRequest(track.file.uri),
-                        label = track.name.orEmpty(),
-                        language = track.language,
-                        isForced = track.isForced,
+                        label = track.label.name.orEmpty(),
+                        language = track.label.language,
+                        isForced = track.label.isForced,
                     )
                 },
             audioTracks = audioTracks.map { track ->
                 VideoAudioTrack(
                     request = VideoRequest(track.file.uri),
-                    label = track.name.orEmpty(),
-                    language = track.language,
+                    label = track.label.name.orEmpty(),
+                    language = track.label.language,
                     type = VideoStreamType.PROGRESSIVE,
                 )
             },
@@ -78,10 +75,10 @@ internal class LocalAnime(
     private fun listedTracks(
         directory: StorageFile,
         tracks: List<LocalTitleDetails.Track>,
-        isTrack: (StorageFile) -> Boolean,
+        isTrack: (String) -> Boolean,
     ): List<LocalTrackFile> = tracks.mapNotNull { track ->
         detailsReader.findListed(directory, track.file) {
-            !it.isDirectory && isTrack(it)
-        }?.let { LocalTrackFile(it, track.language, track.name) }
+            isTrack(it.name.orEmpty()) && !it.isDirectory
+        }?.let { LocalTrackFile(it, TrackLabel(track.language, track.name)) }
     }
 }

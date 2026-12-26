@@ -1,12 +1,12 @@
 package tachiyomi.domain.entry.adapter
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
 import tachiyomi.domain.entry.model.chapterSourceNumber
 
