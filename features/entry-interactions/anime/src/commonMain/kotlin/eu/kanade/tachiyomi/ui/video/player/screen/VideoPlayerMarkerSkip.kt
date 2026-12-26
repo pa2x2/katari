@@ -154,5 +154,5 @@ internal fun VideoPlayerMarkerSkip.Effects(
     }
 }
 
-private const val SKIPPED_NOTICE_MS = 8_000L
+private const val SKIPPED_NOTICE_MS = 4_000L
 private const val COUNTDOWN_MS = 5_000L
