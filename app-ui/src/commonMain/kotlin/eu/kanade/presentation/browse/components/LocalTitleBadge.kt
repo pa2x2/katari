@@ -21,7 +21,7 @@ internal fun LocalTitleBadge(entry: Entry) {
     if (entry.source != LOCAL_SOURCE_ID) return
     val graph = LocalAppUiGraph.current
     val titles by graph.localTitlePlaces.changes.collectAsState(graph.localTitlePlaces.titles)
-    val place = titles[LocalTitleKey(entry.type, entry.url)]?.takeUnless { it.hasFolderHere } ?: return
+    val place = titles[LocalTitleKey(entry.type, entry.url)]?.takeUnless { it.hasFilesHere } ?: return
     val seenAt = remember { graph.globalSourcePreferences.localTitlesSeenAt.get() }
     if (seenAt > 0 && place.heardAt > seenAt) {
         Badge(text = stringResource(MR.strings.label_new), tone = BadgeTone.Tertiary)

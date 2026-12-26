@@ -86,7 +86,7 @@ CREATE TABLE sync_local_source_parts(
     PRIMARY KEY(type, folder, path)
 );
 
--- What this device does with a title, other than what its type's switch says.
+-- What this device does with a title, other than what its type's switch and the device's own say.
 CREATE TABLE sync_local_source_sending(
     type TEXT NOT NULL,
     folder TEXT NOT NULL,
@@ -94,6 +94,10 @@ CREATE TABLE sync_local_source_sending(
     on_server INTEGER AS Boolean,
     -- Epoch milliseconds when its folder is next compared with what the server has; 0 for now.
     check_at INTEGER NOT NULL DEFAULT 0,
+    -- Whether all its files are kept here, as the person chose for it alone.
+    keeps_files INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was put in the library since this device keeps every title's files. One taken out again stays out.
+    joined INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(type, folder)
 );
 
@@ -373,6 +377,34 @@ keepOnServer:
 INSERT INTO sync_local_source_sending(type, folder, on_server)
 VALUES (:type, :folder, :onServer)
 ON CONFLICT(type, folder) DO UPDATE SET on_server = excluded.on_server, check_at = 0;
+
+keepFiles:
+INSERT INTO sync_local_source_sending(type, folder, keeps_files)
+VALUES (:type, :folder, :keeps)
+ON CONFLICT(type, folder) DO UPDATE SET keeps_files = excluded.keeps_files;
+
+titlesKeepingFiles:
+SELECT type, folder
+FROM sync_local_source_sending
+WHERE keeps_files = 1
+ORDER BY type, folder;
+
+titlesToJoin:
+SELECT T.type, T.folder
+FROM sync_local_source_titles T
+LEFT JOIN sync_local_source_sending S ON S.type = T.type AND S.folder = T.folder
+WHERE coalesce(S.joined, 0) = 0
+ORDER BY T.type, T.folder;
+
+noteJoined:
+INSERT INTO sync_local_source_sending(type, folder, joined)
+VALUES (:type, :folder, 1)
+ON CONFLICT(type, folder) DO UPDATE SET joined = 1;
+
+forgetJoined:
+UPDATE sync_local_source_sending
+SET joined = 0
+WHERE joined = 1;
 
 -- The folder was looked at, unless it was asked to be looked at again since :claimed was written.
 checkedAt:

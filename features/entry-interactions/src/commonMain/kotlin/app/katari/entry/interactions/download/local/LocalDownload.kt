@@ -24,7 +24,8 @@ internal data class LocalDownload(
 
         data class Downloading(val percent: Int) : State
 
-        data class Failed(val failure: EntryDownloadFailure) : State
+        /** Where it [wasServerAway], it goes again once the server was reached. */
+        data class Failed(val failure: EntryDownloadFailure, val wasServerAway: Boolean = false) : State
     }
 
     fun toStatus() = EntryDownloadStatus(

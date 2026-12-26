@@ -560,8 +560,8 @@ class LibraryViewModel(
                     ?: EntryItemOrientation.VERTICAL,
                 isLocal = singleSourceId == LOCAL_SOURCE_ID,
                 downloadCount = item.memberEntries.sumOf { downloadCounts[it.id] ?: 0 },
-                hasOwnFiles = item.memberEntries.any {
-                    it.source == LOCAL_SOURCE_ID && localTitlePlaces.hasOwnFiles(LocalTitleKey(it.type, it.url))
+                keepsFiles = item.memberEntries.any {
+                    it.source == LOCAL_SOURCE_ID && localTitlePlaces.keepsFiles(LocalTitleKey(it.type, it.url))
                 },
             )
         }

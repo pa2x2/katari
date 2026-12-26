@@ -11,6 +11,9 @@ interface ServerTitles {
     /** Emits at first, and again whenever what the server has or what came here from it changed. */
     val changes: Flow<Unit>
 
+    /** Emits each time the server was reached, so that what failed for want of it may be tried again. */
+    val reached: Flow<Unit>
+
     /** Loads what [ServerTitleFile.address] and [ServerTitle.cover] name, which mean nothing to any other client. */
     val client: OkHttpClient
 
@@ -33,4 +36,7 @@ interface ServerTitles {
      * has them. The person's own stay, and nothing changes on the server.
      */
     suspend fun deleteDownloads(title: LocalTitleKey, paths: Collection<String>)
+
+    /** Ends [KeptBy.TITLE] for [title]; what is here stays until it is deleted. */
+    suspend fun stopKeeping(title: LocalTitleKey)
 }

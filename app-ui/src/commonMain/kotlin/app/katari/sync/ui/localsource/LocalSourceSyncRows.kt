@@ -27,7 +27,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The Local source page: the titles in this device's library by type, each type sent or kept here by its switch, which
- * can be set before syncing is turned on; and once it is, what the server has of them and what is on its way.
+ * can be set before syncing is turned on; and once it is, what this device keeps of the server's files, what the server
+ * has of them and what is on its way. [filesHere] is null until it is known.
  */
 @Composable
 internal fun localSourcePreferences(
@@ -35,6 +36,8 @@ internal fun localSourcePreferences(
     sizes: Map<EntryType, LocalTitlesSize>,
     typesSent: Set<EntryType>,
     onSendType: (EntryType, Boolean) -> Unit,
+    filesHere: LocalFilesHere?,
+    filesHereActions: LocalFilesHereActions,
 ): List<Preference> = listOfNotNull(
     Preference.PreferenceItem.InfoPreference(
         stringResource(
@@ -47,6 +50,7 @@ internal fun localSourcePreferences(
             typeRow(type, sizes[type], sent = type in typesSent, onSendType)
         },
     ),
+    if (use.syncs && filesHere != null) filesHereGroup(filesHere, use.onServer, filesHereActions) else null,
     if (use.syncs) onServerGroup(use) else null,
 )
 

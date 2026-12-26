@@ -9,7 +9,9 @@ import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.sync.ui.handoff.EntryHandOffViewModel
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.LeftOfflineViewModel
+import app.katari.sync.ui.localsource.TitleFilesKept
 import app.katari.sync.ui.localsource.TitleServerChoice
+import app.katari.sync.ui.localsource.rememberTitleFilesKept
 import app.katari.sync.ui.localsource.rememberTitleServerChoice
 import app.katari.sync.ui.question.EntryQuestion
 import app.katari.sync.ui.question.EntryQuestionViewModel
@@ -20,19 +22,26 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What sync shows on an entry's screen: the note beside Resume, the question waiting about the entry, and for a title of
- * the local source, whether the server keeps it.
+ * the local source, whether the server keeps it and whether this device keeps all its files.
  */
 class EntrySync(
     private val handOffNote: HandOffNote?,
     val question: EntryQuestion?,
     val onChooseQuestion: () -> Unit,
     val serverChoice: TitleServerChoice?,
+    val filesKept: TitleFilesKept?,
 ) {
     /** The note beside the main button while its [action] opens the entry, where the other devices' progress matters. */
     fun handOffNoteFor(action: EntryMainAction?): HandOffNote? = handOffNote.takeIf { action?.opensContent == true }
 
     companion object {
-        val NONE = EntrySync(handOffNote = null, question = null, onChooseQuestion = {}, serverChoice = null)
+        val NONE = EntrySync(
+            handOffNote = null,
+            question = null,
+            onChooseQuestion = {},
+            serverChoice = null,
+            filesKept = null,
+        )
     }
 }
 
@@ -60,5 +69,11 @@ fun rememberEntrySync(entryId: Long, onChooseQuestion: () -> Unit): EntrySync {
         onStopOrDispose { leftOffline.onHidden() }
     }
     val question by questions.question.collectAsStateWithLifecycle()
-    return EntrySync(note, question, onChooseQuestion, rememberTitleServerChoice(entryId))
+    return EntrySync(
+        note,
+        question,
+        onChooseQuestion,
+        rememberTitleServerChoice(entryId),
+        rememberTitleFilesKept(entryId),
+    )
 }

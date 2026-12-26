@@ -24,8 +24,8 @@ data class LibraryItem(
     val progressSummary: EntryLibraryProgressResolution,
     val latestUpload: Long,
     val downloadCount: Int,
-    /** Whether files the person added themselves are here, which open like downloads without counting as any. */
-    val hasOwnFiles: Boolean = false,
+    /** Whether files are here that open like downloads without counting as any, such as those the person added. */
+    val keepsFiles: Boolean = false,
     /** Every source its entries are from is turned off, so the library leaves the title out and only counts it. */
     val isHidden: Boolean = false,
 ) {

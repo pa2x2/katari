@@ -48,6 +48,7 @@ import app.katari.sync.client.localsource.download.LocalFileParts
 import app.katari.sync.client.localsource.download.LocalFileRemoval
 import app.katari.sync.client.localsource.download.LocalFileUpdates
 import app.katari.sync.client.localsource.file.LocalFileContents
+import app.katari.sync.client.localsource.keep.KeptTitlesJoining
 import app.katari.sync.client.localsource.news.LocalTitleNews
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.localsource.send.LocalSendingProgress
@@ -304,6 +305,7 @@ internal class SyncingTestDevice(
         ),
         LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, fileRule),
         LocalTitleNews(local.handler) { emptySet() },
+        KeptTitlesJoining(local.handler, preferences) { _, _ -> true },
         localProgress,
         network,
     )

@@ -15,6 +15,6 @@ enum class LocalTitlesShown(val label: StringResource) {
     fun includes(place: LocalTitlePlace?): Boolean = when (this) {
         ALL -> true
         ON_SERVER -> place != null
-        ON_THIS_DEVICE -> place == null || place.hasFolderHere
+        ON_THIS_DEVICE -> place == null || place.hasFilesHere
     }
 }

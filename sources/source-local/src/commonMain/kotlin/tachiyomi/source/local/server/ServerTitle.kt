@@ -13,8 +13,17 @@ data class LocalTitleKey(
     val folder: String,
 )
 
-/** A title on the server, by its [files] alone. */
-class ListedServerTitle(val key: LocalTitleKey, val files: List<ServerTitleFile>)
+/** A title on the server, by its [files] alone; [keptBy] is null while this device has only those that were asked for. */
+class ListedServerTitle(val key: LocalTitleKey, val files: List<ServerTitleFile>, val keptBy: KeptBy?)
+
+/** What has this device keep all files of a title: they come without being asked for, and none makes room for others. */
+enum class KeptBy {
+    /** The person's choice for the title, which deleting its downloads ends. */
+    TITLE,
+
+    /** That for the whole device, whatever is done with one title. */
+    DEVICE,
+}
 
 /** All the server has of a title. */
 class ServerTitle(

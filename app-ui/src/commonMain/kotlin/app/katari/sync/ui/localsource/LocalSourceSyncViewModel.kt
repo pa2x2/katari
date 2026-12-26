@@ -6,6 +6,7 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.sync.client.localsource.LocalTitleChoices
 import app.katari.sync.client.localsource.LocalTitleSizes
 import app.katari.sync.client.localsource.LocalTitlesSize
+import app.katari.sync.client.localsource.keep.LocalTitleKeeping
 import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.part.DataGroup
@@ -18,16 +19,21 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.source.local.download.LocalChapterDownloads
 
 /**
- * Whether the local source's titles sync here and which this device sends, for the Local source page and the Sync page's
- * row. Changes run in the app's scope: turning it on takes in what the account has, which leaving the page mustn't stop.
+ * Whether the local source's titles sync here, which this device sends and what it keeps of the server's files, for the
+ * Local source page and the Sync page's row. Changes run in the app's scope: turning it on takes in what the account
+ * has, which leaving the page mustn't stop.
  */
 @Inject
 @ViewModelKey
@@ -35,6 +41,9 @@ import tachiyomi.core.common.util.lang.launchIO
 class LocalSourceSyncViewModel(
     private val changes: SyncChoiceChanges,
     private val titles: LocalTitleChoices,
+    private val keeping: LocalTitleKeeping,
+    private val downloads: LocalChapterDownloads,
+    private val storage: StorageManager,
     sizes: LocalTitleSizes,
     progress: LocalSendingProgress,
     preferences: SyncPreferences,
@@ -60,11 +69,29 @@ class LocalSourceSyncViewModel(
         .map { kept -> typesSent(kept) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, typesSent(preferences.localTypesKept.get()))
 
+    internal val filesHere: StateFlow<LocalFilesHere?> = combine(sizes.downloaded(), keeping.changes()) { size, kept ->
+        LocalFilesHere(size, keepsEverything = kept.everything, freeBytes = freeBytes())
+    }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
     fun setSyncing(on: Boolean) {
         appScope.launchIO { changes.syncData(DataGroup.LOCAL_SOURCE, on) }
     }
 
     fun sendType(type: EntryType, sends: Boolean) = titles.sendType(type, sends)
+
+    fun keepEverything(keeps: Boolean) {
+        appScope.launchIO { if (keeps) keeping.keepEverything() else keeping.stopKeepingEverything() }
+    }
+
+    fun freeUpSpace() {
+        appScope.launchIO { downloads.deleteUnkept() }
+    }
+
+    /** Of the storage every type's folder is in. */
+    private fun freeBytes(): Long? =
+        storage.getLocalSourceDirectory(EntryType.entries.first())?.availableBytes()?.takeIf { it >= 0 }
 
     private fun typesSent(kept: Set<String>) = EntryType.entries.filterTo(LinkedHashSet()) { it.name !in kept }
 }

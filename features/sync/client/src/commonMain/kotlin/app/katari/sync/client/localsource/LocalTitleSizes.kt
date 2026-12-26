@@ -23,6 +23,17 @@ data class LocalTitlesSize(
     val bytes: Long?,
 )
 
+/** What is here of the server's files that the person didn't put on this device themselves. */
+data class LocalDownloadsSize(
+    val files: Int,
+    val bytes: Long,
+    /** How many of them there are, here or not. */
+    val ofFiles: Int,
+    /** How many of [files] can go: those of titles that don't keep theirs here. */
+    val removableFiles: Int,
+    val removableBytes: Long,
+)
+
 /** How much the local source's titles take, on the server and in the folders here. */
 @Inject
 class LocalTitleSizes(
@@ -34,6 +45,18 @@ class LocalTitleSizes(
     fun onServer(): Flow<LocalTitlesSize> = handler.subscribeToOne { sync_local_sourceQueries.serverSize() }
         .map { LocalTitlesSize(it.titles.toInt(), it.bytes) }
         .distinctUntilChanged()
+
+    fun downloaded(): Flow<LocalDownloadsSize> = places.changes.map { titles ->
+        val downloads = titles.values.associateWith { it.downloads() }
+        val removable = downloads.filterKeys { it.keptBy == null }.values.flatten()
+        LocalDownloadsSize(
+            files = downloads.values.sumOf { it.size },
+            bytes = downloads.values.sumOf { files -> files.sumOf { it.size } },
+            ofFiles = downloads.entries.sumOf { (place, files) -> files.size + place.missing().size },
+            removableFiles = removable.size,
+            removableBytes = removable.sumOf { it.size },
+        )
+    }.distinctUntilChanged()
 
     /**
      * Of the titles in the libraries here that the person put on this device, whether or not they are sent, as their

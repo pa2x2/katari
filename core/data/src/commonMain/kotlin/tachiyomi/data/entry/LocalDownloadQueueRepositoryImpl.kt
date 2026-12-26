@@ -3,9 +3,14 @@ package tachiyomi.data.entry
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.entry.model.QueuedLocalDownload
 import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 @Inject
 @SingleIn(AppScope::class)
@@ -29,4 +34,19 @@ class LocalDownloadQueueRepositoryImpl(
         if (chapterIds.isEmpty()) return
         handler.await { local_download_queueQueries.delete(chapterIds) }
     }
+
+    override suspend fun getChaptersOf(type: EntryType, folder: String): List<QueuedLocalDownload> =
+        handler.awaitList {
+            local_download_queueQueries.chaptersOf(
+                LOCAL_SOURCE_ID,
+                folder,
+                type.name.lowercase(),
+                ::QueuedLocalDownload,
+            )
+        }
+
+    override fun subscribeChapterCounts(): Flow<Map<Pair<EntryType, String>, Long>> =
+        handler.subscribeToList { local_download_queueQueries.chapterCounts(LOCAL_SOURCE_ID) }
+            .map { rows -> rows.associate { (EntryType.valueOf(it.type.uppercase()) to it.folder) to it.chapters } }
+            .distinctUntilChanged()
 }

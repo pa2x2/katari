@@ -22,12 +22,15 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.download.LocalChapterDownloads
 import tachiyomi.source.local.server.FilePlace
+import tachiyomi.source.local.server.KeptBy
 import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 
 /**
  * Downloads chapters of local titles from the sync server into the titles' own folders. What the person put there
- * themselves shows as [EntryDownloadState.KEPT] and never counts as a download.
+ * themselves shows as [EntryDownloadState.KEPT] and never counts as a download. The files of a title that keeps them all
+ * here show so too, and nothing deletes one of its chapters: they go only with all the title's downloads, unless the
+ * whole device keeps everything.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -85,7 +88,7 @@ internal class LocalDownloadProcessor(
 
     override suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean) {
         places.changes.first()
-        queue.add(entry, chapters.filter { placeOf(entry, it) is FilePlace.OnServer })
+        val _ = queue.add(chapters.filter { placeOf(entry, it) is FilePlace.OnServer }.map { LocalDownload(entry, it) })
         if (autoStart) queue.start()
     }
 
@@ -106,25 +109,32 @@ internal class LocalDownloadProcessor(
     }
 
     override suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {
+        if (keptBy(entry) != null) return
         queue.remove(chapters.map(EntryChapter::id))
         chapterDownloads.delete(entry.titleKey, chapters.map(EntryChapter::url))
     }
 
     override suspend fun deleteEntryDownloads(entry: Entry): Boolean {
+        if (keptBy(entry) == KeptBy.DEVICE) return true
         queue.remove(queue.downloads.value.filter { it.entry.id == entry.id }.map(LocalDownload::id))
         chapterDownloads.deleteAll(entry.titleKey)
         return !hasDownloads(entry)
     }
 
-    override fun hasDownloads(entry: Entry): Boolean = places.titles[entry.titleKey]?.downloads().orEmpty().isNotEmpty()
+    override fun hasDownloads(entry: Entry): Boolean =
+        keptBy(entry) != KeptBy.DEVICE && places.titles[entry.titleKey]?.downloads().orEmpty().isNotEmpty()
 
-    override fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long> = chapters
-        .filter { placeOf(entry, it) == FilePlace.Downloaded }
-        .mapTo(HashSet(), EntryChapter::id)
+    override fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
+        if (keptBy(entry) == KeptBy.DEVICE) {
+            emptySet()
+        } else {
+            chapters.filter { placeOf(entry, it) == FilePlace.Downloaded }.mapTo(HashSet(), EntryChapter::id)
+        }
 
     override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) = Unit
 
-    override fun getTotalDownloadCount(): Int = places.titles.values.sumOf { it.downloads().size }
+    override fun getTotalDownloadCount(): Int =
+        places.titles.values.filter { it.keptBy != KeptBy.DEVICE }.sumOf { it.downloads().size }
 
     override fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean): Boolean {
         if (skipCache) places.lookAgain(entry.titleKey)
@@ -140,13 +150,13 @@ internal class LocalDownloadProcessor(
         entryTitle: String,
         sourceId: Long,
     ): EntryDownloadStatus = queue.downloads.value.firstOrNull { it.id == chapterId }?.toStatus()
-        ?: EntryDownloadStatus(entryType, chapterId, stateOf(places.chapter(entryType, chapterUrl)))
+        ?: EntryDownloadStatus(entryType, chapterId, places.downloadState(entryType, chapterUrl))
 
     override fun getStatuses(entry: Entry, chapters: List<EntryChapter>): Map<Long, EntryDownloadStatus> {
         val queued = queue.downloads.value.associateBy(LocalDownload::id)
         return chapters.associate { chapter ->
             val status = queued[chapter.id]?.toStatus()
-                ?: EntryDownloadStatus(entry.type, chapter.id, stateOf(placeOf(entry, chapter)))
+                ?: EntryDownloadStatus(entry.type, chapter.id, places.downloadState(entry.type, chapter.url))
             chapter.id to status
         }
     }
@@ -159,11 +169,7 @@ internal class LocalDownloadProcessor(
 
     private fun placeOf(entry: Entry, chapter: EntryChapter): FilePlace? = places.chapter(entry.type, chapter.url)
 
-    private fun stateOf(place: FilePlace?): EntryDownloadState = when (place) {
-        is FilePlace.OnServer -> EntryDownloadState.NOT_DOWNLOADED
-        FilePlace.Downloaded -> EntryDownloadState.DOWNLOADED
-        is FilePlace.Own, null -> EntryDownloadState.KEPT
-    }
+    private fun keptBy(entry: Entry): KeptBy? = places.titles[entry.titleKey]?.keptBy
 
     private val Entry.titleKey get() = LocalTitleKey(type, url)
 }

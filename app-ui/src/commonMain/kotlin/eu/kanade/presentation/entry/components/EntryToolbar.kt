@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.Label
 import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.CloudDone
+import app.katari.icons.materialsymbols.rounded.CloudDownload
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Edit
@@ -28,6 +29,7 @@ import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.sync.ui.localsource.TitleFilesKept
 import app.katari.sync.ui.localsource.TitleServerChoice
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
@@ -51,6 +53,7 @@ fun EntryToolbar(
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
     serverChoice: TitleServerChoice?,
+    filesKept: TitleFilesKept?,
     modifier: Modifier = Modifier,
     entryType: EntryType? = null,
     hasFilters: Boolean = false,
@@ -232,6 +235,17 @@ fun EntryToolbar(
                                 icon = MaterialSymbols.Rounded.Lock,
                                 group = 3,
                                 selected = !serverChoice.keepsOnServer,
+                            ),
+                        )
+                    }
+                    if (filesKept != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.sync_local_title_keep_files),
+                                onClick = { filesKept.onChange(!filesKept.keepsFiles) },
+                                icon = MaterialSymbols.Rounded.CloudDownload,
+                                group = 3,
+                                selected = filesKept.keepsFiles,
                             ),
                         )
                     }

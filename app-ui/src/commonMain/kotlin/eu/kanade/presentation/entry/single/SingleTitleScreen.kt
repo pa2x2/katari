@@ -120,6 +120,7 @@ internal fun SingleTitleScreen(
                 onClickMigrate = onMigrateClicked,
                 onClickEditNotes = onEditNotesClicked,
                 serverChoice = sync.serverChoice,
+                filesKept = sync.filesKept,
                 entryType = entry.type,
                 onClickMergeWith = onMergeWithClicked,
                 isRead = chapter?.chapter?.read == true,

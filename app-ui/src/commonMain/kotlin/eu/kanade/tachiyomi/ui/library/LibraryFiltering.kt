@@ -42,4 +42,4 @@ data class LibraryFiltering(
 }
 
 internal val LibraryItem.isOnDevice: Boolean
-    get() = hasOwnFiles || downloadCount > 0
+    get() = keepsFiles || downloadCount > 0

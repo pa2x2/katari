@@ -9,8 +9,11 @@ import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.kind.localtitle.LocalTitleId
 import app.katari.sync.client.localsource.download.LocalFileDownloads
 import app.katari.sync.client.localsource.download.LocalFileRemoval
+import app.katari.sync.client.localsource.keep.LocalTitleKeeping
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
+import app.katari.sync.client.run.SyncOutcome
+import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.protocol.device.DeviceId
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -18,7 +21,9 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
@@ -42,6 +47,8 @@ class SyncedLocalTitles(
     private val pictures: LocalFilePictures,
     private val downloads: LocalFileDownloads,
     private val removal: LocalFileRemoval,
+    private val keeping: LocalTitleKeeping,
+    private val runs: SyncRuns,
 ) : ServerTitles {
     /** Whether the account's titles are any of this device's business. */
     private val takesPart: Flow<Boolean> = combine(
@@ -52,16 +59,22 @@ class SyncedLocalTitles(
     override val changes: Flow<Unit> = combine(
         takesPart,
         handler.subscribeToOne { sync_local_sourceQueries.watch() },
-    ) { _, _ -> }
+        keeping.changes(),
+    ) { _, _, _ -> }
+
+    override val reached: Flow<Unit> = runs.ends.filter { it == SyncOutcome.SYNCED }.map {}
 
     override val client: OkHttpClient get() = pictures.client
 
     override suspend fun list(): List<ListedServerTitle> {
         if (!takesPart.first()) return emptyList()
         val names = devices.listed()
+        val kept = keeping.current()
         return handler.awaitList { sync_local_sourceQueries.placedFiles(::PlacedFile) }
             .groupBy { it.title }
-            .mapNotNull { (title, files) -> title.key?.let { ListedServerTitle(it, files.map { it.toFile(names) }) } }
+            .mapNotNull { (title, files) ->
+                title.key?.let { ListedServerTitle(it, files.map { it.toFile(names) }, kept.by(title)) }
+            }
     }
 
     override suspend fun find(title: LocalTitleKey): ServerTitle? {
@@ -90,6 +103,8 @@ class SyncedLocalTitles(
 
     override suspend fun deleteDownloads(title: LocalTitleKey, paths: Collection<String>) =
         removal.delete(title, paths)
+
+    override suspend fun stopKeeping(title: LocalTitleKey) = keeping.keep(LocalTitleId(title), keeps = false)
 
     private fun readInside(text: String): LocalTitleDetails? = try {
         LocalTitleDetailsFile.read(text)

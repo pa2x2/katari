@@ -51,6 +51,12 @@ class SyncPreferences(profileStore: ProfileStore) {
 
     /** The types of local titles whose files stay on this device unless the person says otherwise for one of them. */
     val localTypesKept: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_local_types_kept"))
+
+    /**
+     * The uuid of the profile this device keeps all files of every local title for, each of which joins its library;
+     * empty while it doesn't.
+     */
+    val localFilesKeptFor: Preference<String> = store.getString(Preference.appStateKey("sync_local_files_kept_for"), "")
     val areasOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_areas_off"))
 
     /** Settings kept out of an area this device syncs. */

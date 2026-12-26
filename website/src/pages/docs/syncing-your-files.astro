@@ -80,20 +80,6 @@ import Topic from "../../guide/Topic.astro";
       </ol>
     </Topic>
 
-    <Topic id="offline" title="Have chapters ready before you go offline">
-      <p>
-        Use the download button of a chapter or the title, as with any source. <a href="/docs/downloads/#new-chapters">Download new
-        items</a> works here too.
-      </p>
-    </Topic>
-
-    <Topic id="free-space" title="Free the space again">
-      <p>
-        Select the button of a downloaded chapter, then <strong>Delete download</strong>. The server keeps the file, so you can download
-        it again. Files you put on this device yourself have no such button.
-      </p>
-    </Topic>
-
     <Topic id="places" title="See which chapters are on this device">
       <p>Each chapter says it under its name:</p>
       <table class="terms">
@@ -113,6 +99,51 @@ import Topic from "../../guide/Topic.astro";
           </tr>
         </tbody>
       </table>
+    </Topic>
+  </Task>
+
+  <Task id="offline" title="Have files ready before you go offline">
+    <p>Use the download button of a chapter or the title, as with any source. To have files come without asking for each:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>To have here</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>All of one title</td>
+          <td>Open it and select <strong>⋮</strong>, then <strong>Keep all files on this device</strong>.</td>
+        </tr>
+        <tr>
+          <td>Only new chapters</td>
+          <td>Set up <a href="/docs/downloads/#new-chapters">Download new items</a>, for all titles or some.</td>
+        </tr>
+        <tr>
+          <td>Everything on the server</td>
+          <td>
+            Open <Path>Settings › Sync › Local source</Path> and turn on <strong>Keep everything on this device</strong>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Whatever is added to those titles later downloads too. While downloads are set to wait for Wi-Fi, or on Linux for an unmetered
+      network, these wait as well.
+    </p>
+
+    <Topic id="everything-library" title="Titles you didn't add are in your library">
+      <p>
+        A device that keeps everything also adds every title to its library. Remove those you don't want there: they stay out, and their
+        files stay on the device.
+      </p>
+    </Topic>
+
+    <Topic id="free-space" title="Free the space again">
+      <p>
+        To delete one download, select the button of the chapter, then <strong>Delete download</strong>. To delete them all, open
+        <Path>Settings › Sync › Local source</Path> and select <strong>Free up space</strong>. The server keeps the files, so you can
+        download them again.
+      </p>
+      <p>Files you put on this device yourself, and those of titles that keep all their files here, aren't deleted.</p>
     </Topic>
   </Task>
 

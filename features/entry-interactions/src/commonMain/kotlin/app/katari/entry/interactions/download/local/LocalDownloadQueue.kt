@@ -3,7 +3,6 @@ package app.katari.entry.interactions.download.local
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
-import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import dev.zacsweers.metro.AppScope
@@ -31,30 +30,29 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.QueuedLocalDownload
-import tachiyomi.domain.entry.repository.EntryChapterRepository
-import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
 import tachiyomi.source.local.download.LocalChapterDownloads
 import tachiyomi.source.local.server.FilePlace
 import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.server.ServerFileException
+import tachiyomi.source.local.server.ServerFileProblem
+import tachiyomi.source.local.server.ServerTitles
 
 /**
- * The chapters of local titles that are to come from the server, one after the other. One that came leaves it, and one
- * its device is still sending waits for that.
+ * The chapters of local titles that are to come from the server, one after the other: those that were asked for, and
+ * those of titles that keep all their files here. One that came leaves it, and one its device is still sending waits for
+ * that. Once the server can't be reached, all wait until it was or the person asks for one again.
  */
 @Inject
 @SingleIn(AppScope::class)
 internal class LocalDownloadQueue(
     private val chapterDownloads: LocalChapterDownloads,
     private val stored: LocalDownloadQueueRepository,
-    private val entryRepository: EntryRepository,
-    private val chapterRepository: EntryChapterRepository,
+    private val loader: LocalDownloadLoader,
+    private val kept: KeptTitleChapters,
     private val workController: EntryDownloadWorkController,
     private val places: LocalTitlePlaces,
+    private val server: ServerTitles,
     @AppCoroutineScope scope: CoroutineScope,
 ) {
     private val mutableDownloads = MutableStateFlow<List<LocalDownload>>(emptyList())
@@ -76,27 +74,34 @@ internal class LocalDownloadQueue(
     @Volatile
     private var active: ActiveDownload? = null
 
+    @Volatile
+    private var isServerAway = false
+
     init {
         scope.launch {
             val before = stored.getAll()
-            val downloads = before.load()
+            val downloads = loader.load(before)
             mutableDownloads.update { current ->
                 val added = current.mapTo(HashSet()) { it.id }
                 downloads.filterNot { it.id in added } + current
             }
             restored.value = true
             launch { resumeWhenSent() }
+            launch { retryWhenReached() }
+            launch { kept.missing.collect { chapters -> if (add(chapters)) start(chapterIds = emptyList()) } }
             store(before.map { it.chapterId })
         }
     }
 
-    fun add(entry: Entry, chapters: List<EntryChapter>) {
-        val added = chapters.map { LocalDownload(entry, it) }
+    /** Returns whether any of [downloads] wasn't in the queue yet. */
+    fun add(downloads: List<LocalDownload>): Boolean {
+        val queued = mutableDownloads.value.mapTo(HashSet()) { it.id }
         mutableDownloads.update { current ->
-            val queued = current.mapTo(HashSet()) { it.id }
-            current + added.filterNot { it.id in queued }
+            val ids = current.mapTo(HashSet()) { it.id }
+            current + downloads.filterNot { it.id in ids }
         }
-        added.forEach { publish(it.id) }
+        downloads.forEach { publish(it.id) }
+        return downloads.any { it.id !in queued }
     }
 
     /** Starts the queue, trying those of [chapterIds] that failed again, all of them for null. */
@@ -104,6 +109,7 @@ internal class LocalDownloadQueue(
         val retried = mutableDownloads.value.filter {
             it.state is LocalDownload.State.Failed && (chapterIds == null || it.id in chapterIds)
         }
+        isServerAway = false
         retried.forEach { setState(it.id, LocalDownload.State.Queued) }
         if (mutableDownloads.value.isNotEmpty()) workController.start()
     }
@@ -161,8 +167,16 @@ internal class LocalDownloadQueue(
         }
     }
 
+    private suspend fun retryWhenReached() = server.reached.collect {
+        if (!isServerAway) return@collect
+        isServerAway = false
+        mutableDownloads.value.filter { (it.state as? LocalDownload.State.Failed)?.wasServerAway == true }
+            .forEach { setState(it.id, LocalDownload.State.Queued) }
+        if (mutableDownloads.value.any(::canGo)) workController.resumeIfRequested()
+    }
+
     private fun canGo(download: LocalDownload): Boolean {
-        if (download.state != LocalDownload.State.Queued) return false
+        if (isServerAway || download.state != LocalDownload.State.Queued) return false
         val place = places.chapter(download.entry.type, download.chapter.url)
         return place !is FilePlace.OnServer || place.sender == null
     }
@@ -174,14 +188,16 @@ internal class LocalDownloadQueue(
         // Taken out of the queue before there was anything to cancel
         if (mutableDownloads.value.none { it.id == download.id }) work.cancel()
         try {
-            val failure = work.await()
-            if (failure == null) {
+            val failed = work.await()
+            if (failed == null) {
                 mutableDownloads.update { current -> current.filterNot { it.id == download.id } }
+                val state = places.downloadState(download.entry.type, download.chapter.url)
                 val _ = mutableUpdates.tryEmit(
-                    download.toStatus().copy(state = EntryDownloadState.DOWNLOADED, persistedContentChanged = true),
+                    download.toStatus().copy(state = state, persistedContentChanged = true),
                 )
             } else {
-                setState(download.id, LocalDownload.State.Failed(failure))
+                isServerAway = failed.wasServerAway
+                setState(download.id, failed)
             }
         } catch (_: CancellationException) {
             // The queue was stopped; otherwise the chapter was taken out of it, and the next one's turn has come
@@ -192,18 +208,21 @@ internal class LocalDownloadQueue(
         }
     }
 
-    /** Returns why the chapter couldn't come; null once it is here. */
-    private suspend fun bring(download: LocalDownload): EntryDownloadFailure? = try {
+    /** Returns null once the chapter is here. */
+    private suspend fun bring(download: LocalDownload): LocalDownload.State.Failed? = try {
         chapterDownloads.download(download.entry.type, download.chapter.url) { progress ->
             setState(download.id, LocalDownload.State.Downloading((progress.fraction * 100).toInt()))
         }
         null
     } catch (e: ServerFileException) {
-        EntryDownloadFailure.Known(e.problem.message)
+        LocalDownload.State.Failed(
+            EntryDownloadFailure.Known(e.problem.message),
+            wasServerAway = e.problem == ServerFileProblem.SERVER_UNREACHABLE,
+        )
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        EntryDownloadFailure.Raised(e, download.entry.source)
+        LocalDownload.State.Failed(EntryDownloadFailure.Raised(e, download.entry.source))
     }
 
     private fun setState(chapterId: Long, state: LocalDownload.State) {
@@ -226,19 +245,6 @@ internal class LocalDownloadQueue(
             val gone = known.filterNot { it in left }
             if (known - gone.toSet() == now) stored.delete(gone) else stored.replace(now)
             known = now
-        }
-    }
-
-    private suspend fun List<QueuedLocalDownload>.load(): List<LocalDownload> {
-        val entries = groupBy { it.profileId }.flatMap { (profileId, downloads) ->
-            entryRepository.getEntriesByIds(downloads.map { it.entryId }.distinct(), profileId)
-        }.associateBy(Entry::id)
-        val chapters = chapterRepository.getChaptersByEntryIdsAwait(entries.keys.toList()).associateBy(EntryChapter::id)
-        return mapNotNull { queued ->
-            LocalDownload(
-                entry = entries[queued.entryId] ?: return@mapNotNull null,
-                chapter = chapters[queued.chapterId] ?: return@mapNotNull null,
-            )
         }
     }
 

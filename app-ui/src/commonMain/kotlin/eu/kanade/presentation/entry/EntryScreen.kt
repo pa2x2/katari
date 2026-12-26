@@ -338,6 +338,7 @@ fun EntryScreen(
                 onClickEditNotes = onEditNotesClicked,
                 // A merged entry is several titles, each kept where it was chosen on its own screen
                 serverChoice = sync.serverChoice.takeUnless { state.isMerged },
+                filesKept = sync.filesKept.takeUnless { state.isMerged },
                 entryType = state.entry.type,
                 actionModeCounter = selectedChapterCount,
                 onCancelActionMode = { onAllChapterSelected(false) },

@@ -834,6 +834,15 @@
         <item quantity="one">%d file doesn\'t fit in your storage on the server</item>
         <item quantity="other">%d files don\'t fit in your storage on the server</item>
     </plurals>
+    <!-- %1$d is how many of the files are here, %2$d how many there are -->
+    <plurals name="count_of_files">
+        <item quantity="one">%1$d of %2$d file</item>
+        <item quantity="other">%1$d of %2$d files</item>
+    </plurals>
+    <plurals name="sync_local_files_free_up_text">
+        <item quantity="one">%1$d downloaded file is deleted from this device. The server keeps it, and your own files stay.</item>
+        <item quantity="other">%1$d downloaded files are deleted from this device. The server keeps them, and your own files stay.</item>
+    </plurals>
     <plurals name="sync_files_to_move">
         <item quantity="one">%d cover, font, subtitle or model still to move</item>
         <item quantity="other">%d covers, fonts, subtitles and models still to move</item>

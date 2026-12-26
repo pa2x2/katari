@@ -69,8 +69,19 @@ class LocalTitlePlaces(
         return titles[LocalTitleKey(type, place.titleFolder)]?.of(place.path)
     }
 
+    /** The title of [type] that the chapter at [url] is one of; null for one the server doesn't have. */
+    fun titleOf(type: EntryType, url: String): LocalTitlePlace? =
+        chapterPlace(type, url)?.let { titles[LocalTitleKey(type, it.titleFolder)] }
+
     /** Whether the person put files of [title] on this device themselves; one the server doesn't have is only here. */
     fun hasOwnFiles(title: LocalTitleKey): Boolean = titles[title]?.hasOwnFiles ?: true
+
+    /**
+     * Whether files of [title] are here that open like downloads without counting as any: the person's own, and what came
+     * while this device keeps every title's.
+     */
+    fun keepsFiles(title: LocalTitleKey): Boolean =
+        hasOwnFiles(title) || titles[title]?.let { it.hasFilesHere && it.keptBy == KeptBy.DEVICE } == true
 
     /** Looks at the folder of [title] again, which may have changed under the app; at every one for null. */
     fun lookAgain(title: LocalTitleKey?) {
@@ -97,8 +108,8 @@ class LocalTitlePlaces(
             read.value = listed.associate { title ->
                 val directory = folders.getValue(title.key.type)[title.key.folder]
                 val known = before[title.key]
-                val isUnchanged =
-                    known != null && known.files == title.files && known.hasFolderHere == (directory != null)
+                val isUnchanged = known != null && known.files == title.files &&
+                    known.keptBy == title.keptBy && known.hasFilesHere == (directory != null)
                 title.key to if (isUnchanged) known else placeOf(title, directory)
             }
         }
@@ -117,7 +128,13 @@ class LocalTitlePlaces(
                     files.map { it.path }.filter { it.substringAfterLast('/') in names }
                 }
         }
-        return LocalTitlePlace(title.files, here, hasFolderHere = directory != null)
+        val hasFilesHere = here.isNotEmpty() || directory?.holdsFiles() == true
+        return LocalTitlePlace(title.files, here, hasFilesHere, title.keptBy)
+    }
+
+    /** What came of a download so far isn't one: its name starts with a dot, as those the source leaves out do. */
+    private fun StorageFile.holdsFiles(): Boolean = listFiles().orEmpty().any { file ->
+        !file.name.orEmpty().startsWith('.') && (!file.isDirectory || file.holdsFiles())
     }
 
     private companion object {
@@ -129,8 +146,10 @@ class LocalTitlePlaces(
 class LocalTitlePlace(
     val files: List<ServerTitleFile>,
     private val here: Set<String>,
-    /** Whether the title has a folder here, which can hold files the server doesn't have. */
-    val hasFolderHere: Boolean,
+    /** Whether the title's folder here holds files, which can be ones the server doesn't have. */
+    val hasFilesHere: Boolean,
+    /** Null while this device has only those of the files that were asked for. */
+    val keptBy: KeptBy?,
 ) {
     private val byPath = files.associateBy { it.path }
 
@@ -151,13 +170,16 @@ class LocalTitlePlace(
 
     /** A folder with none of the server's files in it holds others of the person's. */
     val hasOwnFiles: Boolean
-        get() = hasFolderHere && (here.isEmpty() || here.any { byPath.getValue(it).download == null })
+        get() = hasFilesHere && (here.isEmpty() || here.any { byPath.getValue(it).download == null })
 
     /** The files that were downloaded to this device. */
     fun downloads(): List<ServerTitleFile> = files.filter { it.download != null && isHere(it.path) }
 
     /** The files that aren't on this device. */
     fun missing(): List<ServerTitleFile> = files.filterNot { isHere(it.path) }
+
+    /** Whether there are files here or to come that the person didn't put on this device themselves. */
+    val hasFilesOfOthers: Boolean get() = files.any { !isHere(it.path) || it.download != null }
 }
 
 /** Where a file of a title is that the server has. */

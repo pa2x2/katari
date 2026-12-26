@@ -3802,10 +3802,24 @@
     <!-- The kinds of titles in the local source, each a row that says how many there are -->
     <string name="titles_comics">Comics</string>
     <string name="titles_books">Books</string>
+    <string name="sync_local_files_here">Files on this device</string>
+    <string name="sync_local_files_downloaded">Downloaded here</string>
+    <string name="sync_local_files_free_up">Free up space</string>
+    <string name="sync_local_files_free_up_title">Free up space?</string>
+    <!-- The button that deletes the downloaded files; %1$s is how much they take -->
+    <string name="sync_local_files_free_up_amount">Free up %1$s</string>
+    <!-- Under Download new items; the rules are those in Settings › Downloads -->
+    <string name="sync_local_files_rules_summary">The rules you already have, by category and title</string>
+    <string name="sync_local_files_keep_everything">Keep everything on this device</string>
+    <string name="sync_local_files_keep_everything_joins">Every title also joins this device\'s library</string>
+    <!-- %1$s is how much the files on the server take -->
+    <string name="sync_local_files_on_server">%1$s on the server</string>
     <string name="sync_local_source_type_kept">Files stay here, progress syncs</string>
     <!-- In a title's menu, the one that holds marked -->
     <string name="sync_local_title_keep_on_server">Keep on the server</string>
     <string name="sync_local_title_keep_here">Keep only on this device</string>
+    <!-- In a title's menu: whether all its files are downloaded by themselves and stay -->
+    <string name="sync_local_title_keep_files">Keep all files on this device</string>
     <!-- %1$s is a title -->
     <string name="sync_local_title_take_off_title">Take “%1$s” off the server?</string>
     <string name="sync_local_title_take_off_text">Your other devices can no longer download it, and copies they downloaded are removed. The files on this device stay.</string>

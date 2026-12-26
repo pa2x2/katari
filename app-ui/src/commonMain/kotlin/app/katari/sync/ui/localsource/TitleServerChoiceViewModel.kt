@@ -16,14 +16,18 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.source.local.server.LocalTitlePlaces
 
 /** Where an open entry's title is kept, for its menu; the choices run on when its screen closes. */
 @AssistedInject
 class TitleServerChoiceViewModel(
     @Assisted entryId: Long,
     private val choices: LocalTitleChoices,
+    places: LocalTitlePlaces,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -34,7 +38,11 @@ class TitleServerChoiceViewModel(
         fun create(entryId: Long): TitleServerChoiceViewModel
     }
 
-    val place: StateFlow<LocalTitleChoice?> = choices.placeOf(entryId)
+    /** Null also for a title the person put no file of on this device: there is nothing to keep only here. */
+    val place: StateFlow<LocalTitleChoice?> = combine(choices.placeOf(entryId), places.changes) { place, _ ->
+        place?.takeIf { it.title.key?.let(places::hasOwnFiles) == true }
+    }
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
     fun keepOnServer(title: LocalTitleId) {

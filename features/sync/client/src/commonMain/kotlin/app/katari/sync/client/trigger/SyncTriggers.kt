@@ -10,6 +10,7 @@ import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.handoff.EntryHandOff
 import app.katari.sync.client.localsource.download.LocalFileUpdates
+import app.katari.sync.client.localsource.keep.KeptTitlesJoining
 import app.katari.sync.client.localsource.news.LocalTitleNews
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.localsource.send.LocalTitleSending
@@ -67,7 +68,7 @@ import kotlin.time.Duration.Companion.minutes
  *   ([SyncBackgroundWork.retry]), which backs off while runs keep leaving it.
  * - Files of local titles: beside the runs, while the device syncs them, those sent from here ([LocalTitleSending]) and
  *   the ones here that another device changed ([LocalFileUpdates]). The app hears of the titles that changed
- *   ([LocalTitleNews]).
+ *   ([LocalTitleNews]), and its library gets every title while this device keeps them all ([KeptTitlesJoining]).
  * - Syncing stopped in a way the server may end, such as a disabled account or a protocol version mismatch
  *   ([app.katari.sync.client.connection.SyncStop.checksAgain]): a run once a day while the app is open, besides the
  *   one each time it comes to the front.
@@ -95,6 +96,7 @@ class SyncTriggers(
     private val localTitles: LocalTitleSending,
     private val localUpdates: LocalFileUpdates,
     private val localNews: LocalTitleNews,
+    private val keptTitles: KeptTitlesJoining,
     private val localProgress: LocalSendingProgress,
     private val network: NetworkConnectivity,
 ) {
@@ -194,6 +196,7 @@ class SyncTriggers(
         launch { localTitles.follow() }
         launch { localUpdates.follow() }
         launch { localNews.follow() }
+        launch { keptTitles.follow() }
         localProgress.changes()
             .map { it.totalBytes - it.sentBytes > LONG_SENDING }
             .distinctUntilChanged()

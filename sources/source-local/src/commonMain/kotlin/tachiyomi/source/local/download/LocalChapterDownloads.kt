@@ -84,9 +84,17 @@ class LocalChapterDownloads(
     suspend fun delete(title: LocalTitleKey, chapterUrls: Collection<String>) =
         deleteFiles(title, files.filesLeavingWith(title, chapterUrls))
 
-    /** Deletes everything that was downloaded of [title]; the person's own files stay. */
-    suspend fun deleteAll(title: LocalTitleKey) =
+    /** Deletes everything that was downloaded of [title], which no longer keeps its files here; the person's own stay. */
+    suspend fun deleteAll(title: LocalTitleKey) {
+        server.stopKeeping(title)
         deleteFiles(title, places.titles[title]?.files.orEmpty().map { it.path })
+    }
+
+    /** Deletes everything that was downloaded of titles that don't keep their files here. */
+    suspend fun deleteUnkept() = places.titles.forEach { (title, place) ->
+        val downloads = place.downloads()
+        if (place.keptBy == null && downloads.isNotEmpty()) deleteFiles(title, downloads.map { it.path })
+    }
 
     private suspend fun deleteFiles(title: LocalTitleKey, paths: Collection<String>) {
         server.deleteDownloads(title, paths)
