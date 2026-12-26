@@ -1,0 +1,73 @@
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_b32ccaa3985add::t_5b7c2fdac29a18 32-33,201-203,227,242
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_b32ccaa3985add::t_34bc43938be37e 2878
+core/pdf/build.gradle.kts
+  s_b32ccaa3985add::t_0cc241039233a5 16-20
+core/pdf/src/androidMain/kotlin/app/katari/core/pdf/AndroidPdfOpener.kt
+  s_b32ccaa3985add::t_346bebd03a2dcc 1-14
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/PdfDocument.kt
+  s_b32ccaa3985add::t_bca46f6cf9d1f2 8,18-21,28-32,46-48,50-53,57-59,68-87
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/PdfOpener.kt
+  s_b32ccaa3985add::t_695dd2c27c559c 1-11
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/page/PdfPictureImage.kt
+  s_b32ccaa3985add::t_19af45338a6107 5,14-22
+core/pdf/src/commonMain/kotlin/app/katari/core/pdf/pdfium/PdfiumNative.kt
+  s_b32ccaa3985add::t_9bc297c0002ed7 20-32,45-48,134-137
+core/pdf/src/cpp/CMakeLists.txt
+  s_b32ccaa3985add::t_3104668d2eac18 24
+core/pdf/src/cpp/bindings/document_bindings.cpp
+  s_b32ccaa3985add::t_f78bfb57f6d243 2,8-14,23-35,55-61
+core/pdf/src/cpp/bindings/picture_bindings.cpp
+  s_b32ccaa3985add::t_03f60714c60791 28-31
+core/pdf/src/cpp/files/descriptor_file.cpp
+  s_b32ccaa3985add::t_31ba4f85a405ec 1-36
+core/pdf/src/cpp/files/descriptor_file.h
+  s_b32ccaa3985add::t_f1f4b79b82e41d 1-23
+core/pdf/src/cpp/pages/rendered_picture.cpp
+  s_b32ccaa3985add::t_af2a3b6744ec41 44-57
+core/pdf/src/cpp/pages/rendered_picture.h
+  s_b32ccaa3985add::t_fb8c3e1334e3ee 8,14-16
+core/pdf/src/desktopMain/kotlin/app/katari/core/pdf/PathPdfOpener.kt
+  s_b32ccaa3985add::t_2be6ec9b96ae27 1-8
+desktop/src/main/kotlin/app/katari/desktop/di/SourceBindings.kt
+  s_b32ccaa3985add::t_6201167fff71b6 5,53,68
+desktop/src/main/kotlin/app/katari/desktop/di/StorageBindings.kt
+  s_b32ccaa3985add::t_9b7f224bf6c721 8-9,53-55
+sources/source-local/build.gradle.kts
+  s_b32ccaa3985add::t_cbf6aa414d1035 25
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalSource.kt
+  s_b32ccaa3985add::t_f1520446c001d3 4,27,52,66
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/book/LocalBookFile.kt
+  s_b32ccaa3985add::t_d9bc8c2b5323c7 1-14
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/book/LocalBookFormat.kt
+  s_b32ccaa3985add::t_4f7882a48b3aab 1-16
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/book/LocalBookOpener.kt
+  s_b32ccaa3985add::t_097536e1ea3748 1-14
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/book/LocalEpub.kt
+  s_b32ccaa3985add::t_c08b54a4e5a2df 1-14
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/book/LocalPdf.kt
+  s_b32ccaa3985add::t_1473e9ce34e2b0 1-29
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/io/ChapterFiles.kt
+  s_b32ccaa3985add::t_402a2acf1ede41 6,17
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalBooks.kt
+  s_b32ccaa3985add::t_a07d6e4b785134 16-18,27,34,41,44,48,57,59,65,78-79
+website/src/pages/docs/local-source.astro
+  s_b32ccaa3985add::t_45ae1240f4b178 80,88-91,170,181,195-196,214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81e3b49aa0a1422916d720b89de43af7920ccbbe",
+  "prompts": {},
+  "sessions": {
+    "s_b32ccaa3985add": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea4df59b-8c0e-4758-838c-95ce4fc063e8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
