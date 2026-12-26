@@ -1,0 +1,29 @@
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/service/EntrySort.kt
+  s_11b2e3bf1fad80::t_53d128812d9760 6,19-24,38,40,54,56,59-60,62,64,66
+core/domain/src/commonTest/kotlin/tachiyomi/domain/library/service/EntrySortTest.kt
+  s_260a5239ad42c8::t_3c0e17775490ed 53-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1c19d6189665d2fa1d1cbf6d47967916a559bb19",
+  "prompts": {},
+  "sessions": {
+    "s_11b2e3bf1fad80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1d75d94-a9cc-4e5e-91e1-110c7976d9c8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_260a5239ad42c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "11218ccd-f329-4a18-89fe-12134657ac72",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
