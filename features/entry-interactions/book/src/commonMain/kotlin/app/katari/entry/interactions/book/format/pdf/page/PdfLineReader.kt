@@ -28,6 +28,9 @@ internal fun PdfPage.readLines(pageIndex: Int): List<PdfLine> {
 /** Fonts keep icons and pieces of formulas in the private use areas, where no other font has them. */
 private fun Int.isShown(): Boolean = !Character.isISOControl(this) && Character.getType(this) != PRIVATE_USE
 
+/** Not told by the file, or in the areas where every font has characters of its own. */
+internal fun Int.isUnreadable(): Boolean = this == UNKNOWN || Character.getType(this) == PRIVATE_USE
+
 private fun PdfPage.linkAt(index: Int) = if (links.isEmpty()) {
     null
 } else {
@@ -122,6 +125,7 @@ private class PdfLineCharacters(private val text: PdfText) {
 /** The most spaces taken from one gap in code, or from the start of a line of it. */
 internal const val MAX_CODE_COLUMNS = 80
 
+private const val UNKNOWN = 0xFFFD
 private const val PRIVATE_USE = Character.PRIVATE_USE.toInt()
 
 // Shares of the text size

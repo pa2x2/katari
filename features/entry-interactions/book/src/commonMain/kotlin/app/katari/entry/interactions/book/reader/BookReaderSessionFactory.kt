@@ -46,6 +46,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.platform.stringResource
 
 internal class BookReaderSessionFactory(
     private val entryRepository: EntryRepository,
@@ -221,6 +222,13 @@ internal class BookReaderSessionFactory(
             is BookPreparationResult.Failure -> {
                 closeAfterFailure(contentSession)
                 BookReaderOpenResult.Failure(preparedPublication.failure, canRetry = false)
+            }
+            is BookPreparationResult.Refused -> {
+                closeAfterFailure(contentSession)
+                failure(
+                    BookFailureReason.FORMAT_UNSUPPORTED,
+                    context.stringResource(preparedPublication.explanation),
+                )
             }
             is BookPreparationResult.Unavailable -> {
                 closeAfterFailure(contentSession)

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.download.model
 
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.domain.entry.model.Entry
@@ -53,6 +54,8 @@ internal data class BookDownloadFailure(
     val message: String? = null,
     /** What the source, or downloading what it gave, raised; shown in place of [reason] where it says more. */
     val error: Throwable? = null,
+    /** Why this very book can't be read, shown in place of [reason]. */
+    val explanation: StringResource? = null,
 ) {
     enum class Reason {
         SOURCE_NOT_FOUND,

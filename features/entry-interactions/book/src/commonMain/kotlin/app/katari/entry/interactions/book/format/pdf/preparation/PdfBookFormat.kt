@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.format.pdf.preparation
 
 import app.katari.core.pdf.PdfDocument
+import app.katari.core.pdf.PdfOpenException
 import app.katari.core.pdf.outline.PdfOutlineItem
 import app.katari.entry.interactions.book.document.preparation.bookfile.BookFileFormat
 import app.katari.entry.interactions.book.document.preparation.bookfile.BookFileResources
@@ -12,6 +13,7 @@ import app.katari.entry.interactions.book.format.pdf.PdfContract
 import app.katari.entry.interactions.book.format.pdf.chapter.PdfContentsEntry
 import app.katari.entry.interactions.book.format.pdf.chapter.toContents
 import app.katari.entry.interactions.book.format.pdf.resource.PdfPictureLoader
+import app.katari.entry.interactions.book.preparation.BookRefusedException
 import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.book.publication.BookReadingDirection
@@ -19,6 +21,7 @@ import app.katari.entry.interactions.book.publication.BookResource
 import app.katari.entry.interactions.book.publication.BookWritingMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tachiyomi.i18n.*
 import java.io.File
 
 internal class PdfBookFormat : BookFileFormat {
@@ -27,7 +30,11 @@ internal class PdfBookFormat : BookFileFormat {
     override val mediaType = PdfContract.FORMAT
 
     override suspend fun open(file: File): OpenedBookFile = withContext(Dispatchers.IO) {
-        val document = PdfDocument.open(file)
+        val document = try {
+            PdfDocument.open(file)
+        } catch (_: PdfOpenException.Protected) {
+            throw BookRefusedException(MR.strings.book_pdf_refused_protected)
+        }
         try {
             OpenedPdf(document, document.outline())
         } catch (error: Throwable) {

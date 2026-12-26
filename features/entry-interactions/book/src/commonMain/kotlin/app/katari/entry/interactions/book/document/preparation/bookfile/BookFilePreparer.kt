@@ -19,6 +19,7 @@ import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.
 import app.katari.entry.interactions.book.preparation.BookContentPreparer
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
+import app.katari.entry.interactions.book.preparation.BookRefusedException
 import app.katari.entry.interactions.book.preparation.bookNotGiven
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
@@ -157,6 +158,8 @@ internal class BookFilePreparer(
             BookPreparationResult.Success(prepared)
         } catch (error: CancellationException) {
             throw error
+        } catch (error: BookRefusedException) {
+            BookPreparationResult.Refused(error.explanation)
         } catch (error: IllegalArgumentException) {
             failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The ${format.name} is malformed")
         } catch (error: Exception) {

@@ -18,7 +18,11 @@ internal interface BookFileFormat {
 
     val mediaType: String
 
-    /** Reads what [file] says about the book, before any of its text; throws when it isn't a book of this format. */
+    /**
+     * Reads what [file] says about the book, before any of its text; throws when it isn't a book of this format. Here
+     * and while converting, a [app.katari.entry.interactions.book.preparation.BookRefusedException] tells the reader
+     * why a book can't be read.
+     */
     suspend fun open(file: File): OpenedBookFile
 }
 

@@ -18,6 +18,7 @@ import app.katari.entry.interactions.book.format.pdf.chapter.toContents
 import app.katari.entry.interactions.book.format.pdf.page.PdfPageContent
 import app.katari.entry.interactions.book.format.pdf.page.PdfTextMeasures
 import app.katari.entry.interactions.book.format.pdf.page.readContent
+import app.katari.entry.interactions.book.format.pdf.page.requireReadableText
 import app.katari.entry.interactions.book.format.pdf.page.withDropCapitalsJoined
 import app.katari.entry.interactions.book.format.pdf.page.withoutRunningLines
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ internal class PdfDocumentPreparer(
             val places = PdfPlaces(
                 pages.map { it.copy(lines = it.lines.withDropCapitalsJoined(measures)) }.withoutRunningLines(measures),
             )
+            places.pages.requireReadableText()
             val contents = outline.toContents { item -> item.target?.let(places::itemAt) }
             val chapters = PdfChapterSplitter(places.blocks(measures, contents)).split(contents)
             val anchors = PdfAnchors(places, contents, chapters)

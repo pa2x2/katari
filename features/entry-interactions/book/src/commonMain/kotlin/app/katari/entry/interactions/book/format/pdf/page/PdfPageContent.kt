@@ -8,6 +8,8 @@ internal data class PdfPageContent(
     val space: PdfPageSpace,
     val lines: List<PdfLine>,
     val pictures: List<PdfPicture>,
+    /** How many characters the file draws without saying which they are. */
+    val unreadableCharacters: Int,
 ) {
     /**
      * The lines in the order the file draws them, with each picture after the last line above it. The file may draw its
@@ -40,6 +42,7 @@ internal fun PdfPage.readContent(index: Int): PdfPageContent {
             minOf(width, height) >= MIN_PICTURE_SIDE &&
                 !(hasText && width * height > space.width * space.height * MIN_BACKGROUND_SHARE)
         },
+        unreadableCharacters = (0 until text.size).count { text.font(it) != null && text.codePoint(it).isUnreadable() },
     )
 }
 

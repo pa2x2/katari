@@ -5,11 +5,14 @@ import app.katari.entry.interactions.book.document.preparation.bookfile.Prepared
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.PHONE_READER_VIEWPORT
 import app.katari.entry.interactions.book.format.pdf.PdfFixtureText
 import app.katari.entry.interactions.book.format.pdf.writePdf
+import app.katari.entry.interactions.book.preparation.BookRefusedException
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import tachiyomi.i18n.*
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** Puts back together what the pages of a book take apart, where a wrong rule loses or tears text without failing. */
 class PdfBookFormatTest {
@@ -51,6 +54,23 @@ class PdfBookFormatTest {
                 documents.last().document.anchors[chapter.target.fragments.single()]?.blockId,
             )
         }
+    }
+
+    /** The stamp is text, so the scan would open as a book of blank chapters. */
+    @Test
+    fun `a scan with the same stamp on every page is refused`() = runTest {
+        val file = directory.resolve("scan.pdf")
+        file.writePdf(
+            pages = List(4) { listOf(PdfFixtureText(50, 20, 8, "Scanned by the village library")) },
+            contents = mapOf("Cover" to 0),
+        )
+
+        val refused = PdfBookFormat().open(file).use { book ->
+            assertFailsWith<BookRefusedException> {
+                book.prepareDocuments("revision", BookFileResources(), PHONE_READER_VIEWPORT) {}
+            }
+        }
+        assertEquals(MR.strings.book_pdf_refused_pictures, refused.explanation)
     }
 
     /** The headers change with what is on the page, so only the page number in them gives them away. */
