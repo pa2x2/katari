@@ -65,8 +65,11 @@ class MigrateSourceViewModel(
             .distinctUntilChanged()
             .flatMapLatest(sessionStore::observeActive),
     ) { sources, entries, sessions ->
+        // What comes along with its merged entry can't be selected, so it isn't counted beside it
+        val bringing = migration.mergedEntriesBringing(entries)
         val migratableCounts = entries
             .asSequence()
+            .filter { it.id !in bringing }
             .filter { migration.availability(it) is EntryMigrationAvailability.Available }
             .groupingBy { it.source }
             .eachCount()

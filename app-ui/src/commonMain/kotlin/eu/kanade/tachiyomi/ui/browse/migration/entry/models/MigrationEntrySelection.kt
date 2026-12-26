@@ -21,6 +21,13 @@ data class MigrationEntrySelectionGroup(
     val eligibleMembers: List<MigrationEntrySelectionMember>
         get() = members.filter { it.availability == MigrationEntrySelectionAvailability.ELIGIBLE }
 
+    /** The members that can move: those selected on their own and those the merged entry brings along. */
+    val movingMembers: List<MigrationEntrySelectionMember>
+        get() = members.filter {
+            it.availability == MigrationEntrySelectionAvailability.ELIGIBLE ||
+                it.availability == MigrationEntrySelectionAvailability.MOVES_ALONG
+        }
+
     val eligibleEntryIds: Set<Long>
         get() = eligibleMembers.mapTo(linkedSetOf()) { it.entry.id }
 }
@@ -35,6 +42,9 @@ data class MigrationEntrySelectionMember(
 
 enum class MigrationEntrySelectionAvailability {
     ELIGIBLE,
+
+    /** Supplied by the merged entry's source, so it moves when the merged entry does and can't be selected. */
+    MOVES_ALONG,
     OTHER_SOURCE,
     UNAVAILABLE,
 }

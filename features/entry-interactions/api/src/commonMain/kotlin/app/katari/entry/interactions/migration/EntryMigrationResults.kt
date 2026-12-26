@@ -36,6 +36,11 @@ sealed interface EntryMigrationPreparationResult {
         val source: EntryMigrationSubject,
         val target: EntryMigrationSubject,
         val availableOptions: Set<EntryMigrationOption>,
+        /**
+         * Whether the target has a place for everything the source brings along. Without one for a season of a merged
+         * entry, that season's progress stays behind.
+         */
+        val holdsEveryMember: Boolean,
     ) : EntryMigrationPreparationResult
 
     data class Rejected(

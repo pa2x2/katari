@@ -4,6 +4,7 @@ import app.katari.entry.interactions.merge.host.EntryMergeHost
 import app.katari.entry.interactions.merge.host.EntryMergeHostTransition
 import app.katari.entry.interactions.merge.host.EntryMergeHostTransitionResult
 import app.katari.entry.interactions.merge.source.EntryMergeSourceGroupCoordinator
+import app.katari.entry.interactions.merge.source.lockingRoots
 import app.katari.entry.interactions.merge.source.sourceGroupOf
 import tachiyomi.domain.entry.model.Entry
 
@@ -57,13 +58,10 @@ internal class EntryMergeLibraryLifecycleCoordinator(
 
     override suspend fun lockedMembersLeavingAlone(entries: List<Entry>): List<EntryMergeLockedMember> {
         return entries.groupBy(Entry::profileId).flatMap { (profileId, profileEntries) ->
-            val profile = host.profile(profileId)
             val leavingIds = profileEntries.mapTo(mutableSetOf(), Entry::id)
+            val roots = host.profile(profileId).lockingRoots(leavingIds)
             profileEntries.mapNotNull { entry ->
-                val group = profile.sourceGroupOf(entry, profile.membership(entry.id)) ?: return@mapNotNull null
-                EntryMergeLockedMember(entry, group.root).takeIf {
-                    entry.id != group.root.id && entry.id in group.lockedIds && group.root.id !in leavingIds
-                }
+                roots[entry.id]?.takeIf { it.id !in leavingIds }?.let { EntryMergeLockedMember(entry, it) }
             }
         }
     }

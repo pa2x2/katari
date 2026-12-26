@@ -89,8 +89,9 @@ class MigrateEntriesViewModel(
             } else {
                 mergeGrouping.observeLibraryGroups(entries.first().profileId, flowOf(entries))
                     .map { projection ->
+                        val bringing = migration.mergedEntriesBringing(projection.groups.flatMap { it.orderedEntries })
                         projection.groups
-                            .mapNotNull(::selectionGroup)
+                            .mapNotNull { selectionGroup(it, bringing.keys) }
                             .sortedWith(
                                 compareBy(String.CASE_INSENSITIVE_ORDER) {
                                     it.visibleEntry.displayTitle
@@ -127,13 +128,15 @@ class MigrateEntriesViewModel(
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
 
-    private fun selectionGroup(group: EntryMergeLibraryGroup): MigrationEntrySelectionGroup? {
+    /** [group] as the picker lists it, or null when nothing of it can migrate; [broughtIds] move with the group's. */
+    private fun selectionGroup(group: EntryMergeLibraryGroup, broughtIds: Set<Long>): MigrationEntrySelectionGroup? {
         val members = group.orderedEntries.map { entry ->
             MigrationEntrySelectionMember(
                 entry = entry,
                 sourceName = sourceManager.getDisplayInfo(entry.source).name,
                 availability = when {
                     entry.source != sourceId -> MigrationEntrySelectionAvailability.OTHER_SOURCE
+                    entry.id in broughtIds -> MigrationEntrySelectionAvailability.MOVES_ALONG
                     migration.availability(entry) is EntryMigrationAvailability.Available -> {
                         MigrationEntrySelectionAvailability.ELIGIBLE
                     }
@@ -162,11 +165,19 @@ class MigrateEntriesViewModel(
                     )
                 }
             groups.map { group ->
+                val broughtIds = group.members
+                    .filter { it.availability == MigrationEntrySelectionAvailability.MOVES_ALONG }
+                    .map { it.entry.id }
                 group.copy(
                     members = group.members.map { member ->
+                        val id = member.entry.id
+                        val progress = (if (id == group.rootEntryId) broughtIds + id else listOf(id))
+                            .mapNotNull(progressByEntryId::get)
                         member.copy(
-                            progress = progressByEntryId[member.entry.id]
-                                ?: MigrationEntrySelectionProgress(),
+                            progress = MigrationEntrySelectionProgress(
+                                consumedCount = progress.sumOf { it.consumedCount },
+                                totalCount = progress.sumOf { it.totalCount },
+                            ),
                         )
                     },
                 )
@@ -251,7 +262,9 @@ class MigrateEntriesViewModel(
             if (selectedGroupIds.isEmpty()) return@mapNotNull null
             SourceMigrationGroupSelection(
                 visibleEntryId = group.visibleEntry.id,
-                memberIds = group.members.map { it.entry.id },
+                memberIds = group.members
+                    .filter { it.availability != MigrationEntrySelectionAvailability.MOVES_ALONG }
+                    .map { it.entry.id },
                 selectedEntryIds = selectedGroupIds,
             )
         }
@@ -277,7 +290,7 @@ class MigrateEntriesViewModel(
                 val query = searchQuery?.trim().orEmpty()
                 if (query.isEmpty()) return groups
                 return groups.filter { group ->
-                    group.eligibleMembers.any { member -> member.entry.matchesMigrationQuery(query) }
+                    group.movingMembers.any { member -> member.entry.matchesMigrationQuery(query) }
                 }
             }
 

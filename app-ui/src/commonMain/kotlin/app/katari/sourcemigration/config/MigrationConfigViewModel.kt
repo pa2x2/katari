@@ -3,7 +3,9 @@ package app.katari.sourcemigration.config
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
+import app.katari.entry.interactions.migration.EntryMigrationFeature
 import app.katari.entry.interactions.migration.EntryMigrationOption
+import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryDepth
 import app.katari.sourcemigration.session.model.SourceMigrationGroupSelection
@@ -26,12 +28,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entry.interactor.GetEntry
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.model.EntryCatalogueDescription
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
 
 @AssistedInject
 internal class MigrationConfigViewModel(
+    @Assisted private val subjects: Collection<EntryMigrationSubject>,
     @Assisted private val sessionGroups: List<SourceMigrationGroupSelection>,
     @Assisted private val excludedSourceId: Long?,
     @Assisted private val persistSourceSelection: Boolean,
@@ -40,6 +44,7 @@ internal class MigrationConfigViewModel(
     private val catalogueFeature: EntryCatalogueFeature,
     private val sessionStore: SourceMigrationSessionStore,
     private val getEntry: GetEntry,
+    private val migration: EntryMigrationFeature,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -47,6 +52,7 @@ internal class MigrationConfigViewModel(
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
         fun create(
+            subjects: Collection<EntryMigrationSubject>,
             sessionGroups: List<SourceMigrationGroupSelection>,
             excludedSourceId: Long?,
             persistSourceSelection: Boolean,
@@ -74,7 +80,8 @@ internal class MigrationConfigViewModel(
                     group.members.filter { it.id in group.selectedEntryIds }.map { it.type }
                 },
             )
-            state.update { it.copy(isLoading = false) }
+            val movingSubjects = loadSubjects()
+            state.update { it.copy(isLoading = false, subjects = movingSubjects) }
         }
     }
 
@@ -85,6 +92,15 @@ internal class MigrationConfigViewModel(
             state.copy(sources = updatedSources.sortedWith(sourcesComparator(includedSources)))
         }
         if (persistSourceSelection) saveSources()
+    }
+
+    /** The [subjects] to find replacements for: a merged entry stands in for those it brings along. */
+    private suspend fun loadSubjects(): List<EntryMigrationSubject> {
+        val entries = getEntry.await(subjects.map(EntryMigrationSubject::entryId))
+        val bringing = migration.mergedEntriesBringing(entries)
+        return entries.map { bringing[it.id] ?: it }
+            .distinctBy(Entry::id)
+            .map { EntryMigrationSubject(it.profileId, it.id) }
     }
 
     private suspend fun loadSessionGroups(): List<SourceMigrationSessionGroupDraft> {
@@ -209,6 +225,7 @@ internal class MigrationConfigViewModel(
 
     data class State(
         val isLoading: Boolean = true,
+        val subjects: List<EntryMigrationSubject> = emptyList(),
         val sources: List<MigrationSource> = emptyList(),
         val isStarting: Boolean = false,
         val createdSessionId: SourceMigrationSessionId? = null,

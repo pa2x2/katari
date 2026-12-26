@@ -157,6 +157,7 @@ class SourceMigrationDiscoveryRunner(
                     sourceTitle = source.title,
                     alternativeTitles = source.alternativeTitles,
                     entryType = source.type,
+                    mergedBySource = source.mergedBySource,
                     targetSourceIds = session.targetSourceIds,
                     depth = when (item.searchDepth) {
                         SourceMigrationDiscoveryDepth.STANDARD -> SourceMigrationSearchDepth.STANDARD
@@ -270,7 +271,7 @@ class SourceMigrationDiscoveryRunner(
             )
         ) {
             is EntryMigrationPreparationResult.Ready -> {
-                val ready = selected.matchKind == SourceMigrationMatchKind.EXACT
+                val ready = selected.matchKind == SourceMigrationMatchKind.EXACT && preparation.holdsEveryMember
                 store.recordDiscoveryResult(
                     sessionId = session.id,
                     sourceEntryId = item.sourceEntryId,

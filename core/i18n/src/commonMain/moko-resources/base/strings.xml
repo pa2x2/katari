@@ -3440,6 +3440,8 @@
     <string name="migrationEntriesScreen.sourceTitle">Source title: %1$s</string>
     <string name="migrationEntriesScreen.progress">Progress: %1$d/%2$d</string>
     <string name="migrationEntriesScreen.inspectEntry">Inspect %1$s</string>
+    <!-- Under a season in the list of what to migrate; %1$s is the show it belongs to -->
+    <string name="migrationEntriesScreen.movesWith">Moves with %1$s</string>
     <string name="migrationEntriesScreen.retainedMergedMember">%1$s • %2$s • retained</string>
     <string name="migrationEntriesScreen.unavailableMergedMember">%1$s • %2$s • unavailable for migration</string>
     <string name="migrationListScreenTitle">Migration</string>

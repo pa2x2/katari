@@ -97,7 +97,8 @@ internal class ExtensionSeriesMover(
     private suspend fun List<SourceMigratorChain.Result>.withoutSuppliedMembers(): List<SourceMigratorChain.Result> {
         val roots = filter { it.entry.mergedBySource }.mapTo(HashSet()) { it.entry.id }
         if (roots.isEmpty()) return this
-        return filter { entryRepository.getSourceMergeRoot(it.entry.id, it.entry.profileId)?.id !in roots }
+        val bringing = migration.mergedEntriesBringing(map { it.entry })
+        return filter { bringing[it.entry.id]?.id !in roots }
     }
 
     private suspend fun List<Move>.toDrafts(): List<ExtensionMoveDraft> {

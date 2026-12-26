@@ -6,6 +6,7 @@ import app.katari.entry.interactions.merge.host.EntryMergeHostTransitionResult
 import app.katari.entry.interactions.merge.host.EntryMergeMembershipSnapshot
 import app.katari.entry.interactions.merge.host.EntryMergeProfileHost
 import app.katari.entry.interactions.merge.source.EntryMergeSourceGroup
+import app.katari.entry.interactions.merge.source.lockingRoots
 import app.katari.entry.interactions.merge.source.pairSourceGroupMembers
 import app.katari.entry.interactions.merge.source.sourceGroupOf
 import app.katari.entry.interactions.merge.source.sourceGroupOrder
@@ -102,6 +103,11 @@ internal class EntryMergeMigrationCoordinator(
 
     override suspend fun lockedMembers(root: Entry): List<Entry> =
         host.profile(root.profileId).lockedMembersInSourceOrder(root).orEmpty()
+
+    override suspend fun lockingRoots(entries: List<Entry>): Map<Long, Entry> =
+        entries.groupBy(Entry::profileId)
+            .map { (profileId, members) -> host.profile(profileId).lockingRoots(members.mapTo(HashSet(), Entry::id)) }
+            .fold(emptyMap()) { all, roots -> all + roots }
 
     private suspend fun EntryMergeProfileHost.lockedMembersInSourceOrder(root: Entry): List<Entry>? {
         val group = sourceGroupOf(root, membership(root.id))?.takeIf { it.root.id == root.id } ?: return null

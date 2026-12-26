@@ -17,6 +17,9 @@ interface EntryMergeMigrationFeature {
 
     /** The members [root]'s source supplies, in the order it lists them; empty unless [root] is a merged entry. */
     suspend fun lockedMembers(root: Entry): List<Entry>
+
+    /** The merged entries whose sources supply those of [entries] that are locked members, by the member's id. */
+    suspend fun lockingRoots(entries: List<Entry>): Map<Long, Entry>
 }
 
 data class EntryMergeMemberPair(

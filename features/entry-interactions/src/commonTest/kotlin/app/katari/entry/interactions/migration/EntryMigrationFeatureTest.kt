@@ -175,6 +175,8 @@ private object NoOpMergeMigrationFeature : EntryMergeMigrationFeature {
     override suspend fun pairLockedMembers(current: Entry, replacement: Entry): List<EntryMergeMemberPair> = emptyList()
 
     override suspend fun lockedMembers(root: Entry): List<Entry> = emptyList()
+
+    override suspend fun lockingRoots(entries: List<Entry>): Map<Long, Entry> = emptyMap()
 }
 
 private class RecordingMigrationHost(

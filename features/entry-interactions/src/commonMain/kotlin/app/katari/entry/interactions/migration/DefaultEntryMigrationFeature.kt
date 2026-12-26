@@ -71,6 +71,9 @@ internal class DefaultEntryMigrationFeature(
         )
     }
 
+    override suspend fun mergedEntriesBringing(entries: List<Entry>): Map<Long, Entry> =
+        mergeMigration.lockingRoots(entries).filterValues(Entry::favorite)
+
     override suspend fun refreshTarget(intent: EntryMigrationTargetRefreshIntent): EntryMigrationTargetRefreshResult {
         validatePair(intent.source, intent.target)?.let {
             return EntryMigrationTargetRefreshResult.Rejected(it)
@@ -191,7 +194,20 @@ internal class DefaultEntryMigrationFeature(
             source = inspection.source.subject(),
             target = inspection.target.subject(),
             availableOptions = options,
+            holdsEveryMember = holdsEveryMember(inspection.source, inspection.target),
         )
+    }
+
+    /** Whether [target] has a place for every member that moves along with [source]; see [execute] for which. */
+    private suspend fun holdsEveryMember(source: Entry, target: Entry): Boolean {
+        val members = if (source.mergedBySource) mergeMigration.lockedMembers(source) else emptyList()
+        if (members.isEmpty()) return true
+        if (target.mergedBySource) return mergeMigration.pairLockedMembers(source, target).size == members.size
+        val inspection = executionHost.profile(source.profileId).inspectExecution(source.id, target.id)
+            as? EntryMigrationExecutionInspectionResult.Ready
+            ?: return false
+        val memberChildren = members.sumOf { childCount(it, target) ?: return false }
+        return inspection.sourceChildren.size + memberChildren <= inspection.targetChildren.size
     }
 
     private suspend fun availableOptions(

@@ -10,6 +10,8 @@ data class SourceMigrationDiscoveryRequest(
     /** The entry's other names, each searched for only in a source where the ones before it found nothing. */
     val alternativeTitles: List<String>,
     val entryType: EntryType,
+    /** Whether the entry's source merges it, as it does a show of several seasons. */
+    val mergedBySource: Boolean,
     val targetSourceIds: List<Long>,
     val depth: SourceMigrationSearchDepth = SourceMigrationSearchDepth.STANDARD,
 ) {

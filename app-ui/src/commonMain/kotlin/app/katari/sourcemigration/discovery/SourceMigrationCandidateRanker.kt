@@ -37,7 +37,14 @@ internal class SourceMigrationCandidateRanker(
         }
     }
 
-    fun rank(candidates: List<SourceMigrationDiscoveredCandidate>): List<SourceMigrationDiscoveredCandidate> {
+    /**
+     * [candidates] best first. Among equally good ones in a source, such as a show and a film of the same name, those
+     * whose source merges them go first for an entry that is [mergedBySource] itself, and last for any other.
+     */
+    fun rank(
+        candidates: List<SourceMigrationDiscoveredCandidate>,
+        mergedBySource: Boolean,
+    ): List<SourceMigrationDiscoveredCandidate> {
         return candidates
             .groupBy { it.entry.source to it.entry.url }
             .mapNotNull { (_, duplicates) -> duplicates.maxByOrNull(SourceMigrationDiscoveredCandidate::score) }
@@ -45,6 +52,7 @@ internal class SourceMigrationCandidateRanker(
                 compareBy<SourceMigrationDiscoveredCandidate> { it.matchKind != SourceMigrationMatchKind.EXACT }
                     .thenBy(SourceMigrationDiscoveredCandidate::sourcePriority)
                     .thenByDescending(SourceMigrationDiscoveredCandidate::score)
+                    .thenBy { it.entry.mergedBySource != mergedBySource }
                     .thenBy { it.entry.title.lowercase() },
             )
             .take(MAX_CANDIDATES)
