@@ -3,38 +3,11 @@ package tachiyomi.source.local.metadata
 import app.katari.core.common.chapter.ChapterNumberText
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
-import tachiyomi.core.metadata.comicinfo.toComicInfoManga
 import tachiyomi.core.metadata.comicinfo.toEntryReadingMode
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
-
-internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
-    series = ComicInfo.Series(title),
-    summary = description?.let { ComicInfo.Summary(it) },
-    writer = author?.let { ComicInfo.Writer(it) },
-    penciller = artist?.let { ComicInfo.Penciller(it) },
-    genre = genre?.joinToString(", ")?.let { ComicInfo.Genre(it) },
-    publishingStatus = ComicInfo.PublishingStatusTachiyomi(ComicInfoPublishingStatus.toComicInfoValue(status)),
-    title = null,
-    number = null,
-    volume = null,
-    web = null,
-    language = language?.let { ComicInfo.LanguageIso(it) },
-    manga = readingMode?.toComicInfoManga(),
-    translator = null,
-    inker = null,
-    colorist = null,
-    letterer = null,
-    coverArtist = null,
-    tags = null,
-    year = null,
-    month = null,
-    day = null,
-    categories = null,
-    source = null,
-)
 
 internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.series?.let { title = it.value }

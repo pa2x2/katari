@@ -82,7 +82,7 @@ import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.context.stringResource
 import tachiyomi.source.local.LocalSource
-import tachiyomi.source.local.image.LocalBookCovers
+import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import java.io.File
@@ -222,7 +222,7 @@ interface AppBindings {
             typePresentation: Lazy<EntryTypePresentationFeature>,
             localSourceFileSystem: Lazy<LocalSourceFileSystem>,
             localCoverManager: Lazy<LocalCoverManager>,
-            localBookCovers: Lazy<LocalBookCovers>,
+            localChapterCovers: Lazy<LocalChapterCovers>,
             archives: ArchiveOpener,
             pdfs: PdfOpener,
             json: Json,
@@ -237,7 +237,7 @@ interface AppBindings {
                 LocalSource(
                     fileSystem = localSourceFileSystem.value,
                     coverManager = localCoverManager.value,
-                    bookCovers = localBookCovers.value,
+                    chapterCovers = localChapterCovers.value,
                     archives = archives,
                     pdfs = pdfs,
                     json = json,

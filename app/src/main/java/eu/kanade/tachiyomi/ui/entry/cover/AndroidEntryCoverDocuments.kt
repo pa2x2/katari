@@ -20,6 +20,6 @@ class AndroidEntryCoverDocuments(
         application.contentResolver.openInputStream(document.value.toUri())
 
     override fun replaceLocalCover(entry: Entry, image: InputStream) {
-        val _ = localCoverManager.update(entry.type, entry.url, image)
+        localCoverManager.update(entry.type, entry.url, image)
     }
 }

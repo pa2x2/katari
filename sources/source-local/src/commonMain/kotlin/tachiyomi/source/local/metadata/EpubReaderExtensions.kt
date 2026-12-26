@@ -22,24 +22,17 @@ internal fun EpubReader.fillBookMetadata(entry: LocalEntryMetadata) {
     document.getElementsByTag("dc:language").first()?.text()?.ifBlank { null }?.let { entry.language = it }
 }
 
-/**
- * Fills entry and chapter metadata using this epub file's metadata.
- */
-internal fun EpubReader.fillMetadata(entry: LocalEntryMetadata, chapter: LocalEntryChapterMetadata) {
-    val ref = getPackageHref()
-    val doc = getPackageDocument(ref)
+/** Fills in the chapter of a comic this epub is. */
+internal fun EpubReader.fillChapterMetadata(chapter: LocalEntryChapterMetadata) {
+    val doc = getPackageDocument(getPackageHref())
 
     val title = doc.getElementsByTag("dc:title").first()
     val publisher = doc.getElementsByTag("dc:publisher").first()
     val creator = doc.getElementsByTag("dc:creator").first()
-    val description = doc.getElementsByTag("dc:description").first()
     var date = doc.getElementsByTag("dc:date").first()
     if (date == null) {
         date = doc.select("meta[property=dcterms:modified]").first()
     }
-
-    creator?.text()?.let { entry.author = it }
-    description?.text()?.let { entry.description = it }
 
     title?.text()?.let { chapter.name = it }
 
