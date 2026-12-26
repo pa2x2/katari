@@ -401,7 +401,7 @@ class SyncEntryWithSourceTest {
                 this as EntrySourceSyncRepository
                 coEvery { hasStoredChildren(1L) } returns true
                 coEvery { isListedBySourceMerge(1L, any()) } returns listedBySourceMerge
-                coEvery { updateFromSourceSync(any(), any(), any()) } answers {
+                coEvery { updateFromSourceSync(any(), any(), any(), any()) } answers {
                     if (arg(2)) storedTitle = firstArg<Entry>().title
                     firstArg<Entry>().copy(title = storedTitle)
                 }
