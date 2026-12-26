@@ -135,6 +135,7 @@ internal class MigrationConfigViewModel(
                     lang = it.language,
                     name = it.name,
                     catalogue = EntryCatalogueDescription(it.supportsLatest),
+                    supportedEntryTypes = supportedEntryTypes,
                     isStub = false,
                 )
                 MigrationSource(

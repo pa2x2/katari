@@ -48,6 +48,9 @@ class DefaultSourceManager(
     private var externalIds: Map<Long, Long> = emptyMap()
     private val identitiesLoaded = CompletableDeferred<Unit>()
 
+    @Volatile
+    private var distinguishingStores: Map<Long, String> = emptyMap()
+
     private val _sources = MutableStateFlow<List<UnifiedSource>>(emptyList())
     override val sources: Flow<List<UnifiedSource>> = _sources.asStateFlow()
 
@@ -59,6 +62,7 @@ class DefaultSourceManager(
                     val localSource = localSource()
                     val allSources = extensionSources + (localSource.id to localSource)
 
+                    distinguishingStores = findDistinguishingStores(extensions)
                     // Replaced in place: a source asked for meanwhile is never missing, only old or new
                     sourcesMap.putAll(allSources)
                     sourcesMap.keys.retainAll(allSources.keys)
@@ -134,10 +138,11 @@ class DefaultSourceManager(
         if (source != null) {
             return SourceDisplayInfo(
                 id = source.id,
-                name = source.name,
+                ownName = source.name,
                 lang = (source as? EntryCatalogueSource)?.lang ?: "",
                 isMissing = false,
                 hasKnownName = true,
+                distinguishingStore = distinguishingStores[source.id],
             )
         }
 
@@ -145,7 +150,7 @@ class DefaultSourceManager(
         return SourceDisplayInfo(
             id = stub.id,
             // A key the registry doesn't hold was stored before identities were recorded, when it was the source's ID
-            name = stub.name.ifBlank { (externalIds[sourceKey] ?: sourceKey).toString() },
+            ownName = stub.name.ifBlank { (externalIds[sourceKey] ?: sourceKey).toString() },
             lang = stub.lang,
             isMissing = true,
             hasKnownName = stub.name.isNotBlank(),
@@ -199,4 +204,16 @@ private fun mapUnifiedSources(
     extensions: List<Extension.Loaded>,
 ): Map<Long, UnifiedSource> {
     return extensions.flatMap { it.sources }.associateBy { it.id }
+}
+
+/** The stores of the sources that share their name with one from elsewhere, by source key. A sideloaded one has none. */
+private fun findDistinguishingStores(extensions: List<Extension.Loaded>): Map<Long, String> {
+    return extensions
+        .flatMap { extension -> extension.sources.map { it to extension.store?.name } }
+        .groupBy { (source, _) -> source.name.lowercase() }
+        .values
+        .filter { sameName -> sameName.distinctBy { (_, store) -> store }.size > 1 }
+        .flatten()
+        .mapNotNull { (source, store) -> store?.let { source.id to it } }
+        .toMap()
 }

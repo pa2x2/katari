@@ -24,6 +24,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.library.update.libraryUpdateRunSummaryText
 import eu.kanade.presentation.library.update.sourcePauseStateText
@@ -235,17 +236,17 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
     private fun sourceSwitch(
         row: LibraryUpdatesSettingsViewModel.SourceRow,
         viewModel: LibraryUpdatesSettingsViewModel,
-    ) = Preference.PreferenceItem.TextPreference(
-        title = row.name,
-        subtitle = listOfNotNull(
-            pluralStringResource(MR.plurals.library_updates_entries, row.entryCount, row.entryCount),
-            row.pausedUntil?.let { sourcePauseStateText(it) },
+    ) = Preference.PreferenceItem.CustomPreference(title = row.source.visualName, isProfileSpecific = true) {
+        BaseSourceItem(
+            source = row.source,
+            detail = listOfNotNull(
+                pluralStringResource(MR.plurals.library_updates_entries, row.entryCount, row.entryCount),
+                row.pausedUntil?.let { sourcePauseStateText(it) },
+            ).joinToString(" · "),
+            onClickItem = { viewModel.setSourceChecked(row.source.id, !row.checked) },
+            action = { Switch(checked = row.checked, onCheckedChange = null) },
         )
-            .joinToString(" · "),
-        isProfileSpecific = true,
-        widget = { Switch(checked = row.checked, onCheckedChange = null) },
-        onClick = { viewModel.setSourceChecked(row.id, !row.checked) },
-    )
+    }
 
     @Composable
     private fun getTypesGroup(

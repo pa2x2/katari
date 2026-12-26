@@ -106,7 +106,7 @@ class SourceRepositoryImpl(
             id = source.id,
             lang = description.language,
             // Not a stub's own name, which is blank when none was recorded
-            name = sourceManager.getDisplayInfo(source.id).name,
+            name = sourceManager.getDisplayInfo(source.id).ownName,
             catalogue = description.catalogue,
             supportedEntryTypes = description.supportedEntryTypes,
             isStub = false,

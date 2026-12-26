@@ -110,7 +110,7 @@ fun MigrationListItem(
                     text = source,
                     role = TextRole.Label,
                     overflow = TextOverflow.Ellipsis,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
                 mergeContext?.let {
                     Text(
