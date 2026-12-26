@@ -33,7 +33,7 @@ internal class PdfBlockBuilder(
                 kind = block.kind(),
                 lines = block.lines.map(PlacedLine::line),
                 isCentred = block.lines.all(PlacedLine::isCentred),
-                keepsLineEnds = block.keepsLineEnds(),
+                keptLineEnds = block.keptLineEnds(),
             )
         }
     }
@@ -71,14 +71,14 @@ internal class PdfBlockBuilder(
         }
         if (isBelow && !pastPicture && gap > step * MAX_GAP) return false
         if (measures.isHeading(line.size)) return isBelow && !pastPicture
-        if (BULLET.containsMatchIn(line.text)) return false
+        if (line.text.first() in BULLETS) return false
         // The entries of a contents page
         val link = line.runs.first().style.link
         if (link != null && previous.line.runs.last().style.link.let { it != null && it != link }) return false
         if (isCentred && previous.isCentred) return isBelow
         if (startsItemAfter(block)) return false
         val hadRoom = previous.hadRoomFor(this, previous.column.width)
-        val isFinished = SENTENCE_END.containsMatchIn(previous.line.text)
+        val isFinished = previous.line.text.endsSentence()
         if (isIndentedAfter(previous, block)) return !isFinished && !hadRoom
         return !(isFinished && hadRoom)
     }
@@ -92,18 +92,21 @@ internal class PdfBlockBuilder(
 
     private fun PlacedLine.isIndentedAfter(previous: PlacedLine, block: OpenBlock.Text): Boolean {
         // The text of a list's item stands further in than its bullet or number.
-        val hangs = LIST_ITEM.containsMatchIn(block.lines.first().line.text)
-        return !hangs && isIndentedFrom(previous)
+        return !block.isListItem && isIndentedFrom(previous)
     }
 
     private fun PlacedLine.isIndentedFrom(other: PlacedLine): Boolean =
         indent > other.indent + measures.bodySize * MIN_INDENT
 
-    private fun OpenBlock.Text.keepsLineEnds(): Boolean {
+    private fun OpenBlock.Text.keptLineEnds(): Set<Int> {
         // Lines beside a picture or in a quotation keep to a narrower column than the rest of the page.
         val width = lines.maxOf { it.end }
         val ends = lines.zipWithNext { line, next -> line.hadRoomFor(next, width) }
-        return ends.isNotEmpty() && ends.count { it } * 2 >= ends.size
+        if (ends.count { it } * 2 < ends.size) return emptySet()
+        // A full line of prose that goes on in lower case only wrapped, as in a letter under its greeting.
+        return ends.indices.filterTo(mutableSetOf()) {
+            ends[it] || lines[it].line.text.length < MIN_PROSE_LINE || !lines[it + 1].startsInLowerCase()
+        }
     }
 
     /**
@@ -114,6 +117,14 @@ internal class PdfBlockBuilder(
         val word = next.line.text.substringBefore(' ').length + 1
         val wordWidth = (next.line.right - next.line.left) / next.line.text.length * word
         return end + wordWidth < width - measures.bodySize
+    }
+
+    private fun PlacedLine.startsInLowerCase(): Boolean =
+        line.text.firstOrNull(Char::isLetterOrDigit)?.isLowerCase() == true
+
+    private fun String.endsSentence(): Boolean {
+        val end = trimEnd()
+        return end.last() in CLOSING_QUOTES || end.trimEnd(')', ']').lastOrNull()?.let { it in SENTENCE_ENDS } == true
     }
 
     private fun PdfLine.isAboutAsLargeAs(other: PdfLine): Boolean =
@@ -146,6 +157,7 @@ internal class PdfBlockBuilder(
 
         class Text(val lines: MutableList<PlacedLine>) : OpenBlock {
             override val first get() = lines.first().line
+            val isListItem = LIST_ITEM.containsMatchIn(first.text)
         }
 
         class Picture(val picture: PdfPicture) : OpenBlock {
@@ -162,8 +174,12 @@ internal class PdfBlockBuilder(
         const val MIN_INDENT = 0.5f
         const val MAX_HEADING_LENGTH = 200
 
-        val SENTENCE_END = Regex("""([.!?:…。！？][)\]]*|['"’”»])\s*$""")
-        val BULLET = Regex("""^[•●○◦▪■‣⁃]""")
+        /** In characters, more than the entries of an index have, which start in lower case as well. */
+        const val MIN_PROSE_LINE = 48
+
+        const val SENTENCE_ENDS = ".!?:…。！？"
+        const val CLOSING_QUOTES = "'\"’”»"
+        const val BULLETS = "•●○◦▪■‣⁃"
         val LIST_ITEM = Regex("""^([•●○◦▪■‣⁃–—*-]|\(?\w{1,3}[.)])\s""")
     }
 }

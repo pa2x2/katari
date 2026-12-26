@@ -27,6 +27,7 @@ internal class PdfColumns(
         // A centred line may start anywhere, so the column is what stands over and under it, or the whole page where
         // that is no running text either.
         val over = bodyLines.filter { it.left < line.right && line.left < it.right }
+            .let { lines -> lines.filter { it !== line }.ifEmpty { lines } }
         val left = over.minOfOrNull(PdfLine::left) ?: 0f
         val right = over.maxOfOrNull(PdfLine::right) ?: 0f
         val isColumn = right - left > pageWidth * MIN_COLUMN_WIDTH

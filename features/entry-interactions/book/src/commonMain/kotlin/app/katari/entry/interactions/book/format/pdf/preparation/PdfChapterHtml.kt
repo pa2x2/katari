@@ -54,8 +54,10 @@ internal class PdfChapterHtml(
         }
         if (block.isCentred) element.attr("style", "text-align: center")
         val target = if (block.kind == PdfTextBlock.Kind.NOTE) element.appendElement("small") else element
-        val breaksLines = block.keepsLineEnds && block.kind != PdfTextBlock.Kind.HEADING
-        target.appendLines(block.lines, breaksLines)
+        target.appendLines(
+            block.lines,
+            keptEnds = if (block.kind == PdfTextBlock.Kind.HEADING) emptySet() else block.keptLineEnds,
+        )
     }
 
     private fun headingLevel(size: Float): Int = when (size / measures.bodySize) {
@@ -65,7 +67,7 @@ internal class PdfChapterHtml(
         else -> 4
     }
 
-    private fun Element.appendLines(lines: List<PdfLine>, breaksLines: Boolean) {
+    private fun Element.appendLines(lines: List<PdfLine>, keptEnds: Set<Int>) {
         var open: Pair<PdfTextStyle, Element>? = null
         fun append(text: String, style: PdfTextStyle) {
             val target = open?.takeIf { it.first == style }?.second ?: appendStyled(style).also { open = style to it }
@@ -79,14 +81,14 @@ internal class PdfChapterHtml(
             val next = lines.getOrNull(index + 1)
             line.runs.forEachIndexed { position, run ->
                 val isLast = position == line.runs.lastIndex
-                val end = if (isLast && next != null && !breaksLines) line.endBefore(next) else LineEnd.NONE
+                val end = if (isLast && next != null && index !in keptEnds) line.endBefore(next) else LineEnd.NONE
                 append(if (end == LineEnd.DROPS_HYPHEN) run.text.dropLast(1) else run.text, run.style)
                 if (end == LineEnd.SPACE && next != null) {
                     // Between two runs of the same style, a space of that style keeps a link or underline whole.
                     append(" ", if (next.runs.first().style == run.style) run.style else PdfTextStyle())
                 }
             }
-            if (breaksLines && next != null) {
+            if (index in keptEnds) {
                 appendElement("br")
                 open = null
             }
@@ -133,7 +135,7 @@ internal class PdfChapterHtml(
 
     private fun PdfLine.endBefore(next: PdfLine): LineEnd = when {
         text.endsWith(SOFT_HYPHEN) || hyphenation.isDivision(text, next.text) -> LineEnd.DROPS_HYPHEN
-        DASH_IN_WORD.containsMatchIn(text) -> LineEnd.NONE
+        text.last() in DASHES && text.getOrNull(text.length - 2)?.isWhitespace() == false -> LineEnd.NONE
         text.last().isSetWithoutSpaces() && next.text.first().isSetWithoutSpaces() -> LineEnd.NONE
         else -> LineEnd.SPACE
     }
@@ -151,7 +153,7 @@ internal class PdfChapterHtml(
     private companion object {
         const val SOFT_HYPHEN = '\u00AD'
         const val CSS_PIXELS_PER_POINT = 96f / 72f
-        val DASH_IN_WORD = Regex("""\S[-‐—]$""")
+        const val DASHES = "-‐—"
         val CJK_PUNCTUATION = setOf(
             Character.UnicodeBlock.CJK_SYMBOLS_AND_PUNCTUATION,
             Character.UnicodeBlock.HALFWIDTH_AND_FULLWIDTH_FORMS,

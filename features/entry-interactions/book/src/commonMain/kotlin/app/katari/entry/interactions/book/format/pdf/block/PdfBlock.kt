@@ -20,8 +20,8 @@ internal class PdfTextBlock(
     val kind: Kind,
     val lines: List<PdfLine>,
     val isCentred: Boolean,
-    /** Its lines end where the author ended them, as those of a poem or an address do. */
-    val keepsLineEnds: Boolean,
+    /** The indices of the lines the author ended where they end, as those of a poem or an address are. */
+    val keptLineEnds: Set<Int>,
 ) : PdfBlock {
     override val firstItem get() = lines.first()
     override val length = lines.sumOf { it.text.length }

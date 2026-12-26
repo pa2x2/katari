@@ -11,9 +11,9 @@ internal class PdfHyphenation(lines: List<PdfLine>) {
         var isAfterHyphen = false
         lines.forEach { line ->
             // What stands on either side of a hyphen at the end of a line may be no word.
-            WORD.findAll(line.text)
-                .filterNot { (isAfterHyphen && it.range.first == 0) || it.value.endsWith('-') }
-                .forEach { add(it.value.lowercase()) }
+            line.text.forEachWord { start, word ->
+                if (!(isAfterHyphen && start == 0) && !word.endsWith('-')) add(word.lowercase())
+            }
             isAfterHyphen = line.text.endsWith('-')
         }
     }
@@ -34,8 +34,27 @@ internal class PdfHyphenation(lines: List<PdfLine>) {
         }
     }
 
+    /**
+     * [action] gets where each word starts, and the word with the hyphens in it. No regular expression, as every match
+     * holds native memory on Android until the next garbage collection, which a million words fill by the hundred
+     * megabytes.
+     */
+    private inline fun String.forEachWord(action: (start: Int, word: String) -> Unit) {
+        var start = -1
+        for (index in 0..length) {
+            val character = getOrNull(index)
+            when {
+                character != null && (character.isLetter() || (character == '-' && start >= 0)) ->
+                    if (start < 0) start = index
+                start >= 0 -> {
+                    action(start, substring(start, index))
+                    start = -1
+                }
+            }
+        }
+    }
+
     private companion object {
-        val WORD = Regex("""\p{L}[\p{L}-]*""")
         val LAST_WORD = Regex("""\p{L}[\p{L}-]*$""")
         val FIRST_WORD = Regex("""^\p{L}+""")
 
