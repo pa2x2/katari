@@ -3,7 +3,6 @@ package app.katari.presentation.kit.progress
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.surface.currentFill
@@ -89,10 +88,10 @@ fun WavyProgressIndicator(
     onContainer: Boolean = false,
 ) {
     val filling = modifier.fillMaxWidth()
-    val waves = running && !KatariTheme.reducedMotion
-    val amplitude = if (waves) WavyProgressIndicatorDefaults.indicatorAmplitude else FlatAmplitude
+    // Material's own amplitude goes flat near both ends, where the last few items of an update can take the longest
+    val amplitude = if (running && !KatariTheme.reducedMotion) 1f else 0f
     if (progress == null) {
-        LinearWavyProgressIndicator(modifier = filling, amplitude = if (waves) 1f else 0f)
+        LinearWavyProgressIndicator(modifier = filling, amplitude = amplitude)
     } else if (onContainer) {
         val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         LinearWavyProgressIndicator(
@@ -101,11 +100,9 @@ fun WavyProgressIndicator(
             color = color,
             trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             stopSize = KatariTheme.sizes.none,
-            amplitude = amplitude,
+            amplitude = { amplitude },
         )
     } else {
-        LinearWavyProgressIndicator(progress = progress, modifier = filling, amplitude = amplitude)
+        LinearWavyProgressIndicator(progress = progress, modifier = filling, amplitude = { amplitude })
     }
 }
-
-private val FlatAmplitude: (Float) -> Float = { 0f }
