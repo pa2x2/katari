@@ -49,8 +49,4 @@ class LocalSourceFileSystem(
         require(names.none { it.isBlank() || it == "." || it == ".." }) { "Not a path in the title's folder: $path" }
         return names.fold<String, StorageFile?>(directory) { folder, name -> folder?.findFile(name) }
     }
-
-    fun getTitleFiles(type: EntryType, url: String): List<StorageFile> {
-        return getTitleDirectory(type, url)?.listFiles().orEmpty()
-    }
 }

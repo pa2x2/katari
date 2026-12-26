@@ -1,6 +1,7 @@
 package tachiyomi.source.local.title
 
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.SEntryChapterGroup
@@ -11,6 +12,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toJavaLocalDate
 import logcat.LogPriority
 import tachiyomi.core.common.storage.ListedStorageFile
 import tachiyomi.core.common.storage.StorageFile
@@ -20,7 +22,7 @@ import tachiyomi.domain.entry.model.chapterVolume
 import tachiyomi.domain.entry.model.volumeChapterGroups
 import tachiyomi.domain.entry.service.ChapterRecognition
 import tachiyomi.domain.entry.service.withDeclaredChapterOrder
-import tachiyomi.i18n.*
+import tachiyomi.domain.entry.service.withDeclaredReleaseDate
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.details.LocalTitleDetails
@@ -81,32 +83,42 @@ internal abstract class LocalTitles(
         .maxOfOrNull { it.lastModified }
         .let { maxOf(it ?: 0L, directory.lastModified()) }
 
-    /** The address of the cover of the title at [url], as the list of titles shows it. */
-    fun findCover(url: String): String? = coverManager.find(type, url)?.uri ?: findCoverInside(url)
-
-    /** Null also where `details.json` is wrong: the title says so once opened, and the others are still listed. */
-    private fun findCoverInside(url: String): String? = try {
-        fileSystem.getTitleDirectory(type, url)
-            ?.let { firstChapter(it, detailsReader.read(it)) }
-            ?.let { coverInside(url, it) }
-    } catch (e: Exception) {
-        logcat(LogPriority.ERROR, e) { "Failed to find a cover for $url" }
-        null
+    /** The title at [url] as the list of titles shows it. */
+    fun getListed(url: String): LocalEntryMetadata {
+        val entry = LocalEntryMetadata(type = type, url = url, title = url)
+        val directory = fileSystem.getTitleDirectory(type, url) ?: return entry
+        val files = directory.listFiles().orEmpty()
+        try {
+            val details = detailsReader.read(files)
+            entry.thumbnailUrl = coverManager.findCover(directory, files, details)?.uri
+                ?: firstChapter(directory, details)?.let { coverInside(url, it) }
+            entry.singleChapter = details?.singleChapter == true
+        } catch (e: Exception) {
+            // The title says what is wrong once opened, and the others are still listed
+            logcat(LogPriority.ERROR, e) { "Failed to read the details of $url" }
+            entry.thumbnailUrl = coverManager.findCover(directory, files, details = null)?.uri
+        }
+        return entry
     }
 
     /** [entry] with what its files say about it. */
     suspend fun getDetails(entry: LocalEntryMetadata): LocalEntryMetadata = withIOContext {
         val directory = fileSystem.getTitleDirectory(type, entry.url) ?: return@withIOContext entry
-        val details = detailsReader.read(directory)
+        val files = directory.listFiles().orEmpty()
+        val details = detailsReader.read(files)
         val firstChapter = firstChapter(directory, details)
 
         entry.title = entry.url
         fillFromFiles(entry, directory, firstChapter)
         details?.applyTo(entry)
+        // Nothing else says these, so what the file no longer lists is gone
+        entry.alternativeTitles = details?.alternativeTitles.orEmpty()
+        entry.singleChapter = details?.singleChapter == true
         entry.memo = entry.memo.withDeclaredChapterOrder(details?.chapters != null)
-        val cover = coverManager.find(type, entry.url)?.uri ?: firstChapter?.let { coverInside(entry.url, it) }
+        val cover = coverManager.findCover(directory, files, details)?.uri
+            ?: firstChapter?.let { coverInside(entry.url, it) }
         cover?.let { entry.thumbnailUrl = it }
-        coverManager.findBackground(type, entry.url)?.let { entry.backgroundUrl = it.uri }
+        coverManager.findBackground(directory, files, details)?.let { entry.backgroundUrl = it.uri }
         entry
     }
 
@@ -115,11 +127,15 @@ internal abstract class LocalTitles(
             ?: return@withIOContext LocalChapterList(emptyList(), emptyList())
         val files = detailsReader.read(directory)?.chapters?.mapNotNull { listedChapter(directory, it) }
             ?: foundChapters(entry.url, directory)
-        val chapters = files.map { async(readingDispatcher) { readChapter(entry.url, it) } }.awaitAll()
+        val chapters = files.map { async(readingDispatcher) { readChapter(entry.url, directory, it) } }.awaitAll()
         LocalChapterList(chapters.asReversed().map { it.toSEntryChapter() }, groupsOf(chapters))
     }
 
-    private fun readChapter(titleUrl: String, chapterFile: LocalChapterFile): LocalEntryChapterMetadata {
+    private fun readChapter(
+        titleUrl: String,
+        directory: StorageFile,
+        chapterFile: LocalChapterFile,
+    ): LocalEntryChapterMetadata {
         val chapter = LocalEntryChapterMetadata(
             url = chapterUrl(titleUrl, chapterFile.path),
             name = chapterFile.name,
@@ -127,10 +143,16 @@ internal abstract class LocalTitles(
             group = chapterFile.group,
             dateUpload = chapterFile.date,
         )
-        if (!chapterFile.isListed) {
+        val listed = chapterFile.listed
+        if (listed == null) {
             fillFromFile(chapter, chapterFile.file)
             // The folder it was put in says more than the volume a file names
             chapterFile.group?.let { chapter.group = it }
+        } else {
+            chapter.summary = listed.summary
+            chapter.previewUrl = listed.preview?.ifBlank { null }?.let { detailsReader.findPicture(directory, it) }?.uri
+            chapter.kind = if (listed.filler == true) ChapterKind.FILLER else ChapterKind.REGULAR
+            listed.date?.let { chapter.memo = chapter.memo.withDeclaredReleaseDate(it.toJavaLocalDate()) }
         }
         return chapter
     }
@@ -148,7 +170,7 @@ internal abstract class LocalTitles(
 
     /** The file or folder [chapter] lists, null where it is missing. */
     private fun listedChapterFile(directory: StorageFile, chapter: LocalTitleDetails.Chapter): StorageFile? =
-        listedFile(directory, chapter.file) { isChapter(it, it.isDirectory) }
+        detailsReader.findListed(directory, chapter.file) { isChapter(it, it.isDirectory) }
 
     private fun listedChapter(directory: StorageFile, chapter: LocalTitleDetails.Chapter): LocalChapterFile? {
         val file = listedChapterFile(directory, chapter) ?: return null
@@ -157,7 +179,7 @@ internal abstract class LocalTitles(
             path = chapter.file,
             name = chapter.name?.ifBlank { null }
                 ?: chapterName(chapter.file.substringAfterLast('/'), file.isDirectory),
-            isListed = true,
+            listed = chapter,
             number = chapter.number?.content?.ifBlank { null },
             group = chapter.group?.ifBlank { null },
             date = chapter.date?.atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
@@ -165,24 +187,6 @@ internal abstract class LocalTitles(
                 ?: file.lastModified(),
         )
     }
-
-    /** The file `details.json` lists at [path], null where it is missing; fails for one that can't be what it lists. */
-    protected fun listedFile(
-        directory: StorageFile,
-        path: String,
-        isExpected: (StorageFile) -> Boolean,
-    ): StorageFile? {
-        val file = try {
-            fileSystem.findFile(directory, path)
-        } catch (e: IllegalArgumentException) {
-            throw wrongFile(path, e)
-        } ?: return null
-        if (!isExpected(file)) throw wrongFile(path)
-        return file
-    }
-
-    private fun wrongFile(path: String, cause: Throwable? = null) =
-        Exception(localize(MR.strings.local_details_wrong_file).format(path), cause)
 
     private fun foundChapters(url: String, directory: StorageFile): List<LocalChapterFile> {
         val files = foundFiles(directory).toList()
@@ -222,7 +226,7 @@ internal abstract class LocalTitles(
                 file = files[index].file,
                 path = files[index].path,
                 name = names[index],
-                isListed = false,
+                listed = null,
                 number = numbering.chapter,
                 group = group ?: numbering.volume?.takeIf { namesSeasons }?.let(::seasonGroup),
                 date = files[index].listed.lastModified.coerceAtLeast(0L),

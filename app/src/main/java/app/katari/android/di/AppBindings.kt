@@ -82,6 +82,7 @@ import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.context.stringResource
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -225,7 +226,7 @@ interface AppBindings {
             localChapterCovers: Lazy<LocalChapterCovers>,
             archives: ArchiveOpener,
             pdfs: PdfOpener,
-            json: Json,
+            localDetailsReader: Lazy<LocalTitleDetailsReader>,
             xml: XML,
         ): DefaultSourceManager = DefaultSourceManager(
             extensionManager = extensionManager,
@@ -240,7 +241,7 @@ interface AppBindings {
                     chapterCovers = localChapterCovers.value,
                     archives = archives,
                     pdfs = pdfs,
-                    json = json,
+                    detailsReader = localDetailsReader.value,
                     xml = xml,
                     localize = { context.stringResource(it) },
                     typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },

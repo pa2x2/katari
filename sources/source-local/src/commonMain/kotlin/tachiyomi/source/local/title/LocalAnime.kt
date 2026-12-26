@@ -80,7 +80,7 @@ internal class LocalAnime(
         tracks: List<LocalTitleDetails.Track>,
         isTrack: (StorageFile) -> Boolean,
     ): List<LocalTrackFile> = tracks.mapNotNull { track ->
-        listedFile(directory, track.file) {
+        detailsReader.findListed(directory, track.file) {
             !it.isDirectory && isTrack(it)
         }?.let { LocalTrackFile(it, track.language, track.name) }
     }

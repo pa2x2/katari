@@ -8,12 +8,17 @@ import Topic from "../../guide/Topic.astro";
 const DETAILS = `
 {
   "title": "Pioneer One",
+  "alternativeTitles": ["Pioneer 1"],
   "author": "Josh Bernhard",
   "artist": "Bracey Smith",
   "description": "A probe falls from the sky over Montana.",
   "genre": ["Drama", "Science fiction"],
-  "status": 2,
+  "status": "completed",
   "language": "en",
+  "readingMode": "left to right",
+  "cover": "art/poster.png",
+  "background": "art/wide.jpg",
+  "singleChapter": false,
   "chapters": [
     {
       "file": "pilot-final.mkv",
@@ -21,6 +26,9 @@ const DETAILS = `
       "number": 1,
       "group": "Season 1",
       "date": "2010-06-16",
+      "summary": "An object from space lands in Montana.",
+      "preview": "art/pilot.jpg",
+      "filler": false,
       "subtitles": [
         { "file": "subs/pilot.srt", "language": "en" }
       ],
@@ -30,7 +38,8 @@ const DETAILS = `
     },
     {
       "file": "extras/interview.mkv",
-      "name": "Cast interview"
+      "name": "Cast interview",
+      "filler": true
     }
   ]
 }
@@ -183,7 +192,7 @@ localanime/
   <Task id="cover-and-details" title="Add a cover and details">
     <p>
       For the cover, put a picture named <code>cover</code> in the title's folder, such as <code>cover.jpg</code> or
-      <code>cover.png</code>. Without one, Katari takes the cover from the first chapter of a comic or book. For a comic or PDF that is
+      <code>cover.png</code>, or list one in <a href="#title-fields">details.json</a>. Without one, Katari takes the cover from the first chapter of a comic or book. For a comic or PDF that is
       its first page.
     </p>
     <p>Everything else about the title comes from the first of these that says it:</p>
@@ -206,7 +215,7 @@ localanime/
           <tr><td><code>Penciller</code>, <code>Inker</code>, <code>Colorist</code>, <code>Letterer</code>, <code>CoverArtist</code></td> <td>Artists</td></tr>
           <tr><td><code>Summary</code></td> <td>Description</td></tr>
           <tr><td><code>Genre</code>, <code>Tags</code></td> <td>Genres</td></tr>
-          <tr><td><code>PublishingStatusTachiyomi</code></td> <td>Status, by its name in <a href="#statuses">the statuses</a></td></tr>
+          <tr><td><code>PublishingStatusTachiyomi</code></td> <td>One of <a href="#statuses">the statuses</a> with a capital first letter, such as <code>On hiatus</code></td></tr>
           <tr><td><code>LanguageISO</code></td> <td>Language</td></tr>
           <tr><td><code>Manga</code></td> <td>Right to left, if it is <code>YesAndRightToLeft</code></td></tr>
         </tbody>
@@ -243,12 +252,17 @@ localanime/
         </thead>
         <tbody>
           <tr><td><code>title</code></td> <td data-label="Value">Text</td> <td>Its name.</td></tr>
+          <tr><td><code>alternativeTitles</code></td> <td data-label="Value">List of texts</td> <td>Other names it goes by, shown under its name.</td></tr>
           <tr><td><code>author</code></td> <td data-label="Value">Text</td> <td>Who wrote it.</td></tr>
           <tr><td><code>artist</code></td> <td data-label="Value">Text</td> <td>Who drew it.</td></tr>
           <tr><td><code>description</code></td> <td data-label="Value">Text</td> <td>What it is about.</td></tr>
           <tr><td><code>genre</code></td> <td data-label="Value">List of texts</td> <td>Its genres.</td></tr>
-          <tr><td><code>status</code></td> <td data-label="Value">Number</td> <td>One of the <a href="#statuses">statuses</a>.</td></tr>
+          <tr><td><code>status</code></td> <td data-label="Value">Text or number</td> <td>One of the <a href="#statuses">statuses</a>.</td></tr>
           <tr><td><code>language</code></td> <td data-label="Value">Language code, such as <code>en</code></td> <td>The language it is in.</td></tr>
+          <tr><td><code>readingMode</code></td> <td data-label="Value"><code>"right to left"</code>, <code>"left to right"</code> or <code>"long strip"</code></td> <td>How a comic's pages are read, unless you pick another way for it.</td></tr>
+          <tr><td><code>cover</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>Its cover. Without it, the picture named <code>cover</code> is used.</td></tr>
+          <tr><td><code>background</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The wide picture behind its details. Without it, the picture named <code>background</code> is used.</td></tr>
+          <tr><td><code>singleChapter</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, a film or a book in one file opens at once, without its list of chapters.</td></tr>
           <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Files the list leaves out aren't shown.</td></tr>
         </tbody>
       </table>
@@ -265,7 +279,10 @@ localanime/
           <tr><td><code>name</code></td> <td data-label="Value">Text</td> <td>Its name. Without it, the file's name is used.</td></tr>
           <tr><td><code>number</code></td> <td data-label="Value">Number or text, such as <code>1.5</code> or <code>"12a"</code></td> <td>Its number. Without it, the chapter has none.</td></tr>
           <tr><td><code>group</code></td> <td data-label="Value">Text</td> <td>The part it belongs to.</td></tr>
-          <tr><td><code>date</code></td> <td data-label="Value">Date, as <code>2010-06-16</code></td> <td>When it came out. Without it, the file's date is used.</td></tr>
+          <tr><td><code>date</code></td> <td data-label="Value">Date, as <code>"2010-06-16"</code></td> <td>When it came out, which also helps to find an episode's intro times and subtitles. Without it, the file's date is shown.</td></tr>
+          <tr><td><code>summary</code></td> <td data-label="Value">Text</td> <td>What happens in it.</td></tr>
+          <tr><td><code>preview</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The still shown beside it.</td></tr>
+          <tr><td><code>filler</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, it is marked as filler, outside the main story.</td></tr>
           <tr><td><code>subtitles</code></td> <td data-label="Value">List of <a href="#listed-tracks">tracks</a></td> <td>An episode's subtitles. Without it, they are found by the <a href="#subtitles">video's name</a>.</td></tr>
           <tr><td><code>audio</code></td> <td data-label="Value">List of <a href="#listed-tracks">tracks</a></td> <td>An episode's other audio, found the same way without it.</td></tr>
         </tbody>
@@ -285,21 +302,42 @@ localanime/
       </table>
     </Topic>
 
+    <Topic id="listed-pictures" title="Where the listed pictures go">
+      <p>Anywhere in the title's folder. The paths in the example of a <code>details.json</code> are these files:</p>
+      <pre><code>{`localanime/
+  Pioneer One/       ← title
+    details.json
+    pilot-final.mkv
+    art/
+      poster.png     ← "art/poster.png"
+      wide.jpg       ← "art/wide.jpg"
+      pilot.jpg      ← "art/pilot.jpg"`}</code></pre>
+      <p>
+        In a comic without a <code>chapters</code> list, a folder with pictures is a chapter. Start the folder's name with a dot, as in
+        <code>.art/poster.png</code>, to keep it out of the chapters.
+      </p>
+      <p>
+        If you pick another cover in Katari, it replaces the file listed as <code>cover</code>. A page of a chapter is never replaced, so
+        list another picture first.
+      </p>
+    </Topic>
+
     <Topic id="statuses" title="Statuses">
+      <p>Write the word or the number.</p>
       <table class="terms">
         <thead>
-          <tr><th>Value</th> <th>Status</th></tr>
+          <tr><th>Word</th> <th>Number</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>0</code></td> <td>Unknown</td></tr>
-          <tr><td><code>1</code></td> <td>Ongoing</td></tr>
-          <tr><td><code>2</code></td> <td>Completed</td></tr>
-          <tr><td><code>3</code></td> <td>Licensed</td></tr>
-          <tr><td><code>4</code></td> <td>Publishing finished</td></tr>
-          <tr><td><code>5</code></td> <td>Cancelled</td></tr>
-          <tr><td><code>6</code></td> <td>On hiatus</td></tr>
-          <tr><td><code>7</code></td> <td>Upcoming</td></tr>
-          <tr><td><code>8</code></td> <td>Dropped</td></tr>
+          <tr><td><code>"unknown"</code></td> <td data-label="Number"><code>0</code></td></tr>
+          <tr><td><code>"ongoing"</code></td> <td data-label="Number"><code>1</code></td></tr>
+          <tr><td><code>"completed"</code></td> <td data-label="Number"><code>2</code></td></tr>
+          <tr><td><code>"licensed"</code></td> <td data-label="Number"><code>3</code></td></tr>
+          <tr><td><code>"publishing finished"</code></td> <td data-label="Number"><code>4</code></td></tr>
+          <tr><td><code>"cancelled"</code></td> <td data-label="Number"><code>5</code></td></tr>
+          <tr><td><code>"on hiatus"</code></td> <td data-label="Number"><code>6</code></td></tr>
+          <tr><td><code>"upcoming"</code></td> <td data-label="Number"><code>7</code></td></tr>
+          <tr><td><code>"dropped"</code></td> <td data-label="Number"><code>8</code></td></tr>
         </tbody>
       </table>
     </Topic>
@@ -313,8 +351,10 @@ localanime/
 
     <Topic id="details-error" title="“details.json can’t be read”">
       <p>
-        The message goes on to say where the mistake is. Until you correct it, the title keeps the chapters it had.
+        The message goes on to say where the mistake is. Until you correct it, the title keeps the chapters it had. The same goes for a
+        field Katari doesn't know, or a file it can't use, which the message names.
       </p>
+      <p>To keep a note in the file, use a field whose name starts with <code>_</code>. Katari skips it.</p>
     </Topic>
   </Task>
 </GuidePage>

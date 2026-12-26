@@ -17,7 +17,6 @@ import eu.kanade.tachiyomi.source.entry.SourceMetadata
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.serialization.json.Json
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.lang.withIOContext
@@ -52,13 +51,11 @@ class LocalSource(
     chapterCovers: LocalChapterCovers,
     archives: ArchiveOpener,
     pdfs: PdfOpener,
-    json: Json,
+    detailsReader: LocalTitleDetailsReader,
     xml: XML,
     private val localize: (StringResource) -> String,
     private val typeName: (EntryType) -> StringResource,
 ) : EntryCatalogueSource, EmptyChapterListSource, SourceMetadata, UnmeteredSource {
-
-    private val detailsReader = LocalTitleDetailsReader(json, localize)
 
     private val comicInfoReader = ComicInfoReader(xml)
 
@@ -139,14 +136,7 @@ class LocalSource(
         val entries = directories
             .sortedWith(if (order.ascending) byChoice else byChoice.reversed())
             .map { directory ->
-                async {
-                    LocalEntryMetadata(
-                        type = directory.titles.type,
-                        title = directory.name,
-                        url = directory.name,
-                        thumbnailUrl = directory.titles.findCover(directory.name),
-                    ).toSEntry()
-                }
+                async { directory.titles.getListed(directory.name).toSEntry() }
             }
             .awaitAll()
 

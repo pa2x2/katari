@@ -1,21 +1,33 @@
 package tachiyomi.source.local.details
 
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
+import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.source.local.LocalEntryMetadata
 
 /** What a title's `details.json` says about it. What it leaves out is left as it was found. */
 @Serializable
 internal class LocalTitleDetails(
     val title: String? = null,
+    val alternativeTitles: List<String>? = null,
     val author: String? = null,
     val artist: String? = null,
     val description: String? = null,
     val genre: List<String>? = null,
-    val status: Int? = null,
+    @Serializable(with = StatusSerializer::class)
+    val status: EntryStatus? = null,
     val language: String? = null,
+    @Serializable(with = ReadingModeSerializer::class)
+    val readingMode: EntryReadingMode? = null,
+    /** Path in the title's folder, with `/` between folders. */
+    val cover: String? = null,
+    /** Path of a wide picture, as the cover's. */
+    val background: String? = null,
+    /** Whether the title is one chapter for good, as a film is. */
+    val singleChapter: Boolean? = null,
     /** Every chapter of the title in reading order; null leaves the chapters to the files' names. */
     val chapters: List<Chapter>? = null,
 ) {
@@ -30,6 +42,11 @@ internal class LocalTitleDetails(
         val number: JsonPrimitive? = null,
         val group: String? = null,
         val date: LocalDate? = null,
+        val summary: String? = null,
+        /** Path of a still picture, as [file]. */
+        val preview: String? = null,
+        /** Whether it is outside the main story. */
+        val filler: Boolean? = null,
         /** The tracks of an episode; null leaves them to the files named after its video. */
         val subtitles: List<Track>? = null,
         val audio: List<Track>? = null,
@@ -51,7 +68,8 @@ internal class LocalTitleDetails(
         artist?.let { entry.artist = it }
         description?.let { entry.description = it }
         genre?.let { entry.genre = it }
-        status?.let { entry.status = it }
+        status?.let { entry.status = it.value }
         language?.let { entry.language = it }
+        readingMode?.let { entry.readingMode = it }
     }
 }
