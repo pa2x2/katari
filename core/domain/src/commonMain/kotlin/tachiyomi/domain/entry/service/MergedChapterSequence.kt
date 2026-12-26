@@ -107,11 +107,12 @@ fun List<EntryChapter>.groupedByMergedMember(
 }
 
 /**
- * [this] chapters with one copy of each number per title, as a viewer set to skip duplicates reads them: [current]
- * itself, else the copy from the same scanlators, else the first of those sharing the most scanlators with it.
+ * [this] chapters with one copy of each number per title and every one without a number, as a viewer set to skip
+ * duplicates reads them: [current] itself, else the copy from the same scanlators, else the first of those sharing the
+ * most scanlators with it.
  */
 fun List<EntryChapter>.withoutDuplicateNumbers(current: EntryChapter): List<EntryChapter> =
-    groupBy { it.entryId to it.numberKey }.values.map { copies ->
+    groupBy(EntryChapter::copyKey).values.map { copies ->
         copies.find { it.id == current.id }
             ?: copies.find { it.scanlators == current.scanlators }
             ?: copies.maxBy { copy -> copy.scanlators.count(current.scanlators::contains) }

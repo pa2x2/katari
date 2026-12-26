@@ -3,7 +3,7 @@ package app.katari.entry.interactions.child
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.chapterSections
-import tachiyomi.domain.entry.service.numberKey
+import tachiyomi.domain.entry.service.copyKey
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.versionedForDisplay
 
@@ -84,7 +84,3 @@ private fun EntryChildListRequest.chapterPlaces(listed: List<EntryChapter>): Lis
         }
     }
 }
-
-/** What the copies of a chapter within its title share; a chapter without a number has no copies. */
-private val EntryChapter.copyKey: Any
-    get() = if (isRecognizedNumber) entryId to numberKey else id
