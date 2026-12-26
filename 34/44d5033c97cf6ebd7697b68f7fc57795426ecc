@@ -1,0 +1,59 @@
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_6fc618860506ad::t_0d4ba5642be6da 83,220,234
+core/archive/src/commonMain/kotlin/app/katari/core/archive/EpubReader.kt
+  s_6fc618860506ad::t_bde595e5ff7c88 9,38-53
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_6fc618860506ad::t_c35b1075aa3e12 2877-2878
+desktop/src/main/kotlin/app/katari/desktop/di/SourceBindings.kt
+  s_6fc618860506ad::t_a40451208fc1f5 25,50,64
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/Book.kt
+  s_6fc618860506ad::t_cfcdc0df2ebfef 220,222,229-231
+sources/source-local/build.gradle.kts
+  s_6fc618860506ad::t_8e20b19a30cf4d 7,29,34
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalSource.kt
+  s_6fc618860506ad::t_f8317ac32ebf5a 26,29,33-34,47-48,58-60,62-63,132,161
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/details/LocalTitleDetails.kt
+  s_6fc618860506ad::t_e9ceee3f4c6520 1,3-4,6-7,9,11,18-44
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/details/LocalTitleDetailsReader.kt
+  s_6fc618860506ad::t_4652037a17f8cd 1-29
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/image/LocalBookCovers.kt
+  s_6fc618860506ad::t_1d88a1fad7f895 1-40
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/io/LocalSourceFileSystem.kt
+  s_6fc618860506ad::t_db66dabd2b4e65 35-45
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/metadata/EpubReaderExtensions.kt
+  s_6fc618860506ad::t_fd87d84d5f0ec2 4,11-24
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalAnime.kt
+  s_6fc618860506ad::t_55011d277516cb 1-20
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalBooks.kt
+  s_6fc618860506ad::t_e8b57384c1a1fe 1-87
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalChapterFile.kt
+  s_6fc618860506ad::t_52432abd45b75d 1-18
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalComics.kt
+  s_6fc618860506ad::t_0db69d2adb4185 10,30,56-57,86,224-226
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalFileTitles.kt
+  s_6fc618860506ad::t_6a220183783b74 3,6-8,12,14-15,18-19,25-27,29-30,32-33,36-47,54-65,67-76,81-82,86-88,90,93,97-131,133-135,137,141,143-150
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalTitles.kt
+  s_6fc618860506ad::t_28f7609d2d015a 3,14-16,24-26
+website/src/docs/contents.ts
+  s_6fc618860506ad::t_66167f3c126d17 160,162
+website/src/pages/docs/backups-and-storage.astro
+  s_6fc618860506ad::t_26384798de80f6 189,198
+website/src/pages/docs/local-source.astro
+  s_6fc618860506ad::t_25a0d74e9ba299 4,8-16,18-36,38-53,61-88,92,94-95,101-121,125-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3444d5033c97cf6ebd7697b68f7fc57795426ecc",
+  "prompts": {},
+  "sessions": {
+    "s_6fc618860506ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a89d3824-0429-4a37-acc2-2597461214f7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
