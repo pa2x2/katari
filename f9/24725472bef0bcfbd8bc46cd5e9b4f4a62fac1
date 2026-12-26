@@ -1,0 +1,21 @@
+app/build.gradle.kts
+  s_260a5239ad42c8::t_e3fc5d5da9d0d5 48-49
+desktop/build.gradle.kts
+  s_260a5239ad42c8::t_b5f46b20aabe4b 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f924725472bef0bcfbd8bc46cd5e9b4f4a62fac1",
+  "prompts": {},
+  "sessions": {
+    "s_260a5239ad42c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "11218ccd-f329-4a18-89fe-12134657ac72",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
