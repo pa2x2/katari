@@ -1,0 +1,67 @@
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_f42834458fd2a5::t_fb859fe1c73166 85,225,240
+app/src/main/java/eu/kanade/tachiyomi/ui/entry/cover/AndroidEntryCoverDocuments.kt
+  s_f42834458fd2a5::t_9c1074139e84d8 23
+core/common/src/commonMain/kotlin/tachiyomi/core/common/storage/MediaScanner.kt
+  s_f42834458fd2a5::t_d9d4f743512fa9 6-7
+desktop/src/main/kotlin/app/katari/desktop/di/SourceBindings.kt
+  s_f42834458fd2a5::t_e0b08214225753 26,51,66
+desktop/src/main/kotlin/app/katari/desktop/entry/FileEntryCoverDocuments.kt
+  s_f42834458fd2a5::t_54290373a0c127 27
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+  s_f42834458fd2a5::t_d46c9c8bd75e1d 1596
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalSource.kt
+  s_f42834458fd2a5::t_62c34f226546da 28-29,33,52,63-74,78
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/ComicInfoReader.kt
+  s_f42834458fd2a5::t_9b55c2743d8b80 1-12
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/LocalComicArchive.kt
+  s_f42834458fd2a5::t_4a30c0d6cdc56f 1-41
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/LocalComicEpub.kt
+  s_f42834458fd2a5::t_1f8970ab684288 1-20
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/LocalComicFile.kt
+  s_f42834458fd2a5::t_0b9c341abdd367 1-18
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/LocalComicFolder.kt
+  s_f42834458fd2a5::t_d0a567a57d7c87 1,3-4,8,11-12,14-18,20-21,23,25-26,29-30,33,35-38,40,42-45,47
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/comic/LocalComicOpener.kt
+  s_f42834458fd2a5::t_116f916c158ddc 1-14
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/image/LocalChapterCovers.kt
+  s_f42834458fd2a5::t_7a5ea7827866f5 8,16-17,21,24,27-28,30-37,41
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/image/LocalCoverManager.kt
+  s_f42834458fd2a5::t_2839a9600d0d11 17,27-28,33-34,36-38
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/io/Format.kt
+  s_f42834458fd2a5::t_33f16c3d79e833 16
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/io/LocalSourceFileSystem.kt
+  s_f42834458fd2a5::t_b61e81ee9f37a4 7,14-17,23-26
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/metadata/EpubReaderExtensions.kt
+  s_f42834458fd2a5::t_83329b6285bad4 25-27
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalAnime.kt
+  s_f42834458fd2a5::t_a9b3fb4fbc31ca 28,83-85
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalBooks.kt
+  s_f42834458fd2a5::t_30107ce879e466 13,16,22,35,37,43-46,48-49,52-53,83-84,86
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalChapterFile.kt
+  s_f42834458fd2a5::t_9e09ee9dfd8e31 5,9-11,16
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalChapterList.kt
+  s_f42834458fd2a5::t_14bedf3d90e5d7 1-7
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalComics.kt
+  s_f42834458fd2a5::t_19a6386f1b0dc1 14-19,27,30-37,41,43-48,52-53,56-57,59-63,65,69-71,73-75,79-80,82-87
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/title/LocalTitles.kt
+  s_f42834458fd2a5::t_30e22126dab5a5 3,7-15,17-24,26-30,32-82,85,87-95,98-101,103-111,113-136,138-244
+website/src/pages/docs/local-source.astro
+  s_f42834458fd2a5::t_874bf393ad55d7 10-14,16,19-20,22-23,30-33,57-60,67-72,84-92,96-110,112-113,169-172,186-187,189-195,197-227,231,233-234,236-286,288-304,309-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e3d6e1f386b362396546be9ee97c27395a315f2",
+  "prompts": {},
+  "sessions": {
+    "s_f42834458fd2a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d3368ea-2782-4cd1-9b0a-25a0fcc6c240",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
