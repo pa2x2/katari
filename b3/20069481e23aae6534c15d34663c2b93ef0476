@@ -1,0 +1,51 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigViewModel.kt
+  s_67f3d77c853af3::t_c14c4840f48469 122
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/components/MigrationConfigSourceRow.kt
+  s_67f3d77c853af3::t_ca5ddce9530c07 12,36-37,39-43
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/components/MigrationListItem.kt
+  s_67f3d77c853af3::t_fe1cd6094ee8cb 39,111,114
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationCandidateSheet.kt
+  s_67f3d77c853af3::t_f8a6f219141e52 47,129
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationDiscoveryGroups.kt
+  s_67f3d77c853af3::t_bef64cd3254449 34,119,139
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationReviewGroups.kt
+  s_67f3d77c853af3::t_cd60e2d53f0e3a 32,113,141,196
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/MigrateSourceScreen.kt
+  s_67f3d77c853af3::t_7b9c2ec0ccabc6 31,98
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/SourceOrigin.kt
+  s_67f3d77c853af3::t_fe0dec3e379e1d 7-9,12,14
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryUpdatesScreen.kt
+  s_30b94e473dc637::t_4cfe69299aa21e 27,241-247
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/advanced/ClearDatabaseScreen.kt
+  s_67f3d77c853af3::t_defe9bc6a5a7ec 40,158-161
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/LongPressActionsOverview.kt
+  s_67f3d77c853af3::t_33b104eaa2bf65 31,110-113
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/singletitles/SingleTitlesScreen.kt
+  s_30b94e473dc637::t_4c22cc7cd1c234 29,87
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/sources/MigrateSourceViewModel.kt
+  s_30b94e473dc637::t_f3da8befcd0872 79,138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b320069481e23aae6534c15d34663c2b93ef0476",
+  "prompts": {},
+  "sessions": {
+    "s_30b94e473dc637": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "969d17ed-6e74-409f-af8b-7b94d56b54aa",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_67f3d77c853af3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03e84621-ad39-44ff-9a71-48d70927de76",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
