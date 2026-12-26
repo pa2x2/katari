@@ -24,8 +24,10 @@ import eu.kanade.presentation.more.stats.StatisticsMetrics
 
 /**
  * Evenly spaced vertical bars with optional labels centered under individual bars. The [highlightIndex] bar
- * uses the full [color]; the rest are muted so the peak stands out. [description] replaces the drawing for
- * accessibility services.
+ * uses the full [color]; the rest are muted so the peak stands out. [showsTracks] draws every slot at its full height
+ * behind its bar, for slots that are always the same, such as the hours of a day; without them an empty slot is only a
+ * mark on the baseline, so that many of them don't read as bars. [description] replaces the drawing for accessibility
+ * services.
  */
 @Composable
 fun StatisticsRhythmBars(
@@ -36,11 +38,12 @@ fun StatisticsRhythmBars(
     description: String,
     barAreaHeight: Dp,
     modifier: Modifier = Modifier,
+    showsTracks: Boolean = true,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextRole.Badge.drawingStyle
     val labelColor = KatariTheme.chart.neutral
-    val trackColor = KatariTheme.chart.track
+    val trackColor = if (showsTracks) KatariTheme.chart.track else KatariTheme.chart.emptyMark
     val mutedColor = KatariTheme.chart.seriesMuted(color)
     val maxValue = values.maxOrNull()?.takeIf { it > 0L } ?: 1L
     Canvas(
@@ -53,11 +56,15 @@ fun StatisticsRhythmBars(
         val barWidth = minOf(slot * BAR_WIDTH_FRACTION, StatisticsMetrics.barMaxWidth.toPx())
         val barBottom = barAreaHeight.toPx()
         val radius = CornerRadius(StatisticsMetrics.rhythmBarCorner.toPx())
+        val minHeight = StatisticsMetrics.rhythmBarMinHeight.toPx()
+        val trackHeight = if (showsTracks) barBottom else minHeight
         values.forEachIndexed { index, value ->
             val left = slot * index + (slot - barWidth) / 2f
-            drawRoundRect(trackColor, Offset(left, 0f), Size(barWidth, barBottom), radius)
+            if (showsTracks || value <= 0L) {
+                drawRoundRect(trackColor, Offset(left, barBottom - trackHeight), Size(barWidth, trackHeight), radius)
+            }
             if (value > 0L) {
-                val height = (barBottom * value / maxValue).coerceAtLeast(StatisticsMetrics.rhythmBarMinHeight.toPx())
+                val height = (barBottom * value / maxValue).coerceAtLeast(minHeight)
                 drawRoundRect(
                     color = if (index == highlightIndex) color else mutedColor,
                     topLeft = Offset(left, barBottom - height),

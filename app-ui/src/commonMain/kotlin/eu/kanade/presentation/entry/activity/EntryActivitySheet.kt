@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.FactLines
@@ -25,23 +26,24 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.components.StatisticsRhythmBars
 import eu.kanade.presentation.more.stats.components.StatisticsShareBar
+import eu.kanade.presentation.more.stats.components.formatStatisticsDay
+import eu.kanade.presentation.more.stats.components.formatStatisticsDays
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.util.relativeTimeSpanString
-import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 import java.time.Instant
-import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.WeekFields
 
 /**
  * Everything recorded for one title, led by its time with when it was started and finished, then its progress, its
- * months of activity and the remaining facts as plain lines.
+ * activity over time and the remaining facts as plain lines.
  *
  * @param consumedUnitLabel the type's "Chapters read" wording, or null to leave progress out.
  * @param paceMillis expected time of one unread chapter.
@@ -115,8 +117,12 @@ private fun EntryActivityDetails(
         if (!isSingleTitle && consumedUnitLabel != null && progress.totalCount > 0) {
             ConsumedProgress(progress, consumedUnitLabel)
         }
-        if (summary.monthlyDurations.isNotEmpty()) {
-            MonthlyActivity(summary = summary, formatDuration = formatDuration)
+        val locale = LocalLocale.current.platformLocale
+        val bars = remember(summary.days, locale) {
+            entryActivityBars(summary.days, WeekFields.of(locale).firstDayOfWeek)
+        }
+        if (bars != null) {
+            ActivityBars(activity = bars, formatDuration = formatDuration)
         }
         val facts = activityFacts(summary, isSingleTitle, paceMillis, formatDuration)
         if (facts.isNotEmpty()) {
@@ -216,28 +222,38 @@ private fun activityFacts(
 }
 
 @Composable
-private fun MonthlyActivity(summary: EntryActivitySummary, formatDuration: (Long) -> String) {
+private fun ActivityBars(activity: EntryActivityBars, formatDuration: (Long) -> String) {
     val locale = LocalLocale.current.platformLocale
-    val months = remember(summary.monthlyDurations) {
-        val byMonth = summary.monthlyDurations.associate { it.month to it.durationMillis }
-        val current = YearMonth.now()
-        (EntryActivityViewModel.MONTHS - 1 downTo 0).map { offset ->
-            val month = current.minusMonths(offset.toLong())
-            month to (byMonth[month.toString()] ?: 0L)
+    val platformContext = currentPlatformContext()
+    val bars = activity.bars
+    val labels = remember(activity, locale) {
+        if (activity.barsAreMonths) {
+            val formatter = DateTimeFormatter.ofPattern("MMMMM", locale)
+            bars.map { it.startDate.format(formatter) }
+        } else {
+            bars.mapIndexed { index, bar ->
+                bar.startDate.takeIf { index == 0 || index == bars.lastIndex }
+                    ?.let { platformContext.formatStatisticsDay(it, withYear = false) }
+            }
         }
     }
-    val letters = remember(months, locale) {
-        val formatter = DateTimeFormatter.ofPattern("MMMMM", locale)
-        months.map { (month, _) -> month.atDay(1).format(formatter) }
+    val busiest = bars[activity.busiestIndex]
+    val busiestDates = if (busiest.startDate == busiest.endDate) {
+        platformContext.formatStatisticsDay(busiest.startDate, withYear = true)
+    } else {
+        platformContext.formatStatisticsDays(busiest.startDate, busiest.endDate, withYear = true)
     }
-    val monthFormatter = remember(locale) { DateTimeFormatter.ofPattern("MMM yyyy", locale) }
     StatisticsRhythmBars(
-        values = months.map { it.second },
-        labels = letters,
-        highlightIndex = months.lastIndex,
+        values = bars.map { it.durationMillis },
+        labels = labels,
+        highlightIndex = activity.busiestIndex,
         color = KatariTheme.chart.series,
-        description = months.filter { it.second > 0L }
-            .joinToString { (month, duration) -> "${month.format(monthFormatter)}: ${formatDuration(duration)}" },
+        description = stringResource(
+            MR.strings.statistics_busiest_point,
+            busiestDates,
+            formatDuration(busiest.durationMillis),
+        ),
         barAreaHeight = StatisticsMetrics.rhythmCompactHeight,
+        showsTracks = false,
     )
 }

@@ -31,7 +31,6 @@ import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.domain.statistics.entry.EntryCatchUpEstimate
 import tachiyomi.domain.statistics.entry.EntryChapterDuration
 import tachiyomi.domain.statistics.entry.EntryChapterRuntime
-import java.time.LocalDate
 
 /**
  * What the activity ledger knows about one title: totals for its activity line and sheet, the time each read chapter
@@ -64,10 +63,9 @@ class EntryActivityViewModel(
     val consumedUnitLabel = contribution?.consumedUnitLabel
 
     init {
-        val monthsSince = LocalDate.now().withDayOfMonth(1).minusMonths(MONTHS - 1L).toString()
         viewModelScope.launchIO {
             combine(
-                repository.subscribeSummary(memberIds, monthsSince),
+                repository.subscribeSummary(memberIds),
                 repository.subscribeChapterDurations(memberIds),
                 subscribeChapterRuntimes(progressRepository, memberIds),
             ) { summary, durations, runtimes ->
@@ -107,9 +105,4 @@ class EntryActivityViewModel(
         val readChapterDurations: Map<Long, Long> = emptyMap(),
         val catchUp: EntryCatchUpEstimate = EntryCatchUpEstimate.Unknown,
     )
-
-    companion object {
-        /** Months shown in the sheet, ending with the current one. */
-        const val MONTHS = 12
-    }
 }

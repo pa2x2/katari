@@ -16,6 +16,9 @@ class ChartColors internal constructor(scheme: ColorScheme, val accents: List<Co
     /** Empty part of a bar and a calendar day without activity; intensity ramps start from it. */
     val track: Color = scheme.surfaceVariant
 
+    /** Mark on the baseline where a bar without a track is empty. A line this thin in [track]'s colour is lost. */
+    val emptyMark: Color = scheme.outline
+
     /** Marks that belong to no series: labels drawn on the chart and the selected point of an untracked period. */
     val neutral: Color = scheme.onSurfaceVariant
 

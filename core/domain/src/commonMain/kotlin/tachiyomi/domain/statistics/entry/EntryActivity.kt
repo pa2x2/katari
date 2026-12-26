@@ -4,7 +4,7 @@ package tachiyomi.domain.statistics.entry
  * Everything recorded for one title, or for all members of a merged title.
  *
  * Time recorded before detailed tracking existed only survives as per-chapter totals, so it adds to
- * [totalDurationMillis] without sessions, dates or months.
+ * [totalDurationMillis] without sessions or dates.
  */
 data class EntryActivitySummary(
     val totalDurationMillis: Long,
@@ -18,9 +18,8 @@ data class EntryActivitySummary(
     val lastRead: EntryActivityLastRead?,
     /** Latest chapter completion, consumed or marked. */
     val lastCompletionAtEpochMillis: Long?,
-    /** Local date of the first detailed activity, `yyyy-MM-dd`. */
-    val firstActivityLocalDate: String?,
-    val monthlyDurations: List<EntryActivityMonth>,
+    /** Days with detailed activity, earliest first. */
+    val days: List<EntryActivityDay>,
 )
 
 data class EntryActivityLastRead(
@@ -28,9 +27,9 @@ data class EntryActivityLastRead(
     val atEpochMillis: Long,
 )
 
-/** @param month `yyyy-MM`. */
-data class EntryActivityMonth(
-    val month: String,
+/** @param localDate `yyyy-MM-dd`. */
+data class EntryActivityDay(
+    val localDate: String,
     val durationMillis: Long,
 )
 

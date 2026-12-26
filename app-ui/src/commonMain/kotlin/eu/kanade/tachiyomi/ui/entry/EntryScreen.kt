@@ -317,12 +317,12 @@ class EntryScreen(
                 progress = successState.chapterProgress,
                 consumedUnitLabel = activityViewModel.consumedUnitLabel,
                 paceMillis = activityState.catchUp.typicalChapterMillis,
-                onOpenActivity = activitySummary.firstActivityLocalDate?.let { firstDate ->
+                onOpenActivity = activitySummary.days.firstOrNull()?.let { firstDay ->
                     {
                         showActivitySheet = false
                         navigator.push(
                             HistoryActivityScreen(
-                                startLocalDate = firstDate,
+                                startLocalDate = firstDay.localDate,
                                 endLocalDate = LocalDate.now().toString(),
                                 entryIds = successState.memberIds.toList(),
                                 entryTitle = successState.entry.displayTitle,
