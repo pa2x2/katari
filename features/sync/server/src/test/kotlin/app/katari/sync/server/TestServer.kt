@@ -51,7 +51,7 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
         val bytes = content.encodeToByteArray()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()
         runBlocking { services.files.upload(accountId, category, sha256, ByteReadChannel(bytes)) } shouldBe
-            UploadOutcome.Stored
+            UploadOutcome.Received(bytes.size.toLong())
         return FileReference(category, sha256, bytes.size.toLong())
     }
 

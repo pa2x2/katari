@@ -1,3 +1,5 @@
+import kotlin.Boolean;
+
 -- The files sync carries on this device, custom covers and imported book fonts, one row per local owner: the content
 -- the owner's record names and the content sync last saw in place. The two differ while a file waits to be fetched,
 -- copied into place or removed. A row with neither is an owner known to have no file, which reading the owner's record
@@ -29,6 +31,8 @@ CREATE TABLE sync_file_uploads(
     -- Epoch milliseconds when the server, or a proxy in front of it, last refused the file as too large; NULL while it
     -- hasn't.
     refused_since INTEGER,
+    -- Whether it didn't fit in what the account can store on the server when it was last offered.
+    waits_for_room INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY(category, sha256)
 );
 
@@ -138,8 +142,14 @@ clear:
 DELETE FROM sync_local_files;
 
 queueUpload:
-INSERT OR IGNORE INTO sync_file_uploads(category, sha256, size)
-VALUES (:category, :sha256, :size);
+INSERT INTO sync_file_uploads(category, sha256, size)
+VALUES (:category, :sha256, :size)
+ON CONFLICT(category, sha256) DO UPDATE SET waits_for_room = 0;
+
+queueForRoom:
+INSERT INTO sync_file_uploads(category, sha256, size, waits_for_room)
+VALUES (:category, :sha256, :size, 1)
+ON CONFLICT(category, sha256) DO UPDATE SET refused_since = NULL, waits_for_room = 1;
 
 -- The files to offer the server: all but those it refused as too large after :refusedAfter.
 uploads:
@@ -157,7 +167,7 @@ WHERE category = :category AND sha256 = :sha256;
 refuse:
 INSERT INTO sync_file_uploads(category, sha256, size, refused_since)
 VALUES (:category, :sha256, :size, :at)
-ON CONFLICT(category, sha256) DO UPDATE SET refused_since = excluded.refused_since;
+ON CONFLICT(category, sha256) DO UPDATE SET refused_since = excluded.refused_since, waits_for_room = 0;
 
 uploaded:
 DELETE FROM sync_file_uploads
@@ -166,7 +176,12 @@ WHERE category = :category AND sha256 = :sha256;
 uploadCount:
 SELECT count(*)
 FROM sync_file_uploads
-WHERE refused_since IS NULL;
+WHERE refused_since IS NULL AND waits_for_room = 0;
+
+waitingForRoomCount:
+SELECT count(*)
+FROM sync_file_uploads
+WHERE waits_for_room = 1;
 
 refusedCount:
 SELECT count(*)

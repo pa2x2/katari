@@ -90,6 +90,9 @@ sealed interface SyncHeadline {
         /** Refused by the server, or a proxy in front of it, as too large. */
         data class TooLarge(override val count: Long) : FilesNote
 
+        /** Not fitting in what the account can store on the server. */
+        data class NoRoom(override val count: Long) : FilesNote
+
         data class WaitingForWifi(override val count: Long) : FilesNote
 
         /** Still to move, with nothing keeping them waiting. */
@@ -177,6 +180,7 @@ fun SyncStatus.headline(nowMillis: Long): SyncHeadline {
 
 private fun SyncStatus.filesNote(): SyncHeadline.FilesNote? = when {
     files.refusedAsTooLarge > 0 -> SyncHeadline.FilesNote.TooLarge(files.refusedAsTooLarge)
+    files.waitingForRoom > 0 -> SyncHeadline.FilesNote.NoRoom(files.waitingForRoom)
     files.waitingForWifi -> SyncHeadline.FilesNote.WaitingForWifi(files.toUpload + files.toDownload)
     files.toUpload + files.toDownload > 0 -> SyncHeadline.FilesNote.ToMove(files.toUpload + files.toDownload)
     files.missingOnServer > 0 -> SyncHeadline.FilesNote.MissingOnServer(files.missingOnServer)

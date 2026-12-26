@@ -91,6 +91,15 @@ class AccountAdministration(
             AdminOutcome.Done(Unit)
         }
 
+    /** The most bytes the account can store, null for no limit. What it already holds past the limit stays. */
+    fun setStorageLimit(actorId: Long, accountId: Long, bytes: Long?): AdminOutcome<Unit> =
+        change(actorId, accountId) { actor, account ->
+            storage.accounts.setStorageLimit(account.id, bytes)
+            val change = if (bytes == null) "lifted the storage limit of" else "set a storage limit of $bytes bytes for"
+            log.info("${actor.username} $change ${account.username}")
+            AdminOutcome.Done(Unit)
+        }
+
     fun setDisabled(actorId: Long, accountId: Long, disabled: Boolean): AdminOutcome<Unit> {
         val outcome = change(actorId, accountId) { actor, account ->
             if (disabled && storage.isLastEnabledAdmin(account)) return@change AdminOutcome.LastAdmin

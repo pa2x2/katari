@@ -35,7 +35,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(
             accountTags(account.isAdmin, account.isDisabled, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
-        storageCard(managed.storage)
+        storageCard(account, managed.storage)
         div("card") {
             h2 { +"Devices" }
             deviceTable(
@@ -72,6 +72,9 @@ internal suspend fun ApplicationCall.respondManagedAccount(
                     keepsAdmin -> submitButton("Remove admin", ButtonStyle.Outlined, enabled = false)
                     else -> removeAdminDialog(account, token)
                 }
+            }
+            setting("Limit storage", "Files and backups are refused past the limit. Progress keeps syncing.") {
+                storageLimitForm(account, token, failed)
             }
             val accessText = when {
                 account.isDisabled -> "Disabled: its devices don't sync and it can't sign in."

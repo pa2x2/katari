@@ -1,5 +1,6 @@
 package app.katari.sync.server.http
 
+import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.config.ServerConfig
 import io.ktor.server.application.Application
@@ -7,6 +8,7 @@ import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
 import io.ktor.server.plugins.compression.deflate
 import io.ktor.server.plugins.compression.matchContentType
+import io.ktor.server.plugins.partialcontent.PartialContent
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
 import kotlin.time.Duration.Companion.seconds
@@ -22,11 +24,14 @@ fun Application.syncApi(services: SyncServices) {
         val largestBody = maxOf(
             services.config.maxRequestBytes,
             services.config.maxFileBytes,
+            SyncHttp.MAX_PART_BYTES,
             services.config.maxBackupBytes,
         )
         // Ktor adds to its limit, so NO_LIMIT would overflow there and refuse every compressed request; 0 turns it off.
         maxDecodedContentLength = if (largestBody == ServerConfig.NO_LIMIT) 0 else largestBody
     }
+    // A download cut off carries on from what the device has
+    install(PartialContent)
     install(WebSockets) {
         // Under the idle timeouts of common reverse proxies, so a quiet live channel stays open.
         pingPeriodMillis = 30.seconds.inWholeMilliseconds

@@ -1,7 +1,9 @@
 package app.katari.sync.server.http
 
+import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileClaimRequest
+import app.katari.sync.protocol.file.FileUploadProgress
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.file.UploadOutcome
@@ -30,9 +32,27 @@ internal fun Route.fileRoutes(services: SyncServices) {
         val (category, sha256) = call.fileName()
         val outcome = services.files.upload(call.device.accountId, category, sha256, call.receiveChannel())
         when (outcome) {
-            UploadOutcome.Stored -> call.respond(HttpStatusCode.NoContent)
+            is UploadOutcome.Received -> call.respond(HttpStatusCode.NoContent)
             UploadOutcome.HashMismatch -> throw BadRequestException("The file does not hash to $sha256")
             UploadOutcome.TooLarge -> throw PayloadTooLargeException(services.config.maxFileBytes)
+            UploadOutcome.StorageFull -> call.respondStorageFull()
+        }
+    }
+    put("${SyncHttp.FILES}/{category}/{sha256}/parts") {
+        val (category, sha256) = call.fileName()
+        val outcome = services.files.uploadPart(
+            accountId = call.device.accountId,
+            category = category,
+            sha256 = sha256,
+            offset = call.byteCount(SyncHttp.PART_OFFSET),
+            size = call.byteCount(SyncHttp.FILE_SIZE),
+            bytes = call.receiveChannel(),
+        )
+        when (outcome) {
+            is UploadOutcome.Received -> call.respondProto(FileUploadProgress(outcome.bytes))
+            UploadOutcome.HashMismatch -> throw BadRequestException("The file does not hash to $sha256")
+            UploadOutcome.TooLarge -> call.respondRefusal(SyncErrorCode.FILE_TOO_LARGE)
+            UploadOutcome.StorageFull -> call.respondStorageFull()
         }
     }
     get("${SyncHttp.FILES}/{category}/{sha256}") {
@@ -42,6 +62,10 @@ internal fun Route.fileRoutes(services: SyncServices) {
         call.respond(LocalPathContent(path, ContentType.Application.OctetStream))
     }
 }
+
+private fun RoutingCall.byteCount(name: String): Long =
+    request.queryParameters[name]?.toLongOrNull()?.takeIf { it >= 0 }
+        ?: throw BadRequestException("A file's part needs a valid $name")
 
 private fun RoutingCall.fileName(): Pair<FileCategory, String> {
     val category = parameters["category"]?.let(SyncHttp::fileCategoryOf) ?: throw NotFoundException()

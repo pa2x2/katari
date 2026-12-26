@@ -17,4 +17,6 @@ data class FileClaimRequest(
 @Serializable
 data class FileClaimResponse(
     @ProtoNumber(1) val missing: List<FileReference> = emptyList(),
+    /** How many more bytes of files the account can store; null when no admin limits it. */
+    @ProtoNumber(2) val storageLeft: Long? = null,
 )

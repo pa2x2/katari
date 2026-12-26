@@ -14,7 +14,9 @@ CREATE TABLE accounts(
     sequence INTEGER NOT NULL DEFAULT 0,
     -- The highest sequence of a deletion marker dropped from the account. A pull from before it would miss that
     -- deletion.
-    markers_dropped_through INTEGER NOT NULL DEFAULT 0
+    markers_dropped_through INTEGER NOT NULL DEFAULT 0,
+    -- The most bytes the account can store, set by an admin; null for no limit. Records are taken past it.
+    storage_limit INTEGER
 );
 
 count:
@@ -76,6 +78,11 @@ WHERE _id = :id;
 setAdmin:
 UPDATE accounts
 SET is_admin = :isAdmin
+WHERE _id = :id;
+
+setStorageLimit:
+UPDATE accounts
+SET storage_limit = :bytes
 WHERE _id = :id;
 
 countEnabledAdmins:

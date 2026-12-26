@@ -13,8 +13,11 @@ import tachiyomi.data.DatabaseHandler
 /** How many custom covers and fonts wait to move, as they change. */
 @Inject
 class PendingFiles(private val handler: DatabaseHandler, private val preferences: SyncPreferences) {
-    /** Files this device holds that the server may lack, not counting [refusedAsTooLarge]. */
+    /** Files this device holds that the server may lack, not counting [refusedAsTooLarge] and [waitingForRoom]. */
     fun uploads(): Flow<Long> = handler.subscribeToOne { sync_filesQueries.uploadCount() }
+
+    /** Files this device holds that don't fit in what the account can store on the server. */
+    fun waitingForRoom(): Flow<Long> = handler.subscribeToOne { sync_filesQueries.waitingForRoomCount() }
 
     fun refusedAsTooLarge(): Flow<Long> = handler.subscribeToOne { sync_filesQueries.refusedCount() }
 

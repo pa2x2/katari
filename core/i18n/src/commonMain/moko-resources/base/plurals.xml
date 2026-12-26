@@ -826,6 +826,10 @@
         <item quantity="one">%d cover, font, subtitle or model is too large for the server</item>
         <item quantity="other">%d covers, fonts, subtitles and models are too large for the server</item>
     </plurals>
+    <plurals name="sync_files_no_room">
+        <item quantity="one">%d file doesn\'t fit in your storage on the server</item>
+        <item quantity="other">%d files don\'t fit in your storage on the server</item>
+    </plurals>
     <plurals name="sync_files_to_move">
         <item quantity="one">%d cover, font, subtitle or model still to move</item>
         <item quantity="other">%d covers, fonts, subtitles and models still to move</item>

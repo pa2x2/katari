@@ -3890,6 +3890,8 @@
     <string name="sync_live">Live</string>
     <string name="sync_live_not_working">Live updates aren\'t working</string>
     <string name="sync_files_too_large">Covers or fonts too large for the server</string>
+    <string name="sync_files_no_room">Your storage on the server is full</string>
+    <string name="sync_files_no_room_text">Files that don\'t fit stay on this device, and progress keeps syncing. Delete backups on your account\'s page, or ask the server\'s admin for more room.</string>
     <string name="sync_files_missing_title">Covers or fonts not on the server</string>
     <string name="sync_files_missing_text">The device that added them couldn\'t upload them, or the server lost them. Katari asks for them again a day later.</string>
     <string name="sync_files_too_large_text">The server or its proxy refused these as too large. Katari offers them again daily, so raising the upload limit lets them through.</string>

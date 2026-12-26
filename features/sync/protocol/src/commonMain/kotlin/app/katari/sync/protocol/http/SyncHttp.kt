@@ -115,10 +115,27 @@ object SyncHttp {
     const val ACCOUNT_PAGE: String = "/account"
 
     /**
-     * PUT the file's bytes to upload it, which the server checks against [sha256]; GET downloads them. Both are raw
-     * bytes, not protobuf.
+     * GET downloads the file's raw bytes, from where a `Range` header says. PUT uploads them whole, which the server
+     * checks against [sha256], as apps did before [filePartsPath].
      */
     fun filePath(category: FileCategory, sha256: String): String = "$FILES/${category.pathSegment}/$sha256"
+
+    /**
+     * Uploads a file in parts, so a device cut off carries on from the last whole one, and no request passes the size
+     * a proxy in front of the server takes. PUT the part's raw bytes, at most [MAX_PART_BYTES], with the query
+     * parameters [PART_OFFSET] and [FILE_SIZE]: [app.katari.sync.protocol.file.FileUploadProgress]. A part that
+     * doesn't start where the server has got to is not kept, and the answer says where that is, so an empty part asks
+     * how far an earlier upload got. The server checks the whole against [sha256] once the last part is in.
+     */
+    fun filePartsPath(category: FileCategory, sha256: String): String = "${filePath(category, sha256)}/parts"
+
+    /** Where in the file a part starts, in bytes. */
+    const val PART_OFFSET: String = "offset"
+
+    /** The size of the whole file, in bytes. */
+    const val FILE_SIZE: String = "size"
+
+    const val MAX_PART_BYTES: Long = 8L * 1024 * 1024
 
     /** GET downloads the backup's raw bytes; DELETE deletes it. Any backup of the device's account. */
     fun backupPath(id: Long): String = "$BACKUPS/$id"

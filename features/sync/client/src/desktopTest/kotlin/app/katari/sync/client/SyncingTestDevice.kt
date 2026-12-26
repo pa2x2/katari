@@ -23,6 +23,7 @@ import app.katari.sync.client.downloadrequest.DownloadRequestRetry
 import app.katari.sync.client.downloadrequest.DownloadRequestSending
 import app.katari.sync.client.downloadrequest.ReceivedDownloadRequest
 import app.katari.sync.client.extension.OtherDeviceExtensions
+import app.katari.sync.client.file.transfer.FileDownloads
 import app.katari.sync.client.file.transfer.FilePlacement
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.file.transfer.FileUploads
@@ -163,7 +164,13 @@ internal class SyncingTestDevice(
             ),
             local.incoming, local.pending, local.settingsCapture,
             local.fileCapture, local.drain, uploads,
-            FilePlacement(local.handler, local.ownedFiles, fileRule, local.files.directories, preferences),
+            FilePlacement(
+                local.handler,
+                local.ownedFiles,
+                fileRule,
+                FileDownloads(local.files.directories),
+                preferences,
+            ),
             handOff,
             disconnection,
             steps,

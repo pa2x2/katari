@@ -2,6 +2,7 @@ package app.katari.sync.server.retention
 
 import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.AccountDevices
+import app.katari.sync.server.file.PartialFiles
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.resetcode.ResetCodes
@@ -20,6 +21,7 @@ import kotlin.time.Duration.Companion.hours
 class RetentionSchedule(
     private val markers: DeletionMarkerRetention,
     private val files: UnreferencedFileRetention,
+    private val partialFiles: PartialFiles,
     private val devices: AccountDevices,
     private val invites: Invites,
     private val resetCodes: ResetCodes,
@@ -44,6 +46,7 @@ class RetentionSchedule(
             markers.sweep()
             val removedFiles = files.sweep()
             if (removedFiles > 0) log.info("Removed $removedFiles files no synced item uses any more")
+            partialFiles.forgetAbandoned()
             devices.forgetExpiredLinkCodes()
             invites.forgetExpired()
             resetCodes.forgetExpired()

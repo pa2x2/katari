@@ -18,6 +18,7 @@ import app.katari.sync.server.device.DeviceRegistration
 import app.katari.sync.server.device.VersionRefusals
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.FileTransfers
+import app.katari.sync.server.file.PartialFiles
 import app.katari.sync.server.http.SupportedProtocolVersions
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.live.AccountChanges
@@ -74,11 +75,13 @@ class SyncServices(
     val pull = RecordPull(storage, config.pullPageSize, activity)
     val groups = GroupPull(storage)
     val snapshot = SnapshotSummary(storage)
-    val files = FileTransfers(storage, content, clock, config.maxFileBytes)
+    private val partialFiles = PartialFiles(content, clock)
+    val files = FileTransfers(storage, content, partialFiles, clock, config.maxFileBytes)
     val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
         markers = DeletionMarkerRetention(storage, clock),
         files = UnreferencedFileRetention(storage, content, clock),
+        partialFiles = partialFiles,
         devices = devices,
         invites = invites,
         resetCodes = resetCodes,

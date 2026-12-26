@@ -9,4 +9,7 @@ enum class UploadResult {
 
     /** Too large for the server, or for a proxy in front of it, which no later upload of the same file changes. */
     TOO_LARGE,
+
+    /** It doesn't fit in what an admin lets the account store. */
+    STORAGE_FULL,
 }

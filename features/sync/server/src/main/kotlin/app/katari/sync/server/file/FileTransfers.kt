@@ -3,6 +3,7 @@ package app.katari.sync.server.file
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileClaimRequest
 import app.katari.sync.protocol.file.FileClaimResponse
+import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.storage.StorageThreads
 import io.ktor.utils.io.ByteReadChannel
@@ -10,6 +11,7 @@ import kotlinx.coroutines.withContext
 import java.nio.file.Path
 import java.security.MessageDigest
 import kotlin.io.path.deleteIfExists
+import kotlin.io.path.fileSize
 import kotlin.time.Clock
 
 /**
@@ -20,34 +22,99 @@ import kotlin.time.Clock
 class FileTransfers(
     private val storage: ServerStorage,
     private val content: FileContentStore,
+    private val partials: PartialFiles,
     private val clock: Clock,
     private val maxFileBytes: Long,
 ) {
     fun claim(accountId: Long, request: FileClaimRequest): FileClaimResponse {
-        val now = clock.now().toEpochMilliseconds()
         val missing = storage.transaction {
-            request.files.filterNot { reference ->
-                val file = StoredFile(accountId, reference.category, reference.sha256)
-                storage.files.claim(file, now) && content.exists(file)
-            }
+            request.files.filterNot { has(StoredFile(accountId, it.category, it.sha256)) }
         }
-        return FileClaimResponse(missing = missing)
+        val left = storage.read { storage.accounts.storageLeft(accountId) }
+        return FileClaimResponse(missing, storageLeft = left?.coerceAtLeast(0))
     }
 
+    /** A whole file in one request, as apps before protocol version 6 send them. */
     suspend fun upload(accountId: Long, category: FileCategory, sha256: String, bytes: ByteReadChannel): UploadOutcome {
         val upload = content.newUpload()
         try {
             val received = receive(bytes, upload) ?: return UploadOutcome.TooLarge
             if (received.sha256 != sha256) return UploadOutcome.HashMismatch
-            val file = StoredFile(accountId, category, sha256)
-            withContext(StorageThreads) {
-                storage.transaction { storage.files.record(file, received.size, clock.now().toEpochMilliseconds()) }
-                content.moveIntoPlace(upload, file)
+            return withContext(StorageThreads) {
+                store(StoredFile(accountId, category, sha256), upload, received.size)
             }
-            return UploadOutcome.Stored
         } finally {
             upload.deleteIfExists()
         }
+    }
+
+    /**
+     * Adds a part that starts at [offset] to what has come of the file, [size] bytes long as a whole, and stores it
+     * once it is complete. A part that starts elsewhere than where the file has got to is not kept.
+     */
+    suspend fun uploadPart(
+        accountId: Long,
+        category: FileCategory,
+        sha256: String,
+        offset: Long,
+        size: Long,
+        bytes: ByteReadChannel,
+    ): UploadOutcome {
+        val part = content.newUpload()
+        try {
+            // Read whatever the answer will be: a device still sending when the server hangs up may never see it
+            receiveUpload(bytes, part, SyncHttp.MAX_PART_BYTES) ?: return UploadOutcome.TooLarge
+            if (size > maxFileBytes) return UploadOutcome.TooLarge
+            val file = StoredFile(accountId, category, sha256)
+            return partials.withFile(file) { partial -> take(file, partial, part, offset, size) }
+        } finally {
+            part.deleteIfExists()
+        }
+    }
+
+    private fun take(
+        file: StoredFile,
+        partial: PartialFiles.PartialFile,
+        part: Path,
+        offset: Long,
+        size: Long,
+    ): UploadOutcome {
+        if (storage.transaction { has(file) }) return UploadOutcome.Received(size)
+        if (!storage.read { hasRoom(file, size) }) return UploadOutcome.StorageFull
+        if (offset != partial.length) return UploadOutcome.Received(partial.length)
+        if (part.fileSize() == 0L && size > 0) return UploadOutcome.Received(offset)
+        partial.append(part)
+        val received = partial.length
+        if (received < size) return UploadOutcome.Received(received)
+        val outcome = if (received == size && partial.sha256() == file.sha256) {
+            store(file, partial.path, size)
+        } else {
+            UploadOutcome.HashMismatch
+        }
+        partial.forget()
+        return outcome
+    }
+
+    /** Whether the account has [file], which counts as claiming it. Must run inside a transaction. */
+    private fun has(file: StoredFile): Boolean =
+        storage.files.claim(file, clock.now().toEpochMilliseconds()) && content.exists(file)
+
+    /** Takes [arrived], checked against its name, as the account's [file] unless it doesn't fit in what it can store. */
+    private fun store(file: StoredFile, arrived: Path, size: Long): UploadOutcome {
+        val fits = storage.transaction {
+            hasRoom(file, size).also { fits ->
+                if (fits) storage.files.record(file, size, clock.now().toEpochMilliseconds())
+            }
+        }
+        if (!fits) return UploadOutcome.StorageFull
+        content.moveIntoPlace(arrived, file)
+        return UploadOutcome.Received(size)
+    }
+
+    private fun hasRoom(file: StoredFile, size: Long): Boolean {
+        val left = storage.accounts.storageLeft(file.accountId) ?: return true
+        // One the index has counts already: the server lost it, and it only comes back
+        return size <= left || storage.files.contains(file)
     }
 
     /** Null when the account has no such file. */
@@ -64,10 +131,15 @@ class FileTransfers(
     private class Received(val sha256: String, val size: Long)
 }
 
-enum class UploadOutcome {
-    Stored,
+sealed interface UploadOutcome {
+    /** The account has this many bytes of the file from its start: all of them once it is stored. */
+    data class Received(val bytes: Long) : UploadOutcome
 
     /** The bytes do not hash to the name they were uploaded under; nothing was kept. */
-    HashMismatch,
-    TooLarge,
+    data object HashMismatch : UploadOutcome
+
+    data object TooLarge : UploadOutcome
+
+    /** The file doesn't fit in what the account can store ([app.katari.sync.server.account.AccountStore.storageLeft]). */
+    data object StorageFull : UploadOutcome
 }

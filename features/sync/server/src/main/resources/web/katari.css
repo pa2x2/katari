@@ -391,7 +391,8 @@ code {
 .stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 400; margin-top: 2px; }
 
 /* What an account's storage is made of: its parts' shares in a bar, and a legend sizing each */
-.share { display: block; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0 12px; }
+.share { display: block; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0 12px; background: var(--background); }
+.sub.used { margin: 0 0 8px; }
 .share .gap { stroke: var(--surface-container); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .legend { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; }
 .legend .swatch { width: 10px; height: 10px; border-radius: 3px; }
@@ -473,6 +474,11 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
 .setting-text { flex: 1 1 240px; }
 .setting-text b { font-weight: 500; display: block; }
 .setting-control form { margin: 0; }
+.amount-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.amount { position: relative; }
+.amount .in { width: 140px; height: 40px; padding-right: 40px; }
+.amount .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--on-surface-variant); pointer-events: none; }
+.amount-form .field-error { width: 0; min-width: 100%; margin: 0; }
 
 /* The Activity page: its filters, a day's heading, each hour a device synced with its kinds under Details */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }

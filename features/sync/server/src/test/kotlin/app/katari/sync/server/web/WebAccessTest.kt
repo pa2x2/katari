@@ -1,6 +1,7 @@
 package app.katari.sync.server.web
 
 import app.katari.sync.server.TestServer
+import app.katari.sync.server.backup.BackupOutcome
 import app.katari.sync.server.device.AuthenticationOutcome
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
@@ -52,7 +53,8 @@ class WebAccessTest {
             val kirylDevice = server.device(ids.kiryl)
             val kiryl = browser().apply { signIn("kiryl", KIRYL_PASSWORD) }
             val annasToken = browser().apply { signIn("anna", ANNA_PASSWORD) }.formToken("/account")
-            val backup = checkNotNull(server.services.backups.upload(ids.kiryl, ByteReadChannel("a backup")))
+            val uploaded = server.services.backups.upload(ids.kiryl, ByteReadChannel("a backup"))
+            val backup = (uploaded as BackupOutcome.Added).backup
             val before = server.accountState()
             val deviceId = kirylDevice.device.id.value
             val actions = adminActions(ids) + listOf(

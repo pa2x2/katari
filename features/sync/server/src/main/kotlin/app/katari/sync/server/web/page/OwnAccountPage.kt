@@ -37,7 +37,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
-        storageCard(storage)
+        storageCard(account, storage, limitNote = "set by the server's admin")
         connectDeviceCard(address, token)
         div("card") {
             h2 { +"Devices" }

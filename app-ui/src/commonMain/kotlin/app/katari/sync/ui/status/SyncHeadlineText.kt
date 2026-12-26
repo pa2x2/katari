@@ -95,6 +95,7 @@ private fun filesNoteText(note: SyncHeadline.FilesNote): String {
     val count = note.count.toInt()
     return when (note) {
         is SyncHeadline.FilesNote.TooLarge -> pluralStringResource(MR.plurals.sync_files_too_large, count, count)
+        is SyncHeadline.FilesNote.NoRoom -> pluralStringResource(MR.plurals.sync_files_no_room, count, count)
         is SyncHeadline.FilesNote.WaitingForWifi ->
             pluralStringResource(platformPresentation.syncFilesWaitingPlural, count, count)
         is SyncHeadline.FilesNote.ToMove -> pluralStringResource(MR.plurals.sync_files_to_move, count, count)
@@ -170,7 +171,7 @@ fun SyncHeadline.icon(): ImageVector = when (this) {
     is SyncHeadline.Unfinished -> MaterialSymbols.Rounded.CloudUpload
     is SyncHeadline.UpToDate -> when (files) {
         is SyncHeadline.FilesNote.WaitingForWifi -> platformPresentation.unmeteredNetworkIcon
-        is SyncHeadline.FilesNote.TooLarge -> MaterialSymbols.Rounded.SyncProblem
+        is SyncHeadline.FilesNote.TooLarge, is SyncHeadline.FilesNote.NoRoom -> MaterialSymbols.Rounded.SyncProblem
         else -> MaterialSymbols.Rounded.CloudDone
     }
 }

@@ -11,4 +11,6 @@ data class AccountSummary(
     val lastSeenMillis: Long?,
     /** Payloads and files kept for it, before compression. */
     val storedBytes: Long,
+    /** The most bytes an admin lets it store, records taken past it; null for no limit. */
+    val storageLimit: Long?,
 )

@@ -8,15 +8,18 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
+import kotlin.io.path.walk
 
 /**
  * File contents in the data directory: `files/<account id>/<covers|fonts>/<first two hex digits>/<sha256>`, named by
  * content so a file two devices upload is stored once, `account-backups/<account id>/<backup id>` for the backups
- * accounts keep, apart from the synced files so deleting those leaves them, and `uploads/` for files still arriving.
- * Nothing in `uploads/` is complete once the server stops, so [prepare] empties it.
+ * accounts keep, apart from the synced files so deleting those leaves them, `partial-files/<account id>/` for the files
+ * whose parts are still arriving, which the next part finds again after a restart ([PartialFiles]), and `uploads/` for
+ * what a request is sending. Nothing in `uploads/` is complete once the server stops, so [prepare] empties it.
  */
 class FileContentStore(dataDirectory: Path) {
     private val files = dataDirectory.resolve("files")
+    private val partialFiles = dataDirectory.resolve("partial-files")
     private val uploads = dataDirectory.resolve("uploads")
     private val accountBackups = dataDirectory.resolve("account-backups")
 
@@ -34,6 +37,13 @@ class FileContentStore(dataDirectory: Path) {
         .resolve(file.sha256)
 
     fun exists(file: StoredFile): Boolean = pathOf(file).exists()
+
+    fun partialPathOf(file: StoredFile): Path = partialFiles
+        .resolve(file.accountId.toString())
+        .resolve("${file.category.folder}-${file.sha256}")
+
+    fun partialPaths(): List<Path> =
+        if (partialFiles.exists()) partialFiles.walk().toList() else emptyList()
 
     fun newUpload(): Path = Files.createTempFile(uploads, "upload-", "")
 
@@ -63,6 +73,7 @@ class FileContentStore(dataDirectory: Path) {
     @OptIn(kotlin.io.path.ExperimentalPathApi::class)
     fun deleteAccount(accountId: Long) {
         files.resolve(accountId.toString()).deleteRecursively()
+        partialFiles.resolve(accountId.toString()).deleteRecursively()
     }
 
     @OptIn(kotlin.io.path.ExperimentalPathApi::class)

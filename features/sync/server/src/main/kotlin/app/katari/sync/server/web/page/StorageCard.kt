@@ -2,23 +2,30 @@ package app.katari.sync.server.web.page
 
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.account.AccountStorage
+import app.katari.sync.server.account.AccountSummary
 import kotlinx.html.FlowContent
 import kotlinx.html.div
 import kotlinx.html.h2
+import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.svg
 import java.util.Locale
 
 /**
- * What an account's storage is made of, under its summary line: a bar split by part and a legend with each part's
- * size. Absent while it holds nothing, which the summary line already says.
+ * What [account]'s storage is made of, under its summary line: how much of its limit it uses, with [limitNote] beside
+ * it, a bar split by part and a legend with each part's size. Absent while it holds nothing and has no limit, which
+ * the summary line already says.
  */
-internal fun FlowContent.storageCard(storage: AccountStorage) {
+internal fun FlowContent.storageCard(account: AccountSummary, storage: AccountStorage, limitNote: String? = null) {
     val parts = storage.parts()
-    if (parts.all { it.bytes == 0L }) return
+    val limit = account.storageLimit
+    if (limit == null && parts.all { it.bytes == 0L }) return
     div("card") {
         h2 { +"Storage" }
-        shareBar(parts)
+        limit?.let {
+            p("sub used") { +listOfNotNull(usedOfLimitText(account.storedBytes, it), limitNote).joinToString(" · ") }
+        }
+        shareBar(parts, limit)
         div("legend") {
             for (part in parts) {
                 span("swatch part-${part.colour}")
@@ -50,15 +57,17 @@ private fun AccountStorage.parts(): List<StoragePart> =
         StoragePart("Backups", plural(backups.files, "backup"), backups.bytes, "backups")
 
 /**
- * The parts that hold anything, side by side at their share of the whole. Drawn in SVG because the pages' content
+ * The parts that hold anything, side by side at their share of the whole, or of the [limit] with what is left of it
+ * empty. Drawn in SVG because the pages' content
  * policy refuses the inline styles HTML would size them with. The legend says the same, so screen readers skip it.
  */
-private fun FlowContent.shareBar(parts: List<StoragePart>) {
+private fun FlowContent.shareBar(parts: List<StoragePart>, limit: Long?) {
     val held = parts.filter { it.bytes > 0 }
-    val total = held.sumOf { it.bytes }.toDouble()
+    val total = maxOf(held.sumOf { it.bytes }, limit ?: 0).toDouble()
     // A part too small to see still gets a sliver, so every part the legend sizes shows in the bar.
     val shares = held.map { maxOf(it.bytes / total, MIN_SHARE) }
-    val scale = BAR_UNITS / shares.sum()
+    // The slivers can push the parts of a nearly full bar past its end
+    val scale = BAR_UNITS / maxOf(shares.sum(), 1.0)
     val starts = shares.runningFold(0.0) { start, share -> start + share * scale }
     svg("share") {
         attributes["viewBox"] = "0 0 $BAR_UNITS 1"

@@ -18,6 +18,12 @@ interface AccountStore {
 
     fun setAdmin(id: Long, admin: Boolean)
 
+    /** Null for no limit. */
+    fun setStorageLimit(id: Long, bytes: Long?)
+
+    /** How many more bytes of files the account can store, negative when it holds more than its limit; null for none. */
+    fun storageLeft(id: Long): Long?
+
     fun countEnabledAdmins(): Long
 
     /** Removes the account with everything it holds: devices, records, file index, link codes and web sessions. */

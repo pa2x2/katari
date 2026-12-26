@@ -11,7 +11,8 @@ SELECT
     (SELECT max(d.last_seen_at) FROM devices d WHERE d.account_id = a._id) AS last_seen,
     (SELECT coalesce(sum(length(r.payload)), 0) FROM records r WHERE r.account_id = a._id)
         + (SELECT coalesce(sum(f.size), 0) FROM stored_files f WHERE f.account_id = a._id)
-        + (SELECT coalesce(sum(b.size), 0) FROM backups b WHERE b.account_id = a._id) AS stored_bytes
+        + (SELECT coalesce(sum(b.size), 0) FROM backups b WHERE b.account_id = a._id) AS stored_bytes,
+    a.storage_limit
 FROM accounts a;
 
 all:
@@ -21,6 +22,12 @@ ORDER BY username COLLATE NOCASE;
 
 byId:
 SELECT *
+FROM account_summaries
+WHERE _id = :id;
+
+-- How many more bytes the account can store, negative past its limit; null for no limit, without adding up what it holds.
+storageLeft:
+SELECT CASE WHEN storage_limit IS NOT NULL THEN storage_limit - stored_bytes END AS bytes
 FROM account_summaries
 WHERE _id = :id;
 

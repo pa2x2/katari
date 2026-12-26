@@ -39,5 +39,6 @@ internal enum class ManagedAccountAction(val segment: String) {
     ResetPassword("password-reset"),
     SetAdmin("admin"),
     SetDisabled("disabled"),
+    LimitStorage("storage-limit"),
     Delete("delete"),
 }

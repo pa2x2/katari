@@ -55,6 +55,14 @@ internal class TestSyncServer(
         running().services.storage.accounts.setDisabled(accountId, disabled)
     }
 
+    /** Limits what [accountId] can store, as an admin does on the web page; null for no limit. */
+    fun limitStorage(accountId: Long, bytes: Long?) {
+        running().services.storage.accounts.setStorageLimit(accountId, bytes)
+    }
+
+    fun storedBytes(accountId: Long): Long =
+        checkNotNull(running().services.storage.accounts.summary(accountId)).storedBytes
+
     /**
      * Links a device to [accountId] that never syncs, as one on a version from before what a test checks: the account
      * lists it, and it tells nothing.

@@ -15,6 +15,8 @@ internal enum class Notice(val key: String, val text: String) {
     AdminRemoved("admin-removed", "The account is no longer an admin."),
     AccountDisabled("disabled", "Account disabled. Its devices pause syncing until you enable it."),
     AccountEnabled("enabled", "Account enabled. Its devices sync again."),
+    StorageLimited("storage-limited", "Storage limit saved."),
+    StorageUnlimited("storage-unlimited", "The account can store as much as the server has room for."),
     InviteCancelled("invite-cancelled", "Invite cancelled. Its code no longer works."),
     DeviceRemoved("device-removed", "Device removed. It stops syncing and keeps everything it holds."),
     BackupDeleted("backup-deleted", "Backup deleted."),

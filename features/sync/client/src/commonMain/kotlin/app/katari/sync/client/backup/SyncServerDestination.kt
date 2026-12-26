@@ -7,6 +7,7 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.PendingChanges
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.run.SyncRuns
+import app.katari.sync.client.server.Refusal
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.SyncServerClients
@@ -76,9 +77,14 @@ class SyncServerDestination(
 
     override suspend fun save(backup: OutgoingBackup, keep: Int) {
         val kind = if (backup.details.isManual) BackupKind.MANUAL else BackupKind.AUTOMATIC
-        val _ = withServer { client, _ ->
-            client.uploadBackup(backup.file, kind, backup.details.createdAt, backup.details.profiles, keep)
-                ?: throw IllegalStateException("The backup is larger than the sync server takes")
+        try {
+            val _ = withServer { client, _ ->
+                client.uploadBackup(backup.file, kind, backup.details.createdAt, backup.details.profiles, keep)
+                    ?: throw IllegalStateException("The backup is larger than the sync server takes")
+            }
+        } catch (e: SyncFailure.Refused) {
+            if (e.reason != Refusal.StorageFull) throw e
+            throw IllegalStateException("The backup doesn't fit in the account's storage on the sync server", e)
         }
     }
 

@@ -87,6 +87,9 @@ internal fun linkedPreferences(
     if (status.files.refusedAsTooLarge > 0) {
         add(filesNotOnServerRow(MR.strings.sync_files_too_large, MR.strings.sync_files_too_large_text))
     }
+    if (status.files.waitingForRoom > 0) {
+        add(storageFullRow(link.server))
+    }
     if (status.files.missingOnServer > 0) {
         add(filesNotOnServerRow(MR.strings.sync_files_missing_title, MR.strings.sync_files_missing_text))
     }
@@ -218,6 +221,21 @@ private fun filesNotOnServerRow(title: StringResource, text: StringResource): Pr
             subtitle = stringResource(text),
             icon = MaterialSymbols.Rounded.SyncProblem,
             onPreferenceClick = { openGuide(PROXY_GUIDE) },
+        )
+    }
+}
+
+/** Files that don't fit in what the account can store, opening its page, where backups can be deleted. */
+@Composable
+private fun storageFullRow(server: HttpUrl): Preference.PreferenceItem<*, *> {
+    val title = stringResource(MR.strings.sync_files_no_room)
+    val openAccountPage = rememberOpenAccountPage(server)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            subtitle = stringResource(MR.strings.sync_files_no_room_text),
+            icon = MaterialSymbols.Rounded.SyncProblem,
+            onPreferenceClick = openAccountPage,
         )
     }
 }

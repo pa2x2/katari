@@ -420,7 +420,7 @@ class SyncPass(
                 },
             )
             Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.CredentialsBreakRules,
-            Refusal.PositionExpired, Refusal.PositionUnknown,
+            Refusal.PositionExpired, Refusal.PositionUnknown, Refusal.FileTooLarge, Refusal.StorageFull,
             -> {
                 logcat(LogPriority.WARN) { "Sync refused unexpectedly: $reason" }
                 return SyncOutcome.FAILED

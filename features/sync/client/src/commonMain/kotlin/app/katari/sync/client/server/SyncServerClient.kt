@@ -20,6 +20,7 @@ import app.katari.sync.protocol.error.SyncError
 import app.katari.sync.protocol.file.FileClaimRequest
 import app.katari.sync.protocol.file.FileClaimResponse
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.protocol.file.FileUploadProgress
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.protocol.message.FetchMessagesRequest
 import app.katari.sync.protocol.message.MessagePage
@@ -74,6 +75,10 @@ class SyncServerClient internal constructor(
     private val token: String?,
 ) {
     private val firstAnswer = CompletableDeferred<Unit>()
+
+    // Halved for as long as a proxy in front of the server refuses a part, and kept for the files after it
+    @Volatile
+    private var partBytes = SyncHttp.MAX_PART_BYTES
 
     /**
      * Whether the sync server has answered any call made through this client with a body in its protocol, what was
@@ -150,29 +155,80 @@ class SyncServerClient internal constructor(
         call(post(SyncHttp.FILE_CLAIM, FileClaimRequest(files)))
 
     /**
-     * Uploads [source] as [file]. A proxy in front of the server refuses one too large as the server does, with its own
-     * error page rather than a sync error.
+     * Uploads [source] as [file] in parts ([SyncHttp.filePartsPath]), from where an earlier upload of it got to. A
+     * proxy in front of the server may refuse parts this large, with its own error page rather than a sync error, so
+     * they get smaller until it lets one through.
      */
     suspend fun uploadFile(file: FileReference, source: File): UploadResult {
-        val body = source.asRequestBody(OCTET_STREAM)
-        val request = authorized(Request.Builder().url(url(SyncHttp.filePath(file.category, file.sha256))).put(body))
+        var received = 0L
+        // One of several parts may be there in part already, which an empty part asks
+        var length = if (file.size > partBytes) 0 else file.size
+        while (true) {
+            if (source.length() != file.size) return UploadResult.CHANGED
+            when (val answer = uploadPart(file, source, received, length)) {
+                is PartAnswer.Received -> {
+                    if (answer.bytes == file.size) return UploadResult.STORED
+                    val isPast = answer.bytes !in 0..file.size
+                    val stoodStill = length > 0 && answer.bytes == received
+                    if (isPast || stoodStill) throw SyncFailure.NotASyncServer(HTTP_OK)
+                    received = answer.bytes
+                }
+                is PartAnswer.Ended -> return answer.result
+                PartAnswer.PartTooLarge -> {
+                    if (length <= MIN_PART_BYTES) return UploadResult.TOO_LARGE
+                    partBytes = maxOf(length / 2, MIN_PART_BYTES)
+                }
+            }
+            length = minOf(partBytes, file.size - received)
+        }
+    }
+
+    private suspend fun uploadPart(file: FileReference, source: File, offset: Long, length: Long): PartAnswer {
+        val url = url(SyncHttp.filePartsPath(file.category, file.sha256)).newBuilder()
+            .addQueryParameter(SyncHttp.PART_OFFSET, offset.toString())
+            .addQueryParameter(SyncHttp.FILE_SIZE, file.size.toString())
             .build()
+        val request = authorized(Request.Builder().url(url).put(FilePart(source, offset, length))).build()
         return execute(request, transports.files) { response ->
             when {
-                response.isSuccessful -> UploadResult.STORED
-                isSyncBody(response) -> throw failureOf(response)
-                response.code == HTTP_BAD_REQUEST -> UploadResult.CHANGED
-                response.code == HTTP_TOO_LARGE -> UploadResult.TOO_LARGE
+                response.isSuccessful -> PartAnswer.Received(
+                    decode(FileUploadProgress.serializer(), response)?.received
+                        ?: throw SyncFailure.NotASyncServer(response.code),
+                )
+                isSyncBody(response) -> {
+                    val failure = failureOf(response)
+                    when ((failure as? SyncFailure.Refused)?.reason) {
+                        Refusal.FileTooLarge -> PartAnswer.Ended(UploadResult.TOO_LARGE)
+                        Refusal.StorageFull -> PartAnswer.Ended(UploadResult.STORAGE_FULL)
+                        else -> throw failure
+                    }
+                }
+                response.code == HTTP_BAD_REQUEST -> PartAnswer.Ended(UploadResult.CHANGED)
+                response.code == HTTP_TOO_LARGE -> PartAnswer.PartTooLarge
                 else -> throw SyncFailure.NotASyncServer(response.code)
             }
         }
     }
 
-    /** Downloads [file] into [target]; false when the server has no such file. The bytes are not checked here. */
+    private sealed interface PartAnswer {
+        class Received(val bytes: Long) : PartAnswer
+
+        class Ended(val result: UploadResult) : PartAnswer
+
+        /** For a proxy in front of the server. */
+        data object PartTooLarge : PartAnswer
+    }
+
+    /**
+     * Downloads [file] into [target], from where what [target] holds of it ends; false when the server has no such
+     * file. The bytes are not checked here.
+     */
     suspend fun downloadFile(file: FileReference, target: File): Boolean {
-        val request = authorized(Request.Builder().url(url(SyncHttp.filePath(file.category, file.sha256))).get())
-            .build()
-        return execute(request, transports.files) { response -> readInto(response, target) }
+        val held = target.length()
+        if (held > 0 && held == file.size) return true
+        val builder = Request.Builder().url(url(SyncHttp.filePath(file.category, file.sha256))).get()
+        if (held in 1..<file.size) builder.header(RANGE, "bytes=$held-")
+        return execute(authorized(builder).build(), transports.files) { response -> readInto(response, target) }
     }
 
     suspend fun backups(): AccountBackups = call(get(SyncHttp.BACKUPS))
@@ -194,7 +250,7 @@ class SyncServerClient internal constructor(
             .addQueryParameter(SyncHttp.BACKUP_PROFILES, profiles.toString())
             .addQueryParameter(SyncHttp.BACKUP_KEEP, keep.toString())
             .build()
-        val request = authorized(Request.Builder().url(url).put(source.asRequestBody(OCTET_STREAM))).build()
+        val request = authorized(Request.Builder().url(url).put(source.asRequestBody(FileBytes))).build()
         return execute(request, transports.files) { response ->
             when {
                 response.isSuccessful ->
@@ -322,10 +378,13 @@ class SyncServerClient internal constructor(
         }
     }
 
-    /** Writes the raw bytes [response] answers into [target]; false when the server has no such file. */
+    /**
+     * Writes the raw bytes [response] answers into [target], after what it holds when they are the rest of a file;
+     * false when the server has no such file.
+     */
     private fun readInto(response: Response, target: File): Boolean = when {
         response.isSuccessful -> {
-            target.sink().use { response.body.source().readAll(it) }
+            target.sink(append = response.code == HTTP_PARTIAL_CONTENT).use { response.body.source().readAll(it) }
             true
         }
         isSyncBody(response) -> throw failureOf(response)
@@ -358,13 +417,18 @@ class SyncServerClient internal constructor(
     private companion object {
         const val AUTHORIZATION = "Authorization"
         const val CONTENT_ENCODING = "Content-Encoding"
+        const val RANGE = "Range"
+        const val HTTP_OK = 200
+        const val HTTP_PARTIAL_CONTENT = 206
         const val HTTP_BAD_REQUEST = 400
         const val HTTP_NOT_FOUND = 404
         const val HTTP_TOO_LARGE = 413
 
+        // A proxy that takes no request this small would take few of an app's requests at all
+        const val MIN_PART_BYTES = 256L * 1024
+
         // Below this, gzip's header and the work cost more than the bytes saved.
         const val COMPRESS_FROM = 1024
         val PROTOBUF = SyncHttp.CONTENT_TYPE.toMediaType()
-        val OCTET_STREAM = "application/octet-stream".toMediaType()
     }
 }

@@ -27,7 +27,7 @@ class BackupTransfers(
 ) {
     /**
      * Adds a backup to [device]'s set, or to the uploaded ones when it is null, then deletes the set's oldest past the
-     * newest [keep]. Null when it is larger than the server takes.
+     * newest [keep].
      */
     suspend fun add(
         accountId: Long,
@@ -37,33 +37,47 @@ class BackupTransfers(
         profiles: Int?,
         keep: Int?,
         bytes: ByteReadChannel,
-    ): AccountBackup? {
+    ): BackupOutcome {
         val upload = content.newUpload()
         try {
-            val size = receiveUpload(bytes, upload, maxBackupBytes) ?: return null
+            val size = receiveUpload(bytes, upload, maxBackupBytes) ?: return BackupOutcome.TooLarge
             return withContext(StorageThreads) {
-                val (id, past) = storage.transaction {
+                val added = storage.transaction {
                     val id = storage.backups.add(accountId, device?.value, kind, madeAtMillis, size, profiles)
                     val past = if (device != null && keep != null) {
-                        storage.backups.pastNewest(accountId, device.value, keep).onEach {
-                            storage.backups.remove(accountId, it)
-                        }
+                        storage.backups.pastNewest(accountId, device.value, keep)
                     } else {
                         emptyList()
                     }
-                    id to past
-                }
-                content.moveBackupIntoPlace(upload, accountId, id)
-                past.forEach { content.deleteBackup(accountId, it) }
-                storage.read { storage.backups.ofAccount(accountId) }.first { it.id == id }.toProtocol()
+                    if (hasRoomWithout(accountId, past)) {
+                        past.forEach { storage.backups.remove(accountId, it) }
+                        Added(id, past)
+                    } else {
+                        storage.backups.remove(accountId, id)
+                        null
+                    }
+                } ?: return@withContext BackupOutcome.StorageFull
+                content.moveBackupIntoPlace(upload, accountId, added.id)
+                added.past.forEach { content.deleteBackup(accountId, it) }
+                val backup = storage.read { storage.backups.ofAccount(accountId) }.first { it.id == added.id }
+                BackupOutcome.Added(backup.toProtocol())
             }
         } finally {
             upload.deleteIfExists()
         }
     }
 
+    /** Whether what the account holds fits in what it can store once the [removed] backups are gone. */
+    private fun hasRoomWithout(accountId: Long, removed: List<Long>): Boolean {
+        val left = storage.accounts.storageLeft(accountId) ?: return true
+        if (left >= 0) return true
+        return left + storage.backups.ofAccount(accountId).filter { it.id in removed }.sumOf { it.size } >= 0
+    }
+
+    private class Added(val id: Long, val past: List<Long>)
+
     /** A backup uploaded on the web page, which the server can't date, so it is dated by its arrival. */
-    suspend fun upload(accountId: Long, bytes: ByteReadChannel): AccountBackup? = add(
+    suspend fun upload(accountId: Long, bytes: ByteReadChannel): BackupOutcome = add(
         accountId = accountId,
         device = null,
         kind = BackupKind.UPLOADED,
@@ -101,4 +115,14 @@ class BackupTransfers(
         size = size,
         profiles = profiles ?: 0,
     )
+}
+
+sealed interface BackupOutcome {
+    data class Added(val backup: AccountBackup) : BackupOutcome
+
+    /** Larger than the server takes; nothing was kept. */
+    data object TooLarge : BackupOutcome
+
+    /** It doesn't fit in what the account can store, so the backups it had all stay. */
+    data object StorageFull : BackupOutcome
 }

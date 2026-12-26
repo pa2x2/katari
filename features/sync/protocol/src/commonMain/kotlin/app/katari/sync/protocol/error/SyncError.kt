@@ -24,10 +24,11 @@ data class SyncError(
 
 /**
  * The refusals an app reacts to differently. Every version of the protocol must be able to read
- * [PROTOCOL_VERSION_UNSUPPORTED] with its range, so this message and that entry keep their numbers forever.
+ * [PROTOCOL_VERSION_UNSUPPORTED] with its range, so this message and that entry keep their numbers forever. [since] is
+ * the protocol version that brought the entry: an app on an older one can't read it.
  */
 @Serializable
-enum class SyncErrorCode {
+enum class SyncErrorCode(val since: Int = 1) {
     /**
      * Wrong password, an expired or used link code or invite, or a token the server does not know. The person signs in
      * again, after [SyncError.retryAfterMillis] when it is set.
@@ -76,4 +77,12 @@ enum class SyncErrorCode {
      */
     @ProtoNumber(8)
     CREDENTIALS_BREAK_RULES,
+
+    /** The file is larger than the server takes. */
+    @ProtoNumber(9)
+    FILE_TOO_LARGE(since = 6),
+
+    /** The file doesn't fit in what an admin lets the account store. Records are always taken. */
+    @ProtoNumber(10)
+    STORAGE_FULL(since = 6),
 }
