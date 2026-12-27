@@ -291,13 +291,14 @@ internal abstract class LocalTitles(
         )
         val listed = chapterFile.listed
         if (listed == null) {
-            val file = chapterFile.file
-            val here = file.stored?.file
-            val inside = if (here == null) title.onServer(file)?.inside else chapterInside(here)
-            inside?.let(chapter::copyFromInside)
+            insideOf(title, chapterFile.file)?.let(chapter::copyFromInside)
             // The folder it was put in says more than the volume a file names
             chapterFile.group?.let { chapter.group = it }
         } else {
+            // Only a comic's file names these, and `details.json` has no fields for them
+            val inside = if (type == EntryType.MANGA) insideOf(title, chapterFile.file) else null
+            chapter.scanlators = inside?.scanlators.orEmpty()
+            chapter.language = inside?.language
             chapter.summary = listed.summary
             chapter.previewUrl = listed.preview?.ifBlank { null }
                 ?.let { detailsReader.findPicture(title, it) }
@@ -306,6 +307,11 @@ internal abstract class LocalTitles(
             listed.date?.let { chapter.memo = chapter.memo.withDeclaredReleaseDate(it.toJavaLocalDate()) }
         }
         return chapter
+    }
+
+    private fun insideOf(title: LocalTitle, chapter: PlacedTitleFile): ChapterInside? {
+        val here = chapter.stored?.file ?: return title.onServer(chapter)?.inside
+        return chapterInside(here)
     }
 
     private fun groupsOf(chapters: List<LocalEntryChapterMetadata>): List<SEntryChapterGroup> {
