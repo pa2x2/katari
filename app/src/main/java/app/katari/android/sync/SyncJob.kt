@@ -13,8 +13,8 @@ import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.flow.first
 
 /**
- * Runs [SyncBackgroundRun] for WorkManager, as the periodic sync, the hand-off, the retry or the long run its input
- * names. A long run goes in the foreground, showing its progress as it goes.
+ * Runs [SyncBackgroundRun] for WorkManager, as the periodic sync, the hand-off, the retry, the long run or the sending
+ * of local titles its input names. The last two go in the foreground, showing their progress as they go.
  */
 class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
 
@@ -34,16 +34,28 @@ class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorke
                     notifications.withdrawLongRun()
                 }
             }
+            LOCAL_TITLES -> {
+                setForegroundSafely()
+                try {
+                    run.sendLocalTitles(notifications::showLocalTitles)
+                } finally {
+                    notifications.withdrawLocalTitles()
+                }
+            }
             else -> run.periodic()
         }
         return outcome.toResult()
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = graph.notificationPoster.foreground(
-        SyncNotifications.LONG_RUN,
-        notifications.longRun(graph.syncStatusFlow.status().first()),
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-    )
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        val (key, notification) = when (inputData.getString(KIND)) {
+            LOCAL_TITLES ->
+                SyncNotifications.LOCAL_TITLES to
+                    notifications.localTitles(graph.localSendingProgress.changes().first())
+            else -> SyncNotifications.LONG_RUN to notifications.longRun(graph.syncStatusFlow.status().first())
+        }
+        return graph.notificationPoster.foreground(key, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    }
 
     companion object {
         const val KIND = "kind"
@@ -51,5 +63,6 @@ class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorke
         const val HAND_OFF = "handOff"
         const val RETRY = "retry"
         const val LONG_RUN = "longRun"
+        const val LOCAL_TITLES = "localTitles"
     }
 }

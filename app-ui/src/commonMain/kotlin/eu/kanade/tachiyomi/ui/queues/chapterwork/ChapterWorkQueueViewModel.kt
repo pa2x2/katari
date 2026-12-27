@@ -66,7 +66,7 @@ class ChapterWorkQueueViewModel(
 
     /** The kinds that work in the background on some entry type; the others have no tab. */
     val tabs: List<Tab> = work.kinds
-        .filter { kind -> EntryType.entries.any(kind.presentation.feature::isApplicable) }
+        .filter { it.presentation.feature.isOffered }
         .map(::Tab)
 
     inner class Tab internal constructor(private val kind: ChapterWork.Kind) {

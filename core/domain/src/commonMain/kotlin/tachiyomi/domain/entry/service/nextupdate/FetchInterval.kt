@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.service.nextupdate
 
+import app.katari.core.common.entry.EntryStatus
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -13,7 +14,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import kotlin.math.absoluteValue
 import kotlin.time.Clock

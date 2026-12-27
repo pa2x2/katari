@@ -1,6 +1,5 @@
 package app.katari.sync.client.kind.replacement.carry
 
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesPayload
 import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
@@ -21,8 +20,9 @@ import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesPayload
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
 import app.katari.sync.client.kind.entrychoice.ViewerSettingPayload
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.MigrationNewChapterModes
 import tachiyomi.domain.entry.migration.MigrationTranslationChoices
 

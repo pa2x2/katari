@@ -6,6 +6,7 @@ import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.download.model.BookDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
+import app.katari.entry.interactions.download.observeEntryDownloadStatuses
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -52,10 +53,6 @@ internal class BookDownloadManager(
         get() = cache.packageUpdates
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
-    private val statusUpdates = MutableSharedFlow<BookDownload>(
-        extraBufferCapacity = UPDATE_BUFFER_CAPACITY,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
     private val progressUpdates = MutableSharedFlow<BookDownload>(
         extraBufferCapacity = UPDATE_BUFFER_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -99,7 +96,6 @@ internal class BookDownloadManager(
             if (!staysFailed && !download.status.isActive) {
                 download.failure = null
                 download.status = BookDownload.State.QUEUE
-                statusUpdates.tryEmit(download)
             }
         }
         workController.start()
@@ -130,6 +126,7 @@ internal class BookDownloadManager(
     fun clearQueue() {
         workController.stop()
         synchronized(queueMutationLock) {
+            _queueState.value.forEach(BookDownload::markCancelled)
             _queueState.value = emptyList()
             store.clear()
         }
@@ -148,7 +145,6 @@ internal class BookDownloadManager(
             _queueState.update { current -> current.filterNot { it.chapter.id in chapterIds } + queued }
             rewriteStoredQueueLocked()
         }
-        queued.forEach(statusUpdates::tryEmit)
         if (autoStart) startDownloads()
     }
 
@@ -171,6 +167,7 @@ internal class BookDownloadManager(
         val removesActiveDownload = activeChapterId in chapterIds
         synchronized(queueMutationLock) {
             val removed = _queueState.value.filter { it.chapter.id in chapterIds }
+            removed.forEach(BookDownload::markCancelled)
             _queueState.update { current -> current.filterNot { it.chapter.id in chapterIds } }
             store.remove(removed)
         }
@@ -213,9 +210,6 @@ internal class BookDownloadManager(
                 activeChapterId = next.chapter.id
                 try {
                     val failure = coroutineScope {
-                        val statusObserver = launch(start = CoroutineStart.UNDISPATCHED) {
-                            next.statusFlow.drop(1).collect { statusUpdates.emit(next) }
-                        }
                         val progressObserver = launch(start = CoroutineStart.UNDISPATCHED) {
                             next.progressFlow.drop(1).collect { progressUpdates.emit(next) }
                         }
@@ -225,7 +219,6 @@ internal class BookDownloadManager(
                             job.await()
                         } finally {
                             if (activeDownloadJob === job) activeDownloadJob = null
-                            statusObserver.cancelAndJoin()
                             progressObserver.cancelAndJoin()
                         }
                     }
@@ -238,12 +231,10 @@ internal class BookDownloadManager(
                         next.progress = 0
                         next.failure = failure
                         next.status = BookDownload.State.ERROR
-                        statusUpdates.tryEmit(next)
                     }
                 } catch (error: CancellationException) {
                     if (queueState.value.any { it.chapter.id == next.chapter.id }) {
                         next.status = BookDownload.State.QUEUE
-                        statusUpdates.tryEmit(next)
                         throw error
                     }
                     continue
@@ -252,7 +243,6 @@ internal class BookDownloadManager(
                     val failure = BookDownloadFailure(BookDownloadFailure.Reason.UNKNOWN, error = error)
                     next.failure = failure
                     next.status = BookDownload.State.ERROR
-                    statusUpdates.tryEmit(next)
                 } finally {
                     activeChapterId = null
                 }
@@ -342,11 +332,8 @@ internal class BookDownloadManager(
         }
     }
 
-    fun statusFlow(): Flow<BookDownload> = statusUpdates.asSharedFlow().onStart {
-        queueState.value
-            .filter { it.status != BookDownload.State.QUEUE }
-            .forEach { emit(it) }
-    }
+    fun statusFlow(): Flow<BookDownload> =
+        observeEntryDownloadStatuses(queueState, { it.chapter.id }, BookDownload::statusFlow)
 
     fun progressFlow(): Flow<BookDownload> = progressUpdates.asSharedFlow().onStart {
         queueState.value

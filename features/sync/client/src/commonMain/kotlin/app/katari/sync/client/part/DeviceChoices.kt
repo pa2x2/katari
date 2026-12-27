@@ -5,12 +5,14 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
-import app.katari.sync.client.kind.devicechoice.DeviceChoicesPayload
-import app.katari.sync.client.kind.devicechoice.PublishedChoices
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.client.kind.devicechoice.choiceSet
+import app.katari.sync.client.kind.devicechoice.published
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkedDevice
+import app.katari.sync.records.devicechoice.DeviceChoicesPayload
+import app.katari.sync.records.devicechoice.DeviceChoicesRecords
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -31,8 +33,9 @@ class DeviceChoices(
      */
     suspend fun publish() = writing.write { session ->
         val device = DeviceId(sync_stateQueries.get().awaitAsOne().device_id ?: return@write)
-        val key = DeviceChoicesKind.key(device)
-        val choices = PublishedChoices.of(preferences.choices())
+        val key = DeviceChoicesRecords.key(device)
+        val choices = preferences.choices().published()
+            .copy(keepsLocalFiles = preferences.localFilesKeptFor.get().isNotEmpty())
         val told = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
             ?.takeIf { !it.deleted && DeviceChoicesKind.reads(it.kind_version.toInt()) }
             ?.let { DeviceChoicesKind.decode(it.payload).choices.value }

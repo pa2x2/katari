@@ -172,10 +172,17 @@ import Topic from "../../guide/Topic.astro";
             <td>They let WebSockets through the server's <a href="/docs/sync-server/#https">reverse proxy</a>.</td>
           </tr>
           <tr>
-            <td><strong>Covers or fonts too large for the server</strong></td>
+            <td><strong>Files too large for the server</strong></td>
             <td>
-              They raise or remove the <a href="/docs/sync-server/#settings">upload limit</a> of the server or its proxy. Katari offers the
-              files again a day later.
+              They raise or remove the server's <a href="/docs/sync-server/#settings">upload limit</a>. Katari offers the files again a
+              day later.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Your storage on the server is full</strong></td>
+            <td>
+              They raise your account's <a href="/docs/sync-server/#storage-limit">storage limit</a> or make room on the server's disk, or
+              you delete backups you don't need on your account's page. The files then go by themselves.
             </td>
           </tr>
         </tbody>

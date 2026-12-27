@@ -4,7 +4,6 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.kind.SyncKinds
-import app.katari.sync.client.kind.category.CategoryPayload
 import app.katari.sync.client.kind.category.CategoryUpdateRulesPayload
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
@@ -13,9 +12,10 @@ import app.katari.sync.client.kind.setting.ProfileSettingPayload
 import app.katari.sync.client.kind.setting.SourceSettingPayload
 import app.katari.sync.client.kind.statistics.StatisticsEpochPayload
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.merge.newestEdit
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.library.CategoryPayload
+import app.katari.sync.records.payload.newestEdit
 import tachiyomi.data.Database
 
 /** A record stored for something in a profile, and when it was last edited. */

@@ -33,7 +33,7 @@ interface EntryDownloadInteraction {
     fun renameSource(oldSource: UnifiedSource, newSource: UnifiedSource)
     suspend fun renameEntry(entry: Entry, newTitle: String)
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
-    fun reorderSeries(entryType: EntryType, entryId: Long, moveToTop: Boolean)
+    fun reorderSeries(entryType: EntryType, sourceId: Long, entryId: Long, moveToTop: Boolean)
     fun retryDownloads(items: List<EntryDownloadQueueItem>)
     fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>)
 

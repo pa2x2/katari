@@ -796,6 +796,8 @@ class EntryViewModel(
                     EntryDownloadState.DOWNLOADING,
                     -> ChapterDownloadAction.CANCEL
                     EntryDownloadState.DOWNLOADED -> ChapterDownloadAction.DELETE
+                    // Its row offers no such swipe
+                    EntryDownloadState.KEPT -> return
                 }
                 downloads.runChapterActions(
                     items = listOf(chapterItem),

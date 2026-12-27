@@ -1,6 +1,8 @@
 package app.katari.sync.client.merge
 
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.newestEdit
+import kotlinx.serialization.KSerializer
 
 /**
  * The later of two edits of one field. Two devices comparing the same pair pick the same one, so devices that merged
@@ -45,3 +47,17 @@ internal fun compareValues(a: Any?, b: Any?): Int = when {
 
 /** The larger of two values by [compareValues], for fields that carry no timestamp of their own. */
 internal fun <T> larger(a: T, b: T): T = if (compareValues(a, b) >= 0) a else b
+
+/**
+ * [field] of whichever of [a] and [b] was edited last, for fields that carry no timestamp of their own and travel with
+ * a record's edits, such as a source's metadata; of the larger value when neither was edited later.
+ */
+internal fun <P, T> fieldOfNewer(serializer: KSerializer<P>, a: P, b: P, field: (P) -> T): T {
+    val aEdited = newestEdit(serializer, a)
+    val bEdited = newestEdit(serializer, b)
+    return when {
+        aEdited == bEdited -> larger(field(a), field(b))
+        bEdited == null || (aEdited != null && aEdited > bEdited) -> field(a)
+        else -> field(b)
+    }
+}

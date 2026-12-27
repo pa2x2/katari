@@ -35,7 +35,10 @@ volumes:
   <Task id="requirements" title="What you need">
     <ul>
       <li>An x86_64 or arm64 machine that stays on, with Docker.</li>
-      <li>Disk space, mostly for backups, covers, fonts, subtitles and upscaling models. Libraries and history take little.</li>
+      <li>
+        Disk space, mostly for backups, and for your own files if your devices <a href="/docs/syncing-your-files/">sync them</a>, which can
+        be many gigabytes. Libraries and history take little.
+      </li>
       <li>
         An <code>https://</code> address, if devices should sync away from home. Katari accepts <code>http://</code> only on your local
         network.
@@ -168,12 +171,30 @@ volumes:
       </Options>
     </Topic>
 
-    <Topic id="my-account" title="What people can do themselves">
+    <Topic id="storage-limit" title="Limit how much someone can store">
       <p>
-        Everyone can sign in to the web page. Under <strong>My account</strong> they see their devices, storage and activity, remove a
-        device, manage their backups, and <a href="/docs/sync/#account">change their password or delete the account</a>. The only admin has
-        to make someone else an admin before deleting their own.
+        Open the account under <strong>Accounts</strong>, enter a size in GB beside <strong>Limit storage</strong> and select
+        <strong>Save</strong>. Past the limit, the server refuses the account's files and backups, and its progress keeps syncing. Empty
+        the field to lift the limit. For your own account, ask another admin.
       </p>
+      <p>
+        Even without a limit, the server refuses files once its disk has less than 100 MB left, so that everyone's progress keeps syncing.
+      </p>
+    </Topic>
+
+    <Topic id="my-account" title="What people can do themselves">
+      <p>Everyone can sign in to the web page. There they can:</p>
+      <ul>
+        <li>
+          Under <strong>Local source</strong>, <a href="/docs/syncing-your-files/#on-the-web">add files of their own</a> for their devices,
+          and change those they have.
+        </li>
+        <li>
+          Under <strong>My account</strong>, see their storage and activity, manage their backups, remove a device, and
+          <a href="/docs/sync/#account">change their password or delete the account</a>.
+        </li>
+      </ul>
+      <p>The only admin has to make someone else an admin before deleting their own account.</p>
       <p>An admin sees the same storage and activity on each account's page.</p>
       <WideShots
         shots={[
@@ -186,6 +207,73 @@ volumes:
           },
         ]}
       />
+    </Topic>
+  </Task>
+
+  <Task id="import" title="Import files that are already on the machine">
+    <p>
+      The server can copy your own files from a folder on its machine, so that they don't have to go through a browser. Only admins can
+      import, and the titles join their own account.
+    </p>
+    <ol>
+      <li>
+        Give each title a folder of its own, with its files sorted as in a <a href="/docs/local-source/#folder">folder on a device</a>.
+      </li>
+      <li>
+        Mount the folder that holds them as <code>/import</code>. With Docker, start the container again with one option more:
+        <Snippet
+          lang="shell"
+          code={`docker stop katari-sync && docker rm katari-sync
+${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:/import:ro")}`}
+        />
+        With Docker Compose, add <code>- /srv/media:/import:ro</code> under <code>volumes</code> and run
+        <code>docker compose up -d</code>.
+      </li>
+      <li>On the server's web page, open <strong>Local source</strong> and select <strong>Import from the server</strong>.</li>
+      <li>
+        Tick the titles, and under <strong>Add to library on</strong> turn on the devices whose library they should join. Then select
+        <strong>Import</strong>. The server goes on when you close the page.
+      </li>
+    </ol>
+    <p>
+      The files are copied and the folder stays as it is, so they take their space twice. To free it, delete them from the folder after
+      the import.
+    </p>
+
+    <Topic id="import-again" title="Import new files later">
+      <p>
+        The server doesn't watch the folder. When you have added files to it, open <strong>Import from the server</strong> again. A title
+        it has already says how many files are new. Importing them keeps what you set on the title's page.
+      </p>
+    </Topic>
+
+    <Topic id="import-problems" title="A folder can't be imported">
+      <table class="terms">
+        <thead>
+          <tr><th>The page says</th> <th>What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>The server can't read this folder</td>
+            <td>The server runs as user 1000. Let it read the files, such as with <code>sudo chmod -R o+rX /srv/media</code>.</td>
+          </tr>
+          <tr>
+            <td>Nothing Katari can read</td>
+            <td>Check that the title's files are in this folder, and not each in one of its own beside it.</td>
+          </tr>
+          <tr>
+            <td>Its details.json can't be read</td>
+            <td>Correct the <a href="/docs/local-source/#details-file">details.json</a>, or delete it and fill in the title's page.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="import-type" title="A comic is taken for a book">
+      <p>
+        An EPUB can be either. Make a folder called <code>local</code>, as in Katari's own storage folder, and put the folders of your
+        comics in it. In the same way, <code>localbooks</code> holds only books and <code>localanime</code> only anime.
+      </p>
     </Topic>
   </Task>
 
@@ -364,9 +452,9 @@ docker compose up -d`}
           <td data-label="What it sets">How many reverse proxies are in front of it, from 0 to 10.</td>
         </tr>
         <tr>
-          <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">64 MiB</td>
+          <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">no limit</td>
           <td data-label="What it sets">
-            The largest cover, font, subtitle or upscaling model a device can upload, in bytes. <code>0</code> means no limit.
+            The largest single file a device can upload, such as an episode of its Local source, in bytes. <code>0</code> means no limit.
           </td>
         </tr>
         <tr>
@@ -380,6 +468,10 @@ docker compose up -d`}
         <tr>
           <td><code>KATARI_SYNC_PULL_PAGE_SIZE</code></td> <td data-label="Default"><code>2000</code></td>
           <td data-label="What it sets">How many changes a device downloads at a time, from 1 to 10,000.</td>
+        </tr>
+        <tr>
+          <td><code>KATARI_SYNC_IMPORT_DIR</code></td> <td data-label="Default"><code>/import</code></td>
+          <td data-label="What it sets">The folder admins <a href="#import">import files</a> from.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_CHECK_FOR_UPDATES</code></td> <td data-label="Default"><code>true</code></td>

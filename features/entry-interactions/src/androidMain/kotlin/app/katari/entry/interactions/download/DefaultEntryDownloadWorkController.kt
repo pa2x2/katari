@@ -41,6 +41,8 @@ internal class DefaultEntryDownloadWorkController(
         if (requested.value) start()
     }
 
+    override fun forgetStop() = request(true)
+
     private fun request(going: Boolean) {
         preferences.edit(commit = true) { putBoolean(KEY_EXECUTION_REQUESTED, going) }
         requested.value = going

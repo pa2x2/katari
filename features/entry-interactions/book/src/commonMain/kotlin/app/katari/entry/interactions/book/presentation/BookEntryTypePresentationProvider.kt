@@ -17,6 +17,7 @@ import tachiyomi.i18n.*
 internal object BookEntryTypePresentationProvider : EntryTypePresentationProvider {
     override val presentation = EntryTypePresentation(
         displayNameLabel = MR.strings.entry_type_book,
+        titlesLabel = MR.strings.titles_books,
         badgeIcon = MaterialSymbols.AutoMirroredRounded.MenuBook,
         markAsConsumedLabel = MR.strings.action_mark_as_read,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unread,

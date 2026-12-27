@@ -6,12 +6,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadDialog
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.ui.source.rememberSourceFixer
 import app.katari.presentation.kit.theme.VideoViewerTheme
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSourceFixer
+import tachiyomi.i18n.*
 
 /** The player's content: loading, the watch screen once a stream is ready, or the error that stopped it. */
 @Composable
@@ -57,6 +59,17 @@ internal fun VideoPlayerScreen(
                         host = host,
                     )
                 }
+                ChapterDownloadDialog(
+                    viewModel.downloadQuestion,
+                    MR.strings.download_episode_question,
+                    onCancel = {
+                        if (state is VideoPlayerViewModel.State.Loading) {
+                            host.onClose()
+                        } else {
+                            viewModel.cancelEpisodeChange()
+                        }
+                    },
+                )
                 ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
             }
         }

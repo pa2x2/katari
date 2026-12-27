@@ -11,6 +11,9 @@ interface EntryAutomaticDownloadFeature {
 
     /** Chapters as they are queued for download automatically, for features that follow them up. */
     val scheduled: Flow<EntryAutomaticDownloadScheduled>
+
+    /** Downloads those of [newChapters], just added to [entry], that its rules want. */
+    suspend fun downloadNew(entry: Entry, newChapters: List<EntryChapter>): EntryAutomaticDownloadResult
 }
 
 data class EntryAutomaticDownloadScheduled(

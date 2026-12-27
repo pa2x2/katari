@@ -84,6 +84,8 @@ internal class EntryDownloadConditions(
         anyNetwork.update { it + items }
     }
 
+    fun forgetStop() = workController.forgetStop()
+
     /** Whether the storage location can't take downloads, asked of the storage now rather than when it last was. */
     fun isStorageUnusable(): Boolean = storage.locationState().wait() != null
 

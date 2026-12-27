@@ -18,6 +18,11 @@ internal data class BookDownload(
             _statusFlow.value = value
         }
 
+    /** For one that leaves the queue: unless it has come, nothing of it is left to show, whether it failed or not. */
+    fun markCancelled() {
+        if (status != State.DOWNLOADED) status = State.NOT_DOWNLOADED
+    }
+
     private val _progressFlow = MutableStateFlow(0)
     val progressFlow = _progressFlow.asStateFlow()
     var progress: Int

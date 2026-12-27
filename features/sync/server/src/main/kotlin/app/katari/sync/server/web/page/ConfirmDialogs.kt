@@ -45,31 +45,48 @@ internal fun FlowContent.confirmDialog(
         opener.accessibleLabel?.let { attributes["aria-label"] = it }
         +opener.label
     }
-    div(if (error != null) "dialog shown" else "dialog") {
+    dialog(id, heading, isShown = error != null) {
+        p("lede") { lede() }
+        formError(error)
+        postForm(action, formToken) {
+            fields(error)
+            actions {
+                cancelButton(id, pagePath, isShown = error != null)
+                submitButton(confirm, confirmStyle)
+            }
+        }
+    }
+}
+
+/** A dialog over the page, which a button with [id] as its `popovertarget` opens, or already open when [isShown]. */
+internal fun FlowContent.dialog(
+    id: String,
+    heading: String,
+    isShown: Boolean = false,
+    content: FlowContent.() -> Unit,
+) {
+    div(if (isShown) "dialog shown" else "dialog") {
         this.id = id
-        if (error == null) attributes["popover"] = "auto"
+        if (!isShown) attributes["popover"] = "auto"
         attributes["role"] = "dialog"
         attributes["aria-labelledby"] = "$id-title"
         h2 {
             this.id = "$id-title"
             +heading
         }
-        p("lede") { lede() }
-        formError(error)
-        postForm(action, formToken) {
-            fields(error)
-            actions {
-                if (error != null) {
-                    linkButton("Cancel", pagePath, ButtonStyle.Text)
-                } else {
-                    button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
-                        attributes["popovertarget"] = id
-                        attributes["popovertargetaction"] = "hide"
-                        +"Cancel"
-                    }
-                }
-                submitButton(confirm, confirmStyle)
-            }
+        content()
+    }
+}
+
+/** Closes the [dialog] [id], as [confirmDialog] says of its own. */
+internal fun FlowContent.cancelButton(id: String, pagePath: String, isShown: Boolean = false) {
+    if (isShown) {
+        linkButton("Cancel", pagePath, ButtonStyle.Text)
+    } else {
+        button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
+            attributes["popovertarget"] = id
+            attributes["popovertargetaction"] = "hide"
+            +"Cancel"
         }
     }
 }

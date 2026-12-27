@@ -4,6 +4,7 @@ import callMerge from "../guide/icons/call_merge.svg";
 import chromeReaderMode from "../guide/icons/chrome_reader_mode.svg";
 import cloudSync from "../guide/icons/cloud_sync.svg";
 import compareArrows from "../guide/icons/compare_arrows.svg";
+import description from "../guide/icons/description.svg";
 import dns from "../guide/icons/dns.svg";
 import download from "../guide/icons/download.svg";
 import explore from "../guide/icons/explore.svg";
@@ -159,7 +160,7 @@ export const docs: Manual = {
           title: "Local source",
           summary: "Open your own files in Katari.",
           icon: folder,
-          related: ["docs/backups-and-storage/"],
+          related: ["docs/syncing-your-files/", "docs/backups-and-storage/"],
         },
       ],
     },
@@ -205,6 +206,13 @@ export const docs: Manual = {
           summary: "Keep a setting, a profile or a kind of data on one device.",
           icon: settings,
           related: ["docs/sync/", "docs/sync-problems/", "docs/profiles/"],
+        },
+        {
+          slug: "syncing-your-files",
+          title: "Syncing your own files",
+          summary: "Read or watch what is in one device's Local source on all your devices.",
+          icon: description,
+          related: ["docs/local-source/", "docs/sync/", "docs/downloads/"],
         },
         {
           slug: "sync-problems",

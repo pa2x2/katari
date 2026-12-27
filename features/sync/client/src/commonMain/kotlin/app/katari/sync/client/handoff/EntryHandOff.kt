@@ -5,8 +5,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.apply.IncomingRecords
 import app.katari.sync.client.kind.progress.ProgressKind
-import app.katari.sync.client.merge.newestEdit
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordGroups
@@ -15,6 +15,8 @@ import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.newestEdit
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -50,6 +52,7 @@ class EntryHandOff(
     private val handler: DatabaseHandler,
     private val incoming: IncomingRecords,
     private val settings: SettingReads,
+    private val preferences: SyncPreferences,
     private val devices: DeviceDirectory,
 ) {
     private val checkStates = MutableStateFlow<Map<Long, HandOffCheck>>(emptyMap())
@@ -135,9 +138,9 @@ class EntryHandOff(
         after: Long,
     ) {
         entryIds.forEach { entryId ->
-            val key = handler.await { LocalReads(this, device, settings).entryKey(entryId) }
+            val key = handler.await { LocalReads(this, device, settings).syncedKey(entryId) }
+            // Nothing elsewhere to wait for
             if (key == null) {
-                // Not an entry that syncs, such as one of a local source: there is nothing elsewhere to wait for.
                 checkStates.update { it + (entryId to HandOffCheck.Checked(null)) }
                 return@forEach
             }
@@ -203,6 +206,10 @@ class EntryHandOff(
         if (edited == Stamped.UNKNOWN_EDIT || edited.device == device) return null
         return IncomingEdit(envelope.key, Candidate(payload.entryKey, edited))
     }
+
+    /** The key of the entry; null when it is gone, or of the local source while that doesn't sync here. */
+    private suspend fun LocalReads.syncedKey(entryId: Long): String? =
+        entryKey(entryId)?.takeUnless { isLocal(entryId) && !preferences.choices().syncs(DataGroup.LOCAL_SOURCE) }
 
     private suspend fun entryIdOf(entryKey: String): Long? = handler.await {
         sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()?.local_ref?.let { LocalRef(it).long(0) }

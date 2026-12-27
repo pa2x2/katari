@@ -1,5 +1,8 @@
 package tachiyomi.source.local.io
 
+import app.katari.localtitle.file.isChapterFile
+import app.katari.localtitle.file.isHiddenFile
+import app.katari.localtitle.file.namesInPath
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -23,12 +26,12 @@ class LocalSourceFileSystem(
         val directory = storageManager.getLocalSourceDirectory(type)
         // Or the pages would show among the person's photos
         directory?.let(mediaScanner::exclude)
-        val (directories, files) = directory?.listFiles().orEmpty()
-            .filterNot { it.name.orEmpty().startsWith('.') }
+        val (directories, files) = directory?.listWithDetails().orEmpty()
+            .filterNot { isHiddenFile(it.name.orEmpty()) }
             .partition { it.isDirectory }
         return LocalFolderContents(
             titleDirectories = directories.distinctBy { it.name },
-            looseFiles = files.filter { isChapterFile(type, it) },
+            looseFiles = files.filter { isChapterFile(type, it.name.orEmpty()) },
         )
     }
 
@@ -39,14 +42,15 @@ class LocalSourceFileSystem(
             ?.takeIf { it.isDirectory }
     }
 
+    /** The same, made where there is none; null where the storage can't be written to. */
+    fun createTitleDirectory(type: EntryType, url: String): StorageFile? =
+        storageManager.getLocalSourceDirectory(type)?.createDirectory(url)
+
     /**
      * The file at [path] in the title's [directory], null where there is none.
      *
      * @throws IllegalArgumentException for a path that could lead out of the folder.
      */
-    fun findFile(directory: StorageFile, path: String): StorageFile? {
-        val names = path.split('/')
-        require(names.none { it.isBlank() || it == "." || it == ".." }) { "Not a path in the title's folder: $path" }
-        return names.fold<String, StorageFile?>(directory) { folder, name -> folder?.findFile(name) }
-    }
+    fun findFile(directory: StorageFile, path: String): StorageFile? =
+        namesInPath(path).fold<String, StorageFile?>(directory) { folder, name -> folder?.findFile(name) }
 }

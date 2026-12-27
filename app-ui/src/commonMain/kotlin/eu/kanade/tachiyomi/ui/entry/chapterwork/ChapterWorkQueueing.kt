@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.entry.chapterwork
 import androidx.compose.runtime.Composable
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
-import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.translation.api.engine.TranslationEngineId
@@ -46,11 +45,7 @@ class ChapterWorkHost(
     /** Downloads those of [items] that aren't downloaded, now that [feature] queued them, and offers to undo it. */
     fun queued(items: List<ChapterWorkItem>, feature: EntryChapterWorkFeature, message: PluralsResource) {
         // Queued chapters wait for downloads queued after them, so they see those downloads finish.
-        download(
-            items.filter {
-                it.downloadState == EntryDownloadState.NOT_DOWNLOADED || it.downloadState == EntryDownloadState.ERROR
-            },
-        )
+        download(items.filter { it.downloadState.canDownload })
         scope.launch {
             val picked = snackbarHostState.showSnackbar(
                 message = context.pluralStringResource(message, items.size, items.size),

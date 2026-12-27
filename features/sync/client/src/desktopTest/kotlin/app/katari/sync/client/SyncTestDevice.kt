@@ -19,6 +19,7 @@ import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.firstsync.FirstSync
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
+import app.katari.sync.client.localsource.row.LocalRowTriggers
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.ViewerSettingPreferences
 import app.katari.sync.client.preference.SyncPreferences
@@ -48,7 +49,9 @@ import java.util.Collections
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SyncTestDevice(file: File) : AutoCloseable {
-    private val temporarySchema = TemporarySchema(CaptureTriggers.schemaPart().statements)
+    private val temporarySchema = TemporarySchema(
+        CaptureTriggers.schemaPart().statements + LocalRowTriggers.schemaPart().statements,
+    )
     val driver: SqlDriver = createSqlDriver(file, DatabaseRepositoryImpl(lazy { driver }), temporarySchema)
     val database = createDatabase(driver)
     val handler = AndroidDatabaseHandler(database, driver)
@@ -67,6 +70,9 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         SettingsCapture(handler, preferences.profiles, preferences.sourceFiles, preferences.reads)
     val files = TestFileStore(file.resolveSibling("${file.nameWithoutExtension}-files"), scope)
     val ownedFiles = OwnedFiles(files)
+
+    /** The folders of this device's local source. */
+    val titleFolders = TestTitleFolders(file.resolveSibling("${file.nameWithoutExtension}-storage"), scope)
     val syncPreferences = SyncPreferences(preferences.profiles)
     val fileCapture = FileCapture(handler, ownedFiles, syncPreferences)
 

@@ -9,7 +9,6 @@ import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.capture.CaptureTrigger.Owner
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
@@ -20,6 +19,7 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
 
 /**
  * A record of one entry's own choice, keyed by the entry's key and [keyParts]: found when the row is and the entry
@@ -290,9 +290,8 @@ object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
     2,
     TranslationLanguagesPayload.serializer(),
     Absence.TOMBSTONE,
+    oldestReadableVersion = 1,
 ) {
-    override val oldestReadableVersion = 1
-
     override val dataGroup = DataGroup.TITLE_CHOICES
 
     override val capture = triggers(

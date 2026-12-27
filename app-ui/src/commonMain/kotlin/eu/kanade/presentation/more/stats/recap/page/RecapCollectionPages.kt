@@ -31,7 +31,7 @@ internal fun ColumnScope.RecapFinishedPage(page: StatisticsRecapPage.Finished) {
     RecapKicker(stringResource(MR.strings.statistics_recap_finished_kicker))
     RecapCountUp(
         value = page.count.toLong(),
-        format = { context.pluralStringResource(MR.plurals.statistics_title_count, it.toInt(), it.toInt()) },
+        format = { context.pluralStringResource(MR.plurals.title_count, it.toInt(), it.toInt()) },
         role = TextRole.Display,
         order = 1,
         modifier = Modifier.recapReveal(1),

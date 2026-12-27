@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
@@ -183,7 +184,7 @@ class SyncEntryWithSource(
                 description =
                 networkEntry.description.takeIf { !it.isNullOrBlank() && it != entry.description } ?: entry.description,
                 genre = networkEntry.genre.takeIf { !it.isNullOrEmpty() && it != entry.genre } ?: entry.genre,
-                status = tachiyomi.domain.entry.model.EntryStatus.from(networkEntry.status),
+                status = EntryStatus.from(networkEntry.status),
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
                 contentRating = networkEntry.contentRating ?: entry.contentRating,

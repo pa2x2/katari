@@ -72,7 +72,7 @@ internal fun entryChapterSelectionActions(
         onDownloadClicked = {
             onDownloadChapter!!(selected.toList(), ChapterDownloadAction.START)
         }.takeIf {
-            onDownloadChapter != null && selected.fastAny { it.downloadState != EntryDownloadState.DOWNLOADED }
+            onDownloadChapter != null && selected.fastAny { !it.downloadState.isOnDevice }
         },
         onDeleteClicked = {
             onMultiDeleteClicked(selected.toList())

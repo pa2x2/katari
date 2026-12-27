@@ -57,13 +57,13 @@ import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.source.local.io.LocalFolderContents
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
 @Composable
@@ -83,8 +83,10 @@ fun CatalogContent(
     positionState: EntryImmersivePositionState? = null,
     /** The source the list comes from, which its errors name; null where it may come from several. */
     sourceId: Long? = null,
-    /** Local source's folder once it is known; null for every other source. */
-    localFolder: LocalFolderContents? = null,
+    /** Whether Local source lacks titles because its folders hold none; null until known, and for every other source. */
+    localFoldersEmpty: Boolean? = null,
+    /** By entry ID, the items picked in the list; a cover then shows whether it is one. */
+    selectedIds: Set<Long> = emptySet(),
 ) {
     val context = currentPlatformContext()
     val errors = rememberSourceErrorPresentation(sourceId, onFixed = catalogList::refresh)
@@ -110,7 +112,7 @@ fun CatalogContent(
         }
     }
 
-    val readsLocalFolder = sourceId == LOCAL_SOURCE_ID && localFolder == null
+    val readsLocalFolder = sourceId == LOCAL_SOURCE_ID && localFoldersEmpty == null
     if (catalogList.itemCount == 0 && (readsLocalFolder || catalogList.loadState.refresh is LoadState.Loading)) {
         LoadingScreen(Modifier.padding(contentPadding))
         return
@@ -147,7 +149,7 @@ fun CatalogContent(
             }
         }
         // An empty page comes back as an error, so the folders are asked first
-        if (localFolder?.titleDirectories?.isEmpty() == true) {
+        if (localFoldersEmpty == true) {
             LocalFolderEmpty(Modifier.padding(contentPadding))
         } else if (errorState is LoadState.Error) {
             ProblemContent(
@@ -178,6 +180,7 @@ fun CatalogContent(
             contentPadding = contentPadding,
             sourceItemOrientation = sourceItemOrientation,
             badges = badges,
+            selectedIds = selectedIds,
             onItemClick = onItemClick,
             onItemLongClick = onItemLongClick,
             itemMenu = itemMenu,
@@ -190,6 +193,7 @@ fun CatalogContent(
             contentPadding = contentPadding,
             sourceItemOrientation = sourceItemOrientation,
             badges = badges,
+            selectedIds = selectedIds,
             onItemClick = onItemClick,
             onItemLongClick = onItemLongClick,
             itemMenu = itemMenu,
@@ -199,6 +203,7 @@ fun CatalogContent(
             catalogList = catalogList,
             contentPadding = contentPadding,
             badges = badges,
+            selectedIds = selectedIds,
             onItemClick = onItemClick,
             onItemLongClick = onItemLongClick,
             itemMenu = itemMenu,
@@ -212,6 +217,7 @@ fun CatalogContent(
             contentPadding = contentPadding,
             sourceItemOrientation = sourceItemOrientation,
             badges = badges,
+            selectedIds = selectedIds,
             onItemClick = onItemClick,
             onItemLongClick = onItemLongClick,
             itemMenu = itemMenu,
@@ -225,6 +231,7 @@ private fun CatalogList(
     catalogList: LazyPagingItems<StateFlow<CatalogListItem?>>,
     contentPadding: PaddingValues,
     badges: @Composable (CatalogListItem) -> Unit,
+    selectedIds: Set<Long>,
     onItemClick: (CatalogListItem) -> Unit,
     onItemLongClick: (CatalogListItem) -> Unit,
     itemMenu: @Composable (CatalogListItem) -> Unit,
@@ -266,6 +273,8 @@ private fun CatalogList(
                     EntryListItem(
                         title = item.title,
                         coverData = item.cover,
+                        isSelected = item.id in selectedIds,
+                        selectionMode = selectedIds.isNotEmpty(),
                         coverAlpha = if (item.favorite) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f,
                         badge = { badges(item) },
                         onLongClick = { onItemLongClick(item) },
@@ -294,6 +303,7 @@ private fun CatalogComfortableGrid(
     contentPadding: PaddingValues,
     sourceItemOrientation: EntryItemOrientation,
     badges: @Composable (CatalogListItem) -> Unit,
+    selectedIds: Set<Long>,
     onItemClick: (CatalogListItem) -> Unit,
     onItemLongClick: (CatalogListItem) -> Unit,
     itemMenu: @Composable (CatalogListItem) -> Unit,
@@ -340,6 +350,8 @@ private fun CatalogComfortableGrid(
                     coverType = sourceItemOrientation.toGridCoverType(),
                     coverAlpha = if (item.favorite) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f,
                     coverBadgeEnd = { badges(item) },
+                    isSelected = item.id in selectedIds,
+                    selectionMode = selectedIds.isNotEmpty(),
                     onLongClick = { onItemLongClick(item) },
                     onClick = { onItemClick(item) },
                 )
@@ -366,6 +378,7 @@ private fun CatalogCompactGrid(
     contentPadding: PaddingValues,
     sourceItemOrientation: EntryItemOrientation,
     badges: @Composable (CatalogListItem) -> Unit,
+    selectedIds: Set<Long>,
     onItemClick: (CatalogListItem) -> Unit,
     onItemLongClick: (CatalogListItem) -> Unit,
     itemMenu: @Composable (CatalogListItem) -> Unit,
@@ -415,6 +428,8 @@ private fun CatalogCompactGrid(
                     coverType = sourceItemOrientation.toGridCoverType(),
                     coverAlpha = if (item.favorite) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f,
                     coverBadgeEnd = { badges(item) },
+                    isSelected = item.id in selectedIds,
+                    selectionMode = selectedIds.isNotEmpty(),
                 )
                 itemMenu(item)
             }
@@ -468,6 +483,10 @@ internal fun catalogItemIndex(
 ): Int {
     return (lazyItemIndex - prependItemCount).coerceIn(0, (itemCount - 1).coerceAtLeast(0))
 }
+
+/** The titles among what has loaded of the list. */
+fun LazyPagingItems<StateFlow<CatalogListItem?>>.loadedEntries(): List<Entry> =
+    itemSnapshotList.items.mapNotNull { it.value?.entry }
 
 /** Whether what has loaded of the list has a title that is always one chapter. */
 @Composable

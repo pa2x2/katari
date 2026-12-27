@@ -4,8 +4,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.kind.history.HistoryKind
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import tachiyomi.data.DatabaseHandler
 

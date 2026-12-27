@@ -44,6 +44,7 @@ class FilePlacementTest {
                         SyncStatus.Files(
                             toUpload = 0,
                             refusedAsTooLarge = 0,
+                            waitingForRoom = 0,
                             toDownload = 1,
                             missingOnServer = 0,
                             waitingForWifi = true,

@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.state
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 
 internal class DefaultEntryUpdateEligibilityFeature : EntryUpdateEligibilityFeature {

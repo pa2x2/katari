@@ -31,6 +31,7 @@ import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
 import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
@@ -142,6 +143,7 @@ object AnimePlayerBindings {
         webViewFeature: EntryWebViewFeature,
         sourceErrors: SourceErrorMessages,
         missingSources: ViewedMissingSources,
+        chapterArrivals: ChapterArrivals,
         childUnlocking: EntryChildUnlocking,
         sourceSettingsFeature: EntrySourceSettingsFeature,
         downloadRuntime: EntryDownloadRuntimeFeature,
@@ -181,6 +183,7 @@ object AnimePlayerBindings {
             webViewFeature = webViewFeature,
             sourceErrors = sourceErrors,
             missingSources = missingSources,
+            chapterArrivals = chapterArrivals,
             childUnlocking = childUnlocking,
             sourceSettingsFeature = sourceSettingsFeature,
             downloadRuntime = downloadRuntime,

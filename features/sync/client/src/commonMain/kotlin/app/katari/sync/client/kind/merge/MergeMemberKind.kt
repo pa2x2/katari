@@ -9,7 +9,6 @@ import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.capture.CaptureTrigger.Owner
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.FieldStamps
@@ -18,6 +17,7 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
 
 /**
  * Members of merges the person made, and titles the person added to merges a source made, keyed by the member entry's
@@ -51,9 +51,9 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
             .awaitAsOneOrNull()
             ?.takeUnless { it.given_by_source }
             ?: return LocalRead.Missing
-        val memberKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
-        val targetKey = reads.entryKey(row.target_entry_id) ?: return LocalRead.NotSynced
-        val swappedKey = row.swapped_entry_id?.let { reads.entryKey(it) }
+        val memberKey = reads.keyOnEveryDevice(row.entry_id) ?: return LocalRead.NotSynced
+        val targetKey = reads.keyOnEveryDevice(row.target_entry_id) ?: return LocalRead.NotSynced
+        val swappedKey = row.swapped_entry_id?.let { reads.keyOnEveryDevice(it) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, memberKey),
             parents = listOf(

@@ -17,6 +17,7 @@ import tachiyomi.i18n.*
 internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvider {
     override val presentation = EntryTypePresentation(
         displayNameLabel = MR.strings.entry_type_anime,
+        titlesLabel = MR.strings.entry_type_anime,
         badgeIcon = MaterialSymbols.Rounded.LiveTv,
         markAsConsumedLabel = MR.strings.action_mark_as_watched,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unwatched,

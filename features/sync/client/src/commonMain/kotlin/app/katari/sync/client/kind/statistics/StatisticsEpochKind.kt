@@ -7,17 +7,17 @@ import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.earlier
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * Statistics epochs, keyed by profile uuid. Local ref: `[profile_id]`.
@@ -30,9 +30,8 @@ object StatisticsEpochKind : SyncedKind<StatisticsEpochPayload>(
     2,
     StatisticsEpochPayload.serializer(),
     Absence.KEEP,
+    oldestReadableVersion = 1,
 ) {
-    override val oldestReadableVersion = 1
-
     override val dataGroup = DataGroup.STATISTICS
 
     override fun profileOf(payload: StatisticsEpochPayload) = payload.profileUuid

@@ -4,7 +4,6 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.ChoiceSet
@@ -19,6 +18,7 @@ import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.value.encodeSetting
+import app.katari.sync.records.RecordKeys
 
 /**
  * A profile's preferences of one [scope], one record per key, so edits of different keys on two devices both stay and

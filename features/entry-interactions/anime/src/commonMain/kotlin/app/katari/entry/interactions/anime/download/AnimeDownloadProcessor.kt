@@ -294,6 +294,7 @@ internal class AnimeDownloadProcessor(
     }
 
     override fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,
@@ -346,7 +347,6 @@ internal class AnimeDownloadProcessor(
             .firstOrNull { it.episode.id == chapterId }
             ?: return null
         animeDownloadManager.removeFromQueue(listOf(chapterId))
-        download.status = AnimeDownload.State.NOT_DOWNLOADED
         return download.toEntryDownloadStatus().requireAnime()
     }
 

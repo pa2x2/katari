@@ -154,6 +154,7 @@ internal class BookDownloadProcessor(
     }
 
     override fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,
@@ -176,7 +177,6 @@ internal class BookDownloadProcessor(
     override fun cancelQueuedDownload(chapterId: Long): EntryDownloadStatus? {
         val download = manager.queueState.value.firstOrNull { it.chapter.id == chapterId } ?: return null
         manager.removeFromQueue(listOf(chapterId))
-        download.status = BookDownload.State.NOT_DOWNLOADED
         return download.toEntryDownloadStatus()
     }
 

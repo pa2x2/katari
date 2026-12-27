@@ -23,6 +23,11 @@ UPDATE stored_files
 SET claimed_at = max(claimed_at, :claimedAt)
 WHERE account_id = :accountId AND category = :category AND sha256 = :sha256;
 
+contains:
+SELECT count(*) > 0
+FROM stored_files
+WHERE account_id = :accountId AND category = :category AND sha256 = :sha256;
+
 unreferencedClaimedBefore:
 SELECT account_id, category, sha256
 FROM stored_files f

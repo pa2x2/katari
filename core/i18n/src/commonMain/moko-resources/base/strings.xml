@@ -83,6 +83,8 @@
     <string name="library_search_hint">Search library</string>
     <string name="history_search_hint">Search history</string>
     <string name="action_search_settings">Search settings</string>
+    <!-- Picks one item, to do something to several of them -->
+    <string name="action_select">Select</string>
     <string name="action_select_all">Select all</string>
     <!-- Editing commands of a text field's or a web page's right-click menu -->
     <string name="action_cut">Cut</string>
@@ -1293,7 +1295,7 @@
     <string name="library_update_report_from_device">Updated on %s. Each entry\'s result stays on that device.</string>
     <string name="library_update_report_from_other_device">Updated on another device. Each entry\'s result stays on that device.</string>
     <string name="library_update_report_checked_entries">Checked</string>
-    <string name="library_update_report_this_device">On this device</string>
+    <string name="place_on_this_device">On this device</string>
     <string name="library_update_report_this_device_update">Last update here</string>
     <string name="upcoming_nothing_expected">Nothing new is expected from your library</string>
     <string name="upcoming_not_checked">Won\'t be checked · %s</string>
@@ -2595,6 +2597,7 @@
     <string name="anime_problem_torrent_only_source_settings">Katari doesn\'t play torrents. The source\'s settings may offer a streaming option.</string>
     <string name="anime_problem_unplayable">This stream can\'t be played</string>
     <string name="anime_problem_unplayable_explanation">Katari can\'t play this stream\'s format.</string>
+    <string name="anime_problem_not_downloaded">Episode isn\'t downloaded</string>
     <string name="episode_not_found">Episode not found</string>
     <string name="anime_problem_not_found_explanation">It may have been removed from the source.</string>
     <string name="not_offered_for_episode">Not available for this episode</string>
@@ -2882,10 +2885,31 @@
     <string name="local_details_unreadable">details.json can’t be read. %1$s</string>
     <string name="local_details_wrong_file">details.json lists “%1$s”, which isn’t a file Katari can use there. Paths start in this title’s folder.</string>
     <string name="local_details_unknown_field">details.json has a field Katari doesn’t know: “%1$s”. Check its spelling.</string>
+    <!-- %1$s is the title's folder, such as "localanime/Caminandes" -->
+    <string name="local_title_folder_missing">“%1$s” isn’t in the storage folder now. The title stays as it was until its folder is back.</string>
     <string name="local_episode_missing">“%1$s” isn’t in this title’s folder any more. Put it back, or refresh the title.</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
     <string name="local_filter_order_by">Order by</string>
+    <!-- Under a chapter, followed by the size of the server's file -->
+    <string name="local_file_server_has_other">The server has another version</string>
+    <!-- Under a chapter, followed by the file's size. %1$s is a device's name -->
+    <string name="local_file_being_sent">%1$s is still sending it</string>
+    <string name="local_file_server_unreachable">The sync server can’t be reached now. This file is only there.</string>
+    <string name="local_file_not_sent_yet">Another device is still sending this file to the server. Try again once it has.</string>
+    <string name="local_file_gone_from_server">The server doesn’t have this file any more.</string>
+    <string name="local_file_no_space">There isn’t enough free space on this device for this file.</string>
+    <string name="local_file_storage_unavailable">The storage folder can’t be written to now.</string>
+    <string name="local_file_name_not_allowed">This device can’t keep names with : ? * \" &lt; &gt; or | in them. Rename the file or folder where you added it.</string>
+    <string name="local_file_damaged">This file came damaged. Download it again.</string>
+    <!-- Asked before a file is downloaded from the sync server over a network that may cost money -->
+    <string name="download_chapter_question">Download chapter?</string>
+    <string name="download_episode_question">Download episode?</string>
+    <string name="download_title_question">Download title?</string>
+    <!-- %1$s is a chapter's, episode's or title's name, %2$s a size -->
+    <string name="chapter_download_explanation">%1$s isn’t on this device yet. It takes %2$s and opens when it’s here.</string>
+    <!-- Stands where a chapter, an episode or a preview of one would -->
+    <string name="local_file_not_here">This file isn’t on this device yet.</string>
     <string name="date">Date</string>
 
     <!-- Manga info -->
@@ -3772,6 +3796,56 @@
     <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
     <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
+    <string name="sync_use_local_source_off">Have your own files on all your devices</string>
+    <string name="sync_local_source_note">This device sends its titles. Those of other devices are in Browse › Local source.</string>
+    <string name="sync_local_source_off_note">Your titles stay on this device. Choose what to send, then turn this on.</string>
+    <string name="sync_local_source_from_here">From this device</string>
+    <string name="place_on_server">On the server</string>
+    <!-- The kinds of titles in the local source, each a row that says how many there are -->
+    <string name="titles_comics">Comics</string>
+    <string name="titles_books">Books</string>
+    <string name="sync_local_files_here">Files on this device</string>
+    <string name="sync_local_files_downloaded">Downloaded here</string>
+    <string name="sync_local_files_free_up">Free up space</string>
+    <string name="sync_local_files_free_up_title">Free up space?</string>
+    <!-- The button that deletes the downloaded files; %1$s is how much they take -->
+    <string name="sync_local_files_free_up_amount">Free up %1$s</string>
+    <!-- Under Download new items; the rules are those in Settings › Downloads -->
+    <string name="sync_local_files_rules_summary">The rules you already have, by category and title</string>
+    <string name="sync_local_files_keep_everything">Keep everything on this device</string>
+    <string name="sync_local_files_keep_everything_joins">Every title also joins this device\'s library</string>
+    <!-- %1$s is how much the files on the server take, or how many titles it has -->
+    <string name="sync_local_files_on_server">%1$s on the server</string>
+    <string name="sync_local_source_type_kept">Files stay here, progress syncs</string>
+    <!-- In place of the text above while some titles are on the server, followed by how many -->
+    <string name="sync_local_source_type_new_kept">New ones stay here</string>
+    <!-- Asked as a kind of titles is turned off; %1$s is its name as its switch has it, such as Comics -->
+    <string name="sync_local_source_stop_title">Stop sending %1$s?</string>
+    <string name="sync_local_source_stop_text">New ones stay on this device.</string>
+    <!-- Under the choice to take the titles sent so far off the server -->
+    <string name="sync_local_source_take_type_off_text">This also deletes what your other devices downloaded. The files on this device stay.</string>
+    <!-- In a title's menu, the one that holds marked -->
+    <string name="sync_local_title_keep_on_server">Keep on the server</string>
+    <string name="sync_local_title_keep_here">Keep only on this device</string>
+    <!-- In a title's menu: whether all its files are downloaded by themselves and stay -->
+    <string name="sync_local_title_keep_files">Keep all files on this device</string>
+    <!-- %1$s is a title -->
+    <string name="sync_local_title_take_off_title">Take “%1$s” off the server?</string>
+    <string name="sync_local_title_take_off_text">Your other devices can no longer download it, and copies they downloaded are removed. The files on this device stay.</string>
+    <string name="sync_local_title_take_off">Take off</string>
+    <string name="sync_local_title_delete">Delete from server</string>
+    <!-- %1$s is a title; under it a row each for the server and every device that has some of it -->
+    <string name="sync_local_title_delete_title">Delete “%1$s” from the server?</string>
+    <!-- What becomes of the files a row names: gone, or left on another device or this one -->
+    <string name="sync_local_title_files_deleted">Deleted</string>
+    <string name="sync_local_title_files_stay_there">Stays there</string>
+    <string name="sync_local_title_files_stay_here">Stays here</string>
+    <!-- What becomes of a title in the library of a device that has no files of it -->
+    <string name="sync_local_title_taken_out">Taken out</string>
+    <string name="sync_local_title_delete_own">Also delete the files devices added</string>
+    <string name="sync_local_title_delete_own_off">Nothing is left anywhere then.</string>
+    <string name="sync_local_title_delete_nothing_left">No copy is left. This can\'t be undone.</string>
+    <string name="sync_local_title_delete_everywhere">Delete everywhere</string>
     <string name="sync_stop_title">Stop syncing?</string>
     <string name="sync_stop_text">This device keeps its library and settings and stops getting changes; turning sync on again starts with a first sync. To stop briefly, pause instead.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
@@ -3889,7 +3963,9 @@
     <string name="sync_guide_admin_account">Setting up the admin account</string>
     <string name="sync_live">Live</string>
     <string name="sync_live_not_working">Live updates aren\'t working</string>
-    <string name="sync_files_too_large">Covers or fonts too large for the server</string>
+    <string name="sync_files_too_large">Files too large for the server</string>
+    <string name="sync_files_no_room">Your storage on the server is full</string>
+    <string name="sync_files_no_room_text">Files that don\'t fit stay on this device, and progress keeps syncing. Delete backups on your account\'s page, or ask the server\'s admin for more room.</string>
     <string name="sync_files_missing_title">Covers or fonts not on the server</string>
     <string name="sync_files_missing_text">The device that added them couldn\'t upload them, or the server lost them. Katari asks for them again a day later.</string>
     <string name="sync_files_too_large_text">The server or its proxy refused these as too large. Katari offers them again daily, so raising the upload limit lets them through.</string>
@@ -3973,7 +4049,7 @@
     <string name="sync_download_request_failed_title">Couldn\'t download %s</string>
     <string name="sync_download_request_missing_source">%1$s asked for %2$s, but %3$s isn\'t installed here.</string>
     <string name="sync_download_request_missing_chapters">%1$s asked for %2$s, which %3$s no longer lists.</string>
-    <string name="sync_download_request_unknown_device">Another device</string>
+    <string name="another_device">Another device</string>
     <string name="sync_pause">Pause syncing</string>
     <string name="sync_pause_summary">Changes made here and on your other devices wait until you resume</string>
     <string name="sync_choices_title">What syncs</string>

@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.ui.stats
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.presentation.more.stats.data.StatsLabelCount
 import eu.kanade.presentation.more.stats.data.StatsLibraryInsights
 import eu.kanade.presentation.more.stats.data.StatsProgress
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemSource
 import java.time.Instant

@@ -1,0 +1,41 @@
+-- Chapters of local source titles that wait to be downloaded from the sync server.
+CREATE TABLE local_download_queue(
+    chapter_id INTEGER NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL,
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE
+);
+
+getAll:
+SELECT CHA._id AS chapter_id, CHA.entry_id, ENT.profile_id
+FROM local_download_queue LDQ
+JOIN chapters CHA ON CHA._id = LDQ.chapter_id
+JOIN entries ENT ON ENT._id = CHA.entry_id
+ORDER BY LDQ.position;
+
+-- The chapters of a local title in the order they are read, those of an entry in a library first.
+chaptersOf:
+SELECT CHA._id AS chapter_id, CHA.entry_id, ENT.profile_id
+FROM profiles P
+JOIN entries ENT ON ENT.profile_id = P._id AND ENT.source = :source AND ENT.url = :folder AND ENT.type = :type
+JOIN chapters CHA ON CHA.entry_id = ENT._id
+ORDER BY ENT.favorite DESC, ENT._id, CHA.source_order DESC;
+
+-- The chapter each local title got last, whichever profile's entry of it is meant: an id is never used twice.
+newestChapters:
+SELECT ENT.type, ENT.url AS folder, max(CHA._id) AS chapter_id
+FROM profiles P
+JOIN entries ENT ON ENT.profile_id = P._id AND ENT.source = :source
+JOIN chapters CHA ON CHA.entry_id = ENT._id
+GROUP BY ENT.type, ENT.url;
+
+-- Adds nothing for a chapter that was deleted meanwhile.
+add:
+INSERT INTO local_download_queue(chapter_id, position)
+SELECT _id, :position FROM chapters WHERE _id = :chapterId;
+
+delete:
+DELETE FROM local_download_queue
+WHERE chapter_id IN :chapterIds;
+
+clear:
+DELETE FROM local_download_queue;

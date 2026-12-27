@@ -200,10 +200,11 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                             ) {
                                 ViewerChapterTransition(
                                     transition = item.transition,
-                                    downloadManager = downloadManager,
+                                    chapterFiles = chapterFiles,
                                     displayMode = displayMode.effectiveValue,
                                     placement = ChapterTransitionPlacement.WEBTOON,
                                     onRetry = ::requestTransitionChapterLoad,
+                                    onDownload = ::downloadTransitionChapter,
                                     sourceFixer = sourceFixer,
                                     onOpenLockedChapter = openLockedChapter,
                                 )

@@ -24,7 +24,7 @@ class LocalChapterCovers(private val directories: AppPrivateDirectories) {
         get() = File(directories.noBackupFiles, "local_chapter_covers").apply { mkdirs() }
 
     /**
-     * The address of the cover of the title of [type] at [titleUrl], which [readCover] takes out of its [firstChapter]
+     * The cover of the title of [type] at [titleUrl], which [readCover] takes out of its [firstChapter]
      * the first time and after that changed; null where the chapter has none.
      */
     internal fun get(
@@ -32,7 +32,7 @@ class LocalChapterCovers(private val directories: AppPrivateDirectories) {
         titleUrl: String,
         firstChapter: StorageFile,
         readCover: () -> ByteArray?,
-    ): String? {
+    ): File? {
         val cover =
             File(folder, "${Hash.md5("$type/$titleUrl")}-${firstChapter.length()}-${firstChapter.lastModified()}")
         if (!cover.exists()) {
@@ -42,6 +42,6 @@ class LocalChapterCovers(private val directories: AppPrivateDirectories) {
             written.writeBytes(image ?: ByteArray(0))
             val _ = Files.move(written.toPath(), cover.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
-        return cover.takeIf { it.length() > 0L }?.toPath()?.toUri()?.toString()
+        return cover.takeIf { it.length() > 0L }
     }
 }

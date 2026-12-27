@@ -40,8 +40,6 @@ import app.katari.data.database.DatabaseRepositoryImpl
 import app.katari.data.database.TemporarySchema
 import app.katari.data.database.createSqlDriver
 import app.katari.domain.app.AppIdentity
-import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
-import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
@@ -64,28 +62,18 @@ import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.cache.AndroidCoverCacheDirectories
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.saver.ImageSaver
-import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.network.interceptor.WebViewInterceptorMessages
-import eu.kanade.tachiyomi.source.DefaultSourceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
-import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.AndroidMediaScanner
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.storage.UniFileStorageFileResolver
 import tachiyomi.domain.source.identity.SourceIdentityRepository
-import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
-import tachiyomi.i18n.context.stringResource
-import tachiyomi.source.local.LocalSource
-import tachiyomi.source.local.details.LocalTitleDetailsReader
-import tachiyomi.source.local.image.LocalChapterCovers
-import tachiyomi.source.local.image.LocalCoverManager
-import tachiyomi.source.local.io.LocalSourceFileSystem
 import java.io.File
 
 /** Android's process-wide services: database, network, storage, sources and app update. */
@@ -210,44 +198,6 @@ interface AppBindings {
             storagePreferences: StoragePreferences,
             @AppCoroutineScope scope: CoroutineScope,
         ): StorageManager = StorageManager(storageFiles, mediaScanner, storagePreferences, scope)
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun defaultSourceManager(
-            context: Context,
-            extensionManager: ExtensionManager,
-            sourceRepository: StubSourceRepository,
-            sourceIdentities: SourceIdentityRepository,
-            @AppCoroutineScope scope: CoroutineScope,
-            downloadMaintenance: Lazy<EntryDownloadMaintenanceFeature>,
-            typePresentation: Lazy<EntryTypePresentationFeature>,
-            localSourceFileSystem: Lazy<LocalSourceFileSystem>,
-            localCoverManager: Lazy<LocalCoverManager>,
-            localChapterCovers: Lazy<LocalChapterCovers>,
-            archives: ArchiveOpener,
-            pdfs: PdfOpener,
-            localDetailsReader: Lazy<LocalTitleDetailsReader>,
-            xml: XML,
-        ): DefaultSourceManager = DefaultSourceManager(
-            extensionManager = extensionManager,
-            sourceRepository = sourceRepository,
-            sourceIdentities = sourceIdentities,
-            scope = scope,
-            downloadMaintenance = downloadMaintenance,
-            localSource = {
-                LocalSource(
-                    fileSystem = localSourceFileSystem.value,
-                    coverManager = localCoverManager.value,
-                    chapterCovers = localChapterCovers.value,
-                    archives = archives,
-                    pdfs = pdfs,
-                    detailsReader = localDetailsReader.value,
-                    xml = xml,
-                    localize = { context.stringResource(it) },
-                    typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },
-                )
-            },
-        )
 
         @Provides
         @SingleIn(AppScope::class)

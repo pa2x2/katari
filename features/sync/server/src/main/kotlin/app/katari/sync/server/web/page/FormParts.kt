@@ -44,14 +44,18 @@ internal fun FlowContent.uploadForm(action: String, token: String, classes: Stri
     ) { content() }
 }
 
-/** [accessibleLabel] names the button for screen readers when [label] alone doesn't say what it acts on. */
+/**
+ * [accessibleLabel] names the button for screen readers when [label] alone doesn't say what it acts on. [classes] are
+ * of what the page does with this one, beside its style's.
+ */
 internal fun FlowContent.submitButton(
     label: String,
     style: ButtonStyle,
     enabled: Boolean = true,
     accessibleLabel: String? = null,
+    classes: String? = null,
 ) {
-    button(type = ButtonType.submit, classes = style.classes) {
+    button(type = ButtonType.submit, classes = listOfNotNull(style.classes, classes).joinToString(" ")) {
         disabled = !enabled
         accessibleLabel?.let { attributes["aria-label"] = it }
         +label

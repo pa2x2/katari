@@ -108,7 +108,7 @@ class ChapterDeletion(
     }
 
     private suspend fun ChapterWorkPresentation.doneChapters(entries: List<Entry>): Set<Long> = entries
-        .filter { feature.isApplicable(it.type) }
+        .filter { feature.isApplicable(it.type, it.source) }
         .flatMapTo(HashSet()) { entry ->
             feature.observeStatuses(entry).first().filterValues { it == EntryChapterWorkStatus.Done }.keys
         }

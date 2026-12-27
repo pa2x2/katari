@@ -20,6 +20,12 @@ internal object FormMessages {
     fun backupTooLarge(maxBytes: Long): String = "This server takes backups up to ${byteSizeText(maxBytes)}, so " +
         "nothing was uploaded. Its admin can raise the limit with KATARI_SYNC_MAX_BACKUP_BYTES."
 
+    const val STORAGE_FULL =
+        "This backup doesn't fit in what your account can store, so nothing was uploaded. Delete " +
+            "backups you don't need, or ask the server's admin for more."
+
+    const val STORAGE_LIMIT_RULE = "Enter a size in GB, or leave it empty for no limit."
+
     fun tooManyAttempts(retryAfter: Duration): String {
         val minutes = retryAfter.inWholeMinutes + 1
         return "Too many failed attempts. Try again in ${plural(minutes, "minute")}."

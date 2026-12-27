@@ -7,18 +7,20 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.question.ProfileDeletionQuestionKind
 import app.katari.sync.client.merge.latest
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.LibraryRecords
+import app.katari.sync.records.library.ProfilePayload
+import app.katari.sync.records.payload.Stamped
 
 /** Profiles, keyed by their uuid, which is random for every profile but `default`. Local ref: `[uuid]`. */
-object ProfileKind : SyncedKind<ProfilePayload>("profile", 1, ProfilePayload.serializer(), Absence.TOMBSTONE) {
+object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.TOMBSTONE) {
     override fun profileOf(payload: ProfilePayload) = payload.uuid
 
     override val capture = listOf(

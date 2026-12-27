@@ -18,6 +18,7 @@ import tachiyomi.i18n.*
 internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvider {
     override val presentation = EntryTypePresentation(
         displayNameLabel = MR.strings.entry_type_manga,
+        titlesLabel = MR.strings.titles_comics,
         badgeIcon = CustomMaterialSymbols.Rounded.ComicPage,
         markAsConsumedLabel = MR.strings.action_mark_as_read,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unread,

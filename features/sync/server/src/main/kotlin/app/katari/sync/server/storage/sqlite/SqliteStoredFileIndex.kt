@@ -24,6 +24,9 @@ internal class SqliteStoredFileIndex(database: SyncServerDatabase) : StoredFileI
         sha256 = file.sha256,
     ).value > 0
 
+    override fun contains(file: StoredFile): Boolean =
+        queries.contains(file.accountId, file.category, file.sha256).executeAsOne()
+
     override fun unreferencedClaimedBefore(beforeMillis: Long): List<StoredFile> =
         queries.unreferencedClaimedBefore(beforeMillis, ::StoredFile).executeAsList()
 

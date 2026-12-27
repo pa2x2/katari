@@ -10,6 +10,7 @@ import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Explore
 import app.katari.icons.materialsymbols.rounded.Extension
+import app.katari.icons.materialsymbols.rounded.Folder
 import app.katari.icons.materialsymbols.rounded.History
 import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.icons.materialsymbols.rounded.Palette
@@ -43,6 +44,7 @@ internal fun DataGroup.title(): String = stringResource(
         DataGroup.COVERS -> MR.strings.sync_choice_covers
         DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers
         DataGroup.CATEGORIES -> MR.strings.categories
+        DataGroup.LOCAL_SOURCE -> MR.strings.local_source
     },
 )
 
@@ -55,7 +57,7 @@ internal fun DataGroup.summary(): String? = when (this) {
     DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
     DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
     DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
-    DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS -> null
+    DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS, DataGroup.LOCAL_SOURCE -> null
 }?.let { stringResource(it) }
 
 internal val DataGroup.icon: ImageVector
@@ -69,6 +71,7 @@ internal val DataGroup.icon: ImageVector
         DataGroup.COVERS -> MaterialSymbols.Rounded.Image
         DataGroup.UPSCALERS -> MaterialSymbols.Rounded.AutoAwesome
         DataGroup.CATEGORIES -> MaterialSymbols.AutoMirroredRounded.Label
+        DataGroup.LOCAL_SOURCE -> MaterialSymbols.Rounded.Folder
     }
 
 /** How What syncs names a Settings area: as Settings names the screen it is, where it is one. */

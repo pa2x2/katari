@@ -1,0 +1,176 @@
+import kotlin.Boolean;
+
+-- Local source titles kept on the sync server.
+-- One row per live `local.title` record.
+CREATE TABLE sync_local_source_titles(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- SHA-256 of the cover taken out of the title's first chapter, as 64 lowercase hex digits; NULL where its files have
+    -- a cover of their own, or none.
+    cover_sha256 TEXT,
+    -- In bytes.
+    cover_size INTEGER NOT NULL DEFAULT 0,
+    -- What the title's files say about it inside, as LocalTitleDetails in JSON; NULL where they say nothing.
+    inside TEXT,
+    UNIQUE(type, folder)
+);
+
+-- One row per live `local.file` record.
+CREATE TABLE sync_local_source_files(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Where the file lies in the title's folder, with `/` between folders.
+    path TEXT NOT NULL,
+    -- Of a folder of pictures, of the pack it travels as (PictureFolder).
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- What the chapter says about itself inside, as ChapterInside in JSON; NULL where it says nothing, or is no chapter.
+    inside TEXT,
+    -- What the title's details.json holds; NULL for any other file.
+    text TEXT,
+    -- The DeviceId of the device that has the file and is still sending it; NULL once the server has it. Set here alone,
+    -- unlike in the record, while a file this device has is offered again to a server that may have lost it.
+    sender INTEGER,
+    -- Epoch milliseconds when this device first had the record.
+    heard_at INTEGER NOT NULL,
+    -- Whether another device added it, until this one looked whether it goes with a chapter here and brought it.
+    is_new INTEGER AS Boolean NOT NULL DEFAULT 0,
+    UNIQUE(type, folder, path)
+);
+
+CREATE INDEX idx_sync_local_source_files_unsent ON sync_local_source_files(type, folder) WHERE sender IS NOT NULL;
+CREATE INDEX idx_sync_local_source_files_new ON sync_local_source_files(type, folder) WHERE is_new = 1;
+
+-- The files of titles on this device, as it last found them.
+CREATE TABLE sync_local_source_copies(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- In bytes and epoch milliseconds, which tell a changed file without reading it; of a folder of pictures, of all of
+    -- them together.
+    disk_size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    -- As sync_local_source_files has them.
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    -- The content both this device and the server had last, so that a difference tells which of the two changed; NULL
+    -- while they never had the same.
+    agreed_sha256 TEXT,
+    -- Whether it was downloaded, and so may be deleted while the server has it; the person's own never is.
+    downloaded INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was deleted from the account and is to be deleted here too, which waits while the storage is away.
+    goes INTEGER AS Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- Every sync run looks for these.
+CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
+WHERE agreed_sha256 IS NOT sha256;
+
+CREATE INDEX idx_sync_local_source_copies_going ON sync_local_source_copies(type, folder) WHERE goes = 1;
+
+-- What each device of the account has of a title, as it told the others: one row per live `local.holding` record.
+CREATE TABLE sync_local_source_holdings(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Its DeviceId.
+    device INTEGER NOT NULL,
+    in_library INTEGER AS Boolean NOT NULL,
+    -- The files the person put there that the server has as well, and their bytes.
+    own_files INTEGER NOT NULL,
+    own_bytes INTEGER NOT NULL,
+    downloaded_files INTEGER NOT NULL,
+    downloaded_bytes INTEGER NOT NULL,
+    UNIQUE(type, folder, device)
+);
+
+-- Files that came from the server in part, each beside the place it is meant for, so that one nothing asks for any more
+-- is found and deleted.
+CREATE TABLE sync_local_source_parts(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    -- Of the content that was coming, which names the part.
+    sha256 TEXT NOT NULL,
+    -- Epoch milliseconds when something last asked for it.
+    asked_at INTEGER NOT NULL,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- What this device does with a title, other than what its type's switch and the device's own say.
+CREATE TABLE sync_local_source_sending(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- The person's choice for this title: to keep it on the server or only on this device; NULL without one.
+    on_server INTEGER AS Boolean,
+    -- Epoch milliseconds when its folder is next compared with what the server has; 0 for now.
+    check_at INTEGER NOT NULL DEFAULT 0,
+    -- Whether all its files are kept here, as the person chose for it alone.
+    keeps_files INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was put in the library since this device keeps every title's files. One taken out again stays out.
+    joined INTEGER AS Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(type, folder)
+);
+
+-- Local source entries whose row or chapters are new here, or changed what keys them, since sync last looked: they take
+-- in what other devices recorded of them, and their folder is compared with the server.
+CREATE TABLE sync_local_source_touched(
+    entry_id INTEGER NOT NULL PRIMARY KEY
+);
+
+-- What other devices changed about titles, until the app took it in: a row for each file that is new or was replaced
+-- here, and one with an empty path where anything else changed.
+CREATE TABLE sync_local_source_news(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    is_new INTEGER AS Boolean NOT NULL,
+    -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
+    changes INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- The files of every title, with what is known of the ones here.
+CREATE VIEW sync_local_source_placed_files AS
+SELECT
+    F.type,
+    F.folder,
+    F.path,
+    F.sha256,
+    F.size,
+    F.modified_at,
+    F.is_picture_folder,
+    F.inside,
+    F.sender,
+    F.heard_at,
+    -- Of the file here where it was downloaded.
+    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
+    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
+    -- Whether the one here stays another than the account's: no change of it is on its way there, nor is the account's
+    -- on its way here.
+    coalesce(
+        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT F.sha256
+        AND (C.downloaded = 0 OR C.agreed_sha256 IS NOT C.sha256),
+        0
+    ) AS differs_here
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
+
+CREATE VIEW sync_local_source_not_here AS
+SELECT F.type, F.folder, F.path
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+WHERE F.sender IS NULL AND C.sha256 IS NOT F.sha256;
+
+-- Chapters of local source titles that wait to be downloaded from the sync server.
+CREATE TABLE local_download_queue(
+    chapter_id INTEGER NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL,
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE
+);

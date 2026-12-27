@@ -3,22 +3,18 @@ package app.katari.sync.client.file.transfer
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.file.local.contentOf
 import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.file.local.fileCategoryOf
 import app.katari.sync.client.file.local.stored
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.data.Sync_local_files
 import app.katari.sync.protocol.file.FileReference
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
@@ -43,7 +39,7 @@ class FilePlacement(
     private val handler: DatabaseHandler,
     private val files: OwnedFiles,
     private val rule: FileTransferRule,
-    private val directories: AppPrivateDirectories,
+    private val downloads: FileDownloads,
     private val preferences: SyncPreferences,
 ) {
     /**
@@ -58,6 +54,7 @@ class FilePlacement(
         // Copies first, so a file whose owner gives it up, as an entry moved to another profile does, is still there to
         // copy from.
         val files = wanted.groupBy { FileReference(fileCategoryOf(it.category), it.wanted_sha256!!, it.wanted_size) }
+        downloads.forgetAllBut(files.keys)
         files.entries.forEachIndexed { index, (reference, owners) ->
             place(client, reference, owners)
             progress(index + 1L, files.size.toLong())
@@ -76,20 +73,12 @@ class FilePlacement(
         val now = Clock.System.now().toEpochMilliseconds()
         if (rows.all { it.unavailable_since?.let { since -> now - since < RETRY_UNAVAILABLE } == true }) return
         if (!rule.allowsNow()) return
-        val download = withContext(Dispatchers.IO) { File.createTempFile("download", ".part", staging()) }
-        try {
-            val arrived = client.downloadFile(reference, download)
-            val intact = arrived && withContext(Dispatchers.IO) { contentOf(download) } == reference.synced
-            if (!intact) {
-                logcat(LogPriority.WARN) {
-                    "Synced file ${reference.sha256} ${if (arrived) "doesn't match its name" else "isn't on the server"}"
-                }
-                handler.await { sync_filesQueries.markUnavailable(now, reference.category.stored, reference.sha256) }
-                return
-            }
+        val result = downloads.download(client, reference) { download ->
             files.locked { owners.forEach { owner -> placeIfUnchanged(owner, reference, download) } }
-        } finally {
-            withContext(Dispatchers.IO) { download.delete() }
+        }
+        if (result != DownloadResult.DOWNLOADED) {
+            logcat(LogPriority.WARN) { "Synced file ${reference.sha256} not placed: $result" }
+            handler.await { sync_filesQueries.markUnavailable(now, reference.category.stored, reference.sha256) }
         }
     }
 
@@ -149,12 +138,7 @@ class FilePlacement(
         sync_filesQueries.get(owner.category.stored, owner.ref.json).awaitAsOneOrNull()
     }
 
-    private fun staging(): File = File(directories.cache, STAGING).apply { mkdirs() }
-
-    private val FileReference.synced get() = SyncedFile(sha256, size)
-
     private companion object {
-        const val STAGING = "sync-files"
         val RETRY_UNAVAILABLE = 1.days.inWholeMilliseconds
     }
 }

@@ -13,6 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 object SyncGuide {
     const val SYNC = "sync/"
     const val SERVER = "sync-server/"
+    const val LOCAL_SOURCE = "syncing-your-files/"
 }
 
 /** A problem only whoever runs the server can fix, and the guide section that says how. */

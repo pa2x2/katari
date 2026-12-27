@@ -96,7 +96,10 @@ internal fun UpdatesGroupUiItem(
                 },
             )
         },
-        trailing = if (!selectionMode && items.all { it.downloadAvailable }) {
+        trailing = if (
+            !selectionMode && items.all { it.downloadAvailable } &&
+            items.any { it.downloadStateProvider() != EntryDownloadState.KEPT }
+        ) {
             {
                 val differentReasons = stringResource(MR.strings.download_failed_for_different_reasons)
                 EntryChapterDownloadIndicator(
@@ -107,7 +110,7 @@ internal fun UpdatesGroupUiItem(
                     downloadedShareProvider = {
                         val states = items.map { it.downloadStateProvider() }
                         DownloadedShare(
-                            downloaded = states.count { it == EntryDownloadState.DOWNLOADED },
+                            downloaded = states.count(EntryDownloadState::isOnDevice),
                             total = items.size,
                             failed = states.count { it == EntryDownloadState.ERROR },
                         )
@@ -125,7 +128,7 @@ internal fun UpdatesGroupUiItem(
                                 it.downloadStateProvider() == EntryDownloadState.ERROR
                             }
                             ChapterDownloadAction.START_NOW -> items.filter {
-                                it.downloadStateProvider() != EntryDownloadState.DOWNLOADED
+                                !it.downloadStateProvider().isOnDevice
                             }
                             ChapterDownloadAction.DELETE -> items.filter {
                                 it.downloadStateProvider() == EntryDownloadState.DOWNLOADED
@@ -147,7 +150,7 @@ internal fun UpdatesGroupUiItem(
 private fun List<UpdatesItem>.groupDownloadState(): EntryDownloadState {
     val states = map { it.downloadStateProvider() }
     return when {
-        states.all { it == EntryDownloadState.DOWNLOADED } -> EntryDownloadState.DOWNLOADED
+        states.all(EntryDownloadState::isOnDevice) -> EntryDownloadState.DOWNLOADED
         EntryDownloadState.DOWNLOADING in states -> EntryDownloadState.DOWNLOADING
         EntryDownloadState.QUEUE in states -> EntryDownloadState.QUEUE
         EntryDownloadState.ERROR in states -> EntryDownloadState.ERROR

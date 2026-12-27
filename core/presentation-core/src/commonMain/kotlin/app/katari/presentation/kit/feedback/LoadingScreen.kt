@@ -87,19 +87,20 @@ fun LoadingScreen(
 
 /**
  * What a [LoadingScreen] waits for, such as the film being opened: its [picture], which gives up height for the words
- * under it in a low window, its title and a line about it.
+ * under it in a low window, its title and a line about it. Leave the picture out where what is being opened has none of
+ * its own, such as a chapter.
  */
 @Composable
 fun LoadingSubject(
     title: String,
     caption: String?,
-    picture: @Composable (Modifier) -> Unit,
+    picture: (@Composable (Modifier) -> Unit)? = null,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        picture(
+        picture?.invoke(
             Modifier
                 .weight(1f, fill = false)
                 .sizeIn(maxWidth = SubjectPictureMaxWidth, maxHeight = SubjectPictureMaxHeight),

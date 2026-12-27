@@ -57,6 +57,9 @@ enum class DownloadIndicatorState {
     QUEUE,
     DOWNLOADING,
     DOWNLOADED,
+
+    /** On this device for good, such as the person's own file: marked as downloaded, without a way to delete it. */
+    KEPT,
     ERROR,
 }
 
@@ -103,7 +106,8 @@ class DownloadIndicatorMenuItem(
  * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
  * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece and
  * waving, while a queued group's pieces stay still. The glyph inside tells what a tap does, as a single chapter's does.
- * A group with some chapters downloaded can delete them from its menu.
+ * A group with some chapters downloaded can delete them from its menu. What stays on the device for good shows as
+ * downloaded and only opens a menu for [menuItems].
  *
  * [downloadProgressProvider] gives 0–100 for the chapter being downloaded, and a single chapter shows a spinner at 0.
  * A group gives the sum over its chapters being downloaded.
@@ -208,10 +212,10 @@ private fun DownloadIndicatorContent(
             menuItems = menuItems,
             onClick = onClick,
         )
-        DownloadIndicatorState.DOWNLOADED -> DownloadedIndicator(
+        DownloadIndicatorState.DOWNLOADED, DownloadIndicatorState.KEPT -> DownloadedIndicator(
             enabled = enabled,
             chapters = downloadedShare?.total ?: 1,
-            deleteText = deleteText,
+            deleteText = deleteText.takeIf { downloadState == DownloadIndicatorState.DOWNLOADED },
             downloadedContentDescription = downloadedContentDescription,
             menuItems = menuItems,
             onClick = onClick,
@@ -443,7 +447,7 @@ private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadP
 private fun DownloadedIndicator(
     enabled: Boolean,
     chapters: Int,
-    deleteText: String,
+    deleteText: String?,
     downloadedContentDescription: String,
     menuItems: List<DownloadIndicatorMenuItem>,
     onClick: (DownloadIndicatorAction) -> Unit,
@@ -453,12 +457,19 @@ private fun DownloadedIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
-            .secondaryClick(enabled) { isMenuExpanded = true }
-            .commonClickable(
-                enabled = enabled,
-                hapticFeedback = LocalHapticFeedback.current,
-                onLongClick = { isMenuExpanded = true },
-                onClick = { isMenuExpanded = true },
+            .then(
+                if (deleteText == null && menuItems.isEmpty()) {
+                    Modifier
+                } else {
+                    Modifier
+                        .secondaryClick(enabled) { isMenuExpanded = true }
+                        .commonClickable(
+                            enabled = enabled,
+                            hapticFeedback = LocalHapticFeedback.current,
+                            onLongClick = { isMenuExpanded = true },
+                            onClick = { isMenuExpanded = true },
+                        )
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -475,14 +486,16 @@ private fun DownloadedIndicator(
         )
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             MenuItems(menuItems, onDismiss = { isMenuExpanded = false })
-            DropdownMenuItem(
-                label = deleteText,
-                onClick = {
-                    onClick(DownloadIndicatorAction.DELETE)
-                    isMenuExpanded = false
-                },
-                icon = MaterialSymbols.Rounded.Delete,
-            )
+            if (deleteText != null) {
+                DropdownMenuItem(
+                    label = deleteText,
+                    onClick = {
+                        onClick(DownloadIndicatorAction.DELETE)
+                        isMenuExpanded = false
+                    },
+                    icon = MaterialSymbols.Rounded.Delete,
+                )
+            }
         }
     }
 }

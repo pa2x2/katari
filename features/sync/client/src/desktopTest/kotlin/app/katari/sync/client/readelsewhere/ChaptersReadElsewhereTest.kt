@@ -3,9 +3,9 @@ package app.katari.sync.client.readelsewhere
 import app.katari.sync.client.RecordExchange
 import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.kind.chapter.ChapterKind
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.rows
 import app.katari.sync.client.showRows
+import app.katari.sync.records.payload.Stamped
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking

@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -25,7 +26,8 @@ class BackupTransfersTest {
             val phone = server.device(account)
             val desktop = server.device(account)
             val backups = server.services.backups
-            val uploaded = runBlocking { backups.upload(account, ByteReadChannel("uploaded")) }.shouldNotBeNull()
+            val uploaded = runBlocking { backups.upload(account, ByteReadChannel("uploaded")) }
+                .shouldBeInstanceOf<BackupOutcome.Added>().backup
             val desktopOld = server.backUp(account, desktop, madeAt = 1, keep = 2)
             val phoneOldest = server.backUp(account, phone, madeAt = 2, keep = 2)
             val phoneOlder = server.backUp(account, phone, madeAt = 3, keep = 2)
@@ -58,12 +60,50 @@ class BackupTransfersTest {
         }
     }
 
+    @Test
+    fun `a backup that doesn't fit leaves the ones before it, and one that fits by what it replaces is taken`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val phone = server.device(account)
+            val old = server.backUp(account, phone, madeAt = 1, keep = 1)
+            server.services.storage.accounts.setStorageLimit(account, old.size + 1)
+
+            server.tryBackUp(account, phone, madeAt = 2, keep = 2) shouldBe BackupOutcome.StorageFull
+            server.services.backups.list(account).map { it.id } shouldBe listOf(old.id)
+
+            val new = server.backUp(account, phone, madeAt = 3, keep = 1)
+            server.services.backups.list(account).map { it.id } shouldBe listOf(new.id)
+        }
+    }
+
+    @Test
+    fun `a backup cut off midway leaves the one it would have replaced`(@TempDir dataDirectory: Path) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val phone = server.device(account)
+            val whole = server.backUp(account, phone, madeAt = 1, keep = 1)
+
+            server.tryBackUp(account, phone, madeAt = 2, keep = 1, announcedBytes = 100) shouldBe BackupOutcome.CutOff
+            server.services.backups.list(account).map { it.id } shouldBe listOf(whole.id)
+        }
+    }
+
     private fun TestServer.backUp(
         account: Long,
         device: TestServer.LinkedTestDevice,
         madeAt: Long,
         keep: Int,
-    ): AccountBackup = runBlocking {
+    ): AccountBackup = tryBackUp(account, device, madeAt, keep).shouldBeInstanceOf<BackupOutcome.Added>().backup
+
+    private fun TestServer.tryBackUp(
+        account: Long,
+        device: TestServer.LinkedTestDevice,
+        madeAt: Long,
+        keep: Int,
+        announcedBytes: Long? = null,
+    ): BackupOutcome = runBlocking {
         services.backups.add(
             accountId = account,
             device = device.device.id,
@@ -71,7 +111,8 @@ class BackupTransfersTest {
             madeAtMillis = madeAt,
             profiles = 1,
             keep = keep,
+            announcedBytes = announcedBytes,
             bytes = ByteReadChannel("backup $madeAt"),
         )
-    }.shouldNotBeNull()
+    }
 }

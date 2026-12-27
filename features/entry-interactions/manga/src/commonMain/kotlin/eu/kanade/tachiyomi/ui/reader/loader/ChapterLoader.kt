@@ -7,10 +7,15 @@ import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadNeededException
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +31,7 @@ import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.server.ServerFileException
 
 /**
  * Loader used to retrieve the [PageLoader] for a given chapter.
@@ -42,13 +48,20 @@ internal class ChapterLoader(
     private val pageStore: MangaPageStore,
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
     private val appScope: CoroutineScope,
+    /** Null where a chapter that isn't on this device stays away, as for a preview of its pages. */
+    private val arrivals: ChapterArrivals?,
 ) {
 
     /**
      * Assigns the chapter's page loader and loads the its pages. Returns immediately if the chapter
-     * is already loaded. [onStep] hears what the load waits on, from the IO thread.
+     * is already loaded. [consent] decides whether a chapter that has to be downloaded first may be where that costs
+     * the person. [onStep] hears what the load waits on, from the IO thread.
      */
-    suspend fun loadChapter(chapter: ReaderChapter, onStep: (ReaderStartupStep) -> Unit = {}) {
+    suspend fun loadChapter(
+        chapter: ReaderChapter,
+        consent: ChapterDownloadConsent,
+        onStep: (ReaderStartupStep) -> Unit = {},
+    ) {
         if (chapterIsReady(chapter)) {
             return
         }
@@ -62,7 +75,7 @@ internal class ChapterLoader(
             logcat { "Loading pages for ${chapter.chapter.name}" }
             var pageLoader: PageLoader? = null
             try {
-                val resolvedLoader = getPageLoader(chapter, onStep)
+                val resolvedLoader = getPageLoader(chapter, consent, onStep)
                 pageLoader = resolvedLoader
                 chapter.pageLoader = resolvedLoader
 
@@ -84,6 +97,17 @@ internal class ChapterLoader(
                 }
                 val failure = when {
                     e is ReaderLoadException -> e
+                    e is ChapterDownloadNeededException -> ReaderLoadException(
+                        message = context.stringResource(e.explanation),
+                        canRetry = true,
+                        cause = e,
+                        neededDownload = e.request,
+                    )
+                    e is ServerFileException -> ReaderLoadException(
+                        message = context.stringResource(e.problem.message),
+                        canRetry = true,
+                        cause = e,
+                    )
                     pageLoader?.isLocal == true -> ReaderLoadException(
                         message = e.message ?: "The local chapter content could not be read.",
                         canRetry = false,
@@ -121,11 +145,20 @@ internal class ChapterLoader(
     /**
      * Returns the page loader to use for this [chapter].
      */
-    private suspend fun getPageLoader(chapter: ReaderChapter, onStep: (ReaderStartupStep) -> Unit): PageLoader {
+    private suspend fun getPageLoader(
+        chapter: ReaderChapter,
+        consent: ChapterDownloadConsent,
+        onStep: (ReaderStartupStep) -> Unit,
+    ): PageLoader {
         val dbChapter = chapter.chapter
         val chapterManga = chapter.manga ?: manga
         val chapterUnifiedSource = sourceManager.getOrStub(chapterManga.source)
         val localSource = chapterUnifiedSource as? LocalSource
+        if (localSource != null) {
+            dbChapter.toDomainChapter()?.toEntryChapter()?.let { file ->
+                arrivals?.await(chapterManga, file, consent) { onStep(ReaderStartupStep.Downloading(it)) }
+            }
+        }
         val isDownloaded = downloadManager.isChapterDownloaded(
             dbChapter.name,
             dbChapter.scanlators.joinedScanlators(),

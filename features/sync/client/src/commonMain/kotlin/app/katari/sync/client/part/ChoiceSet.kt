@@ -8,13 +8,14 @@ import app.katari.sync.client.setting.value.LocalIdPreferences
 
 /**
  * What this device chose to sync, as one snapshot: the data groups, Settings areas and profiles it keeps to itself, the
- * settings and menus' settings it keeps out of a synced area, and the settings it syncs that stay on each device by
- * default.
+ * settings and menus' settings it keeps out of a synced area, and the groups and settings it syncs that stay on each
+ * device by default.
  * [profilesOff] includes the profiles waiting for the person to say whether they come to this device, and
  * [askBeforeNewProfiles] makes every profile this device never had wait so.
  */
 data class ChoiceSet(
     val dataOff: Set<DataGroup> = emptySet(),
+    val dataOn: Set<DataGroup> = emptySet(),
     val areasOff: Set<SettingsArea> = emptySet(),
     val settingsOff: Set<String> = emptySet(),
     val menusOff: Set<MenuSettings> = emptySet(),
@@ -22,7 +23,7 @@ data class ChoiceSet(
     val profilesOff: Set<String> = emptySet(),
     val askBeforeNewProfiles: Boolean = false,
 ) {
-    fun syncs(group: DataGroup): Boolean = group !in dataOff
+    fun syncs(group: DataGroup): Boolean = if (group.offAtFirst) group in dataOn else group !in dataOff
 
     fun syncs(area: SettingsArea): Boolean = area.followsData?.let(::syncs) ?: (area !in areasOff)
 

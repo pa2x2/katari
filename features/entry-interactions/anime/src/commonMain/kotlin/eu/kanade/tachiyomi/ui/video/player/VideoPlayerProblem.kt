@@ -21,6 +21,7 @@ internal data class VideoPlayerProblem(
     val missingSource: ViewedMissingSource? = null,
     /** What the source says about the failure in words meant for the viewer, shown in place of the cause's own. */
     val sourceMessage: String? = null,
+    val explanation: StringResource = cause.explanation,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the
@@ -58,6 +59,11 @@ internal data class VideoPlayerProblem(
             MR.strings.anime_problem_unplayable_explanation,
             switchHelps = true,
         ),
+        NotDownloaded(
+            MR.strings.anime_problem_not_downloaded,
+            MR.strings.local_file_not_here,
+            offersWebView = false,
+        ),
         NotFound(MR.strings.episode_not_found, MR.strings.anime_problem_not_found_explanation),
         NotOffered(
             MR.strings.not_offered_for_episode,
@@ -86,6 +92,8 @@ internal fun ResolveVideoStream.Reason.toProblem(): VideoPlayerProblem = when (t
     ResolveVideoStream.Reason.TorrentOnly -> VideoPlayerProblem(VideoPlayerProblem.Cause.TorrentOnly)
     ResolveVideoStream.Reason.OfflineNoDownload -> VideoPlayerProblem(VideoPlayerProblem.Cause.Offline)
     ResolveVideoStream.Reason.PickNotOffered -> VideoPlayerProblem(VideoPlayerProblem.Cause.NotOffered)
+    is ResolveVideoStream.Reason.FileNotHere ->
+        VideoPlayerProblem(VideoPlayerProblem.Cause.NotDownloaded, explanation = explanation)
     is ResolveVideoStream.Reason.StreamFetchFailed -> VideoPlayerProblem(
         cause = generateSequence(cause) { it.cause }.firstNotNullOfOrNull(::networkCause)
             ?: VideoPlayerProblem.Cause.SourceFailed,

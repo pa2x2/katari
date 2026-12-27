@@ -6,6 +6,7 @@ import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.progressIdentity
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadRequest
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -54,6 +55,8 @@ internal sealed interface BookReaderPrepareResult {
         val canRetry: Boolean,
         val sourceChapter: SourceChapter? = null,
         val missingSource: ViewedMissingSource? = null,
+        /** The download the chapter waits for, which the person hasn't agreed to yet. */
+        val neededDownload: ChapterDownloadRequest? = null,
     ) : BookReaderPrepareResult
 }
 
@@ -77,5 +80,7 @@ internal sealed interface BookReaderOpenResult {
         /** Set like [BookReaderPrepareResult.Failure.sourceChapter]. */
         val sourceChapter: SourceChapter? = null,
         val missingSource: ViewedMissingSource? = null,
+        /** The download the chapter waits for, which the person hasn't agreed to yet. */
+        val neededDownload: ChapterDownloadRequest? = null,
     ) : BookReaderOpenResult
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import app.katari.core.common.entry.EntryStatus
 import app.katari.core.common.utils.mutate
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
@@ -48,6 +49,7 @@ import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.entry.ui.library.RemovedMergedEntry
 import app.katari.entry.ui.library.RemovedTitle
 import app.katari.library.search.LibrarySearchMatcher
+import app.katari.localtitle.LocalTitleKey
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileDatabase
@@ -122,7 +124,6 @@ import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.interactor.SetEntryCategories
 import tachiyomi.domain.entry.interactor.SetLibraryPinned
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.library.model.EntryRuleMode
@@ -147,6 +148,7 @@ import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.source.local.server.LocalTitlePlaces
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -191,6 +193,7 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
     private val libraryShuffles: LibraryShuffles,
+    private val localTitlePlaces: LocalTitlePlaces,
 ) : GatedStateViewModel<LibraryViewModel.State>(State(searchQuery = savedState[SEARCH_QUERY_KEY])) {
 
     @AssistedFactory
@@ -447,7 +450,7 @@ class LibraryViewModel(
         val targets = map { item ->
             EntryLibraryFilterTarget(
                 type = item.entry.type,
-                isDownloadedOrLocal = item.isDownloadedOrLocal,
+                isOnDevice = item.isOnDevice,
                 hasUnconsumed = item.unconsumedCount?.let { it > 0 },
                 hasStarted = item.hasStarted,
                 hasBookmarks = item.hasBookmarks,
@@ -557,6 +560,9 @@ class LibraryViewModel(
                     ?: EntryItemOrientation.VERTICAL,
                 isLocal = singleSourceId == LOCAL_SOURCE_ID,
                 downloadCount = item.memberEntries.sumOf { downloadCounts[it.id] ?: 0 },
+                keepsFiles = item.memberEntries.any {
+                    it.source == LOCAL_SOURCE_ID && localTitlePlaces.keepsFiles(LocalTitleKey(it.type, it.url))
+                },
             )
         }
     }

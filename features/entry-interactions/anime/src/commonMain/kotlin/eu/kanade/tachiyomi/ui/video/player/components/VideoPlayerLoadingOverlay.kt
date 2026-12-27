@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.viewer.arrival.text
+import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.navigation.ViewerStandIn
@@ -33,8 +35,14 @@ internal fun VideoPlayerLoadingOverlay(
         LoadingScreen(
             modifier = Modifier.matchParentSize(),
             message = step?.label(),
+            progress = (step as? LoadingStep.Downloading)?.let { { it.arrival.progress.fraction } },
             onMedia = true,
-            action = sourceChoice?.let { choice -> { SourceChoiceButton(choice, style = ButtonStyle.Text) } },
+            action = when {
+                step is LoadingStep.Downloading ->
+                    ({ Button(stringResource(MR.strings.action_cancel), onBack, style = ButtonStyle.Text) })
+                sourceChoice != null -> ({ SourceChoiceButton(sourceChoice, style = ButtonStyle.Text) })
+                else -> null
+            },
         )
         Box(
             modifier = Modifier
@@ -56,6 +64,7 @@ internal fun VideoPlayerLoadingOverlay(
 @Composable
 private fun LoadingStep.label(): String = when (this) {
     is LoadingStep.AskingSource -> stringResource(MR.strings.anime_playback_asking_source, sourceName)
+    is LoadingStep.Downloading -> arrival.text()
     is LoadingStep.Opening ->
         server
             ?.let { stringResource(MR.strings.anime_playback_opening_server, it) }

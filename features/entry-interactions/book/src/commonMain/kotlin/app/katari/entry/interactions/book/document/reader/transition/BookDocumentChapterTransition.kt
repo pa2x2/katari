@@ -10,6 +10,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentChapterLoa
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.arrival.chapterDownloadAction
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.ui.source.SourceFixer
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
@@ -138,6 +139,9 @@ internal fun BookDocumentChapterTransition(
     val missing = (loadState as? BookDocumentChapterLoadState.Failed)?.missingSource?.let {
         missingSourceFix(it, onFixed = { onRetry?.invoke() })
     }
+    val download = (loadState as? BookDocumentChapterLoadState.Failed)?.neededDownload?.let {
+        chapterDownloadAction(it, onDownload = { onRetry?.invoke() })
+    }
     val sharedLoadState = when (loadState) {
         null -> ReaderEntryChildTransitionLoadState.Idle
         BookDocumentChapterLoadState.Loading -> ReaderEntryChildTransitionLoadState.Loading(
@@ -145,7 +149,7 @@ internal fun BookDocumentChapterTransition(
         )
         is BookDocumentChapterLoadState.Failed -> ReaderEntryChildTransitionLoadState.Failed(
             message = missing?.message ?: loadState.message,
-            fix = missing?.action ?: loadState.fix?.let(LocalBookDocumentSourceFixer.current::action),
+            fix = missing?.action ?: download ?: loadState.fix?.let(LocalBookDocumentSourceFixer.current::action),
         )
     }
     val model = when (direction) {
@@ -181,7 +185,7 @@ internal fun BookDocumentChapterTransition(
     }
     ReaderEntryChildTransition(
         model = model,
-        onRetry = onRetry.takeIf { missing == null },
+        onRetry = onRetry.takeIf { missing == null && download == null },
         modifier = modifier,
     )
 }

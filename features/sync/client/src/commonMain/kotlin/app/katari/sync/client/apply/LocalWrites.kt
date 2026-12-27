@@ -6,6 +6,8 @@ import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
 /**
@@ -22,8 +24,17 @@ internal interface LocalWrites {
     val profileDeletion: LocalProfileDeletion
     val migrationRules: MigrationCarryRules
 
+    /** This device, as its account knows it. */
+    val device: DeviceId
+
     /** The profile open on this device, which sync never deletes from under the person. */
     val activeProfileId: Long
+
+    /**
+     * Whether what is applied just came from other devices of an account this one was in step with, so that a deletion
+     * may take files from the person's folders. It may not in a first sync, or as a part is synced again after it was off.
+     */
+    val isArriving: Boolean
 
     suspend fun profileId(uuid: String): Resolved
 
@@ -51,6 +62,25 @@ internal interface LocalWrites {
      * result to the rows. Nothing changes when the record already holds every edit in [payload].
      */
     suspend fun <P : Any> change(kind: SyncedKind<P>, key: String, payload: P)
+
+    /** Deletes the record [key] and what it stands for here as a person's deletion does, unless it is deleted already. */
+    suspend fun <P : Any> delete(kind: SyncedKind<P>, key: String)
+
+    /**
+     * Writes what the account holds of the entry [entryKey] of the local source to its rows, which may have been made
+     * after those records came. Nothing is written while the entry has no row and gets none
+     * ([app.katari.sync.client.kind.entry.EntryKind]).
+     */
+    suspend fun takeIn(entryKey: String)
+
+    /** The title of the local source the entry is; null for an entry of any other source. */
+    suspend fun localTitle(entryId: Long): LocalTitleId?
+
+    /**
+     * Notes that another device changed [title], for the app to take in ([app.katari.sync.client.localsource.news.LocalTitleNews]);
+     * [newFile] is where the file lies that it added, null for any other change.
+     */
+    suspend fun localTitleChanged(title: LocalTitleId, newFile: String? = null)
 
     /** Writes the record [key] to the rows again as this device stores it, such as after its profile came back. */
     suspend fun reapply(key: String)

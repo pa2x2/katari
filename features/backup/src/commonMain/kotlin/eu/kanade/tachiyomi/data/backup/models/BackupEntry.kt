@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup.models
 
+import app.katari.core.common.entry.EntryStatus
 import app.katari.core.common.extensions.JsonObjectEmptyBytes
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
 import eu.kanade.domain.source.language.statedLanguage
@@ -23,7 +24,6 @@ import tachiyomi.data.entry.unlockAtColumn
 import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
 
 @Serializable

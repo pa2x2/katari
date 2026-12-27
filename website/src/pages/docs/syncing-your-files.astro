@@ -1,0 +1,330 @@
+---
+import Callout from "../../guide/Callout.astro";
+import GuidePage from "../../guide/GuidePage.astro";
+import Path from "../../guide/Path.astro";
+import PlatformLabel from "../../guide/PlatformLabel.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+---
+
+<GuidePage
+  manual="docs"
+  slug="syncing-your-files"
+  lead="Put a file on one device, and read or watch it on all of them. Katari copies your files through your sync server."
+>
+  <Task id="send" title="Send your files from a device">
+    <p>
+      Titles in the <a href="/docs/local-source/">Local source</a> stay on the device they are on until you turn this on. Do it on each
+      device that has some, after you <a href="/docs/sync/#sign-in">set up sync</a>:
+    </p>
+    <ol>
+      <li>
+        Open <Path>Settings › Sync</Path> and select <strong>Local source</strong> under <strong>Use this server for</strong>.
+      </li>
+      <li>Turn off the kinds of titles whose files should stay on this device. Your progress in them still syncs.</li>
+      <li>Turn on the switch at the top. Katari sends the titles in your library and shows how much is left.</li>
+    </ol>
+    <p>
+      Titles you add to the library later, and files you add to their folders, are sent by themselves. Sending waits for Wi-Fi, or on
+      Linux for a network that isn't metered, and goes on from where it stopped.
+    </p>
+
+    <Topic id="one-title" title="Send or keep a single title">
+      <p>
+        Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
+        <strong>Keep only on this device</strong>.
+      </p>
+      <p>
+        If the server already has the title, keeping it only on this device deletes it from the server, along with what your other
+        devices downloaded of it.
+      </p>
+      <Callout label="Download it first" tone="warning">
+        <p>
+          Files that only the server has are deleted too, such as those you added in a browser. Katari says how many there are before
+          you confirm.
+        </p>
+      </Callout>
+    </Topic>
+
+    <Topic id="one-kind" title="Stop sending one kind of titles">
+      <p>
+        On the Local source page, turn that kind off. New titles of it stay on the device, and those it sent already stay on the server
+        unless you choose to take them off.
+      </p>
+      <p>
+        Taking them off deletes what your other devices downloaded of them. Titles you set to <strong>Keep on the server</strong> on
+        this device stay there. If you turn the kind on again, the device sends the others again.
+      </p>
+    </Topic>
+
+    <Topic id="same-title" title="Two devices have the same title">
+      <p>
+        If its folder has the same name on both, it becomes one title with the files of both. Where two files with the same name differ,
+        the server keeps the first it got, and each device keeps its own.
+      </p>
+      <p>Progress follows the names of the files, so give a chapter's file the same name on every device.</p>
+    </Topic>
+
+    <Topic id="changed-files" title="Send a file you just added or changed">
+      <p>
+        Open the title and refresh it. Without that, Katari finds what changed in its folder within a few hours.
+      </p>
+    </Topic>
+
+    <Topic id="missing-files" title="You delete a file or remove a card">
+      <p>The server keeps what it has. To have it gone there too, <a href="#delete">delete the title from the server</a>.</p>
+    </Topic>
+
+    <Topic id="not-sent" title="Some files aren't sent">
+      <p>
+        The Local source page says how many. Either they are too large for the server, or your storage there is full. Whoever runs the
+        server can change <a href="/docs/sync-server/#settings">the largest file it takes</a> and
+        <a href="/docs/sync-server/#storage-limit">how much you can store</a>.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="open" title="Open a title from another device">
+    <ol>
+      <li>Turn on <strong>Local source</strong> on the Sync page of this device too.</li>
+      <li>Open <strong>Local source</strong> in <Path>Browse › Sources</Path>. Titles that are only on the server have a cloud on their cover, or <strong>New</strong> at first.</li>
+      <li>Open a title and select a chapter. It downloads, then opens.</li>
+    </ol>
+    <p>
+      The next chapter downloads while you read. On mobile data, or on Linux on a metered network, Katari asks first.
+    </p>
+    <p>
+      A title joins this device's library when you add it here, or <a href="#library-in-browser">in a browser</a>. New chapters then show in <strong>Updates</strong> as they reach
+      the server.
+    </p>
+
+    <Topic id="add-several" title="Add several titles at once">
+      <ol>
+        <li>In Local source, press and hold a title, or right-click it on Linux, and choose <strong>Select</strong>.</li>
+        <li>Select the others, then <strong>Add to library</strong>.</li>
+      </ol>
+    </Topic>
+
+    <Topic id="places" title="See which chapters are on this device">
+      <p>Each chapter says it under its name:</p>
+      <table class="terms">
+        <thead>
+          <tr><th>It says</th> <th>What that means</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>On this device</strong></td> <td>It opens without the server.</td></tr>
+          <tr><td><strong>On the server</strong></td> <td>It downloads when you open it.</td></tr>
+          <tr>
+            <td>Another device <strong>is still sending it</strong></td>
+            <td>Leave Katari open there, on Wi-Fi, until it has.</td>
+          </tr>
+          <tr>
+            <td><strong>The server has another version</strong></td>
+            <td>
+              Your own file here differs from the server's. This device opens its own. To have the server's instead, delete yours from
+              the title's folder, then download the chapter.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="on-the-web" title="Add or change a title in a browser">
+    <p>The server's web page takes files from any computer, also one without Katari:</p>
+    <ol>
+      <li>
+        Sign in and open <strong>Local source</strong>. It lists your titles, how much space each takes and which devices have it in
+        their library.
+      </li>
+      <li>
+        Select <strong>Add a title</strong> and drop its files, or its whole folder, on the page. They are sorted by their names, as in a
+        <a href="/docs/local-source/#folder">folder on a device</a>.
+      </li>
+      <li>Correct what the files don't say, such as the title, its cover or the order of the chapters.</li>
+      <li>Under <strong>Add to library on</strong>, turn on the devices whose library it should join.</li>
+      <li>
+        Select <strong>Add title</strong>. If files are still being sent, leave the page open: it saves the title once the server has
+        them.
+      </li>
+    </ol>
+    <p>
+      Your other devices show the title in <strong>Local source</strong>. To change it later, select its name in the list on the web
+      page. Your devices take the changes over when you select <strong>Save</strong>.
+    </p>
+    <p>
+      If the files are on the server's machine already, its admin can <a href="/docs/sync-server/#import">import them there</a> instead.
+    </p>
+
+    <Topic id="library-in-browser" title="Choose which devices have it in their library">
+      <p>
+        On the title's page, <strong>In library on</strong> lists your devices. Turn one on or off, then select <strong>Save</strong>. A
+        device that isn't connected follows when it next syncs.
+      </p>
+      <p>
+        If you have several profiles or categories, you can also pick the ones the title joins. Taking it out of a library deletes neither
+        its files nor your progress.
+      </p>
+      <p>
+        If a device says <strong>Local source is off there</strong>, turn it on in <Path>Settings › Sync</Path> on that device. One that
+        says <strong>Adds every title by itself</strong> <a href="#everything-library">keeps everything</a>.
+      </p>
+    </Topic>
+
+    <Topic id="chapters-in-browser" title="Change its chapters">
+      <table class="terms">
+        <thead>
+          <tr><th>To do this</th> <th>Do that on the title's page</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Put them in another order</td>
+            <td>Drag a chapter by the dots before it, or select the dots and press <kbd>↑</kbd> or <kbd>↓</kbd>.</td>
+          </tr>
+          <tr>
+            <td>Set a chapter's name, number, part, date or summary</td>
+            <td>Select the chapter.</td>
+          </tr>
+          <tr>
+            <td>Add subtitles or audio to an episode</td>
+            <td>Select the episode, then <strong>Add a track…</strong></td>
+          </tr>
+          <tr>
+            <td>Number several, move them to a part or delete them</td>
+            <td>Tick them, then select what to do above the list.</td>
+          </tr>
+          <tr>
+            <td>Use a file that is in no chapter</td>
+            <td>Find it under <strong>Not placed yet</strong>, which says what it can be used for.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="written-details" title="You have a details.json already">
+      <p>
+        Drop it with the other files, and the page takes over all it says. What you set on the page is kept as a
+        <a href="/docs/local-source/#details-file">details.json</a> as well, which devices that have the title's files put in its folder.
+      </p>
+    </Topic>
+
+    <Topic id="changed-on-device" title="“Changed meanwhile”">
+      <p>
+        One of your devices, or another browser tab, changed the title while you had it open. Select <strong>Cancel</strong> and open the
+        title again to see that. <strong>Save anyway</strong> replaces it with yours.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="offline" title="Have files ready before you go offline">
+    <p>Use the download button of a chapter or the title, as with any source. To have files come without asking for each:</p>
+    <table class="terms">
+      <thead>
+        <tr><th>To have here</th> <th>Do this</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>All of one title</td>
+          <td>Open it and select <strong>⋮</strong>, then <strong>Keep all files on this device</strong>.</td>
+        </tr>
+        <tr>
+          <td>Only new chapters</td>
+          <td>Set up <a href="/docs/downloads/#new-chapters">Download new items</a>, for all titles or some.</td>
+        </tr>
+        <tr>
+          <td>Everything on the server</td>
+          <td>
+            Open <Path>Settings › Sync › Local source</Path> and turn on <strong>Keep everything on this device</strong>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Whatever is added to those titles later downloads too. While downloads are set to wait for Wi-Fi, or on Linux for an unmetered
+      network, these wait as well.
+    </p>
+
+    <Topic id="everything-library" title="Titles you didn't add are in your library">
+      <p>
+        A device that keeps everything also adds every title to its library. Remove those you don't want there: they stay out, and their
+        files stay on the device.
+      </p>
+    </Topic>
+
+    <Topic id="free-space" title="Free the space again">
+      <p>
+        To delete one download, select the button of the chapter, then <strong>Delete download</strong>. To delete them all, open
+        <Path>Settings › Sync › Local source</Path> and select <strong>Free up space</strong>. The server keeps the files, so you can
+        download them again.
+      </p>
+      <p>Files you put on this device yourself, and those of titles that keep all their files here, aren't deleted.</p>
+    </Topic>
+  </Task>
+
+  <Task id="delete" title="Delete a title from the server">
+    <ol>
+      <li>
+        Open the title and select <strong>⋮</strong>, then <strong>Delete from server</strong>. Katari lists what each device has of the
+        title, and what becomes of it.
+      </li>
+      <li>Select <strong>Delete</strong>.</li>
+    </ol>
+    <p>
+      Devices delete what they downloaded, and keep the files you put there yourself. A device that is off deletes its downloads when it
+      next syncs. Where nothing of the title is left, it leaves the library too.
+    </p>
+    <p>
+      Or do it in a browser: on the server's web page, open <strong>Local source</strong> and select <strong>⋮</strong> beside the title.
+      <strong>Delete…</strong> there asks the same.
+    </p>
+
+    <Topic id="delete-everywhere" title="Delete the files on all your devices too">
+      <Callout label="Leaves no copy" tone="warning">
+        <p>This also deletes the files you put on your devices yourself. It can't be undone.</p>
+      </Callout>
+      <p>
+        When Katari or the web page asks whether to delete the title, turn on <strong>Also delete the files devices added</strong>, then select
+        <strong>Delete everywhere</strong>.
+      </p>
+      <p>
+        A device keeps files that were added or changed there and not sent yet. One where <strong>Local source</strong> is off on the
+        Sync page keeps everything.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="fails" title="A chapter doesn't download">
+    <p>Katari says why where the chapter would open. <strong>Retry</strong> goes on from where the download stopped.</p>
+    <table class="terms">
+      <thead>
+        <tr><th>It says</th> <th>What to do</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>The sync server can’t be reached now</strong></td>
+          <td>Check your connection, and whether the server is running.</td>
+        </tr>
+        <tr>
+          <td><strong>Another device is still sending this file</strong></td>
+          <td>Leave Katari open on that device, on Wi-Fi, then try again.</td>
+        </tr>
+        <tr>
+          <td><strong>The server doesn’t have this file any more</strong></td>
+          <td>Refresh the title. The file was deleted, or replaced by another.</td>
+        </tr>
+        <tr>
+          <td><strong>There isn’t enough free space</strong></td>
+          <td>Free some space on this device, then try again.</td>
+        </tr>
+        <tr>
+          <td><strong>The storage folder can’t be written to now</strong></td>
+          <td>Reconnect the card or drive it is on, or <a href="/docs/backups-and-storage/#storage-folder">choose another folder</a>.</td>
+        </tr>
+        <tr>
+          <td><strong>This device can’t keep names with : ? *</strong> and others <PlatformLabel platform="Android" /></td>
+          <td>Rename the file or folder on the device where you added it.</td>
+        </tr>
+      </tbody>
+    </table>
+  </Task>
+</GuidePage>

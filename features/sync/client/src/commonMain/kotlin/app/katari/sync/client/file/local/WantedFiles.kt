@@ -1,7 +1,7 @@
 package app.katari.sync.client.file.local
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.sync.client.payload.SyncedFile
+import app.katari.sync.records.payload.SyncedFile
 import tachiyomi.data.Database
 
 /**

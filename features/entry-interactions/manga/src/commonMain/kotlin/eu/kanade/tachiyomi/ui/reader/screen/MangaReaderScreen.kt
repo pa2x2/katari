@@ -35,6 +35,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.rememberChildUnlocking
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadDialog
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.ui.downloads.DeleteDownloadResultsDialog
 import app.katari.entry.ui.downloads.DownloadResultWording
@@ -122,7 +123,12 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     }
     when (val startup = state.startupState) {
         is ReaderStartupState.Loading -> {
-            ReaderStartupLoadingScreen(startup.step)
+            ReaderStartupLoadingScreen(startup.step, host.onClose)
+            ChapterDownloadDialog(
+                viewModel.downloadQuestion,
+                MR.strings.download_chapter_question,
+                onCancel = host.onClose,
+            )
             return
         }
         is ReaderStartupState.Failed -> {
@@ -138,6 +144,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         ReaderStartupState.Ready -> Unit
     }
     val settings = viewModel.settingsBindings.collectAsState().value ?: return
+    ChapterDownloadDialog(viewModel.downloadQuestion, MR.strings.download_chapter_question)
     MissingModelsMessage(viewModel.pageEnhancement, messages)
     HeldPagesMessage(viewModel.pageEnhancement, messages)
     val effectiveReadingMode by viewModel.effectiveReadingMode.collectAsState()

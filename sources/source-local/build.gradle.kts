@@ -24,32 +24,17 @@ kotlin {
         api(projects.core.archive)
         api(projects.core.pdf)
         api(projects.core.common)
+        api(projects.sources.localTitle)
+        implementation(projects.sources.localTitleInside)
 
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
+        implementation(projects.core.metro)
         implementation(projects.core.platform)
-        implementation(projects.features.language.api)
-
-        // Move ChapterRecognition to separate module?
         implementation(projects.core.domain)
 
         implementation(libs.kotlinx.datetime)
         implementation(libs.kotlinx.serialization.json)
-        implementation(libs.xmlutil.serialization)
-        implementation(libs.jsoup)
-    }
-
-    sourceSets {
-        androidMain {
-            dependencies {
-                implementation(libs.xmlutil.core)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                implementation(libs.xmlutil.core.multiplatform)
-            }
-        }
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)

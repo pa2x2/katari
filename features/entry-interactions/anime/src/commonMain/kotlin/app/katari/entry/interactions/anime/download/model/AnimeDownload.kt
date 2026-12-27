@@ -35,6 +35,11 @@ internal data class AnimeDownload(
             _statusFlow.value = status
         }
 
+    /** For one that leaves the queue: unless it has come, nothing of it is left to show, whether it failed or not. */
+    fun markCancelled() {
+        if (status != State.DOWNLOADED) status = State.NOT_DOWNLOADED
+    }
+
     @Transient
     private val _progressFlow = MutableStateFlow(0)
 

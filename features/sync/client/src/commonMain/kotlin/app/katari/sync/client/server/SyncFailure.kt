@@ -61,6 +61,12 @@ sealed interface Refusal {
     /** The username or password of a new account breaks the server's rules, which the app checks before sending. */
     data object CredentialsBreakRules : Refusal
 
+    /** Larger than the server takes any file. */
+    data object FileTooLarge : Refusal
+
+    /** It doesn't fit in what an admin lets the account store. */
+    data object StorageFull : Refusal
+
     /** The server holds nothing to check the device's position against any more; it resyncs, keeping deletions out. */
     data object PositionExpired : Refusal
 
@@ -85,6 +91,8 @@ private fun refusalOf(error: SyncError): Refusal = when (error.code) {
     SyncErrorCode.CREDENTIALS_BREAK_RULES -> Refusal.CredentialsBreakRules
     SyncErrorCode.CURSOR_EXPIRED -> Refusal.PositionExpired
     SyncErrorCode.CURSOR_UNKNOWN -> Refusal.PositionUnknown
+    SyncErrorCode.FILE_TOO_LARGE -> Refusal.FileTooLarge
+    SyncErrorCode.STORAGE_FULL -> Refusal.StorageFull
     // A server that sends no range refuses every version this app speaks, so it is the one behind.
     SyncErrorCode.PROTOCOL_VERSION_UNSUPPORTED -> Refusal.Incompatible(
         error.supportedVersions?.compatibilityOf(SyncProtocolVersion.CURRENT) ?: ProtocolCompatibility.SERVER_TOO_OLD,

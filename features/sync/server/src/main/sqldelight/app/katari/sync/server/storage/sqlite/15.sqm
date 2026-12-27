@@ -1,0 +1,65 @@
+-- An admin can limit how much an account stores, which is added up as it changes.
+ALTER TABLE accounts ADD COLUMN storage_limit INTEGER;
+ALTER TABLE accounts ADD COLUMN stored_bytes INTEGER NOT NULL DEFAULT 0;
+
+UPDATE accounts SET stored_bytes =
+    (SELECT coalesce(sum(length(r.payload)), 0) FROM records r WHERE r.account_id = accounts._id)
+        + (SELECT coalesce(sum(f.size), 0) FROM stored_files f WHERE f.account_id = accounts._id)
+        + (SELECT coalesce(sum(b.size), 0) FROM backups b WHERE b.account_id = accounts._id);
+
+CREATE TRIGGER records_stored AFTER INSERT ON records
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + length(new.payload) WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER records_replaced AFTER UPDATE OF payload ON records
+WHEN length(new.payload) != length(old.payload)
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + length(new.payload) - length(old.payload)
+    WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER records_dropped AFTER DELETE ON records
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - length(old.payload) WHERE _id = old.account_id;
+END;
+
+CREATE TRIGGER files_stored AFTER INSERT ON stored_files
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER files_replaced AFTER UPDATE OF size ON stored_files
+WHEN new.size != old.size
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size - old.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER files_dropped AFTER DELETE ON stored_files
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - old.size WHERE _id = old.account_id;
+END;
+
+CREATE TRIGGER backups_stored AFTER INSERT ON backups
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER backups_dropped AFTER DELETE ON backups
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - old.size WHERE _id = old.account_id;
+END;
+
+DROP VIEW account_summaries;
+
+CREATE VIEW account_summaries AS
+SELECT
+    a._id,
+    a.username,
+    a.is_admin,
+    a.is_disabled,
+    (SELECT count(*) FROM devices d WHERE d.account_id = a._id AND d.is_revoked = 0) AS devices,
+    (SELECT max(d.last_seen_at) FROM devices d WHERE d.account_id = a._id) AS last_seen,
+    a.stored_bytes,
+    a.storage_limit
+FROM accounts a;

@@ -17,7 +17,7 @@ version = "1.4.0"
 application {
     applicationName = "katari-sync-server"
     mainClass = "app.katari.sync.server.MainKt"
-    // The SQLite driver loads its native library itself, which Java warns about and will block without this grant.
+    // The SQLite driver and libarchive load native libraries, which Java warns about and will block without this grant.
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
@@ -45,6 +45,10 @@ sqldelight {
 
 dependencies {
     implementation(projects.features.sync.protocol)
+    // The few kinds of records the web page shows and changes; every other record's payload stays unread.
+    implementation(projects.features.sync.records)
+    // The editor of local titles shows what is in the files it is sent, as the apps do.
+    implementation(projects.sources.localTitleInside)
 
     implementation(libs.bundles.ktor.server)
     implementation(libs.kotlinx.coroutines.core)

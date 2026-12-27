@@ -10,7 +10,6 @@ import app.katari.sync.client.kind.setting.ProfileSettings
 import app.katari.sync.client.kind.setting.SharedSettings
 import app.katari.sync.client.kind.setting.SourceSettingKind
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.FieldStamps
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
@@ -21,6 +20,7 @@ import app.katari.sync.client.setting.capture.SettingsCapture
 import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.payload.Tombstone
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable

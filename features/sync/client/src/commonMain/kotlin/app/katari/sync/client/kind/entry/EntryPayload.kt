@@ -2,8 +2,8 @@ package app.katari.sync.client.kind.entry
 
 import app.katari.sync.client.payload.SourceMemo
 import app.katari.sync.client.payload.SourceReference
-import app.katari.sync.client.payload.Stamped
-import app.katari.sync.client.payload.SyncedFile
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.SyncedFile
 import eu.kanade.tachiyomi.source.entry.EntryFact
 import eu.kanade.tachiyomi.source.entry.EntryLink
 import eu.kanade.tachiyomi.source.entry.EntryRating

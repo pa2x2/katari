@@ -6,6 +6,7 @@ import app.katari.sync.protocol.version.ProtocolVersionRange
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.response.respond
 import kotlin.time.Duration
 
 internal suspend fun ApplicationCall.respondRefusal(
@@ -30,6 +31,18 @@ internal suspend fun ApplicationCall.respondThrottled(retryAfter: Duration) {
     )
 }
 
+/**
+ * An upload that doesn't fit in what the account can store. Apps too old to read that refusal are told what they know
+ * best that comes near: that it is too large.
+ */
+internal suspend fun ApplicationCall.respondStorageFull() {
+    if (protocolVersion < SyncErrorCode.STORAGE_FULL.since) {
+        respond(HttpStatusCode.PayloadTooLarge)
+    } else {
+        respondRefusal(SyncErrorCode.STORAGE_FULL)
+    }
+}
+
 private val SyncErrorCode.httpStatus: HttpStatusCode
     get() = when (this) {
         SyncErrorCode.UNAUTHORIZED -> HttpStatusCode.Unauthorized
@@ -40,4 +53,6 @@ private val SyncErrorCode.httpStatus: HttpStatusCode
         SyncErrorCode.USERNAME_TAKEN -> HttpStatusCode.Conflict
         SyncErrorCode.ACCOUNT_DISABLED -> HttpStatusCode.Forbidden
         SyncErrorCode.CREDENTIALS_BREAK_RULES -> HttpStatusCode.UnprocessableEntity
+        SyncErrorCode.FILE_TOO_LARGE -> HttpStatusCode.PayloadTooLarge
+        SyncErrorCode.STORAGE_FULL -> HttpStatusCode.InsufficientStorage
     }

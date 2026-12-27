@@ -18,7 +18,7 @@ sealed interface LocalRead<out P : Any> {
     /** No such row, or none any more. */
     data object Missing : LocalRead<Nothing>
 
-    /** The row exists but never syncs, such as a local-source entry or anything of one. */
+    /** The row exists but never syncs, such as a merge with a local-source entry. */
     data object NotSynced : LocalRead<Nothing>
 }
 

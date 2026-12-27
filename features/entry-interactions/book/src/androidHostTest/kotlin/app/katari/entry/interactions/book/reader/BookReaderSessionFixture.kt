@@ -19,6 +19,7 @@ import app.katari.entry.interactions.book.publication.BookPublicationModel
 import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 import app.katari.entry.interactions.book.publication.BookResource
 import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import eu.kanade.tachiyomi.source.entry.BookResourceCatalog
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
 import eu.kanade.tachiyomi.source.entry.BookSourceResource
@@ -120,11 +121,12 @@ internal abstract class BookReaderSessionFixture {
             mediaSession = mockk(relaxed = true),
             sourceErrors = mockk(relaxed = true),
             missingSources = mockk(),
+            arrivals = mockk(relaxed = true),
             context = mockk(relaxed = true),
         )
 
         return assertIs<BookReaderOpenResult.Success>(
-            factory.open(BookReaderRequest(entry.id, chapter.id), reader.id),
+            factory.open(BookReaderRequest(entry.id, chapter.id), reader.id, ChapterDownloadConsent.NOT_ASKED),
         ).session
     }
 

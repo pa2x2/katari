@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.adapter
 
+import app.katari.core.common.chapter.chapterVolume
+import app.katari.core.common.chapter.chapterVolumeKey
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -63,8 +65,6 @@ import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import tachiyomi.domain.entry.model.chapterVolume
-import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.domain.entry.model.volumeGroups
 import kotlin.coroutines.Continuation
 import kotlin.time.Instant

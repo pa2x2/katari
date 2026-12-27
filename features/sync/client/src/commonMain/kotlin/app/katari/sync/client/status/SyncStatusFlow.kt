@@ -112,14 +112,15 @@ class SyncStatusFlow(
 
     private fun files(): Flow<SyncStatus.Files> = combine(
         pendingFiles.uploads(),
-        pendingFiles.refusedAsTooLarge(),
+        combine(pendingFiles.refusedAsTooLarge(), pendingFiles.waitingForRoom(), ::Pair),
         pendingFiles.downloads(),
         pendingFiles.missingOnServer(),
         fileRule.allows(),
-    ) { uploads, refused, downloads, missing, allowed ->
+    ) { uploads, (refused, waitingForRoom), downloads, missing, allowed ->
         SyncStatus.Files(
             toUpload = uploads,
             refusedAsTooLarge = refused,
+            waitingForRoom = waitingForRoom,
             toDownload = downloads,
             missingOnServer = missing,
             waitingForWifi = !allowed && uploads + downloads > 0,

@@ -11,10 +11,10 @@ import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.upscaler.UpscalerModelKind
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.protocol.file.FileCategory
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -113,6 +113,7 @@ class FileCapture(
             FileCategory.SUBTITLE -> handler.await { episode_added_subtitlesQueries.ids().awaitAsList() }
                 .map { FileOwner.AddedSubtitle(it) }
             FileCategory.UPSCALER -> files.locked { upscalers() }.map { FileOwner.Upscaler(it) }
+            FileCategory.LOCAL_TITLE -> emptyList()
         }
         val queued = synchronized(this) {
             val heard = running?.heard ?: return@synchronized false

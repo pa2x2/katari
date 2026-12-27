@@ -14,6 +14,7 @@ import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.push.PushResponse
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.version.SyncProtocolVersion
+import app.katari.sync.records.RecordFormat
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.device.AuthenticationOutcome
 import app.katari.sync.server.device.Device
@@ -51,7 +52,7 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
         val bytes = content.encodeToByteArray()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()
         runBlocking { services.files.upload(accountId, category, sha256, ByteReadChannel(bytes)) } shouldBe
-            UploadOutcome.Stored
+            UploadOutcome.Received(bytes.size.toLong())
         return FileReference(category, sha256, bytes.size.toLong())
     }
 
@@ -128,6 +129,14 @@ fun record(
     deleted = deleted,
     payload = payload.encodeToByteArray(),
 )
+
+/** A record of a kind the server reads as well. */
+fun <P : Any> record(format: RecordFormat<P>, key: String, payload: P, basedOn: Long = 0) =
+    record(key, basedOn).copy(
+        kind = format.name,
+        payload = format.encode(payload, previous = null),
+        group = format.groupOf(payload).orEmpty(),
+    )
 
 class SettableClock(private var instant: Instant = Instant.fromEpochMilliseconds(1_800_000_000_000)) : Clock {
     val millis: Long

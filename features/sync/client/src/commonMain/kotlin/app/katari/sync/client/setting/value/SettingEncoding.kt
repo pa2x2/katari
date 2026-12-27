@@ -80,7 +80,9 @@ private suspend fun LocalReads.recordOf(
         // The Default category is no record of its own
         key to RecordRef(CategoryKind, CategoryKind.ref(id)).takeIf { id != DEFAULT_CATEGORY_ID }
     }
-    LocalIdPreferences.Target.ENTRY -> entryKey(id)?.let { key -> key to RecordRef(EntryKind, EntryKind.ref(id)) }
+    LocalIdPreferences.Target.ENTRY -> keyOnEveryDevice(id)?.let { key ->
+        key to RecordRef(EntryKind, EntryKind.ref(id))
+    }
 }
 
 /** Stands for a record this device can't name, such as an entry since removed; it matches nothing anywhere. */

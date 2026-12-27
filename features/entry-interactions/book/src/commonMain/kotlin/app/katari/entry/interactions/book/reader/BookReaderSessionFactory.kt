@@ -27,6 +27,9 @@ import app.katari.entry.interactions.book.state.hasPartialBookProgress
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.runtime.usage.waitingOnSource
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadNeededException
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.ArtworkSource
@@ -47,6 +50,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.source.local.server.ServerFileException
 
 internal class BookReaderSessionFactory(
     private val entryRepository: EntryRepository,
@@ -62,21 +66,25 @@ internal class BookReaderSessionFactory(
     private val mediaSession: EntryMediaSessionProcessor,
     private val sourceErrors: SourceErrorMessages,
     private val missingSources: ViewedMissingSources,
+    private val arrivals: ChapterArrivals,
     private val context: PlatformContext,
     private val textRules: () -> List<BookTextRule> = { emptyList() },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
+    /** [consent] decides whether a chapter that isn't here may be downloaded where that costs the person. */
     suspend fun open(
         request: BookReaderRequest,
         processorId: String,
+        consent: ChapterDownloadConsent,
         onProgress: (BookOpeningProgress) -> Unit = {},
     ): BookReaderOpenResult {
-        return when (val prepared = prepare(request, onProgress = onProgress)) {
+        return when (val prepared = prepare(request, consent, onProgress = onProgress)) {
             is BookReaderPrepareResult.Failure -> BookReaderOpenResult.Failure(
                 failure = prepared.failure,
                 canRetry = prepared.canRetry,
                 sourceChapter = prepared.sourceChapter,
                 missingSource = prepared.missingSource,
+                neededDownload = prepared.neededDownload,
             )
             is BookReaderPrepareResult.Success -> openPrepared(prepared.request, processorId, onProgress)
         }
@@ -89,7 +97,9 @@ internal class BookReaderSessionFactory(
     suspend fun openDownloaded(
         request: BookReaderRequest,
         processorId: String,
-    ): OpenedBookReaderSession? = when (val prepared = prepare(request, downloadedOnly = true)) {
+    ): OpenedBookReaderSession? = when (
+        val prepared = prepare(request, ChapterDownloadConsent.NOT_ASKED, downloadedOnly = true)
+    ) {
         is BookReaderPrepareResult.Failure -> null
         is BookReaderPrepareResult.Success ->
             (openPrepared(prepared.request, processorId) as? BookReaderOpenResult.Success)?.session
@@ -97,6 +107,7 @@ internal class BookReaderSessionFactory(
 
     suspend fun prepare(
         request: BookReaderRequest,
+        consent: ChapterDownloadConsent,
         downloadedOnly: Boolean = false,
         onProgress: (BookOpeningProgress) -> Unit = {},
     ): BookReaderPrepareResult {
@@ -141,6 +152,23 @@ internal class BookReaderSessionFactory(
                     missingSource = missing,
                 )
             }
+        try {
+            withContext(Dispatchers.IO) {
+                arrivals.await(owner, chapter, consent) { onProgress(BookOpeningProgress.Arriving(it)) }
+            }
+        } catch (error: ChapterDownloadNeededException) {
+            return BookReaderPrepareResult.Failure(
+                BookFailure(BookFailureReason.CONTENT_UNAVAILABLE, context.stringResource(error.explanation)),
+                canRetry = true,
+                neededDownload = error.request,
+            )
+        } catch (error: ServerFileException) {
+            return prepareFailure(
+                BookFailureReason.CONTENT_UNAVAILABLE,
+                context.stringResource(error.problem.message),
+                canRetry = true,
+            )
+        }
         onProgress(BookOpeningProgress.Requesting)
         val media = try {
             // Sources read responses on the thread they resume on, and the reader prepares from the main thread.

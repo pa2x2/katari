@@ -46,24 +46,21 @@ class RecordPush(
             // with the same key or change id sees.
             val applied = storage.records.appliedChanges(accountId, request.records.map { it.changeId }).toMutableMap()
             val stored = storage.records.sequencesOf(accountId, request.records.map { it.key }).toMutableMap()
-            var sequence = before.sequence
-            var chain = checkNotNull(storage.chainAt(accountId, sequence))
+            val history = HistoryWriter(storage, accountId)
             val written = mutableListOf<RecordEnvelope>()
             val results = request.records.map { record ->
                 applied[record.changeId]?.let { return@map PushResult(record.changeId, PushOutcome.ACCEPTED, it) }
                 val current = stored[record.key] ?: 0
                 if (record.basedOn != current) return@map PushResult(record.changeId, PushOutcome.STALE, current)
-                sequence++
-                chain = HistoryChain.next(chain, sequence, record.key, record.changeId)
                 // Stamped with the device that pushed it, whatever the envelope claims.
-                storage.records.write(accountId, record.copy(device = device.id), sequence, chain, current != 0L)
+                val sequence = history.write(record.copy(device = device.id), replacing = current != 0L)
                 written += record
                 applied[record.changeId] = sequence
                 stored[record.key] = sequence
                 PushResult(record.changeId, PushOutcome.ACCEPTED, sequence)
             }
-            wrote = sequence != before.sequence
-            if (wrote) storage.records.advanceSequenceTo(accountId, sequence)
+            wrote = history.wrote
+            history.finish()
             // Only what this push wrote: a retried change was counted when it was first applied.
             activity.sent(device, written)
             PushResponse(

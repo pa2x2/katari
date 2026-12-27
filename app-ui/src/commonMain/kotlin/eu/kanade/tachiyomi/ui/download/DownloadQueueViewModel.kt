@@ -130,7 +130,7 @@ class DownloadQueueViewModel(
 
     fun moveSeries(item: EntryDownloadQueueItem, moveToTop: Boolean) {
         arranged.value = null
-        downloadRuntime.reorderEntry(item.entryType, item.entryId, moveToTop)
+        downloadRuntime.reorderEntry(item.entryType, item.sourceId, item.entryId, moveToTop)
     }
 
     fun retry(item: EntryDownloadQueueItem) {

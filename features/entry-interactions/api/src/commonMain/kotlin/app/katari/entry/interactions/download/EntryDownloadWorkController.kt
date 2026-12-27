@@ -15,6 +15,9 @@ interface EntryDownloadWorkController {
     /** Restores execution only when the last explicit user intent was to keep downloading. */
     fun resumeIfRequested() = Unit
 
+    /** Ends what [stop] asked for once nothing is queued any more: what is added later isn't what the user stopped. */
+    fun forgetStop()
+
     companion object {
         // Work queued under this name stays queued across app updates, so it never changes
         const val WORK_NAME = "EntryDownloader"

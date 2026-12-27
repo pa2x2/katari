@@ -41,7 +41,8 @@ const DETAILS = `
       "name": "Cast interview",
       "filler": true
     }
-  ]
+  ],
+  "leftOut": ["extras/bloopers.mkv"]
 }
 `;
 ---
@@ -60,6 +61,7 @@ const DETAILS = `
       </li>
     </ol>
     <p>Titles you changed in the last week also show under <strong>Latest</strong>.</p>
+    <p>To have them on your other devices too, <a href="/docs/syncing-your-files/">sync your own files</a>.</p>
 
     <Topic id="comics" title="Comics">
       <pre><code>{`local/
@@ -130,6 +132,10 @@ localanime/
         </li>
         <li>If a title has no chapters or episodes, or a chapter has no pictures, open it. It says what is missing.</li>
         <li>If a name starts with a dot, rename it. Katari ignores such files and folders.</li>
+        <li>
+          If a title says its folder isn't in the storage folder now, put the folder back, or reconnect the card or drive it is on. The title
+          keeps its chapters and your progress until then.
+        </li>
       </ul>
     </Topic>
   </Task>
@@ -243,6 +249,10 @@ localanime/
       the fields you need, then refresh the title. This one has them all:
     </p>
     <Snippet lang="json" file="details.json" code={DETAILS} />
+    <p>
+      With a sync server, you can also <a href="/docs/syncing-your-files/#on-the-web">set all of this in a browser</a>, which writes the
+      file for you.
+    </p>
 
     <Topic id="title-fields" title="Fields of the title">
       <p>All are optional.</p>
@@ -263,13 +273,17 @@ localanime/
           <tr><td><code>cover</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>Its cover. Without it, the picture named <code>cover</code> is used.</td></tr>
           <tr><td><code>background</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The wide picture behind its details. Without it, the picture named <code>background</code> is used.</td></tr>
           <tr><td><code>singleChapter</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, a film or a book in one file opens at once, without its list of chapters.</td></tr>
-          <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Files the list leaves out aren't shown.</td></tr>
+          <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Without <code>leftOut</code>, files the list doesn't have aren't shown.</td></tr>
+          <tr><td><code>leftOut</code></td> <td data-label="Value">List of paths</td> <td>Files that aren't chapters or tracks, though their names say so. With this list, even an empty one, files that no other list has are shown where their names put them.</td></tr>
         </tbody>
       </table>
     </Topic>
 
     <Topic id="chapter-fields" title="Fields of a chapter or episode">
-      <p>All but <code>file</code> are optional.</p>
+      <p>
+        All but <code>file</code> are optional. A comic's chapter keeps the translators and language its
+        <a href="#comic-details">ComicInfo.xml</a> names.
+      </p>
       <table class="terms">
         <thead>
           <tr><th>Field</th> <th>Value</th> <th>What it sets</th></tr>
@@ -320,6 +334,7 @@ localanime/
         If you pick another cover in Katari, it replaces the file listed as <code>cover</code>. A page of a chapter is never replaced, so
         list another picture first.
       </p>
+      <p>A page inside a chapter can be the cover, but shows as it only on devices that have the chapter.</p>
     </Topic>
 
     <Topic id="statuses" title="Statuses">

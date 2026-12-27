@@ -13,16 +13,17 @@ import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.want
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.latest
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.EntryMigrationFingerprint
 
 /**
@@ -89,7 +90,7 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
                     .map { PairedChapter(it.source_chapter_url, it.target_chapter_url) }
                 found(
                     reads,
-                    from = reads.entryKey(operation.source_entry_id),
+                    from = reads.keyOnEveryDevice(operation.source_entry_id),
                     toEntryId = operation.target_entry_id,
                     cause = Replacement.Cause.MIGRATION,
                     parents = listOf(operation.source_entry_id, operation.target_entry_id),
@@ -107,9 +108,10 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
             if (entry == null) {
                 LocalRead.Missing
             } else {
+                val source = SourceReference(entry.id_scheme, entry.external_id)
                 found(
                     reads,
-                    from = reads.entryKey(ref.text(2), entry.id_scheme, entry.external_id, entry.url, entry.type),
+                    from = LocalReads.entryKey(ref.text(2), source, entry.url, entry.type),
                     toEntryId = entry._id,
                     cause = Replacement.Cause.PROFILE_MOVE,
                     parents = listOf(entry._id),
@@ -129,7 +131,7 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
         targetBefore: LibraryState? = null,
         chapters: MigratedChapters? = null,
     ): LocalRead<EntryReplacementPayload> {
-        val to = reads.entryKey(toEntryId)
+        val to = reads.keyOnEveryDevice(toEntryId)
         if (from == null || to == null) return LocalRead.NotSynced
         return LocalRead.Found(
             key = key(from),

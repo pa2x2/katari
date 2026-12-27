@@ -173,7 +173,8 @@ code {
 .tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
 .tab[aria-current="page"] { color: var(--primary); box-shadow: inset 0 -3px 0 var(--primary); }
 
-.account-menu { position: relative; margin-left: auto; }
+.menu-of { position: relative; }
+.account-menu { margin-left: auto; }
 .chip {
   display: flex;
   align-items: center;
@@ -190,6 +191,23 @@ code {
 .chip::after { content: ""; border: 5px solid transparent; border-top-color: var(--on-surface-variant); margin-top: 5px; }
 .chip:hover { background: var(--state-hover); }
 .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* The ⋮ button of a list's row */
+.more-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--on-surface-variant);
+  font-size: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.more-button::-webkit-details-marker { display: none; }
+.more-button::before { content: "⋮"; }
+.more-button:hover { background: var(--state-hover); }
+.more-button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .chip-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar {
   display: flex;
@@ -206,7 +224,8 @@ code {
   position: absolute;
   right: 0;
   top: calc(100% + 4px);
-  z-index: 1;
+  /* Over the head that stays in view while local titles are edited */
+  z-index: 3;
   min-width: 220px;
   max-width: calc(100vw - 32px);
   padding: 8px 0;
@@ -217,7 +236,9 @@ code {
 .menu-head { padding: 8px 16px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--outline-variant); }
 .menu-head b { display: block; font-weight: 500; }
 .menu form { margin: 0; }
-.menu .bt { width: 100%; min-height: 48px; justify-content: flex-start; padding: 0 16px; border-radius: 0; color: var(--on-surface); }
+.menu .bt { width: 100%; min-height: 48px; justify-content: flex-start; padding: 0 16px; border-radius: 0; }
+.menu .bt:not(.danger) { color: var(--on-surface); }
+.row-menu .menu { min-width: 160px; }
 
 /* Page body */
 .body { max-width: 1040px; margin: 0 auto; padding: 16px; }
@@ -391,16 +412,20 @@ code {
 .stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 400; margin-top: 2px; }
 
 /* What an account's storage is made of: its parts' shares in a bar, and a legend sizing each */
-.share { display: block; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0 12px; }
+.share { display: block; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0 12px; background: var(--background); }
+.share:last-child { margin-bottom: 0; }
+.sub.used { margin: 0 0 8px; }
 .share .gap { stroke: var(--surface-container); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .legend { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; }
 .legend .swatch { width: 10px; height: 10px; border-radius: 3px; }
 .legend .num { font-variant-numeric: tabular-nums; text-align: right; }
+.part-used { fill: var(--primary); }
 .part-records { fill: var(--primary); background: var(--primary); }
 .part-cover { fill: var(--tertiary); background: var(--tertiary); }
 .part-font { fill: var(--inverse-primary); background: var(--inverse-primary); }
 .part-subtitle { fill: var(--tertiary-container); background: var(--tertiary-container); }
 .part-upscaler { fill: var(--primary-container); background: var(--primary-container); }
+.part-local_title { fill: var(--on-primary-container); background: var(--on-primary-container); }
 .part-backups { fill: var(--outline); background: var(--outline); }
 
 /* Below every page */
@@ -459,6 +484,40 @@ body:has(.card.center) .foot { text-align: center; }
 .list tr.inactive td { color: var(--on-surface-variant); }
 time[title] { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--outline); }
 
+/* The titles of the local source: each one's cover, what it is, which devices have it, and its menu */
+.titles, .losses { list-style: none; margin: 0; padding: 0; }
+.titles > li { display: flex; align-items: center; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
+.titles > li:first-child { padding-top: 0; }
+.titles > li:last-child { padding-bottom: 0; border-bottom: none; }
+.titles .cover {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+.titles .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.title-text { flex: 1 1 0; min-width: 0; }
+.title-text b { display: block; font-weight: 500; }
+.title-devices { flex: 0 1 auto; max-width: 40%; text-align: right; }
+
+/* What deleting a title takes from where: a row per place, and a checkbox that changes what some of them say */
+.losses li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
+.losses b { font-weight: 500; }
+.losses .goes { color: var(--error); font-weight: 500; }
+.losses .stays { color: var(--on-surface-variant); }
+.dialog .losses + .sub { margin-top: 16px; font-size: 14px; line-height: 20px; }
+.check { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+.check b { display: block; font-weight: 500; }
+.check .sub { display: block; }
+form:not(:has([name="own_files"]:checked)) .own-goes, form:has([name="own_files"]:checked) .own-stays { display: none; }
+
 /* Settings rows: what a control does, and the control */
 .setting {
   display: flex;
@@ -473,6 +532,11 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
 .setting-text { flex: 1 1 240px; }
 .setting-text b { font-weight: 500; display: block; }
 .setting-control form { margin: 0; }
+.amount-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.amount { position: relative; }
+.amount .in { width: 140px; height: 40px; padding-right: 40px; }
+.amount .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--on-surface-variant); pointer-events: none; }
+.amount-form .field-error { width: 0; min-width: 100%; margin: 0; }
 
 /* The Activity page: its filters, a day's heading, each hour a device synced with its kinds under Details */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
@@ -580,5 +644,11 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
   .list .kinds th, .list .kinds td { display: table-cell; font-size: 13px; line-height: 18px; color: var(--on-surface); }
   .list .kinds .num { padding-left: 16px; }
   .list .row-action { width: auto; font-size: 14px; }
+  /* The devices that have a title come under what it is, all beside its cover. */
+  .titles > li { display: grid; grid-template-columns: 40px 1fr 40px; gap: 0 12px; }
+  .titles .cover { grid-row: 1 / 3; }
+  .title-text { align-self: end; }
+  .title-devices { grid-column: 2; grid-row: 2; align-self: start; max-width: none; text-align: left; }
+  .row-menu { grid-column: 3; grid-row: 1 / 3; }
   .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

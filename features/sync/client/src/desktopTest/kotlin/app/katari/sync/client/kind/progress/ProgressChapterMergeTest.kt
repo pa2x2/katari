@@ -1,8 +1,8 @@
 package app.katari.sync.client.kind.progress
 
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.payload.Stamped
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 
 internal class BookReaderHostResolver(
@@ -21,10 +22,11 @@ internal class BookReaderHostResolver(
     suspend fun resolve(
         entryId: Long,
         chapterId: Long,
+        consent: ChapterDownloadConsent,
         onProgress: (BookOpeningProgress) -> Unit = {},
     ): BookReaderHostState {
         val request = BookReaderRequest(entryId, chapterId)
-        val prepared = when (val result = sessionFactory.prepare(request, onProgress = onProgress)) {
+        val prepared = when (val result = sessionFactory.prepare(request, consent, onProgress = onProgress)) {
             is BookReaderPrepareResult.Failure -> {
                 return BookReaderHostState.Unavailable(
                     failure = result.failure,
