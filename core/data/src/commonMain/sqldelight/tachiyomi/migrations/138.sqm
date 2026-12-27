@@ -1,0 +1,27 @@
+-- A title's subtitle look, video quality and chapter list view sync as records of their own, where the first two were in
+-- the record of its player choices and the last in the title's: a device that syncs records those its titles hold, as no
+-- edit, the way its first sync records its rows (app/katari/sync/client/firstsync/ExistingRows.kt).
+INSERT INTO sync_outbox(kind, local_ref, fields, record_key, changed_at, seen_physical, seen_counter)
+SELECT 'entry.subtitle-look', json_array(P.entry_id), 0, NULL, CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER),
+    C.seen_physical, C.seen_counter
+FROM playback_preferences P, sync_clock C, sync_state S
+WHERE C.id = 0 AND S.id = 0 AND S.enabled = 1
+AND coalesce(
+    P.subtitle_offset_x, P.subtitle_offset_y, P.subtitle_text_size, P.subtitle_text_color, P.subtitle_background_color,
+    P.subtitle_background_opacity, P.subtitle_text_edge, P.subtitle_position
+) IS NOT NULL;
+
+INSERT INTO sync_outbox(kind, local_ref, fields, record_key, changed_at, seen_physical, seen_counter)
+SELECT 'entry.player-quality', json_array(P.entry_id), 0, NULL, CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER),
+    C.seen_physical, C.seen_counter
+FROM playback_preferences P, sync_clock C, sync_state S
+WHERE C.id = 0 AND S.id = 0 AND S.enabled = 1
+AND P.player_quality_mode != 'auto';
+
+INSERT INTO sync_outbox(kind, local_ref, fields, record_key, changed_at, seen_physical, seen_counter)
+SELECT 'entry.chapter-view', json_array(T._id), 0, NULL, CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER),
+    C.seen_physical, C.seen_counter
+FROM entries T, sync_clock C, sync_state S
+WHERE C.id = 0 AND S.id = 0 AND S.enabled = 1
+AND T.chapter_flags != 256
+AND EXISTS (SELECT 1 FROM sync_records R WHERE R.kind = 'entry' AND R.local_ref = json_array(T._id));

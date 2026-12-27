@@ -15,6 +15,7 @@ import app.katari.sync.client.capture.CaptureTrigger.Owner
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.file.local.wanted
+import app.katari.sync.client.kind.entrychoice.recordedChapterFlags
 import app.katari.sync.client.kind.localtitle.LOCAL_SOURCE_REFERENCE
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.replacement.StandingReplacement
@@ -40,6 +41,7 @@ import app.katari.sync.records.payload.Stamped
 import eu.kanade.tachiyomi.source.entry.EntryRating
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.model.StubSource
 
 /**
@@ -73,7 +75,6 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 Field(8, "notes"),
                 Field(9, "library_pinned"),
                 Field(10, "viewer"),
-                Field(11, "chapter_flags"),
                 // A move to another profile gives the entry a new key, and so a new record.
                 Field(Field.EVERY, "profile_id"),
             ),
@@ -125,7 +126,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 libraryPinned = previous?.libraryPinned?.takeIf { row.isLocal && !row.favorite }
                     ?: field(9, row.library_pinned, previous?.libraryPinned),
                 viewerFlags = field(10, row.viewer, previous?.viewerFlags),
-                chapterFlags = field(11, row.chapter_flags, previous?.chapterFlags),
+                chapterFlags = previous?.chapterFlags ?: DEFAULT_CHAPTER_FLAGS,
                 customCover = cover?.let { stamps.field(13, it.file, previous?.customCover) }
                     ?: previous?.customCover
                     ?: Stamped(null, Stamped.UNKNOWN_EDIT),
@@ -263,14 +264,14 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         }
         val source = writes.sourceKey(payload.source)
         val queries = writes.database.sync_applyQueries
-        if (payload.source == LOCAL_SOURCE_REFERENCE) return applyLocal(writes, profileId, source, payload)
+        if (payload.source == LOCAL_SOURCE_REFERENCE) return applyLocal(writes, key, profileId, source, payload)
         payload.sourceName?.let { queries.nameSource(source, it) }
         val favorite = payload.favorite.value && writes.database.replacementOf(key) == null
         val pinned = payload.libraryPinned.value && favorite
         val existing = queries.entryId(profileId, source, payload.url, payload.type).awaitAsOneOrNull()
         val details = payload.details
         val entryId = if (existing == null) {
-            insert(writes, profileId, source, payload, favorite, dateAdded = payload.dateAdded.value)
+            insert(writes, key, profileId, source, payload, favorite, dateAdded = payload.dateAdded.value)
         } else {
             if (details != null && queries.entryHoldsPlaceholderDetails(existing).awaitAsOne()) {
                 queries.fillEntryDetails(
@@ -286,7 +287,6 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 notes = payload.notes.value,
                 libraryPinned = pinned,
                 viewer = payload.viewerFlags.value,
-                chapterFlags = payload.chapterFlags.value,
                 entryId = existing,
             )
             existing
@@ -298,6 +298,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
 
     private suspend fun applyLocal(
         writes: LocalWrites,
+        key: String,
         profileId: Long,
         source: Long,
         payload: EntryPayload,
@@ -310,18 +311,20 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 notes = payload.notes.value,
                 libraryPinned = if (payload.libraryPinned.value) 1 else 0,
                 viewer = payload.viewerFlags.value,
-                chapterFlags = payload.chapterFlags.value,
                 entryId = existing,
             )
             return ApplyOutcome.Applied(ref(existing))
         }
         val kept = writes.database.sync_local_sourceQueries.titleExists(payload.type, payload.url).awaitAsOne()
         if (!kept) return ApplyOutcome.Applied(null)
-        return ApplyOutcome.Applied(ref(insert(writes, profileId, source, payload, favorite = false, dateAdded = 0)))
+        return ApplyOutcome.Applied(
+            ref(insert(writes, key, profileId, source, payload, favorite = false, dateAdded = 0)),
+        )
     }
 
     private suspend fun insert(
         writes: LocalWrites,
+        key: String,
         profileId: Long,
         source: Long,
         payload: EntryPayload,
@@ -361,7 +364,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             notes = payload.notes.value,
             libraryPinned = payload.libraryPinned.value && favorite,
             viewer = payload.viewerFlags.value,
-            chapterFlags = payload.chapterFlags.value,
+            chapterFlags = writes.database.recordedChapterFlags(key) ?: Entry.DEFAULT_CHAPTER_FLAGS,
             memo = details?.memo ?: JsonObject.EMPTY,
             updateStrategy = UpdateStrategyColumnAdapter.decode(details?.updateStrategy ?: 0),
         ).awaitAsOne().also { if (details == null) queries.notePlaceholderEntryDetails(it) }
@@ -369,4 +372,5 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
 
     private val NOT_IN_LIBRARY = Stamped(false, Stamped.UNKNOWN_EDIT)
     private val NEVER_ADDED = Stamped(0L, Stamped.UNKNOWN_EDIT)
+    private val DEFAULT_CHAPTER_FLAGS = Stamped(Entry.DEFAULT_CHAPTER_FLAGS, Stamped.UNKNOWN_EDIT)
 }

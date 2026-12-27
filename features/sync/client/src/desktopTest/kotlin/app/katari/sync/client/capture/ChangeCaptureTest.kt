@@ -3,6 +3,7 @@ package app.katari.sync.client.capture
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.kind.SyncKinds
+import app.katari.sync.client.kind.entrychoice.PlayerQualityKind
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.assertions.withClue
@@ -213,9 +214,15 @@ class ChangeCaptureTest {
             expect("theintrodb pick", "entry.theintrodb-pick") {
                 db.media_matchesQueries.upsert(1, "", 5, null, null, "Show", 2020, 1, 1, true, 0)
             }
-            expect("playback preferences", "entry.playback-preferences") {
+            expect(
+                "playback preferences",
+                "entry.playback-preferences",
+                "entry.subtitle-look",
+                "entry.player-quality",
+            ) {
                 db.playback_preferencesQueries.upsertInsert(
-                    1, "dub", null, null, null, null, "auto", null, null, null, null, null, null, null, null, null,
+                    1, "dub", null, null, null, null, "specific_height", 720, null, null, 1.5, null, null, null, null,
+                    null,
                     null, false, null, null, null, null, 0,
                 )
             }
@@ -243,14 +250,14 @@ class ChangeCaptureTest {
                 db.extension_installsQueries.set("eu.kanade.extension.show", installed = true, changedAt = 1000)
                 db.extension_installsQueries.set("eu.kanade.extension.show", installed = false, changedAt = 2000)
             }
-            expect("move to another profile", "entry", "entry.replacement") {
+            expect("move to another profile", "entry", "entry.replacement", "entry.chapter-view") {
                 db.entriesQueries.moveToProfile(destinationProfileId = 2, sourceProfileId = 1, entryId = 2)
             }
             expect("delete categories", "category", "category", "category.membership") {
                 categories.delete(categories.getAll(1).single { it.name == "Before sync" }.id)
                 categories.delete(categories.getAll(1).single { it.name == "Watching" }.id)
             }
-            expect("entry added to the library, with the episode it listed", "entry", "chapter") {
+            expect("entry added to the library, with the episode it listed", "entry", "chapter", "entry.chapter-view") {
                 device.sql("UPDATE entries SET favorite = 1, date_added = 2000 WHERE _id = 4")
             }
             expect("source refresh listing the back catalogue", "chapter") {
@@ -292,8 +299,10 @@ class ChangeCaptureTest {
             expect("entry removed as cache") { db.entriesQueries.deleteById(profileId = 1, entryId = 1) }
 
             val stored = device.pending.next(Long.MAX_VALUE).map { it.kind }
-            // Preferences aren't in the database; their kinds have no triggers
-            stored.toSet() shouldBe SyncKinds.all.filter { it.capture.isNotEmpty() }.map { it.name }.toSet()
+            // Preferences aren't in the database; their kinds have no triggers. A quality picked for a title stays here
+            // with the preferred quality, which each device keeps until told otherwise
+            stored.toSet() shouldBe
+                SyncKinds.all.filter { it.capture.isNotEmpty() && it != PlayerQualityKind }.map { it.name }.toSet()
             withClue("every episode and recap, the new release and the added entry's episode, not the local chapter") {
                 stored.count { it == "chapter" } shouldBe 6
             }

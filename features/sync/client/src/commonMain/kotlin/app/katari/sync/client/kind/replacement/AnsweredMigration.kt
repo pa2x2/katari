@@ -1,6 +1,7 @@
 package app.katari.sync.client.kind.replacement
 
 import app.katari.sync.client.kind.entry.EntryPayload
+import app.katari.sync.client.kind.entrychoice.ChapterViewPayload
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.MigrationLibraryFields
@@ -16,7 +17,6 @@ internal fun EntryPayload.withoutMigration(before: LibraryState, at: HybridTimes
     return copy(
         favorite = favorite.restoredTo(restored.favorite),
         libraryPinned = libraryPinned.restoredTo(restored.libraryPinned),
-        chapterFlags = chapterFlags.restoredTo(restored.chapterFlags),
         dateAdded = dateAdded.restoredTo(restored.dateAdded),
         notes = notes.restoredTo(restored.notes),
     )
@@ -34,10 +34,22 @@ internal fun EntryPayload.withMigrationKept(before: LibraryState, at: HybridTime
     return copy(
         favorite = favorite.keptOver(turnedDown.favorite),
         libraryPinned = libraryPinned.keptOver(turnedDown.libraryPinned),
-        chapterFlags = chapterFlags.keptOver(turnedDown.chapterFlags),
         dateAdded = dateAdded.keptOver(turnedDown.dateAdded),
         notes = notes.keptOver(turnedDown.notes),
     )
+}
+
+/**
+ * The chapter list's display and filters of the entry a migration had migrated to, once an answer kept the migration
+ * ([kept]) or turned it down, by the rules of [withMigrationKept] and [withoutMigration]; null where that leaves them.
+ */
+internal fun ChapterViewPayload.answered(
+    before: LibraryState,
+    kept: Boolean,
+    at: HybridTimestamp,
+): ChapterViewPayload? {
+    if (!before.favorite || flags.value == before.chapterFlags) return null
+    return copy(flags = Stamped(if (kept) flags.value else before.chapterFlags, at))
 }
 
 private fun EntryPayload.libraryFields() =

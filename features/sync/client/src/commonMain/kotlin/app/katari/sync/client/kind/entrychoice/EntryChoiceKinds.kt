@@ -25,7 +25,7 @@ import app.katari.sync.records.RecordKeys
  * A record of one entry's own choice, keyed by the entry's key and [keyParts]: found when the row is and the entry
  * syncs.
  */
-private suspend fun <P : Any, R : Any> SyncedKind<P>.entryChoice(
+internal suspend fun <P : Any, R : Any> SyncedKind<P>.entryChoice(
     reads: LocalReads,
     entryId: Long,
     row: R?,
@@ -41,12 +41,19 @@ private suspend fun <P : Any, R : Any> SyncedKind<P>.entryChoice(
 }
 
 /**
+ * Whether a record holds the row [ref] already. A row that says nothing of its own makes no record, but one whose record
+ * said something has it say that no longer.
+ */
+internal suspend fun SyncedKind<*>.isRecorded(reads: LocalReads, ref: LocalRef): Boolean =
+    reads.database.sync_recordsQueries.getByLocalRef(name, ref.json).awaitAsOneOrNull() != null
+
+/**
  * Inserts, updates of [fields] and deletes of [table] while the row's entry is here, for rows that meet [condition]
  * (of `NEW` or `OLD`). Inserts are
  * captured whatever [condition] says: a table written with `INSERT OR REPLACE` replaces a row that met it with one
  * that may not, and SQLite reports that as an insert alone.
  */
-private fun triggers(
+internal fun triggers(
     table: String,
     ref: List<String>,
     fields: List<Field>,
@@ -561,120 +568,4 @@ object MediaMatchPickKind : SyncedKind<MediaMatchPickPayload>(
     }
 
     override fun entryKeyOf(payload: MediaMatchPickPayload) = payload.entryKey
-}
-
-/** Local ref: `[entry_id]`. */
-object PlaybackPreferencesKind : SyncedKind<PlaybackPreferencesPayload>(
-    "entry.playback-preferences",
-    1,
-    PlaybackPreferencesPayload.serializer(),
-    Absence.TOMBSTONE,
-) {
-    override val dataGroup = DataGroup.TITLE_CHOICES
-
-    override val capture = triggers(
-        "playback_preferences",
-        listOf("entry_id"),
-        listOf(
-            Field(2, "dub_key"),
-            Field(3, "stream_key"),
-            Field(4, "source_quality_key"),
-            Field(5, "subtitle_key"),
-            Field(6, "player_quality_mode"),
-            Field(7, "player_quality_height"),
-            Field(8, "subtitle_offset_x"),
-            Field(9, "subtitle_offset_y"),
-            Field(10, "subtitle_text_size"),
-            Field(11, "subtitle_text_color"),
-            Field(12, "subtitle_background_color"),
-            Field(13, "subtitle_background_opacity"),
-            Field(14, "subtitle_text_edge"),
-            Field(15, "player_engine"),
-            Field(16, "server_key"),
-            Field(17, "subtitle_position"),
-        ),
-    )
-
-    override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<PlaybackPreferencesPayload> {
-        val row = reads.database.sync_local_rowsQueries.playbackPreferencesRow(ref.long(0)).awaitAsOneOrNull()
-        return entryChoice(reads, ref.long(0), row) { entryKey, row, previous, stamps ->
-            PlaybackPreferencesPayload(
-                entryKey = entryKey,
-                dubKey = stamps.field(2, row.dub_key, previous?.dubKey),
-                streamKey = stamps.field(3, row.stream_key, previous?.streamKey),
-                sourceQualityKey = stamps.field(4, row.source_quality_key, previous?.sourceQualityKey),
-                subtitleKey = stamps.field(5, row.subtitle_key, previous?.subtitleKey),
-                playerQualityMode = stamps.field(6, row.player_quality_mode, previous?.playerQualityMode),
-                playerQualityHeight = stamps.field(7, row.player_quality_height, previous?.playerQualityHeight),
-                subtitleOffsetX = stamps.field(8, row.subtitle_offset_x, previous?.subtitleOffsetX),
-                subtitleOffsetY = stamps.field(9, row.subtitle_offset_y, previous?.subtitleOffsetY),
-                subtitleTextSize = stamps.field(10, row.subtitle_text_size, previous?.subtitleTextSize),
-                subtitleTextColor = stamps.field(11, row.subtitle_text_color, previous?.subtitleTextColor),
-                subtitleBackgroundColor = stamps.field(
-                    12,
-                    row.subtitle_background_color,
-                    previous?.subtitleBackgroundColor,
-                ),
-                subtitleBackgroundOpacity = stamps.field(
-                    13,
-                    row.subtitle_background_opacity,
-                    previous?.subtitleBackgroundOpacity,
-                ),
-                subtitleTextEdge = stamps.field(14, row.subtitle_text_edge, previous?.subtitleTextEdge),
-                playerEngine = stamps.field(15, row.player_engine, previous?.playerEngine),
-                serverKey = stamps.field(16, row.server_key, previous?.serverKey),
-                subtitlePosition = stamps.field(17, row.subtitle_position, previous?.subtitlePosition),
-            )
-        }
-    }
-
-    override fun merge(local: PlaybackPreferencesPayload, incoming: PlaybackPreferencesPayload) = local.copy(
-        dubKey = latest(local.dubKey, incoming.dubKey),
-        streamKey = latest(local.streamKey, incoming.streamKey),
-        sourceQualityKey = latest(local.sourceQualityKey, incoming.sourceQualityKey),
-        subtitleKey = latest(local.subtitleKey, incoming.subtitleKey),
-        playerQualityMode = latest(local.playerQualityMode, incoming.playerQualityMode),
-        playerQualityHeight = latest(local.playerQualityHeight, incoming.playerQualityHeight),
-        subtitleOffsetX = latest(local.subtitleOffsetX, incoming.subtitleOffsetX),
-        subtitleOffsetY = latest(local.subtitleOffsetY, incoming.subtitleOffsetY),
-        subtitleTextSize = latest(local.subtitleTextSize, incoming.subtitleTextSize),
-        subtitleTextColor = latest(local.subtitleTextColor, incoming.subtitleTextColor),
-        subtitleBackgroundColor = latest(local.subtitleBackgroundColor, incoming.subtitleBackgroundColor),
-        subtitleBackgroundOpacity = latest(local.subtitleBackgroundOpacity, incoming.subtitleBackgroundOpacity),
-        subtitleTextEdge = latest(local.subtitleTextEdge, incoming.subtitleTextEdge),
-        playerEngine = latest(local.playerEngine, incoming.playerEngine),
-        serverKey = latest(local.serverKey, incoming.serverKey),
-        subtitlePosition = latest(local.subtitlePosition, incoming.subtitlePosition),
-    )
-
-    override suspend fun apply(writes: LocalWrites, key: String, payload: PlaybackPreferencesPayload): ApplyOutcome {
-        val entryId = writes.entryId(payload.entryKey).idOr { return it }
-        writes.database.sync_applyQueries.upsertPlaybackPreferences(
-            entryId = entryId,
-            dubKey = payload.dubKey.value,
-            streamKey = payload.streamKey.value,
-            sourceQualityKey = payload.sourceQualityKey.value,
-            subtitleKey = payload.subtitleKey.value,
-            playerQualityMode = payload.playerQualityMode.value,
-            playerQualityHeight = payload.playerQualityHeight.value,
-            subtitleOffsetX = payload.subtitleOffsetX.value,
-            subtitleOffsetY = payload.subtitleOffsetY.value,
-            subtitleTextSize = payload.subtitleTextSize.value,
-            subtitleTextColor = payload.subtitleTextColor.value,
-            subtitleBackgroundColor = payload.subtitleBackgroundColor.value,
-            subtitleBackgroundOpacity = payload.subtitleBackgroundOpacity.value,
-            subtitleTextEdge = payload.subtitleTextEdge.value,
-            playerEngine = payload.playerEngine.value,
-            serverKey = payload.serverKey.value,
-            subtitlePosition = payload.subtitlePosition.value,
-        )
-        return ApplyOutcome.Applied(LocalRef.of(entryId))
-    }
-
-    override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
-        ref?.let { writes.database.sync_applyQueries.deletePlaybackPreferences(it.long(0)) }
-        return ApplyOutcome.Applied(null)
-    }
-
-    override fun entryKeyOf(payload: PlaybackPreferencesPayload) = payload.entryKey
 }

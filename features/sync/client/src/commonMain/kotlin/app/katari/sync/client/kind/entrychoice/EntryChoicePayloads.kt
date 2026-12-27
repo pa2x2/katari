@@ -113,17 +113,43 @@ data class PlaybackPreferencesPayload(
     @ProtoNumber(3) val streamKey: Stamped<String?>,
     @ProtoNumber(4) val sourceQualityKey: Stamped<String?>,
     @ProtoNumber(5) val subtitleKey: Stamped<String?>,
-    @ProtoNumber(6) val playerQualityMode: Stamped<String>,
-    @ProtoNumber(7) val playerQualityHeight: Stamped<Long?>,
-    @ProtoNumber(8) val subtitleOffsetX: Stamped<Double?>,
-    @ProtoNumber(9) val subtitleOffsetY: Stamped<Double?>,
-    @ProtoNumber(10) val subtitleTextSize: Stamped<Double?>,
-    /** ARGB. */
-    @ProtoNumber(11) val subtitleTextColor: Stamped<Long?>,
-    @ProtoNumber(12) val subtitleBackgroundColor: Stamped<Long?>,
-    @ProtoNumber(13) val subtitleBackgroundOpacity: Stamped<Double?>,
-    @ProtoNumber(14) val subtitleTextEdge: Stamped<String?>,
     @ProtoNumber(15) val playerEngine: Stamped<String?>,
     @ProtoNumber(16) val serverKey: Stamped<String?>,
-    @ProtoNumber(17) val subtitlePosition: Stamped<String?> = Stamped(null, Stamped.UNKNOWN_EDIT),
+)
+
+/** The entry's own subtitle look, every field null while it follows the default look. */
+@Serializable
+data class SubtitleLookPayload(
+    @ProtoNumber(1) val entryKey: String,
+    @ProtoNumber(2) val offsetX: Stamped<Double?>,
+    @ProtoNumber(3) val offsetY: Stamped<Double?>,
+    @ProtoNumber(4) val textSize: Stamped<Double?>,
+    /** ARGB. */
+    @ProtoNumber(5) val textColor: Stamped<Long?>,
+    @ProtoNumber(6) val backgroundColor: Stamped<Long?>,
+    @ProtoNumber(7) val backgroundOpacity: Stamped<Double?>,
+    @ProtoNumber(8) val textEdge: Stamped<String?>,
+    @ProtoNumber(9) val position: Stamped<String?>,
+)
+
+/** The quality the player holds the entry's videos to. */
+@Serializable
+data class PlayerQualityPayload(
+    @ProtoNumber(1) val entryKey: String,
+    @ProtoNumber(2) val quality: Stamped<PlayerQuality>,
+)
+
+@Serializable
+data class PlayerQuality(
+    /** `playback_preferences.player_quality_mode`. */
+    @ProtoNumber(1) val mode: String,
+    @ProtoNumber(2) val height: Long? = null,
+)
+
+/** How the entry's chapter list is filtered, sorted and shown. */
+@Serializable
+data class ChapterViewPayload(
+    @ProtoNumber(1) val entryKey: String,
+    /** `entries.chapter_flags`. */
+    @ProtoNumber(2) val flags: Stamped<Long>,
 )
