@@ -34,11 +34,12 @@ class PartialFiles(private val content: FileContentStore, private val clock: Clo
     // keep the device waiting past its time limit
     private val hashes = ConcurrentHashMap<Path, RunningHash>()
 
-    /** Runs [action], which may block, as the only one working with what has come of [file]. */
-    suspend fun <T> withFile(file: StoredFile, action: (PartialFile) -> T): T {
-        val path = content.partialPathOf(file)
-        return lockOf(path).withLock { withContext(StorageThreads) { action(PartialFile(path)) } }
-    }
+    /**
+     * Runs [action], which may block, as the only one working with what has come of the file at [path], where the
+     * [FileContentStore] has it.
+     */
+    suspend fun <T> withFile(path: Path, action: (PartialFile) -> T): T =
+        lockOf(path).withLock { withContext(StorageThreads) { action(PartialFile(path)) } }
 
     fun forgetAbandoned() {
         val before = clock.now().minus(ABANDONED_AFTER).toEpochMilliseconds()
@@ -60,8 +61,15 @@ class PartialFiles(private val content: FileContentStore, private val clock: Clo
     inner class PartialFile internal constructor(val path: Path) {
         val length: Long get() = if (path.exists()) path.fileSize() else 0
 
-        /** Adds [part], a file this may take away, to the end. */
-        fun append(part: Path) {
+        /**
+         * Adds [part], a file this may take away, if it starts at [offset] where the file has got to. The [size] of
+         * the whole tells an empty file from an empty part, which only asks how far it got.
+         */
+        fun take(part: Path, offset: Long, size: Long) {
+            if (offset == length && (part.fileSize() > 0 || size == 0L)) append(part)
+        }
+
+        private fun append(part: Path) {
             if (path.exists()) {
                 path.outputStream(StandardOpenOption.APPEND).use { out -> part.inputStream().use { it.copyTo(out) } }
             } else {

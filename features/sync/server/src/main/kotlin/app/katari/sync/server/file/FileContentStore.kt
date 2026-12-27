@@ -42,6 +42,11 @@ class FileContentStore(dataDirectory: Path) {
         .resolve(file.accountId.toString())
         .resolve("${file.category.folder}-${file.sha256}")
 
+    /** Of a file that has no name of its own until all of it came ([UnnamedUploads]). */
+    fun partialPathOf(accountId: Long, uploadId: String): Path = partialFiles
+        .resolve(accountId.toString())
+        .resolve("upload-$uploadId")
+
     fun partialPaths(): List<Path> =
         if (partialFiles.exists()) partialFiles.walk().toList() else emptyList()
 

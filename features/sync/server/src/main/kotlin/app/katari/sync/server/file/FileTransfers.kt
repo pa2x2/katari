@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 import java.nio.file.Path
 import java.security.MessageDigest
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.fileSize
+import kotlin.io.path.writeBytes
 import kotlin.time.Clock
 
 /**
@@ -66,7 +66,7 @@ class FileTransfers(
             receiveUpload(bytes, part, SyncHttp.MAX_PART_BYTES) ?: return UploadOutcome.TooLarge
             if (size > maxFileBytes) return UploadOutcome.TooLarge
             val file = StoredFile(accountId, category, sha256)
-            return partials.withFile(file) { partial -> take(file, partial, part, offset, size) }
+            return partials.withFile(content.partialPathOf(file)) { partial -> take(file, partial, part, offset, size) }
         } finally {
             part.deleteIfExists()
         }
@@ -81,9 +81,7 @@ class FileTransfers(
     ): UploadOutcome {
         if (storage.transaction { has(file) }) return UploadOutcome.Received(size)
         if (!storage.read { hasRoom(file, size) }) return UploadOutcome.StorageFull
-        if (offset != partial.length) return UploadOutcome.Received(partial.length)
-        if (part.fileSize() == 0L && size > 0) return UploadOutcome.Received(offset)
-        partial.append(part)
+        partial.take(part, offset, size)
         val received = partial.length
         if (received < size) return UploadOutcome.Received(received)
         val outcome = if (received == size && partial.sha256() == file.sha256) {
@@ -95,12 +93,27 @@ class FileTransfers(
         return outcome
     }
 
+    /** Those of [files] the account doesn't have; the others count as claimed. */
+    fun missing(files: Collection<StoredFile>): List<StoredFile> = storage.transaction { files.filterNot(::has) }
+
+    /** Keeps [bytes] as a file of the account; null when it doesn't fit in what the account can store. */
+    fun keep(accountId: Long, category: FileCategory, bytes: ByteArray): StoredFile? {
+        val file = StoredFile(accountId, category, MessageDigest.getInstance("SHA-256").digest(bytes).toHexString())
+        val upload = content.newUpload()
+        try {
+            upload.writeBytes(bytes)
+            return file.takeIf { store(it, upload, bytes.size.toLong()) is UploadOutcome.Received }
+        } finally {
+            upload.deleteIfExists()
+        }
+    }
+
     /** Whether the account has [file], which counts as claiming it. Must run inside a transaction. */
     private fun has(file: StoredFile): Boolean =
         storage.files.claim(file, clock.now().toEpochMilliseconds()) && content.exists(file)
 
-    /** Takes [arrived], checked against its name, as the account's [file] unless it doesn't fit in what it can store. */
-    private fun store(file: StoredFile, arrived: Path, size: Long): UploadOutcome {
+    /** Takes [arrived], which hashes to its name, as the account's [file] unless it doesn't fit in what it can store. */
+    internal fun store(file: StoredFile, arrived: Path, size: Long): UploadOutcome {
         val fits = storage.transaction {
             hasRoom(file, size).also { fits ->
                 if (fits) storage.files.record(file, size, clock.now().toEpochMilliseconds())
@@ -110,6 +123,10 @@ class FileTransfers(
         content.moveIntoPlace(arrived, file)
         return UploadOutcome.Received(size)
     }
+
+    /** Whether [size] bytes more fit in what the account can store. */
+    internal fun hasRoomFor(accountId: Long, size: Long): Boolean =
+        storage.read { storage.accounts.storageLeft(accountId) }.let { left -> left == null || size <= left }
 
     private fun hasRoom(file: StoredFile, size: Long): Boolean {
         val left = storage.accounts.storageLeft(file.accountId) ?: return true

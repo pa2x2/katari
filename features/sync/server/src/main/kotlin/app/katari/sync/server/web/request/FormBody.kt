@@ -16,16 +16,17 @@ private const val MAX_FORM_BYTES = 16L * 1024
 
 internal val FormKey = AttributeKey<Parameters>("WebForm")
 
-/** The POSTed form, read once by [webRequests] to check its token; empty when the body is not a URL-encoded form. */
+/** The sent form, read once by [webRequests] to check its token; empty when the body is not a URL-encoded form. */
 internal val ApplicationCall.form: Parameters
     get() = attributes[FormKey]
 
 /**
- * The form token the POST sent. An upload's body is its file, which [webRequests] doesn't read before checking the
- * token, so an upload form sends it in its address ([uploadForm][app.katari.sync.server.web.page.uploadForm]).
+ * The form token the request sent. A script sends it in a header. An upload's body is its file, which [webRequests]
+ * doesn't read before checking the token, so an upload form sends it in its address
+ * ([uploadForm][app.katari.sync.server.web.page.uploadForm]).
  */
-internal fun ApplicationCall.sentFormToken(form: Parameters): String? =
-    if (request.contentType().match(ContentType.MultiPart.FormData)) {
+internal fun ApplicationCall.sentFormToken(form: Parameters): String? = request.headers[FormTokens.HEADER]
+    ?: if (request.contentType().match(ContentType.MultiPart.FormData)) {
         request.queryParameters[FormTokens.FIELD]
     } else {
         form[FormTokens.FIELD]

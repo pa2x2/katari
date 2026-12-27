@@ -18,20 +18,21 @@ import kotlinx.coroutines.CancellationException
 
 internal const val SETUP_PATH = "/setup"
 
+private val READING = setOf(HttpMethod.Get, HttpMethod.Head)
+
 /**
- * Runs before every web page route, so none can skip it: finds the visitor ([WebVisitor]), refuses any POST whose form
- * token is not the visitor's ([FormTokens]) before its handler runs, shows the setup page in place of every page
- * until the server has its admin account, and answers a route that fails unexpectedly with a page rather than an empty
- * 500.
+ * Runs before every web page route, so none can skip it: finds the visitor ([WebVisitor]), refuses any request to
+ * change something whose form token is not the visitor's ([FormTokens]) before its handler runs, shows the setup page
+ * in place of every page until the server has its admin account, and answers a route that fails unexpectedly with a
+ * page rather than an empty 500.
  */
 internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
     createRouteScopedPlugin("WebRequests") {
         onCall { call ->
-            WebSecurityHeaders.apply(call)
             val visitor = storage { call.findVisitor(services) }
             call.attributes.put(WebVisitorKey, visitor)
-            val isPost = call.request.httpMethod == HttpMethod.Post
-            if (isPost) {
+            val isChange = call.request.httpMethod !in READING
+            if (isChange) {
                 val form = call.readForm()
                 call.attributes.put(FormKey, form)
                 if (!FormTokens.matches(call.sentFormToken(form), visitor.formToken)) {
@@ -39,10 +40,10 @@ internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
                     return@onCall
                 }
             }
-            val settingUp = isPost && call.request.path() == SETUP_PATH
+            val settingUp = isChange && call.request.path() == SETUP_PATH
             if (services.firstAdminSetup.setupCode != null && !settingUp) call.respondSetupPage()
         }
-        onCallRespond { call -> WebSecurityHeaders.applyCaching(call) }
+        onCallRespond { call -> WebSecurityHeaders.apply(call) }
         on(CallFailed) { call, cause ->
             // A refusal Ktor answers with its own status (a form too large) and a dropped connection stay as they are.
             if (cause is CancellationException || defaultExceptionStatusCode(cause) != null) return@on

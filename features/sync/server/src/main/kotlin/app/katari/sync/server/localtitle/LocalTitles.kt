@@ -33,6 +33,10 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
     /** The title [key] names; null when the account has none. */
     fun find(accountId: Long, key: String): StoredLocalTitle? = list(accountId).find { it.key == key }
 
+    /** A title of the account that a device would keep in the folder of [id]; storage often takes no two so alike. */
+    internal fun sharingFolder(accountId: Long, id: LocalTitleId): StoredLocalTitle? =
+        list(accountId).find { it.id.type == id.type && it.id.folder.equals(id.folder, ignoreCase = true) }
+
     /** The devices that take the account's local titles; what others said they have isn't theirs to lose. */
     fun devicesTakingPart(accountId: Long): Set<DeviceId> = storage.read {
         payloads(accountId, DeviceChoicesRecords.FORMAT)

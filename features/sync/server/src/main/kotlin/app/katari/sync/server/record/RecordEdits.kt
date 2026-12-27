@@ -1,7 +1,9 @@
 package app.katari.sync.server.record
 
 import app.katari.sync.protocol.clock.HybridLogicalClock
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.records.RecordFormat
 import app.katari.sync.records.payload.Tombstone
@@ -65,6 +67,46 @@ class RecordEdits(
                     group = record.group,
                 ),
                 replacing = true,
+            )
+        }
+
+        /**
+         * Writes the record [key] as [make] has it, given its payload before, null where the account has none, and the
+         * time to stamp what it changes. Nothing is written when it changes nothing. [files] are those the payload
+         * refers to.
+         */
+        fun <P : Any> put(
+            format: RecordFormat<P>,
+            key: String,
+            files: (P) -> List<FileReference>,
+            make: (before: P?, now: HybridTimestamp) -> P,
+        ) {
+            val stored = storage.records.copiesOf(accountId, listOf(key)).firstOrNull()
+            val live = stored?.record?.takeUnless { it.deleted }
+            val before = live?.let { format.decode(it.payload) }
+            val lastEdit = when {
+                before != null -> newestEdit(format.serializer, before)
+                stored != null -> newestEdit(
+                    Tombstone.serializer(),
+                    ProtoBuf.decodeFromByteArray(Tombstone.serializer(), stored.record.payload),
+                )
+                else -> null
+            }
+            val payload = make(before, HybridLogicalClock(page, clock, start = lastEdit).now())
+            if (payload == before) return
+            val _ = history.write(
+                RecordEnvelope(
+                    key = key,
+                    kind = format.name,
+                    kindVersion = format.version,
+                    basedOn = stored?.sequence ?: 0,
+                    changeId = UUID.randomUUID().toString(),
+                    device = page,
+                    payload = format.encode(payload, previous = live?.payload),
+                    files = files(payload),
+                    group = live?.group.orEmpty(),
+                ),
+                replacing = stored != null,
             )
         }
 

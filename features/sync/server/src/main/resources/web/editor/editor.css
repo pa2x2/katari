@@ -1,0 +1,215 @@
+/*
+ * The page a title of the local source is added or edited on. Two columns: what the title says about itself, and its
+ * files. An open chapter takes the place of the first, beside the list of chapters. In a narrow window everything is
+ * one column, and an open chapter a page of its own.
+ */
+body:has(.editor) .body, body:has(.editor) .foot { max-width: 1240px; }
+[hidden] { display: none !important; }
+.ic { display: block; flex: none; width: 24px; height: 24px; fill: currentColor; }
+.editor .card { margin-bottom: 0; }
+
+/* The name and what saves it stay in view, however long the list of chapters is */
+.editor-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-wrap: nowrap;
+  margin: -16px -4px 0;
+  padding: 12px 4px;
+  background: var(--background);
+}
+.editor-heading { flex: 1; min-width: 0; }
+.editor-head h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-head .back { margin: 0; padding: 0; border: none; background: none; color: var(--primary); font: inherit; font-weight: 500; cursor: pointer; }
+.editor-head .card-actions { flex-wrap: nowrap; }
+.editor-heading.of-chapter { display: none; }
+
+.editor-columns, .editor-main { display: grid; gap: 16px; align-items: start; min-width: 0; }
+.editor-columns > *, .editor-main > * { min-width: 0; }
+
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-bottom: 8px; }
+.card-head h2 { flex: 1; margin: 0; white-space: nowrap; }
+.with-icon { gap: 4px; }
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.icon-button .ic { width: 20px; height: 20px; }
+.icon-button:hover { background: var(--state-hover); }
+.icon-button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* Fields */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.pair.wide-first { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.long { height: auto; min-height: 88px; padding: 12px 14px; line-height: 24px; resize: vertical; field-sizing: content; max-height: 60vh; }
+select.in { padding-right: 8px; }
+h3.lbl { font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; height: auto; min-height: 48px; padding: 7px 10px; cursor: text; }
+.chips:focus-within { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
+.chips input { flex: 1; width: 0; min-width: 72px; height: 32px; padding: 0 4px; border: none; outline: none; background: none; color: inherit; font: inherit; }
+.value-chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 8px; padding-left: 10px; background: var(--primary-container); color: var(--on-primary-container); font-size: 14px; font-weight: 500; }
+.value-chip .icon-button { width: 32px; height: 32px; color: inherit; }
+.value-chip .ic { width: 16px; height: 16px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 8px; cursor: pointer; }
+.switch {
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid var(--outline);
+  border-radius: 16px;
+  background: var(--surface-container-high);
+  cursor: pointer;
+}
+.switch::before { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); transition: transform 0.15s; }
+.switch:checked { border-color: var(--primary); background: var(--primary); }
+.switch:checked::before { background: var(--on-primary); transform: translateX(20px) scale(1.5); }
+.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* The cover and the wide picture behind the details, each with its button on it */
+.pictures { display: flex; gap: 12px; height: 176px; }
+.picture { position: relative; display: flex; align-items: flex-end; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--surface-container-high); }
+.picture.cover { flex: none; width: 117px; }
+.picture.background { flex: 1; }
+.picture img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.picture .bt { position: relative; min-height: 32px; margin: 8px; padding: 0 12px; background-color: var(--background); }
+
+/* Files: what the title is, where they are dropped, and how far they have been sent */
+.segments { display: flex; min-width: 0; margin: 0; padding: 0; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
+.segments label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; font-weight: 500; color: var(--on-surface-variant); cursor: pointer; }
+.segments label + label { border-left: 1px solid var(--outline); }
+.segments .ic { width: 20px; height: 20px; }
+.segments input { position: absolute; opacity: 0; }
+.segments label:hover { background: var(--state-hover); }
+.segments label:has(:checked) { background: var(--primary-container); color: var(--on-primary-container); }
+.segments label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: 20px; }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px; border: 1px dashed var(--outline); border-radius: 12px; }
+.drop > .ic { color: var(--primary); }
+.drop.over { border: 2px solid var(--primary); padding: 15px; background: var(--primary-container); color: var(--on-primary-container); }
+.drop-text { flex: 1 1 200px; }
+.drop-heading { font-size: 16px; line-height: 24px; font-weight: 500; }
+#sending { margin-top: 8px; }
+#sending progress { display: block; appearance: none; width: 100%; height: 6px; margin-bottom: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--outline-variant); }
+#sending progress::-webkit-progress-bar { background: var(--outline-variant); }
+#sending progress::-webkit-progress-value { background: var(--primary); }
+#sending progress::-moz-progress-bar { background: var(--primary); }
+#sending .bt { min-height: 32px; }
+
+/* Chapters: each row its checkbox, its handle, what opens it, and where its file is */
+.chapter-list, .unplaced-list, .tracks, .options { list-style: none; margin: 0; padding: 0; }
+.chapter, .part { position: relative; border-bottom: 1px solid var(--outline-variant); }
+.chapter:last-child { border-bottom: none; }
+.part { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0 8px; }
+.part b { font-weight: 500; }
+.chapter { display: flex; align-items: center; min-height: 64px; margin: 0 -8px; padding: 0 8px; }
+.chapter.open, .chapter.selected { background: var(--primary-container); color: var(--on-primary-container); border-radius: 12px; border-bottom-color: transparent; }
+.chapter.open .sub, .chapter.selected .sub, .chapter.open .handle, .chapter.selected .handle { color: inherit; }
+.chapter.moving { opacity: 0.4; }
+.drop-before::before, .drop-after::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; border-radius: 2px; background: var(--primary); z-index: 1; }
+.drop-after::after { top: auto; bottom: -2px; }
+.choose { display: flex; align-items: center; justify-content: center; width: 40px; height: 48px; margin-left: -10px; cursor: pointer; }
+.choose input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.handle { display: flex; align-items: center; justify-content: center; width: 32px; height: 48px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--on-surface-variant); cursor: grab; touch-action: none; }
+.handle .ic { width: 20px; height: 20px; }
+.handle:focus-visible, .chapter-body:focus-visible, .track-body:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.chapter-body { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 8px 8px 8px 0; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.number { flex: none; min-width: 28px; text-align: right; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.unnumbered .number { display: none; }
+.still-picture { flex: none; width: 85px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--surface-container-high); }
+.still-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.chapter-text { min-width: 0; }
+.chapter-text b, .chapter-text .sub { display: block; }
+.chapter-text b, .file-text b, .track-body b, .options b { font-weight: 500; }
+.chapter .tag { flex: none; }
+.state { flex: none; min-width: 32px; margin-left: 12px; text-align: right; color: var(--on-surface-variant); font-size: 13px; font-variant-numeric: tabular-nums; }
+.state.sent { color: var(--tertiary); }
+.state.sent .ic { margin-left: auto; }
+.bad, .state.bad { color: var(--error); }
+.selection, .out-of-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 48px; margin: 0 -8px 8px; padding: 4px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); }
+.selection > span, .out-of-order > span { flex: 1; min-width: 72px; font-weight: 500; }
+.selection .icon-button { color: inherit; }
+.out-of-order { padding-left: 12px; }
+#chapters:has(#selection:not([hidden])) .list-head { display: none; }
+.beside-panel { display: none; }
+
+/* Files nothing shows, the tracks of an episode, and what a dialog has to choose from */
+.tag.alert { background: var(--error-container); color: var(--on-error-container); }
+.unplaced-list > li, .tracks > li { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--outline-variant); }
+.unplaced-list > li:last-child, .tracks > li:last-child { border-bottom: none; }
+.unplaced-list > li { flex-wrap: wrap; padding: 4px 0; }
+.unplaced-list .bt:last-child { margin-right: -12px; }
+.file-text { flex: 1 1 200px; min-width: 0; }
+.track-body { flex: 1; min-width: 0; padding: 8px 0; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.track-body b, .track-body .sub { display: block; }
+.tracks .icon-button { margin-right: -10px; }
+.options { max-height: 60vh; margin: 0 -24px; overflow: auto; }
+.options button { width: 100%; min-height: 48px; padding: 10px 24px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.options button:hover, .options button:focus-visible { outline: none; background: var(--state-hover); }
+.options .sub { display: block; }
+dialog.dialog:not([open]) { display: none; }
+
+/* The open chapter */
+.file-name { margin-top: -8px; }
+.still { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.still .still-picture { width: 142px; height: 80px; border-radius: 8px; }
+.still.empty .still-picture { display: none; }
+#add-track { margin: 4px 0 0 -12px; }
+
+@media (min-width: 600px) {
+  .editor-head { margin-top: -24px; }
+}
+
+@media (min-width: 880px) {
+  .editor-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); }
+  /* The list of the chapters keeps the wide side, and the panel its place while the list scrolls */
+  .chapter-open .editor-columns { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
+  .chapter-open #details, .chapter-open #files, .chapter-open #unplaced { display: none; }
+  .chapter-open .beside-panel { display: inline-flex; }
+  #panel { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; }
+}
+
+@media (max-width: 879px) {
+  .editor-main { display: contents; }
+  #files { order: 1; }
+  #unplaced { order: 2; }
+  #details { order: 3; }
+  #chapters { order: 4; }
+  .chapter-open :is(#details, #files, #unplaced, #chapters), .chapter-open .of-title { display: none; }
+  .chapter-open .of-chapter { display: block; }
+  #panel .card-head { display: none; }
+  .file-name { margin: 0; }
+}
+
+@media (max-width: 599px) {
+  .editor-head { padding: 8px 4px; }
+  .editor-head h1 { font-size: 20px; line-height: 28px; }
+  .editor-head .bt { padding: 0 14px; }
+  .segments { width: 100%; }
+  .segments label { flex: 1; padding: 0 6px; }
+  .pictures { height: 150px; }
+  .picture.cover { width: 100px; }
+  .drop .card-actions { width: 100%; }
+  .drop .card-actions .bt { flex: 1; padding: 0 8px; }
+  .chapter .tracks-tag { display: none; }
+  .chapter-body { gap: 8px; }
+  .number { min-width: 20px; }
+  .chapter .still-picture { width: 64px; height: 36px; }
+  .still .still-picture { width: 114px; height: 64px; }
+}
+
+/* A finger can't drop files on the page */
+@media (hover: none) and (pointer: coarse) {
+  .drop-heading { display: none; }
+}

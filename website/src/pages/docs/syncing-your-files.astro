@@ -29,13 +29,6 @@ import Topic from "../../guide/Topic.astro";
       Linux for a network that isn't metered, and goes on from where it stopped.
     </p>
 
-    <Topic id="on-the-web" title="See what the server has">
-      <p>
-        Sign in to the server's web page and open <strong>Local source</strong>. It lists your titles, how much space each takes and
-        which devices have it in their library.
-      </p>
-    </Topic>
-
     <Topic id="one-title" title="Send or keep a single title">
       <p>
         Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
@@ -105,6 +98,73 @@ import Topic from "../../guide/Topic.astro";
           </tr>
         </tbody>
       </table>
+    </Topic>
+  </Task>
+
+  <Task id="on-the-web" title="Add or change a title in a browser">
+    <p>The server's web page takes files from any computer, also one without Katari:</p>
+    <ol>
+      <li>
+        Sign in and open <strong>Local source</strong>. It lists your titles, how much space each takes and which devices have it in
+        their library.
+      </li>
+      <li>
+        Select <strong>Add a title</strong> and drop its files, or its whole folder, on the page. They are sorted by their names, as in a
+        <a href="/docs/local-source/#folder">folder on a device</a>.
+      </li>
+      <li>Correct what the files don't say, such as the title, its cover or the order of the chapters.</li>
+      <li>
+        Select <strong>Add title</strong>. If files are still being sent, leave the page open: it saves the title once the server has
+        them.
+      </li>
+    </ol>
+    <p>
+      The title is then in <strong>Local source</strong> on your devices. To change it later, select its name in the list on the web page.
+      Your devices take the changes over when you select <strong>Save</strong>.
+    </p>
+
+    <Topic id="chapters-in-browser" title="Change its chapters">
+      <table class="terms">
+        <thead>
+          <tr><th>To do this</th> <th>Do that on the title's page</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Put them in another order</td>
+            <td>Drag a chapter by the dots before it, or select the dots and press <kbd>↑</kbd> or <kbd>↓</kbd>.</td>
+          </tr>
+          <tr>
+            <td>Set a chapter's name, number, part, date or summary</td>
+            <td>Select the chapter.</td>
+          </tr>
+          <tr>
+            <td>Add subtitles or audio to an episode</td>
+            <td>Select the episode, then <strong>Add a track…</strong></td>
+          </tr>
+          <tr>
+            <td>Number several, move them to a part or delete them</td>
+            <td>Tick them, then select what to do above the list.</td>
+          </tr>
+          <tr>
+            <td>Use a file that is in no chapter</td>
+            <td>Find it under <strong>Not placed yet</strong>, which says what it can be used for.</td>
+          </tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="written-details" title="You have a details.json already">
+      <p>
+        Drop it with the other files, and the page takes over all it says. What you set on the page is kept as a
+        <a href="/docs/local-source/#details-file">details.json</a> as well, which devices that have the title's files put in its folder.
+      </p>
+    </Topic>
+
+    <Topic id="changed-on-device" title="“Changed on a device”">
+      <p>
+        One of your devices changed the title's details while you had it open in the browser. Select <strong>Cancel</strong> and open the
+        title again to see them. <strong>Save anyway</strong> replaces them with yours.
+      </p>
     </Topic>
   </Task>
 

@@ -19,11 +19,15 @@ import app.katari.sync.server.device.VersionRefusals
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.FileTransfers
 import app.katari.sync.server.file.PartialFiles
+import app.katari.sync.server.file.UnnamedUploads
 import app.katari.sync.server.http.SupportedProtocolVersions
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.localtitle.LocalTitles
+import app.katari.sync.server.localtitle.StoredChapters
+import app.katari.sync.server.localtitle.editor.TitleArranging
+import app.katari.sync.server.localtitle.editor.TitleSaving
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordEdits
@@ -74,12 +78,17 @@ class SyncServices(
     val versionRefusals = VersionRefusals(storage, SupportedProtocolVersions, clock)
     val messages = DeviceMessages(storage, changes, connected, clock)
     val push = RecordPush(storage, changes, activity)
-    val localTitles = LocalTitles(storage, RecordEdits(storage, changes, clock))
+    private val edits = RecordEdits(storage, changes, clock)
+    val localTitles = LocalTitles(storage, edits)
     val pull = RecordPull(storage, config.pullPageSize, activity)
     val groups = GroupPull(storage)
     val snapshot = SnapshotSummary(storage)
     private val partialFiles = PartialFiles(content, clock)
     val files = FileTransfers(storage, content, partialFiles, clock, config.maxFileBytes)
+    val unnamedUploads = UnnamedUploads(content, partialFiles, files, config.maxFileBytes)
+    private val storedChapters = StoredChapters(files)
+    val titleArranging = TitleArranging(localTitles, storedChapters)
+    val titleSaving = TitleSaving(localTitles, storedChapters, files, edits, clock)
     val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
         markers = DeletionMarkerRetention(storage, clock),

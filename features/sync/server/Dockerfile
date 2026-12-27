@@ -5,6 +5,11 @@
 
 FROM eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
 
+# The server looks into the comics and books added on its web page with libarchive, which its jars hold for x86_64 only.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libarchive13t64 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . /opt/katari-sync-server
 
 # Uid 1000 is the base image's own unprivileged user. A named volume mounted on /data takes this directory's owner.

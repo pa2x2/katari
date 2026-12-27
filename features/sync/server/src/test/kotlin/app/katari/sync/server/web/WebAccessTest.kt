@@ -12,9 +12,13 @@ import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parameters
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -73,7 +77,12 @@ class WebAccessTest {
                     response.bodyAsText() shouldNotContain "Invite ready"
                 }
             }
-            listOf(null, annasToken).forEach { kiryl.uploadBackup(it).status shouldBe HttpStatusCode.Forbidden }
+            listOf(null, annasToken).forEach { token ->
+                kiryl.uploadBackup(token).status shouldBe HttpStatusCode.Forbidden
+                kiryl.scripted("/local-source/save", token).status shouldBe HttpStatusCode.Forbidden
+                val upload = "/local-source/uploads/${"0".repeat(32)}?offset=0&size=2"
+                kiryl.scripted(upload, token, HttpMethod.Put).status shouldBe HttpStatusCode.Forbidden
+            }
             val signIn = mapOf("username" to "anna", "password" to ANNA_PASSWORD)
             browser().post("/sign-in", token = null, signIn).headers["Set-Cookie"].orEmpty() shouldNotContain "session"
 
@@ -146,6 +155,14 @@ class WebAccessTest {
             fields.forEach { (name, value) -> append(name, value) }
         },
     )
+
+    /** As the script of the page that adds titles sends things, with the token in a header. */
+    private suspend fun HttpClient.scripted(path: String, token: String?, method: HttpMethod = HttpMethod.Post) =
+        request(path) {
+            this.method = method
+            token?.let { header("X-Form-Token", it) }
+            setBody("{}")
+        }
 
     private suspend fun HttpClient.uploadBackup(token: String?) = submitFormWithBinaryData(
         "/account/backups" + token?.let { "?form_token=$it" }.orEmpty(),

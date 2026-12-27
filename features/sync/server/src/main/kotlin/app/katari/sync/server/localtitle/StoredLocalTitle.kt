@@ -1,17 +1,13 @@
 package app.katari.sync.server.localtitle
 
-import app.katari.localtitle.chapter.ChapterFinder
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.localtitle.details.TitlePicture
-import app.katari.localtitle.details.UnknownDetailsFieldException
-import app.katari.localtitle.details.UnreadableDetailsException
 import app.katari.localtitle.file.TitleFilePath
-import app.katari.localtitle.file.TitleFileTree
-import app.katari.localtitle.file.isPictureFile
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.localtitle.HeldFiles
 import app.katari.sync.records.localtitle.HeldTitle
+import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitlePayload
@@ -30,38 +26,40 @@ class StoredLocalTitle(
     /** What each device last said it has of the title. */
     val holdings: Map<DeviceId, HeldTitle>,
 ) {
-    private val folder = TitleFileTree.of(
-        files.map { TitleFilePath(it.path, it.content.value.isPictureFolder) },
-    )
+    private val folder = TitleFolder(type, files.map { TitleFilePath(it.path, it.content.value.isPictureFolder) })
+
+    val detailsFile: LocalFileContent? = file(LocalTitleDetailsFile.NAME)
+
+    private val detailsText = detailsFile?.text?.let(::DetailsText)
 
     /** What the title's `details.json` says; null without one, or with one that can't be read. */
-    val details: LocalTitleDetails? =
-        files.find { it.path == LocalTitleDetailsFile.NAME }?.content?.value?.text?.let(::read)
+    val details: LocalTitleDetails? get() = detailsText?.details
 
-    val name: String = details?.title ?: record?.inside?.value?.let(::read)?.title ?: id.folder
+    /** What is wrong with the title's `details.json`. */
+    internal val detailsProblem: String? get() = detailsText?.problem
 
-    val chapterCount: Int get() = ChapterFinder(type) { it }.chapterPaths(folder, details)
-        .count { folder.find(it) != null }
+    /** What the title's files say about it inside. */
+    val inside: LocalTitleDetails? = record?.inside?.value?.let { DetailsText(it).details }
 
-    val cover: SyncedFile? get() = pictureOf(TitlePicture.COVER) ?: record?.cover?.value
+    /** The cover that is in its first chapter; null as well where it has one of its own. */
+    val chapterCover: SyncedFile? get() = record?.cover?.value
+
+    val name: String = details?.title ?: inside?.title ?: id.folder
+
+    val chapterCount: Int get() = folder.chapterPaths(details).size
+
+    val firstChapter: LocalFilePayload? get() =
+        folder.chapterPaths(details).firstOrNull()?.let { path -> files.find { it.path == path } }
+
+    /** Where the cover is that is a file of the title's own. */
+    val coverPath: String? get() = folder.pathOf(TitlePicture.COVER, details)
+
+    val cover: SyncedFile? get() = coverPath?.let(::file)?.file ?: chapterCover
 
     /** What of the title has reached the server. */
     val stored: HeldFiles
         get() = files.map { it.content.value }.filter { it.sender == null }
             .let { arrived -> HeldFiles(arrived.size, arrived.sumOf { it.file.size }) }
 
-    private fun pictureOf(picture: TitlePicture): SyncedFile? {
-        val path = picture.listedIn(details)
-            ?: folder.files().map { it.name }.find { picture.isNamedBy(it) && isPictureFile(it) }
-            ?: return null
-        return files.find { it.path == path }?.content?.value?.file
-    }
-
-    private fun read(text: String): LocalTitleDetails? = try {
-        LocalTitleDetailsFile.read(text)
-    } catch (_: UnreadableDetailsException) {
-        null
-    } catch (_: UnknownDetailsFieldException) {
-        null
-    }
+    fun file(path: String): LocalFileContent? = files.find { it.path == path }?.content?.value
 }
