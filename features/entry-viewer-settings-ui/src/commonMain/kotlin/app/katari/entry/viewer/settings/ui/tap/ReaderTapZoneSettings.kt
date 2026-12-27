@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.katari.entry.viewer.chrome.ui.tap.DISABLED_TAP_ZONES
 import app.katari.entry.viewer.chrome.ui.tap.readerTapInversionLabels
 import app.katari.entry.viewer.chrome.ui.tap.readerTapZoneLabels
 import app.katari.entry.viewer.chrome.ui.tap.readerTapZones
@@ -44,7 +45,7 @@ fun <T> ReaderTapZoneSettings(
         TapZoneRole.entries.filter { it in shown }
     }
     TapZoneLegend(roles)
-    if (layout.effectiveValue != DISABLED_LAYOUT) {
+    if (layout.effectiveValue != DISABLED_TAP_ZONES) {
         ViewerSettingChipsRow(
             title = stringResource(platformPresentation.invertPageZonesLabel),
             binding = inversion,
@@ -53,6 +54,3 @@ fun <T> ReaderTapZoneSettings(
         )
     }
 }
-
-/** The layout without zones, which leaves nothing to mirror. */
-private const val DISABLED_LAYOUT = 5

@@ -9,6 +9,7 @@ import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.settings.PictureEnhancementSettings
+import app.katari.entry.viewer.chrome.ui.tap.DISABLED_TAP_ZONES
 import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -228,9 +229,15 @@ internal class MangaReaderPreferences(
         false,
     )
 
-    val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
+    val navigationModePager: Preference<Int> = preferenceStore.getInt(
+        "reader_navigation_mode_pager",
+        DISABLED_TAP_ZONES,
+    )
 
-    val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_webtoon", 0)
+    val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt(
+        "reader_navigation_mode_webtoon",
+        DISABLED_TAP_ZONES,
+    )
 
     val pagerNavInverted: Preference<MangaReaderSettings.TappingInvertMode> = preferenceStore.getEnum(
         "reader_tapping_inverted",

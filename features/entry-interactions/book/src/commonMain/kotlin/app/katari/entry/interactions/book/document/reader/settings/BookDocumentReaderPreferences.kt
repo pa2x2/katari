@@ -18,6 +18,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.tools.BookReaderTool
+import app.katari.entry.viewer.chrome.ui.tap.DISABLED_TAP_ZONES
 import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -28,7 +29,7 @@ internal class BookDocumentReaderPreferences(
 ) {
     val readingMode = preferenceStore.getEnum(READING_MODE_KEY, BookDocumentReadingMode.SCROLL)
     val pageLayout = preferenceStore.getEnum(PAGE_LAYOUT_KEY, ReaderPageLayout.AUTOMATIC)
-    val tapZones = preferenceStore.getInt(TAP_ZONES_KEY, 0)
+    val tapZones = preferenceStore.getInt(TAP_ZONES_KEY, DISABLED_TAP_ZONES)
     val tapInversion = preferenceStore.getInt(TAP_INVERSION_KEY, 0)
     val pageTurn = preferenceStore.getEnum(BookDocumentReaderSettings.PAGE_TURN_PREFERENCE_KEY, PageTurn.SLIDE)
     val volumeKeys = preferenceStore.getBoolean(VOLUME_KEYS_KEY, false)

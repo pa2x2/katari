@@ -106,8 +106,9 @@ internal fun ReaderTapZonesOverlay(
     val tapZones = remember(mode, vertical, rightToLeft, inversion) {
         readerTapZones(mode, vertical, inversion).map { it.copy(role = it.role.turning(rightToLeft)) }
     }
-    // Asked for only while the zones are due, or every page a strip scrolls past would compose them again
-    val visible = zones.due && !held && page()?.let(zones::isDrawn) == true
+    // Asked for only while the zones are due, or every page a strip scrolls past would compose them again. A layout
+    // without zones stays due, so the reader still sees the zones once they turn some on
+    val visible = zones.due && !held && tapZones.isNotEmpty() && page()?.let(zones::isDrawn) == true
     LaunchedEffect(zones, visible) { if (visible) zones.onShown() }
     TapZoneOverlay(tapZones, visible, modifier)
 }
