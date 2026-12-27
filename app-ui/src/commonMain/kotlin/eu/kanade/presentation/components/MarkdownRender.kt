@@ -93,6 +93,8 @@ fun MarkdownRender(
             content = normalizedContent,
             flavour = flavour,
             immediate = false,
+            // Without it, changed content shows nothing until it is parsed, which reads as a blink
+            retainState = true,
         ),
         annotator = annotator,
         colors = getMarkdownColors(style),
