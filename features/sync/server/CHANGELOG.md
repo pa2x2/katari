@@ -1,5 +1,32 @@
 # Sync Server Changelog
 
+## [1.6.0] - 2026-12-27
+
+### Added
+
+- Files and folders dropped on the *Local source* page become several titles at once, after a list to check their names.
+- *Look it up* fills in a title's details and pictures from Open Library for books, or from AniList for comics and anime.
+- `KATARI_SYNC_LOOK_UP_TITLES` turns *Look it up* off when set to `false`, so the server asks neither site.
+- A cover or background can be a picture people copy and paste, or a link to one, which the server downloads.
+- People can select several titles to add them to a library, edit their details or delete them.
+- The titles of *Local source* can be searched, filtered and sorted.
+
+### Changed
+
+- Changes to a title are kept as people make them, with *Undo*, instead of after *Save*.
+- A new title made of one file opens straight away on devices, without a list of chapters.
+- *Import from the server* is called *From the server's folder*.
+
+### Improved
+
+- Files keep going to the server while people move between the *Local source* pages, instead of stopping when they leave one.
+- A book added as a single EPUB is named after the title written in it instead of its file.
+- The *Activity* page names subtitle looks, video qualities and chapter filters instead of listing them under *other*.
+
+### Fixed
+
+- The setup code shows in the log on a machine without a network route.
+
 ## [1.5.0] - 2026-12-27
 
 > Before updating: this version upgrades the database in /data so that 1.4.0 can no longer open it, and the copy it saves in /data/backups/ is the way back.
@@ -143,7 +170,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.5.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.6.0...HEAD
+[1.6.0]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.5.0
 [1.4.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.4.0
 [1.3.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.3.0
