@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
+import app.katari.presentation.kit.gesture.isTakenAway
 import kotlin.math.abs
 
 /**
@@ -16,8 +17,9 @@ import kotlin.math.abs
  * a ghost of each step: the pager stays put while the finger moves and turns once it lets go. [onSwipe] gets 1 for a
  * swipe toward the start of the pager's axis ([vertical] or not), up or left, which brings the next slot of a pager laid
  * out the usual way, and -1 for the other way. A swipe something under it used, such as a zoomed page panning or a
- * selection handle, or one made with more than one finger, turns nothing. A swipe calls the [onSwipe] of the latest
- * composition, which follows the reading direction and the reader's motion as they change.
+ * selection handle, one the system took over, such as Android's Back swipe, or one made with more than one finger turns
+ * nothing. A swipe calls the [onSwipe] of the latest composition, which follows the reading direction and the reader's
+ * motion as they change.
  */
 @Composable
 fun Modifier.eInkSwipeTurns(state: EInkRefreshState, vertical: Boolean, onSwipe: (Int) -> Unit): Modifier {
@@ -32,6 +34,7 @@ fun Modifier.eInkSwipeTurns(state: EInkRefreshState, vertical: Boolean, onSwipe:
                 val event = awaitPointerEvent()
                 if (event.changes.count { it.pressed } > 1) used = true
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (change.isTakenAway()) used = true
                 val moved = change.positionChangeIgnoreConsumed()
                 if (moved != Offset.Zero) {
                     if (change.isConsumed) used = true else travel += moved
