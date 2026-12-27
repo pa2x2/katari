@@ -83,8 +83,8 @@ interface SEntry {
 
     /**
      * How the source says the entry's pages are read, `null` when it doesn't know or the entry mixes modes. The host's
-     * comic reader opens an entry in it while the person hasn't picked a mode for that entry. A details refresh that
-     * leaves it null keeps the mode the host already has.
+     * comic and book readers open an entry in it while the person hasn't picked a mode for that entry. A details
+     * refresh that leaves it null keeps the mode the host already has.
      *
      * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
      */

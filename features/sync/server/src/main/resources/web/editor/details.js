@@ -121,12 +121,22 @@ export class DetailsDialog {
     byId("status").value = title.value("status") ?? "unknown";
     const language = title.value("language") ?? "";
     showOption(byId("language"), language, languageName(language));
-    byId("reading-mode-field").hidden = title.type !== "MANGA";
-    byId("readingMode").value = title.value("readingMode") ?? "";
-    // What the files say stands again where nothing is set, so there it can't be chosen
-    byId("readingMode").options[0].hidden = Boolean(title.found.readingMode);
+    this.drawReadingMode();
     byId("singleChapter").checked = title.isSingle;
     // A title of several chapters isn't one, but one that says so has to be able to say otherwise
     byId("singleChapter-row").hidden = title.chapters.length > 1 && !title.isSingle;
+  }
+
+  drawReadingMode() {
+    const { title } = this;
+    const field = byId("readingMode");
+    const type = (title.type ?? "").toLowerCase();
+    const [asSet, ...modes] = field.options;
+    // A video has none
+    byId("reading-mode-field").hidden = !modes[0].dataset[type];
+    modes.forEach((mode) => (mode.textContent = mode.dataset[type] ?? ""));
+    field.value = title.value("readingMode") ?? "";
+    // What the files say stands again where nothing is set, so there it can't be chosen
+    asSet.hidden = Boolean(title.found.readingMode);
   }
 }

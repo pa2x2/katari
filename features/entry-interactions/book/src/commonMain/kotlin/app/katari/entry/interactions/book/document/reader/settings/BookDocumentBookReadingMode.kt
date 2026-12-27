@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * The reading mode as the open book turns its pages. A book that declares its page direction, such as a Japanese EPUB
- * that turns right to left, turns that way in the sideways paged modes unless the title has a reading mode of its own;
- * [verticalText] turns every paged mode right to left, the title's own too, since its columns run that way. The
- * result stands in for the profile's value while the book is open, so everything that reads the mode, the pages and
- * the Reading tab alike, sees the mode in effect, and the tile marked default, which a title returns to when its own
- * mode is dropped, is the one the book turns. [bookDirection] is the direction the open book declares, null while
- * none is open or it declares none. The profile's own value, which the app's settings show, is left alone.
+ * that turns right to left, turns that way in the sideways paged modes unless the title has a reading mode of its own
+ * or its source suggests one; [verticalText] turns every paged mode right to left, those too, since its columns run
+ * that way. The result stands in for the profile's value while the book is open, so everything that reads the mode,
+ * the pages and the Reading tab alike, sees the mode in effect, and the tile marked default, which a title returns to
+ * when its own mode is dropped, is the one the book turns. [bookDirection] is the direction the open book declares,
+ * null while none is open or it declares none. The profile's own value, which the app's settings show, is left alone.
  */
 internal class BookDocumentBookReadingMode(
     private val binding: ViewerSettingBinding<BookDocumentReadingMode>,
@@ -41,9 +41,11 @@ private fun inBook(
 ): ResolvedViewerSetting<BookDocumentReadingMode> {
     if (direction == null && !vertical) return setting
     val inherited = setting.profileDefault.turnedBy(direction, vertical)
+    val suggested = setting.suggestedValue?.turnedBy(direction = null, vertical)
     return setting.copy(
-        effectiveValue = setting.entryOverride?.turnedBy(direction = null, vertical) ?: inherited,
+        effectiveValue = setting.entryOverride?.turnedBy(direction = null, vertical) ?: suggested ?: inherited,
         profileValue = inherited,
+        suggestedValue = suggested,
     )
 }
 

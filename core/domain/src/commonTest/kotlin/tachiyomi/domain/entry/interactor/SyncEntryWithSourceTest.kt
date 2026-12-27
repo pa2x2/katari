@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryPageResult
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryRefresh
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.MergedEntrySource
@@ -41,6 +42,7 @@ import tachiyomi.domain.entry.service.ChapterListWalkLocks
 import tachiyomi.domain.entry.service.EntryMetadataChangeNotifier
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 
 class SyncEntryWithSourceTest {
@@ -390,6 +392,31 @@ class SyncEntryWithSourceTest {
     }
 
     @Test
+    fun `a refresh of a local title drops what its files no longer say and keeps what they still do`() = runTest {
+        val entryRepository = mockEntryRepository()
+        val updatedEntries = mutableListOf<Entry>()
+        coEvery { entryRepository.update(capture(updatedEntries)) } returns true
+
+        val _ = sync(DetailsWithoutArtSource(), entryRepository = entryRepository)(
+            entry().copy(
+                source = LOCAL_SOURCE_ID,
+                // As its files still have it
+                description = "Updated",
+                author = "Author",
+                genre = listOf("Drama"),
+                backgroundUrl = "/art.jpg",
+                suggestedReadingMode = EntryReadingMode.LONG_STRIP,
+            ),
+            fetchChapters = false,
+        )
+
+        updatedEntries.single().run {
+            description shouldBe "Updated"
+            listOf(author, genre, backgroundUrl, suggestedReadingMode) shouldBe listOf(null, null, null, null)
+        }
+    }
+
+    @Test
     fun `a season listed by its series keeps its listed name when its details name the series`() = runTest {
         // The stored title is "Season 1"; the refresh starts from a snapshot that may predate the listing naming it
         suspend fun storedTitleAfterDetails(snapshotTitle: String, listedBySourceMerge: Boolean): String {
@@ -475,7 +502,7 @@ class SyncEntryWithSourceTest {
         now: () -> Long = { 1000L },
     ): SyncEntryWithSource {
         val sourceManager = mockk<SourceManager> {
-            every { get(1L) } returns source
+            every { get(any<Long>()) } returns source
         }
         return SyncEntryWithSource(
             entryRepository = entryRepository,

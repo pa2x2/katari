@@ -34,6 +34,7 @@ import tachiyomi.domain.entry.service.hasDeclaredChapterOrder
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Clock
@@ -161,6 +162,7 @@ class SyncEntryWithSource(
 
         val updatedEntry = if (refresh != null && fetchDetails) {
             val networkEntry = refresh.entry
+            val kept = entry.keptWhereLeftOut()
             val thumbnailUrl = networkEntry.thumbnailUrl?.takeIf { it.isNotEmpty() }
             val coverLastModified = when {
                 thumbnailUrl == null -> null
@@ -179,16 +181,15 @@ class SyncEntryWithSource(
 
             entry.copy(
                 title = updatedTitle ?: entry.title,
-                author = networkEntry.author.takeIf { !it.isNullOrBlank() && it != entry.author } ?: entry.author,
-                artist = networkEntry.artist.takeIf { !it.isNullOrBlank() && it != entry.artist } ?: entry.artist,
-                description =
-                networkEntry.description.takeIf { !it.isNullOrBlank() && it != entry.description } ?: entry.description,
-                genre = networkEntry.genre.takeIf { !it.isNullOrEmpty() && it != entry.genre } ?: entry.genre,
+                author = networkEntry.author?.takeIf { it.isNotBlank() } ?: kept.author,
+                artist = networkEntry.artist?.takeIf { it.isNotBlank() } ?: kept.artist,
+                description = networkEntry.description?.takeIf { it.isNotBlank() } ?: kept.description,
+                genre = networkEntry.genre?.takeIf { it.isNotEmpty() } ?: kept.genre,
                 status = EntryStatus.from(networkEntry.status),
-                thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
-                backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
+                thumbnailUrl = thumbnailUrl ?: kept.thumbnailUrl,
+                backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: kept.backgroundUrl,
                 contentRating = networkEntry.contentRating ?: entry.contentRating,
-                suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
+                suggestedReadingMode = networkEntry.readingMode ?: kept.suggestedReadingMode,
                 alternativeTitles = networkEntry.alternativeTitles.otherThan(updatedTitle ?: entry.title),
                 language = statedLanguage(networkEntry.language),
                 originalLanguage = statedLanguage(networkEntry.originalLanguage),
@@ -410,6 +411,24 @@ class SyncEntryWithSource(
         val olderChaptersPending: Boolean,
         val saved: SavedChapters,
     )
+
+    /**
+     * The entry whose details stay where a refresh leaves them out, as a source may not know them each time. A local
+     * title's refresh reads all there is to know of it, so what it leaves out was taken away.
+     */
+    private fun Entry.keptWhereLeftOut(): Entry = if (source == LOCAL_SOURCE_ID) {
+        copy(
+            author = null,
+            artist = null,
+            description = null,
+            genre = null,
+            thumbnailUrl = null,
+            backgroundUrl = null,
+            suggestedReadingMode = null,
+        )
+    } else {
+        this
+    }
 
     private suspend fun EntryRepository.updateForSync(
         entry: Entry,
