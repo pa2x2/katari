@@ -14,11 +14,9 @@ interface Props {
   manual: ManualId;
   /** The page's slug in its manual's contents. */
   slug: string;
-  /** The sentence under the title, saying what the page is for. */
-  lead: string;
 }
 
-const { manual: manualId, slug, lead } = Astro.props;
+const { manual: manualId, slug } = Astro.props;
 const { manual, entry, group } = guideEntry(manualId, slug);
 const related = relatedPages(entry);
 const moved = movedSections[entryPath(manual, entry)];
@@ -48,7 +46,7 @@ const sections = Astro.locals.guideSections;
       <header class="title">
         <p class="kicker" data-pagefind-ignore>{group.title}</p>
         <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>
-        <p class="lead">{lead}</p>
+        <p class="lead">{entry.summary}</p>
         {
           Astro.slots.has("beside-title") && (
             <div class="beside-title">

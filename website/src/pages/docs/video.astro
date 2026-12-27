@@ -11,7 +11,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 import { leavesSite } from "../../site/links.ts";
 ---
 
-<GuidePage manual="docs" slug="video" lead="Change the quality, server or dub, get subtitles in your language, skip intros, and watch offline.">
+<GuidePage manual="docs" slug="video">
   <Task id="servers" title="Change the quality, dub or server">
     <p>Select the settings button at the top of the player.</p>
     <ul>
@@ -22,7 +22,8 @@ import { leavesSite } from "../../site/links.ts";
       </li>
     </ul>
     <p>
-      Katari remembers these for each series. An episode that doesn't have the quality you picked plays in the nearest one.
+      Katari remembers these for each series, as it does <a href="/docs/controls/#one-title">most of the player's settings</a>. An episode
+      that doesn't have the quality you picked plays in the nearest one.
     </p>
     <WideShots
       shots={[
@@ -53,10 +54,7 @@ import { leavesSite } from "../../site/links.ts";
         To let Katari pick the dub, server and quality again, open <strong>Change source</strong> and select <strong>Go back to Katari's
         pick</strong>, the button at its top.
       </p>
-      <p>
-        <Path>⋮ › Reset settings for this series</Path>, in the player's settings, resets the rest, such as the speed, the subtitles and the
-        picture.
-      </p>
+      <p>The rest of what you set for it is <a href="/docs/controls/#one-title">reset in the player's settings</a>.</p>
     </Topic>
   </Task>
 
@@ -145,8 +143,8 @@ import { leavesSite } from "../../site/links.ts";
     <Topic id="no-skip-button" title="No skip button appears">
       <p>
         The source doesn't say where the intro is. Turn on <strong>Find intro and credits times online</strong> under
-        <Path>Settings › Players › Anime player › Intro and credits</Path>. Katari then looks the times up on AniSkip, TheIntroDB and IntroDB,
-        in that order. Each has its own switch.
+        <Path>Settings › Players › Anime player › Intro and credits</Path>. Katari then looks the times up on services such as AniSkip. Each
+        has its own switch there.
       </p>
     </Topic>
 
@@ -252,21 +250,10 @@ import { leavesSite } from "../../site/links.ts";
     </Topic>
   </Task>
 
-  <Task id="tools" title="Move the player's buttons">
-    <ol>
-      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
-      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
-    </ol>
+  <Task id="extensions" title="Find something to watch">
     <p>
-      The arrangement applies to every video. The playback buttons and the volume stay where they are. <strong>Arrange tools</strong> is also
-      at the end of the <strong>Playback</strong> tab of the player's settings.
-    </p>
-  </Task>
-
-  <Task id="extensions" title="Find anime to watch">
-    <p>
-      Anime comes from extensions, like everything else in Katari. Those made for Aniyomi work too. Add their store as in
-      <a href="/docs/extension-stores/#add">Extension stores</a>.
+      Video comes from extensions, like everything else in Katari, and those made for Aniyomi work too.
+      <a href="/docs/extension-stores/#add">Extension stores</a> says how to get them.
     </p>
 
     <Topic id="torrents" title="When an episode is only offered as a torrent">
@@ -277,37 +264,34 @@ import { leavesSite } from "../../site/links.ts";
     </Topic>
   </Task>
 
-  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
+  <Task id="mouse-and-keys" title="Watch with a mouse" platform="Linux">
     <table class="terms">
       <thead>
         <tr><th>Use</th> <th>To</th></tr>
       </thead>
       <tbody>
-        <tr><td>Click, or <kbd>Space</kbd></td> <td>Play or pause. Hold either to play twice as fast</td></tr>
-        <tr><td>Double-click, or <kbd>F</kbd></td> <td>Full screen</td></tr>
+        <tr><td>Click</td> <td>Play or pause. Hold to play twice as fast</td></tr>
+        <tr><td>Double-click</td> <td>Full screen</td></tr>
         <tr><td>Right-click</td> <td>Open the settings</td></tr>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd></td> <td>Go back or forward</td></tr>
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd>, or the wheel</td> <td>Change the volume</td></tr>
-        <tr><td><kbd>Shift</kbd> with <kbd>↑</kbd> <kbd>↓</kbd> or the wheel</td> <td>Dim the picture below the screen's own brightness</td></tr>
-        <tr><td><kbd>Ctrl</kbd> with the wheel, or pinch</td> <td>Zoom. <kbd>Ctrl</kbd> with the arrow keys moves a zoomed picture</td></tr>
-        <tr><td><kbd>&lt;</kbd> <kbd>&gt;</kbd></td> <td>Slower or faster, by 0.05x</td></tr>
-        <tr><td><kbd>C</kbd></td> <td>Subtitles on or off</td></tr>
-        <tr><td><kbd>Z</kbd> <kbd>X</kbd></td> <td>Subtitles earlier or later. With <kbd>Shift</kbd>, the sound</td></tr>
-        <tr><td><kbd>I</kbd></td> <td>Move the episode to a small picture-in-picture window, or back</td></tr>
-        <tr><td><kbd>Tab</kbd></td> <td>Show the controls and move through them</td></tr>
-        <tr><td><kbd>?</kbd></td> <td>See every key</td></tr>
+        <tr><td>The wheel</td> <td>Change the volume</td></tr>
+        <tr><td><kbd>Shift</kbd> with the wheel</td> <td>Dim the picture below the screen's own brightness</td></tr>
+        <tr><td><kbd>Ctrl</kbd> with the wheel, or pinch</td> <td>Zoom</td></tr>
       </tbody>
     </table>
-    <WideShots
-      shots={[
-        { image: plannedCapture("desktop-keys.png"), alt: "The player listing every key it knows", caption: "Every key the player knows", device: "window" },
-        {
-          image: plannedCapture("desktop-pip.png"),
-          alt: "An episode playing in the picture-in-picture window",
-          caption: "Picture-in-picture",
-          device: "picture-in-picture",
-        },
-      ]}
-    />
+    <p>To use the keyboard instead, <a href="/docs/controls/#keys">see its shortcuts</a>.</p>
+
+    <Topic id="picture-in-picture" title="Watch in a small window">
+      <p>Press <kbd>I</kbd>. The episode moves to a small picture-in-picture window, and the same key brings it back.</p>
+      <WideShots
+        shots={[
+          {
+            image: plannedCapture("desktop-pip.png"),
+            alt: "An episode playing in the picture-in-picture window",
+            caption: "Picture-in-picture",
+            device: "picture-in-picture",
+          },
+        ]}
+      />
+    </Topic>
   </Task>
 </GuidePage>

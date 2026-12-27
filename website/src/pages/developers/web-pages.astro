@@ -61,15 +61,12 @@ override fun webPageSpec(name: String) = when (name) {
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="web-pages"
-  lead="Some sites build everything with their scripts, or sign their requests in a way only the scripts know. A source can open such a site in a hidden web view and use it as a person would."
->
+<GuidePage manual="developers" slug="web-pages">
   <Task id="open" title="Open the site and use it">
     <p>
-      First look for a plain request that works, since a page takes far longer. If there is none, add <code>WebPageSource</code>. This
-      source types into the site's search field and reads the answer the site's own script gets:
+      First look for a plain request that works, since a page takes far longer. If there is none, such as when the site's scripts sign its
+      requests, add <code>WebPageSource</code>. This source types into the site's search field and reads the answer the site's own script
+      gets:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={source} />
     <ol>

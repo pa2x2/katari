@@ -14,10 +14,13 @@ export interface GuideEntry {
   /** The page's path under its manual's base; empty for the page at the base itself. */
   slug: string;
   title: string;
-  /** One line on the manual's index and in the contents' links. */
+  /**
+   * What the page is for, in one line: under its title, on the manual's index, under Related and in search engines. It
+   * doesn't list what the page holds, which would have to change along with the page.
+   */
   summary: string;
   /**
-   * The Material Symbol the app shows for the feature, copied from core/icons/material-symbols. Pages for extension
+   * The Material Symbol the app shows for the feature, copied from core/icons. Pages for extension
    * developers describe no screen of the app, so they take the nearest symbol from the same set.
    */
   icon: SvgComponent;

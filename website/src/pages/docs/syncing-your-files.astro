@@ -7,11 +7,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="syncing-your-files"
-  lead="Put a file on one device, and read or watch it on all of them. Katari copies your files through your sync server."
->
+<GuidePage manual="docs" slug="syncing-your-files">
   <Task id="send" title="Send your files from a device">
     <p>
       Titles in the <a href="/docs/local-source/">Local source</a> stay on the device they are on until you turn this on. Do it on each
@@ -25,8 +21,8 @@ import Topic from "../../guide/Topic.astro";
       <li>Turn on the switch at the top. Katari sends the titles in your library and shows how much is left.</li>
     </ol>
     <p>
-      Titles you add to the library later, and files you add to their folders, are sent by themselves. Sending waits for Wi-Fi, or on
-      Linux for a network that isn't metered, and goes on from where it stopped.
+      Titles you add to the library later, and files you add to their folders, are sent by themselves. Sending always
+      <a href="/docs/mobile-data/">waits for Wi-Fi</a>, and goes on from where it stopped.
     </p>
 
     <Topic id="one-title" title="Send or keep a single title">
@@ -91,7 +87,7 @@ import Topic from "../../guide/Topic.astro";
       <li>Open a title and select a chapter. It downloads, then opens.</li>
     </ol>
     <p>
-      The next chapter downloads while you read. On mobile data, or on Linux on a metered network, Katari asks first.
+      The next chapter downloads while you read. Without Wi-Fi, Katari asks first.
     </p>
     <p>
       A title joins this device's library when you add it here, or <a href="#library-in-browser">in a browser</a>. New chapters then show in <strong>Updates</strong> as they reach
@@ -240,8 +236,7 @@ import Topic from "../../guide/Topic.astro";
       </tbody>
     </table>
     <p>
-      Whatever is added to those titles later downloads too. While downloads are set to wait for Wi-Fi, or on Linux for an unmetered
-      network, these wait as well.
+      Whatever is added to those titles later downloads too. These downloads <a href="/docs/mobile-data/">wait for Wi-Fi</a> as any others do.
     </p>
 
     <Topic id="everything-library" title="Titles you didn't add are in your library">
@@ -274,8 +269,7 @@ import Topic from "../../guide/Topic.astro";
       next syncs. Where nothing of the title is left, it leaves the library too.
     </p>
     <p>
-      Or do it in a browser: on the server's web page, open <strong>Local source</strong> and select <strong>⋮</strong> beside the title.
-      <strong>Delete…</strong> there asks the same.
+      The server's web page can do it too, with <Path>⋮ › Delete…</Path> beside the title under <strong>Local source</strong>.
     </p>
 
     <Topic id="delete-everywhere" title="Delete the files on all your devices too">
@@ -302,7 +296,7 @@ import Topic from "../../guide/Topic.astro";
       <tbody>
         <tr>
           <td><strong>The sync server can’t be reached now</strong></td>
-          <td>Check your connection, and whether the server is running.</td>
+          <td>Try again when this device is online. If it keeps saying so, the server may not be running.</td>
         </tr>
         <tr>
           <td><strong>Another device is still sending this file</strong></td>

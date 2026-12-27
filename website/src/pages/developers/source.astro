@@ -148,16 +148,12 @@ private fun chapters(document: Document): List<SEntryChapter> =
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="source"
-  lead="A source lists a site's titles, says what each one is about, and lists its chapters. Every source does these three things."
->
+<GuidePage manual="developers" slug="source">
   <Task id="base-class" title="Describe the source">
     <p>
-      Extend <code>EntryImageHttpSource</code> for comics, or <code>EntryHttpSource</code> for video and books. The class names the site,
-      then implements the methods on this page and <code>getMedia</code>, which returns a chapter's
-      <a href="/developers/media/">pages</a>, <a href="/developers/books/">text</a> or <a href="/developers/video/">video</a>.
+      Extend <code>EntryImageHttpSource</code> for comics, or <code>EntryHttpSource</code> for anything else. The class names the site, then
+      implements the methods on this page and <code>getMedia</code>, which returns <a href="/developers/media/#kinds">what a chapter
+      holds</a>.
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={head} />
     <p>
@@ -267,8 +263,8 @@ private fun chapters(document: Document): List<SEntryChapter> =
           domain, so a site that moves only needs a new <code>baseUrl</code>.
         </li>
         <li>
-          <code>type</code> is <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. Set it every time: left out it is
-          <code>MANGA</code>, and a video or a book opens in the comic reader.
+          <code>type</code> is <a href="/developers/media/#kinds">the kind of title</a>. Set it every time: one without it opens in the comic
+          reader.
         </li>
         <li><code>title</code> and <code>thumbnailUrl</code>, the cover, are what the list shows.</li>
       </ul>
@@ -349,18 +345,21 @@ private fun chapters(document: Document): List<SEntryChapter> =
 
   <Task id="chapters" title="List the chapters">
     <p>
-      Return a title's chapters newest first. Films, episodes and books are chapters too: whatever a title is made of, this list holds it.
+      Return a title's chapters newest first. An episode is a chapter too, and so is a film: whatever a title is made of, this list holds it.
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={chapters} />
 
     <Topic id="chapter-basics" title="What every chapter needs">
       <ul>
         <li>
-          <code>url</code> identifies the chapter within its title, without the domain. It must never change. Two chapters with the same
-          address become one.
+          <code>url</code> is the chapter's address without the domain, by which Katari knows it for good. Two chapters with the same one
+          become one.
         </li>
         <li><code>name</code> is what the chapter list shows.</li>
-        <li><code>dateUpload</code> is when it came out, in milliseconds since 1970. <code>Instant</code> is the one in <code>java.time</code>.</li>
+        <li>
+          <code>dateUpload</code> is <a href="/developers/fields/#chapter-date">when it came out</a>. The sample's <code>Instant</code> is the
+          one in <code>java.time</code>.
+        </li>
       </ul>
       <p>
         <code>EntryImageHttpSource</code> has <code>setUrlWithoutDomain</code> for chapters. Other sources write
@@ -378,7 +377,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
           <tr><th>If the site</th> <th>Do this</th></tr>
         </thead>
         <tbody>
-          <tr><td>Gives a number</td> <td>Set <code>number</code> as the site writes it: <code>12</code>, <code>12.5</code> or <code>12a</code>.</td></tr>
+          <tr><td>Gives a number</td> <td>Set <a href="/developers/fields/#chapter-number"><code>number</code></a> to the text the site shows.</td></tr>
           <tr><td>Has a chapter without one, such as a side story</td> <td>Set <code>number</code> to null.</td></tr>
           <tr>
             <td>Has it only in the name, such as "Chapter 12: The Storm"</td>
@@ -399,17 +398,14 @@ private fun chapters(document: Document): List<SEntryChapter> =
   <Task id="more" title="When the site needs more">
     <table class="terms">
       <thead>
-        <tr><th>If</th> <th>Read</th></tr>
+        <tr><th>If the site</th> <th>Read</th></tr>
       </thead>
       <tbody>
-        <tr><td>A title is a film, a gallery or one book</td> <td><a href="/developers/chapter-lists/#single-titles">Titles of one chapter</a></td></tr>
-        <tr><td>Some chapters cost money or open later</td> <td><a href="/developers/chapter-lists/#locked">Locked chapters</a></td></tr>
-        <tr><td>Chapters come in volumes or arcs</td> <td><a href="/developers/chapter-lists/#groups">Volumes and arcs</a></td></tr>
-        <tr><td>The chapter list has many pages</td> <td><a href="/developers/chapter-lists/#chapter-parts">Long chapter lists</a></td></tr>
-        <tr><td>Each season of a show is a title of its own</td> <td><a href="/developers/chapter-lists/#merged">Seasons as one title</a></td></tr>
-        <tr><td>The site needs an account, or answers with JSON</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
-        <tr><td>The site changed its addresses</td> <td><a href="/developers/changes/#moving">Move library titles</a></td></tr>
-        <tr><td>You want settings, related titles or links that open in Katari</td> <td><a href="/developers/capabilities/">Settings and extra features</a></td></tr>
+        <tr><td>Sorts chapters into volumes, sells some, or has titles of one chapter</td> <td><a href="/developers/chapter-lists/">When chapters aren't one plain list</a></td></tr>
+        <tr><td>Needs an account, or answers with JSON</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
+        <tr><td>Works only in a browser</td> <td><a href="/developers/web-pages/">Sites that need scripts</a></td></tr>
+        <tr><td>Has more to offer, such as related titles</td> <td><a href="/developers/capabilities/">Settings and extra features</a></td></tr>
+        <tr><td>Changed its addresses</td> <td><a href="/developers/changes/#moving">Move library titles</a></td></tr>
       </tbody>
     </table>
   </Task>

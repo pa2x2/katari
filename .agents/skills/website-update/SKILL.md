@@ -38,7 +38,10 @@ describe what it does.
 2. Check each match against the current source: labels inside `<Path>` and `<strong>` must match the base
    `strings.xml` exactly, including the order of screens in a path, and every claim about behaviour must hold in the
    code that implements it.
-3. Also correct anything wrong you come across on a page you are already checking, even when no change in the range
+3. When one change makes more than its home stale, the other pages say too much. Don't bring them up to date: reword
+   them, as section 1 of `website-pages` describes, so that the next change of its kind takes one edit for users and one
+   for developers.
+4. Also correct anything wrong you come across on a page you are already checking, even when no change in the range
    caused it.
 
 ## Cover new outcomes

@@ -9,7 +9,7 @@ import Pon from "../../mascot/Pon.astro";
 import { leavesSite, REPOSITORY } from "../../site/links.ts";
 ---
 
-<GuidePage manual="docs" slug="troubleshooting" lead="Find the message or problem you have, and what fixes it.">
+<GuidePage manual="docs" slug="troubleshooting">
   <Pon slot="beside-title" cut="bust" pose="error" />
   <Task id="verify" title="A source asks you to prove you're human">
     <p>The site is behind a check such as Cloudflare's. Katari says <strong>Failed to bypass Cloudflare</strong>, or shows an error such as HTTP 403.</p>
@@ -135,18 +135,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       </thead>
       <tbody>
         <tr>
-          <td><strong>Waiting for Wi-Fi</strong><PlatformLabel platform="Android" /></td>
-          <td>
-            Select <strong>Use mobile data</strong> to go ahead this once. To always allow it, turn off <strong>Only on Wi-Fi</strong> under
-            <Path>Settings › Downloads</Path>.
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Waiting for an unmetered network</strong><PlatformLabel platform="Linux" /></td>
-          <td>
-            Select <strong>Use this network</strong> to go ahead this once. To always allow it, turn off
-            <strong>Only on unmetered network</strong> under <Path>Settings › Downloads</Path>.
-          </td>
+          <td><strong>Waiting for Wi-Fi</strong>, or for an unmetered network</td>
+          <td>Connect to one, or <a href="/docs/mobile-data/#once">use the network you are on</a>.</td>
         </tr>
         <tr>
           <td><strong>Waiting for the storage folder</strong></td>
@@ -195,12 +185,19 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
   <Task id="models" title="Text recognition models don't download">
     <ul>
       <li>
-        <strong>Waiting for a non-metered network</strong>: connect to Wi-Fi. To use this network instead, select <strong>Cancel</strong>,
-        start the download again and tick <strong>Allow download on metered networks</strong>.
+        <strong>Waiting for a non-metered network</strong>: connect to Wi-Fi, or
+        <a href="/docs/mobile-data/#once">use mobile data for this download</a>.
       </li>
       <li><strong>Not enough storage</strong>: <a href="#space">free some space</a> and try again.</li>
     </ul>
-    <p><a href="/docs/translation/#metered">Translation</a> explains what the models are for.</p>
+    <p><a href="/docs/translation/#text-recognition">Translation</a> explains what the models are for.</p>
+  </Task>
+
+  <Task id="keyring" title="Katari can't keep you signed in" platform="Linux">
+    <p>
+      Katari keeps sign-ins in the desktop's keyring. If it finds none, start one, such as GNOME Keyring or KWallet, and sign in again. If it
+      is locked, unlock it.
+    </p>
   </Task>
 
   <Task id="app-update" title="An app update won't install">

@@ -2,16 +2,13 @@
 import createBackup from "../../captures/create-backup.png";
 import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
-import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage manual="docs" slug="backups-and-storage" lead="Back up your library to a file, your sync server or Google Drive, restore it on another device, and choose the folder Katari keeps its files in.">
+<GuidePage manual="docs" slug="backups-and-storage">
   <Task id="backup" title="Back up" shot={{ image: createBackup, alt: "What a backup can keep, each with a box to tick", caption: "Create backup" }}>
     <ol>
       <li>Open <Path>Settings › Data and storage</Path> and select <strong>Create backup</strong>.</li>
@@ -37,7 +34,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         backups there. You can set up Google Drive or another place right there.
       </li>
       <li>Untick what you don't want back, such as a profile or the app settings.</li>
-      <li>Start the restore. Afterwards the Library offers to install the extensions your titles need.</li>
+      <li>Start the restore. Afterwards, <a href="/docs/extension-stores/#needed">install the extensions your titles need</a>.</li>
     </ol>
 
     <Fragment slot="topics">
@@ -47,14 +44,12 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <li>Settings from the backup replace this device's.</li>
         <li>Each profile merges into the one it came from, or is added as a new one.</li>
       </ul>
-      <p>
-        On a device that syncs, Katari also asks <a href="/docs/sync/#restore">how far the restore reaches</a>.
-      </p>
+      <p>While you sync, you also <a href="/docs/sync/#restore">choose whether it reaches your other devices</a>.</p>
     </Topic>
 
-    <Topic id="mihon" title="Restore a backup from another app">
+    <Topic id="mihon" title="Restore a backup from Mihon or another app">
       <p>
-        Backups of Mihon, Aniyomi, LNReader and apps built on them have to be converted first. Pick one here and Katari offers to do it.
+        It has to be converted first. Pick it here and Katari offers to do it.
         <a href="/docs/coming-from-another-app/">Coming from another app</a> covers the whole move.
       </p>
     </Topic>
@@ -98,7 +93,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   >
     <p>
       Katari already backs up every profile every 12 hours, to its storage folder. Those backups are lost with the device, so add a second
-      place:
+      place. If they stop, see <a href="/docs/troubleshooting/#background">Troubleshooting</a>.
     </p>
     <ol>
       <li>Open <Path>Settings › Data and storage › Automatic backups</Path>.</li>
@@ -107,20 +102,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
     <Fragment slot="topics">
     <Topic id="automatic-options" title="Change how often and what is saved">
-      <Options>
-        <Option name="How often" first="Every 12 hours">How long Katari waits between backups.</Option>
-        <Option name="What's included" first="Everything">Which profiles and which data automatic backups hold.</Option>
-        <Option name="Backups to keep" first="4">
-          How many stay in one place before the oldest are deleted. Select the place to change it.
-        </Option>
-      </Options>
-    </Topic>
-
-    <Topic id="automatic-closed" title="Backups while Katari is closed">
-      <PlatformAnswers>
-        <p slot="android">Backups run in the background. If they stop, see <a href="/docs/troubleshooting/#background">Troubleshooting</a>.</p>
-        <p slot="linux">Backups run while Katari is open. One it missed runs when Katari next starts.</p>
-      </PlatformAnswers>
+      <p>
+        <strong>How often</strong> and <strong>What's included</strong> are on the same screen. Katari keeps the last 4 backups in each place.
+        To change that, select the place and set <strong>Backups to keep</strong>.
+      </p>
     </Topic>
 
     <Topic id="find-backups" title="Find, save or delete a backup">
@@ -176,17 +161,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         Signing out there yourself leaves the backups in your Drive.
       </p>
     </Topic>
-
-    <Topic id="drive-keyring" title="Katari can't sign in to Google" platform="Linux">
-      <p>
-        Katari keeps the sign-in in the desktop's keyring. Start one, such as GNOME Keyring or KWallet, and try again.
-      </p>
-    </Topic>
   </Task>
 
   <Task id="storage-folder" title="Choose where Katari keeps its files">
     <p>
-      Downloads, automatic backups and your own files are in one folder, which you pick in setup. To change it, open
+      Katari keeps the files you may want to reach in one folder, which you pick in setup. To change it, open
       <Path>Settings › Data and storage › Storage location</Path>. Give Katari a folder of its own.
     </p>
     <table class="terms">
@@ -194,15 +173,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <tr><th>In the folder</th> <th>What it holds</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>downloads/</code></td> <td>A folder for each source, with a folder for each title in it</td></tr>
+        <tr><td><code>downloads/</code></td> <td><a href="/docs/downloads/#files">What you downloaded</a></td></tr>
         <tr><td>Folders starting with <code>local</code></td> <td><a href="/docs/local-source/">Your own files</a></td></tr>
         <tr><td><code>autobackup/</code></td> <td>Automatic backups</td></tr>
       </tbody>
     </table>
-    <p>
-      In <code>downloads/</code>, a source's folder has its name and language, such as <code>Pepper&amp;Carrot (EN)</code>. Folders for video
-      end in <code>[anime]</code> and those for books in <code>[book]</code>.
-    </p>
 
     <Topic id="moved-files" title="You moved or deleted downloads yourself">
       <p>Select <Path>Settings › Advanced › Reindex downloads</Path>, so Katari notices.</p>
@@ -219,7 +194,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <p>To free space, start with what takes the most:</p>
       <ol>
         <li><a href="/docs/downloads/#delete">Delete downloads</a>.</li>
-        <li>Delete <a href="/docs/image-enhancement/#delete-models">upscaling models</a> you don't use.</li>
+        <li>
+          Delete models you don't use. <strong>Downloaded models</strong> lists them with their sizes, both in
+          <Path>Settings › Image enhancement</Path> and in <Path>Settings › Text recognition</Path>.
+        </li>
         <li>Lower <strong>Backups to keep</strong> for each place under <Path>Automatic backups</Path>.</li>
       </ol>
     </Topic>

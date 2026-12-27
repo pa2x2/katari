@@ -19,9 +19,25 @@ A wording fix needs sections 1 and 4, the build, and one look at the page. A new
 
 1. **Name the reader and what they will do differently.** If nobody would act differently for knowing it, don't write it. The site doesn't list everything the app can do, and it doesn't repeat what the screen already says.
 2. **Find its one home.** Search the site for the feature, by the words a reader would use as well as the app's. If the fact is there already, correct it there and link to it, since two copies drift apart. The home and download pages may repeat, in one line, a fact that decides whether to install.
-3. **Check it in the source**, including defaults, conditions and what happens on the other platform. An existing page is not evidence. App labels are written exactly as in the base `strings.xml` files, or as in the code for the few that aren't there. For a fact about someone else's product, such as a price or a limit, link to its own page.
-4. **Give it a place of its own**: a row, a step, a topic, a section or a page. Don't add it to the end of a paragraph. When it makes its surroundings too long, reorganise or split them in the same change.
-5. **When something leaves the app, everything about it leaves the site**: its text, its mentions on the home page and in other pages, and any component only it used. Section 6 says what happens to its address. Name the pictures that still show it, so that they are taken again.
+3. **Write every other sentence to outlast the next change.** Ask of each one: if the app gains one more of these, does it become wrong or incomplete? Only the fact's home may fail that test, one place in Docs and one in Developers. Anywhere else, name the group ("a book's file", not "an EPUB or PDF"), give one example ("such as Mihon"), or link to the home. Don't count things either ("both readers", "the three engines"). When a change seems to need the same edit on a second page, reword that page so that it doesn't need the edit, now or next time.
+4. **Check it in the source**, including defaults, conditions and what happens on the other platform. An existing page is not evidence. App labels are written exactly as in the base `strings.xml` files, or as in the code for the few that aren't there. For a fact about someone else's product, such as a price or a limit, link to its own page.
+5. **Give it a place of its own**: a row, a step, a topic, a section or a page. Don't add it to the end of a paragraph. When it makes its surroundings too long, reorganise or split them in the same change.
+6. **When something leaves the app, everything about it leaves the site**: its text, its mentions on the home page and in other pages, and any component only it used. Section 6 says what happens to its address. Name the pictures that still show it, so that they are taken again.
+
+These homes gather what would otherwise be told on many pages:
+
+| Fact | Home in Docs | Home in Developers |
+|---|---|---|
+| Settings, turning pages, buttons and keys that the readers and the player share | `controls/` | |
+| What waits for Wi-Fi | `mobile-data/` | |
+| What syncs, and what stays on a device | `sync/#what-syncs` | |
+| The files Katari opens | `local-source/#formats` | `books/#formats` |
+| The kinds of title | | `media/#kinds` |
+| Other apps whose backups, and whose extensions, work | `coming-from-another-app/`, `extension-compatibility/` | |
+| What an extension may add to a source | | `capabilities/#list` |
+| What must not change after publishing | | `changes/#never-change` |
+
+The privacy policy is the exception: it lists everything Katari sends, whatever other pages say.
 
 ## 2. Shape the page
 
@@ -39,6 +55,7 @@ Each page, and each section in it, does one job. Mixing them is the usual reason
 - **On the home and download pages**, a heading says what the reader gets, and whatever would stop someone, such as a system it needs or something it doesn't do, stands beside the button it concerns. How to do things is a link to Docs.
 - **Order by how many need it.** The commonest task comes first. Setup that few do, special cases and reference go last.
 - **Headings are what the reader would type**: a task ("Move your library to a new phone") or a symptom ("Downloads stay queued"), not the name of a screen or class. Look-up pages may use the item's own name. Read the headings alone: they should say what the page answers.
+- **Introduce the page once, by what it is for.** The line under its title is its summary in `contents.ts`: "Give the book reader a novel's chapter or a whole book", not the features the page goes through. A summary that lists them has to change along with the page.
 - **Start with the answer.** The first sentence under a heading makes sense alone and says what to do or what is true. No "This page explains", no background first.
 - **Split a page when its readers part ways**, such as those who set something up and those who use it daily, not merely because it is long.
 
@@ -122,10 +139,10 @@ The apps, the sync server, the SDK's changelog and other sites link to pages and
 - Reword a heading freely, but keep its id: readers don't see it.
 - A page that moves gets an entry in `website/src/site/moved`. So does a section of Docs or Developers that moves to another page. On other pages, sections keep their ids.
 - Before removing an address, search the whole repository for the last part of its path and for its id, since the apps put addresses together from parts. If anything released links to it, send it to the page that now helps best.
-- A page of Docs or Developers is listed in its manual's `contents.ts`. Its summary is what search engines and "Related" show, and says what the reader can do there. The site's own search reads the title, the headings and the text, so those need the reader's words too.
+- A page of Docs or Developers is listed in its manual's `contents.ts`. Its summary is also what search engines and "Related" show. The site's own search reads the title, the headings and the text, so those need the reader's words too.
 
 ## 7. Before you finish
 
-1. Run `npm ci` once in a fresh checkout, then `npm run check` and `npm run build` in `website/`. The build fails on links and ids that lead nowhere and on text past the limits in `website/page-rules/limits.ts`. A limit you hit means the content has the wrong shape, so reshape it by sections 2 and 3. Don't raise the limit.
+1. Run `npm ci` once in a fresh checkout, then `npm run check` and `npm run build` in `website/`. The build fails on links and ids that lead nowhere, on text past the limits in `website/page-rules/limits.ts`, and on a passage two pages of Docs or Developers share. A limit you hit means the content has the wrong shape, so reshape it by sections 2 and 3. A shared passage means that one of the pages isn't its home: link from there, or say only what is different. Don't raise a limit, and don't swap words to get past one.
 2. Serve the build with `npm run preview` and look at what you changed. For anything more than wording, that is at 1440, 1100, 820 and 390 px wide, in both themes. The page itself never scrolls sideways.
 3. For a new or reshaped page, read only its headings and first sentences: they should be enough to choose a section. Then take three questions a reader might bring, one of them in words the app doesn't use, and find each answer from the headings and with the site's search.

@@ -7,8 +7,6 @@ import translationEngines from "../../captures/translation-engines.png";
 import translationPopup from "../../captures/translation-popup.png";
 import translator from "../../captures/translator.png";
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
@@ -16,11 +14,7 @@ import Topic from "../../guide/Topic.astro";
 import { leavesSite } from "../../site/links.ts";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="translation"
-  lead="Read comics in another language: translate a page as you read, or whole chapters ahead."
->
+<GuidePage manual="docs" slug="translation">
   <Task id="engine" title="Pick a translation engine" shot={{ image: translationEngines, alt: "The translation engines, each saying whether it is ready", caption: "Translation engine" }}>
     <ol>
       <li>Open <Path>Settings › Translation › Translation engine</Path> and pick one. If it isn't ready, select <strong>Configure</strong>.</li>
@@ -44,7 +38,7 @@ import { leavesSite } from "../../site/links.ts";
     <Topic id="cost" title="What translation costs">
       <p>Katari charges nothing. What you pay depends on the engine:</p>
       <ul>
-        <li>The two engines that work on the phone are free.</li>
+        <li>The engines that work on the phone are free.</li>
         <li>LibreTranslate is free on a server of your own. The one at libretranslate.com sells its API keys.</li>
         <li>
           DeepL API Free costs nothing up to <a href="https://developers.deepl.com/docs/resources/usage-limits" {...leavesSite()}>500,000 characters a month</a>. Past that it stops translating until the limit renews. DeepL API Pro bills you for the text you send.
@@ -94,12 +88,13 @@ import { leavesSite } from "../../site/links.ts";
 
   <Task id="chapters" title="Translate whole chapters ahead" shot={{ image: beforeTranslating, alt: "What a chapter still needs before it can be translated, each with a button to fix it", caption: "Before translating" }}>
     <ol>
-      <li>On a title's page, press and hold chapters to select them, then select <strong>Translate</strong>.</li>
+      <li>On a title's page, press and hold the chapters you want, then select <strong>Translate</strong>.</li>
       <li>
         If something is missing, <strong>Before translating</strong> lists it, each with a button to fix it. Then select
         <strong>Translate</strong>.
       </li>
     </ol>
+    <p>New chapters can be <a href="/docs/downloads/#work-on-new">translated as they are downloaded</a>.</p>
 
     <Fragment slot="topics">
     <Topic id="failed" title="When a chapter fails">
@@ -107,39 +102,6 @@ import { leavesSite } from "../../site/links.ts";
         Select the red mark beside the chapter. It gives the reason and what to do, such as <strong>Retry</strong>, or
         <strong>Check key</strong> when the server refused your API key. Katari keeps the pages it finished and goes on from there.
       </p>
-    </Topic>
-
-    <Topic id="auto-translate" title="Translate new chapters automatically">
-      <p>
-        These are under <Path>Settings › Downloads › Auto-translate</Path>. They cover chapters you have downloaded.
-      </p>
-      <Options>
-        <Option name="Translate new items" first="Off">
-          Translates the new chapters Katari downloads. Turn on <strong>Download new items</strong> too.
-        </Option>
-        <Option name="Translate ahead while viewing" first="Off">
-          Translates the next 2 to 10 unread chapters while you read, in series where <strong>Translate new chapters</strong> is on.
-        </Option>
-        <Option name="Only while charging" first="Off">Waits for the charger.</Option>
-        <Option name="Only on Wi-Fi" first="On">
-          Holds back engines that work over the network until you are on Wi-Fi. On Linux it is called Only on unmetered network.
-        </Option>
-      </Options>
-    </Topic>
-
-    <Topic id="one-series" title="Translate new chapters of one series">
-      <ol>
-        <li>Open the updates button on the series' page.</li>
-        <li>Under <strong>When it gets new chapters</strong>, set <strong>Translate new chapters</strong>.</li>
-      </ol>
-      <Options>
-        <Option name="Library">Follows <strong>Translate new items</strong> in the settings.</Option>
-        <Option name="Always">
-          Translates its new chapters and the ones you download. If it doesn't download new chapters yet, this turns that on too.
-        </Option>
-        <Option name="Never">Translates none in the background.</Option>
-      </Options>
-      <p>In the library, <Path>More › Updates…</Path> does this for every series you select.</p>
     </Topic>
     </Fragment>
   </Task>
@@ -165,41 +127,20 @@ import { leavesSite } from "../../site/links.ts";
       Select a bubble while translation is on. It shows the translation and the original, each with a speaker button that reads it aloud.
     </p>
     <p>
-      Pick the voice, <strong>Speed</strong> and <strong>Pitch</strong> under <Path>Settings › Text to speech</Path>, and try them with
-      <strong>Play preview</strong>. A voice that sends the text over the network asks first.
+      <a href="/docs/book-reader/#voice">Change the voice</a> as for a book. A voice that sends the text over the network asks first.
     </p>
   </Task>
 
   <Task id="text-recognition" title="Improve how the page is read" shot={{ image: textRecognition, alt: "Text recognition models by language, with Japanese downloaded and the rest still to download", caption: "Languages" }}>
     <p>
-      Katari reads the page with a model for its language, which it downloads once and runs on your device. If it misreads, try another one for
-      that language under <Path>Settings › Text recognition</Path>. The playground there tests it on a picture.
+      Katari reads the page with a model for its language, which it downloads once, <a href="/docs/mobile-data/">over Wi-Fi</a>, and runs on
+      your device. If it misreads, try another one for that language under <Path>Settings › Text recognition</Path>. The playground there
+      tests it on a picture.
     </p>
-
-    <Fragment slot="topics">
-    <Options>
-      <Option name="Japanese manga">Japanese, with vertical text and furigana.</Option>
-      <Option name="Korean comics, Cyrillic comics and others">One for each other language or script.</Option>
-      <Option name="Comics with ML Kit" platform="Android">
-        Google's text recognition. It reads vertical text less reliably, and Katari FOSS doesn't have it.
-      </Option>
-    </Options>
-
-    <Topic id="metered" title="When a download waits for Wi-Fi">
-      <p>
-        Models download only over Wi-Fi or another unmetered network. The download goes on by itself once you are on one. To use mobile
-        data:
-      </p>
-      <ol>
-        <li>In <Path>Settings › Text recognition</Path>, select <strong>Cancel</strong> on the download and start it again.</li>
-        <li>In <strong>Download models?</strong>, tick <strong>Allow download on metered networks</strong>.</li>
-      </ol>
-    </Topic>
-
-    <Topic id="delete-models" title="Free the space models take">
-      <p><strong>Downloaded models</strong>, on the same screen, lists each with its size. A model you delete downloads again when a page needs it.</p>
-    </Topic>
-    </Fragment>
+    <p>
+      <PlatformLabel platform="Android" lead /><strong>Comics with ML Kit</strong> uses Google's text recognition. It reads vertical text less
+      reliably, and Katari FOSS doesn't have it.
+    </p>
   </Task>
 
   <Task id="offline-translator" title="Set up Offline Translator" platform="Android">
@@ -214,8 +155,8 @@ import { leavesSite } from "../../site/links.ts";
 
   <Task id="translator" title="Translate text you type or paste" shot={{ image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator" }}>
     <p>
-      The <strong>Translator</strong> tab does this. It is hidden at first. Add it under
-      <Path>Settings › Appearance › Home screen tabs</Path>.
+      The <strong>Translator</strong> tab does this. It is hidden at first, so <a href="/docs/first-steps/#tabs">add it to the home
+      screen</a>.
     </p>
     <p>If you don't know which language a text is in, pick <strong>Detect language</strong>.</p>
 
@@ -224,13 +165,5 @@ import { leavesSite } from "../../site/links.ts";
       <p>Select it, then <strong>Translate</strong>. <a href="/docs/book-reader/#selection">Book reader</a> has the details.</p>
     </Topic>
     </Fragment>
-  </Task>
-
-  <Task id="backups" title="Move your translation settings to another device">
-    <p>
-      A backup keeps the engine, languages, voices and text recognition choices of each profile. Enter server addresses and API keys again
-      after restoring it. They stay on the device they were entered on.
-    </p>
-    <p>Models download again when a page needs them.</p>
   </Task>
 </GuidePage>

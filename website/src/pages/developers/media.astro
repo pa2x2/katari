@@ -105,7 +105,7 @@ override suspend fun getMedia(
 `;
 ---
 
-<GuidePage manual="developers" slug="media" lead="Return a chapter's pages for the comic reader, put scrambled ones back in order, and play music with them.">
+<GuidePage manual="developers" slug="media">
   <Task id="kinds" title="What to return for each kind of title">
     <p>
       When someone opens a chapter, Katari calls the source's <code>getMedia</code>. What to return depends on the <code>type</code> you set on
@@ -143,8 +143,8 @@ override suspend fun getMedia(
     </p>
     <Snippet file="ExampleComics.kt" lang="kotlin" code={pages} />
     <p>
-      <code>fetch</code> is the source's own function that <a href="/developers/requests/#network">loads a page</a>.
-      <code>selection</code> only matters for video. An <code>EntryImagePage</code> holds:
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads a web page, and <code>selection</code> only matters for video.
+      An <code>EntryImagePage</code> holds:
     </p>
     <Members>
       <Member id="page-index" signature="index: Int" required>The page's position, from 0. Each page of the chapter has its own.</Member>

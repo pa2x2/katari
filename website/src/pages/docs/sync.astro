@@ -10,17 +10,13 @@ import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="sync"
-  lead="Keep your library, progress and settings the same on your phone, tablet and computer. Every device has its own full copy and works offline."
->
+<GuidePage manual="docs" slug="sync">
   <Task id="what-syncs" title="What syncs and what stays on the device">
     <p>
       Sync goes through a server that you or someone you know runs, and you need an account on it. To set one up, see
       <a href="/docs/sync-server/">Running a sync server</a>.
     </p>
-    <p>These are the same on every device:</p>
+    <p>These are the same on every device, and each keeps a full copy that works offline:</p>
     <ul>
       <li>your library, categories and merged entries</li>
       <li>read marks, reading progress, history and statistics</li>
@@ -48,10 +44,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <li>Sign in with the username and password you got from whoever runs the server.</li>
       <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>. The first sync starts.</li>
     </ol>
-    <p>
-      The first download waits for Wi-Fi, or on Linux for a network that isn't metered. You can
-      <a href="/docs/choosing-what-syncs/#networks">let it use other networks</a>.
-    </p>
+    <p>The first download waits for Wi-Fi, unless you <a href="/docs/mobile-data/">let it use mobile data</a>.</p>
 
     <Fragment slot="topics">
     <Topic id="invite" title="Join with an invite">
@@ -71,12 +64,6 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <p>
         That works only on your local network, and the address field says <strong>Not encrypted.</strong> Anywhere else you need the
         server's <code>https://</code> address.
-      </p>
-    </Topic>
-
-    <Topic id="keyring" title="Katari finds no keyring" platform="Linux">
-      <p>
-        Katari keeps the sign-in in the desktop's keyring. Start one, such as GNOME Keyring or KWallet, then sign in.
       </p>
     </Topic>
     </Fragment>
