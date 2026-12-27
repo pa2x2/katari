@@ -61,7 +61,7 @@ internal class VideoPlayerPlaybackController(
         player?.let { persist(it, settled = true) }
     }
 
-    /** Leaving at the closing credits finishes the episode, however early in it they start. */
+    /** For going on to the next episode at the closing credits, however early they start, or from the last part. */
     fun finish() {
         player?.let { player ->
             persist(player, settled = true, positionMs = player.state.value.durationMs ?: player.currentPositionMs)

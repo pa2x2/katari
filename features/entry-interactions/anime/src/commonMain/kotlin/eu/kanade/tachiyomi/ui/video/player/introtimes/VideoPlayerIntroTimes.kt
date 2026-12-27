@@ -10,6 +10,7 @@ import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLooku
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
+import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,6 +83,10 @@ internal class VideoPlayerIntroTimes(
         request = null
         mutableState.value = null
     }
+
+    /** The markers found so far for the episode [chapterId]. */
+    fun markersFor(chapterId: Long): List<PlaybackMarker> =
+        mutableState.value?.takeIf { it.chapterId == chapterId }?.markers.orEmpty().map { it.marker }
 
     fun retry(service: IntroTimesService) {
         val current = request ?: return

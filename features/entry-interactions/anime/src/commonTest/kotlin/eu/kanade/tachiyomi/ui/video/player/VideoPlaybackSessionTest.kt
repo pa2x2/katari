@@ -22,7 +22,7 @@ class VideoPlaybackSessionTest {
             ),
         )
 
-        val snapshot = session.snapshot(positionMs = 20_000L, durationMs = 100_000L)
+        val snapshot = session.snapshot(positionMs = 20_000L, durationMs = 100_000L, markers = emptyList())
 
         snapshot.progressState.completed shouldBe true
         snapshot.progressState.locatorUpdatedAt shouldBe 8_000L
