@@ -136,7 +136,7 @@ internal class DefaultEntryDownloadMaintenanceFeature(
         val queued = interaction.queueState.first()
             .flatMap(EntryDownloadQueueGroup::items)
             .filter { it.entryId in ownerIds }
-        if (queued.isNotEmpty()) interaction.cancelQueuedDownloads(queued)
+        if (queued.isNotEmpty()) runtime.cancelQueued(queued)
     }
 
     private fun inapplicable(type: EntryType): EntryDownloadMaintenanceResult {

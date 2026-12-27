@@ -92,11 +92,19 @@ internal class DefaultEntryDownloadRuntimeFeature(
 
     override fun cancelQueued(items: List<EntryDownloadQueueItem>) {
         interaction.cancelQueuedDownloads(items.filter { isApplicable(it.entryType) })
+        forgetStopOfEmptyQueue()
     }
 
     override fun cancelQueued(type: EntryType, childId: Long): EntryDownloadStatus? {
         if (!isApplicable(type)) return null
-        return interaction.cancelQueuedDownload(type, childId)
+        return interaction.cancelQueuedDownload(type, childId)?.also { forgetStopOfEmptyQueue() }
+    }
+
+    private fun forgetStopOfEmptyQueue() {
+        scope.launch {
+            // One that is still being restored is empty as well
+            if (!interaction.isInitializing.first() && queuedNow().isEmpty()) conditions.forgetStop()
+        }
     }
 
     override suspend fun downloadCounts(entries: List<Entry>): Map<Long, Int> {
