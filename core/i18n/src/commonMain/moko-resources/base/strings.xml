@@ -4068,7 +4068,7 @@
     <string name="sync_choice_history_summary">When you last read or watched each chapter</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
-    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices for one title, and subtitles added to its episodes. Reader and player values sync only while their setting does.</string>
+    <string name="sync_choice_title_choices_summary">Reader, player, download, translation and chapter list choices for one title, with its added subtitles. Reader and player values sync only while their setting does.</string>
     <string name="sync_choice_repositories">Extension repositories</string>
     <string name="installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>
@@ -4230,6 +4230,8 @@
     <string name="sync_setting_with_data_off">Kept on this device with %1$s</string>
     <string name="sync_setting_with_data_summary">Turned on and off with them</string>
     <string name="sync_setting_menu_note">These settings sync or stay together.</string>
+    <!-- Under the switch that syncs a setting, opened where a title has its own value of it, such as a series' subtitle look -->
+    <string name="sync_setting_title_value_note">What you choose for one title follows this too.</string>
     <!-- %1$s is a Settings area, such as "Readers" -->
     <string name="sync_setting_area_choices">All %1$s sync choices</string>
     <!-- %1$s is a setting's title, such as "Default reading mode" -->

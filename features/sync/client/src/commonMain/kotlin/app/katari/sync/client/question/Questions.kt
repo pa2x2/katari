@@ -4,6 +4,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.kind.entrychoice.ChapterViewKind
+import app.katari.sync.client.kind.entrychoice.ChapterViewPayload
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.question.MigrationQuestionKind
 import app.katari.sync.client.kind.question.NotesQuestionKind
@@ -11,16 +13,19 @@ import app.katari.sync.client.kind.question.ProfileDeletionAnswer
 import app.katari.sync.client.kind.question.ProfileDeletionQuestionKind
 import app.katari.sync.client.kind.question.QuestionKind
 import app.katari.sync.client.kind.replacement.EntryReplacementKind
+import app.katari.sync.client.kind.replacement.answered
 import app.katari.sync.client.kind.replacement.withMigrationKept
 import app.katari.sync.client.kind.replacement.withoutMigration
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.RecordKeys
 import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.domain.entry.model.Entry
 
 /** A conflict sync leaves to the person (D018), the same on every device until answered on any. */
 sealed interface Question {
@@ -89,6 +94,11 @@ class Questions(
                 entry.withoutMigration(before, at)
             }
             if (answered != entry) session.change(EntryKind, migration.to, answered)
+            val viewKey = RecordKeys.derive(ChapterViewKind.name, migration.to)
+            val view = session.live(viewKey)?.let(ChapterViewKind::decode)
+                ?: ChapterViewPayload(migration.to, Stamped(Entry.DEFAULT_CHAPTER_FLAGS, Stamped.UNKNOWN_EDIT))
+            view.answered(before, kept = migration.to == target, at)
+                ?.let { session.change(ChapterViewKind, viewKey, it) }
         }
         session.change(
             MigrationQuestionKind,

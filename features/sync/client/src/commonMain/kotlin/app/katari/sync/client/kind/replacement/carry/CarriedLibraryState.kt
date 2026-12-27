@@ -17,11 +17,11 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
 
     /**
      * A move carries every field. A migration carries what [migratedLibraryFields] derives from the old entry: pinning,
-     * chapter display and filters, the date added, and the notes when the person kept them; and the viewer flags, which
-     * migration copies with the viewer settings. Being in the library is the migration's own doing, not the old
-     * entry's, and the display name stays with the entry it was given to. An old entry out of the library, as another
-     * migration of it leaves it, no longer has a date added or pin to give. The custom cover carries when the person
-     * migrated it along.
+     * the date added, and the notes when the person kept them; and the viewer flags, which migration copies with the
+     * viewer settings. The chapter display and filters are a choice of their own ([CarriedEntryChoices]). Being in the
+     * library is the migration's own doing, not the old entry's, and the display name stays with the entry it was given
+     * to. An old entry out of the library, as another migration of it leaves it, no longer has a date added or pin to
+     * give. The custom cover carries when the person migrated it along.
      */
     suspend fun entry(from: EntryPayload) {
         val to = carry.stored(EntryKind, carry.to) ?: return
@@ -33,7 +33,6 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
                 notes = carry.pick(from.notes, to.notes),
                 libraryPinned = carry.pick(from.libraryPinned, to.libraryPinned),
                 viewerFlags = carry.pick(from.viewerFlags, to.viewerFlags),
-                chapterFlags = carry.pick(from.chapterFlags, to.chapterFlags),
                 customCover = carry.pick(from.customCover, to.customCover),
             )
         } else {
@@ -68,7 +67,6 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
                     to.libraryPinned
                 },
                 viewerFlags = if (carry.joins) to.viewerFlags else carry.pick(from.viewerFlags, to.viewerFlags),
-                chapterFlags = carry.ruled(fields.chapterFlags, from.chapterFlags, to.chapterFlags),
                 customCover = if (carry.carries(EntryMigrationOption.CUSTOM_COVER)) {
                     carry.after(from.customCover) ?: to.customCover
                 } else {

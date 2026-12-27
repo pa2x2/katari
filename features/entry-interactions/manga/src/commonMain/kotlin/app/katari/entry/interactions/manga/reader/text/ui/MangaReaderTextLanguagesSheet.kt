@@ -19,9 +19,11 @@ import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.TitleChoiceMark
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,7 +46,8 @@ internal fun MangaReaderTextLanguagesSheet(
 ) {
     Sheet(onDismissRequest = onDismiss, frame = ScreenFrame.Wide) {
         Column {
-            SheetHeader(stringResource(MR.strings.reader_text_languages))
+            val title = stringResource(MR.strings.reader_text_languages)
+            SheetHeader(title, titleSuffix = { TitleChoiceMark(title, TextRole.SheetTitle) })
             RowGroup {
                 row {
                     SettingsRow(

@@ -20,11 +20,16 @@
 - **Sync:** A device can keep all files of one *Local source* title, or everything on the server, to open offline.
 - **Sync:** Your server's web page adds titles to *Local source* from any computer, and changes their details and chapters.
 - **Sync:** *Delete from server* removes a *Local source* title from the server, and from all your devices if you choose.
+- **Sync:** Each device can keep its own subtitle settings for a series, such as where the subtitles sit.
+- **Sync:** A source's settings, *Categories*, *Extension stores* and the layout of *Statistics* show whether they sync, with a switch to stop it.
 
 ### Changed
 
 - **Browse:** *Local source* no longer copies the cover and ComicInfo.xml of a chapter into your folders.
 - **Migration:** A show that its source splits into seasons moves as a whole instead of season by season.
+- **Sync:** The quality you pick for a series stays on the device unless *Preferred quality* syncs.
+- **Sync:** Turning off *Title choices* stops syncing how you filter and sort a title's chapters.
+- **Sync:** What you choose in the player for a series reaches your other devices only once you update them.
 
 ### Improved
 
@@ -45,6 +50,7 @@
 - **Entry page:** Episodes named like S01E05 get their own number instead of the season's.
 - **Downloads:** A cancelled download no longer keeps showing as running or failed.
 - **Downloads:** New downloads no longer stay paused after you pause the queue and then empty it.
+- **Sync:** A setting you changed for one title no longer shows as synced while *Title choices* is off.
 
 ## [1.12.2] - 2026-12-26
 

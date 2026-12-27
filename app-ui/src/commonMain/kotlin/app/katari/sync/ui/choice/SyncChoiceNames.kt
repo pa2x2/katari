@@ -48,17 +48,18 @@ internal fun DataGroup.title(): String = stringResource(
     },
 )
 
-@Composable
-internal fun DataGroup.summary(): String? = when (this) {
-    DataGroup.HISTORY -> MR.strings.sync_choice_history_summary
-    DataGroup.STATISTICS -> MR.strings.sync_choice_statistics_summary
-    DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices_summary
-    DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions_summary
-    DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
-    DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
-    DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
-    DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS, DataGroup.LOCAL_SOURCE -> null
-}?.let { stringResource(it) }
+/** What belongs to a data group whose name doesn't tell it. */
+internal val DataGroup.summaryRes: StringResource?
+    get() = when (this) {
+        DataGroup.HISTORY -> MR.strings.sync_choice_history_summary
+        DataGroup.STATISTICS -> MR.strings.sync_choice_statistics_summary
+        DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices_summary
+        DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions_summary
+        DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
+        DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
+        DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
+        DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS, DataGroup.LOCAL_SOURCE -> null
+    }
 
 internal val DataGroup.icon: ImageVector
     get() = when (this) {
@@ -170,6 +171,11 @@ internal fun DeviceBound.reason(): String = stringResource(
     },
 )
 
+/** How a switch that syncs what this device otherwise keeps reads under its title. */
+@Composable
+internal fun syncedSummary(on: Boolean): String =
+    stringResource(if (on) MR.strings.sync_choice_synced else MR.strings.sync_choice_off)
+
 /** How a setting's sync state reads under its title. */
 @Composable
 internal fun SettingSyncState.summary(): String = when (this) {
@@ -181,7 +187,7 @@ internal fun SettingSyncState.summary(): String = when (this) {
             else -> MR.strings.sync_choice_device_default_off
         },
     )
-    is SettingSyncState.Menu -> stringResource(if (on) MR.strings.sync_choice_synced else MR.strings.sync_choice_off)
+    is SettingSyncState.Menu -> syncedSummary(on)
     is SettingSyncState.AreaOff -> stringResource(MR.strings.sync_setting_area_off, area.title())
     is SettingSyncState.WithData -> stringResource(
         if (synced) MR.strings.sync_setting_with_data else MR.strings.sync_setting_with_data_off,

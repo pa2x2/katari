@@ -10,6 +10,7 @@ import app.katari.sync.client.kind.category.CategoryUpdateRulesKind
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.kind.entrychoice.ChapterViewKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
 import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
@@ -18,6 +19,8 @@ import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickKind
 import app.katari.sync.client.kind.entrychoice.MediaMatchPickKind
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesKind
+import app.katari.sync.client.kind.entrychoice.PlayerQualityKind
+import app.katari.sync.client.kind.entrychoice.SubtitleLookKind
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
 import app.katari.sync.client.kind.extension.ExtensionRepositoryKind
@@ -77,6 +80,9 @@ object SyncKinds {
         IntroTimesPickKind,
         MediaMatchPickKind,
         PlaybackPreferencesKind,
+        SubtitleLookKind,
+        PlayerQualityKind,
+        ChapterViewKind,
         MergeMemberKind,
         EntryReplacementKind,
         ExtensionRepositoryKind,

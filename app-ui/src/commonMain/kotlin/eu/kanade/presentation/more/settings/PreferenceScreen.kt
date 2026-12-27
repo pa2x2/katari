@@ -63,6 +63,7 @@ fun PreferenceScreen(
                                 isProfileSpecific = showGroupChip,
                                 highlight = highlight?.takeIf { it.title == preference.title },
                                 setting = preference.storedPreference,
+                                titleSuffix = preference.titleSuffix,
                             )
                         }
                     }

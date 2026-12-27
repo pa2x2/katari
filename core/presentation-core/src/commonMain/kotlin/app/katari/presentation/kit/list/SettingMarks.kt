@@ -34,10 +34,40 @@ interface SettingMarks {
      */
     @Composable
     fun Mark(setting: Preference<*>, title: String, role: TextRole, open: Boolean, onOpenChange: (Boolean) -> Unit)
+
+    /**
+     * [Mark] for a choice made for one title: the title's own value of [setting], or one that stands in for no setting,
+     * such as the dub, where it is null.
+     */
+    @Composable
+    fun TitleChoiceMark(
+        setting: Preference<*>?,
+        title: String,
+        role: TextRole,
+        open: Boolean,
+        onOpenChange: (Boolean) -> Unit,
+    )
 }
 
 /** The app's [SettingMarks]; null where it gives none. */
 val LocalSettingMarks = staticCompositionLocalOf<SettingMarks?> { null }
+
+/**
+ * The mark of a choice made for the title that is open rather than for every title, such as whether a series' subtitle
+ * look syncs, for the title suffix of the row, sheet or panel named [title] that makes it, in [role]'s text. [setting] is the setting the
+ * title's value stands in for, such as the default subtitle look; null for a choice with none, such as the dub. A row
+ * whose setting a [SettingOverrides] overrides shows this mark by itself. It draws nothing where the app gives no marks.
+ */
+@Composable
+fun TitleChoiceMark(
+    title: String,
+    role: TextRole = LocalRowDensity.current.titleRole,
+    setting: Preference<*>? = null,
+) {
+    val marks = LocalSettingMarks.current ?: return
+    var open by rememberSaveable { mutableStateOf(false) }
+    marks.TitleChoiceMark(setting, title, role, open) { open = it }
+}
 
 /**
  * A row's mark: what follows its title, the right-click on the row that opens what the mark opens, and, while its
@@ -82,7 +112,11 @@ internal fun rememberRowSettingMark(
         titleSuffix = {
             suffix?.invoke()
             if (overridden) OverriddenDot()
-            marks?.Mark(setting, title, role, open) { open = it }
+            if (overridden) {
+                marks?.TitleChoiceMark(setting, title, role, open) { open = it }
+            } else {
+                marks?.Mark(setting, title, role, open) { open = it }
+            }
         },
         rowModifier = if (marks != null) Modifier.secondaryClick(enabled = true) { open = true } else Modifier,
         reset = overrides?.takeIf { overridden }?.let { { OverrideResetButton(it, setting) } },

@@ -327,7 +327,10 @@ internal fun RowTitle(
             else -> text.width - lines.getLineLeft(last).roundToInt()
         }
         val afterTitle = lineEnd + gap.roundToPx()
-        if (afterTitle + trailing.width <= constraints.maxWidth) {
+        // A suffix may draw nothing, such as a sync mark on a device that isn't linked
+        if (trailing.width == 0) {
+            layout(text.width, text.height) { text.placeRelative(0, 0) }
+        } else if (afterTitle + trailing.width <= constraints.maxWidth) {
             val lineMiddle = lines?.let { (it.getLineTop(last) + it.getLineBottom(last)) / 2 } ?: (text.height / 2f)
             val trailingTop = (lineMiddle - trailing.height / 2f).roundToInt()
             val shift = (-trailingTop).coerceAtLeast(0)

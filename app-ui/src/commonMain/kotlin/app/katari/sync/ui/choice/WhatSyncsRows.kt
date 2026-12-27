@@ -72,7 +72,7 @@ private fun dataGroup(choices: ChoiceSet, actions: WhatSyncsActions): Preference
     // The local source has its own row and page, among what the server is used for
     val groupRows = DataGroup.entries.filterNot { it.offAtFirst }.map { group ->
         val title = group.title()
-        val summary = group.summary()
+        val summary = group.summaryRes?.let { stringResource(it) }
         Preference.PreferenceItem.CustomPreference(title = title) {
             SwitchPreferenceWidget(
                 title = title,

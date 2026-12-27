@@ -20,8 +20,12 @@ import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.category.components.CategoryListItem
 import eu.kanade.tachiyomi.ui.category.CategoryScreenState
@@ -46,7 +50,12 @@ fun CategoryScreen(
     Scaffold(
         topBar = {
             AppBar(
-                title = stringResource(MR.strings.action_edit_categories),
+                titleContent = {
+                    AppBarTitle(
+                        title = stringResource(MR.strings.action_edit_categories),
+                        titleSuffix = { DataSyncMark(DataGroup.CATEGORIES, TextRole.ScreenTitle) },
+                    )
+                },
                 navigateUp = navigateUp,
             )
         },

@@ -21,9 +21,11 @@ import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.TitleChoiceMark
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
 import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
+import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
@@ -42,6 +44,7 @@ import eu.kanade.tachiyomi.ui.video.player.quality.shownQuality
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import eu.kanade.tachiyomi.ui.video.player.resolvePreviewSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.i18n.*
@@ -104,6 +107,10 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     onSelectPicture: (PictureFraming) -> Unit,
     /** The brightness whose extra dim a slider sets; null where the panel leaves it to a swipe, as on Android. */
     extraDim: VideoPlayerBrightness?,
+    /** The setting a quality picked for the series stands in for. */
+    qualitySetting: Preference<*>,
+    /** One of the settings of the default subtitle look, which the series' own look stands in for. */
+    subtitleLookSetting: Preference<*>,
     /** The series' upscaling, scaling filter and sharpening, under the picture's own settings. */
     pictureEnhancement: @Composable () -> Unit,
     onSelectQuality: (VideoAdaptiveQualityPreference) -> Unit,
@@ -295,6 +302,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 VideoPlayerSpeedRow(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
                 VideoPlaybackQualityRow(
                     playback = playback,
+                    setting = qualitySetting,
                     canAskSource = openingEpisodeName == null,
                     onSelect = onSelectQuality,
                 )
@@ -304,8 +312,10 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 RowGroup {
                     if (markerSkip != null && introTimes != null) {
                         row {
+                            val title = stringResource(MR.strings.anime_intro_times)
                             SettingsRow(
-                                title = stringResource(MR.strings.anime_intro_times),
+                                title = title,
+                                titleSuffix = { TitleChoiceMark(title) },
                                 subtitle = introTimesSummary(introTimes),
                                 opensPage = true,
                                 onClick = { page = VideoPlayerSettingsPage.IntroTimes },
@@ -348,6 +358,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                             playingSubtitleOptions.firstOrNull { it.key == key }?.selection?.let(onSelectSubtitle)
                         },
                         onOpenSubtitleSettings = onOpenSubtitleSettings,
+                        lookSetting = subtitleLookSetting,
                         timingDelayMs = subtitleTimingDelayMs,
                         onAdjustTiming = onAdjustSubtitleTiming,
                         onFindOnline = onFindOnline,
@@ -367,8 +378,10 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 if (sourceRows.showsAny) {
                     RowGroup {
                         row {
+                            val title = stringResource(MR.strings.anime_playback_change_source)
                             SettingsRow(
-                                title = stringResource(MR.strings.anime_playback_change_source),
+                                title = title,
+                                titleSuffix = { TitleChoiceMark(title) },
                                 subtitle = videoSourceRows(sourceOptions, sourceOptions.current)
                                     .playingSummary(sourceOptions.current)
                                     .ifEmpty { null },
@@ -391,6 +404,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
 @Composable
 private fun VideoPlaybackQualityRow(
     playback: VideoPlaybackUiState,
+    setting: Preference<*>,
     canAskSource: Boolean,
     onSelect: (VideoAdaptiveQualityPreference) -> Unit,
 ) {
@@ -399,7 +413,8 @@ private fun VideoPlaybackQualityRow(
     val selected = playback.shownQuality
     val qualities = listOf(VideoAdaptiveQualityPreference.Auto) +
         heights.map(VideoAdaptiveQualityPreference::SpecificHeight)
-    ChipsRow(title = stringResource(MR.strings.anime_playback_quality)) {
+    val title = stringResource(MR.strings.anime_playback_quality)
+    ChipsRow(title = title, titleSuffix = { TitleChoiceMark(title, TextRole.GroupLabel, setting) }) {
         qualities.forEach { quality ->
             FilterChip(
                 label = quality.heightOrNull()?.let { "${it}p" }
@@ -433,6 +448,7 @@ private fun DraftedSubtitleRow(
             trackPick = trackPick,
             onSelect = { key -> options.firstOrNull { it.key == key }?.selection?.let(onSelect) },
             onOpenSubtitleSettings = null,
+            lookSetting = null,
             // The timing is the playing subtitle's
             timingDelayMs = null,
             onAdjustTiming = {},

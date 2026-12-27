@@ -7,6 +7,7 @@ import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
 import app.katari.sync.client.rows
 import app.katari.sync.client.run.SyncOutcome
+import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.showRows
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
@@ -76,6 +77,45 @@ class TitleSettingChoiceTest {
             }
         }
     }
+
+    @Test
+    fun `a title's subtitle look follows the default look while its other player choices sync`(): Unit =
+        runBlocking {
+            TestSyncServer(directory).use { server ->
+                val account = server.account("reader")
+                SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                    SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                        a.sql(*showRows("/show"), playerChoices(position = "BOTTOM", dub = "sub"))
+                        a.join(server, account)
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        b.join(server, account)
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        b.playerChoices() shouldBe "BOTTOM sub"
+                        b.choiceChanges.syncMenu(MenuSettings.DEFAULT_SUBTITLE_LOOK, on = false)
+
+                        a.sql("UPDATE playback_preferences SET subtitle_position = 'TOP', dub_key = 'dub'")
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        b.playerChoices() shouldBe "BOTTOM dub"
+
+                        b.sql("UPDATE playback_preferences SET subtitle_position = 'CUSTOM', dub_key = 'sub'")
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        a.playerChoices() shouldBe "TOP sub"
+                        b.playerChoices() shouldBe "CUSTOM sub"
+                    }
+                }
+            }
+        }
+
+    private fun playerChoices(position: String, dub: String) =
+        """
+        INSERT INTO playback_preferences(entry_id, subtitle_position, dub_key, updated_at)
+        SELECT _id, '$position', '$dub', 0 FROM entries
+        """
+
+    private suspend fun SyncingTestDevice.playerChoices(): String =
+        local.rows("SELECT subtitle_position || ' ' || dub_key FROM playback_preferences").single()
 
     private fun titleValue(settingKey: String, value: String) =
         """

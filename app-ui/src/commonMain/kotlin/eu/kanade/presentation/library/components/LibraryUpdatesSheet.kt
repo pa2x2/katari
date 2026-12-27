@@ -15,6 +15,9 @@ import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.sheet.Popover
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.entry.updates.EntryRuleModeRow
@@ -48,7 +51,10 @@ fun LibraryUpdatesSheet(
     val missingSetups by newChapterSetups.missing.collectAsState()
     Popover(anchor = null, onDismissRequest = onDismissRequest) {
         Column {
-            SheetHeader(title = pluralStringResource(MR.plurals.library_updates_title, entries.size, entries.size))
+            SheetHeader(
+                title = pluralStringResource(MR.plurals.library_updates_title, entries.size, entries.size),
+                titleSuffix = { DataSyncMark(DataGroup.TITLE_CHOICES, TextRole.SheetTitle) },
+            )
             Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 RowGroup {
                     row(key = "update") {
