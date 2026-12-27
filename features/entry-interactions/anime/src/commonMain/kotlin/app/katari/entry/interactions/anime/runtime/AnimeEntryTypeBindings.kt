@@ -4,6 +4,7 @@ import app.katari.core.metro.BasePreferenceStore
 import app.katari.entry.interactions.anime.child.AnimeChildListProcessor
 import app.katari.entry.interactions.anime.library.AnimeLibraryProgressProvider
 import app.katari.entry.interactions.anime.media.AnimePlaybackPreferencesProcessor
+import app.katari.entry.interactions.anime.media.AnimePreviewInteraction
 import app.katari.entry.interactions.anime.migration.AnimeMigrationProvider
 import app.katari.entry.interactions.anime.navigation.AnimeContinueProcessor
 import app.katari.entry.interactions.anime.presentation.AnimeEntryTypePresentationProvider
@@ -18,12 +19,15 @@ import app.katari.entry.interactions.media.EntryViewerSettingsProvider
 import app.katari.entry.interactions.navigation.EntryContinueProcessor
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
 import app.katari.entry.interactions.runtime.EntryChildProgressProcessor
+import app.katari.entry.interactions.runtime.EntryPreviewConfigurationProvider
+import app.katari.entry.interactions.runtime.EntryPreviewProcessor
 import app.katari.entry.interactions.runtime.EntryScanlatorFilterProcessor
 import app.katari.entry.interactions.runtime.EntryStatisticsProvider
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.EntryTypePresentationProvider
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
+import app.katari.entry.interactions.settings.EntryInteractionPreferences
 import app.katari.entry.interactions.state.EntryConsumptionProcessor
 import app.katari.entry.interactions.state.EntryMigrationProvider
 import app.katari.entry.interactions.state.EntryPlaybackPreferencesProcessor
@@ -47,9 +51,9 @@ import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
 
 /**
  * What anime contributes on every platform: watch state, the episode list, the episode continuing opens, library
- * progress, labels, statistics, migration, per-entry playback preferences and the player's settings. The player's
- * shared parts are in [AnimePlayerBindings] and downloads in [AnimeDownloadBindings]; each platform adds how episodes
- * open and the engine they play in, and Android its previews and immersive view.
+ * progress, previews, labels, statistics, migration, per-entry playback preferences and the player's settings. The
+ * player's shared parts are in [AnimePlayerBindings], downloads in [AnimeDownloadBindings] and the immersive feed's clips
+ * in [AnimeImmersiveBindings]; each platform adds how episodes open, the engine they play in and the clips' controls.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -113,6 +117,22 @@ object AnimeEntryTypeBindings {
     @EntryTypeKey(EntryType.ANIME)
     @SingleIn(AppScope::class)
     internal fun libraryProgress(): EntryLibraryProgressProvider = AnimeLibraryProgressProvider
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun previewProcessor(entryInteractionPreferences: EntryInteractionPreferences): AnimePreviewInteraction =
+        AnimePreviewInteraction(entryInteractionPreferences)
+
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.ANIME)
+    internal fun preview(processor: AnimePreviewInteraction): EntryPreviewProcessor = processor
+
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.ANIME)
+    internal fun previewConfiguration(processor: AnimePreviewInteraction): EntryPreviewConfigurationProvider =
+        processor
 
     @Provides
     @IntoMap
