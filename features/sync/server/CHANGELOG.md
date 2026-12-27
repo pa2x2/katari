@@ -1,5 +1,34 @@
 # Sync Server Changelog
 
+## [1.5.0] - 2026-12-27
+
+> Before updating: this version upgrades the database in /data so that 1.4.0 can no longer open it, and the copy it saves in /data/backups/ is the way back.
+
+### Added
+
+- Devices can keep the files of their *Local source* on the server.
+- On the new *Local source* page, people add titles from a browser and edit their details, chapters and tracks.
+- People choose on that page which devices have a title in their library, and can delete it from the server or from every device.
+- Admins can import titles from a folder on the server's machine, mounted as `/import` or named by `KATARI_SYNC_IMPORT_DIR`.
+- Admins can limit how much an account stores with *Limit storage*, and its progress keeps syncing once it is full.
+- `KATARI_SYNC_MAX_FILE_BYTES` and `KATARI_SYNC_MAX_BACKUP_BYTES` accept `0` for no limit.
+
+### Changed
+
+- Android 3.16.0 and desktop 1.13.0 need this version, and older apps keep working with it.
+- `KATARI_SYNC_MAX_FILE_BYTES` has no limit unless you set one, instead of 64 MiB.
+- The server refuses files once its disk has less than 100 MB left, so that progress keeps syncing.
+
+### Improved
+
+- Files from Android 3.16.0 and desktop 1.13.0 arrive in parts of at most 8 MiB, so a proxy that accepts that much lets files of any size through.
+- An upload cut off midway continues from where it stopped.
+- The *Activity* page names local titles and chapter languages instead of listing them under *other*.
+
+### Fixed
+
+- A device's backup cut off midway no longer replaces its last whole one.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added
@@ -114,7 +143,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.4.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.5.0...HEAD
+[1.5.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.5.0
 [1.4.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.4.0
 [1.3.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.3.0
 [1.2.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.2.0
