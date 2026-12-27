@@ -12,7 +12,7 @@ plugins {
 }
 
 // The server's own version, shown on its web page and released apart from the apps.
-version = "1.5.0"
+version = "1.6.0"
 
 application {
     applicationName = "katari-sync-server"
@@ -56,8 +56,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sqldelight.sqliteDriver)
     implementation(libs.bouncycastle.prov)
-    // Pictures of local titles, and what other sites know of them, are got from there.
-    implementation(libs.okhttp.core)
     // The web page shows an invite as a QR code the app's scanner reads.
     implementation(libs.zxing.core)
     runtimeOnly(libs.slf4j.simple)
