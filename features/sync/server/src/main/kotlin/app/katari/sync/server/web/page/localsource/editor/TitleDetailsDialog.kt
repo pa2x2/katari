@@ -119,6 +119,7 @@ internal fun SELECT.statusOptions(none: String? = null) {
     }
 }
 
+/** `editor/details.js` names the modes as the reader of the title's type does. */
 private fun SELECT.readingModeOptions() {
     option {
         value = ""
@@ -127,10 +128,19 @@ private fun SELECT.readingModeOptions() {
     EntryReadingMode.entries.forEach { mode ->
         option {
             value = mode.inDetails
-            +mode.inDetails.replaceFirstChar(Char::titlecase)
+            attributes["data-manga"] = mode.inDetails.replaceFirstChar(Char::titlecase)
+            attributes["data-book"] = mode.inBookReader
         }
     }
 }
+
+/** What the book reader calls it. */
+private val EntryReadingMode.inBookReader: String
+    get() = when (this) {
+        EntryReadingMode.RIGHT_TO_LEFT -> "Paged (right to left)"
+        EntryReadingMode.LEFT_TO_RIGHT -> "Paged (left to right)"
+        EntryReadingMode.LONG_STRIP -> "Continuous scrolling"
+    }
 
 private fun FlowContent.picture(id: String, label: String) {
     div("picture $id") {

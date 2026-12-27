@@ -53,6 +53,7 @@ internal class BookDocumentReaderSettingsProvider(
                     encoded
             }
         }),
+        suggest = { suggestions, _ -> suggestedReadingMode(suggestions) },
     )
 
     override val pageLayoutSetting = ViewerSettingDefinition(
