@@ -84,7 +84,7 @@ export const chapters: Chapter[] = [
         text: "Everything you follow shares one library, one updates feed, and one history.",
         highlights: [
           "Merge a title published in several places or languages into one entry with every version inside",
-          "New chapters, episodes, and books arrive in one feed",
+          "Whatever comes out next arrives in one feed",
         ],
         shots: [
           {
@@ -104,7 +104,7 @@ export const chapters: Chapter[] = [
         title: "Find the next story",
         text: "Search every source at once, or follow a source's popular and latest titles as a feed.",
         highlights: [
-          "A feed follows a source's Popular or Latest list, a saved search, or a feed the source offers, and remembers where you stopped",
+          "A feed remembers where you stopped, and says how much is new since then",
           "Has results hides the sources that found nothing",
         ],
         shots: [
@@ -254,7 +254,7 @@ export const chapters: Chapter[] = [
       {
         id: "desktop",
         layout: "under-lead",
-        docs: ["docs/install/", "docs/comic-reader/", "docs/book-reader/", "docs/video/"],
+        docs: ["docs/install/", "docs/controls/"],
         title: "Katari on your computer",
         text: "The Linux app has the same library, readers and player, laid out for a wide window and at home with a mouse and keys.",
         highlights: [

@@ -27,14 +27,10 @@ volumes:
     name: katari-sync`;
 ---
 
-<GuidePage
-  manual="docs"
-  slug="sync-server"
-  lead="Run the server that keeps your devices in sync, and give family or friends accounts on it. It runs in Docker on any machine that stays on, such as a home server, a NAS or a small VPS."
->
+<GuidePage manual="docs" slug="sync-server">
   <Task id="requirements" title="What you need">
     <ul>
-      <li>An x86_64 or arm64 machine that stays on, with Docker.</li>
+      <li>An x86_64 or arm64 machine with Docker that stays on, such as a home server, a NAS or a small VPS.</li>
       <li>
         Disk space, mostly for backups, and for your own files if your devices <a href="/docs/syncing-your-files/">sync them</a>, which can
         be many gigabytes. Libraries and history take little.
@@ -231,8 +227,8 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
       </li>
       <li>On the server's web page, open <strong>Local source</strong> and select <strong>Import from the server</strong>.</li>
       <li>
-        Tick the titles, and under <strong>Add to library on</strong> turn on the devices whose library they should join. Then select
-        <strong>Import</strong>. The server goes on when you close the page.
+        Tick the titles, turn on the devices that should have them in their library, and select <strong>Import</strong>. The server goes on
+        when you close the page.
       </li>
     </ol>
     <p>

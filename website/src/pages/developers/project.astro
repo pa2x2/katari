@@ -88,15 +88,11 @@ const install = `
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="project"
-  lead="One Gradle project builds one extension. Copy these files, change the names, and write your source."
->
+<GuidePage manual="developers" slug="project">
   <Task id="gradle" title="Add the Gradle files">
     <p>
-      An extension is an ordinary Android app project. Build it with JDK 21, the Android SDK and the Gradle 9.9 wrapper, and put your code in
-      <code>src/main/kotlin</code>.
+      An extension is an ordinary Android app project of its own. Start from these files, build with JDK 21, the Android SDK and the Gradle
+      9.9 wrapper, and put your code in <code>src/main/kotlin</code>.
     </p>
     <Snippet file="settings.gradle.kts" lang="kotlin" code={settings} />
     <Snippet file="gradle.properties" lang="properties" code={properties} />

@@ -58,11 +58,7 @@ const index = `
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="store"
-  lead="An extension store is one JSON file, and the APKs and icons it points to, on any web server. Users add its address once and get every update from it."
->
+<GuidePage manual="developers" slug="store">
   <Task id="sign" title="Sign every release with one key">
     <p>Make a key once, and keep it somewhere safe:</p>
     <Snippet lang="shell" code={key} />
@@ -84,7 +80,7 @@ const index = `
   </Task>
 
   <Task id="index" title="List your extensions in the index">
-    <p>Write a JSON file that describes the store and lists its extensions:</p>
+    <p>A store is a JSON file, and the APKs and icons it points to. Write the file so that it describes the store and lists its extensions:</p>
     <Snippet file="index.json" lang="json" code={index} />
     <Callout label="Don't leave these out" tone="warning">
       <p>
@@ -165,8 +161,8 @@ const index = `
           <tr>
             <td><code>supportedEntryTypes</code></td>
             <td>
-              Optional. <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. Set it, or the source is hidden when a user filters
-              by <strong>Content types</strong> without <strong>Not specified</strong>.
+              Optional. <a href="/developers/media/#kinds">The kinds of title</a> it has, by the name of their <code>type</code>. Set it, or
+              the source is hidden when a user filters by <strong>Content types</strong> without <strong>Not specified</strong>.
             </td>
           </tr>
         </tbody>
@@ -175,8 +171,8 @@ const index = `
 
     <Topic id="other-formats" title="Other formats">
       <p>
-        You can serve the index and a separate extension list gzipped, and as Protobuf instead of JSON. Katari reads Tachiyomi's and
-        Aniyomi's stores as well, but use this format for a new one.
+        You can serve the index and a separate extension list gzipped, and as Protobuf instead of JSON. Katari reads the stores of other apps
+        too, but use this format for a new one.
       </p>
     </Topic>
   </Task>
@@ -207,8 +203,6 @@ const index = `
         offers the update the next time it checks the store.
       </li>
     </ol>
-    <p>Katari offers it when <code>versionCode</code> is higher than the installed one's, or the SDK in <code>versionName</code> is newer.</p>
-
     <Topic id="remove-an-extension" title="If you take an extension out of the store">
       <p>For those who have it installed, it keeps working and shows <strong>No updates</strong>.</p>
     </Topic>

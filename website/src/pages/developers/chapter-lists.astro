@@ -118,11 +118,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="chapter-lists"
-  lead="A film has one chapter, a novel can have thousands, and a site may lock some or sort them into volumes. Say so, and Katari shows the title the way the site does."
->
+<GuidePage manual="developers" slug="chapter-lists">
   <Task id="single-titles" title="Films, galleries and single books">
     <p>
       A title that never gets a second chapter sets <code>singleChapter</code>. Katari then shows it as one thing instead of a list with
@@ -215,8 +211,8 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
     <Snippet lang="kotlin" file="ExampleNovels.kt" code={parts} />
     <p>
       Katari shows the newest chapters at once. It reads the older pages in the background, one at a time, through
-      <code>getOlderChapters</code>. Here <code>fetch</code>, <code>details</code> and <code>chapters</code> are the source's own functions,
-      as in <a href="/developers/source/#base-class">Lists, details and chapters</a>.
+      <code>getOlderChapters</code>. Here <code>fetch</code>, <code>details</code> and <code>chapters</code> are functions you write, as in
+      <a href="/developers/source/#base-class">Lists, details and chapters</a>.
     </p>
 
     <Topic id="what-follows" title="Say what follows a page">
@@ -278,7 +274,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
       <ul>
         <li>Each must be a title of this source with the show's <code>type</code>, and not merged itself. Katari skips any other.</li>
         <li>A season keeps the name you list it under, such as "Season 1", even if its own page names the show.</li>
-        <li>An empty list counts as an error, so a page that fails to load can't empty the merge.</li>
+        <li>Return at least one. Katari takes none for an error, so a page that fails to load can't empty the merge.</li>
       </ul>
     </Topic>
   </Task>

@@ -6,7 +6,7 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Task from "../../guide/Task.astro";
 ---
 
-<GuidePage manual="developers" slug="sdk-changelog" lead="What each release of the Katari SDK added, changed and removed, newest first.">
+<GuidePage manual="developers" slug="sdk-changelog">
   {
     sdkReleases.map((release) => (
       <Task id={release.version} title={release.version}>

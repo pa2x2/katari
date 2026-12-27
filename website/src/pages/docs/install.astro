@@ -1,21 +1,19 @@
 ---
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="docs" slug="install" lead="Pick the right file, start Katari, keep it updated, and choose what it sends.">
+<GuidePage manual="docs" slug="install">
   <Task id="which-file" title="Which file should I download?">
     <p>Every file is on the <a href="/download/">download page</a>.</p>
     <PlatformAnswers>
       <Fragment slot="android">
         <p>Most people want <strong>Katari</strong>. It is an APK file for phones and tablets with Android 12 or newer.</p>
         <p>
-          <strong>Katari FOSS</strong> is the same app without Google services. It sends no crash logs, installation count or usage data.
+          <strong>Katari FOSS</strong> is the same app without Google services, and it sends <a href="#data-sent">no reports</a>.
         </p>
         <p>The smaller files are each for one type of processor.</p>
       </Fragment>
@@ -58,16 +56,12 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="data-sent" title="What does Katari send, and can I turn it off?">
     <p>
-      You can turn all of these on or off, during setup or later in <Path>Settings › Security and privacy</Path>:
+      Katari sends reports to its developer: crash logs, and more if you allow it. You choose what they hold during setup, or later in
+      <Path>Settings › Security and privacy</Path>. Katari FOSS for Android sends none.
     </p>
-    <Options>
-      <Option name="Send crash logs" first="On">What went wrong when Katari crashed.</Option>
-      <Option name="Count this installation" first="On">That you used Katari that day, with its version and your device's details.</Option>
-      <Option name="Allow analytics" first="Off">How you use Katari's features.</Option>
-    </Options>
     <p>
-      The <a href="/privacy/">privacy policy</a> lists what each contains and everything else Katari sends. Katari FOSS for Android sends none
-      of the three.
+      The <a href="/privacy/">privacy policy</a> says what each report contains, which are on at first, and everything else Katari connects
+      to.
     </p>
   </Task>
 
@@ -80,8 +74,8 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="from-mihon" title="Can I bring my library over from another app?">
     <p>
-      Yes, with a backup from Mihon, Aniyomi, LNReader or an app built on them. See
-      <a href="/docs/coming-from-another-app/">Coming from another app</a>, which also tells you how to keep your downloads.
+      Yes, with a backup made there. <a href="/docs/coming-from-another-app/">Coming from another app</a> lists the apps that work, and says
+      how to keep your downloads.
     </p>
   </Task>
 

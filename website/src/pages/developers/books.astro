@@ -61,15 +61,15 @@ override suspend fun getMedia(
 `;
 ---
 
-<GuidePage manual="developers" slug="books" lead="Return a novel's chapter as HTML, or a whole book as an EPUB or PDF file, for the book reader.">
+<GuidePage manual="developers" slug="books">
   <Task id="chapter" title="Return a novel's chapter">
     <p>
       Set the title's <code>type</code> to <code>BOOK</code>, and return each chapter's text as HTML, without the site's menus and scripts:
     </p>
     <Snippet file="ExampleNovels.kt" lang="kotlin" code={chapter} />
     <p>
-      <code>fetch</code> is the source's own function that <a href="/developers/requests/#network">loads a page</a>. The reader lays the text
-      out in its own style, from <a href="/developers/book-reference/#html">the HTML it knows</a>.
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the chapter's page. The reader lays the text out in its own
+      style, from <a href="/developers/book-reference/#html">the HTML it knows</a>.
     </p>
     <p>
       <code>BookContentDescriptor</code> is in <code>app.katari.book.api</code>, and the other book classes are in
@@ -121,31 +121,43 @@ override suspend fun getMedia(
     </Topic>
   </Task>
 
-  <Task id="epub" title="Return a book as an EPUB">
-    <p>Give the address of the file. Katari downloads and opens it:</p>
+  <Task id="epub" title="Return a book as a file">
+    <p>Give the file's address, and its media type in both the resource and the descriptor. Katari downloads and opens it:</p>
     <Snippet file="ExampleBooks.kt" lang="kotlin" code={epub} />
     <p>
       The source lists one <code>SEntryChapter</code> for each file. For a book that is always one file, mark the title as
       <a href="/developers/chapter-lists/#single-titles">a title of one chapter</a>.
     </p>
-    <Callout label="No DRM" tone="warning">
-      <p>An EPUB encrypted with DRM fails to open. Fonts obfuscated as the EPUB standard allows are fine.</p>
-    </Callout>
 
-    <Topic id="pdf" title="Return a PDF">
-      <p>
-        Write <code>application/pdf</code> in place of <code>application/epub+zip</code>, in both the resource and the descriptor. The reader
-        shows the PDF's text, not its pages, so a scan or a PDF with a password fails to open.
-      </p>
-      <p>PDFs open in Katari 3.16.0, in desktop 1.13.0 and in later versions. Older ones say they can't open the book.</p>
+    <Topic id="formats" title="Which files Katari opens">
+      <table class="terms">
+        <thead>
+          <tr><th>File</th> <th>Media type</th> <th>What to know</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>EPUB</td>
+            <td data-label="Media type"><code>application/epub+zip</code></td>
+            <td data-label="What to know">One encrypted with DRM fails to open. Fonts obfuscated as the EPUB standard allows are fine.</td>
+          </tr>
+          <tr id="pdf">
+            <td>PDF</td>
+            <td data-label="Media type"><code>application/pdf</code></td>
+            <td data-label="What to know">
+              The reader shows its text, not its pages, so a scan fails to open. So does one with a password. Katari before 3.16.0, or
+              desktop 1.13.0, opens none.
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </Topic>
   </Task>
 
   <Task id="updated-text" title="When the text of a book changes">
     <p>
       Set <code>publicationRevision</code> of <code>EntryMedia.Book</code> to something that changes with the text, such as the date the site
-      gives. Katari then keeps a downloaded EPUB or PDF and loads it again only when the revision changes. Without one, it downloads the file each
-      time the book opens.
+      gives. Katari then keeps a downloaded file and loads it again only when the revision changes. Without one, it downloads the file each time
+      the book opens.
     </p>
     <p>
       Change it only when the text does: a chapter left halfway then opens from its start. Downloads keep the text they were made from.
@@ -154,8 +166,9 @@ override suspend fun getMedia(
 
   <Task id="unsupported-format" title="“Katari can't open this book”">
     <p>
-      The reader shows this for a format it doesn't know. It opens only three descriptors: <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>, written exactly so,
-      <code>BookContentDescriptor("application/epub+zip")</code> and <code>BookContentDescriptor("application/pdf")</code>. Any other format, HTML profile or <code>protection</code> is refused.
+      The reader doesn't know what the descriptor says. For HTML, write it exactly as in <a href="#chapter">a novel's chapter</a>, with its
+      <code>profile</code>. For a file, give one of <a href="#formats">these media types</a> and nothing else. A <code>protection</code> is
+      always refused.
     </p>
   </Task>
 </GuidePage>

@@ -1,0 +1,86 @@
+---
+import GuidePage from "../../guide/GuidePage.astro";
+import Option from "../../guide/Option.astro";
+import Options from "../../guide/Options.astro";
+import Path from "../../guide/Path.astro";
+import Task from "../../guide/Task.astro";
+import Topic from "../../guide/Topic.astro";
+import WideShots from "../../guide/WideShots.astro";
+import { plannedCapture } from "../../media/planned-captures.ts";
+---
+
+<GuidePage manual="docs" slug="controls">
+  <Task id="one-title" title="Change a setting for one title or for all">
+    <ol>
+      <li>Open the settings. In a reader, tap the middle of the page, then <strong>Settings</strong>. In the player, select the settings button at the top.</li>
+      <li>Change what you like. It applies to the open title only, and a dot marks it.</li>
+    </ol>
+    <table class="terms">
+      <thead>
+        <tr><th>To</th> <th>Do this in the same settings</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Change every other title</td> <td>Use <Path>⋮ › Default reader settings</Path>, or <strong>Default player settings</strong> in the player.</td></tr>
+        <tr><td>Undo one setting</td> <td>Select <strong>Use your default</strong> at the end of its row.</td></tr>
+        <tr><td>Undo every setting of this title</td> <td>Use <Path>⋮ › Reset settings for this series</Path>.</td></tr>
+      </tbody>
+    </table>
+    <p>A setting that reaches further says so under its name, such as <strong>For every manga</strong>.</p>
+  </Task>
+
+  <Task id="turning-pages" title="Turn pages">
+    <p>
+      Tap the side of the page, or swipe. To go further, drag the slider in the bottom bar. <strong>Return to previous position</strong>
+      brings you back.
+    </p>
+    <p>A book scrolls until you <a href="/docs/book-reader/#reading-mode">pick a paged mode</a>. These are in the reader's settings:</p>
+    <Options>
+      <Option name="Tap zones" tab="Controls">
+        Where a tap turns the page. <strong>Invert tap zones</strong> swaps the sides, and <strong>Disabled</strong> leaves turning to
+        swipes. On Linux they are called Click zones.
+      </Option>
+      <Option name="Volume keys" tab="Controls" platform="Android">Turns pages with the volume keys while the menus are hidden.</Option>
+      <Option name="Page turn" tab="Reading">
+        How a page moves. <strong>Book</strong> lifts it like a printed page and follows your finger, in the two sideways modes.
+        <strong>Off</strong> changes pages without animation.
+      </Option>
+      <Option name="Pages" tab="Reading">
+        Two pages show side by side when the screen is wide enough, such as on an unfolded phone. <strong>One page</strong> turns that off.
+      </Option>
+    </Options>
+
+    <Topic id="e-ink" title="Read on an e-ink screen" platform="Android">
+      <p>
+        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. Animations stop, and the screen refreshes on every page
+        to clear ghosting. <strong>Refresh every</strong> makes that less often.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="tools" title="Move the buttons">
+    <ol>
+      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
+      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
+    </ol>
+    <p>
+      Each reader and the player keep an arrangement of their own, which applies to everything you open in it. <strong>Reset</strong> brings
+      back the first one.
+    </p>
+    <p>
+      <strong>Settings</strong> always stays in a bar, and buttons that don't fit move to the ⋮ menu. To read what each button is, turn on
+      <strong>Show tool names</strong>.
+    </p>
+  </Task>
+
+  <Task id="keys" title="See the keyboard shortcuts" platform="Linux">
+    <p>
+      Press <kbd>?</kbd> while you read or watch. The list shows every key that works there. In the rest of Katari,
+      <kbd>Ctrl</kbd> <kbd>/</kbd> opens it.
+    </p>
+    <WideShots
+      shots={[
+        { image: plannedCapture("desktop-keys.png"), alt: "The player listing every key it knows", caption: "Every key the player knows", device: "window" },
+      ]}
+    />
+  </Task>
+</GuidePage>

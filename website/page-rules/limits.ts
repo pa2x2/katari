@@ -15,8 +15,14 @@ export const HEADING_WORDS = 250;
 /** What fits the text column at its widest without scrolling sideways. */
 export const CODE_LINE_CHARACTERS = 84;
 
+/** Words in a row that two guide pages may not have in common. Fewer are often a phrase both need, such as how to open the reader's settings. */
+export const SHARED_WORDS = 10;
+
 /** Commands keep their line breaks where the shell needs them, and are copied rather than read. */
 export const UNLIMITED_CODE = ["shell", "json", "plaintext"];
 
 /** Pages whose text is rendered from a file with rules of its own. */
 export const PAGES_WRITTEN_ELSEWHERE = ["developers/sdk-changelog/"];
+
+/** Each page here is about one version of the SDK and is never edited along with the others, so it may repeat them. */
+export const PAGES_OF_ONE_VERSION = "developers/upgrade/";

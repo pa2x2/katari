@@ -9,11 +9,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 import { leavesSite } from "../../site/links.ts";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="video-enhancement"
-  lead="Make anime sharper as it plays, with Anime4K or a shader of your own."
->
+<GuidePage manual="docs" slug="video-enhancement">
   <Task id="series" title="Sharpen a series' episodes">
     <p>
       <PlatformLabel platform="Android" lead />Install the <a href="/docs/video/#mpv-addon">mpv add-on</a> first. Everything on this page needs it.
@@ -21,7 +17,7 @@ import { leavesSite } from "../../site/links.ts";
     <ol>
       <li>While an episode plays, open the player's settings and go to the <strong>Picture</strong> tab.</li>
       <li>Under <strong>Upscaling</strong>, pick <strong>Anime4K</strong>. Leave it off for 3D animation, which it turns into flat shapes.</li>
-      <li>The first time, select <strong>Download</strong> and approve it. The tab says how big it is.</li>
+      <li>The first time, the tab offers the download and says how big it is. Approve it.</li>
     </ol>
     <p>
       You see the change at once, and the choice stays with the series. A line under the choices says how much larger the video is drawn, such
@@ -95,10 +91,9 @@ import { leavesSite } from "../../site/links.ts";
     shot={{ image: plannedCapture("video-enhancement-settings.png"), alt: "Settings for upscaling, the scaling filter and sharpening of videos in the player", caption: "Video enhancement" }}
   >
     <p>
-      Set <strong>Upscaling</strong> under <strong>Videos in the player</strong> in <Path>Settings › Video enhancement</Path>. The scaling
-      filter and sharpening for every series are there too.
+      Under <strong>Videos in the player</strong> in <Path>Settings › Video enhancement</Path>, pick what every series starts with. One you
+      changed in the player keeps its own choice.
     </p>
-    <p>A series you changed in the player keeps its own choice.</p>
   </Task>
 
   <Task id="your-shaders" title="Add your own shaders">
@@ -106,10 +101,7 @@ import { leavesSite } from "../../site/links.ts";
       <li>In <Path>Settings › Video enhancement</Path>, select <strong>Add a model</strong> under <strong>Your upscalers</strong>.</li>
       <li>Pick an mpv <code>.glsl</code> shader file. It joins the <strong>Upscaling</strong> choices.</li>
     </ol>
-    <p>
-      With sync, it comes to your other devices unless <strong>Upscaling models</strong> is off in
-      <a href="/docs/choosing-what-syncs/#kinds">what syncs</a>. Without sync, add the file on each.
-    </p>
+    <p>With <a href="/docs/sync/#what-syncs">sync</a>, your other devices get it too.</p>
 
     <Topic id="refused-shaders" title="When a shader can't be used">
       <p>Katari says why when it refuses one. The shader either:</p>

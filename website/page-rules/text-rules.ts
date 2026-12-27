@@ -1,4 +1,5 @@
-import type { ElementNode, Node } from "ultrahtml";
+import type { ElementNode } from "ultrahtml";
+import { BLOCKS, HEADINGS, ownText, standsApart, textParts } from "./guide-text.ts";
 import { elements, hasClass, outermost, text, words } from "./html.ts";
 import { BLOCK_LABELS, BLOCK_WORDS, CODE_LINE_CHARACTERS, HEADING_WORDS, UNLIMITED_CODE } from "./limits.ts";
 
@@ -9,13 +10,6 @@ export interface Finding {
   /** What to do about it. */
   advice: string;
 }
-
-const HEADINGS = ["h1", "h2", "h3"];
-const BLOCKS = ["p", "li", "dd"];
-/** Blocks and whatever else stands apart from a block's own sentences. */
-const NESTED = [...BLOCKS, "ul", "ol", "dl", "table", "pre", "figure", "details"];
-/** Looked up rather than read through, so their words don't make a section long. */
-const LOOKED_UP = ["dl", "table", "pre", "figure"];
 
 const isLabel = (element: ElementNode) => element.name === "strong" || hasClass(element, "path");
 
@@ -36,45 +30,37 @@ export function textFindings(path: string, main: ElementNode): Finding[] {
     underHeading = 0;
   };
 
-  const visit = (node: Node, lookedUp: boolean) => {
-    for (const element of outermost(node, () => true)) {
-      const { name } = element;
-      if (name === "nav" || name === "footer" || name === "script" || name === "style") continue;
-      if (HEADINGS.includes(name)) {
-        closeHeading();
-        heading = element.attributes.id ?? heading;
-        continue;
+  for (const part of textParts(main)) {
+    const { element } = part;
+    const { name } = element;
+    if (HEADINGS.includes(name)) {
+      closeHeading();
+      heading = part.heading;
+    } else if (name === "pre") {
+      codeLines(element, add);
+    } else if ((name === "td" || name === "dd") && !text(element).trim() && !hasPicture(element)) {
+      add(`An empty ${name === "td" ? "table cell" : "description"}.`, "Say what it is, or leave the row out.");
+    } else if (BLOCKS.includes(name)) {
+      const own = ownText(element);
+      const count = words(own);
+      const apart = (child: ElementNode) => standsApart(child, element);
+      const labels = outermost(element, (child) => isLabel(child) || apart(child)).filter(isLabel).length;
+      if (!part.lookedUp) underHeading += count;
+      const opening = `"${own.trim().split(/\s+/).slice(0, 6).join(" ")}…"`;
+      if (count > BLOCK_WORDS) {
+        add(
+          `${opening} has ${count} words. The limit is ${BLOCK_WORDS}.`,
+          "Keep one point in it. What's left is steps, rows, or a Topic for the exception.",
+        );
       }
-      if (name === "pre") {
-        codeLines(element, add);
-        continue;
+      if (labels > BLOCK_LABELS) {
+        add(
+          `${opening} names ${labels} of the app's labels. The limit is ${BLOCK_LABELS}.`,
+          "Several settings are Options, several actions are steps.",
+        );
       }
-      if ((name === "td" || name === "dd") && !text(element).trim() && !hasPicture(element)) {
-        add(`An empty ${name === "td" ? "table cell" : "description"}.`, "Say what it is, or leave the row out.");
-      }
-      if (BLOCKS.includes(name)) {
-        const own = (child: ElementNode) => child !== element && NESTED.includes(child.name);
-        const count = words(text(element, own));
-        const labels = outermost(element, (child) => isLabel(child) || own(child)).filter(isLabel).length;
-        if (!lookedUp) underHeading += count;
-        const opening = `"${text(element, own).trim().split(/\s+/).slice(0, 6).join(" ")}…"`;
-        if (count > BLOCK_WORDS) {
-          add(
-            `${opening} has ${count} words. The limit is ${BLOCK_WORDS}.`,
-            "Keep one point in it. What's left is steps, rows, or a Topic for the exception.",
-          );
-        }
-        if (labels > BLOCK_LABELS) {
-          add(
-            `${opening} names ${labels} of the app's labels. The limit is ${BLOCK_LABELS}.`,
-            "Several settings are Options, several actions are steps.",
-          );
-        }
-      }
-      visit(element, lookedUp || LOOKED_UP.includes(name));
     }
-  };
-  visit(main, false);
+  }
   closeHeading();
   return findings;
 }

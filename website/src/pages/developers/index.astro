@@ -8,16 +8,9 @@ import Topic from "../../guide/Topic.astro";
 import { leavesSite } from "../../site/links.ts";
 
 const katari = extensionFamily("katari");
-const tachiyomi = extensionFamily("tachiyomi");
-const aniyomi = extensionFamily("aniyomi");
-const lnreader = extensionFamily("lnreader");
 ---
 
-<GuidePage
-  manual="developers"
-  slug=""
-  lead="Write a Kotlin source for a site, and Katari shows its comics, videos or books like those of any other source."
->
+<GuidePage manual="developers" slug="">
   <Task id="start" title="Where to start">
     <table class="terms">
       <thead>
@@ -38,7 +31,7 @@ const lnreader = extensionFamily("lnreader");
       An extension is an Android app with no screens. Katari finds it among the installed apps, loads its code, and asks it for
       <strong>sources</strong>. A source is one site, usually in one language.
     </p>
-    <p>Katari calls five methods on a source:</p>
+    <p>Katari calls these methods on a source:</p>
     <table class="terms">
       <thead>
         <tr><th>When the user</th> <th>Katari calls</th></tr>
@@ -52,7 +45,8 @@ const lnreader = extensionFamily("lnreader");
       </tbody>
     </table>
     <p>
-      One source can serve comics, video and books, even in one list, since every title says which kind it is.
+      One source can serve titles of different <a href="/developers/media/#kinds">kinds</a>, even in one list, since every title says which
+      kind it is.
     </p>
     <Callout label="No secrets in the code">
       <p>
@@ -93,22 +87,21 @@ const lnreader = extensionFamily("lnreader");
       patch version, and a copy of Katari from before an SDK can't load extensions built with it.
     </p>
     <p>
-      The extension's <code>versionName</code> tells Katari the SDK: <code>{sdk.family}.4</code> is the fifth release built with SDK
-      {sdk.family}. <a href="/developers/project/#versions">Number your releases</a> has the rule.
+      Katari reads the SDK from the extension's <code>versionName</code>, so <a href="/developers/project/#versions">number your releases</a>
+      by it.
     </p>
 
     <Topic id="older-extensions" title="Extensions built with SDK 4 or older">
       <p>
-        They show under <strong>Not loaded</strong> until they are rebuilt, because SDK 5.0 removed <code>copy</code> from its classes and
-        the book reader's own classes. Start with <a href="/developers/upgrade/5.0/">Upgrade to SDK 5.0</a>.
+        They show under <strong>Not loaded</strong> until they are rebuilt. Start with
+        <a href="/developers/upgrade/5.0/">Upgrade to SDK 5.0</a>.
       </p>
     </Topic>
 
     <Topic id="other-apps" title="Extensions for other apps">
       <p>
-        Katari also loads {tachiyomi.name} built with {tachiyomi.library} {versionList(tachiyomi)}, {aniyomi.name} built with their
-        {aniyomi.library} {versionList(aniyomi)}, and {lnreader.name} for {lnreader.library} {versionList(lnreader)}. Users see this list in
-        <a href="/docs/extension-compatibility/">Extension compatibility</a>.
+        Katari also loads extensions written for some other apps. <a href="/docs/extension-compatibility/">Extension compatibility</a> lists
+        them, with the versions it takes.
       </p>
     </Topic>
   </Task>

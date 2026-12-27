@@ -2,19 +2,13 @@
 import upcoming from "../../captures/upcoming.png";
 import updates from "../../captures/updates.png";
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="library-updates"
-  lead="Check your titles for new chapters, episodes and books, by hand or on a schedule, and find out why one wasn't checked."
->
+<GuidePage manual="docs" slug="library-updates">
   <Task id="check" title="Check for new chapters" shot={{ image: updates, alt: "New episodes listed in the updates feed", caption: "Updates" }}>
     <p>
       In the <strong>Updates</strong> tab, pull down, select the refresh button or press <kbd>F5</kbd>. Katari checks your whole library and
@@ -42,20 +36,13 @@ import Topic from "../../guide/Topic.astro";
     </ol>
     <p>The top of the screen then says when the next check runs and how many titles it will look at.</p>
     <PlatformAnswers>
-      <p slot="android">Checks also run while Katari is closed.</p>
+      <p slot="android">
+        Checks also run while Katari is closed. At first they wait for Wi-Fi, which you can <a href="/docs/mobile-data/">change</a>.
+      </p>
       <p slot="linux">
-        Checks run while Katari is open. One missed while it was closed runs when Katari next starts, and quitting during a check asks first.
+        Checks run while Katari is open, or <a href="/docs/troubleshooting/#background">in the tray</a>. Quitting during one asks first.
       </p>
     </PlatformAnswers>
-
-    <Topic id="mobile-data" title="Use only Wi-Fi, or mobile data too" platform="Android">
-      <p>
-        Scheduled checks wait for Wi-Fi at first. To change that, turn off <strong>Only on Wi-Fi</strong> under
-        <strong>Automatic updates device restrictions</strong>. There you can also choose <strong>Only on unmetered network</strong> or
-        <strong>When charging</strong>.
-      </p>
-      <p>Downloads have <a href="/docs/downloads/#network">a Wi-Fi setting of their own</a>.</p>
-    </Topic>
 
     <Topic id="profiles" title="Schedules with several profiles">
       <p>
@@ -87,21 +74,13 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="what-is-checked" title="Choose what gets checked">
     <p>
-      These rules apply to every check, by hand or on a schedule. They are in <Path>Settings › Library updates</Path>. To leave out whole
-      groups of titles, turn them off there:
+      <Path>Settings › Library updates</Path> has rules for every check, by hand or on a schedule. Turn off what you don't want checked there,
+      such as a category or a source.
     </p>
-    <Options>
-      <Option name="Categories">All titles of a category.</Option>
-      <Option name="Sources">All titles from a source.</Option>
-      <Option name="Types">Comics, video or books. It shows once your library has more than one kind.</Option>
-    </Options>
-    <p>Under <strong>Skip an entry when…</strong>, leave out titles by how they stand:</p>
-    <Options>
-      <Option name="It's completed" first="On">Skips titles that get no more chapters.</Option>
-      <Option name="It has unread items" first="Off">Skips a title until you've caught up with it.</Option>
-      <Option name="You haven't started it" first="Off">Skips titles you added but haven't begun.</Option>
-      <Option name="Only check near its expected release" first="On">Checks a title around the day its next chapter should come out.</Option>
-    </Options>
+    <p>
+      Under <strong>Skip an entry when…</strong>, <strong>It's completed</strong> is on at first, and so is
+      <strong>Only check near its expected release</strong>. That one checks a title around the day its next chapter should come out.
+    </p>
 
     <Topic id="category-rules" title="Give a category its own rules">
       <p>

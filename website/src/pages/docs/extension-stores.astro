@@ -7,11 +7,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="extension-stores"
-  lead="Katari comes without sources to read or watch from. Add an extension store, then install the extensions whose titles you want."
->
+<GuidePage manual="docs" slug="extension-stores">
   <Task id="add" title="Add a store">
     <Callout label="Choose stores you trust" tone="warning">
       <p>
@@ -28,9 +24,8 @@ import Topic from "../../guide/Topic.astro";
       <li>Paste the store's address into <strong>Store index URL</strong> and select <strong>Add</strong>.</li>
     </ol>
     <p>
-      Stores made for Mihon, Aniyomi or LNReader, often called repositories or repos, are added the same way.
-      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads, and what changes
-      for <a href="/docs/extension-compatibility/#not-signed">stores that don't sign their extensions</a>.
+      Stores made for other apps, often called repositories or repos, are added the same way.
+      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads.
     </p>
   </Task>
 
@@ -41,7 +36,7 @@ import Topic from "../../guide/Topic.astro";
       it, or <strong>Update all</strong>.
     </p>
     <p>
-      One extension can supply comics, video and books. To see only the kinds you want, select the filter button and pick them under
+      An extension can supply more than one kind of title. To see only the kinds you want, select the filter button and pick them under
       <strong>Content types</strong>.
     </p>
     <Fragment slot="topics">

@@ -11,11 +11,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="statistics"
-  lead="See how long you read and watch, set a daily goal, and look back on each month and year as a story."
->
+<GuidePage manual="docs" slug="statistics">
   <Task id="open" title="See how much you read and watch" shot={{ image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days" }}>
     <p>
       Open <Path>More › Statistics</Path> and pick a period at the top, from the last seven days to <strong>All</strong>. Each profile has
@@ -26,10 +22,6 @@ import Topic from "../../guide/Topic.astro";
     <Fragment slot="topics">
     <Topic id="cards" title="Choose what the page shows">
       <p>Open <Path>⋮ › Customize</Path> to pick the cards and their order.</p>
-    </Topic>
-
-    <Topic id="tab" title="Open statistics from a tab">
-      <p>Add a Statistics tab under <Path>Settings › Appearance › Home screen tabs</Path>.</p>
     </Topic>
     </Fragment>
   </Task>

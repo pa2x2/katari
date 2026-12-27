@@ -97,11 +97,15 @@ const settings = `
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="upgrade/3.0"
-  lead="SDK 3.0 changed the source interfaces, and Katari no longer loads extensions built with SDK 2.x. Rebuild one with the changes below, in order. Katari now loads only SDK 5.0 and later, so go on with the upgrade guides after this one before you release."
->
+<GuidePage manual="developers" slug="upgrade/3.0">
+  <Task id="when" title="Who has to move">
+    <p>Every extension built with SDK 2.x. Rebuild it with the changes below, in order.</p>
+    <p>
+      Katari loads only SDK 5.0 and later, so go on with <a href="/developers/upgrade/4.0/">Upgrade to SDK 4.0</a> and the guide after it
+      before you release.
+    </p>
+  </Task>
+
   <Task id="build" title="Build against 3.0">
     <p>
       If you go straight on to the newest SDK, set up the build once from <a href="/developers/project/#gradle">Set up a project</a> and skip

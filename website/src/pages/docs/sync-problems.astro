@@ -8,11 +8,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="sync-problems"
-  lead="Find out why a device is empty or behind, and what each message on the Sync page asks you to do."
->
+<GuidePage manual="docs" slug="sync-problems">
   <Task id="empty" title="A new device is empty after you sign in">
     <p>Open <Path>Settings › Sync</Path> on that device and look at the first line:</p>
     <table class="terms">
@@ -26,7 +22,7 @@ import Topic from "../../guide/Topic.astro";
         </tr>
         <tr>
           <td><strong>First download waits for Wi-Fi</strong>, or for an unmetered network</td>
-          <td>Connect to one, or <a href="/docs/choosing-what-syncs/#networks">let sync use this network</a>.</td>
+          <td>Connect to one, or <a href="/docs/mobile-data/">let sync use the one you are on</a>.</td>
         </tr>
         <tr>
           <td><strong>Choose how this device joins your account</strong></td>
@@ -48,7 +44,7 @@ import Topic from "../../guide/Topic.astro";
 
     <Topic id="missing-extensions" title="Titles are there but don't open">
       <p>
-        Their extensions aren't installed here. Open <strong>Install extensions for your titles</strong> on the Sync page and install them.
+        Their extensions aren't installed here. <a href="/docs/choosing-what-syncs/#extensions">Install the ones your other devices have</a>.
       </p>
     </Topic>
   </Task>
@@ -110,7 +106,7 @@ import Topic from "../../guide/Topic.astro";
           </tr>
           <tr>
             <td><strong>Changes wait for Wi-Fi</strong>, or for an unmetered network</td>
-            <td>Connect to one, or <a href="/docs/choosing-what-syncs/#networks">let sync use this network</a>.</td>
+            <td>Connect to one, or <a href="/docs/mobile-data/">let sync use the one you are on</a>.</td>
           </tr>
           <tr>
             <td>Synced changes <strong>wait: a device's clock is off</strong></td>
@@ -130,7 +126,7 @@ import Topic from "../../guide/Topic.astro";
           </tr>
           <tr>
             <td><strong>Can't read this device's sync sign-in</strong><PlatformLabel platform="Linux" /></td>
-            <td>Select <strong>Unlock the keyring</strong>, or start your keyring if it isn't running.</td>
+            <td>Select <strong>Unlock the keyring</strong>, or <a href="/docs/troubleshooting/#keyring">start one</a>.</td>
           </tr>
           <tr>
             <td><strong>Sync failed</strong></td>
@@ -222,15 +218,14 @@ import Topic from "../../guide/Topic.astro";
     </Options>
   </Task>
 
-  <Task id="missing-files" title="Some covers or fonts are missing">
+  <Task id="missing-files" title="Covers or other files you added are missing">
     <p>
-      Connect to Wi-Fi, or on Linux to a network that isn't metered. Covers, fonts, subtitles and upscalers wait for one unless
-      <a href="/docs/choosing-what-syncs/#networks">you allow other networks</a>.
+      They wait for Wi-Fi, unless you <a href="/docs/mobile-data/">let sync use mobile data</a> for them.
     </p>
     <p>
-      If the Sync page says <strong>Covers or fonts not on the server</strong>, the device that added them couldn't upload them, or the
-      server lost them. If they are too large, <a href="#status-server">whoever runs the server</a> can raise the
-      limit. Katari asks for the files again a day later.
+      If the Sync page says they are <strong>not on the server</strong>, the device that added them couldn't upload them, or the server lost
+      them. If they are too large, <a href="#status-server">whoever runs the server</a> can raise the limit. Katari asks for the files again
+      a day later.
     </p>
   </Task>
 </GuidePage>

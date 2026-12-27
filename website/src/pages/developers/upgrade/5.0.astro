@@ -41,11 +41,18 @@ const destructuring = `
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="upgrade/5.0"
-  lead="SDK 5.0 took copy away from its classes and the book reader's own classes out of the SDK, so later SDK releases can add properties without breaking the extensions built before them. Katari no longer loads extensions built with SDK 4.x. Every extension needs a rebuild, and one that copies the SDK's values needs a code change."
->
+<GuidePage manual="developers" slug="upgrade/5.0">
+  <Task id="when" title="Who has to move">
+    <p>
+      Every extension built with SDK 4.x, since Katari no longer loads those. All of them need a rebuild, and one that copies the SDK's
+      values needs a code change.
+    </p>
+    <p>
+      SDK 5.0 took <code>copy</code> away from its classes, so that later releases can add properties without breaking extensions built before
+      them.
+    </p>
+  </Task>
+
   <Task id="build" title="Build against 5.0">
     <p>
       Move the SDK to <code>sdk-5.0.1</code>, since release builds against <code>sdk-5.0.0</code> fail on Android Gradle Plugin 9, and
