@@ -6,6 +6,8 @@ import app.katari.localtitle.file.isAudioFile
 import app.katari.localtitle.file.isChapterFile
 import app.katari.localtitle.file.isSubtitleFile
 import app.katari.localtitle.track.TrackLabel
+import app.katari.localtitle.track.VideoTrack
+import app.katari.localtitle.track.findTracks
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -44,11 +46,11 @@ internal class LocalAnime(
             ?: throw Exception(localize(MR.strings.local_episode_missing).format(path))
 
         val listed = detailsReader.read(title)?.chapters?.find { it.file == path }
-        val folder = title.folder.findFolderOf(path)?.stored?.file
+        val folder = title.folder.findFolderOf(path)?.stored
         val subtitles = listed?.subtitles?.let { listedTracks(title, it, ::isSubtitleFile) }
-            ?: findTracks(folder, video.name, ::isSubtitleFile)
+            ?: folder?.let { findTracks(it, video.name, ::isSubtitleFile) }.orEmpty()
         val audioTracks = listed?.audio?.let { listedTracks(title, it, ::isAudioFile) }
-            ?: findTracks(folder, video.name, ::isAudioFile)
+            ?: folder?.let { findTracks(it, video.name, ::isAudioFile) }.orEmpty()
         val stream = VideoStream(
             request = VideoRequest(video.file.uri),
             label = localize(MR.strings.local_source),
@@ -58,7 +60,7 @@ internal class LocalAnime(
                 .sortedBy { it.label.isForced }
                 .map { track ->
                     VideoSubtitle(
-                        request = VideoRequest(track.file.uri),
+                        request = VideoRequest(track.file.file.uri),
                         label = track.label.name.orEmpty(),
                         language = track.label.language,
                         isForced = track.label.isForced,
@@ -66,7 +68,7 @@ internal class LocalAnime(
                 },
             audioTracks = audioTracks.map { track ->
                 VideoAudioTrack(
-                    request = VideoRequest(track.file.uri),
+                    request = VideoRequest(track.file.file.uri),
                     label = track.label.name.orEmpty(),
                     language = track.label.language,
                     type = VideoStreamType.PROGRESSIVE,
@@ -95,9 +97,9 @@ internal class LocalAnime(
         title: LocalTitle,
         tracks: List<LocalTitleDetails.Track>,
         isTrack: (String) -> Boolean,
-    ): List<LocalTrackFile> = tracks.mapNotNull { track ->
+    ): List<VideoTrack<StoredTitleFile>> = tracks.mapNotNull { track ->
         detailsReader.findListed(title, track.file) { isTrack(it.name) && !it.isFolder }
             ?.stored
-            ?.let { LocalTrackFile(it.file, TrackLabel(track.language, track.name)) }
+            ?.let { VideoTrack(it, TrackLabel(track.language, track.name)) }
     }
 }

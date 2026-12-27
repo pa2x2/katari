@@ -14,7 +14,6 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.DefaultSourceManager
 import kotlinx.coroutines.CoroutineScope
-import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.i18n.platform.stringResource
@@ -62,7 +61,6 @@ object SourceManagerBindings {
         archives: ArchiveOpener,
         pdfs: PdfOpener,
         detailsReader: LocalTitleDetailsReader,
-        xml: XML,
         typePresentation: Lazy<EntryTypePresentationFeature>,
     ): LocalSource = LocalSource(
         fileSystem = fileSystem,
@@ -73,7 +71,6 @@ object SourceManagerBindings {
         archives = archives,
         pdfs = pdfs,
         detailsReader = detailsReader,
-        xml = xml,
         localize = { context.stringResource(it) },
         typeName = { typePresentation.value.presentation(it).presentation.displayNameLabel },
     )

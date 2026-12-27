@@ -4,6 +4,9 @@ import app.katari.core.archive.LibarchiveUnavailableException
 import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.chapter.chapterPlace
 import app.katari.localtitle.details.LocalTitleDetails
+import app.katari.localtitle.inside.comic.ComicInfoReader
+import app.katari.localtitle.inside.comic.LocalComicFile
+import app.katari.localtitle.inside.comic.titleInside
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -12,15 +15,12 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.i18n.*
-import tachiyomi.source.local.comic.ComicInfoReader
-import tachiyomi.source.local.comic.LocalComicFile
 import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.metadata.titleInside
 import tachiyomi.source.local.server.ServerTitles
 import java.io.File
 
@@ -36,13 +36,12 @@ internal class LocalComics(
     localize: (StringResource) -> String,
     private val chapterCovers: LocalChapterCovers,
     private val comics: LocalComicOpener,
-    private val comicInfo: ComicInfoReader,
 ) : LocalTitles(EntryType.MANGA, fileSystem, server, coverManager, detailsReader, localize) {
 
     override fun titleInside(title: LocalTitle, firstChapter: StorageFile?): LocalTitleDetails? {
         val titleInfo = title.filesHere.find { it.name == COMIC_INFO_FILE }
             ?: return firstChapter?.let { readComic(it, LocalComicFile::titleInside) }
-        return readOrNull(titleInfo) { comicInfo.read(it.openInputStream()).titleInside() }
+        return readOrNull(titleInfo) { ComicInfoReader.read(it.openInputStream()).titleInside() }
     }
 
     override fun chapterInside(file: StorageFile): ChapterInside? = readComic(file, LocalComicFile::chapterInside)

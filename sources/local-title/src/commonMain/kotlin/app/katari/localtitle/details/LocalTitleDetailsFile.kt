@@ -20,6 +20,8 @@ object LocalTitleDetailsFile {
         explicitNulls = false
     }
 
+    private val readableJson = Json(json) { prettyPrint = true }
+
     /**
      * What a file holding [text] says.
      *
@@ -39,8 +41,11 @@ object LocalTitleDetailsFile {
         return details
     }
 
-    /** The text of a file that says [details]. */
+    /** The text of a file that says [details], in as few characters as it takes. */
     fun write(details: LocalTitleDetails): String = json.encodeToString(details)
+
+    /** As [write], laid out for a person to read and change. */
+    fun writeReadably(details: LocalTitleDetails): String = readableJson.encodeToString(details)
 }
 
 /** The JSON can't be read; [problem] says in English what is wrong and where. */

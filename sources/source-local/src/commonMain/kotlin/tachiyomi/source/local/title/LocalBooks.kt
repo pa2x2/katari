@@ -7,6 +7,7 @@ import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.chapter.chapterPlace
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.BookFormat
+import app.katari.localtitle.inside.OpenChapter
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.BookResourceCatalog
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
@@ -17,7 +18,6 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
-import tachiyomi.source.local.book.LocalBookFile
 import tachiyomi.source.local.book.LocalBookOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.image.LocalChapterCovers
@@ -38,13 +38,12 @@ internal class LocalBooks(
 ) : LocalTitles(EntryType.BOOK, fileSystem, server, coverManager, detailsReader, localize) {
 
     override fun titleInside(title: LocalTitle, firstChapter: StorageFile?): LocalTitleDetails? =
-        firstChapter?.let { readBook(it, LocalBookFile::titleInside) }
+        firstChapter?.let { readBook(it, OpenChapter::titleInside) }
 
-    override fun chapterInside(file: StorageFile): ChapterInside? =
-        readBook(file, LocalBookFile::title)?.let { ChapterInside(name = it) }
+    override fun chapterInside(file: StorageFile): ChapterInside? = readBook(file, OpenChapter::chapterInside)
 
     override fun coverInside(titleUrl: String, firstChapter: StorageFile): File? =
-        chapterCovers.get(type, titleUrl, firstChapter) { readBook(firstChapter, LocalBookFile::cover) }
+        chapterCovers.get(type, titleUrl, firstChapter) { readBook(firstChapter, OpenChapter::cover) }
 
     override suspend fun getMedia(chapterUrl: String): EntryMedia? {
         val place = chapterPlace(type, chapterUrl) ?: return null
@@ -71,7 +70,7 @@ internal class LocalBooks(
     }
 
     /** Null where the file can't be read, which the reader tells once the book is opened. */
-    private fun <T> readBook(file: StorageFile, read: (LocalBookFile) -> T): T? = try {
+    private fun <T> readBook(file: StorageFile, read: (OpenChapter) -> T): T? = try {
         BookFormat.of(file.name.orEmpty())?.let { books.open(file, it).use(read) }
     } catch (e: Exception) {
         logcat(LogPriority.ERROR, e) { "Failed to read ${file.name}" }

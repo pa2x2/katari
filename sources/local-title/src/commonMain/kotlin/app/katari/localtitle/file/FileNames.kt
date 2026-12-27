@@ -3,10 +3,10 @@ package app.katari.localtitle.file
 import eu.kanade.tachiyomi.source.entry.EntryType
 
 private val VIDEO_EXTENSIONS = setOf("mkv", "mp4", "m4v", "webm", "mov", "avi", "ts", "m2ts", "flv", "wmv")
-private val PICTURE_EXTENSIONS =
+val PICTURE_EXTENSIONS: Set<String> =
     setOf("jpg", "jpeg", "jfif", "png", "webp", "gif", "bmp", "avif", "heif", "heic", "jxl")
-private val SUBTITLE_EXTENSIONS = setOf("srt", "ass", "ssa", "vtt")
-private val AUDIO_EXTENSIONS = setOf("mka", "m4a", "aac", "ac3", "flac", "mp3", "ogg", "opus")
+val SUBTITLE_EXTENSIONS: Set<String> = setOf("srt", "ass", "ssa", "vtt")
+val AUDIO_EXTENSIONS: Set<String> = setOf("mka", "m4a", "aac", "ac3", "flac", "mp3", "ogg", "opus")
 
 /** Whether a file named [fileName] can be a chapter or episode of a title of [type]. */
 fun isChapterFile(type: EntryType, fileName: String): Boolean = when (type) {

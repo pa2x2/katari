@@ -25,6 +25,7 @@ kotlin {
         api(projects.core.pdf)
         api(projects.core.common)
         api(projects.sources.localTitle)
+        implementation(projects.sources.localTitleInside)
 
         implementation(projects.core.coreMetadata)
         implementation(projects.core.image)
@@ -34,21 +35,6 @@ kotlin {
 
         implementation(libs.kotlinx.datetime)
         implementation(libs.kotlinx.serialization.json)
-        implementation(libs.xmlutil.serialization)
-        implementation(libs.jsoup)
-    }
-
-    sourceSets {
-        androidMain {
-            dependencies {
-                implementation(libs.xmlutil.core)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                implementation(libs.xmlutil.core.multiplatform)
-            }
-        }
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)

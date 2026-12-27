@@ -170,6 +170,7 @@ include(
     ":sources:extension-runtime:android-compat",
     ":sources:extension-runtime:jvm-host",
     ":sources:local-title",
+    ":sources:local-title-inside",
     ":sources:script-runtime",
     ":sources:source-api",
     ":sources:source-compat",

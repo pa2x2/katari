@@ -12,7 +12,6 @@ import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
-import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitlePayload
@@ -36,9 +35,7 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, A
         deletesOwnFiles = local.deletesOwnFiles || incoming.deletesOwnFiles,
     )
 
-    override val files: (LocalTitlePayload) -> List<FileReference> = { payload ->
-        listOfNotNull(payload.cover.value?.reference(FileCategory.LOCAL_TITLE))
-    }
+    override val files: (LocalTitlePayload) -> List<FileReference> = LocalTitleRecords::filesOf
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: LocalTitlePayload): ApplyOutcome {
         val title = LocalTitleId(payload.type, payload.folder)

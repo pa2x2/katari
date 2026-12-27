@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.source.entry.UnmeteredSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import nl.adaptivity.xmlutil.serialization.XML
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.storage.StorageFile
@@ -29,7 +28,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.source.local.book.LocalBookOpener
-import tachiyomi.source.local.comic.ComicInfoReader
 import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.download.LocalChapterFiles
@@ -71,7 +69,6 @@ class LocalSource(
     archives: ArchiveOpener,
     pdfs: PdfOpener,
     detailsReader: LocalTitleDetailsReader,
-    xml: XML,
     private val localize: (StringResource) -> String,
     private val typeName: (EntryType) -> StringResource,
 ) : EntryCatalogueSource,
@@ -82,8 +79,6 @@ class LocalSource(
     LocalTitleFolders,
     LocalChapterFiles {
 
-    private val comicInfoReader = ComicInfoReader(xml)
-
     private val comics = LocalComics(
         fileSystem,
         server,
@@ -91,8 +86,7 @@ class LocalSource(
         detailsReader,
         localize,
         chapterCovers,
-        LocalComicOpener(archives, comicInfoReader),
-        comicInfoReader,
+        LocalComicOpener(archives),
     )
 
     // Comics last: they take any chapter address no other type knows as its own

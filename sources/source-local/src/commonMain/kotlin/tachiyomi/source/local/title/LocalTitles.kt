@@ -1,5 +1,6 @@
 package tachiyomi.source.local.title
 
+import app.katari.core.common.chapter.chapterVolume
 import app.katari.localtitle.chapter.ChapterFinder
 import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.chapter.chapterAddress
@@ -24,7 +25,6 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.entry.model.chapterVolume
 import tachiyomi.domain.entry.model.volumeChapterGroups
 import tachiyomi.domain.entry.service.withDeclaredChapterOrder
 import tachiyomi.domain.entry.service.withDeclaredReleaseDate

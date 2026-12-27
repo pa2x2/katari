@@ -1,6 +1,8 @@
 package app.katari.sync.records.localtitle
 
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.file.FileCategory
+import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.RecordFormat
 import app.katari.sync.records.RecordKeys
 
@@ -14,6 +16,15 @@ object LocalTitleRecords {
 
     /** What one device has of it, keyed by title and device. */
     val HOLDING = RecordFormat("local.holding", 1, LocalHoldingPayload.serializer())
+
+    /** The files the record of a title lists in its envelope. */
+    fun filesOf(title: LocalTitlePayload): List<FileReference> =
+        listOfNotNull(title.cover.value?.reference(FileCategory.LOCAL_TITLE))
+
+    /** The file the record of one lists in its envelope, once the server has it. */
+    fun filesOf(file: LocalFilePayload): List<FileReference> = file.content.value.takeIf { it.sender == null }
+        ?.let { listOf(it.file.reference(FileCategory.LOCAL_TITLE)) }
+        .orEmpty()
 
     fun titleKey(title: LocalTitleId): String = RecordKeys.derive(TITLE.name, title.type, title.folder)
 
