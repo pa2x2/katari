@@ -1,5 +1,11 @@
 # SDK Changelog
 
+## [5.3.1] - 2026-12-26
+
+### Changed
+
+- `BookResourceLocation.LocalUri`, which is for Katari's own books, accepts `file://` addresses as well as `content://`.
+
 ## [5.3.0] - 2026-12-25
 
 > From SDK 5.2, [Upgrade to SDK 5.3](https://katari.kvit.cc/developers/upgrade/5.3/) walks through the changes.
@@ -202,6 +208,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[5.3.1]: https://github.com/pa2x2/katari/tree/sdk-5.3.1
 [5.3.0]: https://github.com/pa2x2/katari/tree/sdk-5.3.0
 [5.2.0]: https://github.com/pa2x2/katari/tree/sdk-5.2.0
 [5.1.1]: https://github.com/pa2x2/katari/tree/sdk-5.1.1

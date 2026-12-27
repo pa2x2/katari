@@ -21,10 +21,7 @@ abstract class BuildLinuxLibraryTask : BuildNativeLibraryTask() {
     @get:Input
     abstract val glibcFloor: Property<String>
 
-    /**
-     * The include folder of the JDK running Gradle, for a library that uses JNI; left out of the cache key, as JNI's
-     * headers don't change.
-     */
+    /** Set for a library that uses JNI; left out of the cache key, as JNI's headers don't change. */
     @get:Internal
     abstract val jniHeaders: DirectoryProperty
 

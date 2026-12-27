@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup.conversion.mihon
 
+import app.katari.core.common.chapter.chapterVolumeKey
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.data.backup.conversion.CustomInfo
 import eu.kanade.tachiyomi.data.backup.conversion.validMemo
@@ -15,7 +16,6 @@ import tachiyomi.domain.entry.adapter.asStored
 import tachiyomi.domain.entry.adapter.otherThan
 import tachiyomi.domain.entry.adapter.storedFacts
 import tachiyomi.domain.entry.adapter.storedLinks
-import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.domain.entry.model.volumeChapterGroups
 
 internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(

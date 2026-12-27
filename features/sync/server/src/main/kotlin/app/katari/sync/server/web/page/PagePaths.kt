@@ -12,6 +12,7 @@ internal const val ACCOUNT_DELETE_PATH = "/account/delete"
 internal const val ACCOUNT_DEVICE_CODE_PATH = "/account/device-code"
 internal const val ACCOUNT_ACTIVITY_PATH = "/account/activity"
 internal const val ACCOUNT_BACKUPS_PATH = "/account/backups"
+internal const val LOCAL_SOURCE_PATH = "/local-source"
 internal const val NEW_ACCOUNT_PATH = "/accounts/new"
 internal const val INVITES_PATH = "/invites"
 internal const val NEW_INVITE_PATH = "/invites/new"
@@ -39,5 +40,6 @@ internal enum class ManagedAccountAction(val segment: String) {
     ResetPassword("password-reset"),
     SetAdmin("admin"),
     SetDisabled("disabled"),
+    LimitStorage("storage-limit"),
     Delete("delete"),
 }

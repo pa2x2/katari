@@ -1,0 +1,2 @@
+-- A file that doesn't fit in what the account can store on the sync server waits for room there.
+ALTER TABLE sync_file_uploads ADD COLUMN waits_for_room INTEGER AS Boolean NOT NULL DEFAULT 0;

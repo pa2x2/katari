@@ -6,7 +6,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="developers" slug="book-reference" lead="What a novel's HTML may contain and how large it may be, and every field of the book classes.">
+<GuidePage manual="developers" slug="book-reference">
   <Task id="html" title="HTML elements and attributes">
     <p>The reader keeps these elements. Of any other it drops the tag and keeps the text.</p>
     <table class="terms">
@@ -204,8 +204,8 @@ import Topic from "../../guide/Topic.astro";
     <Topic id="book" title="EntryMedia.Book">
       <Members>
         <Member signature="descriptor: BookContentDescriptor" required>
-          <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code> or
-          <code>BookContentDescriptor("application/epub+zip")</code>.
+          What the book is: <a href="/developers/books/#chapter">a chapter of HTML</a> or
+          <a href="/developers/books/#formats">a file</a>.
         </Member>
         <Member signature="catalog: BookResourceCatalog = BookResourceCatalog()">
           The book's <a href="#book-resource-catalog">resources</a>.
@@ -221,7 +221,7 @@ import Topic from "../../guide/Topic.astro";
         </Member>
         <Member id="book-style-sheets" signature="styleSheets: List<String> = emptyList()">
           CSS applied to each HTML chapter before its own, up to 262,144 characters in all. Addresses in it are relative to the same place as
-          the chapter's. An EPUB uses only its own styles.
+          the chapter's. A book that is a file doesn't use it.
         </Member>
         <Member id="publication-revision" signature="publicationRevision: String? = null">
           Changes only <a href="/developers/books/#updated-text">when the text does</a>.

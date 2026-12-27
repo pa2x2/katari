@@ -1,0 +1,712 @@
+import kotlin.Boolean;
+
+-- The titles of local sources and their files as the account has them, written from the `local.title` and `local.file`
+-- records, beside the files of the titles on this device and what this device does with each title. A title is known by
+-- its type, as in entries.type, and the name of its folder, which is its entries' url.
+
+-- One row per live `local.title` record.
+CREATE TABLE sync_local_source_titles(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- SHA-256 of the cover taken out of the title's first chapter, as 64 lowercase hex digits; NULL where its files have
+    -- a cover of their own, or none.
+    cover_sha256 TEXT,
+    -- In bytes.
+    cover_size INTEGER NOT NULL DEFAULT 0,
+    -- What the title's files say about it inside, as LocalTitleDetails in JSON; NULL where they say nothing.
+    inside TEXT,
+    UNIQUE(type, folder)
+);
+
+-- One row per live `local.file` record.
+CREATE TABLE sync_local_source_files(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Where the file lies in the title's folder, with `/` between folders.
+    path TEXT NOT NULL,
+    -- Of a folder of pictures, of the pack it travels as (PictureFolder).
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- What the chapter says about itself inside, as ChapterInside in JSON; NULL where it says nothing, or is no chapter.
+    inside TEXT,
+    -- What the title's details.json holds; NULL for any other file.
+    text TEXT,
+    -- The DeviceId of the device that has the file and is still sending it; NULL once the server has it. Set here alone,
+    -- unlike in the record, while a file this device has is offered again to a server that may have lost it.
+    sender INTEGER,
+    -- Epoch milliseconds when this device first had the record.
+    heard_at INTEGER NOT NULL,
+    -- Whether another device added it, until this one looked whether it goes with a chapter here and brought it.
+    is_new INTEGER AS Boolean NOT NULL DEFAULT 0,
+    UNIQUE(type, folder, path)
+);
+
+CREATE INDEX idx_sync_local_source_files_unsent ON sync_local_source_files(type, folder) WHERE sender IS NOT NULL;
+CREATE INDEX idx_sync_local_source_files_new ON sync_local_source_files(type, folder) WHERE is_new = 1;
+
+-- The files of titles on this device, as it last found them.
+CREATE TABLE sync_local_source_copies(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    is_picture_folder INTEGER AS Boolean NOT NULL,
+    -- In bytes and epoch milliseconds, which tell a changed file without reading it; of a folder of pictures, of all of
+    -- them together.
+    disk_size INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    -- As sync_local_source_files has them.
+    sha256 TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    -- The content both this device and the server had last, so that a difference tells which of the two changed; NULL
+    -- while they never had the same.
+    agreed_sha256 TEXT,
+    -- Whether it was downloaded, and so may be deleted while the server has it; the person's own never is.
+    downloaded INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was deleted from the account and is to be deleted here too, which waits while the storage is away.
+    goes INTEGER AS Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- Every sync run looks for these.
+CREATE INDEX idx_sync_local_source_copies_unagreed ON sync_local_source_copies(type, folder, path)
+WHERE agreed_sha256 IS NOT sha256;
+
+CREATE INDEX idx_sync_local_source_copies_going ON sync_local_source_copies(type, folder) WHERE goes = 1;
+
+-- What each device of the account has of a title, as it told the others: one row per live `local.holding` record.
+CREATE TABLE sync_local_source_holdings(
+    record_key TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- Its DeviceId.
+    device INTEGER NOT NULL,
+    in_library INTEGER AS Boolean NOT NULL,
+    -- The files the person put there that the server has as well, and their bytes.
+    own_files INTEGER NOT NULL,
+    own_bytes INTEGER NOT NULL,
+    downloaded_files INTEGER NOT NULL,
+    downloaded_bytes INTEGER NOT NULL,
+    UNIQUE(type, folder, device)
+);
+
+-- Files that came from the server in part, each beside the place it is meant for, so that one nothing asks for any more
+-- is found and deleted.
+CREATE TABLE sync_local_source_parts(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    -- Of the content that was coming, which names the part.
+    sha256 TEXT NOT NULL,
+    -- Epoch milliseconds when something last asked for it.
+    asked_at INTEGER NOT NULL,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- What this device does with a title, other than what its type's switch and the device's own say.
+CREATE TABLE sync_local_source_sending(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    -- The person's choice for this title: to keep it on the server or only on this device; NULL without one.
+    on_server INTEGER AS Boolean,
+    -- Epoch milliseconds when its folder is next compared with what the server has; 0 for now.
+    check_at INTEGER NOT NULL DEFAULT 0,
+    -- Whether all its files are kept here, as the person chose for it alone.
+    keeps_files INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- Whether it was put in the library since this device keeps every title's files. One taken out again stays out.
+    joined INTEGER AS Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(type, folder)
+);
+
+-- Local source entries whose row or chapters are new here, or changed what keys them, since sync last looked: they take
+-- in what other devices recorded of them, and their folder is compared with the server.
+CREATE TABLE sync_local_source_touched(
+    entry_id INTEGER NOT NULL PRIMARY KEY
+);
+
+-- What other devices changed about titles, until the app took it in: a row for each file that is new or was replaced
+-- here, and one with an empty path where anything else changed.
+CREATE TABLE sync_local_source_news(
+    type TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    path TEXT NOT NULL,
+    is_new INTEGER AS Boolean NOT NULL,
+    -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
+    changes INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(type, folder, path)
+);
+
+-- The files of every title, with what is known of the ones here.
+CREATE VIEW sync_local_source_placed_files AS
+SELECT
+    F.type,
+    F.folder,
+    F.path,
+    F.sha256,
+    F.size,
+    F.modified_at,
+    F.is_picture_folder,
+    F.inside,
+    F.sender,
+    F.heard_at,
+    -- Of the file here where it was downloaded.
+    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
+    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
+    -- Whether the one here stays another than the account's: no change of it is on its way there, nor is the account's
+    -- on its way here.
+    coalesce(
+        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT F.sha256
+        AND (C.downloaded = 0 OR C.agreed_sha256 IS NOT C.sha256),
+        0
+    ) AS differs_here
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
+
+-- The files the server has that aren't on this device, or are others here.
+CREATE VIEW sync_local_source_not_here AS
+SELECT F.type, F.folder, F.path
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+WHERE F.sender IS NULL AND C.sha256 IS NOT F.sha256;
+
+upsertTitle:
+INSERT INTO sync_local_source_titles(record_key, type, folder, cover_sha256, cover_size, inside)
+VALUES (:recordKey, :type, :folder, :coverSha256, :coverSize, :inside)
+ON CONFLICT(record_key) DO UPDATE SET
+    cover_sha256 = excluded.cover_sha256,
+    cover_size = excluded.cover_size,
+    inside = excluded.inside;
+
+upsertFile:
+INSERT INTO sync_local_source_files(
+    record_key, type, folder, path, sha256, size, modified_at, is_picture_folder, inside, text, sender, heard_at
+)
+VALUES (
+    :recordKey, :type, :folder, :path, :sha256, :size, :modifiedAt, :isPictureFolder, :inside, :text, :sender, :heardAt
+)
+ON CONFLICT(record_key) DO UPDATE SET
+    sha256 = excluded.sha256,
+    size = excluded.size,
+    modified_at = excluded.modified_at,
+    is_picture_folder = excluded.is_picture_folder,
+    inside = excluded.inside,
+    text = excluded.text,
+    sender = excluded.sender;
+
+titleOf:
+SELECT type, folder
+FROM sync_local_source_titles
+WHERE record_key = :recordKey;
+
+fileOf:
+SELECT type, folder, path
+FROM sync_local_source_files
+WHERE record_key = :recordKey;
+
+deleteTitle:
+DELETE FROM sync_local_source_titles
+WHERE record_key = :recordKey;
+
+deleteFile:
+DELETE FROM sync_local_source_files
+WHERE record_key = :recordKey;
+
+titleExists:
+SELECT EXISTS(SELECT 1 FROM sync_local_source_titles WHERE type = :type AND folder = :folder);
+
+fileExists:
+SELECT EXISTS(SELECT 1 FROM sync_local_source_files WHERE type = :type AND folder = :folder AND path = :path);
+
+files:
+SELECT *
+FROM sync_local_source_files
+WHERE type = :type AND folder = :folder
+ORDER BY path;
+
+file:
+SELECT *
+FROM sync_local_source_files
+WHERE type = :type AND folder = :folder AND path = :path;
+
+placedFiles:
+SELECT *
+FROM sync_local_source_placed_files
+ORDER BY type, folder, path;
+
+placedFilesOf:
+SELECT *
+FROM sync_local_source_placed_files
+WHERE type = :type AND folder = :folder
+ORDER BY path;
+
+title:
+SELECT
+    T.cover_sha256,
+    T.cover_size,
+    T.inside,
+    EXISTS(
+        SELECT 1
+        FROM sync_local_source_copies C
+        WHERE C.type = T.type AND C.folder = T.folder AND NOT EXISTS(
+            SELECT 1
+            FROM sync_local_source_files F
+            WHERE F.type = C.type AND F.folder = C.folder AND F.path = C.path
+        )
+    ) AS lacks_files_of_here
+FROM sync_local_source_titles T
+WHERE T.type = :type AND T.folder = :folder;
+
+-- Read again whenever anything of the titles, their files or what is here of them changes.
+watch:
+SELECT
+    (SELECT count(*) FROM sync_local_source_titles) AS titles,
+    (SELECT count(*) FROM sync_local_source_files) AS files,
+    (SELECT count(*) FROM sync_local_source_copies) AS copies;
+
+copies:
+SELECT *
+FROM sync_local_source_copies
+WHERE type = :type AND folder = :folder
+ORDER BY path;
+
+putCopy:
+INSERT INTO sync_local_source_copies(type, folder, path, is_picture_folder, disk_size, modified_at, sha256, size)
+VALUES (:type, :folder, :path, :isPictureFolder, :diskSize, :modifiedAt, :sha256, :size)
+ON CONFLICT(type, folder, path) DO UPDATE SET
+    is_picture_folder = excluded.is_picture_folder,
+    disk_size = excluded.disk_size,
+    modified_at = excluded.modified_at,
+    -- Another file at its place is the person's own, also one that holds the same, as on a card that is back in
+    downloaded = downloaded AND sha256 = excluded.sha256 AND modified_at = excluded.modified_at,
+    goes = goes AND sha256 = excluded.sha256,
+    sha256 = excluded.sha256,
+    size = excluded.size;
+
+-- A file that was put here from the server.
+putDownloaded:
+INSERT OR REPLACE INTO sync_local_source_copies(
+    type, folder, path, is_picture_folder, disk_size, modified_at, sha256, size, agreed_sha256, downloaded
+)
+VALUES (
+    :type, :folder, :path, :isPictureFolder, :diskSize, :modifiedAt, :sha256, :size, :sha256, :downloaded
+);
+
+copy:
+SELECT *
+FROM sync_local_source_copies
+WHERE type = :type AND folder = :folder AND path = :path;
+
+-- A new file of the account at the path of one that stayed here when the account deleted what was there: the two never
+-- had anything to do with each other.
+disagreeOnOwn:
+UPDATE sync_local_source_copies
+SET agreed_sha256 = NULL
+WHERE type = :type AND folder = :folder AND path = :path AND downloaded = 0 AND sha256 != :sha256;
+
+-- What this device had as the server did, and another one changed since. The person's own files of a title kept only
+-- here stay as they are; it can be on the server for another device, and what was downloaded of that follows it.
+changedElsewhere:
+SELECT F.type, F.folder, F.path, F.sha256, F.size
+FROM sync_local_source_files F
+JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+LEFT JOIN sync_local_source_sending S ON S.type = F.type AND S.folder = F.folder
+WHERE C.agreed_sha256 = C.sha256 AND F.sha256 != C.sha256 AND F.sender IS NULL
+AND (C.downloaded = 1 OR S.on_server IS NOT 0)
+ORDER BY F.type, F.folder, F.path;
+
+-- A file another device added.
+markNew:
+UPDATE sync_local_source_files
+SET is_new = 1
+WHERE type = :type AND folder = :folder AND path = :path;
+
+-- Those files the server has by now.
+newFiles:
+SELECT record_key, type, folder, path
+FROM sync_local_source_files
+WHERE is_new = 1 AND sender IS NULL
+ORDER BY type, folder, path;
+
+lookedAtNew:
+UPDATE sync_local_source_files
+SET is_new = 0
+WHERE record_key = :recordKey;
+
+putPart:
+INSERT OR REPLACE INTO sync_local_source_parts(type, folder, path, sha256, asked_at)
+VALUES (:type, :folder, :path, :sha256, :askedAt);
+
+part:
+SELECT *
+FROM sync_local_source_parts
+WHERE type = :type AND folder = :folder AND path = :path;
+
+partsAskedBefore:
+SELECT *
+FROM sync_local_source_parts
+WHERE asked_at < :time;
+
+forgetPart:
+DELETE FROM sync_local_source_parts
+WHERE type = :type AND folder = :folder AND path = :path;
+
+forgetCopy:
+DELETE FROM sync_local_source_copies
+WHERE type = :type AND folder = :folder AND path = :path;
+
+-- The account deleted the file at the path, or the whole title: what was downloaded of it goes, and so do the files the
+-- person put here once they asked for that, but for those the server never had, or of a title kept only on this device.
+letDownloadGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND path = :path AND downloaded = 1;
+
+letDownloadsGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND downloaded = 1;
+
+letOwnGo:
+UPDATE sync_local_source_copies
+SET goes = 1
+WHERE type = :type AND folder = :folder AND agreed_sha256 = sha256 AND NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_sending S
+    WHERE S.type = sync_local_source_copies.type AND S.folder = sync_local_source_copies.folder AND S.on_server = 0
+);
+
+-- With the account's gone, a download that stays is the only one there is.
+ownWhatStays:
+UPDATE sync_local_source_copies
+SET downloaded = 0
+WHERE type = :type AND folder = :folder AND path = :path AND goes = 0;
+
+keepAfterAll:
+UPDATE sync_local_source_copies
+SET goes = 0
+WHERE type = :type AND folder = :folder AND path = :path;
+
+goingCopies:
+SELECT *
+FROM sync_local_source_copies
+WHERE goes = 1
+ORDER BY type, folder, path;
+
+hasCopies:
+SELECT EXISTS(SELECT 1 FROM sync_local_source_copies WHERE type = :type AND folder = :folder);
+
+-- The files of the title with this content that aren't here, one of which another device may have moved a file to.
+filesNotHereLike:
+SELECT F.path
+FROM sync_local_source_files F
+WHERE F.type = :type AND F.folder = :folder AND F.sha256 = :sha256 AND F.is_picture_folder = :isPictureFolder
+AND NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_copies C
+    WHERE C.type = F.type AND C.folder = F.folder AND C.path = F.path
+)
+ORDER BY F.path;
+
+-- The file is to be read again, whatever its size and time say.
+readAgain:
+UPDATE sync_local_source_copies
+SET disk_size = -1
+WHERE type = :type AND folder = :folder AND path = :path;
+
+-- What the account deleted of the title is no reason to keep its files from the server any more: they count as new.
+disagreeOnCopies:
+UPDATE sync_local_source_copies
+SET agreed_sha256 = NULL
+WHERE type = :type AND folder = :folder;
+
+-- The server took the record that holds the content here, or gave it: only then do both have it. A record this device
+-- still has a change of may yet give way to another device's.
+agreeOnCopies:
+UPDATE sync_local_source_copies
+SET agreed_sha256 = sha256
+WHERE agreed_sha256 IS NOT sha256 AND EXISTS (
+    SELECT 1
+    FROM sync_local_source_files F
+    JOIN sync_records R ON R.record_key = F.record_key
+    WHERE F.type = sync_local_source_copies.type
+    AND F.folder = sync_local_source_copies.folder
+    AND F.path = sync_local_source_copies.path
+    AND F.sha256 = sync_local_source_copies.sha256
+    AND R.synced = 1
+    AND R.change_id IS NULL
+);
+
+-- The titles in the libraries of the profiles here, with the choice made for each and when to look at its folder.
+libraryTitles:
+SELECT DISTINCT Entry.type, Entry.url AS folder, P.uuid AS profile_uuid, S.on_server, coalesce(S.check_at, 0) AS check_at
+FROM entries Entry
+JOIN profiles P ON P._id = Entry.profile_id
+JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local'
+LEFT JOIN sync_local_source_sending S ON S.type = Entry.type AND S.folder = Entry.url
+WHERE Entry.favorite = 1
+ORDER BY Entry.type, Entry.url;
+
+checkAt:
+INSERT INTO sync_local_source_sending(type, folder, check_at)
+VALUES (:type, :folder, :at)
+ON CONFLICT(type, folder) DO UPDATE SET check_at = excluded.check_at;
+
+keepOnServer:
+INSERT INTO sync_local_source_sending(type, folder, on_server)
+VALUES (:type, :folder, :onServer)
+ON CONFLICT(type, folder) DO UPDATE SET on_server = excluded.on_server, check_at = 0;
+
+-- Leaves it to the title's type again whether it is sent, for the next look at its folder.
+followType:
+UPDATE sync_local_source_sending
+SET on_server = NULL, check_at = 0
+WHERE type = :type AND folder = :folder;
+
+choiceOf:
+SELECT on_server
+FROM sync_local_source_sending
+WHERE type = :type AND folder = :folder;
+
+keepFiles:
+INSERT INTO sync_local_source_sending(type, folder, keeps_files)
+VALUES (:type, :folder, :keeps)
+ON CONFLICT(type, folder) DO UPDATE SET keeps_files = excluded.keeps_files;
+
+-- Once nothing of the title is left: one of the same name is another title.
+forgetChoices:
+DELETE FROM sync_local_source_sending
+WHERE type = :type AND folder = :folder;
+
+titlesKeepingFiles:
+SELECT type, folder
+FROM sync_local_source_sending
+WHERE keeps_files = 1
+ORDER BY type, folder;
+
+titlesToJoin:
+SELECT T.type, T.folder
+FROM sync_local_source_titles T
+LEFT JOIN sync_local_source_sending S ON S.type = T.type AND S.folder = T.folder
+WHERE coalesce(S.joined, 0) = 0
+ORDER BY T.type, T.folder;
+
+noteJoined:
+INSERT INTO sync_local_source_sending(type, folder, joined)
+VALUES (:type, :folder, 1)
+ON CONFLICT(type, folder) DO UPDATE SET joined = 1;
+
+forgetJoined:
+UPDATE sync_local_source_sending
+SET joined = 0
+WHERE joined = 1;
+
+-- The folder was looked at, unless it was asked to be looked at again since :claimed was written.
+checkedAt:
+UPDATE sync_local_source_sending
+SET check_at = :at
+WHERE type = :type AND folder = :folder AND check_at = :claimed;
+
+-- What the person sees of a title in the library: whether the account keeps it, the choice made for it, and how many of
+-- the files the server has aren't here.
+titlePlace:
+SELECT
+    Entry.type,
+    Entry.url AS folder,
+    EXISTS(SELECT 1 FROM sync_local_source_titles T WHERE T.type = Entry.type AND T.folder = Entry.url) AS kept,
+    S.on_server,
+    (SELECT count(*) FROM sync_local_source_not_here N WHERE N.type = Entry.type AND N.folder = Entry.url) AS not_here
+FROM entries Entry
+JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local'
+LEFT JOIN sync_local_source_sending S ON S.type = Entry.type AND S.folder = Entry.url
+WHERE Entry._id = :entryId AND Entry.favorite = 1;
+
+filesNotHere:
+SELECT type, folder, count(*) AS files
+FROM sync_local_source_not_here
+GROUP BY type, folder;
+
+-- What the person's own files of a title take here, in bytes, for the titles whose folder isn't due for a look at :now.
+ownSizes:
+SELECT
+    S.type,
+    S.folder,
+    coalesce(
+        (
+            SELECT sum(C.disk_size)
+            FROM sync_local_source_copies C
+            WHERE C.type = S.type AND C.folder = S.folder AND C.downloaded = 0
+        ),
+        0
+    ) AS bytes
+FROM sync_local_source_sending S
+WHERE S.check_at > :now;
+
+-- How many titles the account keeps, and how much of their files the server has.
+serverSize:
+SELECT
+    (SELECT count(*) FROM sync_local_source_titles) AS titles,
+    (SELECT coalesce(sum(size), 0) FROM sync_local_source_files WHERE sender IS NULL) AS bytes;
+
+serverSizeOf:
+SELECT count(*) AS files, sum(size) AS bytes
+FROM sync_local_source_files
+WHERE type = :type AND folder = :folder AND sender IS NULL;
+
+-- The titles with files here that no device has finished sending, with how many those are and their bytes.
+unsentTitles:
+SELECT F.type, F.folder, count(*) AS files, sum(F.size) AS bytes
+FROM sync_local_source_files F
+JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path AND C.sha256 = F.sha256
+WHERE F.sender IS NOT NULL
+GROUP BY F.type, F.folder
+ORDER BY F.type, F.folder;
+
+-- Those files of one title.
+unsent:
+SELECT F.record_key, F.path, F.sha256, F.size
+FROM sync_local_source_files F
+JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path AND C.sha256 = F.sha256
+WHERE F.type = :type AND F.folder = :folder AND F.sender IS NOT NULL
+ORDER BY F.path;
+
+markSent:
+UPDATE sync_local_source_files
+SET sender = NULL
+WHERE record_key = :recordKey;
+
+-- A server that lost files may lack any of those this device has.
+offerAgain:
+UPDATE sync_local_source_files
+SET sender = :device
+WHERE sender IS NULL AND EXISTS (
+    SELECT 1
+    FROM sync_local_source_copies C
+    WHERE C.type = sync_local_source_files.type
+    AND C.folder = sync_local_source_files.folder
+    AND C.path = sync_local_source_files.path
+    AND C.sha256 = sync_local_source_files.sha256
+);
+
+touched:
+SELECT entry_id
+FROM sync_local_source_touched
+ORDER BY entry_id
+LIMIT :limit;
+
+untouch:
+DELETE FROM sync_local_source_touched
+WHERE entry_id = :entryId;
+
+clearTouched:
+DELETE FROM sync_local_source_touched;
+
+entryIds:
+SELECT Entry._id
+FROM entries Entry
+JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local';
+
+-- Every entry of the local source here, as those touched.
+touchAll:
+INSERT OR IGNORE INTO sync_local_source_touched(entry_id)
+SELECT Entry._id
+FROM entries Entry
+JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local';
+
+noteNews:
+INSERT INTO sync_local_source_news(type, folder, path, is_new)
+VALUES (:type, :folder, :path, :isNew)
+ON CONFLICT(type, folder, path) DO UPDATE SET is_new = max(is_new, excluded.is_new), changes = changes + 1;
+
+-- Not of a title some of whose files are still to be deleted, which would be listed as it was.
+news:
+SELECT N.*
+FROM sync_local_source_news N
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_copies C
+    WHERE C.type = N.type AND C.folder = N.folder AND C.goes = 1
+)
+ORDER BY N.type, N.folder, N.path;
+
+forgetNews:
+DELETE FROM sync_local_source_news
+WHERE type = :type AND folder = :folder AND path = :path AND changes = :changes;
+
+putHolding:
+INSERT INTO sync_local_source_holdings(
+    record_key, type, folder, device, in_library, own_files, own_bytes, downloaded_files, downloaded_bytes
+)
+VALUES (
+    :recordKey, :type, :folder, :device, :inLibrary, :ownFiles, :ownBytes, :downloadedFiles, :downloadedBytes
+)
+ON CONFLICT(record_key) DO UPDATE SET
+    in_library = excluded.in_library,
+    own_files = excluded.own_files,
+    own_bytes = excluded.own_bytes,
+    downloaded_files = excluded.downloaded_files,
+    downloaded_bytes = excluded.downloaded_bytes;
+
+deleteHolding:
+DELETE FROM sync_local_source_holdings
+WHERE record_key = :recordKey;
+
+holdings:
+SELECT *
+FROM sync_local_source_holdings
+WHERE type = :type AND folder = :folder
+ORDER BY device;
+
+holdingsOfDevice:
+SELECT *
+FROM sync_local_source_holdings
+WHERE device = :device
+ORDER BY type, folder;
+
+titles:
+SELECT type, folder
+FROM sync_local_source_titles
+ORDER BY type, folder;
+
+-- What is here of the titles the account keeps, for this device's own holdings: its own files apart from the downloaded
+-- ones. Files of a title the person keeps only on this device are none of the account's.
+filesHeld:
+SELECT C.type, C.folder, C.downloaded, count(*) AS files, sum(C.size) AS bytes
+FROM sync_local_source_copies C
+JOIN sync_local_source_titles T ON T.type = C.type AND T.folder = C.folder
+WHERE C.agreed_sha256 = C.sha256 AND C.goes = 0 AND (C.downloaded = 1 OR NOT EXISTS (
+    SELECT 1
+    FROM sync_local_source_sending S
+    WHERE S.type = C.type AND S.folder = C.folder AND S.on_server = 0
+))
+GROUP BY C.type, C.folder, C.downloaded
+ORDER BY C.type, C.folder;
+
+entriesOf:
+SELECT Entry._id
+FROM entries Entry
+JOIN profiles P ON P._id = Entry.profile_id
+JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local'
+WHERE Entry.type = :type AND Entry.url = :folder;
+
+-- Leaving the account: what it has, and what was compared with it, means nothing any more. The person's choices stay.
+clearTitles:
+DELETE FROM sync_local_source_titles;
+
+clearFiles:
+DELETE FROM sync_local_source_files;
+
+clearCopies:
+DELETE FROM sync_local_source_copies;
+
+clearHoldings:
+DELETE FROM sync_local_source_holdings;
+
+clearNews:
+DELETE FROM sync_local_source_news;
+
+checkAllAgain:
+UPDATE sync_local_source_sending
+SET check_at = 0;

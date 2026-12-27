@@ -1,7 +1,7 @@
 package app.katari.sync.client.kind.libraryupdate
 
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoIntegerType
 import kotlinx.serialization.protobuf.ProtoNumber

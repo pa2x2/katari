@@ -41,6 +41,11 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.arrival.ChapterArrival
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadNeededException
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
@@ -134,6 +139,7 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.domain.source.service.SourceInfoNames
+import tachiyomi.source.local.server.ServerFileException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -157,6 +163,7 @@ internal class VideoPlayerViewModel(
     private val webViewFeature: EntryWebViewFeature,
     private val sourceErrors: SourceErrorMessages,
     private val missingSources: ViewedMissingSources,
+    private val chapterArrivals: ChapterArrivals,
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
@@ -186,6 +193,9 @@ internal class VideoPlayerViewModel(
     val state = mutableState.asStateFlow()
 
     val singleTitle = singleTitles.start(viewModelScope)
+
+    /** Asked before an episode the viewer opens downloads on a network that costs them. */
+    val downloadQuestion = ChapterDownloadQuestion()
 
     /** Counts the watched player's requests for its stream as the session's waits on its source. */
     val streamRequests: Interceptor = sessionReport.sourceWait.interceptor()
@@ -1104,7 +1114,7 @@ internal class VideoPlayerViewModel(
             }
             val result = runCatching {
                 withContext(resolveDispatcher) {
-                    resolveVideoStream(
+                    bringFile(nextEpisodeId, ChapterDownloadConsent.NOT_ASKED) {} ?: resolveVideoStream(
                         entryId = current.visibleEntryId,
                         chapterId = nextEpisodeId,
                         ownerEntryId = nextOwnerEntryId,
@@ -1174,7 +1184,7 @@ internal class VideoPlayerViewModel(
             chapterId = targetEpisodeId,
             selection = targetSelection,
         ) ?: withContext(resolveDispatcher + sessionReport.sourceWait) {
-            resolveVideoStream(
+            bringFile(targetEpisodeId, downloadQuestion, ::showArrival) ?: resolveVideoStream(
                 entryId = targetVisibleEntryId,
                 chapterId = targetEpisodeId,
                 ownerEntryId = targetOwnerEntryId,
@@ -1351,9 +1361,8 @@ internal class VideoPlayerViewModel(
     private fun downloadedEpisodeIds(episodes: List<EntryChapter>, memberEntries: Map<Long, Entry?>): Set<Long> {
         return episodes.groupBy(EntryChapter::entryId).flatMapTo(hashSetOf()) { (memberId, memberEpisodes) ->
             val member = memberEntries[memberId] ?: return@flatMapTo emptyList()
-            if (member.source == LOCAL_SOURCE_ID) return@flatMapTo memberEpisodes.map(EntryChapter::id)
             downloadRuntime.statuses(member, memberEpisodes).orEmpty()
-                .filterValues { it.state == EntryDownloadState.DOWNLOADED }
+                .filterValues { it.state.isOnDevice }
                 .keys
         }
     }
@@ -1473,8 +1482,11 @@ internal class VideoPlayerViewModel(
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
         return when (reason) {
             ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
-            is ResolveVideoStream.Reason.StreamFetchFailed ->
-                problem.copy(fix = sourceErrors.fix(reason.cause, owner.source))
+            is ResolveVideoStream.Reason.StreamFetchFailed -> problem.copy(
+                fix = sourceErrors.fix(reason.cause, owner.source),
+                // It names the file at fault, where an extension's errors are for its developer
+                sourceMessage = reason.cause.message.takeIf { owner.source == LOCAL_SOURCE_ID },
+            )
             // Its settings may offer a stream in place of a torrent
             ResolveVideoStream.Reason.TorrentOnly -> problem.copy(
                 fix = SourceFix.Settings(owner.source).takeIf {
@@ -1482,6 +1494,34 @@ internal class VideoPlayerViewModel(
                 },
             )
             else -> problem
+        }
+    }
+
+    /** Waits until the episode's file is on this device, where only the sync server has it. Returns why it isn't. */
+    private suspend fun bringFile(
+        episodeId: Long,
+        consent: ChapterDownloadConsent,
+        onArrival: (ChapterArrival) -> Unit,
+    ): ResolveVideoStream.Result.Error? {
+        val (episode, owner) = episodeWithOwner(episodeId) ?: return null
+        val explanation = try {
+            chapterArrivals.await(owner, episode, consent, onArrival)
+            return null
+        } catch (e: ChapterDownloadNeededException) {
+            e.explanation
+        } catch (e: ServerFileException) {
+            e.problem.message
+        }
+        return ResolveVideoStream.Result.Error(ResolveVideoStream.Reason.FileNotHere(explanation))
+    }
+
+    private fun showArrival(arrival: ChapterArrival) = mutableState.update { current ->
+        val change = (current as? State.Ready)?.episodeChange
+        when {
+            current is State.Loading -> current.copy(step = LoadingStep.Downloading(arrival))
+            current is State.Ready && change is EpisodeChange.Loading ->
+                current.copy(episodeChange = change.copy(arrival = arrival))
+            else -> current
         }
     }
 
@@ -1867,6 +1907,9 @@ internal class VideoPlayerViewModel(
     sealed interface LoadingStep {
         data class AskingSource(val sourceName: String) : LoadingStep
 
+        /** The episode's file comes from the sync server. */
+        data class Downloading(val arrival: ChapterArrival) : LoadingStep
+
         /** [server] is null when the source lists none. */
         data class Opening(val server: String?) : LoadingStep
 
@@ -1878,7 +1921,12 @@ internal class VideoPlayerViewModel(
     sealed interface EpisodeChange {
         val episodeName: String
 
-        data class Loading(val episodeId: Long, override val episodeName: String) : EpisodeChange
+        /** [arrival] is how far the episode's file has come, while it comes from the sync server. */
+        data class Loading(
+            val episodeId: Long,
+            override val episodeName: String,
+            val arrival: ChapterArrival? = null,
+        ) : EpisodeChange
 
         /**
          * [choices] are the dubs, servers, streams and qualities the episode's source listed before it failed, when

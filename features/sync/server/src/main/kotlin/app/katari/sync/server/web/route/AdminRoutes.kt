@@ -18,12 +18,15 @@ import app.katari.sync.server.web.page.NEW_ACCOUNT_PATH
 import app.katari.sync.server.web.page.NEW_INVITE_PATH
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.PageSection
+import app.katari.sync.server.web.page.STORAGE_LIMIT_FIELD
+import app.katari.sync.server.web.page.STORAGE_LIMIT_FORM
 import app.katari.sync.server.web.page.activity.ActivityFilter
 import app.katari.sync.server.web.page.activity.ActivityPlace
 import app.katari.sync.server.web.page.activity.respondActivity
 import app.katari.sync.server.web.page.managedAccountPath
 import app.katari.sync.server.web.page.managedActivityPath
 import app.katari.sync.server.web.page.managedDeviceRemovalPath
+import app.katari.sync.server.web.page.parseStorageLimit
 import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
 import app.katari.sync.server.web.page.respondAdminStart
@@ -187,8 +190,30 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
+        post(action(ManagedAccountAction.LimitStorage)) {
+            val id = call.accountId() ?: return@post call.respondNotFound()
+            val limit = parseStorageLimit(call.form[STORAGE_LIMIT_FIELD].orEmpty()).getOrElse {
+                return@post call.respondManagedAccountPage(
+                    services,
+                    id,
+                    FailedForm(STORAGE_LIMIT_FORM, FormError(FormMessages.STORAGE_LIMIT_RULE, STORAGE_LIMIT_FIELD)),
+                    HttpStatusCode.BadRequest,
+                )
+            }
+            when (val outcome = storage { administration.setStorageLimit(call.actorId, id, limit) }) {
+                is AdminOutcome.Done -> call.respondSeeOther(
+                    (if (limit == null) Notice.StorageUnlimited else Notice.StorageLimited)
+                        .path(managedAccountPath(id)),
+                )
+                else -> call.respondRefusal(outcome)
+            }
+        }
         // A dialog's failed action leaves its address in the browser, which opened again shows the page it's on
         get(action(ManagedAccountAction.Delete)) {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            call.respondSeeOther(managedAccountPath(id))
+        }
+        get(action(ManagedAccountAction.LimitStorage)) {
             val id = call.accountId() ?: return@get call.respondNotFound()
             call.respondSeeOther(managedAccountPath(id))
         }

@@ -1,7 +1,8 @@
 package app.katari.sync.client.merge
 
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.payload.Tombstone
+import app.katari.sync.records.payload.newestEdit
 import kotlinx.serialization.protobuf.ProtoBuf
 
 /** A record as a device holds or receives it: a payload, or a deletion. */

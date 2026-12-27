@@ -69,7 +69,8 @@ private fun dataGroup(choices: ChoiceSet, actions: WhatSyncsActions): Preference
             widget = { LockedMark() },
         )
     }
-    val groupRows = DataGroup.entries.map { group ->
+    // The local source has its own row and page, among what the server is used for
+    val groupRows = DataGroup.entries.filterNot { it.offAtFirst }.map { group ->
         val title = group.title()
         val summary = group.summary()
         Preference.PreferenceItem.CustomPreference(title = title) {

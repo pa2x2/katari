@@ -148,12 +148,10 @@ override fun saveSiteStorage(storage: SiteStorage) {
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="capabilities"
-  lead="Give a source settings, related titles, links that open in Katari and whatever else its site can do. For each, add an interface to the source's class."
->
+<GuidePage manual="developers" slug="capabilities">
   <Task id="list" title="What you can add">
+    <p>For each of these, add an interface to the source's class.</p>
+
     <Topic id="for-users" title="What users see">
       <table class="terms">
         <thead>
@@ -240,8 +238,8 @@ override fun saveSiteStorage(storage: SiteStorage) {
 
     <Topic id="required-settings" title="Ask for a setting that isn't filled in">
       <p>
-        If a call can't go on without a setting, throw <code>SourceSettingsRequiredException</code>. Any of the source's calls may throw it,
-        and so may an interceptor. This function returns the user's key, or asks for it:
+        If a call can't go on without a setting, throw <code>SourceSettingsRequiredException</code> from it, or from an interceptor of the
+        client. This function returns the user's key, or asks for it:
       </p>
       <Snippet file="ExampleShows.kt" lang="kotlin" code={requiredSetting} />
       <p>

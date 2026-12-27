@@ -29,7 +29,7 @@ internal class DefaultEntryLibraryFilterFeature(
 
         val included = request.targets.mapIndexedNotNull { index, target ->
             index.takeIf {
-                effectiveDownloaded.matches(target.isDownloadedOrLocal) &&
+                effectiveDownloaded.matches(target.isOnDevice) &&
                     unconsumedFilter.matches(target.hasUnconsumed) &&
                     notStartedFilter.matches(target.hasStarted?.not()) &&
                     bookmarkFilter.matches(target.hasBookmarks) &&

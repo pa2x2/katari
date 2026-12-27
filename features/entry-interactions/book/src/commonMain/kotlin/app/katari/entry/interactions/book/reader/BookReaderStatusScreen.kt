@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivalScreen
+import app.katari.entry.interactions.viewer.arrival.text
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -13,12 +15,16 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-internal fun BookReaderLoadingScreen(progress: BookOpeningProgress?) {
+internal fun BookReaderLoadingScreen(progress: BookOpeningProgress?, onClose: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         container = SurfaceContainer.Background,
     ) {
-        BookOpeningLoadingScreen(progress, stringResource(MR.strings.book_reader_loading))
+        if (progress is BookOpeningProgress.Arriving) {
+            ChapterArrivalScreen(progress.arrival, onCancel = onClose)
+        } else {
+            BookOpeningLoadingScreen(progress, stringResource(MR.strings.book_reader_loading))
+        }
     }
 }
 
@@ -34,23 +40,25 @@ internal fun BookOpeningLoadingScreen(
 ) {
     LoadingScreen(
         modifier = if (progress == null) modifier.semantics { contentDescription = description } else modifier,
-        message = progress?.let { stringResource(it.message) },
+        message = progress?.message(),
         progress = progress?.barFraction?.let { fraction -> { fraction } },
     )
 }
 
-private val BookOpeningProgress.message
-    get() = when (this) {
-        BookOpeningProgress.Requesting -> MR.strings.book_opening_requesting
-        is BookOpeningProgress.Downloading -> MR.strings.book_opening_downloading
-        is BookOpeningProgress.Restoring -> MR.strings.book_opening_restoring
-        is BookOpeningProgress.Preparing -> MR.strings.book_opening_preparing
-        BookOpeningProgress.Saving -> MR.strings.book_opening_saving
-    }
+@Composable
+private fun BookOpeningProgress.message(): String = when (this) {
+    BookOpeningProgress.Requesting -> stringResource(MR.strings.book_opening_requesting)
+    is BookOpeningProgress.Arriving -> arrival.text()
+    is BookOpeningProgress.Downloading -> stringResource(MR.strings.book_opening_downloading)
+    is BookOpeningProgress.Restoring -> stringResource(MR.strings.book_opening_restoring)
+    is BookOpeningProgress.Preparing -> stringResource(MR.strings.book_opening_preparing)
+    BookOpeningProgress.Saving -> stringResource(MR.strings.book_opening_saving)
+}
 
 private val BookOpeningProgress.barFraction: Float?
     get() = when (this) {
         BookOpeningProgress.Requesting, BookOpeningProgress.Saving -> null
+        is BookOpeningProgress.Arriving -> arrival.progress.fraction
         is BookOpeningProgress.Downloading -> fraction
         is BookOpeningProgress.Restoring -> fraction
         is BookOpeningProgress.Preparing -> fraction

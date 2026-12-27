@@ -1,6 +1,6 @@
 package app.katari.sync.client.kind.extension
 
-import app.katari.sync.client.payload.Stamped
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 

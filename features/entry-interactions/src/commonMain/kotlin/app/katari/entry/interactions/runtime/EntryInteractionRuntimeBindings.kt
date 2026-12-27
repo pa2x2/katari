@@ -2,7 +2,9 @@ package app.katari.entry.interactions.runtime
 
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
 import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
+import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
+import app.katari.entry.interactions.download.EntrySourceDownloadProcessor
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
@@ -20,6 +22,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.repository.EntryRepository
 
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -32,6 +35,8 @@ object EntryInteractionRuntimeBindings {
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         downloadOptionsProcessors: Map<EntryType, EntryDownloadOptionsProcessor>,
         bulkDownloadCandidateProcessors: Map<EntryType, EntryBulkDownloadCandidateProcessor>,
+        sourceDownloadProcessors: Map<Long, EntrySourceDownloadProcessor>,
+        entryRepository: EntryRepository,
         consumptionProcessors: Map<EntryType, EntryConsumptionProcessor>,
         bookmarkProcessors: Map<EntryType, EntryBookmarkProcessor>,
         progressProcessors: Map<EntryType, EntryProgressProcessor>,
@@ -56,6 +61,8 @@ object EntryInteractionRuntimeBindings {
         downloadProcessors = downloadProcessors,
         downloadOptionsProcessors = downloadOptionsProcessors,
         bulkDownloadCandidateProcessors = bulkDownloadCandidateProcessors,
+        sourceDownloadProcessors = sourceDownloadProcessors,
+        downloadOwners = EntryDownloadOwnerResolver(entryRepository)::resolve,
         consumptionProcessors = consumptionProcessors,
         bookmarkProcessors = bookmarkProcessors,
         progressProcessors = progressProcessors,

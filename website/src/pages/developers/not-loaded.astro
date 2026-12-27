@@ -14,11 +14,7 @@ adb logcat
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="not-loaded"
-  lead="Find the label or message Katari shows for your extension, and what to change so that it loads."
->
+<GuidePage manual="developers" slug="not-loaded">
   <Task id="reason" title="Find out why">
     <ol>
       <li>Open <Path>Browse › Extensions</Path> and look under <strong>Not loaded</strong>.</li>
@@ -86,7 +82,7 @@ adb logcat
         <tbody>
           <tr>
             <td><code>ClassNotFoundException</code></td>
-            <td>The manifest names a class that doesn't exist. A leading dot stands for the <code>applicationId</code>, not the <code>namespace</code>.</td>
+            <td>The manifest names a class that doesn't exist. See <a href="/developers/project/#manifest-required">how to write its name</a>.</td>
           </tr>
           <tr>
             <td><code>Unknown source class type</code></td>

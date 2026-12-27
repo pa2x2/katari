@@ -1,25 +1,15 @@
 package app.katari.sourcemigration.config.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.katari.core.platform.currentPlatformContext
-import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
-import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.dragsWithMouse
-import app.katari.presentation.kit.surface.Pill
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.config.MigrationSource
-import app.katari.ui.di.LocalAppUiGraph
-import eu.kanade.tachiyomi.util.system.LocaleHelper
+import eu.kanade.presentation.browse.components.BaseSourceItem
 import sh.calvin.reorderable.ReorderableLazyListState
 
 /**
@@ -36,7 +26,6 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
     key: Any,
     onClick: () -> Unit,
 ) {
-    val sourceRows = LocalAppUiGraph.current.sourceRows
     ReorderableRowGroupItem(
         state = state,
         key = key,
@@ -44,28 +33,16 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
         reorder = reorder,
         enabled = reorder != null,
     ) {
-        SettingsRow(
-            title = source.source.name,
+        BaseSourceItem(
+            source = source.source,
             modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
-            leading = { sourceRows.Icon(source = source.source, size = LogoSize.Row, modifier = Modifier) },
-            trailing = if (showLanguage || reorder != null) {
-                {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (showLanguage) {
-                            Pill(text = LocaleHelper.getShortDisplayName(source.source.lang, currentPlatformContext()))
-                        }
-                        if (reorder != null) {
-                            ReorderHandle(Modifier.draggableHandle())
-                        }
-                    }
+            showLanguageInContent = showLanguage,
+            onClickItem = onClick,
+            action = {
+                if (reorder != null) {
+                    ReorderHandle(Modifier.draggableHandle())
                 }
-            } else {
-                null
             },
-            onClick = onClick,
         )
     }
 }

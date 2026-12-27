@@ -52,7 +52,9 @@ fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result)
         Refusal.CredentialsBreakRules -> stringResource(MR.strings.sync_refused_credentials_rules)
         Refusal.AccountDisabled -> stringResource(MR.strings.sync_refused_account_disabled)
         is Refusal.Incompatible -> compatibilityText(reason.compatibility)
-        Refusal.DeviceRemoved, Refusal.PositionExpired, Refusal.PositionUnknown ->
+        Refusal.DeviceRemoved, Refusal.PositionExpired, Refusal.PositionUnknown, Refusal.FileTooLarge,
+        Refusal.StorageFull,
+        ->
             stringResource(MR.strings.sync_refused_other)
     }
 }

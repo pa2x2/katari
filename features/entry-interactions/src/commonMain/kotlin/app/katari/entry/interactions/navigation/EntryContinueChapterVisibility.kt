@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.navigation
 
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
-import app.katari.entry.interactions.download.EntryDownloadState
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -10,7 +9,6 @@ import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.readInAnotherLanguage
 import tachiyomi.domain.library.service.LibraryPreferences
-import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 /**
  * Narrows what Continue picks from to the chapters the entry's list shows, so neither saved progress nor the first
@@ -58,9 +56,8 @@ internal class EntryContinueChapterVisibility(
         val ownerById = owners.associateBy(Entry::id)
         return chapters.groupBy(EntryChapter::entryId).flatMapTo(hashSetOf()) { (ownerId, ownerChapters) ->
             val owner = ownerById[ownerId] ?: return@flatMapTo emptyList()
-            if (owner.source == LOCAL_SOURCE_ID) return@flatMapTo ownerChapters.map(EntryChapter::id)
             downloadRuntime.statuses(owner, ownerChapters).orEmpty()
-                .filterValues { it.state == EntryDownloadState.DOWNLOADED }
+                .filterValues { it.state.isOnDevice }
                 .keys
         }
     }

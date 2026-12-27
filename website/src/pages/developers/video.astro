@@ -144,17 +144,13 @@ VideoStream(
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="video"
-  lead="Give the player an episode's or a film's streams, with the dubs, servers, subtitles, audio and skip buttons the site has."
->
+<GuidePage manual="developers" slug="video">
   <Task id="playback" title="Return a stream">
     <p>For an <code>ANIME</code> title, <code>getMedia</code> returns the streams of the episode. This site has one, in the page's player:</p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={oneStream} />
     <p>
-      <code>fetch</code> is the source's own function that <a href="/developers/requests/#network">loads a page</a>. To say why an episode
-      can't be played, throw an exception. The player shows its message.
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the episode's page. To say why an episode can't be played,
+      throw an exception. The player shows its message.
     </p>
     <Callout label="Set the type">
       <p>

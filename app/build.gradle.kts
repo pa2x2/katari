@@ -45,8 +45,8 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
-        versionCode = 131
-        versionName = "3.15.2"
+        versionCode = 132
+        versionName = "3.16.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }

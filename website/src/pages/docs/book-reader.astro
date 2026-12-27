@@ -1,8 +1,5 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
@@ -11,21 +8,20 @@ import WideShots from "../../guide/WideShots.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage manual="docs" slug="book-reader" lead="Make a book comfortable to read, search it, listen to a passage, and remove text that keeps repeating.">
+<GuidePage manual="docs" slug="book-reader">
   <Task id="text" title="Make the text bigger or change the font">
     <ol>
-      <li>Tap the middle of the page to show the menus.</li>
-      <li>Tap <strong>Settings</strong> and open the <strong>Text</strong> tab.</li>
+      <li>Tap the middle of the page, then <strong>Settings</strong>, and open the <strong>Text</strong> tab.</li>
       <li>Set <strong>Text size</strong>, from 80% to 200%.</li>
     </ol>
-    <p>These are in the same tab:</p>
-    <Options>
-      <Option name="Font">Pick a built-in font, or add your own TTF or OTF file with <strong>Import font</strong>.</Option>
-      <Option name="Text weight">Makes thin letters heavier.</Option>
-      <Option name="Line spacing">The space between lines.</Option>
-      <Option name="Margins">The space beside the text.</Option>
-      <Option name="Text alignment">Lines up only the left edge, or both.</Option>
-    </Options>
+    <p>
+      The font, the spacing and the margins are in the same tab. To add a font of your own, use <strong>Import font</strong> with a TTF or
+      OTF file.
+    </p>
+    <p>
+      What you change stays with this book, until you <a href="/docs/controls/#one-title">change it for every book</a>. On Linux,
+      <kbd>Ctrl</kbd> with the wheel changes the text size too.
+    </p>
 
     <Topic id="book-look" title="Keep or drop the book's own look">
       <p>
@@ -34,13 +30,6 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       </p>
       <p>
         To drop the book's own colours, boxes and borders, turn off <strong>Publisher styles</strong> in the <strong>Appearance</strong> tab.
-      </p>
-    </Topic>
-
-    <Topic id="spacing" title="Spread out paragraphs, words or letters">
-      <p>
-        <strong>Paragraph spacing</strong> puts a gap between paragraphs, and <strong>First-line indent</strong> moves their first line in.
-        <strong>Letter spacing</strong> and <strong>Word spacing</strong> loosen the text itself.
       </p>
     </Topic>
 
@@ -65,13 +54,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <p>
       Tap the middle of the page, then <strong>Settings</strong>, and pick a <strong>Theme</strong> in the <strong>Appearance</strong> tab.
     </p>
-    <Options>
-      <Option name="App theme">Follows the app, light or dark.</Option>
-      <Option name="Paper">A warm, light page.</Option>
-      <Option name="Dusk">Warm, light text on dark brown.</Option>
-      <Option name="Black">Light text on black.</Option>
-      <Option name="Ink">Black on pure white, for e-ink screens.</Option>
-    </Options>
+    <p>
+      <strong>App theme</strong> follows the app, light or dark. <strong>Dusk</strong> and <strong>Black</strong> are always dark, and
+      <strong>Ink</strong> is for e-ink screens.
+    </p>
 
     <Fragment slot="topics">
     <Topic id="own-colours" title="Use your own colours">
@@ -83,26 +69,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   </Task>
 
   <Task id="reading-mode" title="Scroll or turn pages">
-    <p>A book scrolls at first. To turn pages instead:</p>
-    <ol>
-      <li>Tap the middle of the page to show the menus.</li>
-      <li>Tap <strong>Reading mode</strong> in the bottom bar.</li>
-      <li>Pick one of the three <strong>Paged</strong> modes. Tap the side of the page, or swipe, to turn it.</li>
-    </ol>
-    <p>With a paged mode on, these are in the reader's settings:</p>
-    <Options>
-      <Option name="Pages" tab="Reading" first="Automatic">
-        Shows two pages side by side when the screen is wide enough. <strong>One page</strong> turns that off.
-      </Option>
-      <Option name="Page turn" tab="Reading">
-        How a page moves. <strong>Book</strong> lifts it like a printed page, in the two sideways modes. <strong>Off</strong> changes pages
-        without animation.
-      </Option>
-      <Option name="Tap zones" tab="Controls">
-        Where a tap turns the page. <strong>Invert tap zones</strong> swaps the sides. On Linux they are called Click zones.
-      </Option>
-      <Option name="Volume keys" tab="Controls" platform="Android">Turns pages with the volume keys.</Option>
-    </Options>
+    <p>
+      A book scrolls at first. To turn pages instead, show the menus with a tap in the middle, select <strong>Reading mode</strong> and pick
+      one of the three <strong>Paged</strong> modes.
+    </p>
+    <p>To change how pages turn, or to see one page instead of two, see <a href="/docs/controls/#turning-pages">Turn pages</a>.</p>
     <WideShots
       shots={[
         {
@@ -118,13 +89,6 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <p>
         Drag the slider in the bottom bar, or tap the position beside it to type a page or a percentage. <strong>Table of contents</strong>
         lists the chapters and the book's own contents inside them.
-      </p>
-    </Topic>
-
-    <Topic id="e-ink" title="Read on an e-ink screen" platform="Android">
-      <p>
-        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. Animations stop, and the screen refreshes on every page to
-        clear ghosting. <strong>Refresh every</strong> makes that less often. It covers the comic reader too.
       </p>
     </Topic>
   </Task>
@@ -183,57 +147,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         Every text you hide or replace becomes a rule under <Path>Settings › Readers › Book reader › Text rules</Path>. Turn it off, edit it,
         or add one there that matches a <strong>Regular expression</strong>.
       </p>
+      <p>Rules belong to the profile, as do the fonts you import and the colours you save, so every book in it can use them.</p>
     </Topic>
-  </Task>
-
-  <Task id="one-book" title="Change a setting for one book or for all">
-    <p>What you change in the reader's settings applies to the open book only, and a dot marks it.</p>
-    <table class="terms">
-      <thead>
-        <tr><th>To</th> <th>Do this</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Change every other book</td> <td>Use <Path>⋮ › Default reader settings</Path> in the reader's settings, or <Path>Settings › Readers › Book reader</Path>.</td></tr>
-        <tr><td>Undo one setting</td> <td>Select <strong>Use your default</strong> at the end of its row.</td></tr>
-        <tr><td>Undo every setting of this book</td> <td>Use <Path>⋮ › Reset settings for this series</Path> in the reader's settings.</td></tr>
-      </tbody>
-    </table>
-    <Callout label="Shared by the profile">
-      <p>Saved colours, imported fonts and text rules belong to the profile, so every book in it can use them.</p>
-    </Callout>
-  </Task>
-
-  <Task id="tools" title="Move the reader's buttons">
-    <ol>
-      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
-      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
-    </ol>
-    <p>
-      The arrangement applies to every book. <strong>Arrange tools</strong> is also at the end of the <strong>Controls</strong> tab of the
-      reader's settings.
-    </p>
-  </Task>
-
-  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
-    <table class="terms">
-      <thead>
-        <tr><th>Use</th> <th>To</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Click</td> <td>Show the menus. In a paged mode, the sides turn the page</td></tr>
-        <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td> <td>Turn the page, or move a screen while scrolling</td></tr>
-        <tr><td>Arrow keys, or the wheel</td> <td>Turn the page, or scroll</td></tr>
-        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td> <td>Go to the start or end of the chapter</td></tr>
-        <tr><td><kbd>N</kbd> <kbd>P</kbd></td> <td>Open the next or previous chapter</td></tr>
-        <tr><td><kbd>Ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel</td> <td>Change the text size, or go back to the usual one</td></tr>
-        <tr><td><kbd>Ctrl</kbd> <kbd>F</kbd></td> <td>Search the chapter. <kbd>F3</kbd> goes to the next match</td></tr>
-        <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd></td> <td>Look for what you typed in the whole book</td></tr>
-        <tr><td><kbd>Alt</kbd> <kbd>←</kbd>, or the mouse's back button</td> <td>Return to where you were before a jump</td></tr>
-        <tr><td><kbd>Ctrl</kbd> <kbd>C</kbd></td> <td>Copy the selected text. <kbd>Esc</kbd> clears the selection</td></tr>
-        <tr><td><kbd>Tab</kbd></td> <td>Show the bars and move through their buttons</td></tr>
-        <tr><td><kbd>F</kbd></td> <td>Full screen</td></tr>
-        <tr><td><kbd>?</kbd></td> <td>See every key</td></tr>
-      </tbody>
-    </table>
   </Task>
 </GuidePage>

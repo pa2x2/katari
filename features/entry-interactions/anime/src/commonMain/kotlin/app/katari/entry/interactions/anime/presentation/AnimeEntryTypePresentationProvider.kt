@@ -17,6 +17,7 @@ import tachiyomi.i18n.*
 internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvider {
     override val presentation = EntryTypePresentation(
         displayNameLabel = MR.strings.entry_type_anime,
+        titlesLabel = MR.strings.entry_type_anime,
         badgeIcon = MaterialSymbols.Rounded.LiveTv,
         markAsConsumedLabel = MR.strings.action_mark_as_watched,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unwatched,
@@ -61,6 +62,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childNameSettingTitle = MR.strings.name_episodes_by,
         childNumberSettingLabel = MR.strings.show_episode_number,
         noChildrenFoundLabel = MR.strings.anime_no_episodes,
+        noLocalChildrenLabel = MR.strings.local_source_no_episodes,
         noChildrenMatchLabel = MR.strings.episodes_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_episodes,
         noChildrenYetLabel = MR.strings.chapter_group_no_episodes_yet,

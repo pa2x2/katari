@@ -124,7 +124,12 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                     if (index > 0 && overflowActions[index - 1].group != action.group) DropdownMenuDivider()
                     val checked = action.checked
                     if (checked == null) {
-                        DropdownMenuItem(label = action.title, onClick = action.onClick, icon = action.icon)
+                        DropdownMenuItem(
+                            label = action.title,
+                            onClick = action.onClick,
+                            icon = action.icon,
+                            selected = action.selected,
+                        )
                     } else {
                         CheckMenuItem(
                             label = action.title,
@@ -215,7 +220,8 @@ sealed interface AppBar {
      * An action in the app bar's overflow menu. Consecutive actions with the same [group] sit together, and a break
      * separates them from the next group, so related actions read as one set however many of them a screen shows.
      * [checked] makes it a check item that turns something on and off, such as a setting of what the screen shows;
-     * null for a plain action.
+     * null for a plain action. [selected] fills the one that holds now of actions that each choose a state, such as
+     * whether the server keeps a title.
      */
     data class OverflowAction(
         val title: String,
@@ -224,5 +230,6 @@ sealed interface AppBar {
         val group: Int = 0,
         val shortcut: KeyboardShortcut? = null,
         val checked: Boolean? = null,
+        val selected: Boolean = false,
     ) : AppBarAction
 }

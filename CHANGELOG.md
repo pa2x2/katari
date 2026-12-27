@@ -1,5 +1,51 @@
 # Changelog
 
+## [3.16.0] - 2026-12-27
+
+> Before updating: Syncing needs sync server 1.5.0, so update your server first, or this device stops syncing until you do.
+
+### Highlights
+
+- **Browse:** *Local source* takes your own books, anime and films beside your comics.
+- **Sync:** You can open what is in one device's *Local source* on all your devices.
+
+### Added
+
+- **Browse:** *Local source* opens books in EPUB and PDF.
+- **Browse:** *Local source* plays anime and films, with the subtitles and audio tracks you put beside them.
+- **Browse:** Folders inside a title in *Local source* group its chapters by volume or season.
+- **Browse:** A details.json file in a *Local source* title sets its details and the names and order of its chapters.
+- **Book reader:** PDF books open as text you can resize, unless they are scans.
+- **Sync:** *Local source* on the Sync page sends your own files to your server, and your other devices download the ones you open.
+- **Sync:** A device can keep all files of one *Local source* title, or everything on the server, to open offline.
+- **Sync:** Your server's web page adds titles to *Local source* from any computer, and changes their details and chapters.
+- **Sync:** *Delete from server* removes a *Local source* title from the server, and from all your devices if you choose.
+
+### Changed
+
+- **Browse:** *Local source* no longer copies the cover and ComicInfo.xml of a chapter into your folders.
+- **Migration:** A show that its source splits into seasons moves as a whole instead of season by season.
+
+### Improved
+
+- **Book reader:** Pictures share a page with the text around them instead of each taking a page of its own.
+- **Video player:** Subtitles without a name go by their language, such as French, instead of its code.
+- **Entry page:** The chart in *Your activity* shows the days, weeks or months you spent on the title instead of always twelve months.
+- **Browse:** Sources with the same name say which store they come from wherever the app names them.
+- **Sync:** Files such as fonts and upscaling models continue from where they stopped when the connection drops.
+
+### Removed
+
+- **Merged entries:** The name of the next part no longer shows above *Resume*.
+
+### Fixed
+
+- **Browse:** Ordering *Local source* by *Date* no longer sorts it by title.
+- **Browse:** Refreshing a *Local source* title while its folder is missing no longer removes its chapters.
+- **Entry page:** Episodes named like S01E05 get their own number instead of the season's.
+- **Downloads:** A cancelled download no longer keeps showing as running or failed.
+- **Downloads:** New downloads no longer stay paused after you pause the queue and then empty it.
+
 ## [3.15.2] - 2026-12-26
 
 ### Changed
@@ -2047,7 +2093,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.15.2...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.16.0...HEAD
+[3.16.0]: https://github.com/pa2x2/katari/releases/tag/v3.16.0
 [3.15.2]: https://github.com/pa2x2/katari/releases/tag/v3.15.2
 [3.15.1]: https://github.com/pa2x2/katari/releases/tag/v3.15.1
 [3.15.0]: https://github.com/pa2x2/katari/releases/tag/v3.15.0

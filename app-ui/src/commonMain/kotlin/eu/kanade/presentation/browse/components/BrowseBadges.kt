@@ -22,12 +22,13 @@ data class CatalogCoverMarks(
 }
 
 /**
- * The badges of [entry]'s cover in a source's lists: whether it's in the library, what [marks] tells apart, and how long
- * a title is that is always one chapter, unless the list says so elsewhere ([showsLength]).
+ * The badges of [entry]'s cover in a source's lists: whether it's in the library, or else only on the sync server, what
+ * [marks] tells apart, and how long a title is that is always one chapter, unless the list says so elsewhere
+ * ([showsLength]).
  */
 @Composable
 fun CatalogBadges(entry: Entry, marks: CatalogCoverMarks, showsLength: Boolean = true) {
-    InLibraryBadge(enabled = entry.favorite)
+    if (entry.favorite) InLibraryBadge(enabled = true) else LocalTitleBadge(entry)
     if (marks.type) CatalogTypeBadge(entryType = entry.type)
     SingleOrSeriesBadge(entry, marksSeries = marks.series, showsLength = showsLength)
 }

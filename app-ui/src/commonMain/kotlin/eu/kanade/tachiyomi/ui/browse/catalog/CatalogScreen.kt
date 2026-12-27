@@ -47,10 +47,12 @@ import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
 import eu.kanade.presentation.browse.components.LooseLocalFilesNotice
 import eu.kanade.presentation.browse.components.entryOpenLabel
+import eu.kanade.presentation.browse.components.hasNoTitles
 import eu.kanade.presentation.browse.components.localSourceGuide
 import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.presentation.browse.listsSingleTitles
+import eu.kanade.presentation.browse.loadedEntries
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
@@ -58,6 +60,9 @@ import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSin
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
+import eu.kanade.tachiyomi.ui.browse.catalog.local.LocalTitlesShown
+import eu.kanade.tachiyomi.ui.browse.catalog.local.LocalTitlesShownToggles
+import eu.kanade.tachiyomi.ui.browse.catalog.local.rememberLocalTitlesShown
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
@@ -153,6 +158,8 @@ data class CatalogScreen(
         } else {
             null
         }
+        val placesShown by rememberLocalTitlesShown(viewModel.localTitles)
+        val selectedIds by rememberSelectedIds(viewModel.selection)
         val openLocalSourceGuide = localSourceGuide()
         CatalogScreenEventsEffect(
             viewModel = viewModel,
@@ -177,6 +184,11 @@ data class CatalogScreen(
             state = rememberNavigationEventState(NavigationEventInfo.None),
             isBackEnabled = immersiveMode,
             onBackCompleted = { immersiveMode = false },
+        )
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            isBackEnabled = selectedIds.isNotEmpty(),
+            onBackCompleted = { viewModel.selection?.clear() },
         )
 
         LaunchedEffect(immersiveAvailable) {
@@ -265,6 +277,13 @@ data class CatalogScreen(
                     Column {
                         CatalogToolbar(
                             title = viewModel.sourceName,
+                            selection = viewModel.selection?.let { selection ->
+                                CatalogToolbarSelection(
+                                    count = selectedIds.size,
+                                    onSelectAll = { selection.select(catalogList.loadedEntries()) },
+                                    onCancel = selection::clear,
+                                )
+                            },
                             searchQuery = state.toolbarQuery,
                             onSearchQueryChange = viewModel::setToolbarQuery,
                             displayAction = displayAction,
@@ -290,7 +309,7 @@ data class CatalogScreen(
                             refreshEnabled = catalogList.loadState.refresh !is LoadState.Loading,
                         )
 
-                        AppBarExtension {
+                        AppBarExtension(actionMode = selectedIds.isNotEmpty()) {
                             CatalogListingControls(
                                 listing = state.listing,
                                 supportsLatest = viewModel.supportsLatest,
@@ -299,11 +318,16 @@ data class CatalogScreen(
                                 onSearchButtonClick = viewModel::onSearchButtonClick,
                             )
                         }
-                        localFolder?.looseChapters?.size?.takeIf { it > 0 }?.let { count ->
-                            AppBarExtension { LooseLocalFilesNotice(count) }
+                        placesShown?.let { shown ->
+                            AppBarExtension(actionMode = selectedIds.isNotEmpty()) {
+                                LocalTitlesShownToggles(shown, onShow = { viewModel.localTitles?.show(it) })
+                            }
+                        }
+                        localFolder?.looseFiles?.size?.takeIf { it > 0 }?.let { count ->
+                            AppBarExtension(actionMode = selectedIds.isNotEmpty()) { LooseLocalFilesNotice(count) }
                         }
                         if (state.listing is CatalogViewModel.Listing.Search && appliedFilterLabels.isNotEmpty()) {
-                            AppBarExtension {
+                            AppBarExtension(actionMode = selectedIds.isNotEmpty()) {
                                 CatalogAppliedFilterChips(
                                     labels = appliedFilterLabels,
                                     unused = !viewModel.textSearchUsesFilters &&
@@ -318,6 +342,12 @@ data class CatalogScreen(
                         }
                     }
                 },
+                bottomBar = {
+                    CatalogSelectionBar(
+                        visible = selectedIds.isNotEmpty(),
+                        onAddToLibrary = viewModel::addSelectionToLibrary,
+                    )
+                },
                 snackbarHostState = snackbarHostState,
             ) { paddingValues ->
                 PullRefresh(
@@ -330,7 +360,14 @@ data class CatalogScreen(
                     CatalogContent(
                         catalogList = catalogList,
                         sourceId = sourceId,
-                        localFolder = localFolder,
+                        localFoldersEmpty = localFolder?.let {
+                            if (placesShown == LocalTitlesShown.ON_THIS_DEVICE) {
+                                it.titleDirectories.isEmpty()
+                            } else {
+                                it.hasNoTitles()
+                            }
+                        },
+                        selectedIds = selectedIds,
                         sizing = sizing,
                         displayMode = layout.displayMode,
                         sourceItemOrientation = viewModel.sourceItemOrientation,
@@ -338,9 +375,17 @@ data class CatalogScreen(
                         snackbarHostState = snackbarHostState,
                         contentPadding = paddingValues,
                         onItemClick = { item ->
-                            opener.open(item.entry, fromSource = true)
+                            if (selectedIds.isEmpty()) {
+                                opener.open(item.entry, fromSource = true)
+                            } else {
+                                viewModel.selection?.toggle(item.entry)
+                            }
                         },
                         onItemLongClick = { item ->
+                            if (selectedIds.isNotEmpty()) {
+                                viewModel.selection?.toggle(item.entry)
+                                return@CatalogContent
+                            }
                             scope.launch {
                                 val outcome = withIOContext {
                                     viewModel.onItemLongClick(item)
@@ -380,6 +425,13 @@ data class CatalogScreen(
                                         viewModel.dismissDialog()
                                         navigator.push(EntryScreen(chooser.entry.id, fromSource = true))
                                     },
+                                    onSelect = viewModel.selection?.takeUnless { chooser.entry.favorite }
+                                        ?.let { selection ->
+                                            {
+                                                viewModel.dismissDialog()
+                                                selection.toggle(chooser.entry)
+                                            }
+                                        },
                                 )
                             }
                         },
@@ -521,11 +573,11 @@ data class CatalogScreen(
                     added = dialog.added,
                     onDismissRequest = onDismissRequest,
                     onEditCategories = { picked ->
-                        viewModel.leaveToEditCategories(dialog.entry, picked)
+                        viewModel.leaveToEditCategories(dialog.entries, picked)
                         navigator.push(CategoryScreen())
                     },
                     onConfirm = { include, _ ->
-                        viewModel.addFavorite(dialog.entry, include)
+                        viewModel.addFavorites(dialog.entries, include)
                     },
                 )
             }

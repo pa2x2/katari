@@ -217,16 +217,18 @@ sealed interface BookResourceLocation {
     }
 
     /**
-     * A content-provider URI whose access remains owned by Katari.
+     * A file on the device whose access remains owned by Katari.
      *
-     * @property uri absolute `content://` URI.
+     * @property uri absolute `content://` or `file://` URI.
      */
     @Serializable
     @SerialName("local_uri")
     @Poko
     class LocalUri(val uri: String) : BookResourceLocation {
         init {
-            require(uri.startsWith("content://")) { "local URI must use a content scheme" }
+            require(uri.startsWith("content://") || uri.startsWith("file://")) {
+                "local URI must use a content or file scheme"
+            }
         }
     }
 

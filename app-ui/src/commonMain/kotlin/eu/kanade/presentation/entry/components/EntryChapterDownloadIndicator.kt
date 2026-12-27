@@ -81,6 +81,7 @@ fun EntryChapterDownloadIndicator(
                 EntryDownloadState.DOWNLOADING -> DownloadIndicatorState.DOWNLOADING
                 EntryDownloadState.DOWNLOADED -> DownloadIndicatorState.DOWNLOADED
                 EntryDownloadState.ERROR -> DownloadIndicatorState.ERROR
+                EntryDownloadState.KEPT -> DownloadIndicatorState.KEPT
             }
         },
         downloadProgressProvider = downloadProgressProvider,

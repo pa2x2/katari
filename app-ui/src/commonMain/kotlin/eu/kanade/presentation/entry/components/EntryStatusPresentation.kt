@@ -2,6 +2,7 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import app.katari.core.common.entry.EntryStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.EventUpcoming
 import app.katari.icons.materialsymbols.automirroredrounded.Help
@@ -12,7 +13,6 @@ import app.katari.icons.materialsymbols.rounded.Schedule
 import app.katari.icons.materialsymbols.rounded.UpdateDisabled
 import app.katari.icons.materialsymbols.rounded.Verified
 import app.katari.icons.materialsymbols.roundedfilled.Pause
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

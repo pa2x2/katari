@@ -1,8 +1,7 @@
 package app.katari.entry.interactions.book.content
 
+import app.katari.core.common.concurrency.KeyedMutex
 import app.katari.core.platform.storage.AppPrivateDirectories
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -46,7 +45,7 @@ internal class BookMaterializationCache(
     private val activeLeaseCounts = mutableMapOf<File, Int>()
     private val activeWrites = mutableSetOf<File>()
     private val invalidatedFiles = mutableSetOf<File>()
-    private val keyLocks = mutableMapOf<String, ReferencedMutex>()
+    private val writing = KeyedMutex<String>()
     private var initialized = false
 
     val sizeBytes: Long
@@ -62,7 +61,7 @@ internal class BookMaterializationCache(
             createTransient(metadata, write)
         } else {
             val diskKey = key.diskKey()
-            withKeyLock(diskKey) {
+            writing.withLock(diskKey) {
                 val target = directory.resolve(diskKey + metadata.fileSuffix())
                 if (!target.isUsableCacheFile()) {
                     target.delete()
@@ -210,20 +209,6 @@ internal class BookMaterializationCache(
         }
     }
 
-    private suspend fun <T> withKeyLock(key: String, block: suspend () -> T): T {
-        val referenced = synchronized(stateLock) {
-            keyLocks.getOrPut(key, ::ReferencedMutex).also { it.references++ }
-        }
-        return try {
-            referenced.mutex.withLock { block() }
-        } finally {
-            synchronized(stateLock) {
-                referenced.references--
-                if (referenced.references == 0) keyLocks.remove(key, referenced)
-            }
-        }
-    }
-
     private fun File.isUsableCacheFile(): Boolean = synchronized(stateLock) {
         this !in invalidatedFiles && isFile && length() in 1..maxResourceBytes
     }
@@ -239,11 +224,6 @@ internal class BookMaterializationCache(
         val CACHE_FILE_PATTERN = Regex("[a-f0-9]{64}\\.[A-Za-z0-9]+")
     }
 }
-
-private class ReferencedMutex(
-    val mutex: Mutex = Mutex(),
-    var references: Int = 0,
-)
 
 private class CachedMaterializedBookResource(
     override val metadata: BookContentResource,

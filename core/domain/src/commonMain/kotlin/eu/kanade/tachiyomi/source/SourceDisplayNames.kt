@@ -6,7 +6,7 @@ import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.domain.source.service.SourcePreferences
 import tachiyomi.domain.source.model.SourceDisplayInfo
 
-fun SourceDisplayInfo.visualName(): String = sourceVisualName(name, lang)
+fun SourceDisplayInfo.visualName(): String = withStore(sourceVisualName(ownName, lang))
 
 /**
  * A source's [name] with its [lang] where it is in one, as Katari names sources: "MangaDex (ES-419)". A source in
@@ -25,11 +25,12 @@ fun SourceDisplayInfo.getDisplayNameForEntryInfo(
         .filter { statedLanguage(it) != null }
     val hasOneActiveLanguages = enabledLanguages.size == 1
     val isInEnabledLanguages = sourceLanguageKey(lang) in enabledLanguages
-    return when {
+    val ownName = when {
         // For edge cases where user disables a source they got manga of in their library.
-        hasOneActiveLanguages && !isInEnabledLanguages -> sourceVisualName(name, lang)
+        hasOneActiveLanguages && !isInEnabledLanguages -> sourceVisualName(ownName, lang)
         // Hide the language tag when only one language is used.
-        hasOneActiveLanguages && isInEnabledLanguages -> name
-        else -> sourceVisualName(name, lang)
+        hasOneActiveLanguages && isInEnabledLanguages -> ownName
+        else -> sourceVisualName(ownName, lang)
     }
+    return withStore(ownName)
 }

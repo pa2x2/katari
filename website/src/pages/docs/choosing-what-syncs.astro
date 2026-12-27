@@ -9,19 +9,15 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="choosing-what-syncs"
-  lead="Keep a setting, a profile or a whole kind of data on one device, and pick when and over which network it syncs."
->
+<GuidePage manual="docs" slug="choosing-what-syncs">
   <Task id="kinds" title="Leave out a kind of data">
     <ol>
       <li>Open <Path>Settings › Sync › What syncs</Path>.</li>
       <li>Turn off what this device should keep to itself.</li>
     </ol>
     <p>
-      You can switch reading history, statistics, categories, covers, fonts and other data, and the settings of each area of Settings. The
-      choice is this device's alone. <strong>Library and reading progress</strong> always syncs.
+      Each kind of data has a switch, and so do the settings of each area. The choice is this device's alone.
+      <strong>Library and reading progress</strong> always syncs.
     </p>
 
     <Topic id="logins" title="Sign-ins and passwords">
@@ -105,7 +101,10 @@ import Topic from "../../guide/Topic.astro";
   </Task>
 
   <Task id="when" title="Choose when Katari syncs">
-    <p>While Katari is open, changes sync as they happen.</p>
+    <p>
+      While Katari is open, changes sync as they happen, on any network. <a href="/docs/mobile-data/">Wi-Fi and mobile data</a> says how to
+      hold them for Wi-Fi.
+    </p>
     <PlatformAnswers>
       <Fragment slot="android">
         <p>
@@ -122,34 +121,6 @@ import Topic from "../../guide/Topic.astro";
         every so often, in case live updates fail.
       </p>
     </PlatformAnswers>
-  </Task>
-
-  <Task id="networks" title="Choose which networks sync uses">
-    <p>These switches are under <Path>Settings › Sync</Path>. Pick your app:</p>
-    <PlatformAnswers>
-      <Fragment slot="android">
-        <p>
-          Library, progress and settings sync on any network. To hold them for Wi-Fi, turn off
-          <strong>Use mobile data for changes</strong>.
-        </p>
-        <p>
-          Covers, fonts, subtitles, upscalers and the first download wait for Wi-Fi. To let them through, turn on
-          <strong>Use mobile data for covers, fonts, subtitles, models and first download</strong>.
-        </p>
-      </Fragment>
-      <Fragment slot="linux">
-        <p>
-          Library, progress and settings sync on any network. To hold them for an unmetered one, turn off
-          <strong>Use metered networks for changes</strong>.
-        </p>
-        <p>
-          Covers, fonts, subtitles, upscalers and the first download wait for an unmetered network. To let them through, turn on
-          <strong>Use metered networks for covers, fonts, subtitles, models and first download</strong>. The system decides which networks are
-          metered.
-        </p>
-      </Fragment>
-    </PlatformAnswers>
-    <p>Opening a title checks its progress on any network.</p>
   </Task>
 
   <Task id="extensions" title="Install the same extensions on every device">

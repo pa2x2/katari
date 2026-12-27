@@ -188,7 +188,7 @@ LIMIT :limit;
 
 -- The records in :recordGroup, such as a title with its chapters, progress and history.
 inGroup:
-SELECT record_key, kind, deleted, payload
+SELECT record_key, kind, local_ref, deleted, payload
 FROM sync_records
 WHERE record_group IS :recordGroup
 ORDER BY record_key;

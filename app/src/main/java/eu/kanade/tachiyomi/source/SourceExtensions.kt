@@ -10,7 +10,7 @@ import tachiyomi.source.local.LocalSource
 fun Source.getDisplayNameForEntryInfo(preferences: SourcePreferences): String {
     return SourceDisplayInfo(
         id = id,
-        name = name,
+        ownName = name,
         lang = lang,
         isMissing = this is StubSource,
         hasKnownName = name.isNotBlank(),

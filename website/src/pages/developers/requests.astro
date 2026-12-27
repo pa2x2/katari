@@ -61,11 +61,7 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
 `;
 ---
 
-<GuidePage
-  manual="developers"
-  slug="requests"
-  lead="A source loads its pages with Katari's own HTTP client, which already handles cookies, Cloudflare and the user's network settings."
->
+<GuidePage manual="developers" slug="requests">
   <Task id="network" title="Send requests">
     <p>Most sources need one function that loads a page and parses it:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={get} />
@@ -133,7 +129,7 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
       <li>Katari's cookies, shared with <strong>WebView</strong>.</li>
       <li>A 5 MiB cache.</li>
       <li>30 seconds to connect and to read, and 2 minutes for a whole call.</li>
-      <li>The user's <strong>DNS over HTTPS</strong> choice from <Path>Settings › Advanced</Path>.</li>
+      <li>The user's <strong>DNS over HTTPS (DoH)</strong> choice from <Path>Settings › Advanced</Path>.</li>
       <li>Katari's user agent, on any request that has none.</li>
     </ul>
 

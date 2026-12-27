@@ -7,10 +7,11 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.merge.RecordState
-import app.katari.sync.client.payload.Tombstone
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.newChangeId
+import app.katari.sync.records.library.CategoryPayload
+import app.katari.sync.records.payload.Tombstone
 
 /**
  * Writes a category record to its row, merging it with a category of the same name in the profile (D018).

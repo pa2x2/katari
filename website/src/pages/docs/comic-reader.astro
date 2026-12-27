@@ -9,7 +9,7 @@ import WideShots from "../../guide/WideShots.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage manual="docs" slug="comic-reader" lead="Change how comic pages turn, fit and look, for one title or for everything you read.">
+<GuidePage manual="docs" slug="comic-reader">
   <Task
     id="reading-mode"
     title="Pick a reading mode"
@@ -21,17 +21,18 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   >
     <p>A comic opens page by page, from right to left, as manga is printed. For a webtoon, or a comic that reads the other way, change the mode.</p>
     <ol>
-      <li>Tap the middle of the page to show the menus.</li>
-      <li>Tap <strong>Reading mode</strong> in the bottom bar.</li>
+      <li>Tap the middle of the page, then <strong>Reading mode</strong> in the bottom bar.</li>
       <li>Pick one of the three <strong>Paged</strong> modes for a printed comic, or <strong>Long strip</strong> for a webtoon.</li>
     </ol>
-    <p>The mode stays with this title. To go back, select <strong>Use your default</strong> at the end of the row.</p>
+    <p>
+      The mode stays with this title. To change what a tap or a swipe does, see <a href="/docs/controls/#turning-pages">Turn pages</a>.
+    </p>
 
     <Fragment slot="topics">
     <Topic id="default-mode" title="Use one mode for every title">
       <p>
         Set it under <Path>Settings › Readers › Manga reader › Default reading mode</Path>. Titles where you picked a mode yourself keep
-        theirs.
+        theirs, as with <a href="/docs/controls/#one-title">every other setting</a>.
       </p>
     </Topic>
 
@@ -44,81 +45,19 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     </Fragment>
   </Task>
 
-  <Task id="one-title" title="Change a setting for one title or for all">
-    <p>
-      To open the reader's settings, tap the middle of the page, then <strong>Settings</strong>. What you change there applies to the open
-      title only, and a dot marks it.
-    </p>
-    <table class="terms">
-      <thead>
-        <tr><th>To</th> <th>Do this</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Change every other title</td> <td>Use <Path>⋮ › Default reader settings</Path> in the reader's settings, or <Path>Settings › Readers › Manga reader</Path>.</td></tr>
-        <tr><td>Undo one setting</td> <td>Select <strong>Use your default</strong> at the end of its row.</td></tr>
-        <tr><td>Undo every setting of this title</td> <td>Use <Path>⋮ › Reset settings for this series</Path> in the reader's settings.</td></tr>
-      </tbody>
-    </table>
-    <p>
-      A few settings reach further and say so under their name, such as <strong>For every manga</strong>. Custom brightness can only be set
-      per title. Upscaling and sharpening have <a href="/docs/image-enhancement/#defaults">defaults of their own</a>.
-    </p>
-  </Task>
-
-  <Task id="turning-pages" title="Turn pages">
-    <p>Tap the side of the page, or swipe. To go further, drag the slider in the bottom bar. <strong>Return to previous position</strong> brings you back.</p>
-    <p>These are in the reader's settings:</p>
-    <Options>
-      <Option name="Tap zones" tab="Controls">
-        Where a tap turns the page. <strong>Invert tap zones</strong> swaps the sides, and <strong>Disabled</strong> leaves turning to
-        swipes. On Linux they are called Click zones.
-      </Option>
-      <Option name="Page turn" tab="Reading">
-        How a page moves. <strong>Book</strong> lifts it like a printed page and follows your finger, in the two sideways modes.
-        <strong>Off</strong> changes pages without animation.
-      </Option>
-      <Option name="Volume keys" tab="Controls" platform="Android">
-        Turns pages with the volume keys while the menus are hidden.
-      </Option>
-    </Options>
-
-    <Topic id="e-ink" title="Read on an e-ink screen" platform="Android">
-      <p>
-        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. Animations stop, and the screen refreshes on every page to
-        clear ghosting. <strong>Refresh every</strong> makes that less often. It covers the book reader too.
-      </p>
-    </Topic>
-  </Task>
-
   <Task id="fit" title="Fit pages to the screen">
     <p>These are in the <strong>Appearance</strong> tab of the reader's settings:</p>
     <Options>
       <Option name="Scale type">How a page fills the screen in the paged modes, such as <strong>Fit width</strong> or <strong>Original size</strong>.</Option>
-      <Option name="Zoom start position">Which side a zoomed page starts on.</Option>
       <Option name="Side padding">Narrows the page in Long strip, which helps on a tablet or a computer.</Option>
-      <Option name="Background color">The colour around the page.</Option>
     </Options>
 
     <Topic id="crop" title="Remove white borders">
-      <p>
-        Turn on <strong>Crop borders</strong> in the <strong>Appearance</strong> tab of the reader's settings. The bottom bar has a button
-        for it too.
-      </p>
+      <p>Turn on <strong>Crop borders</strong> in the same tab, or with its button in the bottom bar.</p>
     </Topic>
 
-    <Topic id="two-pages" title="Show two pages side by side">
-      <p>
-        In the paged modes, two pages show when the screen is wide enough, such as on an unfolded phone. To always see one, set
-        <strong>Pages</strong> to <strong>One page</strong> in the <strong>Reading</strong> tab.
-      </p>
-      <p>If a double page is split wrongly, <Path>⋮ › Shift pages</Path> moves the pairing by one page.</p>
-    </Topic>
-
-    <Topic id="double-tap-zoom" title="Stop the page zooming when you tap">
-      <p>
-        Turn off <strong>Double tap to zoom</strong> in the <strong>Controls</strong> tab, called <strong>Double-click to zoom</strong> on
-        Linux. Pinching still zooms.
-      </p>
+    <Topic id="two-pages" title="A double page is split in the wrong place">
+      <p>With two pages side by side, <Path>⋮ › Shift pages</Path> moves the pairing by one page.</p>
     </Topic>
 
     <Topic id="wide-pages" title="Read a double page on a narrow screen">
@@ -127,16 +66,22 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         page on its side.
       </p>
     </Topic>
+
+    <Topic id="double-tap-zoom" title="Stop the page zooming when you tap">
+      <p>
+        Turn off <strong>Double tap to zoom</strong> in the <strong>Controls</strong> tab, called <strong>Double-click to zoom</strong> on
+        Linux. Pinching still zooms.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="filter" title="Dim or recolour pages">
-    <p>These are in the <strong>Appearance</strong> tab of the reader's settings:</p>
-    <Options>
-      <Option name="Custom brightness">Makes the page dimmer than the screen's own setting, or on Android also brighter.</Option>
-      <Option name="Custom color filter">Lays a colour over the page, such as a warm one for the night.</Option>
-      <Option name="Grayscale">Shows pages without colour.</Option>
-      <Option name="Inverted">Turns white pages black.</Option>
-    </Options>
+    <p>
+      In the <strong>Appearance</strong> tab of the reader's settings, turn on <strong>Custom brightness</strong> to go below the screen's
+      dimmest, <strong>Custom color filter</strong> to lay a warm colour over the page, or <strong>Inverted</strong> to turn white pages
+      black.
+    </p>
+    <p>Custom brightness can only be set for one title at a time.</p>
   </Task>
 
   <Task id="auto-scroll" title="Scroll automatically">
@@ -167,35 +112,19 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <p>If holding does nothing, turn on <strong>Show actions on long tap</strong> in the <strong>Controls</strong> tab.</p>
   </Task>
 
-  <Task id="tools" title="Move the reader's buttons">
-    <ol>
-      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
-      <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
-    </ol>
-    <p>
-      The arrangement applies to every comic. <strong>Settings</strong> always stays in a bar, and buttons that don't fit move to the ⋮ menu.
-      <strong>Reset</strong> brings back the first arrangement. To read what each button is, turn on <strong>Show tool names</strong>.
-    </p>
-  </Task>
-
-  <Task id="mouse-and-keys" title="Mouse and keys" platform="Linux">
+  <Task id="mouse-and-keys" title="Read with a mouse" platform="Linux">
     <table class="terms">
       <thead>
         <tr><th>Use</th> <th>To</th></tr>
       </thead>
       <tbody>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>Page Up</kbd> <kbd>Page Down</kbd></td> <td>Turn the page</td></tr>
-        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td> <td>Go to the first or last page</td></tr>
-        <tr><td><kbd>N</kbd> <kbd>P</kbd></td> <td>Open the next or previous chapter</td></tr>
-        <tr><td><kbd>Ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel</td> <td>Zoom in, zoom out, or fit the page again</td></tr>
-        <tr><td>Double-click, or pinch</td> <td>Zoom in on a spot</td></tr>
         <tr><td>The wheel</td> <td>Move through the pages. It scrolls a zoomed page first</td></tr>
+        <tr><td>Double-click, or <kbd>Ctrl</kbd> with the wheel</td> <td>Zoom</td></tr>
         <tr><td>Drag a page's outer corner</td> <td>Turn it, with <strong>Page turn</strong> set to <strong>Book</strong></td></tr>
-        <tr><td><kbd>Tab</kbd></td> <td>Show the bars and move through their buttons. <kbd>Esc</kbd> puts them away</td></tr>
-        <tr><td><kbd>F</kbd></td> <td>Full screen</td></tr>
-        <tr><td><kbd>?</kbd></td> <td>See every key</td></tr>
+        <tr><td>Right-click</td> <td>Save a page or use it as the cover</td></tr>
       </tbody>
     </table>
+    <p>To use the keyboard instead, <a href="/docs/controls/#keys">see its shortcuts</a>.</p>
     <WideShots
       shots={[
         {

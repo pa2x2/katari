@@ -2,9 +2,10 @@
 # Records the checksums gradle/katari.versions.toml pins beside a download, after Renovate has moved the download's
 # version: the sums JetBrains and Adoptium publish beside their archives, and for the other downloads the SHA-256 of the
 # files themselves. libarchive and the libraries built into it are first checked against what their projects publish,
-# and their entries in the desktop app's licences screen brought up to date.
+# and their entries in the desktop app's licences screen brought up to date. PDFium's archives are checked against the
+# attestation GitHub signed when bblanchon/pdfium-binaries built them, and both apps' licences screens follow.
 #
-#     pin-checksums.sh jbr | sync-server-runtime | appimagetool | appimage-runtime | ncnn | zig
+#     pin-checksums.sh jbr | sync-server-runtime | appimagetool | appimage-runtime | ncnn | pdfium | zig
 #     pin-checksums.sh libarchive | zlib | bzip2 | xz | zstd | lz4
 set -euo pipefail
 
@@ -61,6 +62,42 @@ source_archive() {
     rm -rf "$work"
 }
 
+# Records the archive of PDFium built for $1 and brings its licences up to date in the $2 app's licences screen, if one is
+# given. The Rust library's notices, over 2 MB of HTML, stay a link.
+pdfium_archive() {
+    local platform=$1 app=${2:-} version release work entry file
+    version=$(value pdfium)
+    release=https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F$version
+    work=$(mktemp -d)
+    curl --fail --silent --show-error --location --output "$work/archive.tgz" "$release/pdfium-$platform.tgz"
+    curl --fail --silent --show-error --location --output "$work/attestation.json" "$release/pdfium-attestation.json"
+    gh attestation verify "$work/archive.tgz" --bundle "$work/attestation.json" \
+        --repo bblanchon/pdfium-binaries --source-ref refs/heads/master --deny-self-hosted-runners > /dev/null
+    record "pdfium-$platform-sha256" "$(sha256sum < "$work/archive.tgz" | cut -d ' ' -f 1)"
+
+    if [[ -n $app ]]; then
+        mkdir "$work/pdfium"
+        tar --extract --file "$work/archive.tgz" --directory "$work/pdfium"
+        {
+            cat "$work/pdfium/LICENSE"
+            for file in "$work"/pdfium/licenses/*; do
+                [[ $file != *.html ]] || continue
+                printf '\n\n%s\n\n' "=== $(basename "${file%.*}") ==="
+                cat "$file"
+            done
+            printf '\n\n%s\n\n%s\n' '=== rust-library ===' \
+                'The Rust Standard Library is dual-licensed under Apache 2.0 and MIT terms: https://github.com/rust-lang/rust'
+        } > "$work/licences.txt"
+        entry=$app/licences/libraries/pdfium.json
+        jq --arg version "$version" '.artifactVersion = $version' "$entry" > "$work/entry"
+        cp "$work/entry" "$entry"
+        entry=$app/licences/licenses/pdfium.json
+        jq --rawfile text "$work/licences.txt" '.content = $text' "$entry" > "$work/entry"
+        cp "$work/entry" "$entry"
+    fi
+    rm -rf "$work"
+}
+
 case ${1:-} in
 jbr)
     version=$(value jbr)
@@ -91,6 +128,12 @@ appimage-runtime)
 ncnn)
     version=$(value ncnn)
     record ncnn-sha256 "$(hashed "https://github.com/Tencent/ncnn/releases/download/$version/ncnn-$version-full-source.zip")"
+    ;;
+pdfium)
+    pdfium_archive android-arm
+    pdfium_archive android-arm64 app
+    pdfium_archive android-x64
+    pdfium_archive linux-x64 desktop
     ;;
 zig)
     version=$(value zig)

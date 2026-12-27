@@ -25,6 +25,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourcePickerSheet
 import eu.kanade.presentation.util.Screen
 import tachiyomi.domain.source.model.Source
@@ -51,8 +52,9 @@ class SingleTitlesScreen : Screen() {
                 .distinctBy(Source::id)
                 .sortedBy { it.visualName.lowercase() }
         }
-        val sourceName = { id: Long -> sources.find { it.id == id }?.name ?: sourceManager.getDisplayInfo(id).name }
-        val overriddenSourceIds = overrides.keys.sortedBy { sourceName(it).lowercase() }
+        val overriddenSources = overrides.keys
+            .map { id -> sources.find { it.id == id } ?: sourceManager.getDisplayInfo(id).toSource() }
+            .sortedBy { it.visualName.lowercase() }
         var showSourcePicker by rememberSaveable { mutableStateOf(false) }
         var editedSourceId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -71,20 +73,20 @@ class SingleTitlesScreen : Screen() {
                 }
                 item { RowGroupGap() }
                 item { RowGroupHeader(stringResource(MR.strings.pref_browse_long_press_action_source_overrides)) }
-                if (overriddenSourceIds.isEmpty()) {
+                if (overriddenSources.isEmpty()) {
                     item {
                         RowGroupNote(stringResource(MR.strings.pref_browse_long_press_action_no_source_overrides))
                     }
                 }
                 // The overriding sources and the row that adds one share a card
-                val rows = overriddenSourceIds.size + 1
-                items(overriddenSourceIds.size, key = { "source:${overriddenSourceIds[it]}" }) { index ->
-                    val sourceId = overriddenSourceIds[index]
+                val rows = overriddenSources.size + 1
+                items(overriddenSources.size, key = { "source:${overriddenSources[it].id}" }) { index ->
+                    val source = overriddenSources[index]
                     RowGroupItem(RowGroupPosition.of(index, rows)) {
-                        SettingsRow(
-                            title = sourceName(sourceId),
-                            subtitle = stringResource(overrides.getValue(sourceId).labelRes),
-                            onClick = { editedSourceId = sourceId },
+                        BaseSourceItem(
+                            source = source,
+                            detail = stringResource(overrides.getValue(source.id).labelRes),
+                            onClickItem = { editedSourceId = source.id },
                         )
                     }
                 }
@@ -112,7 +114,11 @@ class SingleTitlesScreen : Screen() {
             )
         }
         editedSourceId?.let { sourceId ->
-            SourceSingleTitlesDialog(sourceId, sourceName(sourceId), onDismissRequest = { editedSourceId = null })
+            SourceSingleTitlesDialog(
+                sourceId = sourceId,
+                sourceName = sourceManager.getDisplayInfo(sourceId).name,
+                onDismissRequest = { editedSourceId = null },
+            )
         }
     }
 }

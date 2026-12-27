@@ -7,7 +7,9 @@ import app.katari.sync.protocol.file.FileCategory
 /**
  * What a synced file belongs to on this device, by local IDs: an entry's custom cover, a font a profile imported, a
  * subtitle added to an episode, or an upscaling model the person added.
- * [ref] is the local ref of the record that names the file, so the owner and its record are found from each other.
+ * [ref] is the local ref of the record that names the file, so the owner and its record are found from each other. The
+ * files of local titles have no owner: they lie in the person's folders and move by themselves
+ * ([app.katari.sync.client.localsource]).
  */
 sealed interface FileOwner {
     val category: FileCategory
@@ -40,6 +42,7 @@ sealed interface FileOwner {
             FileCategory.FONT -> Font(ref.long(0), ref.text(1))
             FileCategory.SUBTITLE -> AddedSubtitle(ref.long(0))
             FileCategory.UPSCALER -> Upscaler(ref.text(0))
+            FileCategory.LOCAL_TITLE -> throw IllegalArgumentException("Local titles' files have no owner here")
         }
     }
 }
@@ -51,6 +54,7 @@ internal val FileCategory.stored: String
         FileCategory.FONT -> "font"
         FileCategory.SUBTITLE -> "subtitle"
         FileCategory.UPSCALER -> "upscaler"
+        FileCategory.LOCAL_TITLE -> "local-title"
     }
 
 internal fun fileCategoryOf(stored: String): FileCategory =
@@ -63,4 +67,5 @@ internal val FileCategory.dataGroup: DataGroup
         FileCategory.FONT -> DataGroup.FONTS
         FileCategory.SUBTITLE -> DataGroup.TITLE_CHOICES
         FileCategory.UPSCALER -> DataGroup.UPSCALERS
+        FileCategory.LOCAL_TITLE -> DataGroup.LOCAL_SOURCE
     }

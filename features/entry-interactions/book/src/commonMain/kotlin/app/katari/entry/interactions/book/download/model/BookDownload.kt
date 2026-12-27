@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.download.model
 
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.domain.entry.model.Entry
@@ -16,6 +17,11 @@ internal data class BookDownload(
         set(value) {
             _statusFlow.value = value
         }
+
+    /** For one that leaves the queue: unless it has come, nothing of it is left to show, whether it failed or not. */
+    fun markCancelled() {
+        if (status != State.DOWNLOADED) status = State.NOT_DOWNLOADED
+    }
 
     private val _progressFlow = MutableStateFlow(0)
     val progressFlow = _progressFlow.asStateFlow()
@@ -53,6 +59,8 @@ internal data class BookDownloadFailure(
     val message: String? = null,
     /** What the source, or downloading what it gave, raised; shown in place of [reason] where it says more. */
     val error: Throwable? = null,
+    /** Why this very book can't be read, shown in place of [reason]. */
+    val explanation: StringResource? = null,
 ) {
     enum class Reason {
         SOURCE_NOT_FOUND,

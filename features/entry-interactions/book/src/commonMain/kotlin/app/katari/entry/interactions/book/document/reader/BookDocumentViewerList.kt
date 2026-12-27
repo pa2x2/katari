@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
-import app.katari.entry.interactions.book.document.reader.figure.PrefetchBookDocumentFigureHeaders
+import app.katari.entry.interactions.book.document.reader.figure.prefetchBookDocumentFigureHeaders
 import app.katari.entry.interactions.book.document.reader.input.detectReaderClicks
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
@@ -48,7 +48,7 @@ internal fun BookDocumentViewerList(
     val sections = remember(items.identity) { items.current + items.next + items.previous }
     val transitionMode = LocalBookDocumentChapterTransitionMode.current
     val preparedChapterIds = remember(items.identity) { sections.map { it.owner.id }.toSet() }
-    PrefetchBookDocumentFigureHeaders(sections)
+    val _ = prefetchBookDocumentFigureHeaders(sections)
     BookDocumentTablePreparation(sections, modifier) {
         ReadingColumn(
             state = state,

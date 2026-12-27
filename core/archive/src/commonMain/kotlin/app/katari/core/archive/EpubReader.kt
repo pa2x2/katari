@@ -6,6 +6,7 @@ import org.jsoup.parser.Parser
 import java.io.Closeable
 import java.io.File
 import java.io.InputStream
+import java.net.URLDecoder
 
 /**
  * Wrapper over ArchiveReader to load files in epub format.
@@ -32,6 +33,22 @@ class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
         val doc = getPackageDocument(ref)
         val pages = getPagesFromDocument(doc)
         return getImagesFromPages(pages, ref)
+    }
+
+    /** The book's cover picture, as the package declares it or else the first picture of its first page. */
+    fun getCover(): ByteArray? {
+        val packageHref = getPackageHref()
+        val document = getPackageDocument(packageHref)
+        val items = document.select("manifest > item")
+        val coverId = document.select("metadata > meta[name=cover]").attr("content")
+        val declared = items.firstOrNull { "cover-image" in it.attr("properties").split(' ') }
+            ?: items.firstOrNull { coverId.isNotEmpty() && it.attr("id") == coverId }
+        val path = declared?.let { resolveZipPath(getParentDirectory(packageHref), it.attr("href")) }
+            ?: getImagesFromPages(getPagesFromDocument(document).take(1), packageHref).firstOrNull()
+            ?: return null
+        // Addresses in the package are percent-encoded, names in the archive aren't
+        val stream = getInputStream(path) ?: getInputStream(URLDecoder.decode(path.replace("+", "%2B"), "UTF-8"))
+        return stream?.use(InputStream::readBytes)
     }
 
     /**

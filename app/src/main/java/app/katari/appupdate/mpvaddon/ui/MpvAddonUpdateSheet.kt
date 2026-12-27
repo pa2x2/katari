@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.appupdate.check.UpdateAsset
 import app.katari.appupdate.mpvaddon.MpvAddonRelease
 import app.katari.appupdate.mpvaddon.MpvAddonUpdate
+import app.katari.appupdate.ui.UpdateNotesSection
 import app.katari.appupdate.ui.UpdateSheetDetail
 import app.katari.appupdate.ui.UpdateSheetFrame
 import app.katari.presentation.kit.content.Text
@@ -82,10 +83,12 @@ internal fun MpvAddonUpdateSheet(
         },
         notes = release.components?.let { components ->
             {
-                Text(
-                    text = listOf(components, stringResource(MR.strings.mpv_addon_summary)).joinToString("\n"),
-                    role = TextRole.Body,
-                )
+                UpdateNotesSection(title = null) {
+                    Text(
+                        text = listOf(components, stringResource(MR.strings.mpv_addon_summary)).joinToString("\n"),
+                        role = TextRole.Body,
+                    )
+                }
             }
         },
     )

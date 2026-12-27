@@ -1,8 +1,8 @@
 package app.katari.sync.client.kind.chapter
 
 import app.katari.sync.client.payload.SourceMemo
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -13,7 +13,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
  *
  * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators], [previewShape],
  * [availability], [numberText] and [language] came after the first release with sync, so they are top-level fields, which
- * an older device keeps as they are when it rewrites the record ([app.katari.sync.client.payload.UnknownFields]).
+ * an older device keeps as they are when it rewrites the record ([app.katari.sync.records.payload.UnknownFields]).
  */
 @Serializable
 data class ChapterPayload(

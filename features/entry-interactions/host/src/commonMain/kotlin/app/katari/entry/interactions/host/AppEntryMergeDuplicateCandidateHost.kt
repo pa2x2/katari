@@ -123,7 +123,7 @@ internal class AppEntryMergeDuplicateCandidateHost(
             .flatMap { membership -> membership.orderedEntryIds.map { it to membership } }
             .toMap()
         val excludedIds = membershipByEntry[entry.id]?.orderedEntryIds?.toSet() ?: setOf(entry.id)
-        DuplicateFinder(config, sourceName = { sourceManager.getDisplayInfo(it).name }).find(
+        DuplicateFinder(config, sourceName = { sourceManager.getDisplayInfo(it).ownName }).find(
             entry = entry,
             library = libraryTitles(sameTypeLibraryEntries, membershipByEntry, counts)
                 .filterNot { title -> title.members.any { it.id in excludedIds } },

@@ -9,8 +9,8 @@ import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.preference.SyncPreferences
+import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.Inject
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler

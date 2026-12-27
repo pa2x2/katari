@@ -13,7 +13,6 @@ import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
-import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
@@ -32,6 +31,7 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
@@ -120,7 +120,6 @@ object MangaReaderBindings {
         @AppCoroutineScope appScope: CoroutineScope,
         downloadManager: DownloadManager,
         downloadMaintenance: EntryDownloadMaintenanceFeature,
-        downloadCache: DownloadCache,
         pageSessionLoader: ReaderPageSessionLoader,
         chapterTranslationStore: MangaChapterTranslationStore,
         chapterEnhancementStore: MangaChapterEnhancementStore,
@@ -147,6 +146,7 @@ object MangaReaderBindings {
         videoEngine: VideoEngine,
         musicFocus: ReaderMusicFocus,
         singleTitles: ViewedSingleTitles,
+        chapterArrivals: ChapterArrivals,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): ViewModel = ReaderViewModel(
             savedState = extras.createSavedStateHandle(),
@@ -170,7 +170,6 @@ object MangaReaderBindings {
             appScope = appScope,
             downloadManager = downloadManager,
             downloadMaintenance = downloadMaintenance,
-            downloadCache = downloadCache,
             pageSessionLoader = pageSessionLoader,
             chapterTranslationStore = chapterTranslationStore,
             chapterEnhancementStore = chapterEnhancementStore,
@@ -197,6 +196,7 @@ object MangaReaderBindings {
             videoEngine = videoEngine,
             musicFocus = musicFocus,
             singleTitles = singleTitles,
+            chapterArrivals = chapterArrivals,
         )
     }
 }

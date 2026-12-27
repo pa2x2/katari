@@ -158,7 +158,7 @@ jobs:
       - name: Build the server
         run: ./gradlew :features:sync:server:installDist
 
-      # The runner's own architecture: the image's one RUN step is the same for both, and the published image uses the
+      # The runner's own architecture: the image's RUN steps are the same for both, and the published image uses the
       # same multi-platform base.
       - name: Build the image
         run: docker build -t "$IMAGE" -f features/sync/server/Dockerfile features/sync/server/build/install/katari-sync-server

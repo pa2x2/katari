@@ -25,6 +25,8 @@ import app.katari.sync.ui.firstsync.FirstSyncScreen
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.link.LinkDeviceDialog
 import app.katari.sync.ui.link.linkCodeEntryScreen
+import app.katari.sync.ui.localsource.LocalSourceSyncScreen
+import app.katari.sync.ui.localsource.LocalSourceSyncViewModel
 import app.katari.sync.ui.question.SyncQuestionsScreen
 import app.katari.sync.ui.serveruse.ServerUseChange
 import app.katari.sync.ui.serveruse.ServerUseViewModel
@@ -88,10 +90,14 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
         val changedUse by useModel.changed.collectAsState()
         val destinationStates by destinations.states.collectAsState()
         val serverBackups = destinationStates.firstOrNull { it.destination.id == SyncServerDestination.ID }
+        val syncs = status?.link is SyncStatus.Link.Linked
+        val localSourceModel = metroViewModel<LocalSourceSyncViewModel>()
+        val localSource by localSourceModel.use.collectAsState()
         val use = ServerUse(
-            syncs = status?.link is SyncStatus.Link.Linked,
+            syncs = syncs,
             backups = serverBackups,
             changing = changingUse,
+            localSource = localSource.takeIf { syncs },
         )
         val useFailed = stringResource(MR.strings.sync_use_change_failed)
         LaunchedEffect(changedUse) {
@@ -128,6 +134,11 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                 if (!on && !use.syncs) dialog = SyncPageDialog.NothingUsesServer
             },
             openBackups = { navigator.push(BackupDestinationScreen(SyncServerDestination.ID)) },
+            setLocalSource = { on ->
+                // What goes to the server is chosen on its page before anything is sent
+                if (on) navigator.push(LocalSourceSyncScreen()) else localSourceModel.setSyncing(false)
+            },
+            openLocalSource = { navigator.push(LocalSourceSyncScreen()) },
         )
         val missingExtensions by metroViewModel<MissingExtensionsNoticeViewModel>().installable.collectAsState()
         val arrived by metroViewModel<ArrivedSettingsViewModel>().changes.collectAsState()
@@ -264,4 +275,7 @@ internal class SyncPageActions(
     val setBackups: (Boolean) -> Unit,
     /** Opens the server's page as a backup destination. */
     val openBackups: () -> Unit,
+    /** Stops syncing the local source, or opens its page, where it is turned on. */
+    val setLocalSource: (Boolean) -> Unit,
+    val openLocalSource: () -> Unit,
 )

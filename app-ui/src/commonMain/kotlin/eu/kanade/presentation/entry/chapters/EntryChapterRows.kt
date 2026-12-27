@@ -26,6 +26,7 @@ import eu.kanade.presentation.entry.components.chapterPreview
 import eu.kanade.presentation.entry.components.entryChapterDate
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
 import eu.kanade.presentation.entry.components.entryChapterLock
+import eu.kanade.presentation.entry.components.entryChapterPlace
 import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.entryChaptersElsewhere
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -223,7 +224,7 @@ internal fun LazyListScope.entryChapterRows(
                     },
                     depth = if (unfolded) 1 else 0,
                     lock = lock,
-                    note = item.chapter.note,
+                    note = item.chapter.note ?: entryChapterPlace(item) { downloadProgressProvider(item.id) },
                 )
             }
         }

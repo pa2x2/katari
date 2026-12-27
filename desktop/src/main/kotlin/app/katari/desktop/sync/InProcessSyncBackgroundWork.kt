@@ -75,6 +75,11 @@ class InProcessSyncBackgroundWork(
 
     override fun dropLongRun() = work.cancel(LONG_RUN_WORK_NAME)
 
+    // They are sent while the app runs, as long as it stays in the tray, and go on from there when it starts again
+    override fun sendLocalTitles() = Unit
+
+    override fun dropLocalTitles() = Unit
+
     override fun allowsBackgroundSync(): Boolean = true
 
     override suspend fun resume(kind: String, input: Map<String, String>) {

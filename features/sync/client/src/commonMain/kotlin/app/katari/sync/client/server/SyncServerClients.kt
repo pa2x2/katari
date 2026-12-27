@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.withoutSourceHandling
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
@@ -44,6 +45,11 @@ class SyncServerClients internal constructor(base: () -> OkHttpClient) {
             .build()
         SyncTransports(calls = calls, pages = pages, files = pages.newBuilder().callTimeout(Duration.ZERO).build())
     }
+
+    /** A client that loads files for others, such as image loaders, asking what [resolve] makes of each request. */
+    fun loadingFiles(resolve: (Request) -> Request): OkHttpClient = transports.files.newBuilder()
+        .addInterceptor { chain -> chain.proceed(resolve(chain.request())) }
+        .build()
 
     fun of(server: HttpUrl, token: String? = null): SyncServerClient = SyncServerClient(transports, server, token)
 

@@ -3,6 +3,7 @@ import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
+import app.katari.entry.interactions.download.observeEntryDownloadStatuses
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
@@ -132,6 +132,7 @@ internal class AnimeDownloadManager(
         val processor: Job?
         synchronized(queueMutationLock) {
             removed = _queueState.value
+            removed.forEach(AnimeDownload::markCancelled)
             _queueState.value = emptyList()
             processor = processorJob
             processorJob?.cancel()
@@ -186,6 +187,7 @@ internal class AnimeDownloadManager(
 
         val removesActiveDownload = isActiveEpisodeBeingRemoved(activeDownload?.episodeId, episodeIds)
         synchronized(queueMutationLock) {
+            toRemove.forEach(AnimeDownload::markCancelled)
             _queueState.update { current -> current.filterNot { it.episode.id in episodeIds } }
             store.removeAll(toRemove)
         }
@@ -291,16 +293,8 @@ internal class AnimeDownloadManager(
         return cache.getTotalDownloadCount()
     }
 
-    fun statusFlow(): Flow<AnimeDownload> = merge(
-        addedToQueueFlow(),
-        queueState.flatMapLatest { downloads ->
-            downloads
-                .map { download ->
-                    download.statusFlow.drop(1).map { download }
-                }
-                .merge()
-        },
-    )
+    fun statusFlow(): Flow<AnimeDownload> =
+        observeEntryDownloadStatuses(queueState, { it.episode.id }, AnimeDownload::statusFlow)
 
     fun progressFlow(): Flow<AnimeDownload> = queueState
         .flatMapLatest { downloads ->
@@ -334,15 +328,6 @@ internal class AnimeDownloadManager(
     private fun rewriteStoredQueue() {
         store.clear()
         store.addAll(_queueState.value)
-    }
-
-    private fun addedToQueueFlow(): Flow<AnimeDownload> = flow {
-        var previousEpisodeIds = emptySet<Long>()
-        queueState.collect { downloads ->
-            val currentEpisodeIds = downloads.mapTo(mutableSetOf()) { it.episode.id }
-            downloads.filter { it.episode.id !in previousEpisodeIds }.forEach { emit(it) }
-            previousEpisodeIds = currentEpisodeIds
-        }
     }
 
     suspend fun hasPendingDownloads(): Boolean {

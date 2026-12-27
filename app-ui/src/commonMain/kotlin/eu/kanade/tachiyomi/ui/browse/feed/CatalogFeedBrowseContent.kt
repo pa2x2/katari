@@ -37,6 +37,7 @@ import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.LocalFolderEmpty
+import eu.kanade.presentation.browse.components.hasNoTitles
 import eu.kanade.presentation.browse.components.localSourceGuideAction
 import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
@@ -200,7 +201,7 @@ fun CatalogFeedBrowseContent(
                 LoadingScreen(Modifier.padding(contentPadding))
                 return
             }
-            if (folder.seriesDirectories.isEmpty()) {
+            if (folder.hasNoTitles()) {
                 LocalFolderEmpty(Modifier.padding(contentPadding))
                 return
             }

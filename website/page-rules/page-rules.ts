@@ -5,7 +5,8 @@ import type { AstroIntegration } from "astro";
 import { parse } from "ultrahtml";
 import { addressFindings, type BuiltPage } from "./address-rules.ts";
 import { elements } from "./html.ts";
-import { PAGES_WRITTEN_ELSEWHERE } from "./limits.ts";
+import { PAGES_OF_ONE_VERSION, PAGES_WRITTEN_ELSEWHERE } from "./limits.ts";
+import { repeatedTextFindings } from "./repeated-text-rules.ts";
 import { textFindings } from "./text-rules.ts";
 
 /**
@@ -27,13 +28,15 @@ export function pageRules(): AstroIntegration {
             elements: [...elements(parse(readFileSync(join(root, file), "utf8")))],
           }));
 
-        const text = pages
-          .filter((page) => !PAGES_WRITTEN_ELSEWHERE.includes(page.path))
-          .flatMap((page) => {
-            const main = page.elements.find((element) => element.name === "main" && element.attributes["data-guide"] !== undefined);
-            return main ? textFindings(page.path, main) : [];
-          });
-        const findings = [...addressFindings(pages, new Set(files.filter((file) => /\.\w+$/.test(file)))), ...text];
+        const guides = pages.flatMap(({ path, elements }) => {
+          const main = elements.find((element) => element.name === "main" && element.attributes["data-guide"] !== undefined);
+          return main && !PAGES_WRITTEN_ELSEWHERE.includes(path) ? [{ path, main }] : [];
+        });
+        const findings = [
+          ...addressFindings(pages, new Set(files.filter((file) => /\.\w+$/.test(file)))),
+          ...guides.flatMap(({ path, main }) => textFindings(path, main)),
+          ...repeatedTextFindings(guides.filter(({ path }) => !path.startsWith(PAGES_OF_ONE_VERSION))),
+        ];
         if (findings.length === 0) return;
         for (const { place, problem, advice } of findings) logger.error(`${place}\n  ${problem}\n  ${advice}`);
         throw new Error(`The website breaks ${findings.length} page ${findings.length === 1 ? "rule" : "rules"}, listed above.`);

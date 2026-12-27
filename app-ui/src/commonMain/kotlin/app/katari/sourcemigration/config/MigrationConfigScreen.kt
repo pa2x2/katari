@@ -82,6 +82,7 @@ class MigrationConfigScreen private constructor(
         val isSourceSession = sessionGroups != null && originSourceId != null
         val viewModel = assistedMetroViewModel<MigrationConfigViewModel, MigrationConfigViewModel.Factory> {
             create(
+                subjects = subjects,
                 sessionGroups = sessionGroups.orEmpty(),
                 excludedSourceId = originSourceId,
                 persistSourceSelection = !isSourceSession,
@@ -116,13 +117,13 @@ class MigrationConfigScreen private constructor(
                 }
                 return
             }
-            val subject = subjects.singleOrNull()
+            val subject = state.subjects.singleOrNull()
             if (subject == null && openSheet) {
                 migrationSheetOpen = true
                 return
             }
             val screen = if (subject == null) {
-                MigrationListScreen(subjects, extraSearchQuery, selectedOptions)
+                MigrationListScreen(state.subjects, extraSearchQuery, selectedOptions)
             } else {
                 MigrateSearchScreen(subject)
             }

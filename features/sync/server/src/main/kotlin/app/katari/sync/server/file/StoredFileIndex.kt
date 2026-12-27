@@ -10,6 +10,8 @@ interface StoredFileIndex {
     /** Moves the file's claim forward and returns whether the index has it. */
     fun claim(file: StoredFile, claimedAtMillis: Long): Boolean
 
+    fun contains(file: StoredFile): Boolean
+
     /** Files no live record lists that were last claimed before [beforeMillis]. */
     fun unreferencedClaimedBefore(beforeMillis: Long): List<StoredFile>
 

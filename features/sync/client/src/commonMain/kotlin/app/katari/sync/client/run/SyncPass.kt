@@ -14,6 +14,7 @@ import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.file.transfer.FileUploads
 import app.katari.sync.client.firstsync.FirstSyncSteps
 import app.katari.sync.client.handoff.EntryHandOff
+import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
 import app.katari.sync.client.outbox.OutboxDrain
@@ -100,6 +101,7 @@ class SyncPass(
     private val settings: SettingsCapture,
     private val fileCapture: FileCapture,
     private val drain: OutboxDrain,
+    private val localRows: LocalTitleRows,
     private val uploads: FileUploads,
     private val placement: FilePlacement,
     private val handOff: EntryHandOff,
@@ -355,7 +357,7 @@ class SyncPass(
         }
         incoming.retryHeld()
         deviceChoices.publish()
-        var stale = false
+        var left = PushChanges.Left(stale = false, waitsForFiles = false)
         steps.step(SyncStep.Kind.UPLOADING_RECORDS) { progress ->
             var sent = 0L
             // The files records wait for, named while they upload, the records named again once taken
@@ -365,19 +367,20 @@ class SyncPass(
                     record()
                     val total = sent + pending.count()
                     progress(sent, total)
-                    stale = push.pushAll(client, afterPull = round > 0, onFiles = files) { taken ->
+                    left = push.pushAll(client, afterPull = round > 0, onFiles = files) { taken ->
                         sent += taken
                         progress(sent, total)
                     }
-                    if (!stale) return@rounds
+                    if (!left.stale) return@rounds
                     pull.pullAll(client, device, liveOnly = false)
                 }
             }
         }
+        localRows.agree()
         val filesMoved = moveFiles(client)
-        // A change still waiting waits for nothing a later run lacks when the server kept refusing it as stale, or when
-        // files may move, as one naming a file whose bytes changed while they were uploaded
-        val changesLeft = pending.count() > 0 && (stale || fileRule.allowsNow())
+        // A later run can send what this one left when the server kept refusing it as stale, or when files may move, as
+        // with a change naming a file whose bytes changed while they were uploaded
+        val changesLeft = (left.stale && pending.count() > 0) || (left.waitsForFiles && fileRule.allowsNow())
         return if (filesMoved && !changesLeft) SyncOutcome.SYNCED else SyncOutcome.UNFINISHED
     }
 
@@ -420,7 +423,7 @@ class SyncPass(
                 },
             )
             Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.CredentialsBreakRules,
-            Refusal.PositionExpired, Refusal.PositionUnknown,
+            Refusal.PositionExpired, Refusal.PositionUnknown, Refusal.FileTooLarge, Refusal.StorageFull,
             -> {
                 logcat(LogPriority.WARN) { "Sync refused unexpectedly: $reason" }
                 return SyncOutcome.FAILED
@@ -435,14 +438,16 @@ class SyncPass(
     private suspend fun hasChanges(): Boolean = pending.count() > 0 || messageOutbox.count() > 0
 
     /**
-     * Turns the settings and files heard and the outbox into changes ready to send, which only reads and writes the
-     * local database. Only a ready device does: one still in its first sync keeps its edits in the outbox until its
-     * profiles are paired with the account's, which can change the keys they are recorded under (D066).
+     * Turns the settings and files heard and the outbox into changes ready to send, and takes in what the account holds
+     * of local titles that got rows here ([LocalTitleRows]), which only reads and writes the local database. Only a
+     * ready device does: one still in its first sync keeps its edits in the outbox until its profiles are paired with
+     * the account's, which can change the keys they are recorded under (D066).
      */
     private suspend fun record() {
         settings.flush()
         fileCapture.flush()
         drainAll()
+        localRows.settle()
     }
 
     private suspend fun drainAll() {

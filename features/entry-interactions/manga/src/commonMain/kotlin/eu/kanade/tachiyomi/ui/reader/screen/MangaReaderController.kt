@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.ui.source.SourceFixer
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
@@ -367,6 +368,11 @@ internal class MangaReaderController(
     /** Called when an active chapter transition requests its destination. */
     fun requestTransitionChapterLoad(chapter: ReaderChapter) {
         scope.launchIO { viewModel.loadChapterForTransition(chapter) }
+    }
+
+    /** Called when the person agrees to the download a transition's destination waits for. */
+    fun downloadTransitionChapter(chapter: ReaderChapter) {
+        scope.launchIO { viewModel.loadChapterForTransition(chapter, consent = ChapterDownloadConsent.GIVEN) }
     }
 
     /** Opens what a source needs of the person before a chapter or page loads. The reader's screen sets it. */

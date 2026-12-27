@@ -6,8 +6,8 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.domain.statistics.entry.EntryActivityDay
 import tachiyomi.domain.statistics.entry.EntryActivityLastRead
-import tachiyomi.domain.statistics.entry.EntryActivityMonth
 import tachiyomi.domain.statistics.entry.EntryActivityRepository
 import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.domain.statistics.entry.EntryChapterDuration
@@ -19,7 +19,7 @@ class EntryActivityRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : EntryActivityRepository {
 
-    override fun subscribeSummary(entryIds: List<Long>, monthsSinceLocalDate: String): Flow<EntryActivitySummary> {
+    override fun subscribeSummary(entryIds: List<Long>): Flow<EntryActivitySummary> {
         val sessions = handler.subscribeToOne {
             entry_activityQueries.entrySessionTotals(
                 minimumSessionDurationMillis = StatisticsActivityPolicy.MINIMUM_SESSION_DURATION_MILLIS,
@@ -38,12 +38,11 @@ class EntryActivityRepositoryImpl(
         val dates = combine(
             handler.subscribeToOne { entry_activityQueries.entryFirstRead(entryIds) },
             handler.subscribeToOne { entry_activityQueries.entryLastCompletion(entryIds) },
-            handler.subscribeToOne { entry_activityQueries.entryFirstActivityDate(entryIds) },
-            ::Triple,
+            ::Pair,
         )
-        val months = handler.subscribeToList {
-            entry_activityQueries.entryMonthlyDurations(entryIds, monthsSinceLocalDate) { month, duration ->
-                EntryActivityMonth(month = month, durationMillis = duration ?: 0L)
+        val days = handler.subscribeToList {
+            entry_activityQueries.entryDailyDurations(entryIds) { localDate, duration ->
+                EntryActivityDay(localDate = localDate, durationMillis = duration ?: 0L)
             }
         }
         return combine(
@@ -51,8 +50,8 @@ class EntryActivityRepositoryImpl(
             legacyDuration,
             lastRead,
             dates,
-            months,
-        ) { sessionTotals, legacy, last, (firstRead, lastCompletion, firstActivityDate), monthly ->
+            days,
+        ) { sessionTotals, legacy, last, (firstRead, lastCompletion), activeDays ->
             // Every timed second also reaches the legacy per-chapter total, so whatever the legacy total holds beyond
             // the sessions was read before sessions were recorded.
             val timed = sessionTotals.duration ?: 0L
@@ -65,8 +64,7 @@ class EntryActivityRepositoryImpl(
                 startedAtEpochMillis = listOfNotNull(sessionTotals.first_started_at, firstRead.first_read).minOrNull(),
                 lastRead = last,
                 lastCompletionAtEpochMillis = lastCompletion.occurred_at,
-                firstActivityLocalDate = firstActivityDate.local_date,
-                monthlyDurations = monthly,
+                days = activeDays,
             )
         }
     }

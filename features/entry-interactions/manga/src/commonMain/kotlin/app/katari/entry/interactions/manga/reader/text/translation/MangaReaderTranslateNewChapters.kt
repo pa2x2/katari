@@ -43,7 +43,7 @@ internal class MangaReaderTranslateNewChapters(
         .filterNotNull()
         .distinctUntilChangedBy(Entry::id)
         .flatMapLatest { entry ->
-            if (translate.isApplicable(entry.type)) {
+            if (translate.isApplicable(entry.type, entry.source)) {
                 newChapters.observe(entry).map { chapters ->
                     chapters?.work?.firstOrNull { it.kind == EntryTranslateFeature.KIND }
                 }

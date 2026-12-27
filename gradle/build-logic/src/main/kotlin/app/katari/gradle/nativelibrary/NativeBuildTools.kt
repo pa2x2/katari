@@ -44,7 +44,7 @@ internal fun Project.provisionNativeBuildFiles(
     val offline = gradle.startParameter.isOffline
     val provisioning = nativeBuildProvisioning()
     return tasks.register<ProvisionPinnedFilesTask>("provisionNativeBuildFiles") {
-        description = "Downloads and verifies zig and the sources of the project's native library."
+        description = "Downloads and verifies zig and what the project's native library builds from."
         usesService(provisioning)
         files.set(sources.map { it.pinned } + tools.zig)
         this.offline.set(offline)

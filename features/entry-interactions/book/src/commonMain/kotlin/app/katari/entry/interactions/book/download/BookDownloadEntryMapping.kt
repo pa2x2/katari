@@ -84,7 +84,7 @@ internal fun BookDownload.State.toEntryDownloadState(): EntryDownloadState = whe
 }
 
 internal fun BookDownloadFailure.toEntryDownloadFailure(sourceId: Long): EntryDownloadFailure {
-    val resource = when (reason) {
+    val resource = explanation ?: when (reason) {
         BookDownloadFailure.Reason.SOURCE_NOT_FOUND -> MR.strings.download_notifier_source_not_available
         BookDownloadFailure.Reason.UNSUPPORTED_FORMAT -> MR.strings.download_notifier_book_unsupported_format
         BookDownloadFailure.Reason.AMBIGUOUS_RESOURCE -> MR.strings.download_notifier_book_ambiguous_resource

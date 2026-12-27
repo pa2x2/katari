@@ -8,9 +8,11 @@ import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.SettingsArea
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import tachiyomi.core.common.preference.Preference
 
 /** Sync's own options (D050), the device's alone like every setting about how this device syncs. */
@@ -45,6 +47,26 @@ class SyncPreferences(profileStore: ProfileStore) {
 
     // What this device syncs. App state: a backup restored on another device must not carry them there.
     val dataOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_data_off"))
+
+    /** The groups that are off until turned on ([DataGroup.offAtFirst]) that this device syncs. */
+    val dataOn: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_data_on"))
+
+    /** The types of local titles whose files stay on this device unless the person says otherwise for one of them. */
+    val localTypesKept: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_local_types_kept"))
+
+    /** The types of local titles that go to the server unless the person says otherwise for one of them. */
+    fun localTypesSent(): Set<EntryType> = EntryType.entries.filterTo(LinkedHashSet()) {
+        it.name !in
+            localTypesKept.get()
+    }
+
+    fun localTypesSentChanges(): Flow<Set<EntryType>> = localTypesKept.changes().map { localTypesSent() }
+
+    /**
+     * The uuid of the profile this device keeps all files of every local title for, each of which joins its library;
+     * empty while it doesn't.
+     */
+    val localFilesKeptFor: Preference<String> = store.getString(Preference.appStateKey("sync_local_files_kept_for"), "")
     val areasOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_areas_off"))
 
     /** Settings kept out of an area this device syncs. */
@@ -85,6 +107,7 @@ class SyncPreferences(profileStore: ProfileStore) {
     fun choicesChanges(): Flow<ChoiceSet> = combine(
         listOf(
             dataOff.changes(),
+            dataOn.changes(),
             areasOff.changes(),
             settingsOff.changes(),
             menusOff.changes(),
@@ -97,6 +120,7 @@ class SyncPreferences(profileStore: ProfileStore) {
 
     fun choices(): ChoiceSet = ChoiceSet(
         dataOff = dataOff.get().enumsNamed(DataGroup.entries),
+        dataOn = dataOn.get().enumsNamed(DataGroup.entries),
         areasOff = areasOff.get().enumsNamed(SettingsArea.entries),
         settingsOff = settingsOff.get(),
         menusOff = menusOff.get().enumsNamed(MenuSettings.entries),

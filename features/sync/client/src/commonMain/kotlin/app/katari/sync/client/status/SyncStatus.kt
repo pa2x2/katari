@@ -127,6 +127,11 @@ data class SyncStatus(
          * without them, and each is offered again a day later.
          */
         val refusedAsTooLarge: Long,
+        /**
+         * Files this device holds that don't fit in what the account can store on the server: their records went
+         * without them, and each goes as soon as there is room.
+         */
+        val waitingForRoom: Long,
         /** Files the records here name that aren't on this device yet. */
         val toDownload: Long,
         /**
@@ -141,6 +146,7 @@ data class SyncStatus(
             val NONE = Files(
                 toUpload = 0,
                 refusedAsTooLarge = 0,
+                waitingForRoom = 0,
                 toDownload = 0,
                 missingOnServer = 0,
                 waitingForWifi = false,

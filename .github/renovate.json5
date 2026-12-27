@@ -145,6 +145,16 @@
     {
       customType: 'regex',
       managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\npdfium = "(?<currentValue>\\d+)"'],
+      depNameTemplate: 'PDFium',
+      packageNameTemplate: 'bblanchon/pdfium-binaries',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^chromium/(?<version>\\d+)$',
+      versioningTemplate: 'regex:^(?<major>\\d+)$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
       matchStrings: ['\\nzig = "(?<currentValue>[^"]+)"'],
       depNameTemplate: 'zig for the Gradle build',
       packageNameTemplate: 'ziglang/zig',
@@ -369,6 +379,16 @@
       postUpgradeTasks: {
         commands: [
           'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh {{{replace " .*" "" depName}}}',
+        ],
+        executionMode: 'update',
+      },
+    },
+    {
+      // The command fails for a download that repository's own workflow didn't build.
+      matchDepNames: ['PDFium'],
+      postUpgradeTasks: {
+        commands: [
+          'renovate-task gradle/katari.versions.toml app/licences/** desktop/licences/** -- bash .github/renovate/pin-checksums.sh pdfium',
         ],
         executionMode: 'update',
       },

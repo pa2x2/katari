@@ -117,6 +117,10 @@ internal class BookDownloader(
                         BookDownloadFailure.Reason.CONTENT_UNAVAILABLE,
                         prepared.failure.message,
                     )
+                    is BookPreparationResult.Refused -> return BookDownloadFailure(
+                        BookDownloadFailure.Reason.UNSUPPORTED_FORMAT,
+                        explanation = prepared.explanation,
+                    )
                     is BookPreparationResult.Unavailable -> return failure(
                         BookDownloadFailure.Reason.NETWORK,
                         prepared.error,

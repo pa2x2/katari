@@ -26,6 +26,7 @@ import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.sync.ui.localsource.LocalTitleMenu
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -47,6 +48,7 @@ fun EntryToolbar(
     onClickRefresh: () -> Unit,
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
+    localTitle: LocalTitleMenu?,
     modifier: Modifier = Modifier,
     entryType: EntryType? = null,
     hasFilters: Boolean = false,
@@ -211,13 +213,14 @@ fun EntryToolbar(
                             ),
                         )
                     }
+                    localTitle?.let { addAll(it.actions(group = 3)) }
                     if (onClickShare != null) {
                         add(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.action_share),
                                 onClick = onClickShare,
                                 icon = MaterialSymbols.Rounded.Share,
-                                group = 3,
+                                group = 4,
                             ),
                         )
                     }

@@ -3,6 +3,7 @@ package app.katari.sync.ui.notice
 import app.katari.core.platform.PlatformContext
 import app.katari.notification.AppNotificationKind
 import app.katari.sync.client.connection.SyncStop
+import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.ui.notification.AppNotification
@@ -22,7 +23,8 @@ import tachiyomi.i18n.platform.stringResource
  * Sync's notifications (D028): questions waiting and sync having stopped, each shown in place of the one before it,
  * and download requests from other devices that couldn't be carried out, one per entry. Tapping a question
  * notification opens the questions, a download request's its entry, the others the Sync page. Progress posts none,
- * except a long run's ([SyncBackgroundWork.longRun]), which the platform's work for it shows while it goes.
+ * except a long run's ([SyncBackgroundWork.longRun]) and that of sending local titles
+ * ([SyncBackgroundWork.sendLocalTitles]), which the platform's work for them shows while it goes.
  */
 @Inject
 class SyncNotifications(private val context: PlatformContext, private val notifications: NotificationPoster) {
@@ -82,7 +84,7 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
     }
 
     fun showDownloadRequestFailed(failure: DownloadRequestFailure) {
-        val from = failure.from ?: context.stringResource(MR.strings.sync_download_request_unknown_device)
+        val from = failure.from ?: context.stringResource(MR.strings.another_device)
         val chapters = failure.chapters.singleOrNull() ?: context.pluralStringResource(
             MR.plurals.name_and_more,
             failure.chapters.size - 1,
@@ -125,8 +127,30 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
 
     fun withdrawLongRun() = notifications.withdraw(LONG_RUN)
 
+    /** What sending local titles shows for how far it got, [sending], under [LOCAL_TITLES]. */
+    fun localTitles(sending: LocalSending): AppNotification {
+        val percent = sending.percent
+        return AppNotification(
+            kind = AppNotificationKind.SYNC_PROGRESS,
+            title = context.pluralStringResource(
+                MR.plurals.sync_local_source_sending,
+                sending.titles,
+                sending.titles,
+            ),
+            body = context.stringResource(MR.strings.percent, percent),
+            progress = NotificationProgress(percent, PERCENT),
+            urgency = NotificationUrgency.Low,
+            onClick = NotificationResponse.Open(HomeDestination.SyncPage),
+        )
+    }
+
+    fun showLocalTitles(sending: LocalSending) = notifications.post(LOCAL_TITLES, localTitles(sending))
+
+    fun withdrawLocalTitles() = notifications.withdraw(LOCAL_TITLES)
+
     companion object {
         val LONG_RUN = NotificationKey("sync-long-run")
+        val LOCAL_TITLES = NotificationKey("sync-local-titles")
 
         private const val DOWNLOAD_REQUEST = "sync-download-request"
         private val QUESTIONS = NotificationKey("sync-questions")

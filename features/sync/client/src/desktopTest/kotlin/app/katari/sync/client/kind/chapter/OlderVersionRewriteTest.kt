@@ -1,7 +1,7 @@
 package app.katari.sync.client.kind.chapter
 
-import app.katari.sync.client.payload.Stamped
-import app.katari.sync.client.payload.UnknownFields
+import app.katari.sync.records.payload.Stamped
+import app.katari.sync.records.payload.UnknownFields
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf

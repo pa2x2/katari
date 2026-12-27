@@ -18,6 +18,7 @@ import androidx.work.workDataOf
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.BACKOFF
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LOCAL_TITLES_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.PERIODIC_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.RETRY_WORK_NAME
@@ -33,7 +34,8 @@ import kotlin.time.Duration
 /**
  * Sync's background work as WorkManager jobs, which also run while the app is closed. The hand-off is ordinary
  * one-time work: expedited work would need a foreground notification below Android 12, for a run of a few seconds. A
- * long run goes in the foreground with a progress notification, since it can take many minutes.
+ * long run and the sending of local titles go in the foreground with a progress notification, since they can take many
+ * minutes.
  */
 @Inject
 class AndroidSyncBackgroundWork(private val application: Application) : SyncBackgroundWork {
@@ -116,6 +118,20 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
 
     override fun dropLongRun() {
         application.workManager.cancelUniqueWork(LONG_RUN_WORK_NAME)
+    }
+
+    override fun sendLocalTitles() {
+        val request = OneTimeWorkRequestBuilder<SyncJob>()
+            .setConstraints(onWifi())
+            .setInputData(workDataOf(SyncJob.KIND to SyncJob.LOCAL_TITLES))
+            .setBackoffCriteria(BACKOFF)
+            .addTag(LOCAL_TITLES_WORK_NAME)
+            .build()
+        application.workManager.enqueueUniqueWork(LOCAL_TITLES_WORK_NAME, ExistingWorkPolicy.KEEP, request)
+    }
+
+    override fun dropLocalTitles() {
+        application.workManager.cancelUniqueWork(LOCAL_TITLES_WORK_NAME)
     }
 
     override fun allowsBackgroundSync(): Boolean {

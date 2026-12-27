@@ -1,6 +1,6 @@
 package tachiyomi.domain.source.lnreader
 
-import tachiyomi.domain.entry.model.EntryStatus
+import app.katari.core.common.entry.EntryStatus
 
 /**
  * A novel's status: LNReader's own names, where `STUB` marks a novel taken down for its license and `Inactive` one that

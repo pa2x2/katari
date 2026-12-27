@@ -86,7 +86,7 @@ internal fun StatisticsLibraryInsightsCard(
                         insights.otherSourceCount,
                         insights.otherSourceCount,
                     ) + " · " + pluralStringResource(
-                        MR.plurals.statistics_title_count,
+                        MR.plurals.title_count,
                         insights.otherSourcesTitleCount,
                         insights.otherSourcesTitleCount,
                     ),

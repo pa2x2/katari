@@ -51,6 +51,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun SingleTitleHeader(
     entry: Entry,
     chapter: EntryChapter?,
+    /** The source's note on it, such as its price, or where its file is. */
+    note: String?,
     lock: ChapterLock?,
     progress: EntryChildProgressLabel?,
     finishedAt: Long?,
@@ -99,7 +101,7 @@ internal fun SingleTitleHeader(
         } else {
             EntryInfoBox(topPadding, entry, onCoverClicked, backdropBleed = bleed) { text(Modifier) }
         }
-        chapter?.note?.let {
+        note?.let {
             Text(
                 text = it,
                 role = TextRole.Supporting,

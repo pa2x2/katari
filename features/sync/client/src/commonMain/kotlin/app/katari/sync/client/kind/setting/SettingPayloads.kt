@@ -1,8 +1,8 @@
 package app.katari.sync.client.kind.setting
 
 import app.katari.sync.client.payload.SourceReference
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.setting.value.SettingValue
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 

@@ -9,7 +9,6 @@ import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.capture.CaptureTrigger.Owner
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.latest
@@ -20,17 +19,15 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.CategoryPayload
+import app.katari.sync.records.library.LibraryRecords
 
 /**
  * Categories a person made, with random keys ([LocalReads.categoryKey]). Local ref: `[categories._id]`. The Default
  * category is never a record of its own.
  */
-object CategoryKind : SyncedKind<CategoryPayload>(
-    LocalReads.CATEGORY,
-    1,
-    CategoryPayload.serializer(),
-    Absence.TOMBSTONE,
-) {
+object CategoryKind : SyncedKind<CategoryPayload>(LibraryRecords.CATEGORY, Absence.TOMBSTONE) {
     override val dataGroup = DataGroup.CATEGORIES
 
     override fun profileOf(payload: CategoryPayload) = payload.profileUuid
@@ -113,7 +110,7 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
         reads.database.sync_local_rowsQueries.categoryMembershipRow(entryId, categoryId).awaitAsOneOrNull()
             ?: return LocalRead.Missing
         val entry = reads.entry(entryId) ?: return LocalRead.Missing
-        val entryKey = reads.entryKeyOf(entry) ?: return LocalRead.NotSynced
+        val entryKey = reads.entryKeyOf(entry)
         val categoryKey = reads.categoryKey(categoryId, entry.profile_id) ?: return LocalRead.Missing
         return LocalRead.Found(
             key = RecordKeys.derive(name, entryKey, categoryKey),

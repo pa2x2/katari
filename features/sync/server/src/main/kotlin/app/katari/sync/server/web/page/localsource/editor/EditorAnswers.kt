@@ -1,0 +1,100 @@
+package app.katari.sync.server.web.page.localsource.editor
+
+import app.katari.sync.server.file.UnnamedUploadOutcome
+import app.katari.sync.server.localtitle.editor.SaveOutcome
+import app.katari.sync.server.localtitle.editor.TitleChanges
+import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
+import app.katari.sync.server.web.page.Notice
+import app.katari.sync.server.web.page.byteSizeText
+import app.katari.sync.server.web.page.localsource.localTitlePath
+import kotlinx.serialization.Serializable
+
+/** What became of a file's part the page's script sent. */
+@Serializable
+internal class UploadAnswer(
+    /** How many of the file's bytes the server has, from its start; null once it has them all, or won't take them. */
+    val received: Long? = null,
+    /** What the file is called by its content, once all of it came. */
+    val sha256: String? = null,
+    val size: Long? = null,
+    /** Why the server doesn't take the file. */
+    val problem: String? = null,
+) {
+    companion object {
+        /** For pictures of a chapter whose others the server doesn't have. */
+        val LACKS_CHAPTER = UploadAnswer(
+            problem = "The rest of this chapter isn't on the server yet. Add these pictures once it is.",
+        )
+
+        fun of(outcome: UnnamedUploadOutcome, maxFileBytes: Long): UploadAnswer = when (outcome) {
+            is UnnamedUploadOutcome.Received -> UploadAnswer(received = outcome.bytes)
+            is UnnamedUploadOutcome.Stored -> UploadAnswer(sha256 = outcome.sha256, size = outcome.size)
+            UnnamedUploadOutcome.TooLarge ->
+                UploadAnswer(problem = "Too large. This server takes files up to ${byteSizeText(maxFileBytes)}.")
+            UnnamedUploadOutcome.StorageFull -> UploadAnswer(problem = "Your storage on this server is full.")
+            UnnamedUploadOutcome.DiskFull -> UploadAnswer(problem = "The server's disk is full.")
+        }
+    }
+}
+
+/** What became of the changes the page's script sent. */
+@Serializable
+internal class SaveAnswer(
+    /** Where to go when they were saved. */
+    val saved: String? = null,
+    val problem: SaveProblem? = null,
+) {
+    companion object {
+        fun of(outcome: SaveOutcome, changes: TitleChanges): SaveAnswer {
+            if (outcome != SaveOutcome.Saved) return SaveAnswer(problem = SaveProblem.of(outcome))
+            val notice = if (changes.key == null) Notice.LocalTitleAdded else Notice.LocalTitleSaved
+            return SaveAnswer(saved = notice.path(LOCAL_SOURCE_PATH))
+        }
+    }
+}
+
+/** Why a title wasn't saved, and where on the page that is about. */
+@Serializable
+internal class SaveProblem(
+    val message: String,
+    /** Whether [message] is about the title's name, which it then stands under. */
+    val isAboutName: Boolean = false,
+    /** Where a page that helps is, and what the link to it says. */
+    val link: String? = null,
+    val linkText: String? = null,
+    /** New files the server has no more, to be sent again. */
+    val filesGone: List<String> = emptyList(),
+    /** The file of the chapter whose number [message] is about. */
+    val chapter: String? = null,
+    /** Whether a device or another page changed the title since, which the person can save over. */
+    val isChangedMeanwhile: Boolean = false,
+) {
+    companion object {
+        fun of(outcome: SaveOutcome): SaveProblem? = when (outcome) {
+            SaveOutcome.Saved -> null
+            SaveOutcome.NoName -> SaveProblem("Give the title a name.", isAboutName = true)
+            SaveOutcome.NoChapters -> SaveProblem("Add at least one file to read or watch.")
+            is SaveOutcome.SameName -> SaveProblem(
+                "You already have a title with this name.",
+                isAboutName = true,
+                link = localTitlePath(outcome.title.key),
+                linkText = "Open it",
+            )
+            is SaveOutcome.FilesGone ->
+                SaveProblem("Some files have to be sent again.", filesGone = outcome.paths)
+            is SaveOutcome.NotANumber -> SaveProblem("Write a number, such as 12, 12.5 or 12a.", chapter = outcome.path)
+            SaveOutcome.ChangedMeanwhile -> SaveProblem(
+                "A device or another page changed this title since you opened it.",
+                isChangedMeanwhile = true,
+            )
+            SaveOutcome.MadeByNewerApp ->
+                SaveProblem("A newer version of Katari changed this title. Update this server to edit it.")
+            SaveOutcome.StorageFull -> SaveProblem("Your storage on this server is full.")
+            SaveOutcome.TitleGone -> SaveProblem(
+                "This title was deleted from the server since you opened it.",
+                link = LOCAL_SOURCE_PATH,
+                linkText = "Back to your titles",
+            )
+        }
+    }
+}

@@ -1,8 +1,8 @@
 package app.katari.sync.client.record
 
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.payload.Stamped
 
 /**
  * The timestamps of the edits the outbox holds for one record: per payload field, the newest edit that touched it.
@@ -36,6 +36,13 @@ class FieldStamps internal constructor() {
         if (previous != null && previous.value == value) return previous
         return Stamped(value, editedAt(number) ?: previous?.at ?: Stamped.UNKNOWN_EDIT)
     }
+
+    /**
+     * [field] for a row that may lack what the record holds, such as one made here after the record came: a value no
+     * captured edit touched is the record's, whatever the row says.
+     */
+    fun <T> editedField(number: Int, value: T, previous: Stamped<T>?): Stamped<T> =
+        if (previous != null && editedAt(number) == null) previous else field(number, value, previous)
 
     /** The newest edit that touched field [number], whether or not it left the value changed; null for none. */
     fun editedAt(number: Int): HybridTimestamp? = newer(byField[number], everyField)

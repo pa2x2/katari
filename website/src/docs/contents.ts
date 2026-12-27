@@ -4,6 +4,7 @@ import callMerge from "../guide/icons/call_merge.svg";
 import chromeReaderMode from "../guide/icons/chrome_reader_mode.svg";
 import cloudSync from "../guide/icons/cloud_sync.svg";
 import compareArrows from "../guide/icons/compare_arrows.svg";
+import description from "../guide/icons/description.svg";
 import dns from "../guide/icons/dns.svg";
 import download from "../guide/icons/download.svg";
 import explore from "../guide/icons/explore.svg";
@@ -20,7 +21,9 @@ import settings from "../guide/icons/settings.svg";
 import store from "../guide/icons/store.svg";
 import syncProblem from "../guide/icons/sync_problem.svg";
 import translate from "../guide/icons/translate.svg";
+import tune from "../guide/icons/tune.svg";
 import update from "../guide/icons/update.svg";
+import wifi from "../guide/icons/wifi.svg";
 import type { Manual } from "../guide/contents.ts";
 
 /** Help with setting up and using Katari, in reading order. The app links into these pages, so their slugs stay. */
@@ -37,21 +40,21 @@ export const docs: Manual = {
         {
           slug: "install",
           title: "Install and updates",
-          summary: "Which file to download, how Katari updates itself, and what it sends.",
+          summary: "Get Katari onto your phone or computer, and keep it up to date.",
           icon: download,
           related: ["docs/first-steps/", "docs/coming-from-another-app/", "docs/video/"],
         },
         {
           slug: "first-steps",
           title: "First steps",
-          summary: "Add extensions, find a title, and add it to your library.",
+          summary: "Find something to read or watch, and add it to your library.",
           icon: explore,
           related: ["docs/extension-stores/", "docs/library-updates/", "docs/comic-reader/", "docs/book-reader/"],
         },
         {
           slug: "coming-from-another-app",
           title: "Coming from another app",
-          summary: "Bring your library, reading progress and settings over from Mihon, Aniyomi or LNReader.",
+          summary: "Move to Katari from Mihon or another app, and keep your library and what you've read.",
           icon: settingsBackupRestore,
           related: ["docs/backups-and-storage/", "docs/extension-stores/", "docs/extension-compatibility/"],
         },
@@ -63,16 +66,16 @@ export const docs: Manual = {
         {
           slug: "library-updates",
           title: "Library updates",
-          summary: "Check for new chapters, set a schedule, and see why a title was skipped.",
+          summary: "Let Katari look for what's new in your library, and find out why it left a title out.",
           icon: update,
           related: ["docs/downloads/", "docs/merged-entries/", "docs/troubleshooting/"],
         },
         {
           slug: "downloads",
           title: "Downloads",
-          summary: "Keep chapters and episodes on the device, by hand or as they come out.",
+          summary: "Read and watch without the internet.",
           icon: download,
-          related: ["docs/library-updates/", "docs/backups-and-storage/", "docs/troubleshooting/"],
+          related: ["docs/library-updates/", "docs/mobile-data/", "docs/troubleshooting/"],
         },
         {
           slug: "merged-entries",
@@ -89,42 +92,49 @@ export const docs: Manual = {
         {
           slug: "comic-reader",
           title: "Comic reader",
-          summary: "Reading modes, turning pages, and fitting pages to the screen.",
+          summary: "Make comics open, fit and look the way you like.",
           icon: chromeReaderMode,
-          related: ["docs/translation/", "docs/image-enhancement/", "docs/book-reader/"],
+          related: ["docs/controls/", "docs/translation/", "docs/image-enhancement/"],
         },
         {
           slug: "book-reader",
           title: "Book reader",
-          summary: "Text size, fonts and dark mode, search, listening, and hiding repeated text.",
+          summary: "Make a book comfortable to read, and search or listen to its text.",
           icon: menuBook,
-          related: ["docs/comic-reader/", "docs/translation/", "docs/statistics/"],
+          related: ["docs/controls/", "docs/translation/", "docs/statistics/"],
         },
         {
           slug: "video",
           title: "Watching video",
-          summary: "Change quality or server, get subtitles in your language, skip intros, and watch offline.",
+          summary: "Watch in the quality, language and subtitles you want.",
           icon: playCircle,
-          related: ["docs/video-enhancement/", "docs/troubleshooting/", "docs/extension-compatibility/"],
+          related: ["docs/controls/", "docs/video-enhancement/", "docs/troubleshooting/"],
+        },
+        {
+          slug: "controls",
+          title: "Reader and player controls",
+          summary: "Change settings, turn pages and move buttons while you read or watch.",
+          icon: tune,
+          related: ["docs/comic-reader/", "docs/book-reader/", "docs/video/"],
         },
         {
           slug: "translation",
           title: "Translation",
-          summary: "Translate comic pages as you read or whole chapters ahead, and what each engine costs.",
+          summary: "Read in a language you don't know.",
           icon: translate,
           related: ["docs/comic-reader/", "docs/book-reader/", "docs/backups-and-storage/"],
         },
         {
           slug: "image-enhancement",
           title: "Image enhancement",
-          summary: "Make blurry comic pages sharper, on your device or a computer of your own.",
+          summary: "Make blurry or small comic pages sharper.",
           icon: autoAwesome,
           related: ["docs/comic-reader/", "docs/video-enhancement/", "docs/sync/"],
         },
         {
           slug: "video-enhancement",
           title: "Video enhancement",
-          summary: "Make anime sharper as it plays, with Anime4K or your own shaders.",
+          summary: "Make anime sharper as it plays.",
           icon: hd,
           related: ["docs/video/", "docs/image-enhancement/"],
         },
@@ -136,14 +146,14 @@ export const docs: Manual = {
         {
           slug: "extension-stores",
           title: "Extension stores",
-          summary: "Add a store, then install, update and trust extensions.",
+          summary: "Get the extensions that bring titles to Katari, and keep them updated.",
           icon: store,
           related: ["docs/extension-compatibility/", "docs/troubleshooting/", "developers/store/"],
         },
         {
           slug: "extension-compatibility",
           title: "Extension compatibility",
-          summary: "Which extensions Katari loads, and what to do about one that isn't loaded.",
+          summary: "Find out which extensions work, and what to do about one that Katari doesn't load.",
           icon: extension,
           related: ["docs/extension-stores/", "docs/troubleshooting/", "developers/"],
         },
@@ -157,9 +167,9 @@ export const docs: Manual = {
         {
           slug: "local-source",
           title: "Local source",
-          summary: "Read comics from your own files.",
+          summary: "Open your own files in Katari.",
           icon: folder,
-          related: ["docs/backups-and-storage/", "docs/comic-reader/"],
+          related: ["docs/syncing-your-files/", "docs/backups-and-storage/"],
         },
       ],
     },
@@ -169,23 +179,30 @@ export const docs: Manual = {
         {
           slug: "profiles",
           title: "Profiles",
-          summary: "Separate libraries, history and settings in one app.",
+          summary: "Keep separate libraries in one app, such as one for each person.",
           icon: accountCircle,
           related: ["docs/sync/", "docs/backups-and-storage/", "docs/statistics/"],
         },
         {
           slug: "statistics",
           title: "Statistics and recaps",
-          summary: "Daily goal, streaks, and your month and year as a story.",
+          summary: "See how much you read and watch, and set yourself a goal.",
           icon: queryStats,
           related: ["docs/profiles/", "docs/backups-and-storage/"],
         },
         {
           slug: "backups-and-storage",
           title: "Backups and storage",
-          summary: "What a backup keeps, where files go, and restoring one.",
+          summary: "Keep a copy of your library, and decide where Katari's files go.",
           icon: storage,
           related: ["docs/coming-from-another-app/", "docs/profiles/", "docs/local-source/"],
+        },
+        {
+          slug: "mobile-data",
+          title: "Wi-Fi and mobile data",
+          summary: "Choose what waits for Wi-Fi and what may use mobile data.",
+          icon: wifi,
+          related: ["docs/downloads/", "docs/library-updates/", "docs/choosing-what-syncs/"],
         },
       ],
     },
@@ -195,28 +212,35 @@ export const docs: Manual = {
         {
           slug: "sync",
           title: "Sync",
-          summary: "Your library, progress and settings on every device.",
+          summary: "Have the same library and progress on every device.",
           icon: cloudSync,
           related: ["docs/choosing-what-syncs/", "docs/sync-problems/", "docs/sync-server/"],
         },
         {
           slug: "choosing-what-syncs",
           title: "Choosing what syncs",
-          summary: "Keep a setting, a profile or a kind of data on one device.",
+          summary: "Keep something on one device only, or change when it syncs.",
           icon: settings,
           related: ["docs/sync/", "docs/sync-problems/", "docs/profiles/"],
         },
         {
+          slug: "syncing-your-files",
+          title: "Syncing your own files",
+          summary: "Put a file on one device, and read or watch it on all of them.",
+          icon: description,
+          related: ["docs/local-source/", "docs/sync/", "docs/downloads/"],
+        },
+        {
           slug: "sync-problems",
           title: "Sync problems",
-          summary: "An empty device, devices that disagree, and what each message asks for.",
+          summary: "Find out why a device is empty or behind, and fix it.",
           icon: syncProblem,
           related: ["docs/sync/", "docs/sync-server/", "docs/troubleshooting/"],
         },
         {
           slug: "sync-server",
           title: "Running a sync server",
-          summary: "Set it up with Docker, add people, and keep it updated.",
+          summary: "Set up the server your devices sync through, and look after it.",
           icon: dns,
           related: ["docs/sync/"],
         },
@@ -229,7 +253,7 @@ export const docs: Manual = {
         {
           slug: "troubleshooting",
           title: "Troubleshooting",
-          summary: "Cloudflare checks, missing extensions, video that won't play, stuck downloads, stopped updates, failed installs.",
+          summary: "Find the message or problem you have, and what fixes it.",
           icon: help,
           related: ["docs/extension-compatibility/", "docs/library-updates/", "docs/video/", "docs/backups-and-storage/"],
         },

@@ -7,7 +7,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import tachiyomi.domain.entry.model.EntryChapter
 
-/** Calculates section pages off the UI thread and keeps unchanged neighbours when the window moves. */
+/**
+ * Calculates section pages off the UI thread and keeps unchanged neighbours when the window moves. A block that is
+ * neither text nor among the measured rich heights takes a page of its own.
+ */
 internal class BookDocumentPagePreparation(private val textMeasurer: BookDocumentPageTextMeasurer) {
     private val sections = mutableMapOf<String, PreparedSection>()
 
@@ -30,13 +33,16 @@ internal class BookDocumentPagePreparation(private val textMeasurer: BookDocumen
             ) {
                 cached.pages
             } else {
-                val pages = assembleBookDocumentPages(group, height) { fragment ->
+                val pages = assembleBookDocumentPages(
+                    group,
+                    height,
+                    takesOwnPage = { !it.isText && it.key !in richHeights },
+                ) { fragment ->
                     context.ensureActive()
-                    val block = fragment.item as? BookDocumentViewerItem.Block
-                    if (block?.content?.content is BookDocumentBlockContent.Text) {
+                    if ((fragment.item as? BookDocumentViewerItem.Block)?.isText == true) {
                         textMeasurer.measure(fragment)
                     } else {
-                        requireNotNull(richHeights[fragment.item.key]) to emptyList()
+                        richHeights.getValue(fragment.item.key) to emptyList()
                     }
                 }
                 sections[key] = PreparedSection(group, groupHeights, pages)
@@ -44,6 +50,8 @@ internal class BookDocumentPagePreparation(private val textMeasurer: BookDocumen
             }
         }
     }
+
+    private val BookDocumentViewerItem.Block<*>.isText get() = content.content is BookDocumentBlockContent.Text
 
     private class PreparedSection(
         val items: List<BookDocumentViewerItem<EntryChapter>>,

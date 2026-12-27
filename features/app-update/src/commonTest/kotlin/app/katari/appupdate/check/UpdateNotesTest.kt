@@ -20,10 +20,10 @@ class UpdateNotesTest {
         notes.warnings shouldBe listOf("Before updating: back up first.")
         notes.kinds.map { it.heading } shouldBe listOf("Added", "Changed", "Fixed")
         notes.kinds.last().changes shouldBe listOf(
-            "**Library:** Newest library fix.",
-            "**Library:** Older library fix.",
-            "**Sync:** Newest sync fix.",
-            "**Video player:** Older player fix.",
+            Change("Library", "Newest library fix."),
+            Change("Library", "Older library fix."),
+            Change("Sync", "Newest sync fix."),
+            Change("Video player", "Older player fix."),
         )
     }
 }

@@ -1,70 +1,374 @@
 ---
-import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
+import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
+
+const DETAILS = `
+{
+  "title": "Pioneer One",
+  "alternativeTitles": ["Pioneer 1"],
+  "author": "Josh Bernhard",
+  "artist": "Bracey Smith",
+  "description": "A probe falls from the sky over Montana.",
+  "genre": ["Drama", "Science fiction"],
+  "status": "completed",
+  "language": "en",
+  "readingMode": "left to right",
+  "cover": "art/poster.png",
+  "background": "art/wide.jpg",
+  "singleChapter": false,
+  "chapters": [
+    {
+      "file": "pilot-final.mkv",
+      "name": "Earthfall",
+      "number": 1,
+      "group": "Season 1",
+      "date": "2010-06-16",
+      "summary": "An object from space lands in Montana.",
+      "preview": "art/pilot.jpg",
+      "filler": false,
+      "subtitles": [
+        { "file": "subs/pilot.srt", "language": "en" }
+      ],
+      "audio": [
+        { "file": "dub/pilot.mka", "language": "es", "name": "Dub" }
+      ]
+    },
+    {
+      "file": "extras/interview.mkv",
+      "name": "Cast interview",
+      "filler": true
+    }
+  ],
+  "leftOut": ["extras/bloopers.mkv"]
+}
+`;
 ---
 
-<GuidePage manual="docs" slug="local-source" lead="Read comics from your own files alongside everything else in your library.">
-  <Callout label="Comics only" tone="warning">
-    <p>
-      The local source reads comics. Books and video files can't be added to it, and an EPUB placed there is read as a comic: its pictures
-      become the pages.
-    </p>
-  </Callout>
-
+<GuidePage manual="docs" slug="local-source">
   <Task id="folder" title="Where to put your files">
-    <p>
-      Put each series in a folder of its own inside <code>local/</code> in the <a href="/docs/backups-and-storage/#storage-folder">storage
-      folder</a>, one folder or archive per chapter:
-    </p>
-    <pre><code>{`local/
-  Pepper&Carrot/
-    cover.jpg
-    ComicInfo.xml
-    Episode 01.cbz
-    Episode 02/
+    <ol>
+      <li>
+        Find the <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>. Comics go in its <code>local/</code> folder,
+        books in <code>localbooks/</code> and anime in <code>localanime/</code>.
+      </li>
+      <li>Make a folder there for each title, and put its files inside.</li>
+      <li>
+        In Katari, open <strong>Local source</strong> in <Path>Browse › Sources</Path>, under <strong>Other</strong>. Your title is
+        listed, named after its folder.
+      </li>
+    </ol>
+    <p>Titles you changed in the last week also show under <strong>Latest</strong>.</p>
+    <p>To have them on your other devices too, <a href="/docs/syncing-your-files/">sync your own files</a>.</p>
+
+    <Topic id="comics" title="Comics">
+      <pre><code>{`local/
+  Pepper&Carrot/     ← title
+    cover.jpg        ← its cover
+    Episode 01.cbz   ← chapter
+    Episode 02/      ← chapter, as it holds pictures
       001.png
       002.png`}</code></pre>
-    <p>
-      Then open <strong>Local source</strong> in <Path>Browse › Sources</Path>, listed under <strong>Other</strong>. Series you changed in
-      the last week show under its <strong>Latest</strong> list.
-    </p>
+    </Topic>
+
+    <Topic id="books" title="Books">
+      <pre><code>{`localbooks/
+  Dracula/           ← title
+    Dracula.epub     ← its only chapter
+  Anne Shirley/      ← title
+    cover.jpg        ← its cover
+    1 Gables.epub    ← chapter
+    2 Avonlea.pdf    ← chapter`}</code></pre>
+      <p>
+        A PDF opens as text you can resize, like an EPUB. One that needs a password, or has only pictures of pages, such as a scan,
+        doesn't open.
+      </p>
+      <p>
+        Put comics saved as EPUB in <code>local/</code>. There the pictures in them become the pages.
+      </p>
+    </Topic>
+
+    <Topic id="anime" title="Anime and films">
+      <pre><code>{`localanime/
+  Sintel/            ← title
+    Sintel.mp4       ← its only episode
+  Caminandes/        ← title
+    cover.jpg        ← its cover
+    background.jpg   ← wide picture behind its details
+    Episode 1.mkv    ← episode
+    Episode 1.en.srt ← subtitles of episode 1
+    Episode 2.mkv    ← episode`}</code></pre>
+      <p>For the <code>.srt</code> file, see <a href="#subtitles">subtitles and audio</a>.</p>
+    </Topic>
+
+    <Topic id="groups" title="Group chapters into parts">
+      <p>A folder with chapters in it is a part, such as a volume or a season, named after that folder:</p>
+      <pre><code>{`local/
+  Pepper&Carrot/     ← title
+    Volume 1/        ← part, as it holds chapters
+      Ep 01.cbz      ← chapter
+      Ep 02/         ← chapter, as it holds pictures
+        001.png
+    Volume 2/        ← part
+      Ep 03.cbz      ← chapter
+localanime/
+  Pioneer One/       ← title
+    Season 1/        ← part
+      Episode 1.mkv  ← episode
+    Interview.mkv    ← episode in no part
+    Fonts/           ← left out, as it holds no episodes`}</code></pre>
+      <p>
+        A part can't hold other parts. Episodes named like <code>S01E05</code> are put in seasons without folders, if there is more than
+        one season.
+      </p>
+    </Topic>
+
     <Topic id="not-showing" title="When something doesn't show">
       <ul>
         <li>
-          If a file is missing, check that it isn't straight in <code>local/</code>. Each series needs a folder of its own, and Local source
-          says how many files it left out.
+          If a file is missing, check that it is in a title's folder. Each title needs one of its own, and Local source says how many files it left out.
         </li>
-        <li>If a series has no readable chapter, or a chapter has no pictures, open it. It says what is missing.</li>
-        <li>If a name starts with a dot, rename it. Katari ignores such series and chapters.</li>
+        <li>If a title has no chapters or episodes, or a chapter has no pictures, open it. It says what is missing.</li>
+        <li>If a name starts with a dot, rename it. Katari ignores such files and folders.</li>
+        <li>
+          If a title says its folder isn't in the storage folder now, put the folder back, or reconnect the card or drive it is on. The title
+          keeps its chapters and your progress until then.
+        </li>
       </ul>
     </Topic>
   </Task>
 
+  <Task id="subtitles" title="Add subtitles and other audio">
+    <p>
+      Put the file beside the video and give it the video's name. Add a dot and the language, so the player can name it:
+    </p>
+    <pre><code>{`Caminandes/
+  Episode 1.mkv
+  Episode 1.en.srt
+  Episode 1.en.forced.srt
+  Episode 1.es.mka`}</code></pre>
+    <p>
+      Other words after the video's name become the track's name. A subtitle with <code>forced</code> in its name isn't picked before the
+      others.
+    </p>
+  </Task>
+
   <Task id="formats" title="Files it reads">
-    <ul>
-      <li>A chapter is a folder of images, or an archive: <code>.zip</code>, <code>.cbz</code>, <code>.rar</code>, <code>.cbr</code>, <code>.7z</code>, <code>.cb7</code>, <code>.tar</code>, <code>.cbt</code>, or <code>.epub</code>.</li>
-      <li>Chapters are named after their file or folder, or the title inside an EPUB.</li>
-      <li>Their numbers come from the name of the file or folder.</li>
-    </ul>
+    <table class="terms">
+      <thead>
+        <tr><th>Folder</th> <th>What makes a chapter or episode</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>local/</code></td>
+          <td>
+            A folder of pictures, <code>.zip</code>, <code>.cbz</code>, <code>.rar</code>, <code>.cbr</code>, <code>.7z</code>,
+            <code>.cb7</code>, <code>.tar</code>, <code>.cbt</code> or <code>.epub</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>localbooks/</code></td>
+          <td><code>.epub</code> or <code>.pdf</code></td>
+        </tr>
+        <tr>
+          <td><code>localanime/</code></td>
+          <td>
+            <code>.mkv</code>, <code>.mp4</code>, <code>.m4v</code>, <code>.webm</code>, <code>.mov</code>, <code>.avi</code>,
+            <code>.ts</code>, <code>.m2ts</code>, <code>.flv</code> or <code>.wmv</code>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Each is named and numbered after its file or folder. A book takes its name from the title inside the file, if it has one, and a
+      comic from its <a href="#comic-details">ComicInfo.xml</a>.
+    </p>
+    <p>
+      On Android, <code>.m2ts</code> and <code>.wmv</code> need the <a href="/docs/video/#mpv-addon">mpv add-on</a>.
+    </p>
+    <p>
+      Subtitles can be <code>.srt</code>, <code>.ass</code>, <code>.ssa</code> or
+      <code>.vtt</code>, and audio <code>.mka</code>, <code>.m4a</code>, <code>.aac</code>, <code>.ac3</code>, <code>.flac</code>,
+      <code>.mp3</code>, <code>.ogg</code> or <code>.opus</code>.
+    </p>
   </Task>
 
   <Task id="cover-and-details" title="Add a cover and details">
-    <ul>
-      <li>
-        For the cover, add a picture named <code>cover</code>, such as <code>cover.jpg</code> or <code>cover.png</code>. Without one,
-        Katari takes the first chapter's first page and saves it as <code>cover.jpg</code>.
-      </li>
-      <li>
-        For the series, put a <code>ComicInfo.xml</code> beside the chapters. It gives the title, author, artists, description, genres,
-        status and language, and can mark the series as read right to left. If a chapter archive holds one, Katari copies it out.
-      </li>
-      <li>
-        For one chapter, put a <code>ComicInfo.xml</code> inside its folder or archive. It can name and number the chapter and give its
-        volume.
-      </li>
-    </ul>
+    <p>
+      For the cover, put a picture named <code>cover</code> in the title's folder, such as <code>cover.jpg</code> or
+      <code>cover.png</code>, or list one in <a href="#title-fields">details.json</a>. Without one, a comic or book gets its cover from its first chapter.
+    </p>
+    <p>Everything else about the title comes from the first of these that says it:</p>
+    <ol>
+      <li>The title's <a href="#details-file">details.json</a>.</li>
+      <li>For a comic, the <a href="#comic-details">ComicInfo.xml</a> in the title's folder.</li>
+      <li>The first chapter of a book, or of a comic without that file.</li>
+      <li>The names of the folders and files.</li>
+    </ol>
+
+    <Topic id="comic-details" title="What Katari reads from ComicInfo.xml">
+      <p>Other comic apps write this file. In the title's folder, it describes the title:</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Element</th> <th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Series</code></td> <td>Title</td></tr>
+          <tr><td><code>Writer</code></td> <td>Author</td></tr>
+          <tr><td><code>Penciller</code>, <code>Inker</code>, <code>Colorist</code>, <code>Letterer</code>, <code>CoverArtist</code></td> <td>Artists</td></tr>
+          <tr><td><code>Summary</code></td> <td>Description</td></tr>
+          <tr><td><code>Genre</code>, <code>Tags</code></td> <td>Genres</td></tr>
+          <tr><td><code>PublishingStatusTachiyomi</code></td> <td>One of <a href="#statuses">the statuses</a> with a capital first letter, such as <code>On hiatus</code></td></tr>
+          <tr><td><code>LanguageISO</code></td> <td>Language</td></tr>
+          <tr><td><code>Manga</code></td> <td>Right to left, if it is <code>YesAndRightToLeft</code></td></tr>
+        </tbody>
+      </table>
+      <p>Without one there, the first chapter's is used. In a chapter's folder or archive, it describes the chapter:</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Element</th> <th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Title</code></td> <td>Name</td></tr>
+          <tr><td><code>Number</code></td> <td>Number</td></tr>
+          <tr><td><code>Volume</code></td> <td>Part, unless the chapter is in a part's folder</td></tr>
+          <tr><td><code>Translator</code></td> <td>Translators</td></tr>
+          <tr><td><code>LanguageISO</code></td> <td>Language</td></tr>
+          <tr><td><code>Year</code>, <code>Month</code>, <code>Day</code></td> <td>Date</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+  </Task>
+
+  <Task id="details-file" title="Write a details.json">
+    <p>
+      Put a file named <code>details.json</code> in the title's folder to set its details, or its chapters and their order. Write only
+      the fields you need, then refresh the title. This one has them all:
+    </p>
+    <Snippet lang="json" file="details.json" code={DETAILS} />
+    <p>
+      With a sync server, you can also <a href="/docs/syncing-your-files/#on-the-web">set all of this in a browser</a>, which writes the
+      file for you.
+    </p>
+
+    <Topic id="title-fields" title="Fields of the title">
+      <p>All are optional.</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>Value</th> <th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>title</code></td> <td data-label="Value">Text</td> <td>Its name.</td></tr>
+          <tr><td><code>alternativeTitles</code></td> <td data-label="Value">List of texts</td> <td>Other names it goes by, shown under its name.</td></tr>
+          <tr><td><code>author</code></td> <td data-label="Value">Text</td> <td>Who wrote it.</td></tr>
+          <tr><td><code>artist</code></td> <td data-label="Value">Text</td> <td>Who drew it.</td></tr>
+          <tr><td><code>description</code></td> <td data-label="Value">Text</td> <td>What it is about.</td></tr>
+          <tr><td><code>genre</code></td> <td data-label="Value">List of texts</td> <td>Its genres.</td></tr>
+          <tr><td><code>status</code></td> <td data-label="Value">Text or number</td> <td>One of the <a href="#statuses">statuses</a>.</td></tr>
+          <tr><td><code>language</code></td> <td data-label="Value">Language code, such as <code>en</code></td> <td>The language it is in.</td></tr>
+          <tr><td><code>readingMode</code></td> <td data-label="Value"><code>"right to left"</code>, <code>"left to right"</code> or <code>"long strip"</code></td> <td>How a comic's pages are read, unless you pick another way for it.</td></tr>
+          <tr><td><code>cover</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>Its cover. Without it, the picture named <code>cover</code> is used.</td></tr>
+          <tr><td><code>background</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The wide picture behind its details. Without it, the picture named <code>background</code> is used.</td></tr>
+          <tr><td><code>singleChapter</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, a film or a book in one file opens at once, without its list of chapters.</td></tr>
+          <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Without <code>leftOut</code>, files the list doesn't have aren't shown.</td></tr>
+          <tr><td><code>leftOut</code></td> <td data-label="Value">List of paths</td> <td>Files that aren't chapters or tracks, though their names say so. With this list, even an empty one, files that no other list has are shown where their names put them.</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="chapter-fields" title="Fields of a chapter or episode">
+      <p>
+        All but <code>file</code> are optional. A comic's chapter keeps the translators and language its
+        <a href="#comic-details">ComicInfo.xml</a> names.
+      </p>
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>Value</th> <th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>file</code></td> <td data-label="Value">Path in the title's folder</td> <td>Required. The chapter's file, or a comic's folder of pictures.</td></tr>
+          <tr><td><code>name</code></td> <td data-label="Value">Text</td> <td>Its name. Without it, the file's name is used.</td></tr>
+          <tr><td><code>number</code></td> <td data-label="Value">Number or text, such as <code>1.5</code> or <code>"12a"</code></td> <td>Its number. Without it, the chapter has none.</td></tr>
+          <tr><td><code>group</code></td> <td data-label="Value">Text</td> <td>The part it belongs to.</td></tr>
+          <tr><td><code>date</code></td> <td data-label="Value">Date, as <code>"2010-06-16"</code></td> <td>When it came out, which also helps to find an episode's intro times and subtitles. Without it, the file's date is shown.</td></tr>
+          <tr><td><code>summary</code></td> <td data-label="Value">Text</td> <td>What happens in it.</td></tr>
+          <tr><td><code>preview</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The still shown beside it.</td></tr>
+          <tr><td><code>filler</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, it is marked as filler, outside the main story.</td></tr>
+          <tr><td><code>subtitles</code></td> <td data-label="Value">List of <a href="#listed-tracks">tracks</a></td> <td>An episode's subtitles. Without it, they are found by the <a href="#subtitles">video's name</a>.</td></tr>
+          <tr><td><code>audio</code></td> <td data-label="Value">List of <a href="#listed-tracks">tracks</a></td> <td>An episode's other audio, found the same way without it.</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="listed-tracks" title="Fields of a subtitle or audio track">
+      <table class="terms">
+        <thead>
+          <tr><th>Field</th> <th>Value</th> <th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>file</code></td> <td data-label="Value">Path in the title's folder</td> <td>Required. The track's file.</td></tr>
+          <tr><td><code>language</code></td> <td data-label="Value">Language code, such as <code>en</code></td> <td>Its language, which the player shows.</td></tr>
+          <tr><td><code>name</code></td> <td data-label="Value">Text</td> <td>What the player calls it.</td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="listed-pictures" title="Where the listed pictures go">
+      <p>Anywhere in the title's folder. The paths in the example of a <code>details.json</code> are these files:</p>
+      <pre><code>{`localanime/
+  Pioneer One/       ← title
+    details.json
+    pilot-final.mkv
+    art/
+      poster.png     ← "art/poster.png"
+      wide.jpg       ← "art/wide.jpg"
+      pilot.jpg      ← "art/pilot.jpg"`}</code></pre>
+      <p>
+        In a comic without a <code>chapters</code> list, a folder with pictures is a chapter. Start the folder's name with a dot, as in
+        <code>.art/poster.png</code>, to keep it out of the chapters.
+      </p>
+      <p>
+        If you pick another cover in Katari, it replaces the file listed as <code>cover</code>. A page of a chapter is never replaced, so
+        list another picture first.
+      </p>
+      <p>A page inside a chapter can be the cover, but shows as it only on devices that have the chapter.</p>
+    </Topic>
+
+    <Topic id="statuses" title="Statuses">
+      <p>Write the word or the number.</p>
+      <table class="terms">
+        <thead>
+          <tr><th>Word</th> <th>Number</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>"unknown"</code></td> <td data-label="Number"><code>0</code></td></tr>
+          <tr><td><code>"ongoing"</code></td> <td data-label="Number"><code>1</code></td></tr>
+          <tr><td><code>"completed"</code></td> <td data-label="Number"><code>2</code></td></tr>
+          <tr><td><code>"licensed"</code></td> <td data-label="Number"><code>3</code></td></tr>
+          <tr><td><code>"publishing finished"</code></td> <td data-label="Number"><code>4</code></td></tr>
+          <tr><td><code>"cancelled"</code></td> <td data-label="Number"><code>5</code></td></tr>
+          <tr><td><code>"on hiatus"</code></td> <td data-label="Number"><code>6</code></td></tr>
+          <tr><td><code>"upcoming"</code></td> <td data-label="Number"><code>7</code></td></tr>
+          <tr><td><code>"dropped"</code></td> <td data-label="Number"><code>8</code></td></tr>
+        </tbody>
+      </table>
+    </Topic>
+
+    <Topic id="another-order" title="The chapters are in another order">
+      <p>
+        A title with a <code>chapters</code> list is sorted <strong>By source</strong>, which is the order of the list. If you pick another
+        sort for the title, it stays until you change it back.
+      </p>
+    </Topic>
+
+    <Topic id="details-error" title="“details.json can’t be read”">
+      <p>
+        The message goes on to say where the mistake is. Until you correct it, the title keeps the chapters it had. The same goes for a
+        field Katari doesn't know, or a file it can't use, which the message names.
+      </p>
+      <p>To keep a note in the file, use a field whose name starts with <code>_</code>. Katari skips it.</p>
+    </Topic>
   </Task>
 </GuidePage>

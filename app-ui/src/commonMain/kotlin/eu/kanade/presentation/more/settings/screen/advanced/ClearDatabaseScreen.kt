@@ -37,6 +37,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -151,14 +152,12 @@ class ClearDatabaseScreen : Screen() {
         isSelected: Boolean,
         onClickSelect: () -> Unit,
     ) {
-        val sourceRows = LocalAppUiGraph.current.sourceRows
-        SettingsRow(
-            title = source.visualName,
-            subtitle = stringResource(MR.strings.clear_database_source_item_count, count),
-            leading = { sourceRows.Icon(source = source, size = LogoSize.Row, modifier = Modifier) },
-            trailing = { Checkbox(checked = isSelected, onCheckedChange = null) },
+        BaseSourceItem(
+            source = source,
+            detail = stringResource(MR.strings.clear_database_source_item_count, count),
             role = Role.Checkbox,
-            onClick = onClickSelect,
+            onClickItem = onClickSelect,
+            action = { Checkbox(checked = isSelected, onCheckedChange = null) },
         )
     }
 }

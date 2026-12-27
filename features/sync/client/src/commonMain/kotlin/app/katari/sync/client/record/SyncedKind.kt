@@ -7,36 +7,37 @@ import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.part.ViewerSettingPreferences
-import app.katari.sync.client.payload.UnknownFields
 import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.protocol.file.FileReference
+import app.katari.sync.records.RecordFormat
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.protobuf.ProtoBuf
 
 /**
  * One kind of synced record: its name and format version as the envelope carries them, its payload, which writes
  * capture it, and how a local row becomes its payload.
  *
- * [name] and the payload's field numbers are a compatibility boundary. A field is added under an unused number; a
- * field that changes meaning, or is removed, makes a new [version], which older apps hold without applying. A version
- * whose payload still decodes the older ones' records reads them from [oldestReadableVersion] on; the records this
- * device stored under them are read again from their rows ([app.katari.sync.client.outbox.OutboxDrain]), so what the
- * new version keeps or reads differently reaches the server.
+ * A record of a version older apps can't read is held there without being applied. The records this device stored under
+ * an older version it still reads are read again from their rows ([app.katari.sync.client.outbox.OutboxDrain]), so what
+ * the new version keeps or reads differently reaches the server.
  */
 abstract class SyncedKind<P : Any>(
-    val name: String,
-    val version: Int,
-    val serializer: KSerializer<P>,
+    name: String,
+    version: Int,
+    serializer: KSerializer<P>,
     /** What a record becomes once its local row is gone. */
     val absence: Absence,
-) {
+    oldestReadableVersion: Int = version,
+    groupOf: (P) -> String? = { null },
+) : RecordFormat<P>(name, version, serializer, oldestReadableVersion, groupOf) {
+    /** For a kind the server reads as well. */
+    constructor(
+        format: RecordFormat<P>,
+        absence: Absence,
+    ) : this(format.name, format.version, format.serializer, absence, format.oldestReadableVersion, format.groupOf)
+
     internal abstract val capture: List<CaptureTrigger>
-
-    internal open val oldestReadableVersion: Int get() = version
-
-    fun reads(version: Int): Boolean = version in oldestReadableVersion..this.version
 
     internal abstract suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<P>
 
@@ -80,7 +81,7 @@ abstract class SyncedKind<P : Any>(
 
     /**
      * [edits], made to a record before another device deleted it in favour of [replacement]
-     * ([app.katari.sync.client.payload.Tombstone.replacedBy]) as its row moved to that one's key, as edits of that one,
+     * ([app.katari.sync.records.payload.Tombstone.replacedBy]) as its row moved to that one's key, as edits of that one,
      * with the fields its key is computed from. Null for a kind whose records are only ever replaced by merging into
      * another row, whose edits go with the deletion.
      */
@@ -105,6 +106,12 @@ abstract class SyncedKind<P : Any>(
 
     /** The entry a record of this kind belongs to, so records of an entry another one replaced follow it there. */
     internal open fun entryKeyOf(payload: P): String? = null
+
+    /**
+     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to; null for any
+     * other. Without it such a record would sync whatever this device chose for its entry's part of the account.
+     */
+    internal open fun wholeOf(payload: P): RecordOfKind<*>? = null
 
     /** The data group whose switch this kind follows; null for one that always syncs, or follows something else. */
     internal open val dataGroup: DataGroup? = null
@@ -141,16 +148,6 @@ abstract class SyncedKind<P : Any>(
     internal open fun removed(previous: P, stamps: FieldStamps): P =
         throw UnsupportedOperationException("$name records are not memberships")
 
-    private val fieldNumbers: Set<Int> by lazy { UnknownFields.numbersOf(serializer.descriptor) }
-
-    fun decode(payload: ByteArray): P = ProtoBuf.decodeFromByteArray(serializer, payload)
-
-    /** [payload], followed by the fields of [previous] that this version doesn't know (see [UnknownFields]). */
-    fun encode(payload: P, previous: ByteArray?): ByteArray {
-        val known = ProtoBuf.encodeToByteArray(serializer, payload)
-        return if (previous == null) known else known + UnknownFields.of(previous, fieldNumbers)
-    }
-
     enum class Absence {
         /** Deleted, as a tombstone envelope. */
         TOMBSTONE,
@@ -165,3 +162,6 @@ abstract class SyncedKind<P : Any>(
 
 /** The record [key] as stored, with its [payload]. */
 class HeldRecord<P : Any>(val key: String, val payload: P)
+
+/** The record [key], one of [kind]. */
+internal class RecordOfKind<P : Any>(val kind: SyncedKind<P>, val key: String)

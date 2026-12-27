@@ -26,6 +26,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.BookDocumentRichTextRenderer
 import app.katari.entry.interactions.book.document.reader.BookDocumentSelectableText
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentChapterSelection
+import app.katari.entry.interactions.book.document.reader.LocalBookDocumentMeasuringOnly
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceDecoding
 import app.katari.entry.interactions.book.document.reader.input.secondaryClicks
 import app.katari.entry.interactions.book.document.reader.picture.BookDocumentPictureMenu
@@ -68,6 +69,7 @@ internal fun BookDocumentFigureRenderer(
     val resourceGeneration = resourceLoader?.generation?.collectAsState()?.value ?: 0
     var retryGeneration by remember(resourceId) { mutableIntStateOf(0) }
     val decoding = LocalBookDocumentResourceDecoding.current
+    val measuringOnly = LocalBookDocumentMeasuringOnly.current
     var viewing by remember(resourceId) { mutableStateOf(false) }
     var pictureMenu by remember(resourceId) { mutableStateOf<Offset?>(null) }
     val handOn = rememberBookDocumentPictureHandOn()
@@ -86,6 +88,7 @@ internal fun BookDocumentFigureRenderer(
             resourceGeneration,
             decoding,
         ) {
+            if (measuringOnly) return@produceState
             value = if (resourceLoader == null) {
                 Result.failure(IllegalStateException("Image resource unavailable"))
             } else {

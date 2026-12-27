@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
@@ -17,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
-import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -80,7 +79,7 @@ fun LoadingScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            progress?.let { LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = it) }
+            progress?.let { WavyProgressIndicator(progress = it) }
             action?.invoke()
         }
     }
@@ -88,19 +87,20 @@ fun LoadingScreen(
 
 /**
  * What a [LoadingScreen] waits for, such as the film being opened: its [picture], which gives up height for the words
- * under it in a low window, its title and a line about it.
+ * under it in a low window, its title and a line about it. Leave the picture out where what is being opened has none of
+ * its own, such as a chapter.
  */
 @Composable
 fun LoadingSubject(
     title: String,
     caption: String?,
-    picture: @Composable (Modifier) -> Unit,
+    picture: (@Composable (Modifier) -> Unit)? = null,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        picture(
+        picture?.invoke(
             Modifier
                 .weight(1f, fill = false)
                 .sizeIn(maxWidth = SubjectPictureMaxWidth, maxHeight = SubjectPictureMaxHeight),

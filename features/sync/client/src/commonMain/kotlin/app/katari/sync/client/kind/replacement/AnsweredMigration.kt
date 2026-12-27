@@ -1,8 +1,8 @@
 package app.katari.sync.client.kind.replacement
 
 import app.katari.sync.client.kind.entry.EntryPayload
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.MigrationLibraryFields
 
 /**

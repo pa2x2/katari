@@ -18,6 +18,13 @@ interface EntryMigrationFeature {
 
     fun prepareSelection(entries: List<Entry>): EntryMigrationSelectionResult
 
+    /**
+     * The merged entries that bring some of [entries] along when they migrate, by the id of the one brought along. A
+     * title the merged entry's source supplies, such as a season of a show, has no replacement of its own: migrated
+     * alone it would come back with the merged entry's next refresh.
+     */
+    suspend fun mergedEntriesBringing(entries: List<Entry>): Map<Long, Entry>
+
     suspend fun refreshTarget(intent: EntryMigrationTargetRefreshIntent): EntryMigrationTargetRefreshResult
 
     suspend fun reconcileOperation(

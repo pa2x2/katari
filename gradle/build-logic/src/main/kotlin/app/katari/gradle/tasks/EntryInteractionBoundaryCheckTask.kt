@@ -1147,6 +1147,9 @@ private class EntryInteractionBoundaryRules(
         private val EXHAUSTIVE_ENTRY_TYPE_MAPPING_ALLOWED_FILES = setOf(
             "features/entry-interactions/src/main/java/app/katari/entry/interactions/library/" +
                 "EntryLibraryUpdateNotificationRouting.kt",
+            // Where the local source keeps each type's titles, and which files there are chapters
+            "core/domain/src/main/java/tachiyomi/domain/storage/service/StorageFolders.kt",
+            "sources/source-local/src/main/java/tachiyomi/source/local/io/ChapterFiles.kt",
         )
 
         private val MEDIA_CACHE_MAINTENANCE_FORBIDDEN_TYPES = setOf(

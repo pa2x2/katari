@@ -6,6 +6,8 @@ import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
@@ -26,7 +28,12 @@ internal class ReaderPageSessionLoader(
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
     private val appScope: CoroutineScope,
 ) {
-    fun chapterLoader(context: PlatformContext, manga: Entry): ChapterLoader = ChapterLoader(
+    /** [arrivals] brings chapters here that aren't yet; without it they stay away. */
+    fun chapterLoader(
+        context: PlatformContext,
+        manga: Entry,
+        arrivals: ChapterArrivals?,
+    ): ChapterLoader = ChapterLoader(
         context = context,
         archives = archives,
         downloadManager = downloadManager,
@@ -38,6 +45,7 @@ internal class ReaderPageSessionLoader(
         pageStore = pageStore,
         pageAcquisition = pageAcquisition,
         appScope = appScope,
+        arrivals = arrivals,
     )
 
     suspend fun load(context: PlatformContext, entry: Entry, chapter: EntryChapter): ReaderChapter {
@@ -47,7 +55,8 @@ internal class ReaderPageSessionLoader(
         )
         readerChapter.ref()
         try {
-            chapterLoader(context, entry).loadChapter(readerChapter)
+            chapterLoader(context, entry, arrivals = null)
+                .loadChapter(readerChapter, ChapterDownloadConsent.NOT_ASKED)
             return readerChapter
         } catch (e: Throwable) {
             readerChapter.unref()

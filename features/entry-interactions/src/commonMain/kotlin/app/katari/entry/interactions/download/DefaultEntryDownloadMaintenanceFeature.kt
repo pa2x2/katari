@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.first
 import tachiyomi.domain.download.model.DownloadSharing
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 internal class DefaultEntryDownloadMaintenanceFeature(
     private val types: Set<EntryType>,
@@ -79,9 +78,9 @@ internal class DefaultEntryDownloadMaintenanceFeature(
         )
     }
 
-    /** Those of [entries] with downloads and how many each has, without local titles, whose files are the titles. */
+    /** Those of [entries] with downloads and how many each has. */
     private suspend fun downloadCounts(entries: List<Entry>): Map<Entry, Int> {
-        val counts = runtime.downloadCounts(entries.filter { it.source != LOCAL_SOURCE_ID })
+        val counts = runtime.downloadCounts(entries)
         return entries.associateWith { counts[it.id] ?: 0 }.filterValues { it > 0 }
     }
 
@@ -137,7 +136,7 @@ internal class DefaultEntryDownloadMaintenanceFeature(
         val queued = interaction.queueState.first()
             .flatMap(EntryDownloadQueueGroup::items)
             .filter { it.entryId in ownerIds }
-        if (queued.isNotEmpty()) interaction.cancelQueuedDownloads(queued)
+        if (queued.isNotEmpty()) runtime.cancelQueued(queued)
     }
 
     private fun inapplicable(type: EntryType): EntryDownloadMaintenanceResult {

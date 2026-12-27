@@ -4,6 +4,7 @@ import app.cash.sqldelight.async.coroutines.await
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.core.common.extensions.EMPTY
+import app.katari.localtitle.chapter.chapterPlace
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
@@ -15,13 +16,13 @@ import app.katari.sync.client.capture.CaptureTrigger.Rows
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.merge.fieldOfNewer
 import app.katari.sync.client.merge.latest
-import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.ChapterRow
+import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.joinedScanlators
@@ -40,6 +41,9 @@ import tachiyomi.domain.entry.model.joinedScanlators
  * chapter a refresh moved to another URL takes its record's marks to the record under its new key, which names the URL
  * it had ([ChapterPayload.renamedFrom]); the record under its old key is deleted in favour of it, so no device makes
  * the chapter again at that URL, and records naming the old key apply to the new one.
+ *
+ * A chapter of the local source has a row where its file is on the device or the account keeps it, which may be made
+ * after its record came, as [EntryKind]'s: marks no edit here touched are the record's until the row takes them in.
  */
 object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPayload.serializer(), Absence.KEEP) {
     override val capture = listOf(
@@ -101,26 +105,42 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             ?: return LocalRead.Missing
         val entryKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
         val key = reads.chapterKey(entryKey, row.url)
+        val isLocal = reads.isLocal(row.entry_id)
         val renamed = renamedFrom(reads, ref, key, entryKey)
         return LocalRead.Found(
             key = key,
             parents = listOf(RecordRef(EntryKind, EntryKind.ref(row.entry_id))),
             replaces = renamed?.key,
         ) { previous, stamps ->
+            fun field(number: Int, value: Boolean, held: Stamped<Boolean>?) =
+                if (isLocal) stamps.editedField(number, value, held) else stamps.field(number, value, held)
+
             val before = previous ?: renamed?.payload
-            payload(
+            val payload = payload(
                 row = row,
                 entryKey = entryKey,
-                read = stamps.field(3, row.read, before?.read),
-                bookmark = stamps.field(4, row.bookmark, before?.bookmark),
+                read = field(3, row.read, before?.read),
+                bookmark = field(4, row.bookmark, before?.bookmark),
                 previousDetails = before?.details,
                 previousHasMusic = before?.hasMusic,
                 previousPreviewShape = before?.previewShape,
                 previousAvailability = before?.availability,
                 renamedFrom = previous?.renamedFrom ?: renamed?.payload?.url,
             )
+            if (isLocal) payload.ofLocalSource(row, before) else payload
         }
     }
+
+    /**
+     * This record of the chapter [row] of the local source, without where this device keeps the chapter's still. When
+     * the chapter was found and that it was marked read stay as [previous] has them where the row, made since, doesn't
+     * know them yet.
+     */
+    private fun ChapterPayload.ofLocalSource(row: ChapterRow, previous: ChapterPayload?) = copy(
+        dateFetch = previous?.dateFetch?.takeIf { it > 0 } ?: dateFetch,
+        markedReadAt = if (read.value && !row.read) previous?.markedReadAt else markedReadAt,
+        details = details?.copy(previewUrl = null),
+    )
 
     /**
      * The record that holds the row [ref] under another URL of the same entry, [key] being the row's now: a refresh
@@ -257,6 +277,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                     queries.moveChapterProgress(entryId = entryId, oldUrl = renamedFrom, newUrl = payload.url)
                 }
             }
+        if (existing == null && !writes.hasFileOf(entryId, payload.url)) return ApplyOutcome.Applied(null)
         val written = details?.takeIf {
             existing == null || queries.chapterHoldsPlaceholderDetails(existing).awaitAsOne()
         }
@@ -333,6 +354,13 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         if (payload.isMarkedRead) queries.markChapterRead(chapterId) else queries.unmarkChapterRead(chapterId)
         queries.noteNewChapter(dateFetch = payload.dateFetch, entryId = entryId)
         return ApplyOutcome.Applied(ref(chapterId))
+    }
+
+    /** Whether the chapter at [url] can be read here: always, but for one of a local title the account doesn't keep. */
+    private suspend fun LocalWrites.hasFileOf(entryId: Long, url: String): Boolean {
+        val title = localTitle(entryId) ?: return true
+        val path = title.entryType?.let { chapterPlace(it, url) }?.path ?: return false
+        return database.sync_local_sourceQueries.fileExists(title.type, title.folder, path).awaitAsOne()
     }
 
     override fun entryKeyOf(payload: ChapterPayload) = payload.entryKey

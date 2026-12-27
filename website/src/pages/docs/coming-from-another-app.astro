@@ -14,12 +14,9 @@ const shots = (screen: string, alt: string) => ({
 });
 ---
 
-<GuidePage
-  manual="docs"
-  slug="coming-from-another-app"
-  lead="Your library, reading progress, categories and settings can come with you from Mihon, Aniyomi, LNReader and the apps built on them. The other app stays as it is."
->
+<GuidePage manual="docs" slug="coming-from-another-app">
   <Task id="make-backup" title="Make a backup in the other app">
+    <p>Katari takes backups from these apps. The other app stays as it is.</p>
     <table class="terms">
       <thead>
         <tr><th>App</th> <th>Where to create the backup</th></tr>
@@ -94,8 +91,8 @@ const shots = (screen: string, alt: string) => ({
 
   <Task id="extensions" title="Install your extensions again">
     <p>
-      The other app's extension stores come over with the backup. After the restore, the Library offers to install the extensions your titles
-      need. If you restored during setup, its last page offers it too.
+      The other app's extension stores come over with the backup, so after the restore you can
+      <a href="/docs/extension-stores/#needed">install what your library needs</a>. If you restored during setup, its last page offers it too.
     </p>
     <PlatformAnswers>
       <p slot="android">

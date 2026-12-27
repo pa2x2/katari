@@ -4,9 +4,11 @@ import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.book.content.BookMaterializationCache
 import app.katari.entry.interactions.book.content.BookMaterializationStore
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCache
+import app.katari.entry.interactions.book.document.preparation.bookfile.BookFilePreparer
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
-import app.katari.entry.interactions.book.format.epub.preparation.EpubBookPreparer
+import app.katari.entry.interactions.book.format.epub.preparation.EpubBookFormat
 import app.katari.entry.interactions.book.format.html.prosechapter.preparation.HtmlProseChapterPreparer
+import app.katari.entry.interactions.book.format.pdf.preparation.PdfBookFormat
 import app.katari.entry.interactions.book.preparation.BookContentPreparerRegistry
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -47,7 +49,8 @@ object BookPreparationBindings {
     ): BookContentPreparerRegistry = BookContentPreparerRegistry(
         preparers = listOf(
             HtmlProseChapterPreparer(),
-            EpubBookPreparer(preparedDocumentCache, resourceGatewayFactory),
+            BookFilePreparer(EpubBookFormat(), preparedDocumentCache, resourceGatewayFactory),
+            BookFilePreparer(PdfBookFormat(), preparedDocumentCache),
         ),
     )
 }

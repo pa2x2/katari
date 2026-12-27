@@ -3,8 +3,12 @@ package app.katari.sync.client.part
 /**
  * The data a device can choose not to sync, each a set of record kinds. Library and reading progress have none: every
  * other record belongs to a title, so they always sync.
+ *
+ * A group is synced until the person turns it off, unless it is [offAtFirst]. Devices store their choices by these
+ * names and tell them to the account, whose server reads [LOCAL_SOURCE]
+ * ([app.katari.sync.records.devicechoice.PublishedChoices.syncsLocalSource]), so a name never changes.
  */
-enum class DataGroup {
+enum class DataGroup(val offAtFirst: Boolean = false) {
     HISTORY,
     STATISTICS,
 
@@ -25,4 +29,10 @@ enum class DataGroup {
 
     /** Categories, what is in them, and the settings that name them. */
     CATEGORIES,
+
+    /**
+     * The titles of the local source, with everything recorded of them. Off until turned on: it sends whole files, and
+     * without the group a local title is this device's own.
+     */
+    LOCAL_SOURCE(offAtFirst = true),
 }

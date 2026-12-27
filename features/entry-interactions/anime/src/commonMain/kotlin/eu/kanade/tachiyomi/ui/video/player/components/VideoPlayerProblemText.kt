@@ -43,7 +43,7 @@ internal fun problemExplanation(
     missing: MissingSourceFix? = null,
 ): String {
     val fix = problem.fix
-    val inSourceWords = (fix as? SourceFix.Settings)?.message
+    val inSourceWords = (fix as? SourceFix.Settings)?.message ?: problem.sourceMessage
     return when {
         missing != null -> missing.message
         fix is SourceFix.SignIn -> stringResource(MR.strings.anime_problem_sign_in_explanation)
@@ -59,7 +59,7 @@ internal fun problemExplanation(
             }
         action is VideoProblemAction.OpenEntry -> stringResource(MR.strings.anime_problem_not_found_episode_list)
         fix is SourceFix.Settings -> stringResource(MR.strings.anime_problem_torrent_only_source_settings)
-        else -> stringResource(problem.cause.explanation)
+        else -> stringResource(problem.explanation)
     }
 }
 

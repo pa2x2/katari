@@ -15,4 +15,11 @@ internal fun byteSizeText(bytes: Long): String {
     return "$number ${UNITS[unit]}"
 }
 
+/** "41 of 50 GB used", or "900 MB of 50 GB used" when the two aren't in the same unit. */
+internal fun usedOfLimitText(usedBytes: Long, limitBytes: Long): String {
+    val used = byteSizeText(usedBytes)
+    val limit = byteSizeText(limitBytes)
+    return "${used.removeSuffix(" ${limit.substringAfterLast(' ')}")} of $limit used"
+}
+
 private val UNITS = listOf("B", "kB", "MB", "GB", "TB")

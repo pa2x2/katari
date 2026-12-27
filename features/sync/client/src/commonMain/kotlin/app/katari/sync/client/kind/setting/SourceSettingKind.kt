@@ -4,7 +4,6 @@ import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.ChoiceSet
@@ -15,6 +14,7 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.client.setting.value.SettingValue
+import app.katari.sync.records.RecordKeys
 
 /**
  * Settings sources keep for a profile, one record per key, keyed by profile uuid, the source's own ID and the key.

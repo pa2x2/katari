@@ -40,20 +40,13 @@ SELECT max(occurred_at) AS occurred_at
 FROM activity_completion_events
 WHERE entry_id IN :entryIds;
 
-entryFirstActivityDate:
-SELECT min(SEG.local_date) AS local_date
-FROM activity_segments SEG
-JOIN activity_sessions SES ON SES.session_id = SEG.session_id
-WHERE SES.entry_id IN :entryIds;
-
-entryMonthlyDurations:
-SELECT substr(SEG.local_date, 1, 7) AS month, CAST(sum(SEG.duration) AS INTEGER) AS duration
+entryDailyDurations:
+SELECT SEG.local_date, CAST(sum(SEG.duration) AS INTEGER) AS duration
 FROM activity_segments SEG
 JOIN activity_sessions SES ON SES.session_id = SEG.session_id
 WHERE SES.entry_id IN :entryIds
-AND SEG.local_date >= :startLocalDate
-GROUP BY month
-ORDER BY month;
+GROUP BY SEG.local_date
+ORDER BY SEG.local_date;
 
 entryChapterDurations:
 SELECT C._id, C.read, H.time_read

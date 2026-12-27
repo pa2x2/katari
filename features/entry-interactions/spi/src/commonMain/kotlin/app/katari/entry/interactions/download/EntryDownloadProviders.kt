@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.download
 
 import app.katari.core.platform.PlatformContext
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -90,6 +91,7 @@ interface EntryDownloadProcessor {
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
     fun getStatus(
+        entryType: EntryType,
         chapterId: Long,
         chapterName: String,
         chapterScanlator: String?,
@@ -101,12 +103,28 @@ interface EntryDownloadProcessor {
     /** Returns the status of each of [chapters] of [entry] by chapter id, looking up the queue and downloads once. */
     fun getStatuses(entry: Entry, chapters: List<EntryChapter>): Map<Long, EntryDownloadStatus> {
         return chapters.associate { chapter ->
-            chapter.id to getStatus(chapter.id, chapter.name, chapter.scanlator, chapter.url, entry.title, entry.source)
+            chapter.id to getStatus(
+                entryType = entry.type,
+                chapterId = chapter.id,
+                chapterName = chapter.name,
+                chapterScanlator = chapter.scanlator,
+                chapterUrl = chapter.url,
+                entryTitle = entry.title,
+                sourceId = entry.source,
+            )
         }
     }
 
     fun cancelQueuedDownload(chapterId: Long): EntryDownloadStatus?
 }
+
+/**
+ * Downloads the entries of one source, of whatever type, in place of the processors of their types: for a source whose
+ * files don't come from where it lists them.
+ */
+interface EntrySourceDownloadProcessor :
+    EntryDownloadProcessor,
+    EntryBulkDownloadCandidateProcessor
 
 interface EntryDownloadOptionsProcessor {
     suspend fun downloadWithOptions(

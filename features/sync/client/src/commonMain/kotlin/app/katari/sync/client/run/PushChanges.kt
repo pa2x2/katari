@@ -36,10 +36,12 @@ class PushChanges(
     private val incoming: IncomingRecords,
 ) {
     /**
-     * Pushes everything once. Returns whether the server refused some change as stale: another device changed the
-     * record since, so the server's copy is merged and the merged record goes with the next push. The copy comes with
-     * the refusal, merged here at once, as no pull may bring it: a deletion marker before the device's position, or
-     * one a pull leaving deletions out skipped. A server that predates that leaves it to the pull that follows.
+     * Pushes everything once and returns what it had to leave.
+     *
+     * A change the server refuses as stale is one to a record another device changed since, so the server's copy is
+     * merged and the merged record goes with the next push. The copy comes with the refusal, merged here at once, as no
+     * pull may bring it: a deletion marker before the device's position, or one a pull leaving deletions out skipped. A
+     * server that predates that leaves it to the pull that follows.
      *
      * A refusal naming no server copy (sequence 0) means the record's last copy was a deletion the server since
      * dropped. On the first push the deletion may not have reached this device yet, which the pull that follows
@@ -54,8 +56,9 @@ class PushChanges(
         afterPull: Boolean,
         onFiles: (done: Long, total: Long) -> Unit = { _, _ -> },
         onTaken: (Int) -> Unit = {},
-    ): Boolean = coroutineScope {
+    ): Left = coroutineScope {
         var stale = false
+        var waitsForFiles = false
         // What an answer leaves for the database is done while the next push is on its way, which a first upload
         // otherwise waits on for an eighth of its time; the answer after waits for it, so answers settle in order.
         var settling: Job? = null
@@ -85,7 +88,9 @@ class PushChanges(
                         settled += count
                         onFiles(settled, files.size.toLong())
                     }
-                    push(naming.filter { it.files.none(waiting::contains) })
+                    val ready = naming.filter { it.files.none(waiting::contains) }
+                    if (ready.size < naming.size) waitsForFiles = true
+                    push(ready)
                 }
                 last = page[chunk.lastIndex]
             }
@@ -93,8 +98,15 @@ class PushChanges(
             // A push that failed still leaves the one before it marked taken, so it isn't sent again
             settling?.join()
         }
-        stale
+        Left(stale, waitsForFiles)
     }
+
+    /**
+     * What a push couldn't send: changes refused as [stale], and changes whose files the server doesn't have yet
+     * ([waitsForFiles]). Changes recorded while it went on, as those of local titles are, belong to the run asked for
+     * with them.
+     */
+    class Left(val stale: Boolean, val waitsForFiles: Boolean)
 
     /**
      * These changes through the last of the first kind with one naming a file. Records naming files are pushed after

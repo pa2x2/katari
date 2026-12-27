@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import eu.kanade.tachiyomi.source.media.copy
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
+import eu.kanade.tachiyomi.ui.video.player.tracks.subtitleLanguageName
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
@@ -259,9 +260,7 @@ internal fun externalSubtitleOptions(subtitles: List<VideoSubtitle>): List<Video
             add(
                 VideoPlayerSubtitleOption(
                     key = subtitleChoiceKey(subtitle),
-                    label = subtitle.label.ifBlank {
-                        subtitle.language?.takeIf(String::isNotBlank) ?: "Subtitle"
-                    },
+                    label = subtitle.label.ifBlank { subtitleLanguageName(subtitle.language) },
                     selection = VideoPlayerSubtitleSelection.External(subtitle),
                     added = subtitle.isAdded,
                 ),

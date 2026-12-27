@@ -9,6 +9,9 @@ import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.handoff.EntryHandOff
+import app.katari.sync.client.localsource.LocalTitleUpkeep
+import app.katari.sync.client.localsource.send.LocalSendingProgress
+import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.run.SyncOutcome
@@ -23,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -59,6 +63,7 @@ import kotlin.time.Duration.Companion.minutes
  *   progress and goes on when the app leaves the front.
  * - A run that left work, or couldn't read the device's token ([SyncOutcome.leavesWork]): the platform's retry work
  *   ([SyncBackgroundWork.retry]), which backs off while runs keep leaving it.
+ * - Files of local titles, beside the runs while the device syncs them ([LocalTitleUpkeep]).
  * - Syncing stopped in a way the server may end, such as a disabled account or a protocol version mismatch
  *   ([app.katari.sync.client.connection.SyncStop.checksAgain]): a run once a day while the app is open, besides the
  *   one each time it comes to the front.
@@ -83,6 +88,8 @@ class SyncTriggers(
     private val fileRule: FileTransferRule,
     private val deviceList: DeviceListFollowing,
     private val disconnection: Disconnection,
+    private val localTitles: LocalTitleUpkeep,
+    private val localProgress: LocalSendingProgress,
     private val network: NetworkConnectivity,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -101,6 +108,8 @@ class SyncTriggers(
         scope.launch { live.wanted(listening).collectLatest { wanted -> if (wanted) live.listen() } }
         scope.launch { syncing.collectLatest { syncs -> if (syncs) sendLocalEdits() } }
         scope.launch { syncing.collectLatest { syncs -> if (syncs) deviceList.follow() } }
+        scope.launch { movesLocalTitles().collectLatest { moves -> if (moves) moveLocalTitles() } }
+        scope.launch { movesLocalTitles().collect { moves -> if (!moves) work.dropLocalTitles() } }
         scope.launch {
             connection.states().map { state -> state.stage.takeIf { state.syncs && it.movesLibrary } }
                 .distinctUntilChanged { old, new -> (old == null) == (new == null) }
@@ -164,6 +173,23 @@ class SyncTriggers(
                 .distinctUntilChanged()
                 .collect { networkBack -> if (networkBack) runs.request(SyncRequest()) }
         }
+    }
+
+    private fun movesLocalTitles(): Flow<Boolean> = combine(
+        connection.states(),
+        preferences.paused.changes(),
+        preferences.choicesChanges(),
+    ) { state, paused, choices ->
+        state.syncs && state.stage == SyncStage.READY && state.stopped == null && !paused &&
+            choices.syncs(DataGroup.LOCAL_SOURCE)
+    }.distinctUntilChanged()
+
+    private suspend fun moveLocalTitles() = coroutineScope {
+        launch { localTitles.follow() }
+        localProgress.changes()
+            .map { it.totalBytes - it.sentBytes > LONG_SENDING }
+            .distinctUntilChanged()
+            .collect { takesLong -> if (takesLong) work.sendLocalTitles() }
     }
 
     /** Ends what [start] started and waits for it, as a test device does before its database closes. */
@@ -240,5 +266,10 @@ class SyncTriggers(
 
     private suspend fun entryResumeContinues(): Long? = handler.await {
         sync_hand_offQueries.lastReadEntry(profileStore.currentProfileId).awaitAsOneOrNull()
+    }
+
+    private companion object {
+        /** In bytes; what is left of less is sent before a notification of it could be read. */
+        const val LONG_SENDING = 50L * 1024 * 1024
     }
 }

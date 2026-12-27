@@ -48,6 +48,20 @@ internal suspend fun EntryMergeProfileHost.lockingRoot(
     return target.takeIf { it.mergedBySource && entryId in sourceListing(it.id) }
 }
 
+/** The merged entries whose sources locked those of [entryIds] into their merges, by the locked entry's id. */
+internal suspend fun EntryMergeProfileHost.lockingRoots(entryIds: Set<Long>): Map<Long, Entry> {
+    val held = memberships()
+        .filter { membership -> membership.orderedEntryIds.any { it in entryIds && it != membership.targetEntryId } }
+        .associateBy(EntryMergeMembershipSnapshot::targetEntryId)
+    val roots = entries(held.keys.toList()).filter(Entry::mergedBySource)
+    return buildMap {
+        roots.forEach { root ->
+            val memberIds = held.getValue(root.id).orderedEntryIds
+            sourceListing(root.id).filter { it in entryIds && it in memberIds }.forEach { put(it, root) }
+        }
+    }
+}
+
 /**
  * The order of a source group's merge after its source listed [listed]: the root first, members a user added where
  * they were, [unlinked] members gone, and the [claimed] members in source order in the places locked members hold. A

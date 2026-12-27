@@ -30,7 +30,9 @@ kotlin {
                 api(libs.kotlinx.coroutines.core)
 
                 implementation(projects.core.common)
+                implementation(projects.core.image)
                 implementation(projects.core.metro)
+                implementation(projects.core.pdf)
                 implementation(projects.core.platform)
                 implementation(projects.features.entryUi)
                 implementation(projects.features.entryViewerChromeUi)
@@ -40,6 +42,7 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.features.language.api)
                 implementation(projects.core.presentationCore)
+                implementation(projects.sources.sourceLocal)
                 // The automatic translation setting asks the translation host whether an engine is ready.
                 implementation(projects.features.translation.api)
                 implementation(projects.features.translation.ui)

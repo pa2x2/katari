@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.download
 
+import app.katari.core.common.chapter.chapterVolume
 import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -10,7 +11,6 @@ import tachiyomi.core.metadata.comicinfo.toComicInfoManga
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.chapterSourceNumber
-import tachiyomi.domain.entry.model.chapterVolume
 
 internal fun createComicInfo(
     entry: Entry,

@@ -65,7 +65,7 @@ jobs:
           fi
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
-      # Emulation runs the Dockerfile's one RUN step for arm64.
+      # Emulation runs the Dockerfile's RUN steps for arm64.
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 

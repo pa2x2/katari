@@ -22,7 +22,7 @@ fun chapterWorkActions(
     downloadState: EntryDownloadState,
     status: EntryChapterWorkStatus?,
 ): List<ChapterWorkAction> {
-    val downloaded = downloadState == EntryDownloadState.DOWNLOADED
+    val downloaded = downloadState.isOnDevice
     val downloading = downloadState == EntryDownloadState.QUEUE || downloadState == EntryDownloadState.DOWNLOADING
     return when (status) {
         null, EntryChapterWorkStatus.Done -> when {

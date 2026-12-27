@@ -8,11 +8,7 @@ import Topic from "../../guide/Topic.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="image-enhancement"
-  lead="Make blurry or small comic pages sharper, on your device or with a computer of your own."
->
+<GuidePage manual="docs" slug="image-enhancement">
   <Task
     id="series"
     title="Sharpen a series' pages"
@@ -47,10 +43,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     shot={{ image: plannedCapture("image-enhancement-settings.png"), alt: "Settings for upscaling, the scaling filter and sharpening of pages in the reader", caption: "Image enhancement" }}
   >
     <p>
-      Set <strong>Upscaling</strong> under <strong>Pages in the reader</strong> in <Path>Settings › Image enhancement</Path>. The scaling
-      filter and sharpening for every series are there too.
+      Set <strong>Upscaling</strong> under <strong>Pages in the reader</strong> in <Path>Settings › Image enhancement</Path>. The rest of what
+      you can change in the reader is there too. Series where you picked something yourself stay as they are.
     </p>
-    <p>A series you changed in the reader keeps its own choice.</p>
   </Task>
 
   <Task id="wrong-pages" title="Pages come out wrong, or Katari closes while upscaling">
@@ -86,34 +81,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <Path>More › Queues</Path> shows the work under <strong>Enhancements</strong>. A small mark in the chapter list shows which chapters are
       done. To free the space again, use <strong>Delete enhanced pages</strong>.
     </p>
-
-    <Topic id="auto-enhance" title="Upscale new chapters automatically">
-      <p>These are under <Path>Settings › Downloads › Auto-enhance</Path>. They cover chapters you have downloaded, in series that upscale.</p>
-      <Options>
-        <Option name="Enhance new items" first="Off">
-          Enhances the new chapters Katari downloads. Turn on <strong>Download new items</strong> too.
-        </Option>
-        <Option name="Enhance ahead while viewing" first="Off">Enhances the next 2 to 10 unread chapters while you read, in series whose new chapters are enhanced.</Option>
-        <Option name="Only while charging" first="Off">Waits for the charger.</Option>
-        <Option name="Only on Wi-Fi" first="On">
-          Holds back upscaling on a server until you are on Wi-Fi. On Linux it is called Only on unmetered network.
-        </Option>
-      </Options>
-    </Topic>
-
-    <Topic id="one-series" title="Choose for one series">
-      <ol>
-        <li>Open the updates button on the series' page.</li>
-        <li>
-          Under <strong>When it gets new chapters</strong>, set <strong>Enhance new chapters</strong> to <strong>Always</strong> or
-          <strong>Never</strong>.
-        </li>
-      </ol>
-      <p>
-        <strong>Library</strong> follows <strong>Enhance new items</strong>. <strong>Always</strong> also turns on
-        downloading new chapters for the series. You can't change the choice while the series' upscaling is off.
-      </p>
-    </Topic>
+    <p>New chapters can be <a href="/docs/downloads/#work-on-new">enhanced as they are downloaded</a>.</p>
   </Task>
 
   <Task id="your-upscalers" title="Add your own models">
@@ -132,16 +100,8 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
     <Topic id="models-elsewhere" title="Use a model on your other devices">
       <p>
-        With sync, the model comes to your other devices unless <strong>Upscaling models</strong> is off in
-        <a href="/docs/choosing-what-syncs/#kinds">what syncs</a>. Without sync, add the file on each device. A device that doesn't have the
+        <a href="/docs/sync/#what-syncs">Sync</a> brings it to them. Without sync, add the file on each device. One that doesn't have the
         model shows the series' pages as they are.
-      </p>
-    </Topic>
-
-    <Topic id="delete-models" title="Free the space models take">
-      <p>
-        <strong>Downloaded models</strong>, in <Path>Settings › Image enhancement</Path>, lists each with its size. Delete the ones you don't
-        use.
       </p>
     </Topic>
   </Task>

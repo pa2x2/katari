@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.LocalSnackbarShowing
@@ -45,7 +46,8 @@ fun FloatingNote(text: String, modifier: Modifier = Modifier, icon: ImageVector?
 private fun NoteSurface(text: String, icon: ImageVector?) {
     Surface(
         container = SurfaceContainer.SecondaryContainer,
-        shape = KatariTheme.shapes.full,
+        // A pill's corners grow with its height and would cut into text of several lines
+        shape = KatariTheme.shapes.large,
         shadow = true,
     ) {
         Row(
@@ -54,7 +56,10 @@ private fun NoteSurface(text: String, icon: ImageVector?) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall)) }
-            Text(text = text, role = TextRole.Label)
+            Text(text = text, role = TextRole.Label, maxLines = MAX_LINES, overflow = TextOverflow.Ellipsis)
         }
     }
 }
+
+// Enough for a sentence in large text, while a long title doesn't cover the list behind the note
+private const val MAX_LINES = 3

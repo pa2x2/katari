@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
@@ -204,7 +205,10 @@ internal fun UnifiedUpdatesUiItem(
                 },
             )
         },
-        trailing = if (update is UpdateItem.EntryUpdate && !selectionMode && item.downloadAvailable) {
+        trailing = if (
+            update is UpdateItem.EntryUpdate && !selectionMode && item.downloadAvailable &&
+            item.downloadStateProvider() != EntryDownloadState.KEPT
+        ) {
             {
                 EntryChapterDownloadIndicator(
                     enabled = true,

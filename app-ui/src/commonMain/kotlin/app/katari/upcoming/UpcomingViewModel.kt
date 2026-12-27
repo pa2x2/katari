@@ -3,6 +3,7 @@ package app.katari.upcoming
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapIndexedNotNull
 import androidx.lifecycle.ViewModel
+import app.katari.core.common.entry.EntryStatus
 import app.katari.domain.upcoming.UpcomingRelease
 import app.katari.domain.upcoming.upcomingReleases
 import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
@@ -46,7 +47,6 @@ import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.model.LibraryItem

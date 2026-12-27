@@ -1,6 +1,7 @@
 package app.katari.sync.server.web
 
 import app.katari.sync.server.TestServer
+import app.katari.sync.server.backup.BackupOutcome
 import app.katari.sync.server.device.AuthenticationOutcome
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
@@ -11,9 +12,13 @@ import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parameters
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -52,7 +57,8 @@ class WebAccessTest {
             val kirylDevice = server.device(ids.kiryl)
             val kiryl = browser().apply { signIn("kiryl", KIRYL_PASSWORD) }
             val annasToken = browser().apply { signIn("anna", ANNA_PASSWORD) }.formToken("/account")
-            val backup = checkNotNull(server.services.backups.upload(ids.kiryl, ByteReadChannel("a backup")))
+            val uploaded = server.services.backups.upload(ids.kiryl, ByteReadChannel("a backup"))
+            val backup = (uploaded as BackupOutcome.Added).backup
             val before = server.accountState()
             val deviceId = kirylDevice.device.id.value
             val actions = adminActions(ids) + listOf(
@@ -71,7 +77,12 @@ class WebAccessTest {
                     response.bodyAsText() shouldNotContain "Invite ready"
                 }
             }
-            listOf(null, annasToken).forEach { kiryl.uploadBackup(it).status shouldBe HttpStatusCode.Forbidden }
+            listOf(null, annasToken).forEach { token ->
+                kiryl.uploadBackup(token).status shouldBe HttpStatusCode.Forbidden
+                kiryl.scripted("/local-source/save", token).status shouldBe HttpStatusCode.Forbidden
+                val upload = "/local-source/uploads/${"0".repeat(32)}?offset=0&size=2"
+                kiryl.scripted(upload, token, HttpMethod.Put).status shouldBe HttpStatusCode.Forbidden
+            }
             val signIn = mapOf("username" to "anna", "password" to ANNA_PASSWORD)
             browser().post("/sign-in", token = null, signIn).headers["Set-Cookie"].orEmpty() shouldNotContain "session"
 
@@ -105,6 +116,8 @@ class WebAccessTest {
             "/invites/new",
             "/accounts/${ids.kiryl}",
             "/accounts/${ids.kiryl}/activity",
+            "/local-source/import",
+            "/local-source/import/progress",
         )
 
     private fun adminActions(ids: Accounts): List<Pair<String, Map<String, String>>> = listOf(
@@ -117,6 +130,8 @@ class WebAccessTest {
         "/accounts/${ids.anna}/admin" to mapOf("admin" to "true"),
         "/accounts/${ids.kiryl}/disabled" to mapOf("disabled" to "true"),
         "/accounts/${ids.kiryl}/delete" to mapOf("username" to "kiryl"),
+        "/local-source/import" to emptyMap(),
+        "/local-source/import/stop" to emptyMap(),
     )
 
     /** Everything an action could change, password hashes included. */
@@ -144,6 +159,14 @@ class WebAccessTest {
             fields.forEach { (name, value) -> append(name, value) }
         },
     )
+
+    /** As the script of the page that adds titles sends things, with the token in a header. */
+    private suspend fun HttpClient.scripted(path: String, token: String?, method: HttpMethod = HttpMethod.Post) =
+        request(path) {
+            this.method = method
+            token?.let { header("X-Form-Token", it) }
+            setBody("{}")
+        }
 
     private suspend fun HttpClient.uploadBackup(token: String?) = submitFormWithBinaryData(
         "/account/backups" + token?.let { "?form_token=$it" }.orEmpty(),

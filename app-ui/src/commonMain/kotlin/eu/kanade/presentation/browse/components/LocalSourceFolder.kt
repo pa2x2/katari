@@ -19,7 +19,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.source.local.io.LocalFolderContents
 
-/** What Local source's folder holds, read again each time [loading] ends; null until it is first known. */
+/** What Local source's folders hold, read again each time [loading] ends; null until it is first known. */
 @Composable
 fun rememberLocalFolderContents(loading: Boolean): LocalFolderContents? {
     val fileSystem = LocalAppUiGraph.current.localSourceFileSystem
@@ -28,6 +28,11 @@ fun rememberLocalFolderContents(loading: Boolean): LocalFolderContents? {
     }
     return contents
 }
+
+/** Whether there is no title to list: none in the folders ([this]), and none on the sync server. */
+@Composable
+fun LocalFolderContents.hasNoTitles(): Boolean =
+    titleDirectories.isEmpty() && LocalAppUiGraph.current.localTitlePlaces.titles.isEmpty()
 
 /** Opens the website's page on how Local source's files have to be arranged. */
 @Composable
@@ -43,7 +48,7 @@ fun localSourceGuideAction() = EmptyScreenAction(
     onClick = localSourceGuide(),
 )
 
-/** Stands in for Local source's list while its folder holds no series, and says where they go. */
+/** Stands in for Local source's list while its folders hold no titles, and says where they go. */
 @Composable
 fun LocalFolderEmpty(modifier: Modifier = Modifier) {
     EmptyScreen(
@@ -53,7 +58,7 @@ fun LocalFolderEmpty(modifier: Modifier = Modifier) {
     )
 }
 
-/** Tells that [count] files beside the series' folders aren't listed. */
+/** Tells that [count] files beside the titles' folders aren't listed. */
 @Composable
 fun LooseLocalFilesNotice(count: Int) {
     NoticeCard(

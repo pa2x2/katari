@@ -1,5 +1,7 @@
 package tachiyomi.domain.entry.model
 
+import app.katari.core.common.chapter.chapterVolume
+
 /** What heads a chapter group: the title its source gave it, or its volume, which the app words in its own language. */
 sealed interface ChapterGroupTitle {
 

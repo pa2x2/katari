@@ -336,6 +336,8 @@ fun EntryScreen(
                 onClickRefresh = onRefresh,
                 onClickMigrate = onMigrateClicked,
                 onClickEditNotes = onEditNotesClicked,
+                // A merged entry is several titles, each kept where it was chosen on its own screen
+                localTitle = sync.localTitle.takeUnless { state.isMerged },
                 entryType = state.entry.type,
                 actionModeCounter = selectedChapterCount,
                 onCancelActionMode = { onAllChapterSelected(false) },
@@ -382,9 +384,7 @@ fun EntryScreen(
                     target = state.continueTargetChapter,
                     readingMemberId = state.readingMemberId,
                     memberIds = state.memberIds,
-                    readMemberIds = state.readMemberIds,
                     memberNameById = state.memberNameById,
-                    memberTitleById = state.memberTitleById,
                 ),
             )
         },
@@ -507,7 +507,7 @@ fun EntryScreen(
                             key = EntryScreenItem.LOCAL_NO_CHAPTERS,
                             contentType = EntryScreenItem.LOCAL_NO_CHAPTERS,
                         ) {
-                            LocalChaptersMissing()
+                            LocalChaptersMissing(state.entry.type)
                         }
                     }
                     entryChapterRows(

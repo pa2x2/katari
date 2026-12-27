@@ -1,0 +1,44 @@
+-- Keep accounts.stored_bytes right. An upload checks it against the account's limit, and adding up all the account holds
+-- would take longer with each file.
+CREATE TRIGGER records_stored AFTER INSERT ON records
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + length(new.payload) WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER records_replaced AFTER UPDATE OF payload ON records
+WHEN length(new.payload) != length(old.payload)
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + length(new.payload) - length(old.payload)
+    WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER records_dropped AFTER DELETE ON records
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - length(old.payload) WHERE _id = old.account_id;
+END;
+
+CREATE TRIGGER files_stored AFTER INSERT ON stored_files
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER files_replaced AFTER UPDATE OF size ON stored_files
+WHEN new.size != old.size
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size - old.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER files_dropped AFTER DELETE ON stored_files
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - old.size WHERE _id = old.account_id;
+END;
+
+CREATE TRIGGER backups_stored AFTER INSERT ON backups
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes + new.size WHERE _id = new.account_id;
+END;
+
+CREATE TRIGGER backups_dropped AFTER DELETE ON backups
+BEGIN
+    UPDATE accounts SET stored_bytes = stored_bytes - old.size WHERE _id = old.account_id;
+END;

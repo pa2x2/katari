@@ -42,6 +42,12 @@ internal class SqliteAccountStore(private val database: SyncServerDatabase) : Ac
         queries.setAdmin(isAdmin = admin, id = id)
     }
 
+    override fun setStorageLimit(id: Long, bytes: Long?) {
+        queries.setStorageLimit(bytes = bytes, id = id)
+    }
+
+    override fun storageLeft(id: Long): Long? = summaries.storageLeft(id).executeAsOneOrNull()?.bytes
+
     override fun countEnabledAdmins(): Long = queries.countEnabledAdmins().executeAsOne()
 
     override fun delete(id: Long) {

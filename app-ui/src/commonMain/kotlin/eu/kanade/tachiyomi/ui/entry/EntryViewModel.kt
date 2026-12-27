@@ -796,6 +796,8 @@ class EntryViewModel(
                     EntryDownloadState.DOWNLOADING,
                     -> ChapterDownloadAction.CANCEL
                     EntryDownloadState.DOWNLOADED -> ChapterDownloadAction.DELETE
+                    // Its row offers no such swipe
+                    EntryDownloadState.KEPT -> return
                 }
                 downloads.runChapterActions(
                     items = listOf(chapterItem),
@@ -1121,10 +1123,6 @@ class EntryViewModel(
             /** Whether the user can pick how this merge's titles relate: a merge its source supplies holds parts. */
             val canChooseMergeKind: Boolean
                 get() = memberIds.size > 1 && entry.canChooseMergeKind
-
-            /** The members with a chapter read, which a merge of parts has started. */
-            val readMemberIds: Set<Long>
-                get() = chapters.filter { it.chapter.read }.mapTo(hashSetOf()) { it.chapter.entryId }
 
             /** Each member's source, or its own title when every member comes from one source. */
             val memberNameById: Map<Long, String>

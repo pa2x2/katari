@@ -552,6 +552,7 @@ class EntryRepositoryImpl(
         entry: Entry,
         profileId: Long,
         updateTitle: Boolean,
+        sortBySource: Boolean,
     ): Entry? {
         return handler.await(inTransaction = true) {
             entriesQueries.updateFromSourceSync(
@@ -586,6 +587,8 @@ class EntryRepositoryImpl(
                 calculateInterval = entry.fetchInterval.toLong(),
                 memo = entry.memo,
                 mergedBySource = entry.mergedBySource,
+                // The source order is the sort whose bits are all unset
+                clearedChapterFlags = if (sortBySource) Entry.CHAPTER_SORTING_MASK else 0L,
                 entryId = entry.id,
                 profileId = profileId,
                 mapper = EntryMapper::mapEntry,

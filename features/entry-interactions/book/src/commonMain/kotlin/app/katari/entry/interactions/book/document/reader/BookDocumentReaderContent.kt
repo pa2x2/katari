@@ -24,6 +24,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.rememberChildUnlocking
+import app.katari.entry.interactions.viewer.arrival.ChapterDownloadDialog
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.ui.source.rememberSourceFixer
@@ -70,7 +71,7 @@ private fun BookDocumentReaderSurface(
             onBackCompleted = { val _ = controller.handleBack() },
         )
         when (val surface = controller.surfaceState) {
-            BookDocumentReaderSurfaceState.Loading -> BookReaderLoadingScreen(controller.openingProgress)
+            BookDocumentReaderSurfaceState.Loading -> BookReaderLoadingScreen(controller.openingProgress, host.onClose)
             is BookDocumentReaderSurfaceState.Error -> BookDocumentReaderFailure(controller, host, surface)
             BookDocumentReaderSurfaceState.Ready -> {
                 val state = controller.readerState
@@ -101,7 +102,7 @@ private fun BookDocumentReaderSurface(
                             onReturn = controller::returnToJumpOrigin,
                             onReadAgain = coordinator::startOver,
                             onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
-                            onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
+                            onTransitionRetry = coordinator::retryTransition,
                             onChapterEndObservation = coordinator::onChapterEndObservation,
                             onNavigationSelected = controller::selectNavigationTarget,
                             onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
@@ -139,6 +140,11 @@ private fun BookDocumentReaderSurface(
             }
         }
         BookDocumentReaderDialogs(controller)
+        ChapterDownloadDialog(
+            controller.downloadQuestion,
+            MR.strings.download_chapter_question,
+            onCancel = { if (controller.surfaceState == BookDocumentReaderSurfaceState.Loading) host.onClose() },
+        )
         ViewedSingleTitleRequests(controller.singleTitle, host.onOpenEntry, host.onOpenRelated)
     }
 }

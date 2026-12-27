@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.format.epub.preparation
 
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
+import app.katari.entry.interactions.book.document.preparation.bookfile.BookFilePreparer
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -13,7 +14,7 @@ class EpubEncodingPreparationTest {
         listOf(Charsets.UTF_8, Charsets.UTF_16LE, Charsets.UTF_16BE).forEach { charset ->
             val file = encodedEpubPublicationFile(xmlCharset = charset)
             try {
-                val result = EpubBookPreparer().prepare(EpubContentSessionFixture(file))
+                val result = BookFilePreparer(EpubBookFormat()).prepare(EpubContentSessionFixture(file))
                 val prepared = assertIs<BookPreparationResult.Success>(result, charset.name()).publication
                 try {
                     val publication = assertIs<PreparedBookDocumentPublication>(prepared)

@@ -15,5 +15,5 @@ interface EntryCoverDocuments {
     fun open(document: DocumentUri): InputStream?
 
     /** Replaces local entry [entry]'s cover with [image]. Only called while [editsLocalCovers]. */
-    fun replaceLocalCover(entry: Entry, image: InputStream)
+    suspend fun replaceLocalCover(entry: Entry, image: InputStream)
 }

@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.book.preparation
 
+import app.katari.entry.interactions.viewer.arrival.ChapterArrival
+
 /**
  * How far opening a book has got. A large book can take seconds at several of these steps, so the reader names the
  * step it waits on and, when the step can tell, how much of it is done.
@@ -7,6 +9,9 @@ package app.katari.entry.interactions.book.preparation
 internal sealed interface BookOpeningProgress {
     /** The source is asked for the chapter's book. */
     data object Requesting : BookOpeningProgress
+
+    /** The file of the person's own book comes from the sync server. */
+    data class Arriving(val arrival: ChapterArrival) : BookOpeningProgress
 
     /** The book file is fetched; [fraction] is 0..1, or null while the source gives no size. */
     data class Downloading(val fraction: Float?) : BookOpeningProgress

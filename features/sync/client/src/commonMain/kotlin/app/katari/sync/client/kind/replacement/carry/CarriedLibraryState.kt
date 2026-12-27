@@ -1,10 +1,10 @@
 package app.katari.sync.client.kind.replacement.carry
 
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.category.CategoryMembershipKind
 import app.katari.sync.client.kind.category.CategoryMembershipPayload
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
+import app.katari.sync.records.RecordKeys
 import tachiyomi.domain.entry.migration.EntryMigrationOption
 import tachiyomi.domain.entry.migration.MigrationLibraryFields
 import tachiyomi.domain.entry.migration.migratedLibraryFields

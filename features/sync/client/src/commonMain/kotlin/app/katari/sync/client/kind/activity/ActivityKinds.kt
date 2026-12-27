@@ -7,7 +7,6 @@ import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.replacement.chapterFollowingMove
@@ -16,8 +15,10 @@ import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordOfKind
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.records.RecordKeys
 
 /** Reading and watching sessions, keyed by their random session id. Local ref: `[session_id]`. */
 object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
@@ -27,6 +28,8 @@ object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
     Absence.KEEP,
 ) {
     override val dataGroup = DataGroup.STATISTICS
+
+    fun key(sessionId: String): String = RecordKeys.derive(name, sessionId)
 
     override val capture = listOf(
         CaptureTrigger("activity_sessions", Event.INSERT, listOf("NEW.session_id")),
@@ -44,7 +47,7 @@ object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
         val current = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
         val entryKey = reads.database.recordedEntryKey(current, reads.recorded(this, ref)?.entryKey, row.started_at)
         return LocalRead.Found(
-            key = RecordKeys.derive(name, row.session_id),
+            key = key(row.session_id),
             parents = listOf(RecordRef(EntryKind, EntryKind.ref(row.entry_id))),
         ) { _, _ ->
             ActivitySessionPayload(row.session_id, entryKey, row.started_at, row.ended_at, row.duration)
@@ -159,6 +162,9 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
         )
         return ApplyOutcome.Applied(LocalRef.of(payload.sessionId, chapterId, payload.localDate, payload.timeZoneId))
     }
+
+    override fun wholeOf(payload: ActivitySegmentPayload) =
+        RecordOfKind(ActivitySessionKind, ActivitySessionKind.key(payload.sessionId))
 }
 
 /**

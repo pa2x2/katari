@@ -1,0 +1,363 @@
+import { endingOf } from "./file-names.js";
+import { mergePictureFolders, splitPictureFolders } from "./picture-folders.js";
+
+/**
+ * The title on the page: its files, and what is set of it.
+ *
+ * `details` has what is set of the title itself, by the names details.json has for it: a field that isn't there is left
+ * to what the title's files say, and an empty one is set to nothing. `chapters` has every chapter with all that is
+ * shown of it. While `isListed` is false they are those the files' names give, and follow the files. `leftOut` has the
+ * paths of the files that aren't shown for their names; any other that comes takes the place its name gives it.
+ *
+ * "change" tells the page to draw itself again, once for all that happened at a time. "rearrange" asks the server to
+ * sort the files again.
+ */
+export class Title extends EventTarget {
+  constructor({ title, picturesPath }) {
+    super();
+    this.picturesPath = picturesPath;
+    this.isNew = !title;
+    this.key = title?.key;
+    this.folder = title?.folder;
+    // By path: { path, isPictureFolder, sha256, size, modifiedAt, sender, isNew, source, sent, problem }
+    this.files = new Map((title?.files ?? []).map((file) => [file.path, { ...file, isNew: false }]));
+    // The content of each file the account had when the page was opened, by path
+    this.accountFiles = new Map([...this.files.values()].map((file) => [file.path, file.sha256]));
+    // Paths of files the account has that go when the title is saved
+    this.removed = new Set();
+    const { chapters, leftOut: _, ...details } = title?.details ?? {};
+    this.details = details;
+    this.arrangement = title?.arrangement;
+    this.leftOut = this.arrangement?.leftOut ?? [];
+    this.chosenType = title?.type;
+    this.isListed = Boolean(chapters);
+    this.chapters = structuredClone(this.arrangement?.listed ?? this.arrangement?.named ?? []);
+    // The text of a details.json that was dropped in, until the server has read it
+    this.detailsText = undefined;
+    // That text once `details` are what it says, for its notes to stay
+    this.writtenDetails = undefined;
+    // Why what a details.json says isn't shown
+    this.detailsProblem = title?.detailsProblem &&
+      `This title's details.json can't be read. Saving replaces it. ${title.detailsProblem}`;
+    // What was shown of a listed chapter before the server could read its file, by path
+    this.guesses = new Map();
+    this.suggestedName = "";
+    this.isChanged = false;
+    // Grows with every change that the server's answer to an earlier question doesn't know of
+    this.version = 0;
+  }
+
+  get type() {
+    return this.chosenType ?? this.arrangement?.type;
+  }
+
+  get found() {
+    return this.arrangement?.found ?? {};
+  }
+
+  get name() {
+    return this.details.title ?? this.found.title ?? this.folder ?? this.suggestedName;
+  }
+
+  /** What is shown of the title's `field`: what is set, or else what its files say. */
+  value(field) {
+    return this.details[field] ?? this.found[field];
+  }
+
+  set(field, value) {
+    this.details[field] = value;
+    this.changed({ rearrange: this.isNew && field === "title" });
+  }
+
+  /** After the person changed anything. With `rearrange`, the server may sort the files differently for it. */
+  changed({ rearrange = false } = {}) {
+    this.isChanged = true;
+    this.version++;
+    if (rearrange) this.dispatchEvent(new Event("rearrange"));
+    this.redraw();
+  }
+
+  redraw() {
+    if (this.isRedrawing) return;
+    this.isRedrawing = true;
+    queueMicrotask(() => {
+      this.isRedrawing = false;
+      this.dispatchEvent(new Event("change"));
+    });
+  }
+
+  chooseType(type) {
+    this.chosenType = type;
+    // Only of comics is a folder of pictures one chapter
+    this.files = splitPictureFolders(this.files);
+    this.isListed = false;
+    this.leftOut = [];
+    this.changed({ rearrange: true });
+  }
+
+  /** Adds files, each { path, file }, in place of those that are at the same paths. */
+  addFiles(files) {
+    for (const { path, file } of files) {
+      this.files.get(path)?.upload?.cancel();
+      this.files.set(path, {
+        path,
+        isPictureFolder: false,
+        size: file.size,
+        modifiedAt: file.lastModified,
+        isNew: true,
+        source: file,
+        sent: 0,
+      });
+      this.removed.delete(path);
+    }
+    this.showNamed(files.map(({ path }) => path));
+  }
+
+  /** Has the files at `paths` shown where their names put them. */
+  showNamed(paths) {
+    const shown = new Set(paths);
+    this.leftOut = this.leftOut.filter((path) => !shown.has(path));
+    this.changed({ rearrange: true });
+  }
+
+  /** Has the chapter in the file at `path` shown, also where its name says nothing that Katari could place it by. */
+  addChapter(path) {
+    if (this.leftOut.includes(path)) return this.showNamed([path]);
+    this.list();
+    this.chapters.push({ file: path });
+    this.changed({ rearrange: true });
+  }
+
+  /** Takes files out of the title. Those the account has are deleted once the title is saved. */
+  removeFiles(paths) {
+    const gone = new Set(paths);
+    gone.forEach((path) => {
+      const file = this.files.get(path);
+      file?.upload?.cancel();
+      // One that was dropped in over a file the account has goes with that one
+      if (this.accountFiles.has(path)) this.removed.add(path);
+      this.files.delete(path);
+    });
+    this.leftOut = this.leftOut.filter((path) => !gone.has(path));
+    for (const field of ["cover", "background"]) if (gone.has(this.details[field])) delete this.details[field];
+    this.chapters = this.chapters.filter((chapter) => !gone.has(chapter.file));
+    for (const chapter of this.chapters) {
+      if (gone.has(chapter.preview)) delete chapter.preview;
+      for (const kind of ["subtitles", "audio"]) {
+        if (chapter[kind]) chapter[kind] = chapter[kind].filter((track) => !gone.has(track.file));
+      }
+    }
+    this.changed({ rearrange: true });
+  }
+
+  /** Before a chapter is changed: from now on the chapters are what the page says, not what the names give. */
+  list() {
+    if (this.isListed) return;
+    this.isListed = true;
+    this.chapters = structuredClone(this.chapters);
+    for (const chapter of this.chapters) this.guessed(chapter);
+  }
+
+  guessed(chapter) {
+    if (this.type !== "ANIME" && this.files.has(chapter.file) && !this.files.get(chapter.file).sha256) {
+      this.guesses.set(chapter.file, structuredClone(chapter));
+    }
+  }
+
+  chapter(path) {
+    return this.chapters.find((chapter) => chapter.file === path);
+  }
+
+  /** Changes fields of the chapters at `paths` to what `change` makes of each; a field that is undefined goes. */
+  changeChapters(paths, change, options) {
+    this.list();
+    const chosen = new Set(paths);
+    this.chapters.filter((chapter) => chosen.has(chapter.file)).forEach((chapter, index) => {
+      for (const [field, value] of Object.entries(change(chapter, index))) {
+        if (value === undefined) delete chapter[field];
+        else chapter[field] = value;
+      }
+    });
+    this.changed(options);
+  }
+
+  /** Puts the chapters at `paths` before the one at `before`, or last without one, in the part called `part`. */
+  moveChapters(paths, before, part) {
+    this.list();
+    const chosen = new Set(paths);
+    const moved = this.chapters.filter((chapter) => chosen.has(chapter.file));
+    const others = this.chapters.filter((chapter) => !chosen.has(chapter.file));
+    const at = before ? others.findIndex((chapter) => chapter.file === before) : others.length;
+    for (const chapter of moved) {
+      if (part) chapter.group = part;
+      else delete chapter.group;
+    }
+    this.chapters = [...others.slice(0, at), ...moved, ...others.slice(at)];
+    // Another chapter may be first now, which is where the title's cover and details are found
+    this.changed({ rearrange: true });
+  }
+
+  /** Puts the chapters at `paths` at the end of the part called `part`, after all others where that is a new one. */
+  moveToPart(paths, part) {
+    const chosen = new Set(paths);
+    const others = this.chapters.filter((chapter) => !chosen.has(chapter.file));
+    const last = others.findLastIndex((chapter) => (chapter.group ?? "") === part);
+    this.moveChapters(paths, last < 0 ? undefined : others[last + 1]?.file, part);
+  }
+
+  /** Puts the chapters back in the order the files' names give. */
+  sortByName() {
+    const order = new Map(this.arrangement.named.map((chapter, index) => [chapter.file, index]));
+    const place = (chapter) => order.get(chapter.file) ?? order.size;
+    this.chapters = this.chapters.toSorted((a, b) => place(a) - place(b));
+    this.isListed = JSON.stringify(this.chapters.map(comparable)) !== JSON.stringify(this.arrangement.named.map(comparable));
+    this.changed({ rearrange: true });
+  }
+
+  get parts() {
+    return [...new Set(this.chapters.map((chapter) => chapter.group).filter(Boolean))];
+  }
+
+  /** What the server is asked to sort. */
+  draft() {
+    return {
+      key: this.key,
+      type: this.chosenType,
+      files: [...this.files.values()].map(({ path, isPictureFolder, sha256 }) => ({ path, isPictureFolder, sha256 })),
+      detailsText: this.detailsText,
+      details: {
+        ...this.details,
+        title: this.name || undefined,
+        chapters: this.isListed ? this.chapters : undefined,
+        leftOut: this.leftOut,
+      },
+    };
+  }
+
+  /** Takes in what the server made of a draft that was as the title still is but for what has been sent since. */
+  arrange(arrangement, draft) {
+    arrangement.systemFiles.forEach((path) => this.files.delete(path));
+    this.files = mergePictureFolders(this.files, new Set(arrangement.pictureFolders));
+    this.files.forEach((file) => (file.isSorted = true));
+    this.arrangement = arrangement;
+    if (draft.detailsText) this.takeDetails(arrangement, draft.detailsText);
+    if (this.isListed) {
+      const known = new Set(this.chapters.map((chapter) => chapter.file));
+      this.chapters = structuredClone(arrangement.listed ?? this.chapters);
+      const named = new Map(arrangement.named.map((chapter) => [chapter.file, chapter]));
+      for (const chapter of this.chapters) {
+        if (!known.has(chapter.file)) this.guessed(chapter);
+        this.fillIn(chapter, named.get(chapter.file), draft);
+      }
+    } else {
+      this.chapters = structuredClone(arrangement.named);
+    }
+    this.redraw();
+  }
+
+  takeDetails({ written, writtenProblem, leftOut }, text) {
+    this.detailsText = undefined;
+    this.detailsProblem = writtenProblem && `The details.json you added can't be read, so it was left out. ${writtenProblem}`;
+    if (!written) return;
+    this.writtenDetails = text;
+    const { chapters, leftOut: _, ...details } = written;
+    this.details = details;
+    this.leftOut = leftOut;
+    this.isListed = Boolean(chapters);
+    this.guesses.clear();
+  }
+
+  /** Once the server has read the chapter's file: what it says goes where nobody wrote anything else since. */
+  fillIn(chapter, read, draft) {
+    const guess = this.guesses.get(chapter.file);
+    if (!guess || !read || !draft.files.find((file) => file.path === chapter.file)?.sha256) return;
+    this.guesses.delete(chapter.file);
+    for (const field of ["name", "number", "group", "date"]) {
+      if (chapter[field] === guess[field] && read[field] !== undefined) chapter[field] = read[field];
+    }
+  }
+
+  /** Where the page can show the picture at `path` from. */
+  pictureAddress(path) {
+    const file = this.files.get(path);
+    if (!file) return undefined;
+    if (file.source) return (file.address ??= URL.createObjectURL(file.source));
+    return file.sender ? undefined : `${this.picturesPath}/${file.sha256}`;
+  }
+
+  /**
+   * Makes `picture` the title's own `field`, its cover or background. It is kept as the picture named so, which a
+   * title needs no details for; the one it had goes, or devices would find two.
+   */
+  setPicture(field, picture) {
+    const ending = endingOf(picture.name);
+    let path = field + ending;
+    for (let count = 2; this.isShownElsewhere(path, field); count++) path = `${field} ${count}${ending}`;
+    const before = this.arrangement?.[field];
+    if (before && before !== path && !this.isShownElsewhere(before, field)) this.removeFiles([before]);
+    this.addFiles([{ path, file: picture }]);
+    // A device keeps the file its person put there, which this then stands before
+    if (before && before !== path) this.details[field] = path;
+  }
+
+  /** Whether the title shows the picture at `path`, as its cover, its background or a still, but for `field`. */
+  isShownElsewhere(path, field) {
+    const others = ["cover", "background"].filter((other) => other !== field);
+    return others.some((other) => this.ownPictures(other).includes(path)) || this.chapters.some((chapter) => chapter.preview === path);
+  }
+
+  /** Where the title's `field` may lie: as it is set, and as the server last found it among the files. */
+  ownPictures(field) {
+    return [this.details[field], this.arrangement?.[field]];
+  }
+
+  /** Leaves the title's own `field`, its cover or background, to what its files give. */
+  unset(field) {
+    delete this.details[field];
+    this.changed({ rearrange: true });
+  }
+
+  /** Gives the chapter at `path` the still `picture`, in a folder Katari keeps out of the chapters. */
+  setStill(path, picture) {
+    const still = `.previews/${path.replaceAll("/", " - ")}${endingOf(picture.name)}`;
+    this.removeStill(path, still);
+    this.addFiles([{ path: still, file: picture }]);
+    this.changeChapters([path], () => ({ preview: still }));
+  }
+
+  /** Takes the still of the chapter at `path` away, whose file goes unless it is `kept` or shown in another place. */
+  removeStill(path, kept) {
+    const { preview } = this.chapter(path);
+    if (!preview) return;
+    this.changeChapters([path], () => ({ preview: undefined }), { rearrange: true });
+    if (preview !== kept && !this.isShownElsewhere(preview)) this.removeFiles([preview]);
+  }
+
+  /** Every file that is only there for the chapters at `paths`: these, and their tracks and stills. */
+  filesOfChapters(paths) {
+    const chosen = new Set(paths);
+    const filesOf = (chapters) =>
+      chapters.flatMap((chapter) => [
+        chapter.file,
+        chapter.preview,
+        ...[...(chapter.subtitles ?? []), ...(chapter.audio ?? [])].map((track) => track.file),
+      ]);
+    const others = new Set([
+      ...this.ownPictures("cover"),
+      ...this.ownPictures("background"),
+      ...filesOf(this.chapters.filter((chapter) => !chosen.has(chapter.file))),
+    ]);
+    return filesOf(this.chapters.filter((chapter) => chosen.has(chapter.file)))
+      .filter((path) => path && !others.has(path) && (this.files.has(path) || chosen.has(path)));
+  }
+
+  /** What has to be sent to the server before the title can be saved. */
+  get newFiles() {
+    return [...this.files.values()].filter((file) => file.isNew);
+  }
+}
+
+/** A chapter's fields in one order, without those that say nothing. */
+function comparable({ file, name, number, group, date, summary, preview, filler, subtitles, audio }) {
+  return [file, name, number && String(number), group, date, summary, preview, filler, subtitles ?? [], audio ?? []];
+}

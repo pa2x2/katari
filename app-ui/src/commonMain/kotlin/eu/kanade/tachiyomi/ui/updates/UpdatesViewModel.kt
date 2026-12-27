@@ -326,7 +326,7 @@ class UpdatesViewModel(
                             val shownUpdates = resolvedUpdates.mapNotNull { resolved ->
                                 val status = downloadStatus(resolved.row.update)
                                 (resolved to status).takeIf {
-                                    filter.matches(resolved.row) { status.state == EntryDownloadState.DOWNLOADED }
+                                    filter.matches(resolved.row) { status.state.isOnDevice }
                                 }
                             }
                             val updateItems = shownUpdates

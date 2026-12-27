@@ -96,6 +96,14 @@ internal val ScreenStories = listOf(
             subject = { LoadingSubject("A Silent Voice", "2 h 10 min") { SampleCover(1, it) } },
         )
     },
+    window("loading-subject-plain", "LoadingScreen of something without a picture", "LoadingSubject") {
+        LoadingScreen(
+            message = "Downloading · 92 MB of 148 MB",
+            progress = { 0.62f },
+            subject = { LoadingSubject("Episode 7", caption = null) },
+            action = { Button("Cancel", {}, style = ButtonStyle.Text) },
+        )
+    },
     window("problem-screen", "ProblemScreen", "ProblemScreen", "ProblemContent") {
         ProblemScreen(
             "Couldn't open the chapter",

@@ -6,11 +6,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="developers"
-  slug="fields"
-  lead="Everything a source can say about a title and a chapter, and what happens to each field when a refresh leaves it out."
->
+<GuidePage manual="developers" slug="fields">
   <Task id="title" title="Fields of a title">
     <p>
       A title is an <code>SEntry</code>, made with <code>SEntry.create()</code>. Its classes are all in
@@ -38,8 +34,8 @@ import Topic from "../../guide/Topic.astro";
           <strong>Update library entry titles to match source</strong> on. A season of a merged entry keeps the name it was listed under.
         </Member>
         <Member id="title-type" signature="var type: EntryType" required>
-          <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. Until you set it, it is <code>MANGA</code>, which opens in the comic
-          reader. A refresh can't change it.
+          <a href="/developers/media/#kinds">The kind of title</a>, which decides what opens it. Until you set it, it is <code>MANGA</code>. A
+          refresh can't change it.
         </Member>
         <Member id="title-thumbnail-url" signature="var thumbnailUrl: String?">The full address of the cover.</Member>
       </Members>

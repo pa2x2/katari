@@ -19,6 +19,7 @@ import app.katari.entry.interactions.child.EntryScanlatorFilterStateResult
 import app.katari.entry.interactions.download.EntryBulkDownloadAction
 import app.katari.entry.interactions.download.EntryDownloadActionAvailability
 import app.katari.entry.interactions.download.EntryDownloadActionRequest
+import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.media.EntryPreviewOpenTargetResult
 import app.katari.entry.interactions.media.EntryPreviewSize
 import app.katari.entry.interactions.navigation.EntryOpenFeature
@@ -158,7 +159,11 @@ class EntryScreen(
         }
 
         // Before the entry loads, so its progress is asked of the other devices at once
-        val sync = rememberEntrySync(entryId) { navigator.push(SyncQuestionsScreen()) }
+        val sync = rememberEntrySync(
+            entryId,
+            onChooseQuestion = { navigator.push(SyncQuestionsScreen()) },
+            onTitleGone = navigator::pop,
+        )
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         if (state is EntryViewModel.State.Loading) {
@@ -179,8 +184,13 @@ class EntryScreen(
                 sourceIds = successState.downloadSourceIds + successState.entry.source,
             )
         }
-        // Availability also turns on whether the source is installed, which can change while the entry is open
-        val downloadCapabilities = remember(downloadRequest, successState.source) {
+        val hasDownloads = remember(successState.chapters) {
+            successState.chapters.isEmpty() ||
+                successState.chapters.any { it.downloadState != EntryDownloadState.KEPT }
+        }
+        // Availability also turns on whether the source is installed, which can change while the entry is open, and for
+        // a local title on what the sync server has, which is known a moment after the page opens
+        val downloadCapabilities = remember(downloadRequest, successState.source, hasDownloads) {
             Triple(
                 entryDownloadActionFeature.individualAvailability(downloadRequest) ==
                     EntryDownloadActionAvailability.Available,
@@ -194,8 +204,8 @@ class EntryScreen(
                 ) == EntryDownloadActionAvailability.Available,
             )
         }
-        val downloadsAvailable = downloadCapabilities.first
-        val bulkDownloadsAvailable = downloadCapabilities.second
+        val downloadsAvailable = hasDownloads && downloadCapabilities.first
+        val bulkDownloadsAvailable = hasDownloads && downloadCapabilities.second
         val bookmarksSupported = entryBookmarkFeature.isApplicable(successState.entry.type)
         val bookmarkedDownloadsSupported = downloadCapabilities.third
         val entrySearch = remember(navigator, successState.source) {
@@ -212,7 +222,7 @@ class EntryScreen(
         }.collectAsStateWithLifecycle(ChapterWorkStatuses.None)
         val chapterWorkUi = remember(workStatuses, chapterEntries, downloadsAvailable) {
             val kinds = viewModel.chapterWork.kinds.filter { kind ->
-                downloadsAvailable && chapterEntries.any { kind.presentation.feature.isApplicable(it.type) }
+                downloadsAvailable && chapterEntries.any { kind.presentation.feature.isApplicable(it.type, it.source) }
             }
             EntryChapterWorkUi(
                 kinds.map { kind ->
@@ -317,12 +327,12 @@ class EntryScreen(
                 progress = successState.chapterProgress,
                 consumedUnitLabel = activityViewModel.consumedUnitLabel,
                 paceMillis = activityState.catchUp.typicalChapterMillis,
-                onOpenActivity = activitySummary.firstActivityLocalDate?.let { firstDate ->
+                onOpenActivity = activitySummary.days.firstOrNull()?.let { firstDay ->
                     {
                         showActivitySheet = false
                         navigator.push(
                             HistoryActivityScreen(
-                                startLocalDate = firstDate,
+                                startLocalDate = firstDay.localDate,
                                 endLocalDate = LocalDate.now().toString(),
                                 entryIds = successState.memberIds.toList(),
                                 entryTitle = successState.entry.displayTitle,

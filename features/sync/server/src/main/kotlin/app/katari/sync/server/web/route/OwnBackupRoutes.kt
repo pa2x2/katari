@@ -2,6 +2,7 @@ package app.katari.sync.server.web.route
 
 import app.katari.sync.protocol.backup.AccountBackup
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.backup.BackupOutcome
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.ACCOUNT_BACKUPS_PATH
@@ -62,8 +63,9 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
             val tooLarge = FormMessages.backupTooLarge(maxBytes)
             // The form's length bounds every part in it. The parser's limit has to stay above the file's, or it fails
             // reading ahead before the upload can refuse the file as too large.
-            val formBytes = call.request.contentLength() ?: (maxBytes + FORM_OVERHEAD_BYTES)
-            if (formBytes > maxBytes + FORM_OVERHEAD_BYTES) {
+            val maxFormBytes = maxBytes.coerceAtMost(Long.MAX_VALUE - FORM_OVERHEAD_BYTES) + FORM_OVERHEAD_BYTES
+            val formBytes = call.request.contentLength() ?: maxFormBytes
+            if (formBytes > maxFormBytes) {
                 return@post call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
             }
             val parts = call.receiveMultipart(formFieldLimit = formBytes)
@@ -75,9 +77,21 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
                 )
                 try {
                     if (part !is PartData.FileItem || part.name != BACKUP_FILE_FIELD) continue
-                    services.backups.upload(call.signedIn.id, part.provider())
-                        ?: return@post call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
-                    return@post call.respondSeeOther(Notice.BackupUploaded.path(ACCOUNT_PATH))
+                    return@post when (services.backups.upload(call.signedIn.id, part.provider())) {
+                        is BackupOutcome.Added -> call.respondSeeOther(Notice.BackupUploaded.path(ACCOUNT_PATH))
+                        BackupOutcome.TooLarge ->
+                            call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
+                        BackupOutcome.CutOff -> call.respondUploadFailed(
+                            services,
+                            FormMessages.NO_BACKUP_FILE,
+                            HttpStatusCode.BadRequest,
+                        )
+                        BackupOutcome.StorageFull -> call.respondUploadFailed(
+                            services,
+                            FormMessages.STORAGE_FULL,
+                            HttpStatusCode.InsufficientStorage,
+                        )
+                    }
                 } finally {
                     part.release()
                 }

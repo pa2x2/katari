@@ -1,0 +1,75 @@
+/** The server no longer takes what this page sends, as the person signed out or was signed out. */
+export class SignedOut extends Error {}
+
+/** The server, or a proxy before it, doesn't take a part this large. */
+export class PartTooLarge extends Error {}
+
+/** What a page asks of the server. Every answer is JSON; anything else is a failure worth another try. */
+export class Api {
+  constructor({ formToken, arrangePath, savePath, uploadsPath }) {
+    this.headers = { "X-Form-Token": formToken };
+    this.arrangePath = arrangePath;
+    this.savePath = savePath;
+    this.uploadsPath = uploadsPath;
+  }
+
+  arrange(draft) {
+    return this.post(this.arrangePath, draft);
+  }
+
+  save(changes) {
+    return this.post(this.savePath, changes);
+  }
+
+  async get(path) {
+    const response = await fetch(path);
+    // Someone signed out is led to the page to sign in on
+    if (response.redirected) throw new SignedOut();
+    this.check(response.status);
+    return response.json();
+  }
+
+  async post(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { ...this.headers, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    this.check(response.status);
+    return response.json();
+  }
+
+  /**
+   * Sends a part of the upload `id`, which starts at `offset` of its `size` bytes. A picture folder's go with those of
+   * the saved chapter `addedTo`, where it has one. `onProgress` hears how much of the part has gone; only the older
+   * request object says that.
+   */
+  uploadPart({ id, offset, size, isPictureFolder, addedTo, part, signal, onProgress }) {
+    const query = new URLSearchParams({ offset, size, ...(isPictureFolder && { folder: true }), ...(addedTo && { addedTo }) });
+    return new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open("PUT", `${this.uploadsPath}/${id}?${query}`);
+      request.setRequestHeader("Content-Type", "application/octet-stream");
+      for (const [name, value] of Object.entries(this.headers)) request.setRequestHeader(name, value);
+      request.upload.addEventListener("progress", (event) => onProgress(event.loaded));
+      request.addEventListener("load", () => {
+        try {
+          this.check(request.status);
+          resolve(JSON.parse(request.responseText));
+        } catch (error) {
+          reject(error);
+        }
+      });
+      request.addEventListener("error", () => reject(new Error("Not reached")));
+      request.addEventListener("abort", () => reject(signal.reason));
+      signal.addEventListener("abort", () => request.abort(), { once: true });
+      request.send(part);
+    });
+  }
+
+  check(status) {
+    if (status === 403) throw new SignedOut();
+    if (status === 413) throw new PartTooLarge();
+    if (status !== 200) throw new Error(`The server answered ${status}`);
+  }
+}

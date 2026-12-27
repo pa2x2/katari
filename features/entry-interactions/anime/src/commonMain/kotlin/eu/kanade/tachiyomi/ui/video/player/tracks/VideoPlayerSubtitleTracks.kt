@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.tracks
 
+import app.katari.language.api.name.displayName
+import app.katari.language.api.tag.LanguageTag
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.player.VideoPlayerState
 import app.katari.video.engine.spi.tracks.TextTrackSelection
@@ -196,9 +198,7 @@ private fun buildEmbeddedSubtitleLabel(
     isDefault: Boolean,
     isForced: Boolean,
 ): String {
-    val base = label?.takeIf(String::isNotBlank)
-        ?: language?.takeIf(String::isNotBlank)
-        ?: "Subtitle"
+    val base = label?.takeIf(String::isNotBlank) ?: subtitleLanguageName(language)
     val suffixes = buildList {
         if (isDefault) add("Default")
         if (isForced) add("Forced")
@@ -208,6 +208,12 @@ private fun buildEmbeddedSubtitleLabel(
     } else {
         "$base (${suffixes.joinToString()})"
     }
+}
+
+/** What a subtitle that only says its language is called. */
+internal fun subtitleLanguageName(language: String?): String {
+    val named = language?.takeIf(String::isNotBlank) ?: return "Subtitle"
+    return LanguageTag.parse(named)?.displayName() ?: named
 }
 
 private fun subtitleTrackFingerprint(subtitle: VideoSubtitle): String {

@@ -4,9 +4,9 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.arrival.ArrivalNotes
-import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
+import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
@@ -15,7 +15,6 @@ import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.merge.merge
-import app.katari.sync.client.merge.newestEdit
 import app.katari.sync.client.outbox.EditStamper
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.OffParts
@@ -35,6 +34,10 @@ import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.localtitle.LocalTitleId
+import app.katari.sync.records.payload.Tombstone
+import app.katari.sync.records.payload.newestEdit
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database
@@ -69,7 +72,7 @@ internal class ApplySession(
     override val migrationRules: MigrationCarryRules,
     override val activeProfileId: Long,
     private val parts: OffParts,
-    private val device: DeviceId,
+    override val device: DeviceId,
     private val appVersion: String,
     private val failing: Map<String, FailedStage>,
     private val settingReads: SettingReads,
@@ -77,12 +80,14 @@ internal class ApplySession(
     private val arrivals: ArrivalNotes?,
     private val now: () -> Long,
 ) : LocalWrites {
+    override val isArriving get() = arrivals != null
     private val resolving = HashSet<String>()
     private val questions = QuestionDetection(this)
     private val movedEdits = MovedRecordEdits(this, parts)
     private val afterRecords = LinkedHashMap<String, AfterRecords>()
     private val readHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val markedHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
+    private val localTitles = HashMap<Long, LocalTitleId?>()
 
     /** The newest edit taken in, which this device's later edits must be stamped after. */
     var newestSeen: HybridTimestamp? = null
@@ -234,6 +239,11 @@ internal class ApplySession(
 
     override fun chapterRead(entryId: Long, chapterId: Long, marked: Boolean) {
         (if (marked) markedHere else readHere).getOrPut(entryId, ::LinkedHashSet) += chapterId
+    }
+
+    override suspend fun localTitleChanged(title: LocalTitleId, newFile: String?) {
+        if (arrivals == null) return
+        database.sync_local_sourceQueries.noteNews(title.type, title.folder, newFile.orEmpty(), isNew = newFile != null)
     }
 
     override suspend fun settingArriving(profileId: Long?, key: String, value: Any?, at: HybridTimestamp) {
@@ -473,6 +483,28 @@ internal class ApplySession(
         )
         holdBackIfOff(kind, key, merged)
         settle(kind, key, write(kind, key, merged, stored?.local_ref), stored?.local_ref, record = null)
+    }
+
+    override suspend fun <P : Any> delete(kind: SyncedKind<P>, key: String) {
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.takeUnless { it.deleted } ?: return
+        val _ = kind.applyDeletion(this, key, stored.local_ref?.let(::LocalRef))
+        val tombstone = Tombstone(newEdit(), last = stored.payload)
+        settle(kind, key, ApplyOutcome.Superseded(tombstone), previousRef = null, record = null)
+        holdBackIfOff(kind, key, RecordState.Deleted(tombstone))
+    }
+
+    override suspend fun takeIn(entryKey: String) {
+        reapply(entryKey)
+        if (entryId(entryKey) !is Resolved.Found) return
+        database.sync_recordsQueries.inGroup(RecordGroups.entry(entryKey)).awaitAsList()
+            // The drain links a chapter's new row to its record before the row has the record's marks
+            .filter { !it.deleted && (it.local_ref == null || it.kind == ChapterKind.name) }
+            .sortedBy { SyncKinds.rank(it.kind) }
+            .forEach { reapply(it.record_key) }
+    }
+
+    override suspend fun localTitle(entryId: Long): LocalTitleId? = localTitles.getOrPut(entryId) {
+        database.sync_applyQueries.localTitle(entryId, ::LocalTitleId).awaitAsOneOrNull()
     }
 
     /**

@@ -50,6 +50,16 @@ interface SyncBackgroundWork {
      */
     fun dropLongRun()
 
+    /**
+     * Runs [SyncBackgroundRun.sendLocalTitles] as work that shows its progress in a notification and keeps the app
+     * running until the files of local titles are sent, on an unmetered network. Only where a closed app stops running;
+     * work for it already waiting or going carries on instead.
+     */
+    fun sendLocalTitles()
+
+    /** Ends the work of [sendLocalTitles], as the person paused syncing or stopped sending. */
+    fun dropLocalTitles()
+
     /** False while battery saver or a background restriction is on, which pauses background sync (D022). */
     fun allowsBackgroundSync(): Boolean
 
@@ -59,6 +69,7 @@ interface SyncBackgroundWork {
         const val HAND_OFF_WORK_NAME = "SyncHandOff"
         const val RETRY_WORK_NAME = "SyncRetry"
         const val LONG_RUN_WORK_NAME = "SyncLongRun"
+        const val LOCAL_TITLES_WORK_NAME = "SyncLocalTitles"
 
         /** How long the hand-off, the retry and the long run wait before they run again after failing. */
         val BACKOFF = WorkBackoff(initialDelay = 30.seconds)

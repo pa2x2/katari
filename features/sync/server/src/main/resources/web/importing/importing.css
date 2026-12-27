@@ -1,0 +1,23 @@
+/* The page titles are imported on from a folder on the server's machine. */
+.sticky-head { margin-bottom: 16px; }
+#folders h2 { overflow-wrap: anywhere; white-space: normal; }
+#folders .card-head .sub { font-variant-numeric: tabular-nums; }
+#folders .card-head .bt { margin-right: -12px; }
+#status { margin: 0; }
+#status:not(:empty) { padding-bottom: 12px; }
+.import-list { list-style: none; margin: 0; padding: 0; }
+.import-list li { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--outline-variant); }
+.import-list label { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; min-height: 64px; padding: 8px 0; }
+.import-list label:has(:enabled) { cursor: pointer; }
+.import-list input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: inherit; }
+/* Keeps its place, so that the names stay in line */
+.import-list input:disabled { visibility: hidden; }
+.import-list li:has(progress:not([hidden])) .sub { font-variant-numeric: tabular-nums; }
+.import-list .bt { margin-right: -12px; }
+.import-list progress { margin-top: 6px; }
+.folder-text { flex: 1; min-width: 0; }
+.folder-text b { font-weight: 500; overflow-wrap: anywhere; }
+.problem .sub { color: var(--error); }
+.on-server { border-top: 1px solid var(--outline-variant); }
+.on-server summary { display: flex; align-items: center; min-height: 48px; color: var(--primary); font-weight: 500; cursor: pointer; }
+.on-server input { display: none; }

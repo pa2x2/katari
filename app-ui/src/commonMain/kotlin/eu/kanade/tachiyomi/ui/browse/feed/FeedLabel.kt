@@ -9,6 +9,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
@@ -54,11 +55,12 @@ internal fun feedLabel(
 @Composable
 internal fun rememberFeedLabel(feed: SourceFeed, source: Source, preset: SourceFeedPreset): FeedLabel {
     val presetName = preset.displayName()
-    return remember(feed.title, presetName, source.name, source.lang) {
+    val sourceName = LocalAppUiGraph.current.sourceManager.getDisplayInfo(source.id).name
+    return remember(feed.title, presetName, sourceName, source.lang) {
         feedLabel(
             customTitle = feed.title,
             presetName = presetName,
-            sourceName = source.name,
+            sourceName = sourceName,
             languageName = LocaleHelper.getSourceLanguageName(source.lang)?.name.orEmpty(),
         )
     }

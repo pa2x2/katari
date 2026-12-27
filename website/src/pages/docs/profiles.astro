@@ -8,11 +8,7 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage
-  manual="docs"
-  slug="profiles"
-  lead="Share Katari with others or keep collections apart. Each profile has its own library, history and statistics."
->
+<GuidePage manual="docs" slug="profiles">
   <Task id="add" title="Add a profile">
     <ol>
       <li>Open <Path>Settings › Profiles</Path>.</li>
@@ -43,8 +39,7 @@ import Topic from "../../guide/Topic.astro";
 
     <Topic id="profile-tab" title="Switch from a tab">
       <p>
-        Add a tab named after your profile under <Path>Settings › Appearance › Home screen tabs</Path>. The sidebar of a wide window doesn't
-        show it.
+        <a href="/docs/first-steps/#tabs">Add a tab</a> named after your profile. The sidebar of a wide window doesn't show it.
       </p>
     </Topic>
     </Fragment>
@@ -64,8 +59,8 @@ import Topic from "../../guide/Topic.astro";
     <ul>
       <li>the storage folder, downloads and backups</li>
       <li>extension stores and downloaded models</li>
-      <li>settings that translate downloads by themselves</li>
-      <li>network settings, crash logs and usage data</li>
+      <li>settings that work on downloads by themselves, such as translating them</li>
+      <li>network settings, and what Katari may <a href="/privacy/">send in reports</a></li>
     </ul>
 
     <Topic slot="topics" id="until-restart" title="A source uses another profile's setting">

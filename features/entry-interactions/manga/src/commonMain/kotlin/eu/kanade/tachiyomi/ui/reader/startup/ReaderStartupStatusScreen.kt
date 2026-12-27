@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
+import app.katari.entry.interactions.viewer.arrival.ChapterArrivalScreen
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.ui.source.SourceFixer
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -17,20 +18,22 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-internal fun ReaderStartupLoadingScreen(step: ReaderStartupStep?) {
+internal fun ReaderStartupLoadingScreen(step: ReaderStartupStep?, onClose: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         container = SurfaceContainer.Background,
     ) {
-        LoadingScreen(message = step?.label())
+        when (step) {
+            null -> LoadingScreen()
+            is ReaderStartupStep.Downloading -> ChapterArrivalScreen(step.arrival, onCancel = onClose)
+            ReaderStartupStep.LoadingExtensions ->
+                LoadingScreen(message = stringResource(MR.strings.reader_startup_loading_extensions))
+            ReaderStartupStep.OpeningFile ->
+                LoadingScreen(message = stringResource(MR.strings.reader_startup_opening_file))
+            is ReaderStartupStep.AskingSource ->
+                LoadingScreen(message = stringResource(MR.strings.reader_startup_asking_source, step.sourceName))
+        }
     }
-}
-
-@Composable
-private fun ReaderStartupStep.label(): String = when (this) {
-    ReaderStartupStep.LoadingExtensions -> stringResource(MR.strings.reader_startup_loading_extensions)
-    ReaderStartupStep.OpeningFile -> stringResource(MR.strings.reader_startup_opening_file)
-    is ReaderStartupStep.AskingSource -> stringResource(MR.strings.reader_startup_asking_source, sourceName)
 }
 
 /**

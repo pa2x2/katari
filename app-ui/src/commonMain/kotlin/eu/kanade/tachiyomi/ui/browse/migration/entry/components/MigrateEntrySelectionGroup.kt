@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.migration.entry.models.MigrationEntrySelectionAvailability
 import eu.kanade.tachiyomi.ui.browse.migration.entry.models.MigrationEntrySelectionGroup
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.mergedTitleCount
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -72,13 +73,16 @@ fun MigrateEntrySelectionGroup(
         else -> ToggleableState.Indeterminate
     }
     var expanded by rememberSaveable(group.key) { mutableStateOf(true) }
+    val titleCount = group.visibleEntry.mergedTitleCount(group.totalMemberCount)
     val rootSummary = pluralStringResource(
         MR.plurals.migrationEntriesScreen_mergedGroupSummary,
-        group.totalMemberCount,
-        group.totalMemberCount,
+        titleCount,
+        titleCount,
     )
     val rootRole = when (root.availability) {
-        MigrationEntrySelectionAvailability.ELIGIBLE -> rootSummary
+        MigrationEntrySelectionAvailability.ELIGIBLE,
+        MigrationEntrySelectionAvailability.MOVES_ALONG,
+        -> rootSummary
         MigrationEntrySelectionAvailability.OTHER_SOURCE -> stringResource(
             MR.strings.migrationEntriesScreen_retainedMergedMember,
             root.sourceName,
@@ -147,20 +151,38 @@ fun MigrateEntrySelectionGroup(
                                     modifier = childModifier,
                                 )
                             }
-                            MigrationEntrySelectionAvailability.OTHER_SOURCE,
-                            MigrationEntrySelectionAvailability.UNAVAILABLE,
-                            -> {
-                                MigrationEntryMergeContextItem(
-                                    entry = member.entry,
-                                    itemOrientation = itemOrientation,
-                                    sourceName = member.sourceName,
-                                    mergeRole = stringResource(MR.strings.label_member),
-                                    unavailable = member.availability ==
-                                        MigrationEntrySelectionAvailability.UNAVAILABLE,
-                                    onInspect = { onInspect(member.entry.id, true) },
-                                    modifier = childModifier,
-                                )
-                            }
+                            MigrationEntrySelectionAvailability.MOVES_ALONG -> MigrationEntryMergeContextItem(
+                                entry = member.entry,
+                                itemOrientation = itemOrientation,
+                                supportingText = stringResource(
+                                    MR.strings.migrationEntriesScreen_movesWith,
+                                    root.entry.displayTitle,
+                                ),
+                                onInspect = { onInspect(member.entry.id, true) },
+                                modifier = childModifier,
+                            )
+                            MigrationEntrySelectionAvailability.OTHER_SOURCE -> MigrationEntryMergeContextItem(
+                                entry = member.entry,
+                                itemOrientation = itemOrientation,
+                                supportingText = stringResource(
+                                    MR.strings.migrationEntriesScreen_retainedMergedMember,
+                                    member.sourceName,
+                                    stringResource(MR.strings.label_member),
+                                ),
+                                onInspect = { onInspect(member.entry.id, true) },
+                                modifier = childModifier,
+                            )
+                            MigrationEntrySelectionAvailability.UNAVAILABLE -> MigrationEntryMergeContextItem(
+                                entry = member.entry,
+                                itemOrientation = itemOrientation,
+                                supportingText = stringResource(
+                                    MR.strings.migrationEntriesScreen_unavailableMergedMember,
+                                    member.sourceName,
+                                    stringResource(MR.strings.label_member),
+                                ),
+                                onInspect = { onInspect(member.entry.id, true) },
+                                modifier = childModifier,
+                            )
                         }
                     }
                 }
@@ -188,9 +210,7 @@ private fun MigrationEntryTreeChild(
 private fun MigrationEntryMergeContextItem(
     entry: Entry,
     itemOrientation: EntryItemOrientation,
-    sourceName: String,
-    mergeRole: String,
-    unavailable: Boolean,
+    supportingText: String,
     onInspect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -207,15 +227,7 @@ private fun MigrationEntryMergeContextItem(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = stringResource(
-                if (unavailable) {
-                    MR.strings.migrationEntriesScreen_unavailableMergedMember
-                } else {
-                    MR.strings.migrationEntriesScreen_retainedMergedMember
-                },
-                sourceName,
-                mergeRole,
-            ),
+            text = supportingText,
             role = TextRole.Supporting,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

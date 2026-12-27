@@ -7,6 +7,7 @@ import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceFix
+import tachiyomi.source.local.server.FilePlace
 
 @Immutable
 sealed class EntryChapterList {
@@ -59,9 +60,11 @@ sealed class EntryChapterList {
         val entry: Entry,
         val downloadState: EntryDownloadState,
         val selected: Boolean = false,
+        /** Where the chapter's file is, in a local title that isn't all here; null in any other. */
+        val place: FilePlace? = null,
     ) : EntryChapterList() {
         val id = chapter.id
-        val isDownloaded = downloadState == EntryDownloadState.DOWNLOADED
+        val isDownloaded = downloadState.isOnDevice
     }
 }
 

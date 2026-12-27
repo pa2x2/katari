@@ -1,5 +1,6 @@
 package tachiyomi.data.entry
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryCounts
@@ -13,7 +14,6 @@ import tachiyomi.data.Chapters
 import tachiyomi.data.Entries
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.EntryStatus
 
 object EntryMapper {
 

@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.format.epub.preparation
 
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
+import app.katari.entry.interactions.book.document.preparation.bookfile.BookFilePreparer
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
 import app.katari.entry.interactions.book.format.epub.archive.epubArchiveFile
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
@@ -67,7 +68,8 @@ class EpubRemoteResourcesTest {
             ),
         )
         try {
-            val result = EpubBookPreparer(
+            val result = BookFilePreparer(
+                format = EpubBookFormat(),
                 resourceGatewayFactory = gatewayFactory,
             ).prepare(EpubContentSessionFixture(file))
             val prepared = assertIs<BookPreparationResult.Success>(result).publication

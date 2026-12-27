@@ -42,6 +42,7 @@ class SyncServer(
             syncApi(services)
             webPages(services)
             val retention = services.retention.start(this)
+            val imports = services.titleImports.start(this)
             val updates = if (config.checkForUpdates) services.updates.start(this) else null
             monitor.subscribe(ServerReady) {
                 log.info(startupNotice(config.host, port, services.firstAdminSetup.setupCode))
@@ -49,6 +50,7 @@ class SyncServer(
             monitor.subscribe(ApplicationStopped) {
                 retention.cancel()
                 updates?.cancel()
+                imports.cancel()
                 storage.close()
                 log.info("Stopped")
             }
@@ -64,6 +66,7 @@ class SyncServer(
             "Katari sync server ${ServerVersion.name}, data directory ${config.dataDirectory}, " +
                 "instance ${storage.instanceId}",
         )
+        services.titleImports.folder?.takeIf { it.isThere }?.let { log.info("Titles can be imported from ${it.path}") }
         server.start(wait = wait)
     }
 

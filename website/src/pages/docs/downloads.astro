@@ -1,14 +1,12 @@
 ---
 import GuidePage from "../../guide/GuidePage.astro";
-import Option from "../../guide/Option.astro";
-import Options from "../../guide/Options.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 ---
 
-<GuidePage manual="docs" slug="downloads" lead="Keep chapters and episodes on your device, and read or watch them without the internet.">
+<GuidePage manual="docs" slug="downloads">
   <Task id="download" title="Download chapters or a whole series">
     <p>To download one chapter, open its title and select the download button at the end of the chapter's row. For more at once:</p>
     <table class="terms">
@@ -34,7 +32,10 @@ import Topic from "../../guide/Topic.astro";
         </tr>
       </tbody>
     </table>
-    <p>Chapters that a filter hides from the list aren't downloaded.</p>
+    <p>
+      Chapters that a filter hides from the list aren't downloaded. Downloads wait for Wi-Fi at first, and you can
+      <a href="/docs/mobile-data/">let them use mobile data</a>.
+    </p>
 
     <Topic id="video" title="Choose the quality and dub of episodes">
       <p>
@@ -60,12 +61,12 @@ import Topic from "../../guide/Topic.astro";
 
     <Topic id="one-series" title="Only for some series">
       <ol>
-        <li>On the title's page, select the updates button. It shows the expected release, such as <strong>3 days</strong>, or the title's state.</li>
-        <li>Set <strong>Download new chapters</strong> to <strong>Always</strong> or <strong>Never</strong>.</li>
+        <li>On the title's page, select the updates button, which shows when the next release is expected.</li>
+        <li>Under <strong>When it gets new chapters</strong>, set <strong>Download new chapters</strong> to <strong>Always</strong> or <strong>Never</strong>.</li>
       </ol>
       <p>
-        <strong>Always</strong> works even while <strong>Download new items</strong> is off. To set several titles at once, select them in the
-        library, then use <Path>More › Updates…</Path> there.
+        <strong>Always</strong> works even while <strong>Download new items</strong> is off. You can do this for
+        <a href="/docs/library-updates/#one-title">several titles at once</a> too.
       </p>
     </Topic>
 
@@ -91,19 +92,29 @@ import Topic from "../../guide/Topic.astro";
     </Topic>
   </Task>
 
-  <Task id="network" title="Use only Wi-Fi, or mobile data too">
-    <PlatformAnswers>
-      <Fragment slot="android">
-        <p>Downloads wait for Wi-Fi at first.</p>
-        <p>To use mobile data too, turn off <strong>Only on Wi-Fi</strong> under <Path>Settings › Downloads</Path>.</p>
-        <p>To use it once, select <strong>Use mobile data</strong> in <Path>More › Queues</Path>.</p>
-      </Fragment>
-      <Fragment slot="linux">
-        <p>Downloads wait while the system marks your connection as metered.</p>
-        <p>To download anyway, turn off <strong>Only on unmetered network</strong> under <Path>Settings › Downloads</Path>.</p>
-        <p>To do it once, select <strong>Use this network</strong> in <strong>Queues</strong>.</p>
-      </Fragment>
-    </PlatformAnswers>
+  <Task id="work-on-new" title="Translate or enhance new chapters automatically">
+    <p>
+      The chapters Katari downloads can open translated, or with sharper pages. It needs a
+      <a href="/docs/translation/#engine">translation engine</a>, or <a href="/docs/image-enhancement/#series">upscaling</a> turned on for the
+      series.
+    </p>
+    <ol>
+      <li>Open <Path>Settings › Downloads</Path>.</li>
+      <li>Turn on <strong>Translate new items</strong> or <strong>Enhance new items</strong>.</li>
+      <li>Turn on <strong>Download new items</strong> too, since only downloaded chapters are covered.</li>
+    </ol>
+    <p>
+      Below each switch you can also have the next 2 to 10 unread chapters done while you read, or have the work wait for the charger. The
+      work shows in <Path>More › Queues</Path>.
+    </p>
+
+    <Topic id="work-one-series" title="Choose for one series">
+      <p>
+        Next to <strong>Download new chapters</strong>, the title's updates button has a choice for each kind of work. <strong>Always</strong>
+        also turns on downloading for the series, and covers chapters you download yourself.
+      </p>
+      <p>A choice you can't change says why, such as upscaling being off for the series.</p>
+    </Topic>
   </Task>
 
   <Task id="queue" title="Pause, reorder or cancel downloads">
@@ -144,8 +155,9 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="files" title="Find the downloaded files">
     <p>
-      They are under <code>downloads/</code> in your <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>, sorted by source
-      and title.
+      They are under <code>downloads/</code> in your <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>, in a folder for
+      each source, such as <code>Pepper&amp;Carrot (EN)</code>, with a folder for each title in it. Folders for video end in
+      <code>[anime]</code> and those for books in <code>[book]</code>.
     </p>
     <p>
       Each comic chapter is one CBZ file, which other comic readers open too. For plain folders of pictures, turn off <strong>Save items as CBZ
@@ -174,15 +186,11 @@ import Topic from "../../guide/Topic.astro";
     </p>
 
     <Topic id="delete-read" title="Delete chapters after you read them">
-      <p>These are under <Path>Settings › Downloads › Delete items</Path>:</p>
-      <Options>
-        <Option name="After reading automatically delete" first="Disabled">
-          Deletes the chapter you just finished, or the one up to four chapters before it, so the latest stay.
-        </Option>
-        <Option name="After manually marked as read" first="Off">Deletes a chapter when you mark it as read yourself.</Option>
-        <Option name="Allow deleting bookmarked items" first="Off">Lets both settings delete bookmarked comic chapters too.</Option>
-        <Option name="Excluded categories">Titles in these categories keep their downloads.</Option>
-      </Options>
+      <p>
+        Under <Path>Settings › Downloads › Delete items</Path>, set <strong>After reading automatically delete</strong> to the chapter you just
+        finished, or to one up to four before it, so the latest stay.
+      </p>
+      <p>Bookmarked comic chapters and any categories you exclude there are kept.</p>
     </Topic>
   </Task>
 

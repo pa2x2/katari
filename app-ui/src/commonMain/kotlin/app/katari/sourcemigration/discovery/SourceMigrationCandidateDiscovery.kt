@@ -49,7 +49,7 @@ class SourceMigrationCandidateDiscovery internal constructor(
             }.awaitAll()
         }
         return SourceMigrationDiscoveryResult(
-            candidates = ranker.rank(sourceResults.flatMap(SourceResult::candidates)),
+            candidates = ranker.rank(sourceResults.flatMap(SourceResult::candidates), request.mergedBySource),
             failures = sourceResults.mapNotNull(SourceResult::failure),
         )
     }

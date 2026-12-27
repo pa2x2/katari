@@ -7,6 +7,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.html.respondHtml
 import kotlinx.html.FlowContent
+import kotlinx.html.HEAD
 import kotlinx.html.HTML
 import kotlinx.html.MAIN
 import kotlinx.html.a
@@ -30,6 +31,9 @@ internal const val ASSETS_PATH = "/assets"
  */
 internal fun assetPath(file: String): String = "$ASSETS_PATH/$file?v=${ServerVersion.name}"
 
+/** Where everything under `web/` is also served, for a script of several files: each names the next by its place. */
+internal val VERSIONED_ASSETS_PATH = "$ASSETS_PATH/${ServerVersion.name}"
+
 /** The website's guide to running the server: setup, accounts, HTTPS and updating. */
 private const val GUIDE_URL = "https://katari.kvit.cc/docs/sync-server/"
 internal const val SERVER_UPDATE_GUIDE_URL = "${GUIDE_URL}#update"
@@ -39,14 +43,21 @@ internal suspend fun ApplicationCall.respondPage(
     title: String,
     status: HttpStatusCode = HttpStatusCode.OK,
     section: PageSection? = null,
+    head: HEAD.() -> Unit = {},
     content: MAIN.() -> Unit,
 ) {
     // Absent only when finding the visitor itself failed; the failure page then shows as to someone signed out.
     val visitor = attributes.getOrNull(WebVisitorKey)
-    respondHtml(status) { katariPage(title, visitor, section, content) }
+    respondHtml(status) { katariPage(title, visitor, section, head, content) }
 }
 
-private fun HTML.katariPage(title: String, visitor: WebVisitor?, section: PageSection?, content: MAIN.() -> Unit) {
+private fun HTML.katariPage(
+    title: String,
+    visitor: WebVisitor?,
+    section: PageSection?,
+    head: HEAD.() -> Unit,
+    content: MAIN.() -> Unit,
+) {
     lang = "en"
     head {
         meta(charset = "utf-8")
@@ -56,6 +67,7 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor?, section: PageSe
         link(rel = "stylesheet", href = assetPath("katari.css"))
         link(rel = "icon", href = assetPath("logo.svg"), type = "image/svg+xml")
         script(src = assetPath("katari.js")) { defer = true }
+        head()
     }
     body {
         pageHeader(visitor, section)

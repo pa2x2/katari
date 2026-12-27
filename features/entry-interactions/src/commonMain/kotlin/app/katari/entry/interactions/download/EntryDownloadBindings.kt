@@ -39,6 +39,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.source.local.server.LocalTitlePlaces
 
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -111,8 +112,10 @@ object EntryDownloadBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun sourceAccessResolver(sourceManager: SourceManager): EntryDownloadSourceAccessResolver =
-        SourceManagerEntryDownloadSourceAccessResolver(sourceManager)
+    internal fun sourceAccessResolver(
+        sourceManager: SourceManager,
+        localTitles: LocalTitlePlaces,
+    ): EntryDownloadSourceAccessResolver = SourceManagerEntryDownloadSourceAccessResolver(sourceManager, localTitles)
 
     @Provides
     @SingleIn(AppScope::class)

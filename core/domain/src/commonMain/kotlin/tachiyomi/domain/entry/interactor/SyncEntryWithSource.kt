@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import app.katari.core.common.entry.EntryStatus
 import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
@@ -29,6 +30,7 @@ import tachiyomi.domain.entry.repository.EntrySourceSyncRepository
 import tachiyomi.domain.entry.service.ChapterListWalkLocks
 import tachiyomi.domain.entry.service.ChapterListWalkScheduler
 import tachiyomi.domain.entry.service.EntryMetadataChangeNotifier
+import tachiyomi.domain.entry.service.hasDeclaredChapterOrder
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -182,7 +184,7 @@ class SyncEntryWithSource(
                 description =
                 networkEntry.description.takeIf { !it.isNullOrBlank() && it != entry.description } ?: entry.description,
                 genre = networkEntry.genre.takeIf { !it.isNullOrEmpty() && it != entry.genre } ?: entry.genre,
-                status = tachiyomi.domain.entry.model.EntryStatus.from(networkEntry.status),
+                status = EntryStatus.from(networkEntry.status),
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
                 contentRating = networkEntry.contentRating ?: entry.contentRating,
@@ -212,6 +214,7 @@ class SyncEntryWithSource(
                 entry = updatedEntry,
                 explicitProfileId = explicitProfileId,
                 updateTitle = updatedEntry.title != entry.title,
+                sortBySource = updatedEntry.hasDeclaredChapterOrder && !entry.hasDeclaredChapterOrder,
             ) ?: error("Failed to update entry ${entry.id}")
         } else {
             entry
@@ -412,6 +415,7 @@ class SyncEntryWithSource(
         entry: Entry,
         explicitProfileId: Long?,
         updateTitle: Boolean,
+        sortBySource: Boolean = false,
     ): Entry? {
         val sourceSyncRepository = this as? EntrySourceSyncRepository
         if (sourceSyncRepository != null) {
@@ -419,6 +423,7 @@ class SyncEntryWithSource(
                 entry = entry,
                 profileId = explicitProfileId ?: entry.profileId,
                 updateTitle = updateTitle,
+                sortBySource = sortBySource,
             )
         }
 

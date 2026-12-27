@@ -62,7 +62,7 @@ internal class EntryChapterWorkDownloadRules(
 
     private suspend fun onQueuedForDownload(entryId: Long, chapterIds: List<Long>) {
         val entry = entries.getEntryById(entryId) ?: return
-        val byHand = features.filter { it.isApplicable(entry.type) && it.mode(entry) == EntryRuleMode.ALWAYS }
+        val byHand = features.filter { it.isApplicable(entry) && it.mode(entry) == EntryRuleMode.ALWAYS }
         if (byHand.isEmpty()) return
         val queued = chapterIds.mapNotNull { chapters.getChapterById(it) }
         byHand.forEach { enqueue(it, entry, queued) }

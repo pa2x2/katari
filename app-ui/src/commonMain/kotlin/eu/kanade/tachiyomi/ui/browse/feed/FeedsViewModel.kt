@@ -364,8 +364,7 @@ class FeedsViewModel(
             .filterNot { it in known }
             .distinct()
             .map { sourceId ->
-                val info = sourceManager.getDisplayInfo(sourceId)
-                Source(id = sourceId, lang = info.lang, name = info.name, catalogue = null, isStub = true)
+                sourceManager.getDisplayInfo(sourceId).toSource()
             }
             .toImmutableList()
     }

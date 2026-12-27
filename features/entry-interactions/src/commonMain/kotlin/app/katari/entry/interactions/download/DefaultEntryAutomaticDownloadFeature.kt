@@ -14,11 +14,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 internal interface EntryAutomaticDownloadCoordinator : EntryAutomaticDownloadFeature {
     fun newLibraryUpdateBatch(): EntryAutomaticDownloadBatch
-
-    suspend fun downloadAfterEntryRefresh(
-        entry: Entry,
-        newChapters: List<EntryChapter>,
-    ): EntryAutomaticDownloadResult
 }
 
 internal interface EntryAutomaticDownloadBatch {
@@ -47,7 +42,7 @@ internal class DefaultEntryAutomaticDownloadFeature(
         return DefaultEntryAutomaticDownloadBatch(::scheduleForLibraryUpdate, interaction::startDownloads)
     }
 
-    override suspend fun downloadAfterEntryRefresh(
+    override suspend fun downloadNew(
         entry: Entry,
         newChapters: List<EntryChapter>,
     ): EntryAutomaticDownloadResult {
