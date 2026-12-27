@@ -2900,7 +2900,7 @@
     <string name="local_file_gone_from_server">The server doesn’t have this file any more.</string>
     <string name="local_file_no_space">There isn’t enough free space on this device for this file.</string>
     <string name="local_file_storage_unavailable">The storage folder can’t be written to now.</string>
-    <string name="local_file_name_not_allowed">This device can’t keep names with : ? * \" &lt; &gt; | or \\ in them. Rename the file or folder where you added it.</string>
+    <string name="local_file_name_not_allowed">This device can’t keep names with : ? * \" &lt; &gt; or | in them. Rename the file or folder where you added it.</string>
     <string name="local_file_damaged">This file came damaged. Download it again.</string>
     <!-- Asked before a file is downloaded from the sync server over a network that may cost money -->
     <string name="download_chapter_question">Download chapter?</string>

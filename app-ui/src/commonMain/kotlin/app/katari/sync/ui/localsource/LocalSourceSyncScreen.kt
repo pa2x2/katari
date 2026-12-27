@@ -1,5 +1,6 @@
 package app.katari.sync.ui.localsource
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.control.Switch
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.ui.choice.title
 import app.katari.sync.ui.guide.SyncGuide
@@ -59,7 +61,10 @@ class LocalSourceSyncScreen : Screen() {
                 Switch(
                     checked = use.syncs,
                     onCheckedChange = model::setSyncing,
-                    modifier = Modifier.semantics { contentDescription = switchLabel },
+                    // As far from the edge as the icon of a button, which has this much around it
+                    modifier = Modifier
+                        .padding(end = KatariTheme.spacing.m)
+                        .semantics { contentDescription = switchLabel },
                 )
             },
             onBackPressed = settingsPageBack(),
