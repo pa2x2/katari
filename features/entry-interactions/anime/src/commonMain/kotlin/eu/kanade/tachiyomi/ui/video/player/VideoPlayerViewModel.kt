@@ -906,6 +906,7 @@ internal class VideoPlayerViewModel(
         val snapshot = session.snapshot(
             positionMs = safePositionMs,
             durationMs = safeDurationMs,
+            markers = current.stream.markers + introTimes.markersFor(current.chapterId),
             activeDurationMs = activeDurationMs,
         )
         mutableState.value = current.copy(

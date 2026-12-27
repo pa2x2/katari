@@ -25,6 +25,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
+import app.katari.entry.interactions.anime.state.lastPartMs
 import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
@@ -161,8 +162,11 @@ internal fun VideoPlayerWatchScreen(
             viewModel.playPreviousEpisode()
         }
     }
-    val leaveForNextEpisode = { finished: Boolean ->
+    val leaveForNextEpisode = { atCredits: Boolean ->
         if (current.canPlayNext) {
+            val finished = atCredits || with(ui.playbackSnapshot) {
+                durationMs > 0L && positionMs >= lastPartMs(durationMs)
+            }
             temporarySpeedBoostActive = false
             nextEpisode.leaveEpisodeEnd(ui.playbackSnapshot.playbackEnded)
             ui.controlsVisible = !visit.controlsLocked

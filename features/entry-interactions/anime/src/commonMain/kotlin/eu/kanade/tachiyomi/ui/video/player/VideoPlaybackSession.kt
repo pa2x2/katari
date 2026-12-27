@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.entry.interactions.anime.state.animeProgressState
-import app.katari.entry.interactions.anime.state.countsAsWatched
 import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.interactions.anime.state.watchedMarkMs
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
+import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import tachiyomi.domain.entry.model.EntryProgressState
 
 internal class VideoPlaybackSession(
@@ -27,12 +28,19 @@ internal class VideoPlaybackSession(
         savedPositionMs = positionMs.coerceAtLeast(0L)
     }
 
-    fun snapshot(positionMs: Long, durationMs: Long, activeDurationMs: Long = 0L): Snapshot {
+    /** [markers] are the episode's known so far, whose credits decide where it counts as watched. */
+    fun snapshot(
+        positionMs: Long,
+        durationMs: Long,
+        markers: List<PlaybackMarker>,
+        activeDurationMs: Long = 0L,
+    ): Snapshot {
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
+        val watchedMarkMs = watchedMarkMs(safeDurationMs, markers)
         // Watching a finished episode again keeps it watched, as re-reading keeps a chapter read.
         // Leaving the mark's time alone tells its new place from an old one, see isWatchedAgain.
-        val completed = savedCompleted || countsAsWatched(safePositionMs, safeDurationMs)
+        val completed = savedCompleted || (watchedMarkMs != null && safePositionMs >= watchedMarkMs)
         val completedNow = completed && !savedCompleted
         val timestamp = now()
         // Completion that didn't change here is left to whatever the row holds, which another device may have changed
@@ -51,6 +59,7 @@ internal class VideoPlaybackSession(
                 completed = completed,
                 locatorUpdatedAt = timestamp,
                 completionUpdatedAt = completionUpdatedAt,
+                watchedMarkMs = watchedMarkMs,
             ),
             activity = activeDurationMs.takeIf { it > 0L }?.let { activitySession.record(it, timestamp) },
             completedNow = completedNow,
