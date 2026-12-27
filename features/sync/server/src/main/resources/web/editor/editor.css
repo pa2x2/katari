@@ -1,39 +1,31 @@
 /*
- * The page a title of the local source is added or edited on. Two columns: what the title says about itself, and its
- * files. An open chapter takes the place of the first, beside the list of chapters. In a narrow window everything is
- * one column, and an open chapter a page of its own.
+ * The page of a title: the title over its background, the devices it is on, and its chapters. The dialogs its details
+ * and pictures are changed in are here too, which the page titles are added on also opens.
  */
-body:has(.editor) .body, body:has(.editor) .foot { max-width: 1240px; }
-.editor .card { margin-bottom: 0; }
 
-.heading.of-chapter { display: none; }
-
-.editor-columns, .editor-main { display: grid; gap: 16px; align-items: start; min-width: 0; }
-.editor-columns > *, .editor-main > * { min-width: 0; }
-
-.with-icon { gap: 4px; }
-.icon-button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--on-surface-variant);
-  cursor: pointer;
-}
-.icon-button .ic { width: 20px; height: 20px; }
-.icon-button:hover { background: var(--state-hover); }
-.icon-button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* What the title is */
+.wash { position: absolute; left: 0; right: 0; z-index: -1; height: 320px; margin-top: -16px; overflow: hidden; opacity: 0.35; mask-image: linear-gradient(#000 30%, transparent); }
+.wash img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Larger than what is seen of it, whose edges the blur would else fade */
+.wash.of-cover img { filter: blur(24px); transform: scale(1.2); }
+.hero { display: flex; gap: 24px; margin: 8px 0 20px; }
+.hero > .cover { align-self: flex-start; width: 156px; }
+.hero-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.hero h1 { margin: 0; font-size: 28px; line-height: 36px; }
+.hero #about { margin-top: 4px; font-size: 14px; line-height: 20px; }
+.hero p:empty { display: none; }
+.description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 72ch; margin-top: 10px; overflow: hidden; color: var(--on-surface-variant); white-space: pre-line; }
+.description.whole { display: block; }
+.more-text { align-self: flex-start; min-height: 32px; margin-left: -12px; }
+.hero-actions { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 14px; }
+[data-view="title"] .library { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 20px; }
+#problem .bt { min-height: 32px; margin: -6px 0; color: inherit; text-decoration: underline; }
+#problem a { color: inherit; font-weight: 500; }
 
 /* Fields */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .pair.wide-first { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.long { height: auto; min-height: 88px; padding: 12px 14px; line-height: 24px; resize: vertical; field-sizing: content; max-height: 60vh; }
+.long { height: auto; min-height: 88px; padding: 12px 14px; line-height: 24px; resize: vertical; field-sizing: content; max-height: 40vh; }
 select.in { padding-right: 8px; }
 h3.lbl { font-weight: 400; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; height: auto; min-height: 48px; padding: 7px 10px; cursor: text; }
@@ -42,133 +34,178 @@ h3.lbl { font-weight: 400; }
 .value-chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 8px; padding-left: 10px; background: var(--primary-container); color: var(--on-primary-container); font-size: 14px; font-weight: 500; }
 .value-chip .icon-button { width: 32px; height: 32px; color: inherit; }
 .value-chip .ic { width: 16px; height: 16px; }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 8px; cursor: pointer; }
-/* The cover and the wide picture behind the details, each with its button on it */
-.pictures { display: flex; gap: 12px; height: 176px; }
-.picture { position: relative; display: flex; align-items: flex-end; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--surface-container-high); }
-.picture.cover { flex: none; width: 117px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 12px; cursor: pointer; }
+.switch-row .sub { display: block; }
+
+/* The title's chapters: each row what opens it, and under the pointer its checkbox and its handle */
+.chapter-list, .tracks { list-style: none; margin: 0; padding: 0; }
+.chapter, .part { position: relative; }
+.part { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0 8px; }
+.part b { font-weight: 500; }
+.chapter { display: flex; align-items: center; min-height: 48px; margin: 0 -20px; padding: 0 0 0 12px; border-radius: 12px; }
+.chapter + .chapter::after { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: var(--outline-variant); }
+.chapter:hover { background: var(--state-hover); }
+.chapter:is(.open, .selected) { background: var(--primary-container); color: var(--on-primary-container); }
+.chapter:is(.open, .selected) :is(.sub, .handle, .number) { color: inherit; }
+.chapter.moving { opacity: 0.4; }
+.drop-before::before, .drop-after::before { content: ""; position: absolute; left: 8px; right: 8px; top: -1px; height: 3px; border-radius: 2px; background: var(--primary); z-index: 1; }
+.drop-after::before { top: auto; bottom: -2px; }
+.row-controls { display: contents; }
+.choose { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 32px; cursor: pointer; }
+.choose input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.handle { order: 1; display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 48px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--on-surface-variant); cursor: grab; touch-action: none; }
+.handle .ic { width: 20px; height: 20px; }
+.chapter-list:not(.selecting) .chapter:not(:hover) :is(.choose, .handle):not(:focus-within, :focus) { opacity: 0; }
+.selecting .choose { position: static; width: 40px; height: 48px; margin-left: -8px; }
+.handle:focus-visible, .chapter-body:focus-visible, .track-body:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.chapter-body { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; min-height: 48px; padding: 6px 8px; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chapter-body > .ic { color: var(--on-surface-variant); }
+.chapter > .bt { margin-right: 8px; }
+.number { flex: none; min-width: 28px; text-align: right; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.unnumbered .number { display: none; }
+.unnumbered:not(.selecting) .row-controls + .chapter-body { padding-left: 20px; }
+.still-picture { flex: none; width: 85px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--surface-container-high); }
+.still-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.chapter-text { flex: 1; min-width: 0; }
+.chapter-text b, .track-body b { font-weight: 500; }
+.chapter-text .sub { display: block; }
+.chapter .tag { flex: none; margin-left: 0; }
+.chapter-text .tag { margin-left: 6px; }
+.chapter .size { flex: none; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+.state { flex: none; color: var(--on-surface-variant); font-size: 12px; font-variant-numeric: tabular-nums; }
+.state.bad { color: var(--error); }
+.selection, .out-of-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 48px; margin: 0 -8px 8px; padding: 4px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); }
+.selection > span, .out-of-order > span { flex: 1; min-width: 72px; font-weight: 500; }
+/* In reach however far down the list the chosen ones are */
+.selection { position: sticky; top: 8px; z-index: 2; }
+.selection .icon-button { color: inherit; }
+.selection .bt:disabled { opacity: 0.5; border-color: transparent; }
+.out-of-order { padding-left: 12px; }
+#chapters:has(#selection:not([hidden])) .list-head { display: none; }
+@media (hover: none) {
+  .chapter-list:not(.selecting) .row-controls { display: none; }
+  .chapter-list:not(.selecting) .chapter { padding-right: 12px; }
+  .chapter:not(.open, .selected):hover { background: none; }
+}
+
+/* The chapter that is open, over the side of the page */
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 5;
+  width: min(420px, 100vw);
+  padding: 16px 24px 24px;
+  overflow: auto;
+  border-radius: 24px 0 0 24px;
+  background: var(--surface-container-high);
+  box-shadow: -4px 0 24px rgb(0 0 0 / 25%);
+}
+.panel h2 { font-size: 20px; line-height: 28px; font-weight: 400; }
+.file-name { margin-top: -8px; }
+.still { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.still .still-picture { width: 142px; height: 80px; border-radius: 8px; background: var(--surface-container); }
+.still.empty .still-picture { display: none; }
+.tracks > li { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--outline-variant); }
+.tracks > li:last-child { border-bottom: none; }
+.track-body { flex: 1; min-width: 0; padding: 8px 0; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.track-body b, .track-body .sub { display: block; }
+.tracks .icon-button { margin-right: -10px; }
+#add-track { margin: 4px 0 0 -6px; }
+.panel-actions { margin: 20px 0 0 -12px; padding-top: 12px; }
+
+/* The dialog with what the title says about itself */
+.dialog { scrollbar-width: thin; }
+.details-dialog { width: min(640px, calc(100vw - 32px)); padding-bottom: 0; }
+.details-dialog .actions { position: sticky; bottom: 0; z-index: 1; margin: 12px -24px 0; padding: 12px 24px 20px; background: inherit; }
+.pictures { display: flex; gap: 12px; height: 150px; }
+.picture { position: relative; display: flex; align-items: flex-end; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--surface-container); }
+.picture.cover { flex: none; width: 100px; }
 .picture.background { flex: 1; }
 .picture img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
-.picture .bt { position: relative; min-height: 32px; margin: 8px; padding: 0 12px; background-color: var(--background); }
-
-/* Files: what the title is, where they are dropped, and how far they have been sent */
-.segments { display: flex; min-width: 0; margin: 0; padding: 0; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
-.segments label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; font-weight: 500; color: var(--on-surface-variant); cursor: pointer; }
+.picture .bt { position: relative; min-height: 32px; margin: 6px; padding: 0 12px; background-color: var(--background); }
+.picture.cover .bt { padding: 0 10px; }
+.more-details { margin-top: 12px; }
+.more-details summary { display: flex; align-items: center; min-height: 48px; color: var(--primary); font-weight: 500; cursor: pointer; }
+.more-details summary::after { content: ""; margin: 6px 0 0 8px; border: 5px solid transparent; border-top-color: currentColor; }
+.more-details[open] summary::after { margin-top: -6px; transform: rotate(180deg); }
+.more-details summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 8px; }
+.segments { display: flex; min-width: 0; margin: 0 0 16px; padding: 0; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
+.segments label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; font-weight: 500; color: var(--on-surface-variant); cursor: pointer; }
 .segments label + label { border-left: 1px solid var(--outline); }
 .segments .ic { width: 20px; height: 20px; }
 .segments input { position: absolute; opacity: 0; }
 .segments label:hover { background: var(--state-hover); }
 .segments label:has(:checked) { background: var(--primary-container); color: var(--on-primary-container); }
 .segments label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: 20px; }
-.drop { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px; border: 1px dashed var(--outline); border-radius: 12px; }
-.drop > .ic { color: var(--primary); }
-.drop.over { border: 2px solid var(--primary); padding: 15px; background: var(--primary-container); color: var(--on-primary-container); }
-.drop-text { flex: 1 1 200px; }
-.drop-heading { font-size: 16px; line-height: 24px; font-weight: 500; }
-#sending { margin-top: 8px; }
-#sending progress { margin-bottom: 6px; }
-#sending .bt { min-height: 32px; }
 
-/* Chapters: each row its checkbox, its handle, what opens it, and where its file is */
-.chapter-list, .unplaced-list, .tracks, .options { list-style: none; margin: 0; padding: 0; }
-.chapter, .part { position: relative; border-bottom: 1px solid var(--outline-variant); }
-.chapter:last-child { border-bottom: none; }
-.part { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0 8px; }
-.part b { font-weight: 500; }
-.chapter { display: flex; align-items: center; min-height: 64px; margin: 0 -8px; padding: 0 8px; }
-.chapter.open, .chapter.selected { background: var(--primary-container); color: var(--on-primary-container); border-radius: 12px; border-bottom-color: transparent; }
-.chapter.open .sub, .chapter.selected .sub, .chapter.open .handle, .chapter.selected .handle { color: inherit; }
-.chapter.moving { opacity: 0.4; }
-.drop-before::before, .drop-after::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; border-radius: 2px; background: var(--primary); z-index: 1; }
-.drop-after::after { top: auto; bottom: -2px; }
-.choose { display: flex; align-items: center; justify-content: center; width: 40px; height: 48px; margin-left: -10px; cursor: pointer; }
-.choose input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
-.handle { display: flex; align-items: center; justify-content: center; width: 32px; height: 48px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--on-surface-variant); cursor: grab; touch-action: none; }
-.handle .ic { width: 20px; height: 20px; }
-.handle:focus-visible, .chapter-body:focus-visible, .track-body:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.chapter-body { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 8px 8px 8px 0; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.number { flex: none; min-width: 28px; text-align: right; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
-.unnumbered .number { display: none; }
-.still-picture { flex: none; width: 85px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--surface-container-high); }
-.still-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.chapter-text { min-width: 0; }
-.chapter-text b, .chapter-text .sub { display: block; }
-.chapter-text b, .file-text b, .track-body b, .options b { font-weight: 500; }
-.chapter .tag { flex: none; }
-.state { flex: none; min-width: 32px; margin-left: 12px; text-align: right; color: var(--on-surface-variant); font-size: 13px; font-variant-numeric: tabular-nums; }
-.state.sent { color: var(--tertiary); }
-.state.sent .ic { margin-left: auto; }
-.bad, .state.bad { color: var(--error); }
-.selection, .out-of-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 48px; margin: 0 -8px 8px; padding: 4px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); }
-.selection > span, .out-of-order > span { flex: 1; min-width: 72px; font-weight: 500; }
-/* Under the page's head, so that it stays in reach however far down the list the chosen ones are */
-.selection { position: sticky; top: 72px; z-index: 1; }
-.selection .icon-button { color: inherit; }
-.out-of-order { padding-left: 12px; }
-#chapters:has(#selection:not([hidden])) .list-head { display: none; }
-.beside-panel { display: none; }
+/* What the account's titles say already, under the field it goes with */
+.labelled { position: relative; }
+.suggestions { position: absolute; left: 0; right: 0; z-index: 2; list-style: none; margin: 4px 0 0; padding: 6px 0; border-radius: 12px; background: var(--surface-container); box-shadow: 0 4px 16px rgb(0 0 0 / 30%); }
+.suggestions li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 4px 14px; cursor: pointer; }
+.suggestions li:is(:hover, [aria-selected="true"]) { background: var(--state-hover); }
+.suggestions .sub { flex: none; }
 
-/* Files nothing shows, the tracks of an episode, and what a dialog has to choose from */
-.tag.alert { background: var(--error-container); color: var(--on-error-container); }
-.unplaced-list > li, .tracks > li { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--outline-variant); }
-.unplaced-list > li:last-child, .tracks > li:last-child { border-bottom: none; }
-.unplaced-list > li { flex-wrap: wrap; padding: 4px 0; }
-.unplaced-list .bt:last-child { margin-right: -12px; }
-.file-text { flex: 1 1 200px; min-width: 0; }
-.track-body { flex: 1; min-width: 0; padding: 8px 0; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.track-body b, .track-body .sub { display: block; }
-.tracks .icon-button { margin-right: -10px; }
-.options { max-height: 60vh; margin: 0 -24px; overflow: auto; }
-.options button { width: 100%; min-height: 48px; padding: 10px 24px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.options button:hover, .options button:focus-visible { outline: none; background: var(--state-hover); }
-.options .sub { display: block; }
-dialog.dialog:not([open]) { display: none; }
+/* What another site knows of the title */
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.dialog-head h2 { margin: 0; }
+.look-up-dialog { width: min(560px, calc(100vw - 32px)); }
+.look-up-dialog > .icon-button { position: absolute; top: 20px; right: 16px; }
+.look-up-search { display: flex; align-items: center; gap: 8px; }
+.look-up-search + .sub { margin: 8px 0 12px; }
+.look-up-search .search { flex-basis: 0; min-width: 0; background: var(--surface-container); }
+.found-titles { max-height: 55vh; }
+.found-titles button { display: flex; align-items: center; gap: 14px; }
+.found-titles .cover { flex: none; width: 44px; border-radius: 6px; }
+.found-titles .no-cover .ic { position: static; width: 100%; height: 100%; }
+.found-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--outline-variant); cursor: pointer; }
+.found-row > .sub:nth-child(2) { flex: none; width: 80px; }
+.found-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.found-row + .sub { margin-top: 12px; }
+.found-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; }
+.found-cover, .found-background { height: 66px; min-width: 44px; border-radius: 6px; overflow: hidden; background: var(--surface-container); }
+.found-cover img, .found-background img { display: block; height: 100%; max-width: 100%; object-fit: cover; }
 
-/* The open chapter */
-.file-name { margin-top: -8px; }
-.still { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.still .still-picture { width: 142px; height: 80px; border-radius: 8px; }
-.still.empty .still-picture { display: none; }
-#add-track { margin: 4px 0 0 -12px; }
-
-@media (min-width: 880px) {
-  .editor-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); }
-  /* The list of the chapters keeps the wide side, and the panel its place while the list scrolls */
-  .chapter-open .editor-columns { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
-  .chapter-open #details, .chapter-open #library, .chapter-open #files, .chapter-open #unplaced { display: none; }
-  .chapter-open .beside-panel { display: inline-flex; }
-  #panel { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; }
+/* The window a picture is changed in, with every way to give one */
+.picture-dialog { width: min(720px, calc(100vw - 32px)); }
+.picture-dialog > .icon-button { position: absolute; top: 20px; right: 16px; }
+.picture-window { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
+.picture-window.of-background { grid-template-columns: 280px minmax(0, 1fr); }
+.picture-window > .picture { width: auto; border-radius: 12px; }
+.picture-window > .picture.background { aspect-ratio: 16 / 9; }
+.picture-ways { display: grid; gap: 12px; min-width: 0; }
+.picture-ways h3.lbl { margin: 4px 0 -4px; }
+.picture-zone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; border: 2px dashed var(--outline-variant); border-radius: 16px; color: var(--on-surface-variant); text-align: center; }
+.picture-zone > .ic { width: 32px; height: 32px; color: var(--primary); }
+.picture-zone.over { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
+.picture-zone .card-actions { justify-content: center; margin-top: 8px; }
+.paste-hint { color: var(--on-surface); font-weight: 500; }
+kbd { padding: 1px 6px; border: 1px solid var(--outline); border-radius: 6px; font: inherit; font-size: 12px; }
+.own-pictures { display: flex; gap: 8px; padding: 2px; overflow-x: auto; }
+.own-pictures button { flex: none; height: 84px; padding: 0; border: none; border-radius: 8px; overflow: hidden; background: var(--surface-container); cursor: pointer; }
+.own-pictures button:is(:hover, :focus-visible) { outline: 2px solid var(--primary); }
+.own-pictures img { display: block; height: 100%; min-width: 40px; }
+.picture-dialog > .danger { margin: 12px 0 -12px -12px; }
+.use-as { display: flex; align-items: center; gap: 20px; }
+.use-as img { width: 160px; max-height: 240px; border-radius: 12px; object-fit: contain; }
+.use-as > div { display: grid; flex: 1; gap: 8px; }
+/* A finger can't drop, nor press Ctrl+V */
+@media (hover: none) and (pointer: coarse) {
+  .picture-zone > p { display: none; }
 }
 
-@media (max-width: 879px) {
-  .editor-main { display: contents; }
-  #files { order: 1; }
-  #unplaced { order: 2; }
-  #details { order: 3; }
-  #library { order: 4; }
-  #chapters { order: 5; }
-  .chapter-open :is(#details, #library, #files, #unplaced, #chapters), .chapter-open .of-title { display: none; }
-  .chapter-open .of-chapter { display: block; }
-  #panel .card-head { display: none; }
-  .file-name { margin: 0; }
+@media (min-width: 600px) {
+  .wash { margin-top: -24px; }
 }
 
 @media (max-width: 599px) {
-  .selection { top: 64px; }
-  .segments { width: 100%; }
-  .segments label { flex: 1; padding: 0 6px; }
-  .pictures { height: 150px; }
-  .picture.cover { width: 100px; }
-  .drop .card-actions { width: 100%; }
-  .drop .card-actions .bt { flex: 1; padding: 0 8px; }
+  .hero { gap: 16px; }
+  .hero > .cover { width: 108px; }
+  .hero h1 { font-size: 22px; line-height: 28px; }
+  .chapter-body { gap: 12px; }
   .chapter .tracks-tag { display: none; }
-  .chapter-body { gap: 8px; }
-  .number { min-width: 20px; }
   .chapter .still-picture { width: 64px; height: 36px; }
-  .still .still-picture { width: 114px; height: 64px; }
-}
-
-/* A finger can't drop files on the page */
-@media (hover: none) and (pointer: coarse) {
-  .drop-heading { display: none; }
+  .panel { padding: 8px 16px 24px; border-radius: 0; }
+  .segments label { padding: 0 6px; }
+  .picture-window, .picture-window.of-background { grid-template-columns: minmax(0, 1fr); }
+  .picture-window > .picture.cover { width: 96px; justify-self: center; }
 }

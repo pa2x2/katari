@@ -28,6 +28,8 @@ data class ServerConfig(
     val importDirectory: Path?,
     /** Whether the server asks GitHub once a day for a newer release, to tell admins on its web page and in its log. */
     val checkForUpdates: Boolean,
+    /** Whether people can look their own titles up on other sites, which the server then sends their words to. */
+    val lookUpTitles: Boolean,
 ) {
     val databaseFile: Path
         get() = dataDirectory.resolve("katari-sync.db")
@@ -46,6 +48,7 @@ data class ServerConfig(
         const val TRUSTED_PROXIES = "KATARI_SYNC_TRUSTED_PROXIES"
         const val IMPORT_DIRECTORY = "KATARI_SYNC_IMPORT_DIR"
         const val CHECK_FOR_UPDATES = "KATARI_SYNC_CHECK_FOR_UPDATES"
+        const val LOOK_UP_TITLES = "KATARI_SYNC_LOOK_UP_TITLES"
 
         val NAMES = listOf(
             DATA_DIRECTORY,
@@ -58,6 +61,7 @@ data class ServerConfig(
             TRUSTED_PROXIES,
             IMPORT_DIRECTORY,
             CHECK_FOR_UPDATES,
+            LOOK_UP_TITLES,
         )
 
         private const val MEBIBYTE = 1024L * 1024
@@ -97,6 +101,7 @@ data class ServerConfig(
                 trustedProxies = number(TRUSTED_PROXIES, default = 0, range = 0L..10).toInt(),
                 importDirectory = value(IMPORT_DIRECTORY)?.let(::Path),
                 checkForUpdates = switch(CHECK_FOR_UPDATES, default = true),
+                lookUpTitles = switch(LOOK_UP_TITLES, default = true),
             )
         }
     }

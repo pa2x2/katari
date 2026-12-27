@@ -58,7 +58,12 @@ internal class TitleArrangement(
     val written: LocalTitleDetails?,
     /** What is wrong with [TitleDraft.detailsText]. */
     val writtenProblem: String?,
+    /** The title the account has under the name of this new one, which can't be added then. */
+    val existing: ExistingTitle?,
 )
+
+@Serializable
+internal class ExistingTitle(val key: String, val name: String)
 
 /** A file of a title that isn't shown anywhere in it. */
 @Serializable

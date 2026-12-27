@@ -2,11 +2,11 @@ package app.katari.sync.server.web.page.localsource.editor
 
 import app.katari.sync.server.file.UnnamedUploadOutcome
 import app.katari.sync.server.localtitle.editor.SaveOutcome
-import app.katari.sync.server.localtitle.editor.TitleChanges
+import app.katari.sync.server.localtitle.lookup.FoundTitle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
-import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.byteSizeText
 import app.katari.sync.server.web.page.localsource.localTitlePath
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
 
 /** What became of a file's part the page's script sent. */
@@ -37,21 +37,45 @@ internal class UploadAnswer(
     }
 }
 
+/** A picture on another site that the person has the title take. */
+@Serializable
+internal class LinkedPicture(val address: String)
+
+/** The [words] the person looks a title of [type] up by. */
+@Serializable
+internal class LookUp(val type: EntryType, val words: String)
+
+@Serializable
+internal class LookUpAnswer(
+    /** Null when the site didn't say. */
+    val found: List<FoundTitle>?,
+)
+
+/** The title of [type] that the site calls [id] ([FoundTitle.describedBy]). */
+@Serializable
+internal class DescriptionLookUp(val type: EntryType, val id: String)
+
+@Serializable
+internal class DescriptionAnswer(val description: String?)
+
 /** What became of the changes the page's script sent. */
 @Serializable
-internal class SaveAnswer(
-    /** Where to go when they were saved. */
-    val saved: String? = null,
-    val problem: SaveProblem? = null,
-) {
+internal class SaveAnswer(val saved: SavedTitle? = null, val problem: SaveProblem? = null) {
     companion object {
-        fun of(outcome: SaveOutcome, changes: TitleChanges): SaveAnswer {
-            if (outcome != SaveOutcome.Saved) return SaveAnswer(problem = SaveProblem.of(outcome))
-            val notice = if (changes.key == null) Notice.LocalTitleAdded else Notice.LocalTitleSaved
-            return SaveAnswer(saved = notice.path(LOCAL_SOURCE_PATH))
+        fun of(outcome: SaveOutcome): SaveAnswer = when (outcome) {
+            is SaveOutcome.Saved -> SaveAnswer(saved = SavedTitle(outcome.key, outcome.detailsFile))
+            else -> SaveAnswer(problem = SaveProblem.of(outcome))
         }
     }
 }
+
+/** What the page goes on from once its changes were saved. */
+@Serializable
+internal class SavedTitle(
+    val key: String,
+    /** The content of its `details.json` now, as [app.katari.sync.server.localtitle.editor.TitleChanges.detailsBefore]. */
+    val detailsBefore: String?,
+)
 
 /** Why a title wasn't saved, and where on the page that is about. */
 @Serializable
@@ -71,7 +95,7 @@ internal class SaveProblem(
 ) {
     companion object {
         fun of(outcome: SaveOutcome): SaveProblem? = when (outcome) {
-            SaveOutcome.Saved -> null
+            is SaveOutcome.Saved -> null
             SaveOutcome.NoName -> SaveProblem("Give the title a name.", isAboutName = true)
             SaveOutcome.NoChapters -> SaveProblem("Add at least one file to read or watch.")
             is SaveOutcome.SameName -> SaveProblem(
@@ -90,6 +114,8 @@ internal class SaveProblem(
             SaveOutcome.MadeByNewerApp ->
                 SaveProblem("A newer version of Katari changed this title. Update this server to edit it.")
             SaveOutcome.StorageFull -> SaveProblem("Your storage on this server is full.")
+            SaveOutcome.UnreadableDetails ->
+                SaveProblem("Its details.json can't be read. Open the title to see what is wrong with it.")
             SaveOutcome.TitleGone -> SaveProblem(
                 "This title was deleted from the server since you opened it.",
                 link = LOCAL_SOURCE_PATH,

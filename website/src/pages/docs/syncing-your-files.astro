@@ -126,44 +126,107 @@ import Topic from "../../guide/Topic.astro";
     </Topic>
   </Task>
 
-  <Task id="on-the-web" title="Add or change a title in a browser">
-    <p>The server's web page takes files from any computer, also one without Katari:</p>
+  <Task id="on-the-web" title="Add titles in a browser">
+    <p>The server's web page takes files from any computer or phone, also one without Katari:</p>
     <ol>
       <li>
-        Sign in and open <strong>Local source</strong>. It lists your titles, how much space each takes and which devices have it in
-        their library.
+        Sign in, open <strong>Local source</strong> and drop your files or folders anywhere on the page. You can also pick them with
+        <strong>Add titles</strong>.
       </li>
       <li>
-        Select <strong>Add a title</strong> and drop its files, or its whole folder, on the page. They are sorted by their names, as in a
-        <a href="/docs/local-source/#folder">folder on a device</a>.
+        Check the titles it found. A folder becomes one title, sorted as a <a href="/docs/local-source/#folder">folder on a device</a>
+        is, and loose files become a title each.
       </li>
-      <li>Correct what the files don't say, such as the title, its cover or the order of the chapters.</li>
-      <li>Under <strong>Add to library on</strong>, turn on the devices whose library it should join.</li>
-      <li>
-        Select <strong>Add title</strong>. If files are still being sent, leave the page open: it saves the title once the server has
-        them.
-      </li>
+      <li>Correct a name in the list, or select <strong>Edit details</strong> to change the rest.</li>
+      <li>Under <strong>Add to library on</strong>, turn on the devices whose library they should join.</li>
+      <li>Select <strong>Add titles</strong>. The files are sent while you do other things on the server's pages.</li>
     </ol>
     <p>
-      Your other devices show the title in <strong>Local source</strong>. To change it later, select its name in the list on the web
-      page. Your devices take the changes over when you select <strong>Save</strong>.
+      Keep the tab open until everything is sent. The panel in the corner shows how much is left. Your devices then show the titles in
+      <strong>Local source</strong>.
     </p>
     <p>
       If the files are on the server's machine already, its admin can <a href="/docs/sync-server/#import">import them there</a> instead.
     </p>
 
+    <Topic id="combine-in-browser" title="One title was split into several">
+      <p>
+        Select <strong>Combine into one title</strong> before you add them. If only some belong together, open <strong>⋮</strong> beside
+        one of them and choose <strong>Combine with another title…</strong>
+      </p>
+    </Topic>
+
+    <Topic id="written-details" title="You have a details.json already">
+      <p>
+        Drop it with the other files, and the page takes over all it says. What you set on the page is kept as a
+        <a href="/docs/local-source/#details-file">details.json</a> as well, which devices that have the title's files put in its folder.
+      </p>
+    </Topic>
+  </Task>
+
+  <Task id="change-in-browser" title="Change a title in a browser">
+    <p>
+      Under <strong>Local source</strong> on the server's web page, select the title. Each change is kept at once, and your devices take
+      it over. To take back the last one, select <strong>Undo</strong> in the message that follows it.
+    </p>
+    <table class="terms">
+      <thead>
+        <tr><th>To change this</th> <th>Do that on the title's page</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Its name, author, genres and other details</td>
+          <td>Select <strong>Edit details</strong>.</td>
+        </tr>
+        <tr>
+          <td>Its files</td>
+          <td>Drop more on the page. To send another version of a file, drop it with the same name.</td>
+        </tr>
+        <tr>
+          <td>Its cover or background</td>
+          <td><a href="#picture-in-browser">Paste or drop a picture</a>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <Topic id="picture-in-browser" title="Use a cover or background from the web">
+      <p>You don't have to download the picture first:</p>
+      <ol>
+        <li>On the site that has it, right-click the picture and copy it.</li>
+        <li>
+          On the title's page, press <kbd>Ctrl</kbd> <kbd>V</kbd> and choose <strong>Cover</strong> or <strong>Background</strong>.
+        </li>
+      </ol>
+      <p>
+        To paste a link, use a file or pick one of the title's own pictures, select the cover, or
+        <Path>⋮ › Change background</Path>. You can also drag a picture there from another window.
+      </p>
+    </Topic>
+
+    <Topic id="look-up" title="Fill in the details from the web">
+      <ol>
+        <li>Select <strong>Edit details</strong>, then <strong>Look it up</strong>.</li>
+        <li>Correct the words to search for, select <strong>Search</strong> and pick the title.</li>
+        <li>Tick what to take over, then select <strong>Use</strong>. What you filled in yourself isn't ticked at first.</li>
+      </ol>
+      <p>
+        Books are looked up on Open Library, comics and anime on AniList. The server sends them only the words you search for. If the
+        button is missing, whoever runs the server <a href="/docs/sync-server/#settings">turned it off</a>.
+      </p>
+    </Topic>
+
     <Topic id="library-in-browser" title="Choose which devices have it in their library">
       <p>
-        On the title's page, <strong>In library on</strong> lists your devices. Turn one on or off, then select <strong>Save</strong>. A
-        device that isn't connected follows when it next syncs.
+        On the title's page, select a device beside <strong>In library on</strong> to add the title there or take it out. A device that
+        isn't connected follows when it next syncs.
       </p>
       <p>
         If you have several profiles or categories, you can also pick the ones the title joins. Taking it out of a library deletes neither
         its files nor your progress.
       </p>
       <p>
-        If a device says <strong>Local source is off there</strong>, turn it on in <Path>Settings › Sync</Path> on that device. One that
-        says <strong>Adds every title by itself</strong> <a href="#everything-library">keeps everything</a>.
+        If a device says <strong>Local source is off there</strong>, turn it on in <Path>Settings › Sync</Path> on that device. If a
+        device is on and can't be turned off, it <a href="#everything-library">keeps everything</a>.
       </p>
     </Topic>
 
@@ -175,7 +238,7 @@ import Topic from "../../guide/Topic.astro";
         <tbody>
           <tr>
             <td>Put them in another order</td>
-            <td>Drag a chapter by the dots before it, or select the dots and press <kbd>↑</kbd> or <kbd>↓</kbd>.</td>
+            <td>Drag a chapter by its handle, or select the handle and press <kbd>↑</kbd> or <kbd>↓</kbd>.</td>
           </tr>
           <tr>
             <td>Set a chapter's name, number, part, date or summary</td>
@@ -187,27 +250,29 @@ import Topic from "../../guide/Topic.astro";
           </tr>
           <tr>
             <td>Number several, move them to a part or delete them</td>
-            <td>Tick them, then select what to do above the list.</td>
+            <td>Open <Path>⋮ › Select chapters</Path>, tick them, then select what to do above the list.</td>
           </tr>
           <tr>
             <td>Use a file that is in no chapter</td>
-            <td>Find it under <strong>Not placed yet</strong>, which says what it can be used for.</td>
+            <td>Find it below the chapters, with what it can be used for.</td>
           </tr>
         </tbody>
       </table>
     </Topic>
 
-    <Topic id="written-details" title="You have a details.json already">
-      <p>
-        Drop it with the other files, and the page takes over all it says. What you set on the page is kept as a
-        <a href="/docs/local-source/#details-file">details.json</a> as well, which devices that have the title's files put in its folder.
-      </p>
+    <Topic id="several-in-browser" title="Change several titles at once">
+      <ol>
+        <li>In the list of titles, point at a cover and tick its box. On a phone, select <Path>⋮ › Select</Path> beside the title.</li>
+        <li>Select the others.</li>
+        <li>In the bar that appears, choose to add them to a library, edit their details or delete them.</li>
+      </ol>
+      <p>Details you leave empty stay as they are on each title, and genres are added to those it has.</p>
     </Topic>
 
     <Topic id="changed-on-device" title="“Changed meanwhile”">
       <p>
-        One of your devices, or another browser tab, changed the title while you had it open. Select <strong>Cancel</strong> and open the
-        title again to see that. <strong>Save anyway</strong> replaces it with yours.
+        One of your devices, or another browser tab, changed the title while you had it open. To see that, select
+        <strong>Cancel</strong>, which drops your change. <strong>Save anyway</strong> replaces it with yours.
       </p>
     </Topic>
   </Task>

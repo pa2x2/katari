@@ -26,12 +26,15 @@ import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.localtitle.StoredChapters
+import app.katari.sync.server.localtitle.editor.LinkedPictures
+import app.katari.sync.server.localtitle.editor.SeveralTitles
 import app.katari.sync.server.localtitle.editor.TitleArranging
 import app.katari.sync.server.localtitle.editor.TitleSaving
 import app.katari.sync.server.localtitle.importing.FolderReading
 import app.katari.sync.server.localtitle.importing.ImportFolder
 import app.katari.sync.server.localtitle.importing.TitleImporting
 import app.katari.sync.server.localtitle.importing.TitleImports
+import app.katari.sync.server.localtitle.lookup.TitleLookUp
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordEdits
@@ -93,6 +96,11 @@ class SyncServices(
     private val storedChapters = StoredChapters(files)
     val titleArranging = TitleArranging(localTitles, storedChapters)
     val titleSaving = TitleSaving(localTitles, storedChapters, files, edits, clock)
+    val severalTitles = SeveralTitles(localTitles, titleSaving)
+    val linkedPictures = LinkedPictures()
+
+    /** Null where admins turned it off. */
+    val titleLookUp = if (config.lookUpTitles) TitleLookUp() else null
     val folderReading = FolderReading(titleArranging)
     val titleImports = TitleImports(
         folder = config.importDirectory?.let(::ImportFolder),

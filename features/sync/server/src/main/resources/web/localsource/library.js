@@ -1,94 +1,67 @@
-import { byId, element } from "./dom.js";
+import { byId } from "./dom.js";
+import { PlaceFields } from "./place-fields.js";
 
 const REMEMBERED = "katari.library";
 
 /**
- * The devices whose library a title is in, or joins as it is saved, and the profile and category it joins there.
- *
- * What is chosen for one that `isNew` is remembered for the next of the same `kind`. `onChange` hears of each change.
+ * The devices whose library new titles join, and the profile and category they join there. What is chosen is remembered
+ * for the next titles of the same `kind`.
  */
 export class LibraryChoice {
-  constructor(profiles, { isNew, kind, onChange }) {
-    this.profiles = profiles;
-    this.isNew = isNew;
+  constructor(profiles, { kind }) {
     this.kind = kind;
-    this.onChange = onChange;
-    this.switches = [...document.querySelectorAll("#library .switch:enabled")];
-    if (this.switches.length === 0) return;
-    this.place = byId("library-place");
-    this.profile = byId("library-profile");
-    this.category = byId("library-category");
-    this.profile.append(...profiles.map(({ uuid, name }) => element("option", { value: uuid }, name)));
-    const { profile, category } = this.place.dataset;
-    this.choosePlace({ profile, category });
-    this.switches.forEach((device) => device.addEventListener("change", () => this.changed()));
-    this.profile.addEventListener("change", () => {
-      this.choosePlace({ profile: this.profile.value });
-      this.changed();
-    });
-    this.category.addEventListener("change", () => this.changed());
-  }
-
-  changed() {
-    this.isTouched = true;
-    this.onChange();
-  }
-
-  choosePlace({ profile, category }) {
-    const chosen = this.profiles.find(({ uuid }) => uuid === profile) ?? this.profiles[0];
-    this.profile.value = chosen?.uuid ?? "";
-    const categories = chosen?.categories ?? [];
-    this.category.replaceChildren(
-      element("option", { value: "" }, "As set in Katari"),
-      ...categories.map(({ key, name }) => element("option", { value: key }, name)),
-    );
-    this.category.value = categories.some(({ key }) => key === category) ? category : "";
+    this.devices = [...document.querySelectorAll("#library-devices [data-device]:enabled")];
+    if (this.devices.length === 0) return;
+    this.fields = new PlaceFields(profiles, () => (this.isTouched = true));
+    byId("library-place").append(this.fields.element);
+    this.devices.forEach((device) => device.addEventListener("change", () => {
+      this.isTouched = true;
+      this.draw();
+    }));
   }
 
   draw() {
-    if (this.switches.length === 0) return;
+    if (this.devices.length === 0) return;
     this.recall();
-    const hasProfiles = this.profiles.length > 1;
-    const hasCategories = this.category.options.length > 1;
-    this.profile.closest(".labelled").hidden = !hasProfiles;
-    this.category.closest(".labelled").hidden = !hasCategories;
-    this.place.hidden = !this.switches.some(isToJoin) || (!hasProfiles && !hasCategories);
+    byId("library-place").hidden = !this.fields.isChoice || !this.devices.some((device) => device.checked);
   }
 
   /** Has everything as it was left with the last title of this kind that was added, until the person changes it. */
   recall() {
-    const { isNew } = this;
     const kind = this.kind();
     if (this.isTouched || kind === this.recalled) return;
     this.recalled = kind;
     const last = remembered()[kind] ?? {};
-    if (isNew) this.switches.forEach((device) => (device.checked = Boolean(last.devices?.[device.dataset.device])));
-    if (isNew || !("profile" in this.place.dataset)) this.choosePlace(last);
+    this.devices.forEach((device) => (device.checked = Boolean(last.devices?.[device.dataset.device])));
+    this.fields.place = { profileUuid: last.profile, categoryKey: last.category };
   }
 
-  /** What the title's devices are to do, of which the server leaves out what is so already. */
+  /** Forgets what was changed without being remembered. */
+  reset() {
+    this.isTouched = false;
+    this.recalled = undefined;
+    this.draw();
+  }
+
+  /** What the devices are to do with a title that is added. */
   changes() {
-    return this.switches
-      .filter((device) => device.checked !== device.defaultChecked || isToJoin(device))
-      .map((device) => ({
-        device: device.dataset.device,
-        inLibrary: device.checked,
-        profileUuid: this.profile.value,
-        categoryKey: this.category.value,
-      }));
+    return this.devices
+      .filter((device) => device.checked)
+      .map((device) => ({ device: device.dataset.device, inLibrary: true, ...this.fields.place }));
   }
 
-  /** After a new title was added. */
+  /** After new titles were added. */
   remember() {
-    if (!this.isNew || this.switches.length === 0) return;
+    if (this.devices.length === 0) return;
     const all = remembered();
     const kind = this.kind();
-    const devices = Object.fromEntries(this.switches.map((device) => [device.dataset.device, device.checked]));
+    const devices = Object.fromEntries(this.devices.map((device) => [device.dataset.device, device.checked]));
+    const { profileUuid, categoryKey } = this.fields.place;
     all[kind] = {
       // Another account signed in to with this browser has devices of its own
       devices: { ...all[kind]?.devices, ...devices },
-      profile: this.profile.value,
-      category: this.category.value,
+      profile: profileUuid,
+      category: categoryKey,
     };
     try {
       localStorage.setItem(REMEMBERED, JSON.stringify(all));
@@ -97,9 +70,6 @@ export class LibraryChoice {
     }
   }
 }
-
-/** Whether the switch of a device whose library the title isn't in is on. */
-const isToJoin = (device) => device.checked && !device.closest(".there");
 
 function remembered() {
   try {

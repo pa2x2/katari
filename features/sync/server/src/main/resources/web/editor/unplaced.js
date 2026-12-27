@@ -1,32 +1,25 @@
-import { button, byId, element } from "../localsource/dom.js";
-import { plural, wordsFor } from "../localsource/words.js";
+import { choose, confirmDeletion } from "../localsource/dialogs.js";
+import { button } from "../localsource/dom.js";
+import { wordsFor } from "../localsource/words.js";
+import { nameOf } from "../title/file-names.js";
 import { chapterName } from "./chapter-list.js";
-import { choose, confirmDeletion } from "./dialogs.js";
-import { nameOf } from "./file-names.js";
 import { placeTrack } from "./tracks.js";
 
-/** The files of the title that nothing of it shows, each with what can be done about that. */
-export function showUnplaced(title) {
-  const list = byId("unplaced-list");
-  return () => {
-    const files = (title.arrangement?.unplaced ?? []).filter(({ path }) => title.files.has(path));
-    byId("unplaced").hidden = files.length === 0;
-    byId("unplaced-count").textContent = plural(files.length, "file");
-    list.replaceChildren(...files.map((file) => row(title, file)));
-  };
-}
-
-function row(title, { path, kind }) {
-  const { reason, action, onAction } = ways(title, path)[kind];
-  return element(
-    "li",
-    {},
-    element("div", { className: "file-text" }, element("b", { title: path }, nameOf(path)), element("p", { className: "sub" }, reason)),
-    action && button(action, "bt t", onAction),
-    button(title.accountFiles.has(path) ? "Delete" : "Leave out", "bt t danger", async () => {
-      if (await confirmDeletion(title, [path], nameOf(path))) title.removeFiles([path]);
-    }),
-  );
+/** The files of the title that nothing of it shows, each with what can be done about that, for `showUnused`. */
+export function unplacedFiles(title) {
+  return (title.arrangement?.unplaced ?? []).filter(({ path }) => title.files.has(path)).map(({ path, kind }) => {
+    const { about, action, onAction } = ways(title, path)[kind];
+    return {
+      name: nameOf(path),
+      about,
+      actions: [
+        action && button(action, "bt t", onAction),
+        button(title.accountFiles.has(path) ? "Delete" : "Leave out", "bt t danger", async () => {
+          if (await confirmDeletion(title, [path], nameOf(path))) title.removeFiles([path]);
+        }),
+      ].filter(Boolean),
+    };
+  });
 }
 
 function ways(title, path) {
@@ -35,11 +28,11 @@ function ways(title, path) {
     ? { action: `Choose ${chapter}…`, onAction: () => chooseEpisode(title, path) }
     : {};
   return {
-    CHAPTER: { reason: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => title.addChapter(path) },
-    SUBTITLES: { reason: `Subtitles that no ${chapter} uses`, ...forEpisode },
-    AUDIO: { reason: `Audio that no ${chapter} uses`, ...forEpisode },
-    PICTURE: { reason: "Picture, not used", action: "Use as…", onAction: () => usePicture(title, path) },
-    OTHER: { reason: "Katari can't use this file" },
+    CHAPTER: { about: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => title.addChapter(path) },
+    SUBTITLES: { about: `Subtitles that no ${chapter} uses`, ...forEpisode },
+    AUDIO: { about: `Audio that no ${chapter} uses`, ...forEpisode },
+    PICTURE: { about: "Picture, not used", action: "Use as…", onAction: () => usePicture(title, path) },
+    OTHER: { about: "Katari can't use this file" },
   };
 }
 
@@ -57,7 +50,5 @@ async function usePicture(title, path) {
     { label: "Cover", value: "cover" },
     { label: "Background", value: "background" },
   ]);
-  if (!field) return;
-  title.details[field] = path;
-  title.changed({ rearrange: true });
+  if (field) title.usePicture(field, path);
 }

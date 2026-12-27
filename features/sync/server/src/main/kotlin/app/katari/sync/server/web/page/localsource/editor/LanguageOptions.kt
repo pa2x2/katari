@@ -5,11 +5,11 @@ import kotlinx.html.option
 import java.text.Collator
 import java.util.Locale
 
-/** Every language a title or track can be in, by its English name, with none first. */
-internal fun SELECT.languageOptions() {
+/** Every language a title or track can be in, by its English name, with [none] first. */
+internal fun SELECT.languageOptions(none: String = "Not set") {
     option {
         value = ""
-        +"Not set"
+        +none
     }
     LANGUAGES.forEach { (tag, name) ->
         option {

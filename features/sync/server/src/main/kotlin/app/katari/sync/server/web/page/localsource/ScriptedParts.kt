@@ -1,7 +1,9 @@
 package app.katari.sync.server.web.page.localsource
 
+import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.shape
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.HTMLTag
@@ -32,6 +34,13 @@ internal fun FlowContent.icon(name: String) {
         attributes["aria-hidden"] = "true"
         shape("use", "href" to "$ICONS_PATH#$name")
     }
+}
+
+/** The name of the icon that stands for [type]. */
+internal fun typeIcon(type: EntryType): String = when (type) {
+    EntryType.MANGA -> "comics"
+    EntryType.BOOK -> "books"
+    EntryType.ANIME -> "anime"
 }
 
 /**
@@ -74,16 +83,27 @@ internal fun FlowContent.chipsField(id: String, label: String) {
     }
 }
 
-/** What [label] says, on or off. */
-internal fun FlowContent.switchField(id: String, label: String) {
+/** What [label] says, on or off; [about] is what that changes. */
+internal fun FlowContent.switchField(id: String, label: String, about: String? = null) {
     label("switch-row") {
         this.id = "$id-row"
-        span { +label }
+        span {
+            +label
+            about?.let { span("sub") { +it } }
+        }
         input(InputType.checkBox, classes = "switch") {
             this.id = id
             attributes["role"] = "switch"
             attributes["autocomplete"] = "off"
         }
+    }
+}
+
+/** Has the page's script ask for files with [picker], one of those [respondLocalSourceView] writes. */
+internal fun FlowContent.pickButton(label: String, picker: String, style: ButtonStyle) {
+    button(type = ButtonType.button, classes = style.classes) {
+        attributes["data-picks"] = picker
+        +label
     }
 }
 

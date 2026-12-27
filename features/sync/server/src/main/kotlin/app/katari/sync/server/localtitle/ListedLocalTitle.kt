@@ -13,6 +13,10 @@ class ListedLocalTitle(
     val type: EntryType,
     val name: String,
     val cover: SyncedFile?,
+    val author: String?,
+    val genre: List<String>,
+    /** When the oldest of its files came, in epoch milliseconds; 0 where no device could say. */
+    val addedAt: Long,
     val chapterCount: Int,
     val fileCount: Int,
     /** What of the title has reached the server. */

@@ -225,7 +225,7 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
         With Docker Compose, add <code>- /srv/media:/import:ro</code> under <code>volumes</code> and run
         <code>docker compose up -d</code>.
       </li>
-      <li>On the server's web page, open <strong>Local source</strong> and select <strong>Import from the server</strong>.</li>
+      <li>On the server's web page, open <strong>Local source</strong> and select <Path>Add titles › From the server's folder</Path>.</li>
       <li>
         Tick the titles, turn on the devices that should have them in their library, and select <strong>Import</strong>. The server goes on
         when you close the page.
@@ -238,7 +238,7 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
 
     <Topic id="import-again" title="Import new files later">
       <p>
-        The server doesn't watch the folder. When you have added files to it, open <strong>Import from the server</strong> again. A title
+        The server doesn't watch the folder. When you have added files to it, open <strong>From the server's folder</strong> again. A title
         it has already says how many files are new. Importing them keeps what you set on the title's page.
       </p>
     </Topic>
@@ -472,6 +472,12 @@ docker compose up -d`}
         <tr>
           <td><code>KATARI_SYNC_CHECK_FOR_UPDATES</code></td> <td data-label="Default"><code>true</code></td>
           <td data-label="What it sets">Whether it asks GitHub once a day for a newer version, to tell admins.</td>
+        </tr>
+        <tr>
+          <td><code>KATARI_SYNC_LOOK_UP_TITLES</code></td> <td data-label="Default"><code>true</code></td>
+          <td data-label="What it sets">
+            Whether people can <a href="/docs/syncing-your-files/#look-up">look up the details of their files</a> on other sites.
+          </td>
         </tr>
       </tbody>
     </table>
