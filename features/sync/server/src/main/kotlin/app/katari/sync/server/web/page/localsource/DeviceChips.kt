@@ -17,9 +17,17 @@ internal fun FlowContent.libraryCard(devices: List<LocalSourceDevice>, isHidden:
         id = "library"
         this.isHidden = isHidden
         h2 { +"Add to library on" }
-        deviceChips(devices, title = null)
-        div { id = "library-place" }
+        libraryChoice(devices)
     }
+}
+
+/** What [libraryCard] asks. There is one on a page. */
+internal fun FlowContent.libraryChoice(devices: List<LocalSourceDevice>) {
+    div {
+        id = "library-devices"
+        deviceChips(devices, title = null)
+    }
+    div { id = "library-place" }
 }
 
 /** A chip per device, chosen where [title] is in its library, or joins it; null for titles that are still added. */

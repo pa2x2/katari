@@ -82,6 +82,16 @@ export class Suggestions {
   }
 }
 
+/** Has each of `suggestions`, by field, know what the account's titles say there. */
+export async function takeKnown(suggestions, api) {
+  try {
+    const used = await api.usedDetails();
+    for (const [field, each] of Object.entries(suggestions)) each.known = used[field];
+  } catch {
+    // Everything can be written without them
+  }
+}
+
 /** 0 where `text` starts with what is `written`, 1 where one of its words does, and -1 elsewhere. */
 function placeOf(written, text) {
   if (text.startsWith(written)) return 0;

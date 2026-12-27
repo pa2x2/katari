@@ -10,7 +10,7 @@ const REMEMBERED = "katari.library";
 export class LibraryChoice {
   constructor(profiles, { kind }) {
     this.kind = kind;
-    this.devices = [...document.querySelectorAll("#library [data-device]:enabled")];
+    this.devices = [...document.querySelectorAll("#library-devices [data-device]:enabled")];
     if (this.devices.length === 0) return;
     this.fields = new PlaceFields(profiles, () => (this.isTouched = true));
     byId("library-place").append(this.fields.element);
@@ -34,6 +34,13 @@ export class LibraryChoice {
     const last = remembered()[kind] ?? {};
     this.devices.forEach((device) => (device.checked = Boolean(last.devices?.[device.dataset.device])));
     this.fields.place = { profileUuid: last.profile, categoryKey: last.category };
+  }
+
+  /** Forgets what was changed without being remembered. */
+  reset() {
+    this.isTouched = false;
+    this.recalled = undefined;
+    this.draw();
   }
 
   /** What the devices are to do with a title that is added. */

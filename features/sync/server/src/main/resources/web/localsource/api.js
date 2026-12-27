@@ -26,19 +26,26 @@ export class Api {
 
   /** The picture at `address`, which the server gets, since browsers don't let a page read other sites. */
   async linkedPicture(address, signal) {
-    const response = await fetch(this.paths.linkedPicturePath, {
-      method: "POST",
-      headers: { ...this.headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ address }),
-      signal,
-    });
-    this.check(response.status);
-    return response.blob();
+    return (await this.send(this.paths.linkedPicturePath, { address }, signal)).blob();
   }
 
   /** The titles of `type` that go with `words`, on the site that the server asks. */
   lookUp({ type, words }, signal) {
     return this.post(this.paths.lookUpPath, { type, words }, signal);
+  }
+
+  /** What isn't given of the titles in `keys` stays as it is; answers with those that `failed`. */
+  changeSeveral(changes) {
+    return this.post(this.paths.changeSeveralPath, changes);
+  }
+
+  deleteSeveral(deletion) {
+    return this.post(this.paths.deleteSeveralPath, deletion);
+  }
+
+  /** The dialog that says what goes with the titles in `keys`, as HTML. */
+  async askToDeleteSeveral(keys) {
+    return (await this.send(this.paths.askToDeleteSeveralPath, { keys })).text();
   }
 
   /** What the title the site calls `id` is about; undefined where it doesn't say. */
@@ -60,6 +67,10 @@ export class Api {
   }
 
   async post(path, body, signal) {
+    return (await this.send(path, body, signal)).json();
+  }
+
+  async send(path, body, signal) {
     const response = await fetch(path, {
       method: "POST",
       headers: { ...this.headers, "Content-Type": "application/json" },
@@ -67,7 +78,7 @@ export class Api {
       signal,
     });
     this.check(response.status);
-    return response.json();
+    return response;
   }
 
   /**

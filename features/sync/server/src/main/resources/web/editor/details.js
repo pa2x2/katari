@@ -3,7 +3,7 @@ import { Chips } from "./chips.js";
 import { languageName } from "./languages.js";
 import { lookUp } from "./look-up.js";
 import { changePicture, pictureAddress, showPicture } from "./picture-window.js";
-import { Suggestions } from "./suggestions.js";
+import { Suggestions, takeKnown } from "./suggestions.js";
 
 const TEXTS = ["author", "artist", "description"];
 const PICTURES = ["cover", "background"];
@@ -74,21 +74,12 @@ export class DetailsDialog {
       this.dialog.addEventListener("close", closed, { signal: open.signal });
       this.signal.addEventListener("abort", closed, { signal: open.signal });
       this.showNameProblem(undefined);
-      this.takeSuggestions();
+      takeKnown(this.suggestions, this.api);
       this.draw();
       byId("more-details").open = this.hasMore();
       this.dialog.showModal();
       this.dialog.scrollTo(0, 0);
     });
-  }
-
-  async takeSuggestions() {
-    try {
-      const used = await this.api.usedDetails();
-      for (const [field, suggestions] of Object.entries(this.suggestions)) suggestions.known = used[field];
-    } catch {
-      // Everything can be written without them
-    }
   }
 
   /** The site that titles like this one are looked up on; undefined where the server doesn't do that. */

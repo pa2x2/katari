@@ -3,13 +3,15 @@
 // comes back; the order stays for good.
 import { byId } from "../localsource/dom.js";
 import { takeFiles } from "../localsource/drops.js";
+import { pageData } from "../localsource/pages.js";
 import { comparable } from "../localsource/words.js";
 import { PendingTitles } from "./pending-titles.js";
+import { Selection } from "./selection.js";
 
 const CHOSEN = "local-titles";
 const ORDER = "local-titles-order";
 
-export function openTitles({ data, works, pages, signal }) {
+export function openTitles({ data, api, works, notices, pages, signal }) {
   takeFiles({
     signal,
     invitation: "Drop to add titles",
@@ -19,7 +21,8 @@ export function openTitles({ data, works, pages, signal }) {
     },
   });
   const pending = new PendingTitles(works, signal);
-  let list = byId("tools") && new TitleList(pending);
+  const selection = new Selection({ api, pages, notices, signal, profiles: pageData("titles-data").profiles });
+  let list = byId("tools") && new TitleList(pending, selection);
   pending.draw();
   return {
     refresh(page) {
@@ -34,7 +37,8 @@ export function openTitles({ data, works, pages, signal }) {
         list.take();
       } else {
         for (const id of ["title-list", "list-head"]) byId(id).replaceChildren(...page.getElementById(id).childNodes);
-        list = byId("tools") && new TitleList(pending);
+        list = byId("tools") && new TitleList(pending, selection);
+        if (!list) selection.take([]);
       }
       pending.draw();
     },
@@ -42,8 +46,9 @@ export function openTitles({ data, works, pages, signal }) {
 }
 
 class TitleList {
-  constructor(pending) {
+  constructor(pending, selection) {
     this.pending = pending;
+    this.selection = selection;
     const tools = byId("tools");
     this.search = byId("search");
     this.sort = byId("sort");
@@ -74,10 +79,11 @@ class TitleList {
   /** Takes in the titles the server wrote, which are by name. */
   take() {
     this.byName = [...byId("titles").children].map((element) => {
-      const { type, added, size, inNoLibrary } = element.dataset;
-      const name = comparable(element.querySelector(".title-name a").textContent);
-      return { element, name, type, added: Number(added), size: Number(size), isInNoLibrary: inNoLibrary !== undefined };
+      const { key, type, added, size, inNoLibrary } = element.dataset;
+      const name = element.querySelector(".title-name a").textContent;
+      return { element, key, name, comparableName: comparable(name), type, added: Number(added), size: Number(size), isInNoLibrary: inNoLibrary !== undefined };
     });
+    this.selection.take(this.byName);
     this.order();
     this.filter();
   }
@@ -96,7 +102,7 @@ class TitleList {
     for (const title of this.byName) {
       const isShown = (!type || title.type === type) &&
         (!isInNoLibrary || title.isInNoLibrary) &&
-        words.every((word) => title.name.includes(word));
+        words.every((word) => title.comparableName.includes(word));
       title.element.hidden = !isShown;
       if (isShown) found++;
     }

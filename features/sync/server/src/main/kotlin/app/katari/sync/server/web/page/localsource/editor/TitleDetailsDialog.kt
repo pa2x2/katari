@@ -103,10 +103,19 @@ internal fun FlowContent.titleDetailsDialog(isNew: Boolean, catalogs: Map<EntryT
     }
 }
 
-private fun SELECT.statusOptions() = EntryStatus.entries.forEach { status ->
-    option {
-        value = status.inDetails
-        +status.inDetails.replaceFirstChar(Char::titlecase)
+/** Every status a title can have, with [none] first where not choosing one is something else than not knowing it. */
+internal fun SELECT.statusOptions(none: String? = null) {
+    none?.let {
+        option {
+            value = ""
+            +it
+        }
+    }
+    EntryStatus.entries.forEach { status ->
+        option {
+            value = status.inDetails
+            +status.inDetails.replaceFirstChar(Char::titlecase)
+        }
     }
 }
 

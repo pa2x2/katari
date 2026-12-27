@@ -48,7 +48,9 @@ internal fun FlowContent.titleGrid(
     }
     ul("title-grid") {
         id = "titles"
-        titles.forEach { titleCell(it, isInNoLibrary = it in inNoLibrary, devices, formToken) }
+        titles.forEach {
+            titleCell(it, isInNoLibrary = it in inNoLibrary, isSelectable = titles.size > 1, devices, formToken)
+        }
     }
     div("card") {
         id = "no-match"
@@ -124,10 +126,12 @@ private fun FlowContent.choice(type: InputType, name: String, value: String, lab
 private fun UL.titleCell(
     title: ListedLocalTitle,
     isInNoLibrary: Boolean,
+    isSelectable: Boolean,
     devices: List<LocalSourceDevice>,
     formToken: String,
 ) {
     li {
+        attributes["data-key"] = title.key
         attributes["data-type"] = title.type.name
         attributes["data-added"] = title.addedAt.toString()
         attributes["data-size"] = title.stored.bytes.toString()
@@ -144,6 +148,12 @@ private fun UL.titleCell(
             }
             rowMenu("More for ${title.name}") {
                 linkButton("Edit", localTitlePath(title.key), ButtonStyle.Text)
+                if (isSelectable) {
+                    button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
+                        attributes["data-selects"] = title.key
+                        +"Select"
+                    }
+                }
                 deleteTitleOpener(title)
             }
         }

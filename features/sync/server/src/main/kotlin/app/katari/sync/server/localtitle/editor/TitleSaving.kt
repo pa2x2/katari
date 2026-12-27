@@ -79,6 +79,9 @@ internal sealed interface SaveOutcome {
 
     data object StorageFull : SaveOutcome
 
+    /** Its `details.json` can't be read, and nobody was told that this would replace it. */
+    data object UnreadableDetails : SaveOutcome
+
     /** The title was deleted meanwhile. */
     data object TitleGone : SaveOutcome
 }

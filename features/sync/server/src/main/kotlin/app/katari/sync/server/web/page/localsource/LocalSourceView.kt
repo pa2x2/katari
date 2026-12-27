@@ -17,6 +17,9 @@ import app.katari.sync.server.web.page.localsource.editor.LOOK_UP_PATH
 import app.katari.sync.server.web.page.localsource.editor.SAVE_TITLE_PATH
 import app.katari.sync.server.web.page.localsource.editor.TITLE_UPLOADS_PATH
 import app.katari.sync.server.web.page.localsource.editor.USED_DETAILS_PATH
+import app.katari.sync.server.web.page.localsource.several.ASK_TO_DELETE_SEVERAL_PATH
+import app.katari.sync.server.web.page.localsource.several.CHANGE_SEVERAL_PATH
+import app.katari.sync.server.web.page.localsource.several.DELETE_SEVERAL_PATH
 import app.katari.sync.server.web.page.respondPage
 import app.katari.sync.server.web.page.scriptData
 import app.katari.sync.server.web.request.WebSecurityHeaders
@@ -124,6 +127,9 @@ private class LocalSourceData(
     val lookUpDescriptionPath: String,
     val usedDetailsPath: String,
     val titlesPath: String,
+    val changeSeveralPath: String,
+    val deleteSeveralPath: String,
+    val askToDeleteSeveralPath: String,
     /** How much of a file is sent at once. */
     val partBytes: Long,
 ) {
@@ -141,6 +147,9 @@ private class LocalSourceData(
         lookUpDescriptionPath = LOOK_UP_DESCRIPTION_PATH,
         usedDetailsPath = USED_DETAILS_PATH,
         titlesPath = LOCAL_TITLES_PATH,
+        changeSeveralPath = CHANGE_SEVERAL_PATH,
+        deleteSeveralPath = DELETE_SEVERAL_PATH,
+        askToDeleteSeveralPath = ASK_TO_DELETE_SEVERAL_PATH,
         partBytes = SyncHttp.MAX_PART_BYTES,
     )
 }

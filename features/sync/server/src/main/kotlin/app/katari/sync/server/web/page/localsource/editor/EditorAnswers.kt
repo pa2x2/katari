@@ -114,6 +114,8 @@ internal class SaveProblem(
             SaveOutcome.MadeByNewerApp ->
                 SaveProblem("A newer version of Katari changed this title. Update this server to edit it.")
             SaveOutcome.StorageFull -> SaveProblem("Your storage on this server is full.")
+            SaveOutcome.UnreadableDetails ->
+                SaveProblem("Its details.json can't be read. Open the title to see what is wrong with it.")
             SaveOutcome.TitleGone -> SaveProblem(
                 "This title was deleted from the server since you opened it.",
                 link = LOCAL_SOURCE_PATH,
