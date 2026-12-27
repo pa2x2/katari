@@ -29,8 +29,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  * sheet a close button after them. A page opened
  * inside the sheet passes [onBack], which leads the row with a back button. [subtitle] sums up the page under the
  * title, such as how many of its items are selected. A sheet that speaks for Katari itself, such as an app update,
- * leads its title with Pon making [mascot]. [setting] is the setting the whole sheet chooses, such as a language picker's,
- * whose mark the app shows after the title.
+ * leads its title with Pon making [mascot]. [titleSuffix] follows the title, such as the mark of what the sheet chooses
+ * for one title. [setting] is the setting the whole sheet chooses, such as a language picker's, whose mark the app shows
+ * after that.
  */
 @Composable
 fun SheetHeader(
@@ -41,9 +42,10 @@ fun SheetHeader(
     onBack: (() -> Unit)? = null,
     subtitle: String? = null,
     mascot: PonFace? = null,
+    titleSuffix: (@Composable () -> Unit)? = null,
     setting: Preference<*>? = null,
 ) {
-    val mark = rememberRowSettingMark(setting, title, TextRole.SheetTitle, suffix = null)
+    val mark = rememberRowSettingMark(setting, title, TextRole.SheetTitle, titleSuffix)
     Row(
         modifier = modifier
             .then(mark.rowModifier)

@@ -12,8 +12,12 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreScreenState
 import tachiyomi.i18n.*
@@ -35,7 +39,12 @@ fun ExtensionStoresScreen(
         topBar = {
             AppBar(
                 navigateUp = navigateUp,
-                title = stringResource(MR.strings.extensionStores),
+                titleContent = {
+                    AppBarTitle(
+                        title = stringResource(MR.strings.extensionStores),
+                        titleSuffix = { DataSyncMark(DataGroup.EXTENSION_REPOSITORIES, TextRole.ScreenTitle) },
+                    )
+                },
                 actions = {
                     IconButton(
                         icon = MaterialSymbols.Rounded.Refresh,

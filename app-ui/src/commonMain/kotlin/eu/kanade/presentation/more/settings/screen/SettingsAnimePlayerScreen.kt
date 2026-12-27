@@ -165,6 +165,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_anime_default_subtitle_look),
                         subtitle = stringResource(MR.strings.pref_anime_default_subtitle_look_summary),
+                        storedPreference = animePlayerPreferences.defaultSubtitlePosition,
                         opensPage = true,
                         onClick = { navigator.push(DefaultSubtitleLookScreen()) },
                     ),

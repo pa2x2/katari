@@ -8,8 +8,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.button.InlineIconButton
+import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.SegmentedButtons
+import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.LocalSettingMarks
 import app.katari.presentation.kit.list.RowGroup
@@ -18,6 +20,7 @@ import app.katari.presentation.kit.list.SettingMarks
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.SliderRow
 import app.katari.presentation.kit.list.ThemeChoiceRow
+import app.katari.presentation.kit.list.TitleChoiceMark
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarTitle
@@ -47,6 +50,7 @@ internal val SettingMarkStories = listOf(
         "SheetHeader",
         "OverlayDrawerHeader",
         "OverlayPanelTitle",
+        "TitleChoiceMark",
     ) {
         CompositionLocalProvider(LocalSettingMarks provides SampleMarks) {
             Specimen("Rows and a group's header", bleeds = true) {
@@ -71,6 +75,12 @@ internal val SettingMarkStories = listOf(
                             setting = SampleSetting,
                         )
                     }
+                }
+            }
+            Specimen("Choices for one title", bleeds = true) {
+                SheetHeader("Updates", titleSuffix = { TitleChoiceMark("Updates", TextRole.SheetTitle) })
+                ChipsRow(title = "Quality", titleSuffix = { TitleChoiceMark("Quality", TextRole.GroupLabel) }) {
+                    listOf("Auto", "1080p", "720p").forEach { FilterChip(it, selected = it == "Auto", onClick = {}) }
                 }
             }
             Specimen("App bar, sheet, drawer and panel titles, short and long", bleeds = true) {
@@ -113,4 +123,13 @@ private object SampleMarks : SettingMarks {
         onClick = { onOpenChange(true) },
         tone = ContentTone.Secondary,
     )
+
+    @Composable
+    override fun TitleChoiceMark(
+        setting: Preference<*>?,
+        title: String,
+        role: TextRole,
+        open: Boolean,
+        onOpenChange: (Boolean) -> Unit,
+    ) = Mark(SampleSetting, title, role, open, onOpenChange)
 }

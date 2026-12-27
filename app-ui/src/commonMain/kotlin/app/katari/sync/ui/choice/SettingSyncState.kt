@@ -8,8 +8,17 @@ import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 
-/** What a setting's sync popover offers, from how the setting syncs and what this device chose. */
-internal sealed interface SettingSyncState {
+/** What a sync mark's popover offers, from how what it stands for syncs and what this device chose. */
+internal sealed interface SyncMarkState
+
+/** A [group] of What syncs, with its switch there. */
+internal data class DataSyncState(val group: DataGroup, val on: Boolean) : SyncMarkState
+
+/** An [area] that syncs or stays as a whole, with its switch in What syncs. */
+internal data class AreaSyncState(val area: SettingsArea, val on: Boolean) : SyncMarkState
+
+/** What a setting's popover offers. */
+internal sealed interface SettingSyncState : SyncMarkState {
     /**
      * The setting [key], with a switch of its own. One [syncedByDefault] syncs with its area unless kept out of it; any
      * other stays on each device unless chosen to sync.
@@ -28,6 +37,19 @@ internal sealed interface SettingSyncState {
 
     /** A setting that only works on this device, for the reason [bound] gives. */
     data class DeviceOnly(val area: SettingsArea?, val bound: DeviceBound) : SettingSyncState
+}
+
+/** The state of [mark] under [choices]; null for a setting with no state of its own. */
+internal fun syncMarkState(mark: SyncMark, choices: ChoiceSet): SyncMarkState? = when (mark) {
+    is SettingSyncMark -> settingSyncState(mark.key, choices)?.let { state ->
+        val titleChoices = DataGroup.TITLE_CHOICES
+        // A title's own value waits for title choices first, whatever its setting's switch says
+        val held = mark.ofTitle && state !is SettingSyncState.DeviceOnly && !choices.syncs(titleChoices)
+        if (held) DataSyncState(titleChoices, on = false) else state
+    }
+    is MenuSyncMark -> menuSyncState(mark.menu, choices)
+    is DataSyncMark -> DataSyncState(mark.group, choices.syncs(mark.group))
+    is AreaSyncMark -> AreaSyncState(mark.area, choices.syncs(mark.area))
 }
 
 /** The state of the setting [key] under [choices]; null for a key no scope table marks, or one about syncing itself. */

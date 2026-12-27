@@ -163,20 +163,21 @@ fun ControlRow(
  * A group of chips under a group header, such as quick filters in a sheet. It sits between row group cards, with its
  * chips lined up with their edges. Without a [title] the chips stand on their own, such as a sheet's switch between all
  * its filters and the changed ones under its status line. [supportingText] explains the choice under the chips, such as
- * why one is disabled. [setting] is the setting the chips pick, whose mark the app shows after the header
- * ([SettingMarks]).
+ * why one is disabled. [titleSuffix] follows the header, such as the mark of a choice for one title. [setting] is the
+ * setting the chips pick, whose mark the app shows after that ([SettingMarks]).
  */
 @Composable
 fun ChipsRow(
     title: String?,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
+    titleSuffix: (@Composable () -> Unit)? = null,
     setting: Preference<*>? = null,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     val bottomPadding = LocalRowDensity.current.verticalPadding
     Column(modifier) {
-        if (title != null) RowGroupHeader(title, setting = setting)
+        if (title != null) RowGroupHeader(title, trailing = titleSuffix, setting = setting)
         FlowRow(
             modifier = Modifier.padding(
                 start = rowGroupEdgeInset(),

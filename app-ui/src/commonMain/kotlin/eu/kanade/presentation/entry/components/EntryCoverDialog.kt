@@ -2,6 +2,7 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,9 @@ import app.katari.presentation.kit.pager.HorizontalPager
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.entry.EditCoverAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -101,6 +105,11 @@ fun EntryCoverDialog(
                                 ),
                             ),
                         )
+                        if (isCustomCover && page == EntryCoverPage.Cover) {
+                            Box(Modifier.align(Alignment.CenterVertically)) {
+                                DataSyncMark(DataGroup.COVERS, TextRole.ScreenTitle)
+                            }
+                        }
                         if (onEditClick != null && page == EntryCoverPage.Cover) {
                             Box {
                                 var expanded by remember { mutableStateOf(false) }
@@ -176,7 +185,7 @@ fun EntryCoverDialog(
 }
 
 @Composable
-private fun ActionsPill(content: @Composable () -> Unit) {
+private fun ActionsPill(content: @Composable RowScope.() -> Unit) {
     OverlayPill {
         Row { content() }
     }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowLeft
@@ -22,6 +23,7 @@ import app.katari.presentation.kit.list.PlainRows
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
 import app.katari.presentation.kit.list.RowGroupSubheader
+import app.katari.presentation.kit.list.TitleChoiceMark
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -37,7 +39,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The subtitle style controls docked beside the video while the subtitle editor is open. When [subtitleKeepsOwnStyle],
  * the selected subtitle keeps its own styling, which these settings don't reach, and the panel says so.
  *
- * The look is the series' own, while the last part of the panel is for every series: [keepInPicture] stops subtitles
+ * The look is the series' own, in place of the default one that [lookSetting] is a part of, while the last part of the panel is for every series: [keepInPicture] stops subtitles
  * resting at the bottom from moving into the band under the picture, and is saved as [keepInPictureSetting] when done.
  */
 @Composable
@@ -46,6 +48,7 @@ internal fun VideoSubtitleEditorPanel(
     subtitleKeepsOwnStyle: Boolean,
     keepInPicture: Boolean,
     keepInPictureSetting: Preference<Boolean>,
+    lookSetting: Preference<*>,
     onDraftChange: (VideoSubtitleAppearance) -> Unit,
     onKeepInPictureChange: (Boolean) -> Unit,
     onReset: () -> Unit,
@@ -59,11 +62,15 @@ internal fun VideoSubtitleEditorPanel(
         PlainRows {
             ProvideRowDensity(RowDensity.Compact) {
                 Column(modifier = Modifier.fillMaxSize().padding(vertical = spacing.l)) {
-                    Text(
-                        text = stringResource(MR.strings.anime_playback_subtitle_settings),
+                    Row(
                         modifier = Modifier.padding(horizontal = spacing.rowInset),
-                        role = TextRole.SectionTitle,
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val title = stringResource(MR.strings.anime_playback_subtitle_settings)
+                        Text(title, modifier = Modifier.weight(1f, fill = false), role = TextRole.SectionTitle)
+                        TitleChoiceMark(title, TextRole.SectionTitle, lookSetting)
+                    }
                     Column(
                         modifier = Modifier
                             .weight(1f)

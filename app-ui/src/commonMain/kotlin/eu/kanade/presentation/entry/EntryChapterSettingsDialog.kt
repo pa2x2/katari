@@ -33,7 +33,10 @@ import app.katari.presentation.kit.sheet.SheetBackdrop
 import app.katari.presentation.kit.sheet.TabbedSheet
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.setting.scope.MenuSettings
+import app.katari.sync.ui.choice.DataSyncHeader
+import app.katari.sync.ui.choice.DataSyncMark
 import app.katari.sync.ui.choice.MenuSyncHeader
 import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.core.common.preference.TriState
@@ -110,6 +113,7 @@ fun EntryChapterSettingsDialog(
     ) { tab ->
         when (tab) {
             EntryChapterSettingsTab.Filter -> {
+                DataSyncHeader(DataGroup.TITLE_CHOICES)
                 FilterPage(
                     downloadFilter = filters?.downloaded ?: TriState.DISABLED,
                     onDownloadFilterChanged = onDownloadFilterChanged
@@ -132,6 +136,7 @@ fun EntryChapterSettingsDialog(
                 )
             }
             EntryChapterSettingsTab.Sort -> {
+                DataSyncHeader(DataGroup.TITLE_CHOICES)
                 SortPage(
                     presentation = presentation,
                     sortingMode = entry?.sorting ?: 0,
@@ -329,7 +334,10 @@ private fun ColumnScope.DisplayPage(
         MR.strings.show_title to Entry.CHAPTER_DISPLAY_NAME,
         presentation.childNumberSettingLabel to Entry.CHAPTER_DISPLAY_NUMBER,
     )
-    RowGroupHeader(stringResource(presentation.childNameSettingTitle))
+    RowGroupHeader(
+        text = stringResource(presentation.childNameSettingTitle),
+        trailing = { DataSyncMark(DataGroup.TITLE_CHOICES) },
+    )
     RowGroup {
         options.forEach { (titleRes, mode) ->
             row(key = mode) {

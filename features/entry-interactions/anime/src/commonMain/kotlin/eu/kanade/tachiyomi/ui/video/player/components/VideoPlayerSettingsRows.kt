@@ -19,6 +19,7 @@ import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.TitleChoiceMark
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.ui.video.player.audio.AudioTimingState
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -101,6 +103,11 @@ internal fun SubtitlePlaybackOptionRow(
     trackPick: MpvTrackPick,
     onSelect: (String?) -> Unit,
     onOpenSubtitleSettings: (() -> Unit)?,
+    /**
+     * One of the settings of the default subtitle look, which the look set from [onOpenSubtitleSettings] stands in for;
+     * null without it.
+     */
+    lookSetting: Preference<*>?,
     /** The playing subtitle's timing, while a subtitle plays whose timing can be set; null hides its row. */
     timingDelayMs: Long?,
     onAdjustTiming: () -> Unit,
@@ -108,8 +115,10 @@ internal fun SubtitlePlaybackOptionRow(
     onFindOnline: (() -> Unit)? = null,
 ) {
     Column {
+        val title = stringResource(MR.strings.pref_anime_subtitles)
         ChipsRow(
-            title = stringResource(MR.strings.pref_anime_subtitles),
+            title = title,
+            titleSuffix = { TitleChoiceMark(title, TextRole.GroupLabel) },
             supportingText = mpvOnlyTracksLine(trackPick, options.any { it.needsMpv }),
         ) {
             options.forEach { option ->
@@ -131,8 +140,10 @@ internal fun SubtitlePlaybackOptionRow(
             }
         }
         onOpenSubtitleSettings?.let { openSubtitleSettings ->
+            val lookTitle = stringResource(MR.strings.anime_playback_subtitle_settings)
             SettingsRow(
-                title = stringResource(MR.strings.anime_playback_subtitle_settings),
+                title = lookTitle,
+                titleSuffix = { TitleChoiceMark(lookTitle, setting = lookSetting) },
                 trailing = {
                     Button(
                         label = stringResource(MR.strings.action_edit),

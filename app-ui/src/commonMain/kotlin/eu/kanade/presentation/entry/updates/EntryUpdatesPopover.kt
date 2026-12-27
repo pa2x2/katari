@@ -25,6 +25,9 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.library.update.labelRes
 import eu.kanade.presentation.library.update.sourcePauseEndText
@@ -73,7 +76,10 @@ fun EntryUpdatesPopover(
 ) {
     Popover(anchor = anchor, onDismissRequest = onDismissRequest) {
         Column {
-            SheetHeader(title = stringResource(MR.strings.entry_updates_title))
+            SheetHeader(
+                title = stringResource(MR.strings.entry_updates_title),
+                titleSuffix = { DataSyncMark(DataGroup.TITLE_CHOICES, TextRole.SheetTitle) },
+            )
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)

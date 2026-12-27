@@ -1,5 +1,7 @@
 package app.katari.sync.client.kind.replacement.carry
 
+import app.katari.sync.client.kind.entrychoice.ChapterViewKind
+import app.katari.sync.client.kind.entrychoice.ChapterViewPayload
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesPayload
 import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
@@ -16,6 +18,10 @@ import app.katari.sync.client.kind.entrychoice.MediaMatchPickKind
 import app.katari.sync.client.kind.entrychoice.MediaMatchPickPayload
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesKind
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesPayload
+import app.katari.sync.client.kind.entrychoice.PlayerQualityKind
+import app.katari.sync.client.kind.entrychoice.PlayerQualityPayload
+import app.katari.sync.client.kind.entrychoice.SubtitleLookKind
+import app.katari.sync.client.kind.entrychoice.SubtitleLookPayload
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesPayload
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
@@ -28,10 +34,11 @@ import tachiyomi.domain.entry.migration.MigrationTranslationChoices
 
 /**
  * The person's choices about an entry, carried over a replacement to the entry that replaced it. A migration carries
- * the ones local migration does: viewer settings, playback preferences, the translation choices
- * [MigrationTranslationChoices] names and the new-chapter choices [MigrationNewChapterModes] names. The update mode,
- * excluded scanlators, chosen languages, download preferences and intro picks stay with the old entry, as they do when
- * migrating here; a move, being the same entry, takes them all.
+ * the ones local migration does: viewer settings, playback preferences with the subtitle look and quality, the
+ * chapter list's display and filters, the translation choices [MigrationTranslationChoices] names and the new-chapter
+ * choices [MigrationNewChapterModes] names. The update mode, excluded scanlators, chosen languages, download
+ * preferences and intro picks stay with the old entry, as they do when migrating here; a move, being the same entry,
+ * takes them all.
  */
 internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
 
@@ -41,6 +48,16 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
                 from.copy(entryKey = carry.to, encodedValue = pick(from.encodedValue, to?.encodedValue))
             }
             is PlaybackPreferencesPayload -> carried(PlaybackPreferencesKind) { to -> playbackPreferences(from, to) }
+            is SubtitleLookPayload -> carried(SubtitleLookKind) { to -> subtitleLook(from, to) }
+            is PlayerQualityPayload -> carried(PlayerQualityKind) { to ->
+                from.copy(entryKey = carry.to, quality = pick(from.quality, to?.quality))
+            }
+            // An entry that joined one in the library already leaves that one's list as it is
+            is ChapterViewPayload -> if (carry.isMove || !carry.joins) {
+                carried(ChapterViewKind) { to ->
+                    from.copy(entryKey = carry.to, flags = pick(from.flags, to?.flags))
+                }
+            }
             is TranslationLanguagesPayload -> translationLanguages(from)
             is EntryNewChapterModePayload -> carried(EntryNewChapterModeKind, from.action) { to ->
                 if (carry.isMove || to == null) {
@@ -108,18 +125,20 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
         streamKey = pick(from.streamKey, to?.streamKey),
         sourceQualityKey = pick(from.sourceQualityKey, to?.sourceQualityKey),
         subtitleKey = pick(from.subtitleKey, to?.subtitleKey),
-        playerQualityMode = pick(from.playerQualityMode, to?.playerQualityMode),
-        playerQualityHeight = pick(from.playerQualityHeight, to?.playerQualityHeight),
-        subtitleOffsetX = pick(from.subtitleOffsetX, to?.subtitleOffsetX),
-        subtitleOffsetY = pick(from.subtitleOffsetY, to?.subtitleOffsetY),
-        subtitleTextSize = pick(from.subtitleTextSize, to?.subtitleTextSize),
-        subtitleTextColor = pick(from.subtitleTextColor, to?.subtitleTextColor),
-        subtitleBackgroundColor = pick(from.subtitleBackgroundColor, to?.subtitleBackgroundColor),
-        subtitleBackgroundOpacity = pick(from.subtitleBackgroundOpacity, to?.subtitleBackgroundOpacity),
-        subtitleTextEdge = pick(from.subtitleTextEdge, to?.subtitleTextEdge),
         playerEngine = pick(from.playerEngine, to?.playerEngine),
         serverKey = pick(from.serverKey, to?.serverKey),
-        subtitlePosition = pick(from.subtitlePosition, to?.subtitlePosition),
+    )
+
+    private fun Picks.subtitleLook(from: SubtitleLookPayload, to: SubtitleLookPayload?) = from.copy(
+        entryKey = carry.to,
+        offsetX = pick(from.offsetX, to?.offsetX),
+        offsetY = pick(from.offsetY, to?.offsetY),
+        textSize = pick(from.textSize, to?.textSize),
+        textColor = pick(from.textColor, to?.textColor),
+        backgroundColor = pick(from.backgroundColor, to?.backgroundColor),
+        backgroundOpacity = pick(from.backgroundOpacity, to?.backgroundOpacity),
+        textEdge = pick(from.textEdge, to?.textEdge),
+        position = pick(from.position, to?.position),
     )
 
     private fun Picks.downloadPreferences(

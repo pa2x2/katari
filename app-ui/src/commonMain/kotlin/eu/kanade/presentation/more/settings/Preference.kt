@@ -257,6 +257,8 @@ sealed class Preference {
         override val title: String,
         override val visible: Boolean = true,
         override val storedPreference: PreferenceData<*>? = null,
+        /** What follows the title of a group whose rows store no setting, such as the sync mark of upscaling models. */
+        val titleSuffix: (@Composable () -> Unit)? = null,
         /** Whether the rows can be used; they show dimmed while something they need is missing. */
         val enabled: Boolean = true,
         val preferenceItems: List<PreferenceItem<out Any, out Any>>,

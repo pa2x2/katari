@@ -25,6 +25,8 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
@@ -44,7 +46,10 @@ fun EntryDownloadSettingsDialog(
 ) {
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            SheetHeader(title = stringResource(MR.strings.action_download))
+            SheetHeader(
+                title = stringResource(MR.strings.action_download),
+                titleSuffix = { DataSyncMark(DataGroup.TITLE_CHOICES, TextRole.SheetTitle) },
+            )
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)

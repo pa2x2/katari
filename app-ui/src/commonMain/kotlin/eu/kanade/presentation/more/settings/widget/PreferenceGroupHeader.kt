@@ -13,11 +13,12 @@ fun PreferenceGroupHeader(
     isProfileSpecific: Boolean = false,
     highlight: SettingsHighlight? = null,
     setting: Preference<*>? = null,
+    titleSuffix: (@Composable () -> Unit)? = null,
 ) {
     RowGroupHeader(
         text = title,
         modifier = Modifier.pulsingHighlight(highlight),
-        trailing = settingTitleSuffix(isProfileSpecific),
+        trailing = titleSuffix ?: settingTitleSuffix(isProfileSpecific),
         setting = setting,
     )
 }

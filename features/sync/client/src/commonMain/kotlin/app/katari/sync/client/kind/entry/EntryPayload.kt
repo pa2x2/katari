@@ -28,6 +28,10 @@ data class EntryPayload(
     @ProtoNumber(8) val notes: Stamped<String>,
     @ProtoNumber(9) val libraryPinned: Stamped<Boolean>,
     @ProtoNumber(10) val viewerFlags: Stamped<Long>,
+    /**
+     * What the record held before [app.katari.sync.client.kind.entrychoice.ChapterViewKind] took it over, passed on
+     * unread: apps from before that need the field to read an entry at all.
+     */
     @ProtoNumber(11) val chapterFlags: Stamped<Long>,
     @ProtoNumber(12) val metadata: EntryMetadata,
     /** The cover the person set for the entry; null for none, the source's own cover. */
