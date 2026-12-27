@@ -67,9 +67,14 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
      * devices delete the files people put there as well.
      */
     fun delete(accountId: Long, key: String, ownFilesToo: Boolean): DeletionOutcome {
-        val title = find(accountId, key) ?: return DeletionOutcome.NO_TITLE
-        if (title.isOfNewerApp) return DeletionOutcome.MADE_BY_NEWER_APP
+        var outcome = DeletionOutcome.NO_TITLE
+        var files = emptyList<String>()
         edits.edit(accountId) {
+            val title = find(accountId, key) ?: return@edit
+            if (title.isOfNewerApp) {
+                outcome = DeletionOutcome.MADE_BY_NEWER_APP
+                return@edit
+            }
             val devices = title.holdings.filterValues { ownFilesToo && it.own.count > 0 }.keys
             delete(LocalTitleRecords.TITLE, title.key) {
                 it.copy(deletesOwnFilesOn = devices.sortedBy(DeviceId::value))
@@ -80,13 +85,18 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
             title.requests.keys.forEach { device ->
                 delete(LocalTitleRecords.LIBRARY_REQUEST, LocalTitleRecords.libraryRequestKey(title.id, device))
             }
+            files = title.files.map { LocalTitleRecords.fileKey(title.id, it.path) }
+            outcome = DeletionOutcome.DELETED
         }
         // After what decides it all, and not all at once: what devices send meanwhile would wait for it
-        deleteFiles(accountId, title.files.map { LocalTitleRecords.fileKey(title.id, it.path) })
-        return DeletionOutcome.DELETED
+        deleteFiles(accountId, files)
+        return outcome
     }
 
-    /** Deletes what is left of the titles whose deletion the server was stopped in. */
+    /**
+     * Deletes what is left of the titles whose deletion on the page the server was stopped in. A device deletes each
+     * file it knows of itself, so one that outlives the title there is one it never saw, which stays.
+     */
     fun finishDeletions() = storage.accounts.ids().forEach(::finishDeletions)
 
     private fun finishDeletions(accountId: Long) {
@@ -96,7 +106,8 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
         }
         withoutTitle.forEach { key ->
             val left = storage.read {
-                val title = storage.records.copiesOf(accountId, listOf(key)).firstOrNull { it.record.deleted }
+                val title = storage.records.copiesOf(accountId, listOf(key))
+                    .firstOrNull { it.record.deleted && edits.isMadeOnPage(it.record) }
                     ?: return@read emptyList()
                 val files = storage.records.liveInGroup(accountId, key).payloads(LocalTitleRecords.FILE).keys
                 // A file that came after the title went is there because a device sends the title again

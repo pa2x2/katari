@@ -16,6 +16,7 @@ import app.katari.sync.records.payload.Tombstone
 import app.katari.sync.server.TestServer
 import app.katari.sync.server.record
 import app.katari.sync.server.record.PullOutcome
+import app.katari.sync.server.record.RecordEdits
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -74,6 +75,31 @@ class LocalTitlesTest {
                 record(LocalTitleRecords.TITLE, key, title(at)),
                 record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, EPISODE), episode(at)),
             )
+            val services = server.services
+            RecordEdits(services.storage, services.changes, server.clock)
+                .edit(account) { delete(LocalTitleRecords.TITLE, key) }
+            val sentSince = "Episode 2.mkv"
+            device.push(
+                record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, sentSince), episode(at, sentSince)),
+            )
+
+            services.localTitles.finishDeletions()
+
+            services.localTitles.find(account, key)?.files?.map { it.path } shouldBe listOf(sentSince)
+        }
+    }
+
+    @Test
+    fun `a file that a device didn't know of as it deleted the title stays`(@TempDir dataDirectory: Path) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val device = server.device(account)
+            val at = HybridTimestamp(server.clock.millis, counter = 0, device = device.device.id)
+            val key = LocalTitleRecords.titleKey(SHOW)
+            device.push(
+                record(LocalTitleRecords.TITLE, key, title(at)),
+                record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, EPISODE), episode(at)),
+            )
             val marker = Tombstone(deletedAt = at, last = LocalTitleRecords.TITLE.encode(title(at), previous = null))
             device.push(
                 record(LocalTitleRecords.TITLE, key, title(at), basedOn = 1).copy(
@@ -81,14 +107,10 @@ class LocalTitlesTest {
                     payload = ProtoBuf.encodeToByteArray(Tombstone.serializer(), marker),
                 ),
             )
-            val sentSince = "Episode 2.mkv"
-            device.push(
-                record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, sentSince), episode(at, sentSince)),
-            )
 
             server.services.localTitles.finishDeletions()
 
-            server.services.localTitles.find(account, key)?.files?.map { it.path } shouldBe listOf(sentSince)
+            server.services.localTitles.find(account, key)?.files?.map { it.path } shouldBe listOf(EPISODE)
         }
     }
 

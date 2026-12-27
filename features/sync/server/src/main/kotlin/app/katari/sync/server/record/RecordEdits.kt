@@ -35,6 +35,9 @@ class RecordEdits(
         DeviceId(ByteBuffer.wrap(hash).getLong())
     }
 
+    /** Whether the copy [record] was made on the page rather than sent by a device. */
+    fun isMadeOnPage(record: RecordEnvelope): Boolean = record.device == page
+
     /** Makes every change of [block] together, and tells the account's devices. */
     fun edit(accountId: Long, block: Editing.() -> Unit) {
         val sequence = storage.transaction {
