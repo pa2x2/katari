@@ -32,6 +32,7 @@ import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.entry.components.EntryCoverBesideText
 import eu.kanade.presentation.entry.components.EntryHeaderText
 import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.entryChapterDate
@@ -44,8 +45,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What a single title is, and how far the person got through it. A landscape picture leads at the page's full width,
- * with the title under it; a portrait cover, or a window too low for that, puts the title beside the cover.
+ * What a single title is, and how far the person got through it. Its background art leads at the page's full width, with
+ * the title beside the cover under it. A landscape cover leads the same way when there is no art, with the title alone
+ * under it. Without either, or in a window too low for them, the title is beside the cover.
  */
 @Composable
 internal fun SingleTitleHeader(
@@ -62,14 +64,15 @@ internal fun SingleTitleHeader(
     topPadding: Dp,
     bleed: PaddingValues,
     onCoverClicked: () -> Unit,
+    onArtClicked: () -> Unit,
     onSourceClicked: () -> Unit,
     onOtherNamesClicked: () -> Unit,
     onSearch: (String) -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasLandscapeArt = entryHeaderCoverType(entry) == EntryCover.Wide || entry.backgroundUrl != null
-    val artLeads = hasLandscapeArt && !currentWindowLayout().isShort
+    val art = entry.backgroundUrl?.let { SourceImage(entry.source, it) }
+    val pictureLeads = (art != null || entryHeaderCoverType(entry) == EntryCover.Wide) && !currentWindowLayout().isShort
     val text = @Composable { textModifier: Modifier ->
         EntryHeaderText(
             entry = entry,
@@ -89,17 +92,42 @@ internal fun SingleTitleHeader(
     val shownProgress = progress.takeIf { chapter?.read == false }
 
     Column(modifier = modifier) {
-        if (artLeads) {
-            LeadingArtwork(entry, shownProgress?.fraction, topPadding, bleed, onCoverClicked)
-            text(
-                Modifier.padding(
-                    start = KatariTheme.spacing.contentInset,
-                    top = KatariTheme.spacing.m,
-                    end = KatariTheme.spacing.contentInset,
-                ),
-            )
-        } else {
-            EntryInfoBox(topPadding, entry, onCoverClicked, backdropBleed = bleed) { text(Modifier) }
+        when {
+            !pictureLeads ->
+                EntryInfoBox(topPadding, entry, onCoverClicked, backdropBleed = bleed) { text(Modifier) }
+            art != null -> {
+                LeadingArtwork(
+                    picture = art,
+                    description = stringResource(MR.strings.cover_viewer_page_art),
+                    progress = shownProgress?.fraction,
+                    topPadding = topPadding,
+                    bleed = bleed,
+                    onClick = onArtClicked,
+                )
+                EntryCoverBesideText(
+                    entry = entry,
+                    topPadding = KatariTheme.spacing.l,
+                    onCoverClick = onCoverClicked,
+                    verticalAlignment = Alignment.Top,
+                ) { text(Modifier) }
+            }
+            else -> {
+                LeadingArtwork(
+                    picture = entry,
+                    description = stringResource(MR.strings.manga_cover),
+                    progress = shownProgress?.fraction,
+                    topPadding = topPadding,
+                    bleed = bleed,
+                    onClick = onCoverClicked,
+                )
+                text(
+                    Modifier.padding(
+                        start = KatariTheme.spacing.contentInset,
+                        top = KatariTheme.spacing.m,
+                        end = KatariTheme.spacing.contentInset,
+                    ),
+                )
+            }
         }
         note?.let {
             Text(
@@ -117,8 +145,8 @@ internal fun SingleTitleHeader(
             chapter = chapter,
             lock = lock,
             progress = shownProgress,
-            // Artwork that leads shows it along its own edge
-            drawsProgress = !artLeads,
+            // A picture that leads shows it along its own edge
+            drawsProgress = !pictureLeads,
             finishedAt = finishedAt,
             onStartOver = onStartOver,
         )
@@ -127,7 +155,8 @@ internal fun SingleTitleHeader(
 
 @Composable
 private fun LeadingArtwork(
-    entry: Entry,
+    picture: Any,
+    description: String,
     progress: Float?,
     topPadding: Dp,
     bleed: PaddingValues,
@@ -149,8 +178,8 @@ private fun LeadingArtwork(
         },
     ) { imageModifier ->
         AsyncImage(
-            model = entry.backgroundUrl?.let { SourceImage(entry.source, it) } ?: entry,
-            contentDescription = stringResource(MR.strings.manga_cover),
+            model = picture,
+            contentDescription = description,
             contentScale = ContentScale.Crop,
             modifier = imageModifier,
         )

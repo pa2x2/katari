@@ -37,22 +37,30 @@ internal fun EntryInfoBox(
     Box(modifier = modifier) {
         EntryArtworkBackdrop(entry, Modifier.matchParentSize(), bleed = backdropBleed)
         ContentOn(SurfaceContainer.Surface) {
-            val spacing = KatariTheme.spacing
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = spacing.contentInset,
-                        top = appBarPadding + spacing.l,
-                        end = spacing.contentInset,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(spacing.l),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                HeaderCover(entry, onClick = onCoverClick)
-                text()
-            }
+            EntryCoverBesideText(entry, appBarPadding + KatariTheme.spacing.l, onCoverClick, text = text)
         }
+    }
+}
+
+/** An entry's cover with its header [text] beside it. */
+@Composable
+internal fun EntryCoverBesideText(
+    entry: Entry,
+    topPadding: Dp,
+    onCoverClick: () -> Unit,
+    verticalAlignment: Alignment.Vertical = Alignment.Bottom,
+    text: @Composable () -> Unit,
+) {
+    val spacing = KatariTheme.spacing
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = spacing.contentInset, top = topPadding, end = spacing.contentInset),
+        horizontalArrangement = Arrangement.spacedBy(spacing.l),
+        verticalAlignment = verticalAlignment,
+    ) {
+        HeaderCover(entry, onClick = onCoverClick)
+        text()
     }
 }
 

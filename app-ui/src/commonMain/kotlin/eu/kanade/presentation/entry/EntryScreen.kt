@@ -120,6 +120,7 @@ fun EntryScreen(
 
     // For cover dialog
     onCoverClicked: () -> Unit,
+    onArtClicked: () -> Unit,
 
     // For top action menu
     onShareClicked: (() -> Unit)?,
@@ -225,6 +226,7 @@ fun EntryScreen(
             onSourceClicked = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSourceClicked),
             onOtherNamesClicked = onOtherNamesClicked,
             onCoverClicked = onCoverClicked,
+            onArtClicked = onArtClicked,
             onShareClicked = onShareClicked,
             onEditCategoryClicked = onEditCategoryClicked,
             onEditDisplayNameClicked = onEditDisplayNameClicked,
