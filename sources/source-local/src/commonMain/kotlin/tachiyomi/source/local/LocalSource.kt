@@ -234,6 +234,11 @@ class LocalSource(
         return titles.getValue(title.type).missingBesideChapters(title.folder, place::isHere)
     }
 
+    override suspend fun missingOutsideChapters(title: LocalTitleKey): List<ServerTitleFile> {
+        val place = places.titles[title] ?: return emptyList()
+        return titles.getValue(title.type).missingOutsideChapters(title.folder, place::isHere)
+    }
+
     override suspend fun filesLeavingWith(title: LocalTitleKey, chapterUrls: Collection<String>): Set<String> {
         val place = places.titles[title] ?: return emptySet()
         return titles.getValue(title.type).filesLeavingWith(title.folder, chapterUrls, place::isHere)

@@ -74,6 +74,8 @@ internal class TestTitleFolders(private val directory: File, scope: CoroutineSco
     // An episode here is all of its files
     override suspend fun missingBesideChapters(title: LocalTitleKey): List<ServerTitleFile> = emptyList()
 
+    override suspend fun missingOutsideChapters(title: LocalTitleKey): List<ServerTitleFile> = emptyList()
+
     override suspend fun filesLeavingWith(title: LocalTitleKey, chapterUrls: Collection<String>): Set<String> =
         throw UnsupportedOperationException()
 

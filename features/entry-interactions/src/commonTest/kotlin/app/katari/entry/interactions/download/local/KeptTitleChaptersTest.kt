@@ -17,17 +17,13 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.QueuedLocalDownload
 import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
-import tachiyomi.source.local.server.DownloadedFile
-import tachiyomi.source.local.server.KeptBy
 import tachiyomi.source.local.server.LocalTitleKey
-import tachiyomi.source.local.server.LocalTitlePlace
 import tachiyomi.source.local.server.LocalTitlePlaces
-import tachiyomi.source.local.server.ServerTitleFile
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KeptTitleChaptersTest {
     private val key = LocalTitleKey(EntryType.BOOK, "Title")
-    private val onServer = MutableStateFlow(emptyMap<LocalTitleKey, LocalTitlePlace>())
+    private val missingFiles = MutableStateFlow(emptyMap<LocalTitleKey, Set<String>>())
     private val listed = MutableStateFlow(emptyList<String>())
 
     @Test
@@ -38,7 +34,7 @@ class KeptTitleChaptersTest {
         }
 
         listed.value = listOf("1.epub")
-        onServer.value = mapOf(key to placeOf("1.epub", "2.epub"))
+        missingFiles.value = mapOf(key to setOf("1.epub", "2.epub"))
         runCurrent()
         asked shouldBe listOf(listOf("1.epub"))
 
@@ -48,20 +44,20 @@ class KeptTitleChaptersTest {
         asked shouldBe listOf(listOf("1.epub"), listOf("2.epub"))
 
         // The first came and the second was cancelled, while another device adds a third
-        onServer.value = mapOf(key to placeOf("1.epub", "2.epub", "3.epub", here = setOf("1.epub")))
+        missingFiles.value = mapOf(key to setOf("2.epub", "3.epub"))
         runCurrent()
         listed.value = listOf("1.epub", "2.epub", "3.epub")
         runCurrent()
         asked shouldBe listOf(listOf("1.epub"), listOf("2.epub"), listOf("3.epub"))
 
         // Its file was deleted from the folder, so it is missing once more
-        onServer.value = mapOf(key to placeOf("1.epub", "2.epub", "3.epub"))
+        missingFiles.value = mapOf(key to setOf("1.epub", "2.epub", "3.epub"))
         runCurrent()
         asked.last() shouldBe listOf("1.epub")
     }
 
     private fun keptTitleChapters(): KeptTitleChapters {
-        val places = mockk<LocalTitlePlaces> { every { changes } returns onServer }
+        val places = mockk<LocalTitlePlaces> { every { missingOfKept } returns missingFiles }
         val stored = object : LocalDownloadQueueRepository by mockk() {
             override suspend fun getChaptersOf(type: EntryType, folder: String) =
                 listed.value.indices.map { QueuedLocalDownload(profileId = 1, entryId = 1, chapterId = it.toLong()) }
@@ -81,24 +77,4 @@ class KeptTitleChaptersTest {
         }
         return KeptTitleChapters(places, stored, loader)
     }
-
-    private fun placeOf(vararg paths: String, here: Set<String> = emptySet()) = LocalTitlePlace(
-        files = paths.map { path ->
-            ServerTitleFile(
-                path = path,
-                isPictureFolder = false,
-                size = 1,
-                modifiedAt = 0,
-                heardAt = 0,
-                insideText = null,
-                address = path,
-                sender = null,
-                download = DownloadedFile(size = 1, modifiedAt = 0).takeIf { path in here },
-                differsHere = false,
-            )
-        },
-        here = here,
-        hasFilesHere = here.isNotEmpty(),
-        keptBy = KeptBy.TITLE,
-    )
 }

@@ -28,7 +28,7 @@ internal class KeptTitleChapters(
 ) {
     val missing: Flow<List<LocalDownload>> = flow {
         val looks = HashMap<LocalTitleKey, Look>()
-        val missing = places.changes.map(::missingFiles).distinctUntilChanged()
+        val missing = places.missingOfKept
         combine(missing, chapterCounts(missing), ::Pair).conflate().collect { (missing, counts) ->
             looks.keys.retainAll(missing.keys)
             missing.forEach { (title, paths) ->
@@ -42,12 +42,6 @@ internal class KeptTitleChapters(
             }
         }
     }
-
-    /** Where the files lie that the server has and this device doesn't, of the titles that are to have them all. */
-    private fun missingFiles(titles: Map<LocalTitleKey, LocalTitlePlace>): Map<LocalTitleKey, Set<String>> = titles
-        .filterValues { it.keptBy != null }
-        .mapValues { (_, place) -> place.missing().filter { it.sender == null }.mapTo(HashSet()) { it.path } }
-        .filterValues { it.isNotEmpty() }
 
     /** A chapter is listed after its file is known, and so has to be looked for again once a title has another one. */
     @OptIn(ExperimentalCoroutinesApi::class)

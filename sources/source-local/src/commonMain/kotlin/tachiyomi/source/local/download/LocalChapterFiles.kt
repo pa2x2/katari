@@ -12,6 +12,9 @@ interface LocalChapterFiles {
     /** What goes with the chapters of [title] that are here and isn't here itself, though the server has it. */
     suspend fun missingBesideChapters(title: LocalTitleKey): List<ServerTitleFile>
 
+    /** What no chapter of [title] is made of or shown with and isn't here, though the server has it. */
+    suspend fun missingOutsideChapters(title: LocalTitleKey): List<ServerTitleFile>
+
     /**
      * Where the files lie in the folder of [title] that nothing here needs any more once its chapters at [chapterUrls]
      * are gone: theirs, and those of the title itself when no other chapter of it is here.

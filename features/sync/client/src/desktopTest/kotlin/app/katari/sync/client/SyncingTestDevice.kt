@@ -4,6 +4,7 @@ import app.katari.core.common.platform.ThisDevice
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
 import app.katari.domain.device.DeviceName
+import app.katari.profiles.core.ProfileDatabase
 import app.katari.sync.client.account.AccountCall
 import app.katari.sync.client.account.AfterJoin
 import app.katari.sync.client.account.DeviceDirectory
@@ -54,12 +55,15 @@ import app.katari.sync.client.localsource.download.LocalFileUpdates
 import app.katari.sync.client.localsource.file.LocalFileContents
 import app.katari.sync.client.localsource.holding.LocalTitleHoldings
 import app.katari.sync.client.localsource.keep.KeptTitlesJoining
+import app.katari.sync.client.localsource.keep.LocalTitleKeeping
 import app.katari.sync.client.localsource.news.LocalTitleNews
 import app.katari.sync.client.localsource.request.LocalLibraryRequests
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.localsource.send.LocalTitleSending
 import app.katari.sync.client.localsource.send.LocalTitleUploads
+import app.katari.sync.client.localsource.title.LocalFilePictures
+import app.katari.sync.client.localsource.title.SyncedLocalTitles
 import app.katari.sync.client.message.DeviceMessaging
 import app.katari.sync.client.message.MessageHandler
 import app.katari.sync.client.message.MessageHandlers
@@ -90,11 +94,16 @@ import app.katari.sync.protocol.message.DeviceMessage
 import app.katari.sync.protocol.message.MessageBody
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.source.local.server.LocalTitleKey
+import tachiyomi.source.local.server.LocalTitlePlaces
 import java.io.File
 import java.io.IOException
 import java.util.Collections
@@ -287,6 +296,29 @@ internal class SyncingTestDevice(
     }
     val libraryRequests =
         LocalLibraryRequests(local.handler, connection, titleLibrary, holdings, local.writing, runs)
+    private val placesReading = Job()
+    private val places = LocalTitlePlaces(
+        SyncedLocalTitles(
+            local.handler,
+            preferences,
+            connection,
+            directory,
+            LocalFilePictures(accountServer, clients),
+            localDownloads,
+            localRemoval,
+            LocalTitleKeeping(
+                local.handler,
+                preferences,
+                local.preferences.profiles,
+                ProfileDatabase(local.handler),
+                runs,
+            ),
+            runs,
+        ),
+        folders.fileSystem,
+        folders.storage,
+        CoroutineScope(Dispatchers.IO + placesReading),
+    )
     private val titleCheck = LocalTitleCheck(
         local.handler,
         lazyOf(folders),
@@ -344,7 +376,7 @@ internal class SyncingTestDevice(
                 runs,
                 localProgress,
             ),
-            LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, fileRule),
+            LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, places, fileRule),
             localDeletions,
             LocalTitleNews(local.handler, folders.fileSystem, titleLibrary) { emptySet() },
             KeptTitlesJoining(local.handler, preferences, titleLibrary),
@@ -411,11 +443,12 @@ internal class SyncingTestDevice(
     suspend fun deviceId(): DeviceId = checkNotNull(connection.state().device)
 
     override fun close() {
-        // Joining and changing a sync choice start runs a test may not wait for, the triggers a test started go on by
-        // themselves, and a run that synced has download requests looked at after it; closing the database under any
-        // of them fails
+        // Joining and changing a sync choice start runs a test may not wait for, the triggers a test started and the
+        // look at the local titles' folders go on by themselves, and a run that synced has download requests looked at
+        // after it; closing the database under any of them fails
         runBlocking {
             triggers.stop()
+            placesReading.cancelAndJoin()
             runs.awaitIdle()
             downloadRequestInbox.awaitIdle()
         }

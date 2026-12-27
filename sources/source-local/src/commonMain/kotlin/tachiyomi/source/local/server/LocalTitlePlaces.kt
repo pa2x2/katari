@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -61,6 +62,13 @@ class LocalTitlePlaces(
 
     /** [titles] once they were looked at, and again whenever they changed. */
     val changes: Flow<Map<LocalTitleKey, LocalTitlePlace>> = read.filterNotNull()
+
+    /** Where the files lie that the server has and this device doesn't, of the titles that are to have them all here. */
+    val missingOfKept: Flow<Map<LocalTitleKey, Set<String>>> = changes.map { titles ->
+        titles.filterValues { it.keptBy != null }
+            .mapValues { (_, place) -> place.missing().filter { it.sender == null }.mapTo(HashSet()) { it.path } }
+            .filterValues { it.isNotEmpty() }
+    }.distinctUntilChanged()
 
     init {
         scope.launch {

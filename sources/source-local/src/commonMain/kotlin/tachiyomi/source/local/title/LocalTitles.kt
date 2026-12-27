@@ -223,6 +223,18 @@ internal abstract class LocalTitles(
         filesBeside(here, companions, onServer).filterNot { isHere(it.path) }
     }
 
+    /** What of the title at [url] [LocalChapterFiles.missingOutsideChapters] gives, [isHere] saying which files are. */
+    suspend fun missingOutsideChapters(
+        url: String,
+        isHere: (path: String) -> Boolean,
+    ): List<ServerTitleFile> = withIOContext {
+        val title = find(url)
+        val onServer = title.server ?: return@withIOContext emptyList()
+        val companions = companionsByChapter(title, onServer)
+        val ofChapters = companions.keys + companions.values.flatten()
+        onServer.files.filterNot { it.path in ofChapters || isHere(it.path) }
+    }
+
     /** Those files of the title on the server that go with [chapters], or with the title itself. */
     private fun filesBeside(
         chapters: Set<String>,

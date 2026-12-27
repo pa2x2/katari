@@ -4,16 +4,19 @@ import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.download.LocalChapterFiles
+import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.server.ServerFileException
 
 /**
  * Brings the files here that another device changed to what they are now, on networks files may use freely, and those
- * it added to a chapter that is here, such as subtitles. A chapter itself waits until it is asked for.
+ * it added to a chapter that is here, such as subtitles. A chapter itself waits until it is asked for. Of titles that
+ * keep all their files here, whose chapters are asked for by themselves, it brings the files that are in no chapter.
  */
 @Inject
 class LocalFileUpdates(
@@ -21,6 +24,7 @@ class LocalFileUpdates(
     private val downloads: LocalFileDownloads,
     private val chapterFiles: Lazy<LocalChapterFiles>,
     private val parts: LocalFileParts,
+    private val places: LocalTitlePlaces,
     private val rule: FileTransferRule,
 ) {
     /** Goes on until cancelled. */
@@ -29,9 +33,10 @@ class LocalFileUpdates(
         val news = merge(
             handler.subscribeToList { sync_local_sourceQueries.changedElsewhere() },
             handler.subscribeToList { sync_local_sourceQueries.newFiles() },
+            places.missingOfKept,
             rule.allowsLocalTitles(),
         )
-        workOn(news) { bringChanged() and bringNew() }
+        workOn(news) { bringChanged() and bringNew() and bringOutsideChapters() }
     }
 
     /** Returns false when some have to be tried again. */
@@ -59,6 +64,19 @@ class LocalFileUpdates(
                 } else {
                     allCame = false
                 }
+            }
+        }
+        return allCame
+    }
+
+    /** Returns false when some have to be tried again. */
+    private suspend fun bringOutsideChapters(): Boolean {
+        var allCame = true
+        places.missingOfKept.first().forEach { (title, missing) ->
+            chapterFiles.value.missingOutsideChapters(title).filter { it.path in missing }.forEach { file ->
+                if (!rule.allowsLocalTitlesNow()) return true
+                val came = comes { downloads.download(title, file.path) {} }
+                allCame = allCame && came
             }
         }
         return allCame
