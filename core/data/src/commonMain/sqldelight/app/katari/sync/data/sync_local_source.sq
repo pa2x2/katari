@@ -415,19 +415,11 @@ UPDATE sync_local_source_copies
 SET disk_size = -1
 WHERE type = :type AND folder = :folder AND path = :path;
 
--- What the account deleted of the title is no reason to keep it from the server any more.
+-- What the account deleted of the title is no reason to keep its files from the server any more: they count as new.
 disagreeOnCopies:
 UPDATE sync_local_source_copies
 SET agreed_sha256 = NULL
 WHERE type = :type AND folder = :folder;
-
--- The titles of a type that follow it and were taken off the server count as new there, so that they are sent again.
-disagreeOnCopiesNotKept:
-UPDATE sync_local_source_copies
-SET agreed_sha256 = NULL
-WHERE type = :type
-AND folder NOT IN (SELECT T.folder FROM sync_local_source_titles T WHERE T.type = :type)
-AND folder NOT IN (SELECT S.folder FROM sync_local_source_sending S WHERE S.type = :type AND S.on_server = 0);
 
 -- The server took the record that holds the content here, or gave it: only then do both have it. A record this device
 -- still has a change of may yet give way to another device's.

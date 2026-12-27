@@ -48,8 +48,7 @@ class LocalTitleChoices(
     private val runs: SyncRuns,
 ) {
     /** Lets the titles of [type] go to the server by themselves, those taken off it with [takeTypeOff] too. */
-    suspend fun sendType(type: EntryType) {
-        handler.await { sync_local_sourceQueries.disagreeOnCopiesNotKept(type.name.lowercase()) }
+    fun sendType(type: EntryType) {
         preferences.localTypesKept -= type.name
     }
 
@@ -86,11 +85,16 @@ class LocalTitleChoices(
             .mapTo(LinkedHashSet()) { it.id }
             .filter { title -> title in onServer && title.key?.let(places::hasOwnFiles) == true }
         // Each by itself, so that other writes needn't wait for all of them
-        following.forEach { title ->
-            writing.write { session ->
+        for (title in following) {
+            val isTakenOff = writing.write { session ->
+                // Turned on again meanwhile
+                if (type in preferences.localTypesSent()) return@write false
                 session.deleteLocalTitle(title)
+                sync_local_sourceQueries.disagreeOnCopies(title.type, title.folder)
                 sync_local_sourceQueries.followType(title.type, title.folder)
+                true
             }
+            if (!isTakenOff) break
         }
         runs.request(SyncRequest(onlyIfChanged = true))
     }
