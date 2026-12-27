@@ -1,4 +1,4 @@
-import { button, byId, element } from "../localsource/dom.js";
+import { button, byId, element } from "./dom.js";
 
 /**
  * Asks something over the page. Resolves to what `read` makes of the fields in `content` once `confirm` is pressed, and
@@ -46,7 +46,8 @@ export function choose(heading, options) {
   ]);
 }
 
-function open(heading, contentFor) {
+/** Opens a dialog with what `contentFor` makes, given what closes it with an answer; undefined when it is just closed. */
+export function open(heading, contentFor, classes = "") {
   return new Promise((resolve) => {
     const dialog = byId("ask");
     let answer;
@@ -54,8 +55,9 @@ function open(heading, contentFor) {
       answer = given;
       dialog.close();
     };
-    const title = element("h2", { id: "ask-heading" }, heading);
+    const title = element("h2", { id: "ask-heading", tabIndex: -1 }, heading);
     dialog.setAttribute("aria-labelledby", title.id);
+    dialog.className = `dialog ${classes}`;
     dialog.replaceChildren(title, ...contentFor(close).filter(Boolean));
     dialog.onclose = () => resolve(answer);
     dialog.onclick = (event) => {
@@ -65,6 +67,8 @@ function open(heading, contentFor) {
       if (event.target === dialog && isBeside) close();
     };
     dialog.showModal();
+    // The browser goes to the first field there is to fill in, but else to whichever button comes first
+    if (!dialog.querySelector("form")) title.focus();
   });
 }
 
@@ -73,7 +77,7 @@ export async function confirmDeletion(title, paths, what) {
   if (!paths.some((path) => title.accountFiles.has(path) && title.files.has(path))) return true;
   return ask({
     heading: `Delete ${what}?`,
-    text: "It goes from the server when you save. Devices delete what they downloaded of it, and keep files you put there yourself.",
+    text: "It goes from the server. Devices delete what they downloaded of it, and keep files you put there yourself.",
     confirm: "Delete",
     isDanger: true,
   });

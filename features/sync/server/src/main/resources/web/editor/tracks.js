@@ -1,6 +1,6 @@
+import { ask, choose } from "../localsource/dialogs.js";
 import { byId, element, iconButton, pickFiles } from "../localsource/dom.js";
-import { ask, choose } from "./dialogs.js";
-import { folderOf, freePath, isSubtitleFile, nameOf } from "./file-names.js";
+import { folderOf, freePath, isSubtitleFile, nameOf } from "../title/file-names.js";
 import { languageField, languageInName, languageLabel, languageName } from "./languages.js";
 
 const KINDS = ["subtitles", "audio"];
@@ -66,17 +66,17 @@ export class Tracks {
   /** Adds one of the title's files that no episode has, or one from this computer. */
   async add() {
     const { file } = this.chapter;
-    const pick = (picker) => () => pickFiles(picker, ([track]) => {
+    const pick = (picker, what) => () => pickFiles(picker, ([track]) => this.title.as(what, () => {
       const folder = folderOf(file);
       const path = freePath(this.title, folder ? `${folder}/${track.name}` : track.name);
       this.title.addFiles([{ path, file: track }]);
       placeTrack(this.title, path, file);
-    });
+    }));
     const unplaced = this.title.arrangement.unplaced.filter(({ kind }) => kind === "SUBTITLES" || kind === "AUDIO");
     const added = await choose("Add a track", [
       ...unplaced.map(({ path }) => ({ label: nameOf(path), about: "Not placed yet", value: () => placeTrack(this.title, path, file) })),
-      { label: "Choose subtitles…", value: pick("pick-subtitles") },
-      { label: "Choose audio…", value: pick("pick-audio") },
+      { label: "Choose subtitles…", value: pick("pick-subtitles", "Subtitles added") },
+      { label: "Choose audio…", value: pick("pick-audio", "Audio added") },
     ]);
     added?.();
   }

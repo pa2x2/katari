@@ -6,19 +6,56 @@ export class PartTooLarge extends Error {}
 
 /** What a page asks of the server. Every answer is JSON; anything else is a failure worth another try. */
 export class Api {
-  constructor({ formToken, arrangePath, savePath, uploadsPath }) {
+  constructor({ formToken, ...paths }) {
     this.headers = { "X-Form-Token": formToken };
-    this.arrangePath = arrangePath;
-    this.savePath = savePath;
-    this.uploadsPath = uploadsPath;
+    this.paths = paths;
+  }
+
+  /** Which titles the dropped files are, by where each lay. */
+  find(dropped) {
+    return this.post(this.paths.findPath, dropped);
   }
 
   arrange(draft) {
-    return this.post(this.arrangePath, draft);
+    return this.post(this.paths.arrangePath, draft);
   }
 
   save(changes) {
-    return this.post(this.savePath, changes);
+    return this.post(this.paths.savePath, changes);
+  }
+
+  /** The picture at `address`, which the server gets, since browsers don't let a page read other sites. */
+  async linkedPicture(address, signal) {
+    return (await this.send(this.paths.linkedPicturePath, { address }, signal)).blob();
+  }
+
+  /** The titles of `type` that go with `words`, on the site that the server asks. */
+  lookUp({ type, words }, signal) {
+    return this.post(this.paths.lookUpPath, { type, words }, signal);
+  }
+
+  /** What isn't given of the titles in `keys` stays as it is; answers with those that `failed`. */
+  changeSeveral(changes) {
+    return this.post(this.paths.changeSeveralPath, changes);
+  }
+
+  deleteSeveral(deletion) {
+    return this.post(this.paths.deleteSeveralPath, deletion);
+  }
+
+  /** The dialog that says what goes with the titles in `keys`, as HTML. */
+  async askToDeleteSeveral(keys) {
+    return (await this.send(this.paths.askToDeleteSeveralPath, { keys })).text();
+  }
+
+  /** What the title the site calls `id` is about; undefined where it doesn't say. */
+  async describe(type, id, signal) {
+    return (await this.post(this.paths.lookUpDescriptionPath, { type, id }, signal)).description;
+  }
+
+  /** What the account's titles say already, by field. */
+  usedDetails() {
+    return this.get(this.paths.usedDetailsPath);
   }
 
   async get(path) {
@@ -29,14 +66,19 @@ export class Api {
     return response.json();
   }
 
-  async post(path, body) {
+  async post(path, body, signal) {
+    return (await this.send(path, body, signal)).json();
+  }
+
+  async send(path, body, signal) {
     const response = await fetch(path, {
       method: "POST",
       headers: { ...this.headers, "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal,
     });
     this.check(response.status);
-    return response.json();
+    return response;
   }
 
   /**
@@ -48,7 +90,7 @@ export class Api {
     const query = new URLSearchParams({ offset, size, ...(isPictureFolder && { folder: true }), ...(addedTo && { addedTo }) });
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
-      request.open("PUT", `${this.uploadsPath}/${id}?${query}`);
+      request.open("PUT", `${this.paths.uploadsPath}/${id}?${query}`);
       request.setRequestHeader("Content-Type", "application/octet-stream");
       for (const [name, value] of Object.entries(this.headers)) request.setRequestHeader(name, value);
       request.upload.addEventListener("progress", (event) => onProgress(event.loaded));

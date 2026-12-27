@@ -1,21 +1,22 @@
+import { askPartName, confirmDeletion } from "../localsource/dialogs.js";
 import { byId, element, pickFiles, show } from "../localsource/dom.js";
-import { capitalized, plural, wordsFor } from "../localsource/words.js";
+import { wordsFor } from "../localsource/words.js";
 import { chapterName } from "./chapter-list.js";
-import { askPartName } from "./dialogs.js";
-import { showPicture } from "./pictures.js";
+import { showPicture } from "./picture-window.js";
 import { Tracks } from "./tracks.js";
 
 const NEW_PART = "\n";
 
-/** The fields of one chapter, beside the list. On a phone it is a page of its own, which Back closes. */
+/** The fields of one chapter, over the side of the page, or over all of it on a phone. Back closes it. */
 export class ChapterPanel {
-  constructor(title) {
+  constructor(title, signal) {
     this.title = title;
+    this.signal = signal;
     this.tracks = new Tracks(title);
-    this.page = byId("editor");
     byId("close-panel").addEventListener("click", () => this.close());
-    byId("close-chapter-page").addEventListener("click", () => this.close());
-    window.addEventListener("popstate", () => this.closed());
+    byId("panel").addEventListener("keydown", (event) => event.key === "Escape" && this.close());
+    byId("delete-chapter").addEventListener("click", () => this.delete());
+    window.addEventListener("popstate", () => this.closed(), { signal });
 
     this.follow("chapter-name", "input", (value) => ({ name: value || undefined }));
     this.follow("chapter-number", "input", (value) => {
@@ -46,23 +47,19 @@ export class ChapterPanel {
 
   open(file) {
     if (this.file === file) return;
-    if (!this.isOpen) {
-      this.scrolledTo = window.scrollY;
-      history.pushState({ isChapterOpen: true }, "");
-    }
+    if (!this.isOpen) history.pushState({ isChapterOpen: true }, "");
     this.file = file;
     this.showProblem(undefined);
-    this.title.addEventListener("change", () => this.reveal(), { once: true });
-    this.title.redraw();
+    // The fields come next for the keyboard, not the rest of the list
+    this.whenDrawn(() => {
+      byId("panel").scrollTo(0, 0);
+      byId("panel-heading").focus({ preventScroll: true });
+    });
   }
 
-  /** Brings what was just opened into view: the row, which moved up as the cards above it went, or the whole page. */
-  reveal() {
-    const isOwnPage = getComputedStyle(byId("chapters")).display === "none";
-    if (isOwnPage) window.scrollTo(0, 0);
-    else byId("chapter-list").querySelector(".open")?.scrollIntoView({ block: "nearest" });
-    // The fields come next for the keyboard, not the rest of the list
-    byId(isOwnPage ? "chapter-heading" : "panel-heading").focus({ preventScroll: true });
+  whenDrawn(then) {
+    this.title.addEventListener("change", then, { once: true, signal: this.signal });
+    this.title.redraw();
   }
 
   close() {
@@ -76,12 +73,15 @@ export class ChapterPanel {
     this.isClosing = false;
     const { file } = this;
     this.file = undefined;
-    this.title.addEventListener("change", () => {
-      window.scrollTo(0, this.scrolledTo);
+    this.whenDrawn(() => {
       const row = [...byId("chapter-list").children].find((child) => child.dataset.file === file);
       row?.querySelector(".chapter-body").focus({ preventScroll: true });
-    }, { once: true });
-    this.title.redraw();
+    });
+  }
+
+  async delete() {
+    const { title, file } = this;
+    if (await confirmDeletion(title, title.filesOfChapters([file]), title.called([file]).toLowerCase())) title.removeChapters([file]);
   }
 
   async moveToPart(chosen) {
@@ -95,8 +95,7 @@ export class ChapterPanel {
   showNumberProblem(file, message) {
     this.open(file);
     this.showProblem(message);
-    this.title.addEventListener("change", () => byId("chapter-number").focus(), { once: true });
-    this.title.redraw();
+    this.whenDrawn(() => byId("chapter-number").focus());
   }
 
   showProblem(message) {
@@ -109,7 +108,6 @@ export class ChapterPanel {
     const chapter = this.isOpen && this.title.chapter(this.file);
     // It went with its file
     if (this.isOpen && !chapter) this.close();
-    this.page.classList.toggle("chapter-open", Boolean(chapter));
     byId("panel").hidden = !chapter;
     if (chapter) this.drawChapter(chapter);
   }
@@ -118,9 +116,8 @@ export class ChapterPanel {
     const { title } = this;
     const words = wordsFor(title.type);
     const name = chapterName(title, chapter);
-    byId("panel-heading").textContent = [capitalized(words.chapter), chapter.number].filter((part) => part !== undefined).join(" ");
-    byId("chapter-heading").textContent = name;
-    byId("close-chapter-page").textContent = `← ${plural(title.chapters.length, words.chapter)}`;
+    byId("panel-heading").textContent = title.called([chapter.file]);
+    byId("delete-chapter").textContent = `Delete ${words.chapter}`;
     byId("chapter-file").textContent = chapter.file;
     show(byId("chapter-name"), name);
     show(byId("chapter-number"), chapter.number === undefined ? "" : String(chapter.number));

@@ -484,29 +484,8 @@ body:has(.card.center) .foot { text-align: center; }
 .list tr.inactive td { color: var(--on-surface-variant); }
 time[title] { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--outline); }
 
-/* The titles of the local source: each one's cover, what it is, which devices have it, and its menu */
-.titles, .losses { list-style: none; margin: 0; padding: 0; }
-.titles > li { display: flex; align-items: center; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
-.titles > li:first-child { padding-top: 0; }
-.titles > li:last-child { padding-bottom: 0; border-bottom: none; }
-.titles .cover {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 56px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--surface-container-high);
-  color: var(--on-surface-variant);
-}
-.titles .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.title-text { flex: 1 1 0; min-width: 0; }
-.title-text b { display: block; font-weight: 500; }
-.title-devices { flex: 0 1 auto; max-width: 40%; text-align: right; }
-
 /* What deleting a title takes from where: a row per place, and a checkbox that changes what some of them say */
+.losses { list-style: none; margin: 0; padding: 0; }
 .losses li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
 .losses b { font-weight: 500; }
 .losses .goes { color: var(--error); font-weight: 500; }
@@ -644,11 +623,5 @@ form:not(:has([name="own_files"]:checked)) .own-goes, form:has([name="own_files"
   .list .kinds th, .list .kinds td { display: table-cell; font-size: 13px; line-height: 18px; color: var(--on-surface); }
   .list .kinds .num { padding-left: 16px; }
   .list .row-action { width: auto; font-size: 14px; }
-  /* The devices that have a title come under what it is, all beside its cover. */
-  .titles > li { display: grid; grid-template-columns: 40px 1fr 40px; gap: 0 12px; }
-  .titles .cover { grid-row: 1 / 3; }
-  .title-text { align-self: end; }
-  .title-devices { grid-column: 2; grid-row: 2; align-self: start; max-width: none; text-align: left; }
-  .row-menu { grid-column: 3; grid-row: 1 / 3; }
   .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

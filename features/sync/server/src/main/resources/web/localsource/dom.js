@@ -20,8 +20,7 @@ export function icon(name) {
   return svg;
 }
 
-/** Where the icons are that the server wrote into the page. */
-const iconsPath = () => document.querySelector(".ic use").getAttribute("href").split("#")[0];
+const iconsPath = () => document.querySelector("main").dataset.icons;
 
 export const button = (label, classes, onClick, attributes) =>
   element("button", { type: "button", className: classes, attributes, on: { click: onClick } }, label);
@@ -32,6 +31,17 @@ export const iconButton = (name, label, onClick) =>
     { type: "button", className: "icon-button", title: label, attributes: { "aria-label": label }, on: { click: onClick } },
     icon(name),
   );
+
+/** A ⋮ menu of `items`, each { label, onClick, isDanger }, as the server writes them. */
+export function rowMenu(label, items) {
+  return element(
+    "details",
+    { className: "menu-of row-menu" },
+    element("summary", { className: "more-button", title: "More" }, element("span", { className: "hidden-label" }, label)),
+    element("div", { className: "menu" }, items.filter(Boolean).map(({ label: name, onClick, isDanger }) =>
+      button(name, isDanger ? "bt t danger" : "bt t", onClick))),
+  );
+}
 
 /** Shows `value` in a field, unless the person is writing in it. */
 export function show(field, value) {

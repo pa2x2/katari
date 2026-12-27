@@ -55,7 +55,8 @@ internal class NewFile(
 ) : TitleContent
 
 internal sealed interface SaveOutcome {
-    data object Saved : SaveOutcome
+    /** [detailsFile] is the content of the title's `details.json` now, null without one. */
+    class Saved(val key: String, val detailsFile: String?) : SaveOutcome
 
     data object NoName : SaveOutcome
 
@@ -77,6 +78,9 @@ internal sealed interface SaveOutcome {
     data object MadeByNewerApp : SaveOutcome
 
     data object StorageFull : SaveOutcome
+
+    /** Its `details.json` can't be read, and nobody was told that this would replace it. */
+    data object UnreadableDetails : SaveOutcome
 
     /** The title was deleted meanwhile. */
     data object TitleGone : SaveOutcome
@@ -110,18 +114,17 @@ class TitleSaving internal constructor(
         val newPaths = changes.newFiles.mapTo(HashSet()) { it.path }
         // The page lists what has gone since as if it were still there
         val gone = changes.filesBefore.keys - left.mapTo(HashSet()) { it.path } - newPaths
-        val set = changes.details.without(gone)
         val title = ArrangedTitle(
             name = id.folder,
             type = type,
             files = left.filterNot { it.path in newPaths || it.path == LocalTitleDetailsFile.NAME } + changes.newFiles,
-            details = set,
+            details = changes.details.without(gone),
             before = before,
             insides = AccountChapters(accountId, chapters),
         )
         if (title.firstChapter == null) return SaveOutcome.NoChapters
         val found = (title.inside.details ?: LocalTitleDetails()).let { it.copy(title = it.title ?: id.folder) }
-        val details = detailsToSave(set, before?.details, found, title)
+        val details = detailsToSave(title.details.withSingleChapterOf(title), before?.details, found, title)
         val detailsFile =
             detailsFile(accountId, details, before, changes.writtenDetails) ?: return SaveOutcome.StorageFull
         return write(
@@ -199,7 +202,7 @@ class TitleSaving internal constructor(
                 inside = inside?.toJson(),
             )
         } + listOfNotNull(details?.let { LocalTitleDetailsFile.NAME to it })
-        var outcome: SaveOutcome = SaveOutcome.Saved
+        var outcome: SaveOutcome = SaveOutcome.Saved(LocalTitleRecords.titleKey(id), details?.file?.sha256)
         edits.edit(accountId) {
             // Reading the new chapters took a while
             val now = changes.key?.let { titles.find(accountId, it) }
@@ -260,6 +263,16 @@ private fun LocalTitleDetails.without(paths: Set<String>): LocalTitleDetails {
             )
         },
     )
+}
+
+/** A new title in one file opens straight away, until it has more of them. */
+private fun LocalTitleDetails.withSingleChapterOf(title: ArrangedTitle): LocalTitleDetails {
+    val before = title.before
+    return when {
+        before == null && singleChapter == null -> copy(singleChapter = title.chapterCount == 1)
+        before?.chapterCount == 1 && title.chapterCount > 1 -> copy(singleChapter = false)
+        else -> this
+    }
 }
 
 /** The title called [name], in a folder whose name every device's storage takes. */

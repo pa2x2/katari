@@ -29,6 +29,11 @@ export class Arranging {
     this.timer = setTimeout(() => this.run(), delay);
   }
 
+  stop() {
+    this.isStopped = true;
+    clearTimeout(this.timer);
+  }
+
   async run() {
     // Asked again once the question before is answered
     if (this.isRunning) return;
@@ -44,6 +49,7 @@ export class Arranging {
       this.failed = error;
     }
     this.isRunning = false;
+    if (this.isStopped) return;
     if (this.failed) {
       if (!(this.failed instanceof SignedOut)) this.ask(RETRY_MS);
       this.title.redraw();

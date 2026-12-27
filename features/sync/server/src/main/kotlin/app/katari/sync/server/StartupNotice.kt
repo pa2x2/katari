@@ -2,6 +2,7 @@ package app.katari.sync.server
 
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.SocketException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -53,7 +54,8 @@ private fun inContainer(): Boolean = CONTAINER_MARKERS.any { Files.exists(Path.o
  */
 private fun outgoingAddress(): InetAddress? = try {
     DatagramSocket().use { socket ->
-        socket.connect(InetAddress.getByAddress(ROUTE_PROBE), ROUTE_PROBE_PORT)
+        // Given the address and port apart, connect fails with an UncheckedIOException instead
+        socket.connect(InetSocketAddress(InetAddress.getByAddress(ROUTE_PROBE), ROUTE_PROBE_PORT))
         socket.localAddress.takeUnless { it.isAnyLocalAddress || it.isLoopbackAddress }
     }
 } catch (_: SocketException) {

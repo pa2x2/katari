@@ -1,31 +1,19 @@
-// What the page calls things. A book's file is a whole book of its own, as volumes are.
+// What the pages call things. A book's file is a whole book of its own, as volumes are.
 const WORDS = {
-  MANGA: {
-    chapter: "chapter",
-    single: "A single title, such as a one-shot",
-    sorted: "Sorted into chapters and volumes",
-    none: "None of these files is a chapter Katari can open.",
-  },
-  BOOK: {
-    chapter: "book",
-    single: "A single title, in one file",
-    sorted: "Sorted into books and volumes",
-    none: "None of these files is a book Katari can open.",
-  },
-  ANIME: {
-    chapter: "episode",
-    single: "A single title, such as a film",
-    sorted: "Sorted into episodes, seasons, subtitles and audio",
-    none: "None of these files is an episode Katari can play.",
-  },
+  MANGA: { name: "Comics", icon: "comics", chapter: "chapter", counted: "chapter", none: "None of these files is a chapter Katari can open." },
+  BOOK: { name: "Books", icon: "books", chapter: "book", counted: "file", none: "None of these files is a book Katari can open." },
+  ANIME: { name: "Anime", icon: "anime", chapter: "episode", counted: "episode", none: "None of these files is an episode Katari can play." },
 };
-const ANY = { ...WORDS.MANGA, sorted: "Sorted into chapters or episodes, with their parts" };
+const ANY = WORDS.MANGA;
 
 export const wordsFor = (type) => WORDS[type] ?? ANY;
 
 export const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const plural = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+
+/** Without what a person leaves out as they search: case and accents. */
+export const comparable = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 const SIZE_UNITS = ["B", "kB", "MB", "GB", "TB"];
 

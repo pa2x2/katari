@@ -7,18 +7,15 @@ import app.katari.sync.server.localtitle.importing.ImportableFolder
 import app.katari.sync.server.localtitle.libraryPlaces
 import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
-import app.katari.sync.server.web.page.PageSection
-import app.katari.sync.server.web.page.VERSIONED_ASSETS_PATH
-import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.localsource.LocalSourceDevice
+import app.katari.sync.server.web.page.localsource.LocalSourceView
 import app.katari.sync.server.web.page.localsource.isHidden
 import app.katari.sync.server.web.page.localsource.libraryCard
 import app.katari.sync.server.web.page.localsource.localSourceDevices
+import app.katari.sync.server.web.page.localsource.respondLocalSourceView
 import app.katari.sync.server.web.page.postForm
-import app.katari.sync.server.web.page.respondPage
 import app.katari.sync.server.web.page.scriptData
 import app.katari.sync.server.web.page.submitButton
-import app.katari.sync.server.web.request.WebSecurityHeaders
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.ButtonType
@@ -36,12 +33,9 @@ import kotlinx.html.id
 import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.li
-import kotlinx.html.link
-import kotlinx.html.noScript
 import kotlinx.html.p
 import kotlinx.html.progress
 import kotlinx.html.role
-import kotlinx.html.script
 import kotlinx.html.section
 import kotlinx.html.span
 import kotlinx.html.summary
@@ -58,7 +52,6 @@ internal class ImportContent(
     val folders: List<ListedFolder>?,
     val devices: List<LocalSourceDevice>,
     val profiles: List<LibraryProfile>,
-    val nowMillis: Long,
 )
 
 /** A folder as the page lists it. */
@@ -69,7 +62,6 @@ internal fun SyncServices.importContent(accountId: Long, folder: ImportFolder) =
     folders = listedFolders(accountId, folder),
     devices = localSourceDevices(accountId),
     profiles = storage.libraryPlaces(accountId),
-    nowMillis = clock.now().toEpochMilliseconds(),
 )
 
 /** Those going on first, and those there is nothing to do with last. */
@@ -101,22 +93,12 @@ private fun SyncServices.listedFolders(accountId: Long, folder: ImportFolder): L
 
 /** The page admins import titles on from a folder on the server's machine; its script is `importing/main.js`. */
 internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
-    WebSecurityHeaders.allowScriptedUploads(this)
     val folders = content.folders.orEmpty()
     val (onServer, others) = folders.partition { it.row.link != null }
     val going = folders.map { it.row }.filter { it.isGoing }.map { it.place }
     val formToken = visitor.formToken
-    val data = ImportData(formToken, going, content.profiles, IMPORT_TITLES_PATH, IMPORT_PROGRESS_PATH)
-    respondPage(
-        title = IMPORT_TITLES_LABEL,
-        section = PageSection.LocalSource,
-        head = {
-            link(rel = "stylesheet", href = assetPath("localsource/localsource.css"))
-            link(rel = "stylesheet", href = assetPath("importing/importing.css"))
-            script(type = "module", src = "$VERSIONED_ASSETS_PATH/importing/main.js") {}
-        },
-    ) {
-        noScript { p("error") { +"This page needs JavaScript. Turn it on in your browser, then reload the page." } }
+    val data = ImportData(going, content.profiles, IMPORT_TITLES_PATH, IMPORT_PROGRESS_PATH)
+    respondLocalSourceView(LocalSourceView.Import, IMPORT_TITLES_LABEL) {
         importHead(going.isNotEmpty(), formToken)
         p("error") {
             id = "problem"
@@ -124,7 +106,7 @@ internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
             isHidden = true
         }
         if (others.any { it.row.canImport } && content.devices.isNotEmpty()) {
-            libraryCard(content.devices, title = null, content.nowMillis)
+            libraryCard(content.devices)
         }
         section("card") {
             id = "folders"
@@ -137,7 +119,7 @@ internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
                 }
             }
             p("sub") {
-                id = "status"
+                id = "import-status"
                 role = "status"
             }
             when {
@@ -164,7 +146,6 @@ internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
 /** What the script of the page starts from. */
 @Serializable
 private class ImportData(
-    val formToken: String,
     /** The places of the folders whose titles are being imported. */
     val going: List<String>,
     val profiles: List<LibraryProfile>,

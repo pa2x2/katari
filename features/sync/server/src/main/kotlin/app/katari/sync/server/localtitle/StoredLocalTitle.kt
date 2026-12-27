@@ -78,6 +78,9 @@ class StoredLocalTitle(
             type = type,
             name = name,
             cover = coverPath?.let(::file)?.file ?: chapterCover,
+            author = details?.author ?: inside?.author,
+            genre = details?.genre ?: inside?.genre.orEmpty(),
+            addedAt = files.minOfOrNull { it.content.at.physicalMillis } ?: 0,
             chapterCount = chapterCount,
             fileCount = files.size,
             stored = files.map { it.content.value }.filter { it.sender == null }

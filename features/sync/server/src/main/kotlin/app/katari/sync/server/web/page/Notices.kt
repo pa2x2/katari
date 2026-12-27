@@ -21,8 +21,6 @@ internal enum class Notice(val key: String, val text: String) {
     DeviceRemoved("device-removed", "Device removed. It stops syncing and keeps everything it holds."),
     BackupDeleted("backup-deleted", "Backup deleted."),
     BackupUploaded("backup-uploaded", "Backup uploaded. Every device lists it under Restore backup."),
-    LocalTitleAdded("title-added", "Title added. Your devices list it in Browse, under Local source."),
-    LocalTitleSaved("title-saved", "Changes saved. Each device follows when it next syncs."),
     LocalTitleDeleted("title-deleted", "Title deleted from the server. Each device follows when it next syncs."),
     LocalTitleOfNewerApp(
         "title-of-newer-app",

@@ -1,13 +1,14 @@
-import { button, byId, element, icon } from "../localsource/dom.js";
-import { capitalized, dateText, plural, trackTexts, wordsFor } from "../localsource/words.js";
-import { ask, askPartName, choose, confirmDeletion } from "./dialogs.js";
-import { nameOf } from "./file-names.js";
+import { ask, askPartName, choose, confirmDeletion } from "../localsource/dialogs.js";
+import { button, byId, element, icon, pickFiles } from "../localsource/dom.js";
+import { dateText, plural, sizeText, trackTexts, wordsFor } from "../localsource/words.js";
+import { nameOf } from "../title/file-names.js";
 import { Reordering } from "./reordering.js";
 
 /** The title's chapters in reading order under the parts they are in, to be opened, moved, and changed together. */
 export class ChapterList {
-  constructor(title, panel) {
+  constructor(title, panel, signal) {
     this.title = title;
+    this.signal = signal;
     this.panel = panel;
     this.list = byId("chapter-list");
     this.selected = new Set();
@@ -20,7 +21,12 @@ export class ChapterList {
       title.sortByName();
     });
     byId("number-in-order").addEventListener("click", () => this.numberInOrder());
-    byId("clear-selection").addEventListener("click", () => this.endSelection(this.chosen[0].file));
+    byId("select-chapters").addEventListener("click", () => {
+      this.isSelecting = true;
+      title.redraw();
+      byId("chapters").scrollIntoView({ block: "nearest" });
+    });
+    byId("clear-selection").addEventListener("click", () => this.endSelection(this.chosen[0]?.file));
     byId("select-all").addEventListener("click", () => this.select(title.chapters.map(({ file }) => file)));
     byId("renumber").addEventListener("click", () => this.renumber());
     byId("move-to-part").addEventListener("click", () => this.moveToPart());
@@ -39,11 +45,12 @@ export class ChapterList {
 
   /** Selects nothing, and goes on at the row of the chapter at `path` instead of in the bar, which is gone then. */
   endSelection(path) {
+    this.isSelecting = false;
     this.select([]);
     this.title.addEventListener("change", () => {
       const row = this.rows.get(path)?.element.querySelector(".chapter-body");
       (row ?? byId("chapters-heading")).focus({ preventScroll: Boolean(row) });
-    }, { once: true });
+    }, { once: true, signal: this.signal });
   }
 
   toggle(path, isRange) {
@@ -115,29 +122,36 @@ export class ChapterList {
     if (paths.includes(this.panel.file)) this.panel.close();
     const last = this.title.chapters.findLastIndex(({ file }) => paths.includes(file));
     this.endSelection(this.title.chapters[last + 1]?.file);
-    this.title.list();
-    this.title.removeFiles([...paths, ...files]);
+    this.title.removeChapters(paths);
   }
 
   counted(count) {
-    return plural(count, wordsFor(this.title.type).chapter);
+    return plural(count, wordsFor(this.title.type).counted);
   }
 
   draw() {
-    const { chapters, type, files } = this.title;
-    const words = wordsFor(type);
-    byId("chapters").hidden = files.size === 0;
-    byId("chapters-heading").textContent = this.panel.isOpen ? this.counted(chapters.length) : capitalized(`${words.chapter}s`);
-    byId("sort-by-name").hidden = !this.title.isListed || !this.title.arrangement;
+    const { chapters, type, arrangement, isListed } = this.title;
+    byId("chapters-heading").textContent = this.isOneFile ? "File" : this.counted(chapters.length);
+    byId("select-chapters").hidden = chapters.length < 2;
+    byId("sort-by-name").hidden = !isListed || !arrangement || chapters.length < 2;
     byId("no-chapters").hidden = chapters.length > 0;
-    byId("no-chapters").textContent = this.title.arrangement ? words.none : "Sorting the files…";
+    byId("no-chapters").textContent = arrangement ? wordsFor(type).none : "Sorting the files…";
 
     const paths = new Set(chapters.map(({ file }) => file));
     this.selected.forEach((path) => paths.has(path) || this.selected.delete(path));
-    byId("selection").hidden = this.selected.size === 0;
-    byId("selection-count").textContent = `${this.selected.size} chosen`;
+    const isSelecting = this.isSelecting || this.selected.size > 0;
+    this.list.classList.toggle("selecting", isSelecting);
+    byId("selection").hidden = !isSelecting;
+    byId("selection-count").textContent = `${this.selected.size} selected`;
+    ["renumber", "move-to-part", "delete-chapters"].forEach((id) => (byId(id).disabled = this.selected.size === 0));
     byId("out-of-order").hidden = !this.wasMoved || runsOf(chapters).every(isInOrder);
     this.drawRows();
+  }
+
+  /** Whether the title is one file, which then stands for itself. */
+  get isOneFile() {
+    const { chapters, parts } = this.title;
+    return chapters.length === 1 && parts.length === 0;
   }
 
   drawRows() {
@@ -182,35 +196,20 @@ export class ChapterList {
     const isSelected = this.selected.has(chapter.file);
     const still = chapter.preview && this.title.pictureAddress(chapter.preview);
     const state = stateOf(file);
-    const signature = JSON.stringify([
-      chapter, isOpen, isSelected, hasStills, still, state, this.panel.isOpen, this.title.type, file?.modifiedAt,
-    ]);
+    const { isOneFile } = this;
+    const signature = JSON.stringify([chapter, isOpen, isSelected, hasStills, still, state, isOneFile, this.title.type, file?.modifiedAt, file?.size]);
     const before = this.rows.get(chapter.file);
     if (before?.signature === signature) return before;
 
-    const name = chapterName(this.title, chapter);
-    const about = this.panel.isOpen
-      ? trackTexts(chapter).join(" · ") || (this.title.type === "ANIME" ? "No subtitles" : nameOf(chapter.file))
-      : [nameOf(chapter.file), dateText(chapter, file)].filter(Boolean).join(" · ");
-    const checkbox = element("input", {
-      type: "checkbox",
-      checked: isSelected,
-      attributes: { "aria-label": `Choose ${name}` },
-      on: { click: (event) => this.toggle(chapter.file, event.shiftKey) },
-    });
-    const handle = button("", "handle", undefined, {
-      "aria-label": `Move ${name}`,
-      title: "Drag to move, or use the arrow keys",
-    });
-    handle.append(icon("handle"));
+    const name = isOneFile ? nameOf(chapter.file) : chapterName(this.title, chapter);
+    const size = file ? sizeText(file.size) : "";
     const row = element(
       "li",
       {
         className: ["chapter", isOpen && "open", isSelected && "selected"].filter(Boolean).join(" "),
         attributes: { "data-file": chapter.file },
       },
-      element("label", { className: "choose" }, checkbox),
-      handle,
+      !isOneFile && this.controls(chapter.file, name, isSelected),
       element(
         "button",
         {
@@ -219,7 +218,9 @@ export class ChapterList {
           attributes: { "aria-expanded": String(isOpen) },
           on: { click: () => this.panel.open(chapter.file) },
         },
-        element("span", { className: "number" }, chapter.number === undefined ? "" : String(chapter.number)),
+        isOneFile
+          ? icon(wordsFor(this.title.type).icon)
+          : element("span", { className: "number" }, chapter.number === undefined ? "" : String(chapter.number)),
         hasStills && element("span", { className: "still-picture" }, still && element("img", {
           src: still,
           alt: "",
@@ -230,13 +231,31 @@ export class ChapterList {
           "span",
           { className: "chapter-text" },
           element("b", {}, name, chapter.filler && element("span", { className: "tag muted" }, "filler")),
-          element("span", { className: "sub" }, about),
+          isOneFile && element("span", { className: "sub" }, [size, dateText(chapter, file)].filter(Boolean).join(" · ")),
         ),
+        trackTexts(chapter).map((text) => element("span", { className: "tag muted tracks-tag" }, text)),
+        state && element("span", { className: `state ${state.kind}`, title: state.about ?? "" }, stateContent(state)),
+        !isOneFile && element("span", { className: "sub size" }, size),
       ),
-      !this.panel.isOpen && trackTexts(chapter).map((text) => element("span", { className: "tag muted tracks-tag" }, text)),
-      state && element("span", { className: `state ${state.kind}`, title: state.about ?? "" }, stateContent(state)),
+      isOneFile && button("Replace…", "bt t", () => pickFiles("pick-files", ([picked]) => this.title.replaceChapter(chapter.file, picked))),
     );
     return { signature, element: row };
+  }
+
+  /** What a row shows under the pointer, and while chapters are selected: its checkbox and its handle. */
+  controls(path, name, isSelected) {
+    const checkbox = element("input", {
+      type: "checkbox",
+      checked: isSelected,
+      attributes: { "aria-label": `Select ${name}` },
+      on: { click: (event) => this.toggle(path, event.shiftKey) },
+    });
+    const handle = button("", "handle", undefined, {
+      "aria-label": `Move ${name}`,
+      title: "Drag to move, or use the arrow keys",
+    });
+    handle.append(icon("handle"));
+    return element("span", { className: "row-controls" }, element("label", { className: "choose" }, checkbox), handle);
   }
 
   /** Follows how far a chapter's file has been sent, without drawing its row again. */
@@ -260,13 +279,12 @@ function stateOf(file) {
   if (!file) return { kind: "bad", text: "Not on the server", about: "The title lists this file, but it isn't there" };
   if (file.sender) return { kind: "waiting", text: "On the way", about: `${file.sender} hasn't sent it yet` };
   if (!file.isNew) return undefined;
-  if (file.sha256) return { kind: "sent", about: "Sent" };
+  if (file.sha256) return undefined;
   if (file.problem) return { kind: "bad", text: "Not sent", about: file.problem };
   return file.upload ? { kind: "sending", file } : { kind: "waiting", text: "Waiting" };
 }
 
 function stateContent({ kind, text, file }) {
-  if (kind === "sent") return [icon("done"), element("span", { className: "hidden-label" }, "Sent")];
   return kind === "sending" ? percent(file) : text;
 }
 

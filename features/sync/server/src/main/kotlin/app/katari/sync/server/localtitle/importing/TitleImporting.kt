@@ -101,7 +101,7 @@ class TitleImporting internal constructor(
                 library = library,
             )
             when (val outcome = saving.save(accountId, changes, name)) {
-                SaveOutcome.Saved -> return null
+                is SaveOutcome.Saved -> return null
                 SaveOutcome.StorageFull -> return ImportProblem.StorageFull
                 SaveOutcome.ChangedMeanwhile, is SaveOutcome.SameName, SaveOutcome.TitleGone -> {}
                 else -> {
