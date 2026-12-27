@@ -61,7 +61,7 @@ override suspend fun getMedia(
 `;
 ---
 
-<GuidePage manual="developers" slug="books" lead="Return a novel's chapter as HTML, or a whole book as an EPUB file, for the book reader.">
+<GuidePage manual="developers" slug="books" lead="Return a novel's chapter as HTML, or a whole book as an EPUB or PDF file, for the book reader.">
   <Task id="chapter" title="Return a novel's chapter">
     <p>
       Set the title's <code>type</code> to <code>BOOK</code>, and return each chapter's text as HTML, without the site's menus and scripts:
@@ -131,12 +131,20 @@ override suspend fun getMedia(
     <Callout label="No DRM" tone="warning">
       <p>An EPUB encrypted with DRM fails to open. Fonts obfuscated as the EPUB standard allows are fine.</p>
     </Callout>
+
+    <Topic id="pdf" title="Return a PDF">
+      <p>
+        Write <code>application/pdf</code> in place of <code>application/epub+zip</code>, in both the resource and the descriptor. The reader
+        shows the PDF's text, not its pages, so a scan or a PDF with a password fails to open.
+      </p>
+      <p>PDFs open in Katari 3.16.0, in desktop 1.13.0 and in later versions. Older ones say they can't open the book.</p>
+    </Topic>
   </Task>
 
   <Task id="updated-text" title="When the text of a book changes">
     <p>
       Set <code>publicationRevision</code> of <code>EntryMedia.Book</code> to something that changes with the text, such as the date the site
-      gives. Katari then keeps a downloaded EPUB and loads it again only when the revision changes. Without one, it downloads the file each
+      gives. Katari then keeps a downloaded EPUB or PDF and loads it again only when the revision changes. Without one, it downloads the file each
       time the book opens.
     </p>
     <p>
@@ -146,8 +154,8 @@ override suspend fun getMedia(
 
   <Task id="unsupported-format" title="“Katari can't open this book”">
     <p>
-      The reader shows this for a format it doesn't know. It opens only two descriptors: <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>, written exactly so, and
-      <code>BookContentDescriptor("application/epub+zip")</code>. Any other format, HTML profile or <code>protection</code> is refused.
+      The reader shows this for a format it doesn't know. It opens only three descriptors: <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>, written exactly so,
+      <code>BookContentDescriptor("application/epub+zip")</code> and <code>BookContentDescriptor("application/pdf")</code>. Any other format, HTML profile or <code>protection</code> is refused.
     </p>
   </Task>
 </GuidePage>

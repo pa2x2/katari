@@ -204,8 +204,8 @@ import Topic from "../../guide/Topic.astro";
     <Topic id="book" title="EntryMedia.Book">
       <Members>
         <Member signature="descriptor: BookContentDescriptor" required>
-          <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code> or
-          <code>BookContentDescriptor("application/epub+zip")</code>.
+          <code>BookContentDescriptor("text/html", profile = "prose-chapter")</code>,
+          <code>BookContentDescriptor("application/epub+zip")</code> or <code>BookContentDescriptor("application/pdf")</code>.
         </Member>
         <Member signature="catalog: BookResourceCatalog = BookResourceCatalog()">
           The book's <a href="#book-resource-catalog">resources</a>.

@@ -106,7 +106,7 @@ export const developers: Manual = {
         {
           slug: "books",
           title: "Novels and books",
-          summary: "A novel's chapter, its pictures and styles, or a whole EPUB.",
+          summary: "A novel's chapter, its pictures and styles, or a whole EPUB or PDF.",
           icon: textFields,
           related: ["developers/book-reference/", "developers/chapter-lists/", "developers/media/"],
         },
