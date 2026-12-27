@@ -3,6 +3,7 @@ package app.katari.entry.interactions.download.local
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
+import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import dev.zacsweers.metro.AppScope
@@ -12,18 +13,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -67,11 +66,16 @@ internal class LocalDownloadQueue(
     private val mutableIsRunning = MutableStateFlow(false)
     val isRunning: StateFlow<Boolean> = mutableIsRunning.asStateFlow()
 
-    private val mutableUpdates = MutableSharedFlow<EntryDownloadStatus>(
-        extraBufferCapacity = 128,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
-    val updates: Flow<EntryDownloadStatus> = mutableUpdates.asSharedFlow()
+    /** What is in the queue at first, then each chapter whose download changes, also by leaving the queue. */
+    val updates: Flow<EntryDownloadStatus> = flow {
+        var before = emptyMap<Long, LocalDownload>()
+        downloads.collect { downloads ->
+            val now = downloads.associateBy(LocalDownload::id)
+            now.values.filter { it != before[it.id] }.forEach { emit(it.toStatus()) }
+            (before - now.keys).values.forEach { emit(statusOutsideQueue(it)) }
+            before = now
+        }
+    }
 
     @Volatile
     private var active: ActiveDownload? = null
@@ -102,7 +106,6 @@ internal class LocalDownloadQueue(
             val ids = current.mapTo(HashSet()) { it.id }
             current + downloads.filterNot { it.id in ids }
         }
-        downloads.forEach { publish(it.id) }
         return downloads.any { it.id !in queued }
     }
 
@@ -193,10 +196,6 @@ internal class LocalDownloadQueue(
             val failed = work.await()
             if (failed == null) {
                 mutableDownloads.update { current -> current.filterNot { it.id == download.id } }
-                val state = places.downloadState(download.entry.type, download.chapter.url)
-                val _ = mutableUpdates.tryEmit(
-                    download.toStatus().copy(state = state, persistedContentChanged = true),
-                )
             } else {
                 isServerAway = failed.wasServerAway
                 setState(download.id, failed)
@@ -228,14 +227,20 @@ internal class LocalDownloadQueue(
         LocalDownload.State.Failed(EntryDownloadFailure.Raised(e, download.entry.source))
     }
 
-    private fun setState(chapterId: Long, state: LocalDownload.State) {
-        val before = mutableDownloads.value
-        mutableDownloads.update { current -> current.map { if (it.id == chapterId) it.copy(state = state) else it } }
-        if (mutableDownloads.value != before) publish(chapterId)
+    private fun setState(chapterId: Long, state: LocalDownload.State) = mutableDownloads.update { current ->
+        current.map { if (it.id == chapterId) it.copy(state = state) else it }
     }
 
-    private fun publish(chapterId: Long) {
-        mutableDownloads.value.firstOrNull { it.id == chapterId }?.let { mutableUpdates.tryEmit(it.toStatus()) }
+    private fun statusOutsideQueue(download: LocalDownload): EntryDownloadStatus {
+        val state = places.downloadState(download.entry.type, download.chapter.url)
+        return EntryDownloadStatus(
+            entryType = download.entry.type,
+            chapterId = download.id,
+            state = state,
+            entryId = download.entry.id,
+            sourceId = download.entry.source,
+            persistedContentChanged = state != EntryDownloadState.NOT_DOWNLOADED,
+        )
     }
 
     private fun isDownloading(download: LocalDownload) = download.state is LocalDownload.State.Downloading

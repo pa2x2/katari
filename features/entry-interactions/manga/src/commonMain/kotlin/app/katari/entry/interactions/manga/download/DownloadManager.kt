@@ -2,15 +2,13 @@ package app.katari.entry.interactions.manga.download
 
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
+import app.katari.entry.interactions.download.observeEntryDownloadStatuses
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
@@ -19,14 +17,12 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceManager
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * This class is used to manage chapter downloads in the application. It must be instantiated once
@@ -390,34 +386,8 @@ internal class DownloadManager(
         }
     }
 
-    /**
-     * Emits a download when it joins the queue and whenever its status changes, including the status it had when it
-     * left the queue. A download leaves the queue right after it finishes or is cancelled, which can stop its status
-     * from being watched before that last change was seen, so the change is emitted on leaving instead.
-     */
-    fun statusFlow(): Flow<MangaDownload> = channelFlow {
-        val watchers = mutableMapOf<Long, Pair<MangaDownload, Job>>()
-        val lastSent = ConcurrentHashMap<Long, DownloadState>()
-        queueState.collect { downloads ->
-            val current = downloads.mapTo(HashSet()) { it.chapter.id }
-            (watchers.keys - current).forEach { chapterId ->
-                val (download, watcher) = watchers.remove(chapterId) ?: return@forEach
-                watcher.cancelAndJoin()
-                if (lastSent.remove(chapterId) != download.status) send(download)
-            }
-            downloads.filter { it.chapter.id !in watchers }.forEach { download ->
-                lastSent[download.chapter.id] = download.status
-                send(download)
-                val watcher = launch {
-                    download.statusFlow.drop(1).collect { status ->
-                        lastSent[download.chapter.id] = status
-                        send(download)
-                    }
-                }
-                watchers[download.chapter.id] = download to watcher
-            }
-        }
-    }
+    fun statusFlow(): Flow<MangaDownload> =
+        observeEntryDownloadStatuses(queueState, { it.chapter.id }, MangaDownload::statusFlow)
 
     fun progressFlow(): Flow<MangaDownload> = queueState
         .flatMapLatest { downloads ->

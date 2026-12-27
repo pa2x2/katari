@@ -237,7 +237,6 @@ internal class MangaDownloadProcessor(
     override fun cancelQueuedDownload(chapterId: Long): EntryDownloadStatus? {
         val download = downloadManager.getQueuedDownloadOrNull(chapterId) ?: return null
         downloadManager.cancelQueuedDownloads(listOf(download))
-        download.status = DownloadState.NOT_DOWNLOADED
         return download.toEntryDownloadStatus().requireManga()
     }
 

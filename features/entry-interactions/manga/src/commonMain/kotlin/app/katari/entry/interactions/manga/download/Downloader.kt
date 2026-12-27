@@ -913,9 +913,7 @@ internal class Downloader(
     private fun removeFromQueue(download: MangaDownload) {
         _queueState.update {
             store.remove(download)
-            if (download.status == DownloadState.DOWNLOADING || download.status == DownloadState.QUEUE) {
-                download.status = DownloadState.NOT_DOWNLOADED
-            }
+            download.markCancelled()
             it - download
         }
     }
@@ -924,11 +922,7 @@ internal class Downloader(
         _queueState.update { queue ->
             val downloads = queue.filter { predicate(it) }
             store.removeAll(downloads)
-            downloads.forEach { download ->
-                if (download.status == DownloadState.DOWNLOADING || download.status == DownloadState.QUEUE) {
-                    download.status = DownloadState.NOT_DOWNLOADED
-                }
-            }
+            downloads.forEach(MangaDownload::markCancelled)
             queue - downloads
         }
     }
@@ -944,11 +938,7 @@ internal class Downloader(
 
     private fun internalClearQueue() {
         _queueState.update {
-            it.forEach { download ->
-                if (download.status == DownloadState.DOWNLOADING || download.status == DownloadState.QUEUE) {
-                    download.status = DownloadState.NOT_DOWNLOADED
-                }
-            }
+            it.forEach(MangaDownload::markCancelled)
             store.clear()
             emptyList()
         }
@@ -968,9 +958,7 @@ internal class Downloader(
             )
             val keptIds = downloads.mapTo(HashSet()) { it.chapter.id }
             queue.forEach { download ->
-                if (download.chapter.id !in keptIds && download.status == DownloadState.QUEUE) {
-                    download.status = DownloadState.NOT_DOWNLOADED
-                }
+                if (download.chapter.id !in keptIds) download.markCancelled()
             }
             val queuedIds = queue.mapTo(HashSet()) { it.chapter.id }
             downloads.forEach { download ->

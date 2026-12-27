@@ -73,7 +73,9 @@ internal class DefaultEntryDownloadRuntimeFeature(
     }
 
     override fun clearQueue() {
-        if (applicableTypes.isNotEmpty()) interaction.clearQueue()
+        if (applicableTypes.isEmpty()) return
+        interaction.clearQueue()
+        conditions.forgetStop()
     }
 
     override fun reorderQueue(items: List<EntryDownloadQueueItem>) {

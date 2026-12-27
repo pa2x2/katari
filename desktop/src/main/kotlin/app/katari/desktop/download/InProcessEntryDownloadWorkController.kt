@@ -55,6 +55,8 @@ class InProcessEntryDownloadWorkController(
         if (requestedPreference.get()) start()
     }
 
+    override fun forgetStop() = requestedPreference.set(true)
+
     override suspend fun resume(kind: String, input: Map<String, String>) {
         resumeIfRequested()
     }

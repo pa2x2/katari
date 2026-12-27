@@ -44,6 +44,11 @@ internal data class MangaDownload(
             _statusFlow.value = status
         }
 
+    /** For one that leaves the queue: unless it has come, nothing of it is left to show, whether it failed or not. */
+    fun markCancelled() {
+        if (status != DownloadState.DOWNLOADED) status = DownloadState.NOT_DOWNLOADED
+    }
+
     @Transient
     val progressFlow = pagesFlow
         .flatMapLatest { pages ->
