@@ -357,7 +357,7 @@ class SyncPass(
         }
         incoming.retryHeld()
         deviceChoices.publish()
-        var stale = false
+        var left = PushChanges.Left(stale = false, waitsForFiles = false)
         steps.step(SyncStep.Kind.UPLOADING_RECORDS) { progress ->
             var sent = 0L
             // The files records wait for, named while they upload, the records named again once taken
@@ -367,20 +367,20 @@ class SyncPass(
                     record()
                     val total = sent + pending.count()
                     progress(sent, total)
-                    stale = push.pushAll(client, afterPull = round > 0, onFiles = files) { taken ->
+                    left = push.pushAll(client, afterPull = round > 0, onFiles = files) { taken ->
                         sent += taken
                         progress(sent, total)
                     }
-                    if (!stale) return@rounds
+                    if (!left.stale) return@rounds
                     pull.pullAll(client, device, liveOnly = false)
                 }
             }
         }
         localRows.agree()
         val filesMoved = moveFiles(client)
-        // A change still waiting waits for nothing a later run lacks when the server kept refusing it as stale, or when
-        // files may move, as one naming a file whose bytes changed while they were uploaded
-        val changesLeft = pending.count() > 0 && (stale || fileRule.allowsNow())
+        // A later run can send what this one left when the server kept refusing it as stale, or when files may move, as
+        // with a change naming a file whose bytes changed while they were uploaded
+        val changesLeft = (left.stale && pending.count() > 0) || (left.waitsForFiles && fileRule.allowsNow())
         return if (filesMoved && !changesLeft) SyncOutcome.SYNCED else SyncOutcome.UNFINISHED
     }
 
