@@ -101,22 +101,28 @@ internal abstract class LocalTitles(
         return entry
     }
 
-    /** [entry] with what its files say about it. */
-    suspend fun getDetails(entry: LocalEntryMetadata): LocalEntryMetadata = withIOContext {
-        val title = find(entry.url)
-        if (title.isNowhere) return@withIOContext entry
+    /** The title [stored] with what its files say about it now. */
+    suspend fun getDetails(stored: LocalEntryMetadata): LocalEntryMetadata = withIOContext {
+        val title = find(stored.url)
+        if (title.isNowhere) return@withIOContext stored
         val details = detailsReader.read(title)
         val firstChapter = firstChapter(title, details)
 
-        entry.title = entry.url
+        // Nothing but the files describes the title, so what they no longer say is gone
+        val entry = LocalEntryMetadata(
+            type = type,
+            url = stored.url,
+            title = stored.url,
+            updateStrategy = stored.updateStrategy,
+            initialized = stored.initialized,
+            memo = stored.memo.withDeclaredChapterOrder(details?.chapters != null),
+        )
         (titleInside(title, firstChapter?.stored?.file) ?: title.server?.inside)?.let(entry::copyFromDetails)
         details?.let(entry::copyFromDetails)
-        // Nothing else says these, so what the file no longer lists is gone
         entry.alternativeTitles = details?.alternativeTitles.orEmpty()
         entry.singleChapter = details?.singleChapter == true
-        entry.memo = entry.memo.withDeclaredChapterOrder(details?.chapters != null)
-        coverOf(title, entry.url, details) { firstChapter }?.let { entry.thumbnailUrl = it }
-        coverManager.findBackground(title, details)?.let(title::address)?.let { entry.backgroundUrl = it }
+        entry.thumbnailUrl = coverOf(title, entry.url, details) { firstChapter }
+        entry.backgroundUrl = coverManager.findBackground(title, details)?.let(title::address)
         entry
     }
 
