@@ -11,6 +11,7 @@ import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.VERSIONED_ASSETS_PATH
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.linkButton
+import app.katari.sync.server.web.page.localsource.ORDERED_TYPES
 import app.katari.sync.server.web.page.localsource.chipsField
 import app.katari.sync.server.web.page.localsource.closeButton
 import app.katari.sync.server.web.page.localsource.fieldPair
@@ -21,6 +22,7 @@ import app.katari.sync.server.web.page.localsource.longTextField
 import app.katari.sync.server.web.page.localsource.selectField
 import app.katari.sync.server.web.page.localsource.switchField
 import app.katari.sync.server.web.page.localsource.textField
+import app.katari.sync.server.web.page.localsource.typeIcon
 import app.katari.sync.server.web.page.localsource.typeName
 import app.katari.sync.server.web.page.respondPage
 import app.katari.sync.server.web.page.scriptData
@@ -236,17 +238,13 @@ private fun FlowContent.typeChoice() {
     fieldSet("segments") {
         id = "type"
         legend("hidden-label") { +"What the title is" }
-        listOf(
-            EntryType.MANGA to "comics",
-            EntryType.BOOK to "books",
-            EntryType.ANIME to "anime",
-        ).forEach { (type, icon) ->
+        ORDERED_TYPES.forEach { type ->
             label {
                 input(InputType.radio, name = "type") {
                     value = type.name
                     attributes["autocomplete"] = "off"
                 }
-                icon(icon)
+                icon(typeIcon(type))
                 +typeName(type)
             }
         }

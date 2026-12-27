@@ -1,21 +1,12 @@
 package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.records.localtitle.HeldFiles
-import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.web.page.byteSizeText
 import app.katari.sync.server.web.page.plural
 import eu.kanade.tachiyomi.source.entry.EntryType
 
-/** "Anime · 3 episodes · 412 MB", and how many files a device hasn't sent yet. */
-internal fun titleSummary(title: ListedLocalTitle): String {
-    val waiting = title.fileCount - title.stored.count
-    return listOfNotNull(
-        typeName(title.type),
-        chapterCountText(title.type, title.chapterCount),
-        byteSizeText(title.stored.bytes),
-        "${plural(waiting.toLong(), "file")} still on the way".takeIf { waiting > 0 },
-    ).joinToString(" · ")
-}
+/** The types as the pages list them. */
+internal val ORDERED_TYPES = listOf(EntryType.MANGA, EntryType.BOOK, EntryType.ANIME)
 
 internal fun typeName(type: EntryType): String = when (type) {
     EntryType.MANGA -> "Comics"

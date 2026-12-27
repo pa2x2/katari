@@ -2,6 +2,7 @@ package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.shape
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.HTMLTag
@@ -32,6 +33,13 @@ internal fun FlowContent.icon(name: String) {
         attributes["aria-hidden"] = "true"
         shape("use", "href" to "$ICONS_PATH#$name")
     }
+}
+
+/** The name of the icon that stands for [type]. */
+internal fun typeIcon(type: EntryType): String = when (type) {
+    EntryType.MANGA -> "comics"
+    EntryType.BOOK -> "books"
+    EntryType.ANIME -> "anime"
 }
 
 /**
