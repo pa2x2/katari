@@ -110,6 +110,12 @@ class SyncedLocalTitles(
             .map { it.toFile(names) }
     }
 
+    override suspend fun lookAgain(title: LocalTitleKey) {
+        if (!takesPart.first()) return
+        val id = title.id
+        handler.await { sync_local_sourceQueries.checkAt(id.type, id.folder, 0) }
+    }
+
     override suspend fun download(title: LocalTitleKey, file: ServerTitleFile, onProgress: (Long) -> Unit) =
         downloads.download(title, file.path, onProgress)
 

@@ -26,13 +26,12 @@ internal class LocalTitle(val directory: StorageFile?, val server: ServerTitle?)
 
     /** The one straight in the folder that is named for [picture]. */
     fun pictureNamedFor(picture: TitlePicture): PlacedTitleFile? {
+        val onServer = server?.folder?.files().orEmpty().filter { picture.isNamedBy(it.name) }
         // The name first: Android's storage is asked again for whether each is a file
         val here = filesHere.asSequence()
             .filter { picture.isNamedBy(it.name.orEmpty()) }
-            .map { PlacedTitleFile(StoredTitleFile.of(it), there = null) }
-        val there = server?.folder?.files().orEmpty().asSequence()
-            .filter { picture.isNamedBy(it.name) }
-            .map { PlacedTitleFile(here = null, it) }
+            .map { file -> PlacedTitleFile(StoredTitleFile.of(file), onServer.find { it.name == file.name }) }
+        val there = onServer.asSequence().map { PlacedTitleFile(here = null, it) }
         return (here + there).firstOrNull(PlacedTitleFile::isPicture)
     }
 

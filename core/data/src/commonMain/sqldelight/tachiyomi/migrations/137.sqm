@@ -124,12 +124,13 @@ CREATE TABLE sync_local_source_touched(
     entry_id INTEGER NOT NULL PRIMARY KEY
 );
 
--- What other devices changed about titles, until the app took it in: a row for each file that is new, and one with an
--- empty path where anything else changed.
+-- What other devices changed about titles, until the app took it in: a row for each file that is new or was replaced
+-- here, and one with an empty path where anything else changed.
 CREATE TABLE sync_local_source_news(
     type TEXT NOT NULL,
     folder TEXT NOT NULL,
     path TEXT NOT NULL,
+    is_new INTEGER AS Boolean NOT NULL,
     -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
     changes INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(type, folder, path)

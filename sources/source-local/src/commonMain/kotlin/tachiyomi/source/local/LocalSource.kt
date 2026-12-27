@@ -203,7 +203,9 @@ class LocalSource(
         fetchChapters: Boolean,
     ): EntryRefresh {
         val titlesOfType = titles.getValue(entry.type)
-        places.lookAgain(LocalTitleKey(entry.type, entry.url))
+        val title = LocalTitleKey(entry.type, entry.url)
+        places.lookAgain(title)
+        server.lookAgain(title)
         val details = if (fetchDetails) titlesOfType.getDetails(entry.toLocalEntryMetadata()).toSEntry() else null
         val list = if (fetchChapters) titlesOfType.getChapters(entry.toLocalEntryMetadata()) else null
         return EntryRefresh(

@@ -52,6 +52,7 @@ class LocalCoverManager(
                 cover?.let { it.stored?.file ?: it.serverPath?.let { path -> fileSystem.findFile(directory, path) } }
                     ?: directory.createFile(DEFAULT_COVER_NAME)!!
             target.openOutputStream().use { val _ = input.copyTo(it) }
+            server.lookAgain(key)
         }
     }
 

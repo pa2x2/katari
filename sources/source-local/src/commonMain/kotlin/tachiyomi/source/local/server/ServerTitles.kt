@@ -27,6 +27,9 @@ interface ServerTitles {
     /** Null where the server has no file of such a title. */
     suspend fun find(title: LocalTitleKey): ServerTitle?
 
+    /** Has the folder of [title] here compared with the server now rather than hours later, for what changed in it. */
+    suspend fun lookAgain(title: LocalTitleKey)
+
     /**
      * Downloads [file] to its place in the title's folder here, making the folder where there is none; does nothing
      * where a file is there already. [onProgress] hears how many of its bytes have come.

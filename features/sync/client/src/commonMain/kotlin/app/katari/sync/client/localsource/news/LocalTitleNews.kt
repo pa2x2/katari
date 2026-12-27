@@ -26,6 +26,8 @@ data class ChangedLocalTitle(
     val entryIds: List<Long>,
     /** Where the files lie in the title's folder that are new. */
     val newFiles: Set<String>,
+    /** Where those lie that took the place of a file here. */
+    val replacedFiles: Set<String>,
 )
 
 /** Takes in what changed, as a library update would once it got to the title. */
@@ -66,7 +68,12 @@ class LocalTitleNews(
             title.key?.let { val _ = library.remove(it) }
             handler.await { sync_local_sourceQueries.forgetChoices(title.type, title.folder) }
         } else if (entryIds.isNotEmpty()) {
-            val changed = ChangedLocalTitle(entryIds, news.mapNotNullTo(HashSet()) { it.path.ifEmpty { null } })
+            val (new, others) = news.filter { it.path.isNotEmpty() }.partition { it.is_new }
+            val changed = ChangedLocalTitle(
+                entryIds = entryIds,
+                newFiles = new.mapTo(HashSet()) { it.path },
+                replacedFiles = others.mapTo(HashSet()) { it.path },
+            )
             listeners().forEach { listener ->
                 try {
                     listener.onChanged(changed)

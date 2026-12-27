@@ -127,12 +127,13 @@ CREATE TABLE sync_local_source_touched(
     entry_id INTEGER NOT NULL PRIMARY KEY
 );
 
--- What other devices changed about titles, until the app took it in: a row for each file that is new, and one with an
--- empty path where anything else changed.
+-- What other devices changed about titles, until the app took it in: a row for each file that is new or was replaced
+-- here, and one with an empty path where anything else changed.
 CREATE TABLE sync_local_source_news(
     type TEXT NOT NULL,
     folder TEXT NOT NULL,
     path TEXT NOT NULL,
+    is_new INTEGER AS Boolean NOT NULL,
     -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
     changes INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(type, folder, path)
@@ -615,9 +616,9 @@ FROM entries Entry
 JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local';
 
 noteNews:
-INSERT INTO sync_local_source_news(type, folder, path)
-VALUES (:type, :folder, :path)
-ON CONFLICT(type, folder, path) DO UPDATE SET changes = changes + 1;
+INSERT INTO sync_local_source_news(type, folder, path, is_new)
+VALUES (:type, :folder, :path, :isNew)
+ON CONFLICT(type, folder, path) DO UPDATE SET is_new = max(is_new, excluded.is_new), changes = changes + 1;
 
 -- Not of a title some of whose files are still to be deleted, which would be listed as it was.
 news:

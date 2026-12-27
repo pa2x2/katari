@@ -74,7 +74,7 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, A
                 .filter { it.sender == writes.device.value }
                 .forEach { writes.delete(LocalFileKind, it.record_key) }
             // Whoever deleted it, the app looks what is left
-            queries.noteNews(title.type, title.folder, path = "")
+            queries.noteNews(title.type, title.folder, path = "", isNew = false)
         }
         queries.deleteTitle(key)
         return ApplyOutcome.Applied(null)

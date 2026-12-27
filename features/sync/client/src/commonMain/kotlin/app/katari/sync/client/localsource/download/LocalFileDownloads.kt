@@ -83,7 +83,7 @@ class LocalFileDownloads(
             val part = parts.bring(title, file, folder, onProgress = {})
             if (isUnchanged()) {
                 if (!here.delete()) throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
-                put(title, file, part, isDownload = copy.downloaded)
+                put(title, file, part, isDownload = copy.downloaded, replaces = true)
             } else {
                 parts.forget(title, path, folder)
             }
@@ -112,12 +112,24 @@ class LocalFileDownloads(
         }
     }
 
-    private suspend fun put(title: LocalTitleId, file: FileRow, part: StorageFile, isDownload: Boolean) {
+    private suspend fun put(
+        title: LocalTitleId,
+        file: FileRow,
+        part: StorageFile,
+        isDownload: Boolean,
+        replaces: Boolean = false,
+    ) {
         val placed = part.renameTo(file.name) ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
-        noteDownload(title, file, placed, isDownload)
+        noteDownload(title, file, placed, isDownload, replaces)
     }
 
-    private suspend fun noteDownload(title: LocalTitleId, file: FileRow, placed: StorageFile, isDownload: Boolean) {
+    private suspend fun noteDownload(
+        title: LocalTitleId,
+        file: FileRow,
+        placed: StorageFile,
+        isDownload: Boolean,
+        replaces: Boolean = false,
+    ) {
         val here = LocalTitleFile.of(placed, file.path, file.is_picture_folder)
         handler.await(inTransaction = true) {
             sync_local_sourceQueries.putDownloaded(
@@ -132,6 +144,10 @@ class LocalFileDownloads(
                 downloaded = isDownload,
             )
             sync_local_sourceQueries.forgetPart(title.type, title.folder, file.path)
+            if (replaces) {
+                // The app read the title as it heard of the change, when the old file was still here
+                sync_local_sourceQueries.noteNews(title.type, title.folder, file.path, isNew = false)
+            }
             // Deleted from the account while it came
             if (!sync_local_sourceQueries.fileExists(title.type, title.folder, file.path).awaitAsOne()) {
                 sync_local_sourceQueries.letDownloadGo(title.type, title.folder, file.path)
