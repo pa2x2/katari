@@ -15,7 +15,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
 /**
- * Installs extension updates without asking, for users who turned that on. The updates are installed one at a
+ * Installs extension updates without asking, while the setting for that is on. The updates are installed one at a
  * time in a session, and one the installer can't apply without the user, or that fails, is prompted instead.
  */
 internal class ExtensionAutoUpdater(

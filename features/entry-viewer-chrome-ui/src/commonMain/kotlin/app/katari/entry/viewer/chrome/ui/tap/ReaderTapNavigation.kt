@@ -3,6 +3,9 @@ package app.katari.entry.viewer.chrome.ui.tap
 import app.katari.presentation.kit.gesture.TapZone
 import app.katari.presentation.kit.gesture.TapZoneRole
 
+/** The layout without zones, where a tap anywhere opens the menu. */
+const val DISABLED_TAP_ZONES = 5
+
 /** The tap zones of layout [mode], as the comic and book readers' tap-zone setting numbers them. */
 private fun readerTapZones(mode: Int, vertical: Boolean): List<TapZone> = when (mode) {
     0 -> readerTapZones(if (vertical) 1 else 4, vertical)

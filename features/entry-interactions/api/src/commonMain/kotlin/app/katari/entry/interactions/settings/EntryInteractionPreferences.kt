@@ -31,7 +31,7 @@ class EntryInteractionPreferences(
 
     val enableMangaPreview: Preference<Boolean> = preferenceStore.getBoolean(
         ENABLE_MANGA_PREVIEW_KEY,
-        false,
+        true,
     )
 
     val mangaPreviewPageCount: Preference<Int> = preferenceStore.getInt(
