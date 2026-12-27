@@ -323,10 +323,10 @@ internal class SyncingTestDevice(
         local.handler,
         lazyOf(folders),
         fileContents,
-        LocalFileRecords(local.handler, local.writing, lazyOf(folders)),
-        LocalTitleInsides(local.handler, local.writing, lazyOf(folders), localUploads),
+        LocalFileRecords(local.handler, local.writing, lazyOf(folders), libraryTitles),
+        LocalTitleInsides(local.handler, local.writing, lazyOf(folders), localUploads, libraryTitles),
     )
-    val titleChoices = LocalTitleChoices(local.handler, preferences, local.writing, runs)
+    val titleChoices = LocalTitleChoices(local.handler, preferences, libraryTitles, places, local.writing, runs)
     val arrivals = SettingArrivals(
         local.handler,
         directory,

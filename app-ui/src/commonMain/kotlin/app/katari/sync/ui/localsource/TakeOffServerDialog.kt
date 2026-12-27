@@ -31,16 +31,18 @@ internal fun TakeOffServerDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
             Text(stringResource(MR.strings.sync_local_title_take_off_text))
-            if (filesNotHere > 0) {
-                Text(
-                    text = pluralStringResource(
-                        MR.plurals.sync_local_title_take_off_not_here,
-                        filesNotHere,
-                        filesNotHere,
-                    ),
-                    tone = ContentTone.Error,
-                )
-            }
+            FilesNotHereWarning(filesNotHere)
         }
+    }
+}
+
+/** Says that [files] files are lost as what they are of leaves the server, since they aren't on this device. */
+@Composable
+internal fun FilesNotHereWarning(files: Int) {
+    if (files > 0) {
+        Text(
+            text = pluralStringResource(MR.plurals.sync_local_title_take_off_not_here, files, files),
+            tone = ContentTone.Error,
+        )
     }
 }

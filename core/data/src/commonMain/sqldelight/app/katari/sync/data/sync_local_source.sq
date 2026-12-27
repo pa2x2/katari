@@ -164,6 +164,13 @@ SELECT
 FROM sync_local_source_files F
 LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
 
+-- The files the server has that aren't on this device, or are others here.
+CREATE VIEW sync_local_source_not_here AS
+SELECT F.type, F.folder, F.path
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+WHERE F.sender IS NULL AND C.sha256 IS NOT F.sha256;
+
 upsertTitle:
 INSERT INTO sync_local_source_titles(record_key, type, folder, cover_sha256, cover_size, inside)
 VALUES (:recordKey, :type, :folder, :coverSha256, :coverSize, :inside)
@@ -412,6 +419,14 @@ UPDATE sync_local_source_copies
 SET agreed_sha256 = NULL
 WHERE type = :type AND folder = :folder;
 
+-- The titles of a type that follow it and were taken off the server count as new there, so that they are sent again.
+disagreeOnCopiesNotKept:
+UPDATE sync_local_source_copies
+SET agreed_sha256 = NULL
+WHERE type = :type
+AND folder NOT IN (SELECT T.folder FROM sync_local_source_titles T WHERE T.type = :type)
+AND folder NOT IN (SELECT S.folder FROM sync_local_source_sending S WHERE S.type = :type AND S.on_server = 0);
+
 -- The server took the record that holds the content here, or gave it: only then do both have it. A record this device
 -- still has a change of may yet give way to another device's.
 agreeOnCopies:
@@ -448,6 +463,17 @@ keepOnServer:
 INSERT INTO sync_local_source_sending(type, folder, on_server)
 VALUES (:type, :folder, :onServer)
 ON CONFLICT(type, folder) DO UPDATE SET on_server = excluded.on_server, check_at = 0;
+
+-- Leaves it to the title's type again whether it is sent, for the next look at its folder.
+followType:
+UPDATE sync_local_source_sending
+SET on_server = NULL, check_at = 0
+WHERE type = :type AND folder = :folder;
+
+choiceOf:
+SELECT on_server
+FROM sync_local_source_sending
+WHERE type = :type AND folder = :folder;
 
 keepFiles:
 INSERT INTO sync_local_source_sending(type, folder, keeps_files)
@@ -496,16 +522,16 @@ SELECT
     Entry.url AS folder,
     EXISTS(SELECT 1 FROM sync_local_source_titles T WHERE T.type = Entry.type AND T.folder = Entry.url) AS kept,
     S.on_server,
-    (
-        SELECT count(*)
-        FROM sync_local_source_files F
-        LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
-        WHERE F.type = Entry.type AND F.folder = Entry.url AND F.sender IS NULL AND C.sha256 IS NOT F.sha256
-    ) AS not_here
+    (SELECT count(*) FROM sync_local_source_not_here N WHERE N.type = Entry.type AND N.folder = Entry.url) AS not_here
 FROM entries Entry
 JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local'
 LEFT JOIN sync_local_source_sending S ON S.type = Entry.type AND S.folder = Entry.url
 WHERE Entry._id = :entryId AND Entry.favorite = 1;
+
+filesNotHere:
+SELECT type, folder, count(*) AS files
+FROM sync_local_source_not_here
+GROUP BY type, folder;
 
 -- What the person's own files of a title take here, in bytes, for the titles whose folder isn't due for a look at :now.
 ownSizes:

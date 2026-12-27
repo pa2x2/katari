@@ -6,6 +6,7 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.sync.client.localsource.LocalTitleChoices
 import app.katari.sync.client.localsource.LocalTitleSizes
 import app.katari.sync.client.localsource.LocalTitlesSize
+import app.katari.sync.client.localsource.LocalTypeOnServer
 import app.katari.sync.client.localsource.keep.LocalTitleKeeping
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.part.DataGroup
@@ -66,6 +67,10 @@ class LocalSourceSyncViewModel(
     val typesSent: StateFlow<Set<EntryType>> = preferences.localTypesSentChanges()
         .stateIn(viewModelScope, SharingStarted.Eagerly, preferences.localTypesSent())
 
+    /** What the server has of each type's titles from here. */
+    val onServer: StateFlow<Map<EntryType, LocalTypeOnServer>> =
+        titles.onServerByType().stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
+
     internal val filesHere: StateFlow<LocalFilesHere?> = combine(sizes.downloaded(), keeping.changes()) { size, kept ->
         LocalFilesHere(size, keepsEverything = kept.everything, freeBytes = freeBytes())
     }
@@ -76,7 +81,14 @@ class LocalSourceSyncViewModel(
         appScope.launchIO { changes.syncData(DataGroup.LOCAL_SOURCE, on) }
     }
 
-    fun sendType(type: EntryType, sends: Boolean) = titles.sendType(type, sends)
+    fun sendType(type: EntryType) {
+        appScope.launchIO { titles.sendType(type) }
+    }
+
+    /** With [takesOff], those of its titles the server has go too, where the person didn't choose to keep one there. */
+    fun stopSendingType(type: EntryType, takesOff: Boolean) {
+        appScope.launchIO { if (takesOff) titles.takeTypeOff(type) else titles.stopSendingType(type) }
+    }
 
     fun keepEverything(keeps: Boolean) {
         appScope.launchIO { if (keeps) keeping.keepEverything() else keeping.stopKeepingEverything() }

@@ -3812,9 +3812,16 @@
     <string name="sync_local_files_rules_summary">The rules you already have, by category and title</string>
     <string name="sync_local_files_keep_everything">Keep everything on this device</string>
     <string name="sync_local_files_keep_everything_joins">Every title also joins this device\'s library</string>
-    <!-- %1$s is how much the files on the server take -->
+    <!-- %1$s is how much the files on the server take, or how many titles it has -->
     <string name="sync_local_files_on_server">%1$s on the server</string>
     <string name="sync_local_source_type_kept">Files stay here, progress syncs</string>
+    <!-- In place of the text above while some titles are on the server, followed by how many -->
+    <string name="sync_local_source_type_new_kept">New ones stay here</string>
+    <!-- Asked as a kind of titles is turned off; %1$s is its name as its switch has it, such as Comics -->
+    <string name="sync_local_source_stop_title">Stop sending %1$s?</string>
+    <string name="sync_local_source_stop_text">New ones stay on this device.</string>
+    <!-- Under the choice to take the titles sent so far off the server -->
+    <string name="sync_local_source_take_type_off_text">This also deletes what your other devices downloaded. The files on this device stay.</string>
     <!-- In a title's menu, the one that holds marked -->
     <string name="sync_local_title_keep_on_server">Keep on the server</string>
     <string name="sync_local_title_keep_here">Keep only on this device</string>

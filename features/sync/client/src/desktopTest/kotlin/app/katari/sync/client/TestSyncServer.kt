@@ -140,6 +140,10 @@ internal class TestSyncServer(
         server = null
     }
 
+    /** How many chapters each title of the account's local source has. */
+    fun localTitleChapters(accountId: Long): List<Int> =
+        running().services.localTitles.list(accountId).map { it.chapterCount }
+
     private fun running() = checkNotNull(server)
 
     override fun close() = stop()

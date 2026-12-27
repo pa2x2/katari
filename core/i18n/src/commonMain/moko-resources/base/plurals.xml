@@ -852,10 +852,15 @@
         <item quantity="one">%d file it added</item>
         <item quantity="other">%d files it added</item>
     </plurals>
-    <!-- Asked before a title is taken off the server: files of it that only the server and other devices have -->
+    <!-- Asked before titles are taken off the server: files of them that this device doesn't have -->
     <plurals name="sync_local_title_take_off_not_here">
-        <item quantity="one">%1$d file of it isn\'t on this device and is deleted from the server. To keep it, download it first.</item>
-        <item quantity="other">%1$d files of it aren\'t on this device and are deleted from the server. To keep them, download them first.</item>
+        <item quantity="one">%1$d file isn\'t on this device and is deleted from the server. To keep it, download it first.</item>
+        <item quantity="other">%1$d files aren\'t on this device and are deleted from the server. To keep them, download them first.</item>
+    </plurals>
+    <!-- A choice as a kind of titles is no longer sent -->
+    <plurals name="sync_local_source_take_type_off">
+        <item quantity="one">Also take %1$d title off the server</item>
+        <item quantity="other">Also take %1$d titles off the server</item>
     </plurals>
     <plurals name="sync_local_files_free_up_text">
         <item quantity="one">%1$d downloaded file is deleted from this device. The server keeps it, and your own files stay.</item>

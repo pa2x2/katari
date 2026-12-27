@@ -5,6 +5,7 @@ import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.kind.localtitle.LocalFileKind
+import app.katari.sync.client.localsource.LocalLibraryTitles
 import app.katari.sync.client.merge.RecordState
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
@@ -31,6 +32,7 @@ class LocalFileRecords(
     private val handler: DatabaseHandler,
     private val writing: SyncWriting,
     private val folders: Lazy<LocalTitleFolders>,
+    private val titles: LocalLibraryTitles,
 ) {
     /**
      * Records those of [here] that are new or changed on [device], [chapters] being the paths of the title's chapters.
@@ -50,6 +52,7 @@ class LocalFileRecords(
         // Read before the write, which every other write waits for
         val contents = going.associate { it.path to contentOf(type, it, isChapter = it.path in chapters, device) }
         return writing.write { session ->
+            if (!titles.isStillSent(this, title)) return@write false
             val recorded = going.filter { file ->
                 val at = editTime(title, file, session::newEdit) ?: return@filter false
                 val payload = LocalFilePayload(

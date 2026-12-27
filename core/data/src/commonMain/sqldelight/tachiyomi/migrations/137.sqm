@@ -161,6 +161,12 @@ SELECT
 FROM sync_local_source_files F
 LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
 
+CREATE VIEW sync_local_source_not_here AS
+SELECT F.type, F.folder, F.path
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+WHERE F.sender IS NULL AND C.sha256 IS NOT F.sha256;
+
 -- Chapters of local source titles that wait to be downloaded from the sync server.
 CREATE TABLE local_download_queue(
     chapter_id INTEGER NOT NULL PRIMARY KEY,

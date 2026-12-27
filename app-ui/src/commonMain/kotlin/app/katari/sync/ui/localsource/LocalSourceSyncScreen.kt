@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -22,6 +25,7 @@ import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -38,6 +42,8 @@ class LocalSourceSyncScreen : Screen() {
         val use by model.use.collectAsState()
         val sizes by model.sizes.collectAsState()
         val typesSent by model.typesSent.collectAsState()
+        val onServer by model.onServer.collectAsState()
+        var stopping by rememberSaveable { mutableStateOf<EntryType?>(null) }
         val filesHere by model.filesHere.collectAsState()
         val navigator = LocalNavigator.currentOrThrow
         val highlights = LocalSettingsHighlights.current
@@ -69,8 +75,33 @@ class LocalSourceSyncScreen : Screen() {
             },
             onBackPressed = settingsPageBack(),
             itemsProvider = {
-                localSourcePreferences(use, sizes, typesSent, model::sendType, filesHere, filesHereActions)
+                localSourcePreferences(
+                    use = use,
+                    sizes = sizes,
+                    typesSent = typesSent,
+                    onServer = onServer,
+                    onSendType = { type, sends ->
+                        when {
+                            sends -> model.sendType(type)
+                            onServer[type]?.following.isNullOrEmpty() -> model.stopSendingType(type, takesOff = false)
+                            else -> stopping = type
+                        }
+                    },
+                    filesHere = filesHere,
+                    filesHereActions = filesHereActions,
+                )
             },
         )
+        stopping?.let { type ->
+            StopSendingDialog(
+                type = type,
+                onServer = onServer[type],
+                onStop = { takesOff ->
+                    stopping = null
+                    model.stopSendingType(type, takesOff)
+                },
+                onDismissRequest = { stopping = null },
+            )
+        }
     }
 }

@@ -13,6 +13,7 @@ import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.localsource.LocalTitlesSize
+import app.katari.sync.client.localsource.LocalTypeOnServer
 import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.ui.page.LocalSourceUse
 import dev.icerock.moko.resources.PluralsResource
@@ -35,6 +36,7 @@ internal fun localSourcePreferences(
     use: LocalSourceUse,
     sizes: Map<EntryType, LocalTitlesSize>,
     typesSent: Set<EntryType>,
+    onServer: Map<EntryType, LocalTypeOnServer>,
     onSendType: (EntryType, Boolean) -> Unit,
     filesHere: LocalFilesHere?,
     filesHereActions: LocalFilesHereActions,
@@ -47,7 +49,7 @@ internal fun localSourcePreferences(
     Preference.PreferenceGroup(
         title = stringResource(MR.strings.sync_local_source_from_here),
         preferenceItems = EntryType.entries.map { type ->
-            typeRow(type, sizes[type], sent = type in typesSent, onSendType)
+            typeRow(type, sizes[type], sent = type in typesSent, onServer[type]?.titles ?: 0, onSendType)
         },
     ),
     if (use.syncs && filesHere != null) filesHereGroup(filesHere, use.onServer, filesHereActions) else null,
@@ -59,13 +61,21 @@ private fun typeRow(
     type: EntryType,
     size: LocalTitlesSize?,
     sent: Boolean,
+    onServer: Int,
     onSendType: (EntryType, Boolean) -> Unit,
 ): Preference.PreferenceItem.CustomPreference {
     val presentation = type.entryTypePresentation()
     val title = stringResource(presentation.titlesLabel)
     return Preference.PreferenceItem.CustomPreference(title = title) {
         val amount = size?.let { sizeText(it) }
-        val kept = if (sent) null else stringResource(MR.strings.sync_local_source_type_kept)
+        val kept = when {
+            sent -> null
+            onServer == 0 -> stringResource(MR.strings.sync_local_source_type_kept)
+            else -> listOf(
+                stringResource(MR.strings.sync_local_source_type_new_kept),
+                stringResource(MR.strings.sync_local_files_on_server, onServer),
+            ).joinToString(" · ")
+        }
         ToggleRow(
             title = title,
             checked = sent,

@@ -9,6 +9,7 @@ import app.katari.localtitle.file.TitleFileTree
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.file.local.contentOf
 import app.katari.sync.client.kind.localtitle.LocalTitleKind
+import app.katari.sync.client.localsource.LocalLibraryTitles
 import app.katari.sync.client.localsource.send.LocalTitleUploads
 import app.katari.sync.client.server.asUploadSource
 import app.katari.sync.protocol.file.FileCategory
@@ -39,6 +40,7 @@ class LocalTitleInsides(
     private val writing: SyncWriting,
     private val folders: Lazy<LocalTitleFolders>,
     private val uploads: LocalTitleUploads,
+    private val titles: LocalLibraryTitles,
 ) {
     /** What the account has of the title; null while it doesn't keep it. */
     suspend fun recorded(title: LocalTitleId): LocalTitlePayload? =
@@ -59,6 +61,7 @@ class LocalTitleInsides(
         val coverIsThere = cover == null || cover.second == before?.cover?.value ||
             uploads.put(cover.second.reference(FileCategory.LOCAL_TITLE), cover.first.asUploadSource())
         writing.write { session ->
+            if (!titles.isStillSent(this, title)) return@write
             val key = LocalTitleRecords.titleKey(title)
             val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
             val last = stored?.takeUnless { it.deleted }?.let { LocalTitleKind.decode(it.payload) }

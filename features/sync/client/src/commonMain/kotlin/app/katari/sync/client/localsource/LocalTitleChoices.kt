@@ -1,6 +1,7 @@
 package app.katari.sync.client.localsource
 
 import app.katari.sync.client.apply.SyncWriting
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.run.SyncRequest
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.core.common.preference.minusAssign
 import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.source.local.server.LocalTitlePlaces
 
 /** Where the files of a title of the local source are kept, as the person chose. */
 data class LocalTitleChoice(
@@ -26,20 +28,71 @@ data class LocalTitleChoice(
     val filesNotHere: Int,
 )
 
+/** What the server has of a type's titles that the person put on this device. */
+data class LocalTypeOnServer(
+    val titles: Int,
+    /** Those that go once the type is taken off: nothing was chosen for them alone. */
+    val following: Set<LocalTitleId>,
+    /** How many of the files the server has of [following] aren't on this device, or are others here. */
+    val filesNotHere: Int,
+)
+
 /** Changes which titles of the local source this device keeps on the server. */
 @Inject
 class LocalTitleChoices(
     private val handler: DatabaseHandler,
     private val preferences: SyncPreferences,
+    private val titles: LocalLibraryTitles,
+    private val places: LocalTitlePlaces,
     private val writing: SyncWriting,
     private val runs: SyncRuns,
 ) {
+    /** Lets the titles of [type] go to the server by themselves, those taken off it with [takeTypeOff] too. */
+    suspend fun sendType(type: EntryType) {
+        handler.await { sync_local_sourceQueries.disagreeOnCopiesNotKept(type.name.lowercase()) }
+        preferences.localTypesKept -= type.name
+    }
+
+    /** Stops sending the titles of [type]. Those on the server stay there: other devices may be reading them. */
+    fun stopSendingType(type: EntryType) {
+        preferences.localTypesKept += type.name
+    }
+
+    /** What the server has of the titles this device sends, or sent, by their type. */
+    fun onServerByType(): Flow<Map<EntryType, LocalTypeOnServer>> = combine(
+        titles.changes(),
+        places.changes,
+        handler.subscribeToList { sync_local_sourceQueries.filesNotHere() },
+    ) { titles, onServer, notHere ->
+        val filesNotHere = notHere.associate { LocalTitleId(it.type, it.folder) to it.files.toInt() }
+        titles.distinctBy { it.id }
+            .filter { title -> title.id.key?.let(onServer::get)?.hasOwnFiles == true }
+            .groupBy { it.id.entryType }
+            .mapNotNull { (type, ofType) ->
+                val following = ofType.filter { it.followsType }.mapTo(LinkedHashSet()) { it.id }
+                type?.let { it to LocalTypeOnServer(ofType.size, following, following.sumOf { filesNotHere[it] ?: 0 }) }
+            }
+            .toMap()
+    }.distinctUntilChanged()
+
     /**
-     * Whether the titles of [type] go to the server by themselves. Turned off, those there already stay: other devices
-     * may be reading them.
+     * Stops sending the titles of [type] and takes off the server, for every device, those nothing was chosen for alone.
+     * What is here of them stays.
      */
-    fun sendType(type: EntryType, sends: Boolean) {
-        if (sends) preferences.localTypesKept -= type.name else preferences.localTypesKept += type.name
+    suspend fun takeTypeOff(type: EntryType) {
+        stopSendingType(type)
+        val onServer = handler.awaitList { sync_local_sourceQueries.titles(::LocalTitleId) }.toSet()
+        val following = titles.all().filter { it.followsType && it.id.entryType == type }
+            .mapTo(LinkedHashSet()) { it.id }
+            .filter { title -> title in onServer && title.key?.let(places::hasOwnFiles) == true }
+        // Each by itself, so that other writes needn't wait for all of them
+        following.forEach { title ->
+            writing.write { session ->
+                session.deleteLocalTitle(title)
+                sync_local_sourceQueries.followType(title.type, title.folder)
+            }
+        }
+        runs.request(SyncRequest(onlyIfChanged = true))
     }
 
     /** Where the title of the entry [entryId] is kept; null for one that never leaves, or isn't in the library. */
