@@ -249,6 +249,9 @@ class LocalSource(
         return filesByChapter(title)?.missingOutsideChapters(place::isHere).orEmpty()
     }
 
+    override suspend fun isShown(title: LocalTitleKey, path: String): Boolean =
+        titles.getValue(title.type).isShown(title.folder, path)
+
     override suspend fun filesLeavingWith(title: LocalTitleKey, chapterUrls: Collection<String>): Set<String> {
         val place = places.titles[title] ?: return emptySet()
         val chapters = chapterUrls.mapNotNullTo(HashSet()) { chapterPlace(title.type, it)?.path }

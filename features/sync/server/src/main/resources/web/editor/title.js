@@ -21,7 +21,8 @@ export class Title extends EventTarget {
     this.folder = title?.folder;
     // By path: { path, isPictureFolder, sha256, size, modifiedAt, sender, isNew, source, sent, problem }
     this.files = new Map((title?.files ?? []).map((file) => [file.path, { ...file, isNew: false }]));
-    this.accountPaths = new Set(this.files.keys());
+    // The content of each file the account had when the page was opened, by path
+    this.accountFiles = new Map([...this.files.values()].map((file) => [file.path, file.sha256]));
     // Paths of files the account has that go when the title is saved
     this.removed = new Set();
     const { chapters, leftOut: _, ...details } = title?.details ?? {};
@@ -119,6 +120,14 @@ export class Title extends EventTarget {
     this.changed({ rearrange: true });
   }
 
+  /** Has the chapter in the file at `path` shown, also where its name says nothing that Katari could place it by. */
+  addChapter(path) {
+    if (this.leftOut.includes(path)) return this.showNamed([path]);
+    this.list();
+    this.chapters.push({ file: path });
+    this.changed({ rearrange: true });
+  }
+
   /** Takes files out of the title. Those the account has are deleted once the title is saved. */
   removeFiles(paths) {
     const gone = new Set(paths);
@@ -126,7 +135,7 @@ export class Title extends EventTarget {
       const file = this.files.get(path);
       file?.upload?.cancel();
       // One that was dropped in over a file the account has goes with that one
-      if (this.accountPaths.has(path)) this.removed.add(path);
+      if (this.accountFiles.has(path)) this.removed.add(path);
       this.files.delete(path);
     });
     this.leftOut = this.leftOut.filter((path) => !gone.has(path));
@@ -283,18 +292,23 @@ export class Title extends EventTarget {
   setPicture(field, picture) {
     const ending = endingOf(picture.name);
     let path = field + ending;
-    for (let count = 2; this.isShownBeside(field, path); count++) path = `${field} ${count}${ending}`;
+    for (let count = 2; this.isShownElsewhere(path, field); count++) path = `${field} ${count}${ending}`;
     const before = this.arrangement?.[field];
-    if (before && before !== path && !this.isShownBeside(field, before)) this.removeFiles([before]);
+    if (before && before !== path && !this.isShownElsewhere(before, field)) this.removeFiles([before]);
     this.addFiles([{ path, file: picture }]);
     // A device keeps the file its person put there, which this then stands before
     if (before && before !== path) this.details[field] = path;
   }
 
-  /** Whether the title shows the picture at `path` in another place than its own `field`. */
-  isShownBeside(field, path) {
-    const other = field === "cover" ? "background" : "cover";
-    return this.arrangement?.[other] === path || this.chapters.some((chapter) => chapter.preview === path);
+  /** Whether the title shows the picture at `path`, as its cover, its background or a still, but for `field`. */
+  isShownElsewhere(path, field) {
+    const others = ["cover", "background"].filter((other) => other !== field);
+    return others.some((other) => this.ownPictures(other).includes(path)) || this.chapters.some((chapter) => chapter.preview === path);
+  }
+
+  /** Where the title's `field` may lie: as it is set, and as the server last found it among the files. */
+  ownPictures(field) {
+    return [this.details[field], this.arrangement?.[field]];
   }
 
   /** Leaves the title's own `field`, its cover or background, to what its files give. */
@@ -311,12 +325,12 @@ export class Title extends EventTarget {
     this.changeChapters([path], () => ({ preview: still }));
   }
 
-  /** Takes the still of the chapter at `path` away, whose file goes unless it is `kept` or another chapter's too. */
+  /** Takes the still of the chapter at `path` away, whose file goes unless it is `kept` or shown in another place. */
   removeStill(path, kept) {
     const { preview } = this.chapter(path);
     if (!preview) return;
     this.changeChapters([path], () => ({ preview: undefined }), { rearrange: true });
-    if (preview !== kept && !this.chapters.some((chapter) => chapter.preview === preview)) this.removeFiles([preview]);
+    if (preview !== kept && !this.isShownElsewhere(preview)) this.removeFiles([preview]);
   }
 
   /** Every file that is only there for the chapters at `paths`: these, and their tracks and stills. */
@@ -328,7 +342,11 @@ export class Title extends EventTarget {
         chapter.preview,
         ...[...(chapter.subtitles ?? []), ...(chapter.audio ?? [])].map((track) => track.file),
       ]);
-    const others = new Set(filesOf(this.chapters.filter((chapter) => !chosen.has(chapter.file))));
+    const others = new Set([
+      ...this.ownPictures("cover"),
+      ...this.ownPictures("background"),
+      ...filesOf(this.chapters.filter((chapter) => !chosen.has(chapter.file))),
+    ]);
     return filesOf(this.chapters.filter((chapter) => chosen.has(chapter.file)))
       .filter((path) => path && !others.has(path) && (this.files.has(path) || chosen.has(path)));
   }

@@ -7,6 +7,7 @@ import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.workOn
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.run.SyncRuns
+import app.katari.sync.data.NewFiles
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
@@ -51,7 +52,7 @@ class LocalFileUpdates(
         val news = merge(
             handler.subscribeToList { sync_local_sourceQueries.changedElsewhere() },
             handler.subscribeToList { sync_local_sourceQueries.newFiles() },
-            places.missingOfKept,
+            places.changes,
             rule.allowsLocalTitles(),
             runs.ends.filter { it == SyncOutcome.SYNCED && waitsForServer },
         )
@@ -79,23 +80,38 @@ class LocalFileUpdates(
         val newFiles = handler.awaitList { sync_local_sourceQueries.newFiles() }
         newFiles.groupBy { LocalTitleId(it.type, it.folder).key }.forEach { (title, files) ->
             if (title == null) return@forEach
-            val beside = filesOf { missingBesideChapters(title) }?.mapTo(HashSet()) { it.path }
-            files.forEach { file ->
+            val place = places.titles[title]
+            val beside = when {
+                // Nothing can be said of them before the places have heard of them too
+                place == null || files.any { place.addressOf(it.path) == null } -> null
+                !place.hasFilesHere -> emptySet()
+                else -> filesOf { missingBesideChapters(title) }?.mapTo(HashSet()) { it.path }
+            }
+            if (beside == null) {
+                allCame = false
+                return@forEach
+            }
+            val (coming, others) = files.partition { it.path in beside }
+            if (others.isNotEmpty()) noteLookedAt(others)
+            coming.forEach { file ->
                 if (!rule.allowsLocalTitlesNow()) return true
-                if (beside != null && (file.path !in beside || comes { downloads.download(title, file.path) {} })) {
-                    handler.await { sync_local_sourceQueries.lookedAtNew(file.record_key) }
-                } else {
-                    allCame = false
-                }
+                if (comes { downloads.download(title, file.path) {} }) noteLookedAt(listOf(file)) else allCame = false
             }
         }
         return allCame
     }
 
+    /** In one write, as a device that starts to sync the local source has every file of the account to look at. */
+    private suspend fun noteLookedAt(files: List<NewFiles>) = handler.await(inTransaction = true) {
+        files.forEach { sync_local_sourceQueries.lookedAtNew(it.record_key) }
+    }
+
     /** Returns false when some have to be tried again. */
     private suspend fun bringOutsideChapters(): Boolean {
         var allCame = true
-        places.missingOfKept.first().forEach { (title, missing) ->
+        val missingOfKept = places.missingOfKept.first()
+        outsideCame.keys.retainAll(missingOfKept.keys)
+        missingOfKept.forEach { (title, missing) ->
             val lacked = LackedFiles(missing, details = places.titles[title]?.addressOf(LocalTitleDetailsFile.NAME))
             // Each chapter that comes is news, and every title would be read again for it
             if (outsideCame[title]?.covers(lacked) == true) return@forEach

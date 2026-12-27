@@ -18,6 +18,9 @@ interface LocalChapterFiles {
     /** What no chapter of [title] is made of or shown with and isn't here, though the server has it. */
     suspend fun missingOutsideChapters(title: LocalTitleKey): List<ServerTitleFile>
 
+    /** Whether [title] or a chapter of it is shown with the picture at [path] in its folder, which else may be a page. */
+    suspend fun isShown(title: LocalTitleKey, path: String): Boolean
+
     /**
      * Where the files lie in the folder of [title] that nothing here needs any more once its chapters at [chapterUrls]
      * are gone: theirs, and those of the title itself when no other chapter of it is here.

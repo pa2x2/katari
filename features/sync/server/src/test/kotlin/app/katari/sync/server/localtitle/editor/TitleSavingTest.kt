@@ -44,7 +44,7 @@ class TitleSavingTest {
                 detailsBefore = opened.detailsFile?.file?.sha256,
                 overOthers = overOthers,
             )
-            server.save(account, changes(overOthers = false)) shouldBe SaveOutcome.ChangedByDevice
+            server.save(account, changes(overOthers = false)) shouldBe SaveOutcome.ChangedMeanwhile
             server.title(account).details?.author shouldBe "Device"
 
             server.save(account, changes(overOthers = true)) shouldBe SaveOutcome.Saved
@@ -98,6 +98,42 @@ class TitleSavingTest {
 
             server.title(account).details?.chapters shouldBe listOf(pilot)
             server.title(account).chapterCount shouldBe 2
+        }
+    }
+
+    @Test
+    fun `a page neither replaces a chapter that was changed since it was opened nor lists one that is gone`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            fun file(path: String, content: String) =
+                NewFile(path, sha256 = server.localFile(account, content), modifiedAt = 0)
+            val first = file("Episode 1.mkv", "one")
+            val files = listOf(first, file("Episode 2.mkv", "two"))
+            val show = TitleChanges(type = EntryType.ANIME, details = LocalTitleDetails("Show"), newFiles = files)
+            server.save(account, show) shouldBe SaveOutcome.Saved
+            val opened = server.title(account)
+            fun changes(details: LocalTitleDetails, newFiles: List<NewFile>, removed: Set<String> = emptySet()) =
+                TitleChanges(
+                    key = opened.key,
+                    type = opened.type,
+                    details = details,
+                    newFiles = newFiles,
+                    removedFiles = removed,
+                    detailsBefore = opened.detailsFile?.file?.sha256,
+                    filesBefore = files.associate { it.path to it.sha256 },
+                )
+
+            val other =
+                changes(LocalTitleDetails(), listOf(file(first.path, "from another page")), setOf("Episode 2.mkv"))
+            server.save(account, other) shouldBe SaveOutcome.Saved
+            val replacing = changes(LocalTitleDetails(), listOf(file(first.path, "from this page")))
+            server.save(account, replacing) shouldBe SaveOutcome.ChangedMeanwhile
+
+            val listed = LocalTitleDetails(chapters = files.map { LocalTitleDetails.Chapter(it.path, name = it.path) })
+            server.save(account, changes(listed, newFiles = emptyList())) shouldBe SaveOutcome.Saved
+            server.title(account).details?.chapters?.map { it.file } shouldBe listOf(first.path)
         }
     }
 

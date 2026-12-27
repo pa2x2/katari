@@ -37,7 +37,9 @@ internal class TitleChanges(
     val writtenDetails: String? = null,
     /** The content of the title's `details.json` as the page was opened with it, null when it had none. */
     val detailsBefore: String? = null,
-    /** Whether to save over a `details.json` that a device changed since. */
+    /** The content of each file the title had then, by where it lies. */
+    val filesBefore: Map<String, String> = emptyMap(),
+    /** Whether to save over what a device or another page changed since. */
     val overOthers: Boolean = false,
     /** Whose library the title joins or leaves; a device that isn't among them keeps it as it does now. */
     val library: List<LibraryChange> = emptyList(),
@@ -68,7 +70,11 @@ internal sealed interface SaveOutcome {
     /** The number of the chapter in this file isn't one. */
     class NotANumber(val path: String) : SaveOutcome
 
-    data object ChangedByDevice : SaveOutcome
+    /** A device or another page changed what this would write over. */
+    data object ChangedMeanwhile : SaveOutcome
+
+    /** A newer app wrote some of the title, which this server can't read. */
+    data object MadeByNewerApp : SaveOutcome
 
     data object StorageFull : SaveOutcome
 
@@ -102,17 +108,20 @@ class TitleSaving internal constructor(
 
         val left = before?.draftFiles().orEmpty().filterNot { it.path in changes.removedFiles }
         val newPaths = changes.newFiles.mapTo(HashSet()) { it.path }
+        // The page lists what has gone since as if it were still there
+        val gone = changes.filesBefore.keys - left.mapTo(HashSet()) { it.path } - newPaths
+        val set = changes.details.without(gone)
         val title = ArrangedTitle(
             name = id.folder,
             type = type,
             files = left.filterNot { it.path in newPaths || it.path == LocalTitleDetailsFile.NAME } + changes.newFiles,
-            details = changes.details,
+            details = set,
             before = before,
             insides = AccountChapters(accountId, chapters),
         )
         if (title.firstChapter == null) return SaveOutcome.NoChapters
         val found = (title.inside.details ?: LocalTitleDetails()).let { it.copy(title = it.title ?: id.folder) }
-        val details = detailsToSave(changes.details, before?.details, found, title)
+        val details = detailsToSave(set, before?.details, found, title)
         val detailsFile =
             detailsFile(accountId, details, before, changes.writtenDetails) ?: return SaveOutcome.StorageFull
         return write(
@@ -133,8 +142,18 @@ class TitleSaving internal constructor(
     ): SaveOutcome? = when {
         changes.key == null -> titles.folders(accountId).sharing(id)?.let { SaveOutcome.SameName(it) }
         now == null -> SaveOutcome.TitleGone
-        changes.overOthers || now.detailsFile?.file?.sha256 == changes.detailsBefore -> null
-        else -> SaveOutcome.ChangedByDevice
+        now.isOfNewerApp -> SaveOutcome.MadeByNewerApp
+        changes.overOthers -> null
+        now.detailsFile?.file?.sha256 != changes.detailsBefore || changes.writesOverOthers(now) ->
+            SaveOutcome.ChangedMeanwhile
+        else -> null
+    }
+
+    /** Whether a file these replace or remove is another one in [now] than the page knew. */
+    private fun TitleChanges.writesOverOthers(now: StoredLocalTitle): Boolean {
+        val contents = now.files.associate { it.path to it.content.value.file.sha256 }
+        fun isAnother(path: String) = contents[path].let { it != null && it != filesBefore[path] }
+        return newFiles.any { isAnother(it.path) && contents[it.path] != it.sha256 } || removedFiles.any(::isAnother)
     }
 
     private fun filesProblem(accountId: Long, id: LocalTitleId, changes: TitleChanges): SaveOutcome? {
@@ -223,6 +242,24 @@ class TitleSaving internal constructor(
     private companion object {
         val EMPTY = LocalTitleDetails()
     }
+}
+
+/** These without what they say of the files at [paths]. */
+private fun LocalTitleDetails.without(paths: Set<String>): LocalTitleDetails {
+    if (paths.isEmpty()) return this
+    fun List<LocalTitleDetails.Track>?.left() = this?.filterNot { it.file in paths }
+    return copy(
+        cover = cover?.takeUnless { it in paths },
+        background = background?.takeUnless { it in paths },
+        leftOut = leftOut?.filterNot { it in paths },
+        chapters = chapters?.filterNot { it.file in paths }?.map { chapter ->
+            chapter.copy(
+                preview = chapter.preview?.takeUnless { it in paths },
+                subtitles = chapter.subtitles.left(),
+                audio = chapter.audio.left(),
+            )
+        },
+    )
 }
 
 /** The title called [name], in a folder whose name every device's storage takes. */

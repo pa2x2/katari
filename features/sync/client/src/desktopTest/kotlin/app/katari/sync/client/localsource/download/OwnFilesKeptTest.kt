@@ -9,7 +9,6 @@ import app.katari.sync.client.localsource.syncLocalSource
 import app.katari.sync.client.localsource.withLocalDevices
 import app.katari.sync.client.run.SyncOutcome
 import eu.kanade.tachiyomi.source.entry.EntryType
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
@@ -51,18 +50,23 @@ class OwnFilesKeptTest {
         }
 
     @Test
-    fun `a chapter a person put on two devices stays on one as the other changes it, while the details follow`(): Unit =
+    fun `chapters and pages a person put on two devices stay as one changes them, while the details follow`(): Unit =
         runBlocking {
             withLocalDevices(directory) { _, _, a, b ->
-                listOf(a, b).forEach { it.sendsOwnShow("the whole episode", FIRST_DETAILS) }
+                listOf(a, b).forEach {
+                    it.folders.put(SHOW, PAGE, "the whole page")
+                    it.sendsOwnShow("the whole episode", FIRST_DETAILS)
+                }
 
                 a.folders.put(SHOW, OWN, "cut off")
+                a.folders.put(SHOW, PAGE, "cut off")
                 a.folders.put(SHOW, DETAILS, NEW_DETAILS)
                 a.sendLocalTitles()
                 b.sync() shouldBe SyncOutcome.SYNCED
-                listOf(OWN, DETAILS).forEach { b.localDownloads.update(TITLE.id, it) }
+                listOf(OWN, PAGE, DETAILS).forEach { b.localDownloads.update(TITLE.id, it) }
 
                 b.content(OWN) shouldBe "the whole episode"
+                b.content(PAGE) shouldBe "the whole page"
                 b.content(DETAILS) shouldBe NEW_DETAILS
             }
         }
@@ -87,7 +91,7 @@ class OwnFilesKeptTest {
         }
 
     @Test
-    fun `a title kept only here keeps its files as another device changes it on the server and deletes it everywhere`():
+    fun `a title kept only here keeps its files, but not downloads, as another device changes and deletes it`():
         Unit = runBlocking {
         withLocalDevices(directory) { _, _, a, b ->
             listOf(a, b).forEach { it.sendsOwnShow("episode", FIRST_DETAILS) }
@@ -95,13 +99,16 @@ class OwnFilesKeptTest {
             b.sync() shouldBe SyncOutcome.SYNCED
             a.sync() shouldBe SyncOutcome.SYNCED
 
+            a.folders.put(SHOW, DOWNLOADED, "first cut")
             a.titleChoices.keepOnServer(TITLE.id)
             a.sendLocalTitles()
             b.sync() shouldBe SyncOutcome.SYNCED
+            b.localDownloads.download(TITLE, DOWNLOADED) {}
             a.folders.put(SHOW, DETAILS, NEW_DETAILS)
+            a.folders.put(SHOW, DOWNLOADED, "second, longer cut")
             a.sendLocalTitles()
             b.sync() shouldBe SyncOutcome.SYNCED
-            b.changedElsewhere().shouldBeEmpty()
+            b.changedElsewhere() shouldContainExactly listOf(DOWNLOADED)
 
             a.titleDeletion.delete(TITLE.id, ownFilesToo = true)
             a.sync() shouldBe SyncOutcome.SYNCED
@@ -148,6 +155,7 @@ class OwnFilesKeptTest {
         const val EDITED = "Episode 2.mkv"
         const val OWN = "Episode 3.mkv"
         val EPISODES = arrayOf(DOWNLOADED, EDITED, OWN)
+        const val PAGE = "Extras/Page 1.png"
         const val DETAILS = "details.json"
         const val FIRST_DETAILS = """{"author": "First"}"""
         const val NEW_DETAILS = """{"author": "Someone new"}"""

@@ -14,9 +14,13 @@ export class Arranging {
     uploads.addEventListener("sent", () => title.type === "ANIME" || this.ask());
   }
 
-  /** Whether the title shows what the server makes of all its files, or nothing is to be expected from asking. */
+  /**
+   * Whether the title shows what the server makes of all its files, or can be saved without. It can't while there is a
+   * details.json nobody has read yet.
+   */
   get isSettled() {
-    return Boolean(this.failed) || !(this.isRunning || this.isDue);
+    if (this.failed && !this.title.detailsText) return true;
+    return !(this.isRunning || this.isDue);
   }
 
   ask(delay = SETTLE_MS) {

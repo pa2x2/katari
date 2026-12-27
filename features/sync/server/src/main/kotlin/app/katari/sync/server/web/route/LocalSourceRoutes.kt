@@ -4,6 +4,7 @@ import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.http.RequestChecks
 import app.katari.sync.server.http.group
+import app.katari.sync.server.localtitle.DeletionOutcome
 import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.Notice
@@ -44,13 +45,11 @@ internal fun Route.localSourceRoutes(services: SyncServices) {
         post(deleteLocalTitlePath("{key}")) {
             val key = checkNotNull(call.parameters["key"])
             val ownFilesToo = call.form[OWN_FILES_FIELD] != null
-            val deleted = storage { services.localTitles.delete(call.signedIn.id, key, ownFilesToo) }
-            if (deleted) {
-                call.respondSeeOther(
-                    Notice.LocalTitleDeleted.path(LOCAL_SOURCE_PATH),
-                )
-            } else {
-                call.respondNotFound()
+            when (storage { services.localTitles.delete(call.signedIn.id, key, ownFilesToo) }) {
+                DeletionOutcome.DELETED -> call.respondSeeOther(Notice.LocalTitleDeleted.path(LOCAL_SOURCE_PATH))
+                DeletionOutcome.NO_TITLE -> call.respondNotFound()
+                DeletionOutcome.MADE_BY_NEWER_APP ->
+                    call.respondSeeOther(Notice.LocalTitleOfNewerApp.path(LOCAL_SOURCE_PATH))
             }
         }
     }

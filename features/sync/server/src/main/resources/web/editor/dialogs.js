@@ -70,7 +70,7 @@ function open(heading, contentFor) {
 
 /** Asks before files the account has are deleted; true at once when there are none among `paths`. */
 export async function confirmDeletion(title, paths, what) {
-  if (!paths.some((path) => title.accountPaths.has(path) && title.files.has(path))) return true;
+  if (!paths.some((path) => title.accountFiles.has(path) && title.files.has(path))) return true;
   return ask({
     heading: `Delete ${what}?`,
     text: "It goes from the server when you save. Devices delete what they downloaded of it, and keep files you put there yourself.",

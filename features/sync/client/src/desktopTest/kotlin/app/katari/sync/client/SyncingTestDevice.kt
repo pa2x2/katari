@@ -261,7 +261,7 @@ internal class SyncingTestDevice(
         local.files.directories,
     )
     val localDownloads =
-        LocalFileDownloads(local.handler, folders.storage, folders.fileSystem, fileParts, fileLocks)
+        LocalFileDownloads(local.handler, folders.storage, folders.fileSystem, fileParts, fileLocks, lazyOf(folders))
     val localRemoval = LocalFileRemoval(local.handler, folders.fileSystem, fileParts, fileLocks)
     val localDeletions = LocalFileDeletions(
         local.handler,

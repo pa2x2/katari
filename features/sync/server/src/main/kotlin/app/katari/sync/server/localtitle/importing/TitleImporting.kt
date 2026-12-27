@@ -66,34 +66,52 @@ class TitleImporting internal constructor(
                 val stored = copy.keep(accountId, FileCategory.LOCAL_TITLE) ?: return ImportProblem.StorageFull
                 NewFile(file.path, file.isPictureFolder, stored.sha256, file.modifiedAt)
             }
-            // Copying can take hours, in which devices or the page may have changed the title
-            val before = titles.folders(accountId).sharing(title.id)
-            if (before?.detailsProblem != null || (before == null && title.before != null)) return ImportProblem.Other
-            val added = kept.filter { before?.file(it.path) == null }
-            val changes = TitleChanges(
-                key = before?.key,
-                type = title.type,
-                details = before?.let { detailsForMore(accountId, it) }
-                    ?: detailsOfNew(accountId, name, title, added),
-                newFiles = added,
-                writtenDetails = title.detailsText.takeIf { before == null },
-                overOthers = true,
-                library = library,
-            )
-            return when (val outcome = saving.save(accountId, changes, name)) {
-                SaveOutcome.Saved -> null
-                SaveOutcome.StorageFull -> ImportProblem.StorageFull
-                else -> {
-                    log.warn("Can't save an imported title: {}", outcome::class.simpleName)
-                    ImportProblem.Other
-                }
-            }
+            return save(accountId, name, title, kept, library)
         } catch (e: UnreadableFile) {
             log.warn("Can't read what is to be imported", e)
             return ImportProblem.Unreadable
         } finally {
             prepared.forEach { it.close() }
         }
+    }
+
+    /**
+     * Adds the files [kept] of [title] to what the account has of it now. Copying them can take hours, in which devices
+     * or the page may have changed it, and reading new chapters long enough for that to happen again. Those are
+     * remembered, so another try is quick.
+     */
+    private fun save(
+        accountId: Long,
+        name: String,
+        title: FolderContent.Title,
+        kept: List<NewFile>,
+        library: List<LibraryChange>,
+    ): ImportProblem? {
+        repeat(SAVES_TRIED) {
+            val before = titles.folders(accountId).sharing(title.id)
+            if (before?.detailsProblem != null || (before == null && title.before != null)) return ImportProblem.Other
+            val added = kept.filter { before?.file(it.path) == null }
+            val changes = TitleChanges(
+                key = before?.key,
+                type = title.type,
+                details = before?.let { detailsForMore(accountId, it) } ?: detailsOfNew(accountId, name, title, added),
+                newFiles = added,
+                writtenDetails = title.detailsText.takeIf { before == null },
+                detailsBefore = before?.detailsFile?.file?.sha256,
+                library = library,
+            )
+            when (val outcome = saving.save(accountId, changes, name)) {
+                SaveOutcome.Saved -> return null
+                SaveOutcome.StorageFull -> return ImportProblem.StorageFull
+                SaveOutcome.ChangedMeanwhile, is SaveOutcome.SameName, SaveOutcome.TitleGone -> {}
+                else -> {
+                    log.warn("Can't save an imported title: {}", outcome::class.simpleName)
+                    return ImportProblem.Other
+                }
+            }
+        }
+        log.warn("Can't save an imported title, which keeps changing")
+        return ImportProblem.Other
     }
 
     /** The title is called as its files or its folder are where its `details.json` doesn't say. */
@@ -131,6 +149,7 @@ class TitleImporting internal constructor(
 
     private companion object {
         const val BUFFER_BYTES = 1024 * 1024
+        const val SAVES_TRIED = 10
         val log = LoggerFactory.getLogger(TitleImporting::class.java)
     }
 }

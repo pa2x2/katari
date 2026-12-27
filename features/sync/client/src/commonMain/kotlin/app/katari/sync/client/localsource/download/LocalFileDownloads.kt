@@ -6,9 +6,11 @@ import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.localtitle.file.isPictureFile
 import app.katari.localtitle.file.namesInPath
 import app.katari.sync.client.kind.localtitle.id
+import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.file.describes
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
@@ -16,6 +18,7 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.server.ServerFileException
 import tachiyomi.source.local.server.ServerFileProblem
@@ -30,6 +33,7 @@ class LocalFileDownloads(
     private val fileSystem: LocalSourceFileSystem,
     private val parts: LocalFileParts,
     private val locks: LocalFileLocks,
+    private val chapterFiles: Lazy<LocalChapterFiles>,
 ) {
     /**
      * Downloads the file at [path] of [title], unless something is there already. [onProgress] hears how many of its
@@ -57,8 +61,9 @@ class LocalFileDownloads(
     }
 
     /**
-     * Brings the file at [path] of [title] to what another device made of it, unless it was changed here as well. A
-     * chapter the person put here themselves stays as it is, however alike the two were: nobody could give it back.
+     * Brings the file at [path] of [title] to what another device made of it, unless it was changed here as well. Of
+     * those the person put here themselves only what the title is shown with follows, such as its cover: a chapter, or
+     * a page of one, nobody could give back.
      *
      * @throws ServerFileException where it can't.
      */
@@ -68,7 +73,7 @@ class LocalFileDownloads(
             val copy = handler.awaitOneOrNull { sync_local_sourceQueries.copy(title.type, title.folder, path) }
             if (file == null || file.sender != null || copy == null) return@withLock
             if (copy.agreed_sha256 != copy.sha256 || copy.sha256 == file.sha256) return@withLock
-            if (!copy.downloaded && !file.isAboutTitle) return@withLock
+            if (!copy.downloaded && !isAboutTitle(title, path)) return@withLock
             val directory = title.entryType?.let { fileSystem.getTitleDirectory(it, title.folder) } ?: return@withLock
             val here = fileSystem.findFile(directory, path) ?: return@withLock
             fun isUnchanged() = LocalTitleFile.of(here, path, copy.is_picture_folder)
@@ -158,9 +163,19 @@ class LocalFileDownloads(
         )
     }
 
-    private val FileRow.name: String get() = path.substringAfterLast('/')
+    private suspend fun isAboutTitle(title: LocalTitleId, path: String): Boolean {
+        if (path == LocalTitleDetailsFile.NAME) return true
+        val key = title.key?.takeIf { isPictureFile(path.substringAfterLast('/')) } ?: return false
+        return try {
+            chapterFiles.value.isShown(key, path)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The title's own page tells what is wrong
+            logcat(LogPriority.WARN, e) { "Can't tell what a local title is shown with" }
+            false
+        }
+    }
 
-    /** Whether it says or shows something about the title, as its cover does, rather than being part of a chapter. */
-    private val FileRow.isAboutTitle: Boolean
-        get() = path == LocalTitleDetailsFile.NAME || (!is_picture_folder && isPictureFile(name))
+    private val FileRow.name: String get() = path.substringAfterLast('/')
 }

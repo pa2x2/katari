@@ -76,6 +76,7 @@ export class Saving {
       removedFiles: [...title.removed],
       writtenDetails: title.writtenDetails,
       detailsBefore: this.detailsBefore,
+      filesBefore: Object.fromEntries(title.accountFiles),
       overOthers,
       library: this.library.changes(),
     };
@@ -87,9 +88,9 @@ export class Saving {
       this.uploads.sendAgain(problem.filesGone);
     } else if (problem.chapter) {
       this.panel.showNumberProblem(problem.chapter, problem.message);
-    } else if (problem.isChangedByDevice) {
+    } else if (problem.isChangedMeanwhile) {
       const isOver = await ask({
-        heading: "Changed on a device",
+        heading: "Changed meanwhile",
         text: `${problem.message} Your changes here would replace that.`,
         confirm: "Save anyway",
       });

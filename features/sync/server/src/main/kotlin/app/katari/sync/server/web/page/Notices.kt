@@ -24,6 +24,10 @@ internal enum class Notice(val key: String, val text: String) {
     LocalTitleAdded("title-added", "Title added. Your devices list it in Browse, under Local source."),
     LocalTitleSaved("title-saved", "Changes saved. Each device follows when it next syncs."),
     LocalTitleDeleted("title-deleted", "Title deleted from the server. Each device follows when it next syncs."),
+    LocalTitleOfNewerApp(
+        "title-of-newer-app",
+        "Not deleted. A newer version of Katari changed this title, so update this server first.",
+    ),
     PasswordChanged("password-changed", "Password changed. Every other web sign-in has ended."),
     SyncedDataDeleted(
         "synced-data-deleted",

@@ -219,6 +219,15 @@ internal abstract class LocalTitles(
         TitleFilesByChapter(LocalTitleKey(type, url), title, onServer, companions)
     }
 
+    /** Whether the title at [url] or a chapter of it is shown with the picture at [path], which the server has. */
+    suspend fun isShown(url: String, path: String): Boolean = withIOContext {
+        val title = find(url)
+        val details = detailsReader.read(title)
+        coverManager.findCover(title, details)?.serverPath == path ||
+            coverManager.findBackground(title, details)?.serverPath == path ||
+            details?.chapters.orEmpty().any { it.preview == path }
+    }
+
     /** Those [files] that go with the chapter at [path] alone, [listed] being what `details.json` says of it. */
     protected open fun companionsOf(
         path: String,

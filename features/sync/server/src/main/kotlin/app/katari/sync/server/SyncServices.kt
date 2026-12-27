@@ -102,6 +102,7 @@ class SyncServices(
     )
     val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
+        localTitles = localTitles,
         markers = DeletionMarkerRetention(storage, clock),
         files = UnreferencedFileRetention(storage, content, clock),
         partialFiles = partialFiles,

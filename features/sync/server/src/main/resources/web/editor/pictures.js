@@ -27,7 +27,7 @@ export function showPictures(title) {
 /** Takes the title's `field` away with its file, which stays where the title shows it in another place too. */
 async function removePicture(title, field) {
   const path = title.arrangement[field];
-  if (title.details[field] === path && title.isShownBeside(field, path)) title.unset(field);
+  if (title.details[field] === path && title.isShownElsewhere(path, field)) title.unset(field);
   else if (await confirmDeletion(title, [path], "this picture")) title.removeFiles([path]);
 }
 

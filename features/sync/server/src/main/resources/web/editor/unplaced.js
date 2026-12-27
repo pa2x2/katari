@@ -23,7 +23,7 @@ function row(title, { path, kind }) {
     {},
     element("div", { className: "file-text" }, element("b", { title: path }, nameOf(path)), element("p", { className: "sub" }, reason)),
     action && button(action, "bt t", onAction),
-    button(title.accountPaths.has(path) ? "Delete" : "Leave out", "bt t danger", async () => {
+    button(title.accountFiles.has(path) ? "Delete" : "Leave out", "bt t danger", async () => {
       if (await confirmDeletion(title, [path], nameOf(path))) title.removeFiles([path]);
     }),
   );
@@ -35,7 +35,7 @@ function ways(title, path) {
     ? { action: `Choose ${chapter}…`, onAction: () => chooseEpisode(title, path) }
     : {};
   return {
-    CHAPTER: { reason: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => title.showNamed([path]) },
+    CHAPTER: { reason: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => title.addChapter(path) },
     SUBTITLES: { reason: `Subtitles that no ${chapter} uses`, ...forEpisode },
     AUDIO: { reason: `Audio that no ${chapter} uses`, ...forEpisode },
     PICTURE: { reason: "Picture, not used", action: "Use as…", onAction: () => usePicture(title, path) },

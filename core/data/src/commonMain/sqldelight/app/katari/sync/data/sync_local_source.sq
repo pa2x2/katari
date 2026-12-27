@@ -305,13 +305,15 @@ UPDATE sync_local_source_copies
 SET agreed_sha256 = NULL
 WHERE type = :type AND folder = :folder AND path = :path AND downloaded = 0 AND sha256 != :sha256;
 
--- What this device had as the server did, and another one changed since. A title kept only here stays as it is.
+-- What this device had as the server did, and another one changed since. The person's own files of a title kept only
+-- here stay as they are; it can be on the server for another device, and what was downloaded of that follows it.
 changedElsewhere:
 SELECT F.type, F.folder, F.path, F.sha256, F.size
 FROM sync_local_source_files F
 JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
 LEFT JOIN sync_local_source_sending S ON S.type = F.type AND S.folder = F.folder
-WHERE C.agreed_sha256 = C.sha256 AND F.sha256 != C.sha256 AND F.sender IS NULL AND S.on_server IS NOT 0
+WHERE C.agreed_sha256 = C.sha256 AND F.sha256 != C.sha256 AND F.sender IS NULL
+AND (C.downloaded = 1 OR S.on_server IS NOT 0)
 ORDER BY F.type, F.folder, F.path;
 
 -- A file another device added.

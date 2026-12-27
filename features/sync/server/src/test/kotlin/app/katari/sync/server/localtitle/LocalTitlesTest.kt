@@ -61,6 +61,37 @@ class LocalTitlesTest {
         }
     }
 
+    @Test
+    fun `what a deletion that was cut short left goes later, but not what a device sent since`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val device = server.device(account)
+            val at = HybridTimestamp(server.clock.millis, counter = 0, device = device.device.id)
+            val key = LocalTitleRecords.titleKey(SHOW)
+            device.push(
+                record(LocalTitleRecords.TITLE, key, title(at)),
+                record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, EPISODE), episode(at)),
+            )
+            val marker = Tombstone(deletedAt = at, last = LocalTitleRecords.TITLE.encode(title(at), previous = null))
+            device.push(
+                record(LocalTitleRecords.TITLE, key, title(at), basedOn = 1).copy(
+                    deleted = true,
+                    payload = ProtoBuf.encodeToByteArray(Tombstone.serializer(), marker),
+                ),
+            )
+            val sentSince = "Episode 2.mkv"
+            device.push(
+                record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, sentSince), episode(at, sentSince)),
+            )
+
+            server.services.localTitles.finishDeletions()
+
+            server.services.localTitles.find(account, key)?.files?.map { it.path } shouldBe listOf(sentSince)
+        }
+    }
+
     private fun holding(device: DeviceId, held: HeldTitle, at: HybridTimestamp) = record(
         LocalTitleRecords.HOLDING,
         LocalTitleRecords.holdingKey(SHOW, device),
@@ -70,10 +101,10 @@ class LocalTitlesTest {
     private fun title(at: HybridTimestamp) =
         LocalTitlePayload(SHOW.type, SHOW.folder, cover = Stamped(null, at), inside = Stamped(null, at))
 
-    private fun episode(at: HybridTimestamp) = LocalFilePayload(
+    private fun episode(at: HybridTimestamp, path: String = EPISODE) = LocalFilePayload(
         SHOW.type,
         SHOW.folder,
-        EPISODE,
+        path,
         Stamped(LocalFileContent(SyncedFile("0".repeat(64), size = 5), modifiedAt = 0), at),
     )
 

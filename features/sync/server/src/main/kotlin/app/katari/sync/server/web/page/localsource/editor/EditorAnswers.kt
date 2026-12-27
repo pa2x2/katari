@@ -65,8 +65,8 @@ internal class SaveProblem(
     val filesGone: List<String> = emptyList(),
     /** The file of the chapter whose number [message] is about. */
     val chapter: String? = null,
-    /** Whether a device changed the title since, which the person can save over. */
-    val isChangedByDevice: Boolean = false,
+    /** Whether a device or another page changed the title since, which the person can save over. */
+    val isChangedMeanwhile: Boolean = false,
 ) {
     companion object {
         fun of(outcome: SaveOutcome): SaveProblem? = when (outcome) {
@@ -82,8 +82,12 @@ internal class SaveProblem(
             is SaveOutcome.FilesGone ->
                 SaveProblem("Some files have to be sent again.", filesGone = outcome.paths)
             is SaveOutcome.NotANumber -> SaveProblem("Write a number, such as 12, 12.5 or 12a.", chapter = outcome.path)
-            SaveOutcome.ChangedByDevice ->
-                SaveProblem("One of your devices changed this title since you opened it.", isChangedByDevice = true)
+            SaveOutcome.ChangedMeanwhile -> SaveProblem(
+                "A device or another page changed this title since you opened it.",
+                isChangedMeanwhile = true,
+            )
+            SaveOutcome.MadeByNewerApp ->
+                SaveProblem("A newer version of Katari changed this title. Update this server to edit it.")
             SaveOutcome.StorageFull -> SaveProblem("Your storage on this server is full.")
             SaveOutcome.TitleGone -> SaveProblem(
                 "This title was deleted from the server since you opened it.",

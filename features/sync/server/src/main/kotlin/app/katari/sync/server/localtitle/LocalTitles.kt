@@ -42,6 +42,9 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
             holdings = records.payloads(LocalTitleRecords.HOLDING).values.associate { it.device to it.held.value },
             requests = records.payloads(LocalTitleRecords.LIBRARY_REQUEST).values
                 .associate { it.device to it.request.value },
+            isOfNewerApp = records.any { record ->
+                CHANGED_FORMATS.any { it.name == record.kind && !it.reads(record.kindVersion) }
+            },
         )
     }
 
@@ -61,10 +64,11 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
 
     /**
      * Deletes the title [key] names from the server, and with that what devices downloaded of it. With [ownFilesToo],
-     * devices delete the files people put there as well. False when the account has no such title.
+     * devices delete the files people put there as well.
      */
-    fun delete(accountId: Long, key: String, ownFilesToo: Boolean): Boolean {
-        val title = find(accountId, key) ?: return false
+    fun delete(accountId: Long, key: String, ownFilesToo: Boolean): DeletionOutcome {
+        val title = find(accountId, key) ?: return DeletionOutcome.NO_TITLE
+        if (title.isOfNewerApp) return DeletionOutcome.MADE_BY_NEWER_APP
         edits.edit(accountId) {
             val devices = title.holdings.filterValues { ownFilesToo && it.own.count > 0 }.keys
             delete(LocalTitleRecords.TITLE, title.key) {
@@ -78,18 +82,43 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
             }
         }
         // After what decides it all, and not all at once: what devices send meanwhile would wait for it
-        title.files.chunked(FILES_DELETED_AT_ONCE).forEach { files ->
-            edits.edit(accountId) {
-                files.forEach { delete(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(title.id, it.path)) }
-            }
+        deleteFiles(accountId, title.files.map { LocalTitleRecords.fileKey(title.id, it.path) })
+        return DeletionOutcome.DELETED
+    }
+
+    /** Deletes what is left of the titles whose deletion the server was stopped in. */
+    fun finishDeletions() = storage.accounts.ids().forEach(::finishDeletions)
+
+    private fun finishDeletions(accountId: Long) {
+        val withoutTitle = storage.read {
+            storage.records.groupsOf(accountId, LocalTitleRecords.FILE.name) -
+                storage.records.groupsOf(accountId, LocalTitleRecords.TITLE.name)
         }
-        return true
+        withoutTitle.forEach { key ->
+            val left = storage.read {
+                val title = storage.records.copiesOf(accountId, listOf(key)).firstOrNull { it.record.deleted }
+                    ?: return@read emptyList()
+                val files = storage.records.liveInGroup(accountId, key).payloads(LocalTitleRecords.FILE).keys
+                // A file that came after the title went is there because a device sends the title again
+                storage.records.copiesOf(accountId, files).filter { it.sequence < title.sequence }.map { it.record.key }
+            }
+            deleteFiles(accountId, left)
+        }
+    }
+
+    private fun deleteFiles(accountId: Long, keys: List<String>) = keys.chunked(FILES_DELETED_AT_ONCE).forEach { some ->
+        edits.edit(accountId) { some.forEach { delete(LocalTitleRecords.FILE, it) } }
     }
 
     private companion object {
         const val FILES_DELETED_AT_ONCE = 500
+
+        /** Of the records that make up a title for every device. */
+        val CHANGED_FORMATS = listOf(LocalTitleRecords.TITLE, LocalTitleRecords.FILE)
     }
 }
+
+enum class DeletionOutcome { DELETED, NO_TITLE, MADE_BY_NEWER_APP }
 
 /** The titles of an account by their folders, [find] loading the one a key of [keys] names. */
 internal class TitleFolders(keys: Map<LocalTitleId, String>, private val find: (key: String) -> StoredLocalTitle?) {

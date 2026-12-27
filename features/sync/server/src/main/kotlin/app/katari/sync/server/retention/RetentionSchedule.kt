@@ -4,6 +4,7 @@ import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.file.PartialFiles
 import app.katari.sync.server.invite.Invites
+import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.storage.StorageThreads
@@ -19,6 +20,7 @@ import kotlin.time.Duration.Companion.hours
 
 /** Runs every retention sweep when the server starts and every [interval] after. */
 class RetentionSchedule(
+    private val localTitles: LocalTitles,
     private val markers: DeletionMarkerRetention,
     private val files: UnreferencedFileRetention,
     private val partialFiles: PartialFiles,
@@ -43,6 +45,8 @@ class RetentionSchedule(
     private fun sweep() {
         // A failed sweep only delays removal until the next one, so it must not stop the schedule.
         runCatching {
+            // Before the markers go, which tell a deletion that was cut short
+            localTitles.finishDeletions()
             markers.sweep()
             val removedFiles = files.sweep()
             if (removedFiles > 0) log.info("Removed $removedFiles files no synced item uses any more")

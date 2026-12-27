@@ -44,7 +44,7 @@ function takeDrops(add) {
 function showProgress(title, uploads, arranging, saving) {
   const files = title.newFiles;
   const line = byId("sending");
-  line.hidden = files.length === 0;
+  line.hidden = files.length === 0 && !arranging.failed;
   if (line.hidden) return;
   const sentBytes = files.reduce((sum, file) => sum + (file.sha256 ? 1 : file.sent) * file.size, 0);
   const allBytes = files.reduce((sum, file) => sum + file.size, 0);

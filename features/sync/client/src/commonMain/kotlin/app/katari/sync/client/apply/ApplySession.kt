@@ -244,7 +244,6 @@ internal class ApplySession(
     override suspend fun localTitleChanged(title: LocalTitleId, newFile: String?) {
         if (arrivals == null) return
         database.sync_local_sourceQueries.noteNews(title.type, title.folder, newFile.orEmpty())
-        newFile?.let { database.sync_local_sourceQueries.markNew(title.type, title.folder, it) }
     }
 
     override suspend fun settingArriving(profileId: Long?, key: String, value: Any?, at: HybridTimestamp) {

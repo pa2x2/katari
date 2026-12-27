@@ -29,6 +29,8 @@ class StoredLocalTitle(
     val holdings: Map<DeviceId, HeldTitle>,
     /** What the page asked devices to do with it that they haven't done yet. */
     val requests: Map<DeviceId, LibraryRequest>,
+    /** Whether the account has more of it than this server can read, which changing it would tear apart. */
+    val isOfNewerApp: Boolean,
 ) {
     private val folder = TitleFolder(type, files.map { TitleFilePath(it.path, it.content.value.isPictureFolder) })
 

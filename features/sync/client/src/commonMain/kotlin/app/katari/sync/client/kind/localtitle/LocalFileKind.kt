@@ -75,7 +75,11 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(LocalTitleRecords.FILE, Abse
             heardAt = Clock.System.now().toEpochMilliseconds(),
         )
         queries.keepAfterAll(title.type, title.folder, payload.path)
-        if (before == null) queries.disagreeOnOwn(title.type, title.folder, payload.path, content.file.sha256)
+        if (before == null) {
+            queries.disagreeOnOwn(title.type, title.folder, payload.path, content.file.sha256)
+            // Also as this device takes in all the account has at first: chapters of the person's may be here already
+            if (content.sender != writes.device) queries.markNew(title.type, title.folder, payload.path)
+        }
         writes.takeInEntriesOf(title, cause = key)
         if (!isUnchanged) writes.localTitleChanged(title, newFile = payload.path.takeIf { before == null })
         return ApplyOutcome.Applied(null)
