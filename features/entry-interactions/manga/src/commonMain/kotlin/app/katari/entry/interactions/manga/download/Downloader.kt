@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -83,7 +82,6 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -283,12 +281,12 @@ internal class Downloader(
             // Use supervisorScope to cancel child jobs when the downloader job is cancelled
             supervisorScope {
                 val sourceJobs = mutableMapOf<UnifiedSource, Job>()
-                val downloadJobs = ConcurrentHashMap<MangaDownload, Job>()
+                val downloadJobs = MutableStateFlow<Map<MangaDownload, Job>>(emptyMap())
 
                 // A source runs several of its chapters at once, so a removed one is stopped by itself
                 launch {
                     queueState.collect { queue ->
-                        downloadJobs.keys.filter { it !in queue }.forEach { downloadJobs.remove(it)?.cancel() }
+                        downloadJobs.value.filterKeys { it !in queue }.values.forEach { it.cancel() }
                     }
                 }
 
@@ -326,29 +324,31 @@ internal class Downloader(
      */
     private fun CoroutineScope.launchSourceJob(
         source: UnifiedSource,
-        downloadJobs: MutableMap<MangaDownload, Job>,
+        downloadJobs: MutableStateFlow<Map<MangaDownload, Job>>,
         owner: Job,
         only: Set<Long>?,
     ) = launchIO {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
         while (true) {
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
-            val download = combine(queueState, requeues) { queue, _ -> queue }
-                .map { queue ->
-                    queue.firstOrNull {
-                        it.source == source &&
-                            (it.status == DownloadState.QUEUE || it.status == DownloadState.DOWNLOADING) &&
-                            it !in downloadJobs && it.isIn(only)
-                    }
+            // A chapter can be queued again before its last job has ended, so the end of a job looks for one again
+            val download = combine(queueState, requeues, downloadJobs) { queue, _, jobs ->
+                queue.firstOrNull {
+                    it.source == source &&
+                        (it.status == DownloadState.QUEUE || it.status == DownloadState.DOWNLOADING) &&
+                        it !in jobs && it.isIn(only)
                 }
+            }
                 .filterNotNull()
                 .first()
             val pagesStarted = CompletableDeferred<Unit>()
             val job = launchDownloadJob(download, owner, only, slots, pagesStarted)
-            downloadJobs[download] = job
-            job.invokeOnCompletion { downloadJobs.remove(download, job) }
+            downloadJobs.update { it + (download to job) }
+            job.invokeOnCompletion {
+                downloadJobs.update { jobs -> if (jobs[download] === job) jobs - download else jobs }
+            }
             // Removed from the queue before the job was registered, so the removal check above missed it
-            if (download !in queueState.value) downloadJobs.remove(download)?.cancel()
+            if (download !in queueState.value) job.cancel()
             pagesStarted.await()
         }
     }
