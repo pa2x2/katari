@@ -31,8 +31,8 @@ import java.io.File
 
 /**
  * The desktop's player: episodes open in the screen the app's [AnimePlayerDestination] shows, and play in mpv, the
- * desktop's only engine (D001), as the immersive feed's clips do, taking the mouse and keys. Previews and a playback
- * cache stay Android's.
+ * desktop's only engine (D001), as the immersive feed's clips do, taking the mouse and keys. A playback cache stays
+ * Android's.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer

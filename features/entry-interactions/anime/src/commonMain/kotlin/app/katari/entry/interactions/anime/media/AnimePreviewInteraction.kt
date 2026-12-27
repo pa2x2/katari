@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.anime.media
 
-import android.content.Context
+import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.anime.runtime.requireAnime
 import app.katari.entry.interactions.media.EntryPreviewConfig
 import app.katari.entry.interactions.media.EntryPreviewHandle
@@ -59,7 +59,7 @@ internal class AnimePreviewInteraction(
     }
 
     override suspend fun loadPreview(
-        context: Context,
+        context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter?,
         source: UnifiedSource,

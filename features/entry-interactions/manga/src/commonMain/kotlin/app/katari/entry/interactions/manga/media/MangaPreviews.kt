@@ -7,7 +7,9 @@ import app.katari.entry.interactions.media.EntryPreviewHandle
 import app.katari.entry.interactions.media.EntryPreviewPage
 import app.katari.entry.interactions.media.EntryPreviewPageStatus
 import app.katari.entry.interactions.media.EntryPreviewSettings
+import app.katari.entry.interactions.runtime.EntryPreviewConfigurationProvider
 import app.katari.entry.interactions.runtime.EntryPreviewLoadMode
+import app.katari.entry.interactions.runtime.EntryPreviewProcessor
 import app.katari.entry.interactions.settings.EntryInteractionPreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -27,23 +29,21 @@ import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * Previews of a manga chapter's first pages, alike on every platform: the chapter to read, loaded as the reader loads
- * it, its first pages shown as they load, and whether previews are on and how many pages they show. The preview
- * processor and its configuration are platform facilities, so each platform answers them with its own
- * `MangaPreviewProcessor` over these.
+ * it, its first pages shown as they load, and whether previews are on and how many pages they show.
  */
 internal class MangaPreviews(
     private val entryInteractionPreferences: EntryInteractionPreferences,
     private val pageSessionLoader: Lazy<ReaderPageSessionLoader>,
-) {
-    val loadMode = EntryPreviewLoadMode.FIRST_READING_CHILD
-    val settings = EntryPreviewSettings(
+) : EntryPreviewProcessor, EntryPreviewConfigurationProvider {
+    override val loadMode = EntryPreviewLoadMode.FIRST_READING_CHILD
+    override val settings = EntryPreviewSettings(
         type = EntryType.MANGA,
         enabled = entryInteractionPreferences.enableMangaPreview,
         pageCount = entryInteractionPreferences.mangaPreviewPageCount,
         size = entryInteractionPreferences.mangaPreviewSize,
     )
 
-    fun config(): EntryPreviewConfig {
+    override fun config(): EntryPreviewConfig {
         return EntryPreviewConfig(
             enabled = entryInteractionPreferences.enableMangaPreview.get(),
             pageCount = entryInteractionPreferences.mangaPreviewPageCount.get(),
@@ -51,7 +51,7 @@ internal class MangaPreviews(
         )
     }
 
-    fun configChanges(): Flow<EntryPreviewConfig> {
+    override fun configChanges(): Flow<EntryPreviewConfig> {
         return combine(
             entryInteractionPreferences.enableMangaPreview.changes(),
             entryInteractionPreferences.mangaPreviewPageCount.changes(),
@@ -66,7 +66,7 @@ internal class MangaPreviews(
             .distinctUntilChanged()
     }
 
-    suspend fun loadPreview(
+    override suspend fun loadPreview(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter?,
@@ -97,7 +97,7 @@ internal class MangaPreviews(
         )
     }
 
-    suspend fun loadPage(handle: EntryPreviewHandle, pageIndex: Int) {
+    override suspend fun loadPage(handle: EntryPreviewHandle, pageIndex: Int) {
         val chapter = handle.delegate as? ReaderChapter ?: return
         val page = chapter.pages?.getOrNull(pageIndex) ?: return
         chapter.pageLoader?.run {
@@ -106,7 +106,7 @@ internal class MangaPreviews(
         }
     }
 
-    fun release(handle: EntryPreviewHandle) {
+    override fun release(handle: EntryPreviewHandle) {
         (handle.delegate as? ReaderChapter)?.unref()
     }
 }
