@@ -382,9 +382,7 @@ fun EntryScreen(
                     target = state.continueTargetChapter,
                     readingMemberId = state.readingMemberId,
                     memberIds = state.memberIds,
-                    readMemberIds = state.readMemberIds,
                     memberNameById = state.memberNameById,
-                    memberTitleById = state.memberTitleById,
                 ),
             )
         },

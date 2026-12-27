@@ -1122,10 +1122,6 @@ class EntryViewModel(
             val canChooseMergeKind: Boolean
                 get() = memberIds.size > 1 && entry.canChooseMergeKind
 
-            /** The members with a chapter read, which a merge of parts has started. */
-            val readMemberIds: Set<Long>
-                get() = chapters.filter { it.chapter.read }.mapTo(hashSetOf()) { it.chapter.entryId }
-
             /** Each member's source, or its own title when every member comes from one source. */
             val memberNameById: Map<Long, String>
                 get() = memberIds.associateWith { memberSourceNameById[it] ?: memberTitleById[it].orEmpty() }

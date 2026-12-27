@@ -143,8 +143,8 @@ private enum class EntryContinueTargetPosition {
 }
 
 /**
- * Says where Continue's chapter comes from in a merge when it moves away from where reading was: in a versions merge,
- * the title that has it while the one being read doesn't; in a merge of parts, the next part it starts.
+ * Says where Continue's chapter comes from in a versions merge when that isn't where reading was: the title that has it
+ * while the one being read doesn't.
  */
 @Composable
 fun continueMergeNote(
@@ -155,31 +155,22 @@ fun continueMergeNote(
     target: EntryChapter?,
     readingMemberId: Long?,
     memberIds: List<Long>,
-    readMemberIds: Set<Long>,
     /** Each title's source, or its own title when they share one, which tells versions apart. */
     memberNameById: Map<Long, String>,
-    memberTitleById: Map<Long, String>,
 ): String? {
     val targetMember = target?.entryId ?: return null
-    if (memberIds.size <= 1) return null
-    return when (kind) {
-        MergeKind.VERSIONS -> {
-            val readingMember = readingMemberId ?: memberIds.first()
-            if (targetMember == readingMember) return null
-            val readingMemberHasIt = remember(chapters, target, readingMember) {
-                chapters.map(EntryChapterList.Item::chapter)
-                    .withAllVersionsOf(listOf(target), entry)
-                    .any { it.entryId == readingMember }
-            }
-            if (readingMemberHasIt) return null
-            stringResource(
-                MR.strings.merge_continue_other_version,
-                memberNameById[targetMember].orEmpty(),
-                memberNameById[readingMember].orEmpty(),
-            )
-        }
-        MergeKind.PARTS -> memberTitleById[targetMember]?.takeIf {
-            targetMember !in readMemberIds && readMemberIds.isNotEmpty()
-        }
+    if (kind != MergeKind.VERSIONS || memberIds.size <= 1) return null
+    val readingMember = readingMemberId ?: memberIds.first()
+    if (targetMember == readingMember) return null
+    val readingMemberHasIt = remember(chapters, target, readingMember) {
+        chapters.map(EntryChapterList.Item::chapter)
+            .withAllVersionsOf(listOf(target), entry)
+            .any { it.entryId == readingMember }
     }
+    if (readingMemberHasIt) return null
+    return stringResource(
+        MR.strings.merge_continue_other_version,
+        memberNameById[targetMember].orEmpty(),
+        memberNameById[readingMember].orEmpty(),
+    )
 }

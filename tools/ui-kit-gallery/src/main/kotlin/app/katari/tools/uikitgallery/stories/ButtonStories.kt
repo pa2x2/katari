@@ -249,6 +249,10 @@ internal val ButtonStories = listOf(
                 FloatingChip("12 new", MaterialSymbols.Rounded.ArrowUpward, {})
                 FloatingChip("12 new", MaterialSymbols.Rounded.ArrowUpward, {}, loading = true)
                 FloatingNote("From your tablet, 5 minutes ago", icon = MaterialSymbols.Rounded.Devices)
+                FloatingNote(
+                    "The Lighthouse Keeper's Daughter and the Town That Forgot the Sea, Part Two: The Long Winter " +
+                        "Before the Ships Came Back, With the Letters She Never Sent and the Map Nobody Could Read",
+                )
             }
         }
     },
