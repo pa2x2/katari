@@ -24,7 +24,10 @@ import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
+import app.katari.sync.client.setting.scope.SettingsArea
+import app.katari.sync.ui.choice.AreaSyncMark
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.tachiyomi.source.visualName
@@ -101,7 +104,11 @@ private fun SourceSettingsForm(
     }
 
     val header = @Composable {
-        SheetHeader(title = sourceName, subtitle = stringResource(MR.strings.source_settings))
+        SheetHeader(
+            title = sourceName,
+            subtitle = stringResource(MR.strings.source_settings),
+            titleSuffix = { AreaSyncMark(SettingsArea.EXTENSION_SETTINGS, TextRole.SheetTitle) },
+        )
     }
     val actions = @Composable {
         SheetActions(

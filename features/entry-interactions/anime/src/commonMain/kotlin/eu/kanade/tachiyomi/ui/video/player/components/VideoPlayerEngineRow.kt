@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.video.player.components
 import androidx.compose.runtime.Composable
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
+import app.katari.presentation.kit.list.TitleChoiceMark
+import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineSwitchReason
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
 import tachiyomi.domain.entry.model.PlayerEngineOverride
@@ -27,8 +29,10 @@ internal fun VideoPlayerEngineRow(
     onSelect: (PlayerEngineOverride?) -> Unit,
 ) {
     val reason = choice.autoReason?.takeIf { choice.override == null }
+    val title = stringResource(MR.strings.player)
     ChipsRow(
-        title = stringResource(MR.strings.player),
+        title = title,
+        titleSuffix = { TitleChoiceMark(title, TextRole.GroupLabel) },
         supportingText = when {
             reason != null -> stringResource(reason.line)
             !choice.mpvUsable -> stringResource(MR.strings.anime_player_engine_mpv_missing)

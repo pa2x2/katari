@@ -39,6 +39,8 @@ import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.data.StatsRecapNotifications
@@ -96,6 +98,7 @@ internal fun StatisticsLayoutEditor(
             SheetHeader(
                 title = stringResource(MR.strings.statistics_customize),
                 actions = { GuideButton(page = "statistics/") },
+                titleSuffix = { DataSyncMark(DataGroup.STATISTICS, TextRole.SheetTitle) },
             )
             RowList(
                 state = listState,

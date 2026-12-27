@@ -8,7 +8,11 @@ import androidx.compose.runtime.remember
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.sync.client.setting.scope.SettingsArea
+import app.katari.sync.ui.choice.AreaSyncMark
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -40,7 +44,12 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
         Scaffold(
             topBar = {
                 AppBar(
-                    title = sourceManager.getDisplayInfo(sourceId).visualName(),
+                    titleContent = {
+                        AppBarTitle(
+                            title = sourceManager.getDisplayInfo(sourceId).visualName(),
+                            titleSuffix = { AreaSyncMark(SettingsArea.EXTENSION_SETTINGS, TextRole.ScreenTitle) },
+                        )
+                    },
                     navigateUp = { if (!navigator.pop()) finishHost() },
                 )
             },

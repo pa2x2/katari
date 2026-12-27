@@ -208,6 +208,8 @@ internal fun VideoPlayerSettingsLayer(
             },
             onSelectPicture = viewModel::setPictureFraming,
             extraDim = host.brightness.takeIf { host.extraDimInSettings },
+            qualitySetting = host.preferences.preferredQualityHeight,
+            subtitleLookSetting = host.preferences.defaultSubtitlePosition,
             pictureEnhancement = {
                 VideoPlayerPictureEnhancementRows(
                     enhancement = host.pictureEnhancement,

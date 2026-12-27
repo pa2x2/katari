@@ -10,6 +10,8 @@ import app.katari.enhancement.api.user.UserUpscalerAdding
 import app.katari.enhancement.ui.preset.reason
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -33,6 +35,7 @@ internal fun userModelsGroup(
     val presets = catalog.presets.collectAsState().value.associateBy { it.id }
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.enhancement_your_upscalers),
+        titleSuffix = { DataSyncMark(DataGroup.UPSCALERS) },
         enabled = enabled,
         preferenceItems = models.mapNotNull { model ->
             val preset = presets[model.preset]?.takeIf { work.isInstance(it.work) } ?: return@mapNotNull null

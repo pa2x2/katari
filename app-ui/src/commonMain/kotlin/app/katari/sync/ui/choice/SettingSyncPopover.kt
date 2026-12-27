@@ -36,6 +36,7 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.firstsync.SettingsWinner
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.tachiyomi.ui.setting.LocalSettingsNavigator
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
@@ -86,10 +87,7 @@ private fun SettingSyncPopover(mark: SyncMark, anchor: PopoverAnchor, onDismissR
     val settingsNavigator = LocalSettingsNavigator.current
     // A reader or player in an activity of its own has no screens to open; there the popover keeps to the choice
     val navigator = LocalNavigator.current
-    val state = when (mark) {
-        is SettingSyncMark -> settingSyncState(mark.key, choices)
-        is MenuSyncMark -> menuSyncState(mark.menu, choices)
-    } ?: return
+    val state = syncMarkState(mark, choices) ?: return
     val close = {
         model.dismissQuestion()
         onDismissRequest()
@@ -129,15 +127,37 @@ private fun SettingSyncPopover(mark: SyncMark, anchor: PopoverAnchor, onDismissR
     }
 }
 
-private fun RowGroupScope.stateRows(state: SettingSyncState, mark: SyncMark, model: WhatSyncsViewModel) {
+private fun RowGroupScope.stateRows(state: SyncMarkState, mark: SyncMark, model: WhatSyncsViewModel) {
     when (state) {
-        is SettingSyncState.Switch -> row {
+        is DataSyncState -> {
+            row {
+                ToggleRow(
+                    title = stringResource(MR.strings.sync_menu_switch, state.group.title()),
+                    subtitle = syncedSummary(state.on),
+                    checked = state.on,
+                    onCheckedChange = { model.syncData(state.group, it) },
+                )
+            }
+            state.group.summaryRes?.let(::noteRow)
+        }
+        is AreaSyncState -> row {
             ToggleRow(
-                title = stringResource(MR.strings.sync_setting_switch),
-                subtitle = state.summary(),
+                title = stringResource(MR.strings.sync_menu_switch, state.area.settingsTitle()),
+                subtitle = syncedSummary(state.on),
                 checked = state.on,
-                onCheckedChange = { model.syncSetting(state.key, mark.title, it) },
+                onCheckedChange = { model.syncArea(state.area, it) },
             )
+        }
+        is SettingSyncState.Switch -> {
+            row {
+                ToggleRow(
+                    title = stringResource(MR.strings.sync_setting_switch),
+                    subtitle = state.summary(),
+                    checked = state.on,
+                    onCheckedChange = { model.syncSetting(state.key, mark.title, it) },
+                )
+            }
+            if (mark.isOfTitle) noteRow(MR.strings.sync_setting_title_value_note)
         }
         is SettingSyncState.Menu -> {
             row {
@@ -148,7 +168,9 @@ private fun RowGroupScope.stateRows(state: SettingSyncState, mark: SyncMark, mod
                     onCheckedChange = { model.syncMenu(state.menu, it) },
                 )
             }
-            row { InfoRow(stringResource(MR.strings.sync_setting_menu_note), showIcon = false) }
+            noteRow(
+                if (mark.isOfTitle) MR.strings.sync_setting_title_value_note else MR.strings.sync_setting_menu_note,
+            )
         }
         is SettingSyncState.AreaOff -> {
             row {
@@ -183,21 +205,28 @@ private fun RowGroupScope.stateRows(state: SettingSyncState, mark: SyncMark, mod
     }
 }
 
-private fun SettingsAgain.isAbout(state: SettingSyncState): Boolean = when (this) {
+private val SyncMark.isOfTitle: Boolean get() = this is SettingSyncMark && ofTitle
+
+private fun RowGroupScope.noteRow(note: StringResource) {
+    row { InfoRow(stringResource(note), showIcon = false) }
+}
+
+private fun SettingsAgain.isAbout(state: SyncMarkState): Boolean = when (this) {
     is SettingsAgain.Setting -> state is SettingSyncState.Switch && state.key == key
-    is SettingsAgain.Area -> state is SettingSyncState.AreaOff && state.area == area
+    is SettingsAgain.Area ->
+        (state is SettingSyncState.AreaOff && state.area == area) || (state is AreaSyncState && state.area == area)
     is SettingsAgain.Menu -> state is SettingSyncState.Menu && state.menu == menu
 }
 
 /** The page listing the rest of the setting's area, where it has one, or else What syncs. */
 @Composable
-private fun PageLink(state: SettingSyncState, open: (Screen) -> Unit) {
+private fun PageLink(state: SyncMarkState, open: (Screen) -> Unit) {
     val area = when (state) {
         is SettingSyncState.Switch -> state.area
         is SettingSyncState.Menu -> state.area
         is SettingSyncState.AreaOff -> state.area
         is SettingSyncState.DeviceOnly -> state.area
-        is SettingSyncState.WithData -> null
+        is SettingSyncState.WithData, is DataSyncState, is AreaSyncState -> null
     }?.takeIf { it.hasPage }
     if (area != null) {
         SettingsRow(
