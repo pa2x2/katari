@@ -130,11 +130,11 @@ class LocalFileDownloads(
     }
 
     /** The folder in the storage here for what lies at [path] of [title], made where there is none. */
-    private fun folderFor(title: LocalTitleKey, path: String): StorageFile {
+    private suspend fun folderFor(title: LocalTitleKey, path: String): StorageFile = locks.withFolderLock {
         val folders = listOf(title.folder) + namesInPath(path).dropLast(1)
         val titles = storage.getLocalSourceDirectory(title.type)
             ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
-        return folders.fold(titles) { folder, name ->
+        folders.fold(titles) { folder, name ->
             folder.findFile(name)?.takeIf { it.isDirectory } ?: folder.makeFolder(name)
         }
     }

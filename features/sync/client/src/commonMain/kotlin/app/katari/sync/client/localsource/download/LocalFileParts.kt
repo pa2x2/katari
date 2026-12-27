@@ -57,7 +57,7 @@ class LocalFileParts(
         onProgress: (Long) -> Unit,
     ): StorageFile = withContext(Dispatchers.IO) {
         val before = handler.awaitOneOrNull { sync_local_sourceQueries.part(title.type, title.folder, file.path) }
-        if (before != null && before.sha256 != file.sha256) deletePart(before.sha256, folder)
+        if (before != null && before.sha256 != file.sha256) deletePart(file.path, before.sha256, folder)
         handler.await {
             sync_local_sourceQueries.putPart(
                 type = title.type,
@@ -89,7 +89,7 @@ class LocalFileParts(
     /** Forgets what came of the file at [path] in [folder], which nothing waits for any more. */
     internal suspend fun forget(title: LocalTitleId, path: String, folder: StorageFile) {
         val part = handler.awaitOneOrNull { sync_local_sourceQueries.part(title.type, title.folder, path) } ?: return
-        withContext(Dispatchers.IO) { deletePart(part.sha256, folder) }
+        withContext(Dispatchers.IO) { deletePart(path, part.sha256, folder) }
         handler.await { sync_local_sourceQueries.forgetPart(title.type, title.folder, path) }
     }
 
@@ -106,7 +106,7 @@ class LocalFileParts(
             val folder = fileSystem.getTitleDirectory(type, part.folder)?.let { directory ->
                 if ('/' in part.path) fileSystem.findFile(directory, part.path.substringBeforeLast('/')) else directory
             }
-            if (folder != null) deletePart(part.sha256, folder)
+            if (folder != null) deletePart(part.path, part.sha256, folder)
             handler.await { sync_local_sourceQueries.forgetPart(part.type, part.folder, part.path) }
         }
     }
@@ -122,9 +122,9 @@ class LocalFileParts(
 
     private suspend fun bringFolder(file: FileRow, folder: StorageFile, onProgress: (Long) -> Unit): StorageFile {
         requireSpace(folder, file.size)
-        val pack = packOf(file.sha256).also { it.parentFile?.mkdirs() }
+        val pack = packOf(file.path, file.sha256).also { it.parentFile?.mkdirs() }
         load(file, CachedDownload(pack.asDownloadTarget()), onProgress) { contentOf(pack) }
-        val name = partName(file.sha256)
+        val name = partName(file.path, file.sha256)
         folder.findFile(name)?.delete()
         val part = folder.createDirectory(name) ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
         withContext(Dispatchers.IO) {
@@ -167,7 +167,8 @@ class LocalFileParts(
     }
 
     private fun partIn(folder: StorageFile, file: FileRow): StorageFile =
-        folder.createFile(partName(file.sha256)) ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
+        folder.createFile(partName(file.path, file.sha256))
+            ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
 
     private fun requireSpace(folder: StorageFile, bytes: Long) {
         val available = folder.availableBytes()
@@ -176,15 +177,18 @@ class LocalFileParts(
         }
     }
 
-    private fun deletePart(sha256: String, folder: StorageFile) {
-        folder.findFile(partName(sha256))?.delete()
-        packOf(sha256).delete()
+    private fun deletePart(path: String, sha256: String, folder: StorageFile) {
+        folder.findFile(partName(path, sha256))?.delete()
+        packOf(path, sha256).delete()
     }
 
-    private fun packOf(sha256: String) = File(contents.packs, "$sha256.part")
+    private fun packOf(path: String, sha256: String) = File(contents.packs, "${partId(path, sha256)}.part")
 
     // Begins as the files systems leave beside others, which are no part of a title
-    private fun partName(sha256: String) = "._${sha256.take(16)}.part"
+    private fun partName(path: String, sha256: String) = "._${partId(path, sha256).take(16)}.part"
+
+    /** Of the path too, as two files with the same content may be on their way at once. */
+    private fun partId(path: String, sha256: String) = contentOf("$path\n$sha256".byteInputStream()).sha256
 
     private fun now() = Clock.System.now().toEpochMilliseconds()
 

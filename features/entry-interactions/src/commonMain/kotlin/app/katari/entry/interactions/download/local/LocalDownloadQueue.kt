@@ -30,6 +30,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
 import tachiyomi.source.local.download.LocalChapterDownloads
 import tachiyomi.source.local.server.FilePlace
@@ -215,6 +217,7 @@ internal class LocalDownloadQueue(
         }
         null
     } catch (e: ServerFileException) {
+        logcat(LogPriority.WARN, e) { "A chapter of a local title couldn't be downloaded" }
         LocalDownload.State.Failed(
             EntryDownloadFailure.Known(e.problem.message),
             wasServerAway = e.problem == ServerFileProblem.SERVER_UNREACHABLE,
