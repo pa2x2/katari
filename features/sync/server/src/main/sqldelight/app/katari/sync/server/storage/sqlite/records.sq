@@ -75,7 +75,7 @@ ORDER BY sequence
 LIMIT :limit;
 
 liveOfKind:
-SELECT record_key, kind_version, payload
+SELECT record_key, kind, kind_version, payload
 FROM records
 WHERE account_id = :accountId
     AND kind = :kind
@@ -85,6 +85,24 @@ WHERE account_id = :accountId
     )
     AND is_deleted = 0
 ORDER BY sequence;
+
+liveInGroup:
+SELECT record_key, kind, kind_version, payload
+FROM records
+WHERE account_id = :accountId AND record_group = :recordGroup AND record_group != '' AND is_deleted = 0
+ORDER BY sequence;
+
+groupsOfKind:
+SELECT DISTINCT record_group
+FROM records
+WHERE account_id = :accountId
+    AND kind = :kind
+    AND kind IN (
+        'local.title', 'local.file', 'local.holding', 'local.library-request', 'device.sync-choices', 'profile',
+        'category'
+    )
+    AND is_deleted = 0
+    AND record_group != '';
 
 liveTotals:
 SELECT count(*) AS records, coalesce(sum(length(payload)), 0) AS bytes

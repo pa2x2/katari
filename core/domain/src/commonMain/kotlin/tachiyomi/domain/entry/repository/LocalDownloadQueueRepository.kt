@@ -1,6 +1,6 @@
 package tachiyomi.domain.entry.repository
 
-import eu.kanade.tachiyomi.source.entry.EntryType
+import app.katari.localtitle.LocalTitleKey
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.QueuedLocalDownload
 
@@ -14,14 +14,14 @@ interface LocalDownloadQueueRepository {
     suspend fun delete(chapterIds: Collection<Long>)
 
     /**
-     * The chapters of the local title of [type] in [folder] in the order they are read, those of an entry in a library
-     * first: each profile that has the title has them all.
+     * The chapters of [title] in the order they are read, those of an entry in a library first: each profile that has
+     * the title has them all.
      */
-    suspend fun getChaptersOf(type: EntryType, folder: String): List<QueuedLocalDownload>
+    suspend fun getChaptersOf(title: LocalTitleKey): List<QueuedLocalDownload>
 
     /**
-     * How many chapters each local title has, those of its entries in every profile together, by its type and folder;
-     * emitted again as they change.
+     * The id of the chapter each local title got last, whichever profile's entry of it is meant; emitted again as one
+     * gets another.
      */
-    fun subscribeChapterCounts(): Flow<Map<Pair<EntryType, String>, Long>>
+    fun subscribeNewestChapters(): Flow<Map<LocalTitleKey, Long>>
 }

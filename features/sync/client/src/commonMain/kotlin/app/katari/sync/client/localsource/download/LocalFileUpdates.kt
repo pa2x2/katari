@@ -1,9 +1,16 @@
 package app.katari.sync.client.localsource.download
 
+import app.katari.localtitle.LocalTitleKey
+import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.kind.localtitle.key
+import app.katari.sync.client.localsource.workOn
+import app.katari.sync.client.run.SyncOutcome
+import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import logcat.LogPriority
@@ -12,6 +19,9 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.server.ServerFileException
+import tachiyomi.source.local.server.ServerFileProblem
+import tachiyomi.source.local.server.ServerTitleFile
+import kotlin.concurrent.Volatile
 
 /**
  * Brings the files here that another device changed to what they are now, on networks files may use freely, and those
@@ -26,7 +36,15 @@ class LocalFileUpdates(
     private val parts: LocalFileParts,
     private val places: LocalTitlePlaces,
     private val rule: FileTransferRule,
+    private val runs: SyncRuns,
 ) {
+    /** Whether something didn't come for want of the server. */
+    @Volatile
+    private var waitsForServer = false
+
+    /** The files each kept title lacked when those in no chapter had all come. */
+    private val outsideCame = HashMap<LocalTitleKey, LackedFiles>()
+
     /** Goes on until cancelled. */
     suspend fun follow() {
         parts.forgetOld()
@@ -35,8 +53,13 @@ class LocalFileUpdates(
             handler.subscribeToList { sync_local_sourceQueries.newFiles() },
             places.missingOfKept,
             rule.allowsLocalTitles(),
+            runs.ends.filter { it == SyncOutcome.SYNCED && waitsForServer },
         )
-        workOn(news) { bringChanged() and bringNew() and bringOutsideChapters() }
+        workOn(news) {
+            waitsForServer = false
+            // Not `&&`: what failed in one is no reason to leave the others for later
+            bringChanged() and bringNew() and bringOutsideChapters()
+        }
     }
 
     /** Returns false when some have to be tried again. */
@@ -56,10 +79,10 @@ class LocalFileUpdates(
         val newFiles = handler.awaitList { sync_local_sourceQueries.newFiles() }
         newFiles.groupBy { LocalTitleId(it.type, it.folder).key }.forEach { (title, files) ->
             if (title == null) return@forEach
-            val beside = chapterFiles.value.missingBesideChapters(title).mapTo(HashSet()) { it.path }
+            val beside = filesOf { missingBesideChapters(title) }?.mapTo(HashSet()) { it.path }
             files.forEach { file ->
                 if (!rule.allowsLocalTitlesNow()) return true
-                if (file.path !in beside || comes { downloads.download(title, file.path) {} }) {
+                if (beside != null && (file.path !in beside || comes { downloads.download(title, file.path) {} })) {
                     handler.await { sync_local_sourceQueries.lookedAtNew(file.record_key) }
                 } else {
                     allCame = false
@@ -73,13 +96,33 @@ class LocalFileUpdates(
     private suspend fun bringOutsideChapters(): Boolean {
         var allCame = true
         places.missingOfKept.first().forEach { (title, missing) ->
-            chapterFiles.value.missingOutsideChapters(title).filter { it.path in missing }.forEach { file ->
+            val lacked = LackedFiles(missing, details = places.titles[title]?.addressOf(LocalTitleDetailsFile.NAME))
+            // Each chapter that comes is news, and every title would be read again for it
+            if (outsideCame[title]?.covers(lacked) == true) return@forEach
+            val outside = filesOf { missingOutsideChapters(title) }
+            var titleCame = outside != null
+            outside.orEmpty().filter { it.path in missing }.forEach { file ->
                 if (!rule.allowsLocalTitlesNow()) return true
                 val came = comes { downloads.download(title, file.path) {} }
-                allCame = allCame && came
+                titleCame = titleCame && came
             }
+            if (titleCame) outsideCame[title] = lacked
+            allCame = allCame && titleCame
         }
         return allCame
+    }
+
+    /** What [find] finds; null while what a title's files make up can't be read, as with a mistake in its details.json. */
+    private suspend fun filesOf(
+        find: suspend LocalChapterFiles.() -> List<ServerTitleFile>,
+    ): List<ServerTitleFile>? = try {
+        chapterFiles.value.find()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // The title's own page tells what is wrong
+        logcat(LogPriority.WARN, e) { "Can't tell which files of a local title go with its chapters" }
+        null
     }
 
     private suspend fun comes(bring: suspend () -> Unit): Boolean = try {
@@ -87,6 +130,13 @@ class LocalFileUpdates(
         true
     } catch (e: ServerFileException) {
         logcat(LogPriority.WARN, e) { "A file of a local title didn't come" }
+        if (e.problem == ServerFileProblem.SERVER_UNREACHABLE) waitsForServer = true
         false
     }
+}
+
+/** What a title lacks here, and where its details.json is loaded from, which says what its chapters are. */
+private class LackedFiles(private val paths: Set<String>, private val details: String?) {
+    /** Whether whoever looked at these files has no reason to look at [later] ones. */
+    fun covers(later: LackedFiles): Boolean = details == later.details && paths.containsAll(later.paths)
 }

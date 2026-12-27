@@ -6,6 +6,7 @@ import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
@@ -22,6 +23,9 @@ internal interface LocalWrites {
     val settings: SettingWrites
     val profileDeletion: LocalProfileDeletion
     val migrationRules: MigrationCarryRules
+
+    /** This device, as its account knows it. */
+    val device: DeviceId
 
     /** The profile open on this device, which sync never deletes from under the person. */
     val activeProfileId: Long

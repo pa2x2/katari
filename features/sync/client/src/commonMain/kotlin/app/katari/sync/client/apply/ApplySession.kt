@@ -72,7 +72,7 @@ internal class ApplySession(
     override val migrationRules: MigrationCarryRules,
     override val activeProfileId: Long,
     private val parts: OffParts,
-    private val device: DeviceId,
+    override val device: DeviceId,
     private val appVersion: String,
     private val failing: Map<String, FailedStage>,
     private val settingReads: SettingReads,

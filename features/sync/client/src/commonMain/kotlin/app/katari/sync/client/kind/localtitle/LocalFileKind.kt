@@ -75,6 +75,7 @@ object LocalFileKind : SyncedKind<LocalFilePayload>(LocalTitleRecords.FILE, Abse
             heardAt = Clock.System.now().toEpochMilliseconds(),
         )
         queries.keepAfterAll(title.type, title.folder, payload.path)
+        if (before == null) queries.disagreeOnOwn(title.type, title.folder, payload.path, content.file.sha256)
         writes.takeInEntriesOf(title, cause = key)
         if (!isUnchanged) writes.localTitleChanged(title, newFile = payload.path.takeIf { before == null })
         return ApplyOutcome.Applied(null)

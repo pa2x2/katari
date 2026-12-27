@@ -1,7 +1,7 @@
 package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.server.account.AccountSummary
-import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.PageSection
@@ -32,8 +32,7 @@ import kotlinx.html.ul
 /** What the page of the account's local source shows. */
 internal class LocalSourceContent(
     val account: AccountSummary,
-    val titles: List<StoredLocalTitle>,
-    /** Those that take titles. */
+    val titles: List<ListedLocalTitle>,
     val devices: List<LocalSourceDevice>,
     /** Null for someone who can't import any. */
     val imports: ImportsSummary?,
@@ -71,7 +70,7 @@ internal suspend fun ApplicationCall.respondLocalSource(content: LocalSourceCont
     }
 }
 
-private fun UL.titleRow(title: StoredLocalTitle, devices: List<LocalSourceDevice>, formToken: String) {
+private fun UL.titleRow(title: ListedLocalTitle, devices: List<LocalSourceDevice>, formToken: String) {
     li {
         span("cover") {
             attributes["aria-hidden"] = "true"
@@ -85,7 +84,7 @@ private fun UL.titleRow(title: StoredLocalTitle, devices: List<LocalSourceDevice
             p("sub") { +titleSummary(title) }
         }
         p("sub title-devices") {
-            +devices.filter { it.hasInLibrary(title) }.joinToString { it.linked.description.name }
+            +devices.filter { it.takesTitles && it.hasInLibrary(title) }.joinToString { it.linked.description.name }
                 .ifEmpty { "Not added yet" }
         }
         titleMenu(title, devices, formToken)
@@ -93,7 +92,7 @@ private fun UL.titleRow(title: StoredLocalTitle, devices: List<LocalSourceDevice
 }
 
 /** What can be done with [title], under the button at the end of its row. */
-private fun FlowContent.titleMenu(title: StoredLocalTitle, devices: List<LocalSourceDevice>, formToken: String) {
+private fun FlowContent.titleMenu(title: ListedLocalTitle, devices: List<LocalSourceDevice>, formToken: String) {
     rowMenu("More for ${title.name}") {
         linkButton("Edit", localTitlePath(title.key), ButtonStyle.Text)
         deleteTitleOpener(title)

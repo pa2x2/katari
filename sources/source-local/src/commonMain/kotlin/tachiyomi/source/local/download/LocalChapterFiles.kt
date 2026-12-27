@@ -1,11 +1,14 @@
 package tachiyomi.source.local.download
 
+import app.katari.localtitle.LocalTitleKey
 import eu.kanade.tachiyomi.source.entry.EntryType
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.ServerTitleFile
 
 /** Knows which files a chapter of a local title is made of. */
 interface LocalChapterFiles {
+    /** Whether the own file of the chapter of a title of [type] at [chapterUrl] isn't here, though the server has it. */
+    suspend fun isMissing(type: EntryType, chapterUrl: String): Boolean
+
     /** What isn't here of the chapter of a title of [type] at [chapterUrl]; null when nothing the server has is missing. */
     suspend fun missingFiles(type: EntryType, chapterUrl: String): MissingChapterFiles?
 

@@ -45,12 +45,10 @@ internal class LocalAnime(
             ?.stored
             ?: throw Exception(localize(MR.strings.local_episode_missing).format(path))
 
-        val listed = detailsReader.read(title)?.chapters?.find { it.file == path }
-        val folder = title.folder.findFolderOf(path)?.stored
-        val subtitles = listed?.subtitles?.let { listedTracks(title, it, ::isSubtitleFile) }
-            ?: folder?.let { findTracks(it, video.name, ::isSubtitleFile) }.orEmpty()
-        val audioTracks = listed?.audio?.let { listedTracks(title, it, ::isAudioFile) }
-            ?: folder?.let { findTracks(it, video.name, ::isAudioFile) }.orEmpty()
+        val details = detailsReader.read(title)
+        val listed = details?.chapters?.find { it.file == path }
+        val subtitles = tracks(title, details, path, listed?.subtitles, ::isSubtitleFile)
+        val audioTracks = tracks(title, details, path, listed?.audio, ::isAudioFile)
         val stream = VideoStream(
             request = VideoRequest(video.file.uri),
             label = localize(MR.strings.local_source),
@@ -90,6 +88,24 @@ internal class LocalAnime(
             .filter { TrackLabel.of(it, path) != null }
         val tracks = listed?.subtitles.orEmpty() + listed?.audio.orEmpty()
         return super.companionsOf(path, listed, files) + named + tracks.map { it.file }
+    }
+
+    /**
+     * The tracks of the episode at [path] that are here, with those of the files named after it that the title's
+     * [details] show beside the [listed] ones; that is null where they list none.
+     */
+    private fun tracks(
+        title: LocalTitle,
+        details: LocalTitleDetails?,
+        path: String,
+        listed: List<LocalTitleDetails.Track>?,
+        isTrack: (String) -> Boolean,
+    ): List<VideoTrack<StoredTitleFile>> {
+        val folder = title.folder.findFolderOf(path)?.stored
+        val named = folder?.let { findTracks(it, path.substringAfterLast('/'), isTrack) }.orEmpty()
+            .associateBy { path.replaceAfterLast('/', it.file.name, missingDelimiterValue = it.file.name) }
+        val shown = (details ?: LocalTitleDetails()).shownBeside(listed?.map { it.file }, named.keys.asSequence())
+        return listed?.let { listedTracks(title, it, isTrack) }.orEmpty() + shown.map(named::getValue)
     }
 
     /** The [tracks] that are here: those only the server has come with the episode's video. */

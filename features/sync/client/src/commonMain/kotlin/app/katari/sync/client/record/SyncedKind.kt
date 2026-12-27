@@ -28,12 +28,14 @@ abstract class SyncedKind<P : Any>(
     serializer: KSerializer<P>,
     /** What a record becomes once its local row is gone. */
     val absence: Absence,
-) : RecordFormat<P>(name, version, serializer) {
+    oldestReadableVersion: Int = version,
+    groupOf: (P) -> String? = { null },
+) : RecordFormat<P>(name, version, serializer, oldestReadableVersion, groupOf) {
     /** For a kind the server reads as well. */
     constructor(
         format: RecordFormat<P>,
         absence: Absence,
-    ) : this(format.name, format.version, format.serializer, absence)
+    ) : this(format.name, format.version, format.serializer, absence, format.oldestReadableVersion, format.groupOf)
 
     internal abstract val capture: List<CaptureTrigger>
 
@@ -105,6 +107,12 @@ abstract class SyncedKind<P : Any>(
     /** The entry a record of this kind belongs to, so records of an entry another one replaced follow it there. */
     internal open fun entryKeyOf(payload: P): String? = null
 
+    /**
+     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to; null for any
+     * other. Without it such a record would sync whatever this device chose for its entry's part of the account.
+     */
+    internal open fun wholeOf(payload: P): RecordOfKind<*>? = null
+
     /** The data group whose switch this kind follows; null for one that always syncs, or follows something else. */
     internal open val dataGroup: DataGroup? = null
 
@@ -154,3 +162,6 @@ abstract class SyncedKind<P : Any>(
 
 /** The record [key] as stored, with its [payload]. */
 class HeldRecord<P : Any>(val key: String, val payload: P)
+
+/** The record [key], one of [kind]. */
+internal class RecordOfKind<P : Any>(val kind: SyncedKind<P>, val key: String)

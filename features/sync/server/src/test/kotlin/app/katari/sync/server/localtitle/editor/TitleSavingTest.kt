@@ -4,9 +4,11 @@ import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileCategory
+import app.katari.sync.records.RecordFormat
 import app.katari.sync.records.localtitle.LibraryRequest
 import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
+import app.katari.sync.records.localtitle.LocalTitlePayload
 import app.katari.sync.records.localtitle.LocalTitleRecords
 import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.SyncedFile
@@ -47,6 +49,55 @@ class TitleSavingTest {
 
             server.save(account, changes(overOthers = true)) shouldBe SaveOutcome.Saved
             server.title(account).details?.author shouldBe "Page again"
+        }
+    }
+
+    @Test
+    fun `the notes a person made in details json stay when the title is saved`(@TempDir dataDirectory: Path) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            val opened = server.title(account)
+            val written = """{"_from": "a friend", "chapters": [{"file": "Episode 1.mkv", "_seen": "in 2019"}]}"""
+            server.device(account).pushDetails(opened, written)
+
+            val chapters = listOf(LocalTitleDetails.Chapter(file = "Episode 1.mkv", name = "Pilot"))
+            val details = LocalTitleDetails(author = "Page again", chapters = chapters)
+            server.save(account, TitleChanges(opened.key, opened.type, details, overOthers = true)) shouldBe
+                SaveOutcome.Saved
+
+            val saved = server.title(account)
+            saved.details shouldBe details
+            saved.detailsFile?.text?.let { Regex("_from|a friend|_seen|in 2019").findAll(it).count() } shouldBe 4
+        }
+    }
+
+    @Test
+    fun `an episode a device adds is shown beside those the page listed without it`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            val opened = server.title(account)
+            val content = LocalFileContent(SyncedFile("e".repeat(64), size = 5), modifiedAt = 0)
+            val added = "Episode 2.mkv"
+            server.device(account).push(opened, LocalTitleRecords.FILE, LocalTitleRecords.fileKey(opened.id, added)) {
+                LocalFilePayload(opened.id.type, opened.id.folder, added, Stamped(content, it))
+            }
+
+            val pilot = LocalTitleDetails.Chapter("Episode 1.mkv", name = "Pilot")
+            val listed = LocalTitleDetails(chapters = listOf(pilot), leftOut = emptyList())
+            val changes = TitleChanges(
+                key = opened.key,
+                type = opened.type,
+                details = listed,
+                detailsBefore = opened.detailsFile?.file?.sha256,
+            )
+            server.save(account, changes) shouldBe SaveOutcome.Saved
+
+            server.title(account).details?.chapters shouldBe listOf(pilot)
+            server.title(account).chapterCount shouldBe 2
         }
     }
 
@@ -111,6 +162,29 @@ class TitleSavingTest {
         }
     }
 
+    @Test
+    fun `what a newer app found inside a title's files stays when the title is saved here`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val device = server.device(account)
+            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            val opened = server.title(account)
+            val found = """{"artist":"Inside","status":"paused","rating":5}"""
+            device.push(opened, LocalTitleRecords.TITLE, LocalTitleRecords.titleKey(opened.id)) { at ->
+                LocalTitlePayload(opened.id.type, opened.id.folder, Stamped(null, at), Stamped(found, at))
+            }
+            server.title(account).inside?.artist shouldBe "Inside"
+
+            val details = LocalTitleDetails(title = "Show", author = "Page again")
+            val changes = TitleChanges(opened.key, opened.type, details, overOthers = true)
+            server.save(account, changes) shouldBe SaveOutcome.Saved
+
+            server.title(account).insideText shouldBe found
+        }
+    }
+
     private fun show(author: String, episode: NewFile, library: List<LibraryChange> = emptyList()) = TitleChanges(
         type = EntryType.ANIME,
         details = LocalTitleDetails(title = "Show", author = author),
@@ -126,21 +200,27 @@ class TitleSavingTest {
 
     private fun TestServer.save(account: Long, changes: TitleChanges) = services.titleSaving.save(account, changes)
 
-    private fun TestServer.title(account: Long): StoredLocalTitle = services.localTitles.list(account).single()
+    private fun TestServer.title(account: Long): StoredLocalTitle =
+        services.localTitles.let { checkNotNull(it.find(account, it.list(account).single().key)) }
 
     private fun TestServer.LinkedTestDevice.pushDetails(title: StoredLocalTitle, text: String) {
         val key = LocalTitleRecords.fileKey(title.id, LocalTitleDetailsFile.NAME)
-        val page = pull(after = 0).shouldBeInstanceOf<PullOutcome.Page>().page
         val content = LocalFileContent(SyncedFile("d".repeat(64), text.length.toLong()), modifiedAt = 0, text = text)
+        push(title, LocalTitleRecords.FILE, key) { at ->
+            LocalFilePayload(title.id.type, title.id.folder, LocalTitleDetailsFile.NAME, Stamped(content, at))
+        }
+    }
+
+    /** Pushes a record of [title] as this device changed it after the page saved it. */
+    private fun <P : Any> TestServer.LinkedTestDevice.push(
+        title: StoredLocalTitle,
+        format: RecordFormat<P>,
+        key: String,
+        change: (HybridTimestamp) -> P,
+    ) {
+        val page = pull(after = 0).shouldBeInstanceOf<PullOutcome.Page>().page
         val at = HybridTimestamp(title.detailsFile!!.modifiedAt + 1, counter = 0, device = device.id)
-        push(
-            record(key, basedOn = page.records.first { it.record.key == key }.sequence).copy(
-                kind = LocalTitleRecords.FILE.name,
-                payload = LocalTitleRecords.FILE.encode(
-                    LocalFilePayload(title.id.type, title.id.folder, LocalTitleDetailsFile.NAME, Stamped(content, at)),
-                    previous = null,
-                ),
-            ),
-        )
+        val basedOn = page.records.find { it.record.key == key }?.sequence ?: 0
+        push(record(format, key, change(at), basedOn))
     }
 }

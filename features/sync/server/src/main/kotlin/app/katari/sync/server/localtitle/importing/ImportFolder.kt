@@ -34,7 +34,7 @@ class ImportFolder(val path: Path) {
         .sortedWith { a, b -> a.name.compareToCaseInsensitiveNaturalOrder(b.name) }
 
     private fun Path.folders(): List<Path> =
-        listDirectoryEntries().filter { it.isDirectory() && !isLeftOut(it.name) }
+        listDirectoryEntries().filter { it.isDirectory() && !isHiddenFile(it.name) && !isSystemFile(it.name) }
 }
 
 /** The folder of a title. */
@@ -47,12 +47,15 @@ internal class ImportableFolder(
 ) {
     val name: String = folder.name.normalized()
 
-    /** Everything that is in it, as a device sends what is in a title's folder. */
+    /**
+     * Everything that is in it, as a device sends what is in a title's folder: hidden folders too, which hold pictures
+     * that aren't chapters.
+     */
     fun files(): List<FolderFile> {
         val files = ArrayList<FolderFile>()
         folder.visitFileTree(followLinks = true) {
             onPreVisitDirectory { directory, _ ->
-                if (directory != folder && isLeftOut(directory.name)) {
+                if (directory != folder && isSystemFile(directory.name)) {
                     FileVisitResult.SKIP_SUBTREE
                 } else {
                     FileVisitResult.CONTINUE
@@ -62,7 +65,7 @@ internal class ImportableFolder(
                 val names = folder.relativize(file).map { it.name }
                 if (attributes.isRegularFile &&
                     attributes.size() > 0 &&
-                    !isLeftOut(file.name) &&
+                    !isSystemFile(file.name) &&
                     names.all(::isPlainFileName)
                 ) {
                     val path = names.joinToString("/").normalized()
@@ -90,5 +93,3 @@ internal class FolderFile(
     /** Epoch milliseconds. */
     val modifiedAt: Long,
 )
-
-private fun isLeftOut(fileName: String) = isHiddenFile(fileName) || isSystemFile(fileName)

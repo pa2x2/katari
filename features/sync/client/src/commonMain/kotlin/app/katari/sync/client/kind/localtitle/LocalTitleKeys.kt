@@ -1,9 +1,9 @@
 package app.katari.sync.client.kind.localtitle
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.domain.source.identity.SourceIdScheme
-import tachiyomi.source.local.server.LocalTitleKey
 
 /** The local source as records of its entries name it. */
 internal val LOCAL_SOURCE_REFERENCE = SourceReference(SourceIdScheme.LOCAL.key, 0)

@@ -1,13 +1,14 @@
 package tachiyomi.source.local.title
 
 import app.katari.core.common.chapter.chapterVolume
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.ChapterFinder
 import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.chapter.ChapterPlace
+import app.katari.localtitle.chapter.FoundChapter
 import app.katari.localtitle.chapter.chapterAddress
 import app.katari.localtitle.chapter.chapterName
-import app.katari.localtitle.chapter.chapterPlace
 import app.katari.localtitle.details.LocalTitleDetails
-import app.katari.localtitle.file.isChapterFile
 import app.katari.localtitle.file.isSystemFile
 import app.katari.localtitle.file.titlesFolder
 import dev.icerock.moko.resources.StringResource
@@ -33,14 +34,11 @@ import tachiyomi.i18n.*
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.details.LocalTitleDetailsReader
-import tachiyomi.source.local.download.LocalChapterFiles
-import tachiyomi.source.local.download.MissingChapterFiles
+import tachiyomi.source.local.download.TitleFilesByChapter
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.metadata.copyFromDetails
 import tachiyomi.source.local.metadata.copyFromInside
-import tachiyomi.source.local.server.LocalTitleKey
-import tachiyomi.source.local.server.ServerTitle
 import tachiyomi.source.local.server.ServerTitleFile
 import tachiyomi.source.local.server.ServerTitles
 import java.io.File
@@ -51,7 +49,7 @@ private const val FILES_READ_AT_ONCE = 4
  * Reads the local source's titles of one [type], each a folder in the type's own folder named by the title's URL, or one
  * on the [server], whose files are listed like those here.
  *
- * A title's chapters are those its `details.json` lists, in that order, or else those [ChapterFinder] finds by name.
+ * A title's chapters are those [ChapterFinder] finds, by what its `details.json` lists and the names of its files.
  */
 internal abstract class LocalTitles(
     val type: EntryType,
@@ -139,8 +137,13 @@ internal abstract class LocalTitles(
     suspend fun getChapters(entry: LocalEntryMetadata): LocalChapterList = withIOContext {
         val title = find(entry.url)
         if (title.directory == null && title.server?.lacksFilesOfHere != false) throw folderMissing(entry.url)
-        val files = detailsReader.read(title)?.chapters?.mapNotNull { listedChapter(title, it) }
-            ?: foundChapters(entry.url, title)
+        val files = chapterFinder.findAll(
+            entry.url,
+            title.folder,
+            detailsReader.read(title),
+            listed = { listedChapter(title, it) },
+            found = { foundChapter(title, it) },
+        ).filterNotNull()
         // Storage that goes away while it is read lists nothing as well
         if (title.directory != null && title.directory.listFiles() == null) throw folderMissing(entry.url)
         val chapters = files.map { async(readingDispatcher) { readChapter(entry.url, title, it) } }.awaitAll()
@@ -198,81 +201,22 @@ internal abstract class LocalTitles(
         )
     }
 
-    /** What isn't here of the chapter at [chapterUrl], as [LocalChapterFiles] gives it. */
-    suspend fun missingFiles(chapterUrl: String): MissingChapterFiles? = withIOContext {
-        val place = chapterPlace(type, chapterUrl) ?: return@withIOContext null
-        val title = find(place.titleFolder)
+    /** Whether the file of the chapter at [place] isn't here, though the server has it. */
+    suspend fun isMissing(place: ChapterPlace): Boolean = withIOContext {
+        findChapterHere(place.titleFolder, place.path) == null &&
+            server.find(LocalTitleKey(type, place.titleFolder))?.get(place.path) != null
+    }
+
+    /** What the server has of the title at [url], by the chapters that need it; null where it has nothing of it. */
+    suspend fun filesByChapter(url: String): TitleFilesByChapter? = withIOContext {
+        val title = find(url)
         val onServer = title.server ?: return@withIOContext null
-        fun isMissing(file: ServerTitleFile) = title.folder.find(file.path)?.stored == null
-        val chapter = onServer[place.path]?.takeIf(::isMissing)
-        val others = filesBeside(setOf(place.path), companionsByChapter(title, onServer), onServer).filter(::isMissing)
-        MissingChapterFiles(LocalTitleKey(type, place.titleFolder), chapter, others)
-            .takeIf { chapter != null || others.isNotEmpty() }
-    }
-
-    /** What of the title at [url] [LocalChapterFiles.missingBesideChapters] gives, [isHere] saying which files are. */
-    suspend fun missingBesideChapters(
-        url: String,
-        isHere: (path: String) -> Boolean,
-    ): List<ServerTitleFile> = withIOContext {
-        val title = find(url)
-        val onServer = title.server ?: return@withIOContext emptyList()
-        val companions = companionsByChapter(title, onServer)
-        val here = companions.keys.filterTo(HashSet(), isHere)
-        if (here.isEmpty()) return@withIOContext emptyList()
-        filesBeside(here, companions, onServer).filterNot { isHere(it.path) }
-    }
-
-    /** What of the title at [url] [LocalChapterFiles.missingOutsideChapters] gives, [isHere] saying which files are. */
-    suspend fun missingOutsideChapters(
-        url: String,
-        isHere: (path: String) -> Boolean,
-    ): List<ServerTitleFile> = withIOContext {
-        val title = find(url)
-        val onServer = title.server ?: return@withIOContext emptyList()
-        val companions = companionsByChapter(title, onServer)
-        val ofChapters = companions.keys + companions.values.flatten()
-        onServer.files.filterNot { it.path in ofChapters || isHere(it.path) }
-    }
-
-    /** Those files of the title on the server that go with [chapters], or with the title itself. */
-    private fun filesBeside(
-        chapters: Set<String>,
-        companions: Map<String, Set<String>>,
-        onServer: ServerTitle,
-    ): List<ServerTitleFile> {
-        val ofOthers = (companions - chapters).values.flatten().toSet() -
-            chapters.flatMapTo(HashSet()) { companions[it].orEmpty() }
-        return onServer.files.filter {
-            it.path !in ofOthers && it.path !in companions && !isChapterFile(type, it.path)
-        }
-    }
-
-    /** The files of the title at [url] as [LocalChapterFiles] gives them, [isHere] saying which of its chapters are. */
-    suspend fun filesLeavingWith(
-        url: String,
-        chapterUrls: Collection<String>,
-        isHere: (path: String) -> Boolean,
-    ): Set<String> = withIOContext {
-        val title = find(url)
-        val onServer = title.server ?: return@withIOContext emptySet()
-        val companions = companionsByChapter(title, onServer)
-        val leaving = chapterUrls.mapNotNullTo(HashSet()) { chapterPlace(type, it)?.path }
-        val staying = companions - leaving
-        if (staying.keys.none(isHere)) {
-            onServer.files.mapTo(HashSet()) { it.path }
-        } else {
-            leaving + (leaving.flatMap { companions[it].orEmpty() } - staying.values.flatten().toSet())
-        }
-    }
-
-    /** The title's chapters by where they lie, each with the files that go with it alone. */
-    private fun companionsByChapter(title: LocalTitle, onServer: ServerTitle): Map<String, Set<String>> {
         val details = detailsReader.read(title)
         val chapters = chapterFinder.chapterPaths(title.folder, details).toSet()
-        return chapters.associateWith { path ->
+        val companions = chapters.associateWith { path ->
             companionsOf(path, details?.chapters?.find { it.file == path }, onServer.files)
         }
+        TitleFilesByChapter(LocalTitleKey(type, url), title, onServer, companions)
     }
 
     /** Those [files] that go with the chapter at [path] alone, [listed] being what `details.json` says of it. */
@@ -332,17 +276,15 @@ internal abstract class LocalTitles(
     }
 
     /** Where reading the title starts, looking at no more of its files than it takes to find that. */
-    private fun firstChapter(title: LocalTitle, details: LocalTitleDetails?): PlacedTitleFile? {
-        val listed = details?.chapters ?: return chapterFinder.findFirst(title.folder)
-        return listed.firstNotNullOfOrNull { listedChapterFile(title, it) }
-    }
+    private fun firstChapter(title: LocalTitle, details: LocalTitleDetails?): PlacedTitleFile? =
+        chapterFinder.chapterPaths(title.folder, details).firstNotNullOfOrNull { chapterFile(title, it) }
 
-    /** The file or folder [chapter] lists, null where it is missing. */
-    private fun listedChapterFile(title: LocalTitle, chapter: LocalTitleDetails.Chapter): PlacedTitleFile? =
-        detailsReader.findListed(title, chapter.file, chapterFinder::isChapter)
+    /** The chapter's file or folder at [path], null where it is missing. */
+    private fun chapterFile(title: LocalTitle, path: String): PlacedTitleFile? =
+        detailsReader.findListed(title, path, chapterFinder::isChapter)
 
     private fun listedChapter(title: LocalTitle, chapter: LocalTitleDetails.Chapter): LocalChapterFile? {
-        val file = listedChapterFile(title, chapter) ?: return null
+        val file = chapterFile(title, chapter.file) ?: return null
         return LocalChapterFile(
             file = file,
             path = chapter.file,
@@ -358,16 +300,13 @@ internal abstract class LocalTitles(
 
     private val File.address get() = toPath().toUri().toString()
 
-    private fun foundChapters(url: String, title: LocalTitle): List<LocalChapterFile> =
-        chapterFinder.findAll(url, title.folder).map { found ->
-            LocalChapterFile(
-                file = found.file,
-                path = found.path,
-                name = found.name,
-                listed = null,
-                number = found.number,
-                group = found.group,
-                date = title.modifiedAt(found.file),
-            )
-        }
+    private fun foundChapter(title: LocalTitle, found: FoundChapter<PlacedTitleFile>) = LocalChapterFile(
+        file = found.file,
+        path = found.path,
+        name = found.name,
+        listed = null,
+        number = found.number,
+        group = found.group,
+        date = title.modifiedAt(found.file),
+    )
 }

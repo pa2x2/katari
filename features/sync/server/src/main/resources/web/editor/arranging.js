@@ -1,4 +1,4 @@
-import { SignedOut } from "./api.js";
+import { SignedOut } from "../localsource/api.js";
 
 const SETTLE_MS = 150;
 const RETRY_MS = 5000;
@@ -14,34 +14,43 @@ export class Arranging {
     uploads.addEventListener("sent", () => title.type === "ANIME" || this.ask());
   }
 
+  /** Whether the title shows what the server makes of all its files, or nothing is to be expected from asking. */
+  get isSettled() {
+    return Boolean(this.failed) || !(this.isRunning || this.isDue);
+  }
+
   ask(delay = SETTLE_MS) {
+    this.isDue = true;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.run(), delay);
   }
 
   async run() {
-    if (this.isRunning) {
-      this.isStale = true;
-      return;
-    }
+    // Asked again once the question before is answered
+    if (this.isRunning) return;
     this.isRunning = true;
-    this.isStale = false;
+    this.isDue = false;
     const { version } = this.title;
     const draft = this.title.draft();
+    let arrangement;
     try {
-      const arrangement = await this.api.arrange(draft);
-      // The answer to what the title was before the person changed it further would undo that
-      if (version === this.title.version) this.title.arrange(arrangement, draft);
-      else this.isStale = true;
+      arrangement = await this.api.arrange(draft);
       this.failed = undefined;
-      this.uploads.start();
     } catch (error) {
       this.failed = error;
-      if (!(error instanceof SignedOut)) this.ask(RETRY_MS);
-      this.title.redraw();
-    } finally {
-      this.isRunning = false;
     }
-    if (this.isStale) this.ask();
+    this.isRunning = false;
+    if (this.failed) {
+      if (!(this.failed instanceof SignedOut)) this.ask(RETRY_MS);
+      this.title.redraw();
+      return;
+    }
+    // The answer to what the title was before the person changed it further would undo that
+    const isCurrent = version === this.title.version;
+    if (isCurrent) {
+      this.title.arrange(arrangement, draft);
+      this.uploads.start();
+    }
+    if (!isCurrent || this.isDue) this.ask();
   }
 }

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.catalog.local
 
+import app.katari.localtitle.LocalTitleKey
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import kotlinx.coroutines.flow.Flow
@@ -7,7 +8,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import kotlin.time.Clock
 

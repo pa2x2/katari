@@ -7,7 +7,6 @@ import app.katari.sync.client.localsource.LocalTitleChoices
 import app.katari.sync.client.localsource.LocalTitleSizes
 import app.katari.sync.client.localsource.LocalTitlesSize
 import app.katari.sync.client.localsource.keep.LocalTitleKeeping
-import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.part.SyncChoiceChanges
@@ -24,7 +23,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.storage.service.StorageManager
@@ -65,9 +63,8 @@ class LocalSourceSyncViewModel(
         sizes.byType().stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     /** The types whose titles this device sends. */
-    val typesSent: StateFlow<Set<EntryType>> = preferences.localTypesKept.changes()
-        .map { kept -> typesSent(kept) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, typesSent(preferences.localTypesKept.get()))
+    val typesSent: StateFlow<Set<EntryType>> = preferences.localTypesSentChanges()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, preferences.localTypesSent())
 
     internal val filesHere: StateFlow<LocalFilesHere?> = combine(sizes.downloaded(), keeping.changes()) { size, kept ->
         LocalFilesHere(size, keepsEverything = kept.everything, freeBytes = freeBytes())
@@ -92,6 +89,4 @@ class LocalSourceSyncViewModel(
     /** Of the storage every type's folder is in. */
     private fun freeBytes(): Long? =
         storage.getLocalSourceDirectory(EntryType.entries.first())?.availableBytes()?.takeIf { it >= 0 }
-
-    private fun typesSent(kept: Set<String>) = EntryType.entries.filterTo(LinkedHashSet()) { it.name !in kept }
 }

@@ -32,9 +32,18 @@ import Topic from "../../guide/Topic.astro";
     <Topic id="one-title" title="Send or keep a single title">
       <p>
         Open the title and select <strong>⋮</strong>, then <strong>Keep on the server</strong> or
-        <strong>Keep only on this device</strong>. If the server already has the title, keeping it only on this device deletes it from the
-        server, along with what your other devices downloaded of it.
+        <strong>Keep only on this device</strong>.
       </p>
+      <p>
+        If the server already has the title, keeping it only on this device deletes it from the server, along with what your other
+        devices downloaded of it.
+      </p>
+      <Callout label="Download it first" tone="warning">
+        <p>
+          Files that only the server has are deleted too, such as those you added in a browser. Katari says how many there are before
+          you confirm.
+        </p>
+      </Callout>
     </Topic>
 
     <Topic id="same-title" title="Two devices have the same title">
@@ -61,7 +70,7 @@ import Topic from "../../guide/Topic.astro";
   <Task id="open" title="Open a title from another device">
     <ol>
       <li>Turn on <strong>Local source</strong> on the Sync page of this device too.</li>
-      <li>Open <strong>Local source</strong> in <Path>Browse › Sources</Path>. Titles with a cloud on their cover are on the server.</li>
+      <li>Open <strong>Local source</strong> in <Path>Browse › Sources</Path>. Titles that are only on the server have a cloud on their cover, or <strong>New</strong> at first.</li>
       <li>Open a title and select a chapter. It downloads, then opens.</li>
     </ol>
     <p>
@@ -94,7 +103,10 @@ import Topic from "../../guide/Topic.astro";
           </tr>
           <tr>
             <td><strong>The server has another version</strong></td>
-            <td>Your own file here differs from the server's. This device opens its own.</td>
+            <td>
+              Your own file here differs from the server's. This device opens its own. To have the server's instead, delete yours from
+              the title's folder, then download the chapter.
+            </td>
           </tr>
         </tbody>
       </table>

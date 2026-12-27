@@ -117,7 +117,7 @@ class LocalTitleSending(
             val unsent = unsentTitles()
             if (unsent.isEmpty()) progress.finished()
             left.keys.retainAll(unsent.toSet())
-            val next = unsent.firstOrNull { (left[it] ?: 0) <= now() }
+            val next = unsent.filter { (left[it] ?: 0) <= now() }.minByOrNull { left[it] ?: 0 }
             if (next == null) {
                 val wait = left.values.minOrNull()?.let { (it - now()).milliseconds } ?: Duration.INFINITE
                 withTimeoutOrNull(wait) { news.receive() }
@@ -135,6 +135,8 @@ class LocalTitleSending(
                 logcat(LogPriority.INFO, e) { "Sending local titles waits for the server" }
                 // A run finds out why, where the server refused the device
                 if (e is SyncFailure.Refused) runs.request()
+                // It may be about this title alone, so the others go first when the server is tried again
+                if (e !is SyncFailure.Unreachable) left[next] = now()
                 withTimeoutOrNull(backoff) { runs.ends.first { it == SyncOutcome.SYNCED } }
                 backoff = minOf(backoff * 2, LONGEST_BACKOFF)
             } catch (e: CancellationException) {

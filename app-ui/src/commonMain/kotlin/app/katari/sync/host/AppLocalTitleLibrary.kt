@@ -9,6 +9,7 @@ import app.katari.entry.interactions.library.membership.EntryLibraryRemovalResul
 import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshRequest
 import app.katari.entry.interactions.source.EntrySourceRefreshResult
+import app.katari.localtitle.LocalTitleKey
 import app.katari.profiles.core.ProfileConstants
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.sync.client.localsource.LocalTitleLibrary
@@ -22,7 +23,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
-import tachiyomi.source.local.server.LocalTitleKey
 
 /**
  * Adds local titles to a library as the person does from Browse, and takes them out of every library that has them. A

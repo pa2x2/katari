@@ -16,7 +16,10 @@ CREATE TABLE accounts(
     -- deletion.
     markers_dropped_through INTEGER NOT NULL DEFAULT 0,
     -- The most bytes the account can store, set by an admin; null for no limit. Records are taken past it.
-    storage_limit INTEGER
+    storage_limit INTEGER,
+    -- What the account holds on the server: every payload, file and backup, deletion markers and files in their grace day
+    -- included. Triggers add it up (account_storage.sq).
+    stored_bytes INTEGER NOT NULL DEFAULT 0
 );
 
 count:

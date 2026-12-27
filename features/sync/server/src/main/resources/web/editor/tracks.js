@@ -1,5 +1,5 @@
+import { byId, element, iconButton, pickFiles } from "../localsource/dom.js";
 import { ask, choose } from "./dialogs.js";
-import { byId, element, iconButton, pickFiles } from "./dom.js";
 import { folderOf, freePath, isSubtitleFile, nameOf } from "./file-names.js";
 import { languageField, languageInName, languageLabel, languageName } from "./languages.js";
 
@@ -35,6 +35,8 @@ export class Tracks {
         element("span", { className: isThere ? "sub" : "sub bad" }, isThere ? nameOf(track.file) : `${nameOf(track.file)} · Not on the server`),
       ),
       iconButton("close", `Take ${nameOf(track.file)} out of the episode`, () => {
+        // Its name may say it is this episode's
+        this.title.leftOut.push(track.file);
         this.set(kind, (tracks) => tracks.filter(({ file }) => file !== track.file));
       }),
     );

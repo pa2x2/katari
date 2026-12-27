@@ -42,9 +42,11 @@ internal class TitleImport(val accountId: Long, val place: String, val library: 
 
     val isGoing: Boolean get() = state.let { it is ImportState.Waiting || it is ImportState.Copying }
 
-    /** Returns false for one that was stopped, which it stays. */
-    fun moveTo(next: ImportState): Boolean =
-        current.updateAndGet { if (it is ImportState.Stopped) it else next } !is ImportState.Stopped
+    /** Returns false for one that was stopped, which it stays unless it was too late for that. */
+    fun moveTo(next: ImportState): Boolean {
+        val now = current.updateAndGet { if (it is ImportState.Stopped && next !is ImportState.Done) it else next }
+        return now !is ImportState.Stopped
+    }
 }
 
 /**
@@ -104,7 +106,7 @@ class TitleImports internal constructor(
     private fun copy(import: TitleImport, checkServerRuns: () -> Unit): ImportState {
         val found = folder?.titles()?.find { it.place == import.place }
         // As it is by now, which may not be as the page listed it
-        val title = found?.let { reading.read(import.accountId, it, titles.list(import.accountId)) }
+        val title = found?.let { reading.read(import.accountId, it, titles.folders(import.accountId)) }
         if (title !is FolderContent.Title) return ImportState.Failed(ImportProblem.Unreadable)
         var copied = 0L
         val problem = importing.import(import.accountId, found.name, title, import.library) { more ->

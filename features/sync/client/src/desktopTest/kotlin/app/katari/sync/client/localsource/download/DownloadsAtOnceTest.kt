@@ -1,5 +1,6 @@
 package app.katari.sync.client.localsource.download
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.sync.client.localsource.SHOW
 import app.katari.sync.client.localsource.localShow
 import app.katari.sync.client.localsource.syncLocalSource
@@ -10,7 +11,6 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import tachiyomi.source.local.server.LocalTitleKey
 import java.io.File
 
 class DownloadsAtOnceTest {

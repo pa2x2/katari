@@ -31,7 +31,12 @@ import kotlin.time.Duration.Companion.seconds
 import app.katari.sync.data.Sync_local_source_holdings as HoldingRow
 
 /** What [device] has of a title of the local source; this device where it is null. */
-data class LocalTitleHolding(val device: LinkedDevice?, val held: HeldTitle)
+data class LocalTitleHolding(
+    val device: LinkedDevice?,
+    val held: HeldTitle,
+    /** Whether it takes the account's titles. One that did before keeps the files it said it has, whatever becomes of them. */
+    val takesTitles: Boolean = true,
+)
 
 /** What each device of the account has of its local titles, which this one tells the others of itself. */
 @Inject
@@ -43,10 +48,7 @@ class LocalTitleHoldings(
     private val writing: SyncWriting,
     private val runs: SyncRuns,
 ) {
-    /**
-     * The devices that have something of [title], this one first. One that leaves the local source out isn't among them,
-     * whatever it told before: nothing of the account's reaches it.
-     */
+    /** The devices that have something of [title], this one first. */
     fun of(title: LocalTitleId): Flow<List<LocalTitleHolding>> = combine(
         heldHere().map { it[title] }.distinctUntilChanged(),
         handler.subscribeToList { sync_local_sourceQueries.holdings(title.type, title.folder) },
@@ -54,8 +56,10 @@ class LocalTitleHoldings(
     ) { here, rows, others ->
         val told = rows.associate { DeviceId(it.device) to it.held() }
         listOfNotNull(here?.let { LocalTitleHolding(null, it) }) +
-            others.filter { it.choices?.syncs(DataGroup.LOCAL_SOURCE) == true && !it.device.backupsOnly }
-                .mapNotNull { other -> told[other.device.id]?.let { LocalTitleHolding(other.device, it) } }
+            others.filterNot { it.device.backupsOnly }.mapNotNull { other ->
+                val takesTitles = other.choices?.syncs(DataGroup.LOCAL_SOURCE) == true
+                told[other.device.id]?.let { LocalTitleHolding(other.device, it, takesTitles) }
+            }
     }.distinctUntilChanged()
 
     /** Tells the account what this device has whenever that changed. Goes on until cancelled. */

@@ -2,7 +2,9 @@ package tachiyomi.source.local
 
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.pdf.PdfOpener
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.chapter.chapterPlace
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.ArtworkSource
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
@@ -32,6 +34,7 @@ import tachiyomi.source.local.comic.LocalComicOpener
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.download.MissingChapterFiles
+import tachiyomi.source.local.download.TitleFilesByChapter
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.TypeFilter
 import tachiyomi.source.local.image.LocalChapterCovers
@@ -40,7 +43,6 @@ import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.server.FilePlace
 import tachiyomi.source.local.server.ListedServerTitle
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.server.ServerTitleFile
 import tachiyomi.source.local.server.ServerTitles
@@ -179,7 +181,8 @@ class LocalSource(
         titlesOfType: LocalTitles,
         onServer: Map<LocalTitleKey, ListedServerTitle>,
     ): List<ListedTitle> {
-        val here = fileSystem.getContents(titlesOfType.type).titleDirectories.associateBy { it.name.orEmpty() }
+        val here = fileSystem.getContents(titlesOfType.type).titleDirectories
+            .associate { it.name.orEmpty() to it.file }
         val there = onServer.keys.filter { it.type == titlesOfType.type }.map { it.folder }
         return (here.keys + there).map { name ->
             val key = LocalTitleKey(titlesOfType.type, name)
@@ -226,23 +229,34 @@ class LocalSource(
     override suspend fun readChapterInside(type: EntryType, file: StorageFile): ChapterInside? =
         titles.getValue(type).readChapterInside(file)
 
-    override suspend fun missingFiles(type: EntryType, chapterUrl: String): MissingChapterFiles? =
-        titles.getValue(type).missingFiles(chapterUrl)
+    override suspend fun isMissing(type: EntryType, chapterUrl: String): Boolean {
+        val place = chapterPlace(type, chapterUrl) ?: return false
+        return titles.getValue(type).isMissing(place)
+    }
+
+    override suspend fun missingFiles(type: EntryType, chapterUrl: String): MissingChapterFiles? {
+        val place = chapterPlace(type, chapterUrl) ?: return null
+        return filesByChapter(LocalTitleKey(type, place.titleFolder))?.missingOf(place.path)
+    }
 
     override suspend fun missingBesideChapters(title: LocalTitleKey): List<ServerTitleFile> {
         val place = places.titles[title] ?: return emptyList()
-        return titles.getValue(title.type).missingBesideChapters(title.folder, place::isHere)
+        return filesByChapter(title)?.missingBesideChapters(place::isHere).orEmpty()
     }
 
     override suspend fun missingOutsideChapters(title: LocalTitleKey): List<ServerTitleFile> {
         val place = places.titles[title] ?: return emptyList()
-        return titles.getValue(title.type).missingOutsideChapters(title.folder, place::isHere)
+        return filesByChapter(title)?.missingOutsideChapters(place::isHere).orEmpty()
     }
 
     override suspend fun filesLeavingWith(title: LocalTitleKey, chapterUrls: Collection<String>): Set<String> {
         val place = places.titles[title] ?: return emptySet()
-        return titles.getValue(title.type).filesLeavingWith(title.folder, chapterUrls, place::isHere)
+        val chapters = chapterUrls.mapNotNullTo(HashSet()) { chapterPlace(title.type, it)?.path }
+        return filesByChapter(title)?.leavingWith(chapters, place::isHere).orEmpty()
     }
+
+    private suspend fun filesByChapter(title: LocalTitleKey): TitleFilesByChapter? =
+        titles.getValue(title.type).filesByChapter(title.folder)
 
     /** The file the comic chapter at [chapterUrl] is read from. */
     fun getFormat(chapterUrl: String): Format = tellingAway(chapterUrl) { comics.getFormat(chapterUrl) }

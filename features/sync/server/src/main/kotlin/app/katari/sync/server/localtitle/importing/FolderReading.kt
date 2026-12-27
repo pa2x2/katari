@@ -1,17 +1,16 @@
 package app.katari.sync.server.localtitle.importing
 
-import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.TitleFolders
 import app.katari.sync.server.localtitle.editor.DraftFile
 import app.katari.sync.server.localtitle.editor.TitleArrangement
 import app.katari.sync.server.localtitle.editor.TitleArranging
 import app.katari.sync.server.localtitle.editor.TitleDraft
 import app.katari.sync.server.localtitle.editor.folderHolding
 import app.katari.sync.server.localtitle.editor.titleIdFor
-import app.katari.sync.server.localtitle.sharingFolder
 import eu.kanade.tachiyomi.source.entry.EntryType
 import java.io.IOException
 import kotlin.io.path.readText
@@ -32,6 +31,8 @@ internal sealed interface FolderContent {
         val type: EntryType,
         /** What its `details.json` says, null without one. */
         val details: LocalTitleDetails?,
+        /** The text of that file. */
+        val detailsText: String?,
         val chapterCount: Int,
         val subtitleCount: Int,
         /** Those of its files the account doesn't have, all of them for a new title. */
@@ -52,7 +53,7 @@ internal class ImportFile(val path: String, val isPictureFolder: Boolean, val fi
 /** Reads folders as titles, by the rules that files from a browser are sorted by. */
 class FolderReading internal constructor(private val arranging: TitleArranging) {
     /** What [folder] holds for the account, whose [titles] tell what is there already. */
-    internal fun read(accountId: Long, folder: ImportableFolder, titles: List<StoredLocalTitle>): FolderContent {
+    internal fun read(accountId: Long, folder: ImportableFolder, titles: TitleFolders): FolderContent {
         val files: List<FolderFile>
         val detailsText: String?
         try {
@@ -69,7 +70,7 @@ class FolderReading internal constructor(private val arranging: TitleArranging) 
         )
         val arrangement = arranging.arrange(accountId, draft)
         arrangement.writtenProblem?.let { return FolderContent.BrokenDetails(it) }
-        arrangement.written?.wrongNumber()?.let {
+        arrangement.written?.chapterWithWrongNumber()?.let {
             return FolderContent.BrokenDetails("The number of “${it.file}” isn't one.")
         }
         val type = arrangement.type ?: return FolderContent.NoTitle
@@ -78,7 +79,7 @@ class FolderReading internal constructor(private val arranging: TitleArranging) 
         val chapters = (arrangement.listed ?: arrangement.named).filter { it.file in paths }
         if (chapters.isEmpty()) return FolderContent.NoTitle
         val id = titleIdFor(type, folder.name)
-        val before = titles.sharingFolder(id)
+        val before = titles.sharing(id)
         val known = before?.files.orEmpty().mapTo(HashSet()) { it.path }
         val newFiles = inTitle.filterNot { it.path in known }
         // Adding to the title would write its details.json again, and what is wrong with it with that
@@ -87,6 +88,7 @@ class FolderReading internal constructor(private val arranging: TitleArranging) 
             id = before?.id ?: id,
             type = type,
             details = arrangement.written,
+            detailsText = detailsText,
             chapterCount = chapters.size,
             subtitleCount = chapters.sumOf { it.subtitles.orEmpty().size },
             newFiles = newFiles,
@@ -106,7 +108,4 @@ class FolderReading internal constructor(private val arranging: TitleArranging) 
                     listOf(ImportFile(pictureFolder, isPictureFolder = true, pictures))
                 }
             }
-
-    private fun LocalTitleDetails.wrongNumber(): LocalTitleDetails.Chapter? =
-        chapters?.find { it.number != null && ChapterNumberText.normalize(it.number?.content) == null }
 }

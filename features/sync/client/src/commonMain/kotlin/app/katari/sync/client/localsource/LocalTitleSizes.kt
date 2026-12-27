@@ -1,6 +1,8 @@
 package app.katari.sync.client.localsource
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.sync.client.kind.localtitle.key
+import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
@@ -13,9 +15,9 @@ import kotlinx.coroutines.flow.transformLatest
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.title.LocalTitleFolders
+import kotlin.time.Clock
 
 /** How many titles of the local source, and how much their files take. */
 data class LocalTitlesSize(
@@ -60,8 +62,8 @@ class LocalTitleSizes(
     }.distinctUntilChanged()
 
     /**
-     * Of the titles in the libraries here that the person put on this device, whether or not they are sent, as their
-     * folders are read. What was downloaded doesn't count.
+     * Of the titles in the libraries here that the person put on this device, whether or not they are sent, as the
+     * folders are read that sending didn't just look at. What was downloaded doesn't count.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun byType(): Flow<Map<EntryType, LocalTitlesSize>> = combine(titles.changes(), places.changes) { titles, _ ->
@@ -75,14 +77,17 @@ class LocalTitleSizes(
                 LocalTitlesSize(byType[type].orEmpty().size, bytes = null)
             }
             emit(sizes.toMap())
+            val known = handler.awaitList {
+                sync_local_sourceQueries.ownSizes(Clock.System.now().toEpochMilliseconds())
+            }.associate { LocalTitleId(it.type, it.folder) to it.bytes }
             EntryType.entries.forEach { type ->
-                val bytes = byType[type].orEmpty().sumOf { sizeOf(type, it.folder) }
+                val bytes = byType[type].orEmpty().sumOf { known[it] ?: readSize(type, it.folder) }
                 sizes[type] = sizes.getValue(type).copy(bytes = bytes)
                 emit(sizes.toMap())
             }
         }
 
-    private suspend fun sizeOf(type: EntryType, folder: String): Long = try {
+    private suspend fun readSize(type: EntryType, folder: String): Long = try {
         val downloaded = places.titles[LocalTitleKey(type, folder)]?.downloads().orEmpty().mapTo(HashSet()) { it.path }
         folders.value.readFolder(type, folder)?.files.orEmpty().filter { it.path !in downloaded }.sumOf { it.size }
     } catch (e: CancellationException) {

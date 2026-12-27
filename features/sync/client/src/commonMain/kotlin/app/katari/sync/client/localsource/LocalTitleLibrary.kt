@@ -1,6 +1,6 @@
 package app.katari.sync.client.localsource
 
-import tachiyomi.source.local.server.LocalTitleKey
+import app.katari.localtitle.LocalTitleKey
 
 /** The libraries on this device, for titles of the local source that join or leave them without the person doing it here. */
 interface LocalTitleLibrary {

@@ -2,11 +2,17 @@ import { byId, element } from "./dom.js";
 
 const REMEMBERED = "katari.library";
 
-/** The devices whose library the title is in, or joins as it is saved, and the profile and category it joins there. */
+/**
+ * The devices whose library a title is in, or joins as it is saved, and the profile and category it joins there.
+ *
+ * What is chosen for one that `isNew` is remembered for the next of the same `kind`. `onChange` hears of each change.
+ */
 export class LibraryChoice {
-  constructor(title, profiles) {
-    this.title = title;
+  constructor(profiles, { isNew, kind, onChange }) {
     this.profiles = profiles;
+    this.isNew = isNew;
+    this.kind = kind;
+    this.onChange = onChange;
     this.switches = [...document.querySelectorAll("#library .switch:enabled")];
     if (this.switches.length === 0) return;
     this.place = byId("library-place");
@@ -25,8 +31,7 @@ export class LibraryChoice {
 
   changed() {
     this.isTouched = true;
-    this.title.isChanged = true;
-    this.title.redraw();
+    this.onChange();
   }
 
   choosePlace({ profile, category }) {
@@ -50,12 +55,13 @@ export class LibraryChoice {
     this.place.hidden = !this.switches.some(isToJoin) || (!hasProfiles && !hasCategories);
   }
 
-  /** Has everything as it was left with the last title of this type that was added, until the person changes it. */
+  /** Has everything as it was left with the last title of this kind that was added, until the person changes it. */
   recall() {
-    const { type, isNew } = this.title;
-    if (this.isTouched || type === this.recalled) return;
-    this.recalled = type;
-    const last = remembered()[type] ?? {};
+    const { isNew } = this;
+    const kind = this.kind();
+    if (this.isTouched || kind === this.recalled) return;
+    this.recalled = kind;
+    const last = remembered()[kind] ?? {};
     if (isNew) this.switches.forEach((device) => (device.checked = Boolean(last.devices?.[device.dataset.device])));
     if (isNew || !("profile" in this.place.dataset)) this.choosePlace(last);
   }
@@ -74,12 +80,13 @@ export class LibraryChoice {
 
   /** After a new title was added. */
   remember() {
-    if (!this.title.isNew || this.switches.length === 0) return;
+    if (!this.isNew || this.switches.length === 0) return;
     const all = remembered();
+    const kind = this.kind();
     const devices = Object.fromEntries(this.switches.map((device) => [device.dataset.device, device.checked]));
-    all[this.title.type] = {
+    all[kind] = {
       // Another account signed in to with this browser has devices of its own
-      devices: { ...all[this.title.type]?.devices, ...devices },
+      devices: { ...all[kind]?.devices, ...devices },
       profile: this.profile.value,
       category: this.category.value,
     };

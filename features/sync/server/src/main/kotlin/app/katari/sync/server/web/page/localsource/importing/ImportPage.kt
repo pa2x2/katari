@@ -11,13 +11,13 @@ import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.VERSIONED_ASSETS_PATH
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.localsource.LocalSourceDevice
-import app.katari.sync.server.web.page.localsource.editor.isHidden
-import app.katari.sync.server.web.page.localsource.editor.libraryCard
+import app.katari.sync.server.web.page.localsource.isHidden
+import app.katari.sync.server.web.page.localsource.libraryCard
 import app.katari.sync.server.web.page.localsource.localSourceDevices
 import app.katari.sync.server.web.page.postForm
 import app.katari.sync.server.web.page.respondPage
+import app.katari.sync.server.web.page.scriptData
 import app.katari.sync.server.web.page.submitButton
-import app.katari.sync.server.web.request.WebJson
 import app.katari.sync.server.web.request.WebSecurityHeaders
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
@@ -46,7 +46,6 @@ import kotlinx.html.section
 import kotlinx.html.span
 import kotlinx.html.summary
 import kotlinx.html.ul
-import kotlinx.html.unsafe
 import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.nio.file.Path
@@ -77,7 +76,7 @@ internal fun SyncServices.importContent(accountId: Long, folder: ImportFolder) =
 private fun SyncServices.listedFolders(accountId: Long, folder: ImportFolder): List<ListedFolder>? {
     // Before the titles, which then have all of those that ended
     val imports = importRows(accountId).associateBy { it.place }
-    val titles = localTitles.list(accountId)
+    val titles = localTitles.folders(accountId)
     val folders = try {
         folder.titles()
     } catch (_: IOException) {
@@ -112,7 +111,7 @@ internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
         title = IMPORT_TITLES_LABEL,
         section = PageSection.LocalSource,
         head = {
-            link(rel = "stylesheet", href = assetPath("editor/editor.css"))
+            link(rel = "stylesheet", href = assetPath("localsource/localsource.css"))
             link(rel = "stylesheet", href = assetPath("importing/importing.css"))
             script(type = "module", src = "$VERSIONED_ASSETS_PATH/importing/main.js") {}
         },
@@ -158,11 +157,7 @@ internal suspend fun ApplicationCall.respondImport(content: ImportContent) {
                 }
             }
         }
-        script(type = "application/json") {
-            attributes["id"] = "import-data"
-            // So no name in it can end the script
-            unsafe { +WebJson.encodeToString(data).replace("<", "\\u003c") }
-        }
+        scriptData("import-data", data)
     }
 }
 
@@ -178,8 +173,8 @@ private class ImportData(
 )
 
 private fun FlowContent.importHead(isGoing: Boolean, formToken: String) {
-    div("page-head editor-head") {
-        div("editor-heading") {
+    div("page-head sticky-head") {
+        div("heading") {
             a(href = LOCAL_SOURCE_PATH, classes = "back") { +"← Local source" }
             h1 { +IMPORT_TITLES_LABEL }
         }

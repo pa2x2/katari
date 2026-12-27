@@ -82,22 +82,17 @@ class LocalTitleInsides(
     private fun hasFirstChapter(type: EntryType, folder: LocalTitleFolder, there: List<FileRow>): Boolean {
         val here = folder.files.map { TitleFilePath(it.path, it.isPictureFolder) }
         val pathsHere = here.mapTo(HashSet()) { it.path }
-        val all = here + there.filter { it.path !in pathsHere }.map { TitleFilePath(it.path, it.is_picture_folder) }
-        val listed = (folder.details ?: detailsIn(there))?.chapters
-        val first = if (listed != null) {
-            val paths = all.mapTo(HashSet()) { it.path }
-            listed.firstOrNull { it.file in paths }?.file
-        } else {
-            // The seasons' names don't change which chapter is the first
-            ChapterFinder(type) { it }.findFirst(TitleFileTree.of(all))?.path
-        }
-        return first in pathsHere
+        val notHere = there.filter { it.path !in pathsHere }.map { TitleFilePath(it.path, it.is_picture_folder) }
+        val whole = TitleFileTree.of(here + notHere)
+        // The seasons' names don't change which chapter is the first
+        val chapters = ChapterFinder(type) { it }.chapterPaths(whole, folder.details ?: detailsIn(there))
+        return chapters.firstOrNull { whole.find(it) != null } in pathsHere
     }
 
     private fun detailsIn(files: List<FileRow>): LocalTitleDetails? {
         val text = files.find { it.path == LocalTitleDetailsFile.NAME }?.text ?: return null
         return try {
-            LocalTitleDetailsFile.read(text)
+            LocalTitleDetailsFile.readSent(text)
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Can't read the details another device sent" }
             null

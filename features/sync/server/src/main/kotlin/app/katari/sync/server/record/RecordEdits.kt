@@ -20,6 +20,8 @@ import kotlin.time.Clock
  * Changes records of an account as its person does on the web page, of the few kinds the server reads. Each change is
  * made on the copy the account holds as it is written, so none is ever stale, and is stamped after every edit in that
  * copy, so it wins over what devices did before it as if a device had made it.
+ *
+ * A record in a version only newer apps write is left as it is: written over, it would lose what they put there.
  */
 class RecordEdits(
     private val storage: ServerStorage,
@@ -50,7 +52,7 @@ class RecordEdits(
         fun <P : Any> delete(format: RecordFormat<P>, key: String, last: (P) -> P = { it }) {
             val stored = storage.records.copiesOf(accountId, listOf(key)).firstOrNull() ?: return
             val record = stored.record
-            if (record.deleted) return
+            if (record.deleted || !format.reads(record.kindVersion)) return
             val payload = format.decode(record.payload)
             val at = HybridLogicalClock(page, clock, start = newestEdit(format.serializer, payload)).now()
             val marker = Tombstone(deletedAt = at, last = format.encode(last(payload), previous = record.payload))
@@ -83,6 +85,7 @@ class RecordEdits(
         ) {
             val stored = storage.records.copiesOf(accountId, listOf(key)).firstOrNull()
             val live = stored?.record?.takeUnless { it.deleted }
+            if (live != null && !format.reads(live.kindVersion)) return
             val before = live?.let { format.decode(it.payload) }
             val lastEdit = when {
                 before != null -> newestEdit(format.serializer, before)
@@ -104,7 +107,7 @@ class RecordEdits(
                     device = page,
                     payload = format.encode(payload, previous = live?.payload),
                     files = files(payload),
-                    group = live?.group.orEmpty(),
+                    group = live?.group ?: format.groupOf(payload).orEmpty(),
                 ),
                 replacing = stored != null,
             )

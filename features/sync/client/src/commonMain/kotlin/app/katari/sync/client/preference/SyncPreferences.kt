@@ -8,9 +8,11 @@ import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.SettingsArea
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import tachiyomi.core.common.preference.Preference
 
 /** Sync's own options (D050), the device's alone like every setting about how this device syncs. */
@@ -51,6 +53,14 @@ class SyncPreferences(profileStore: ProfileStore) {
 
     /** The types of local titles whose files stay on this device unless the person says otherwise for one of them. */
     val localTypesKept: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_local_types_kept"))
+
+    /** The types of local titles that go to the server unless the person says otherwise for one of them. */
+    fun localTypesSent(): Set<EntryType> = EntryType.entries.filterTo(LinkedHashSet()) {
+        it.name !in
+            localTypesKept.get()
+    }
+
+    fun localTypesSentChanges(): Flow<Set<EntryType>> = localTypesKept.changes().map { localTypesSent() }
 
     /**
      * The uuid of the profile this device keeps all files of every local title for, each of which joins its library;

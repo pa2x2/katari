@@ -15,7 +15,7 @@ import java.util.zip.GZIPOutputStream
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Gzip for the API's protobuf answers at a faster level than Ktor's own encoder, which compresses at zlib's default
+ * Gzip for the server's answers at a faster level than Ktor's own encoder, which compresses at zlib's default
  * (6). At that level gzip took about half the server's CPU for a device downloading a library; at [LEVEL] it takes
  * about half as long, for answers about 7% larger. The answers are already whole in memory, so they are compressed
  * in one go. Requests are decompressed as Ktor's encoder does.

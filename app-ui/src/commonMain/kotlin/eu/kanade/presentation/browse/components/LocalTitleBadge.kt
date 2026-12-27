@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cloud
+import app.katari.localtitle.LocalTitleKey
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.ui.di.LocalAppUiGraph
@@ -13,7 +14,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.source.local.server.LocalTitleKey
 
 /** Marks a title of Local source that is only on the sync server, as new until its list was left once. */
 @Composable

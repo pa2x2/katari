@@ -11,6 +11,14 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 
+/** As `details.json` writes it. */
+val EntryStatus.inDetails: String get() = words
+
+/** As `details.json` writes it. */
+val EntryReadingMode.inDetails: String get() = words
+
+private val Enum<*>.words get() = name.lowercase().replace('_', ' ')
+
 /** Reads the one of [values] that [field] names in words, such as `on hiatus`. */
 internal abstract class NamedValueSerializer<T : Enum<T>>(
     private val field: String,
@@ -27,8 +35,6 @@ internal abstract class NamedValueSerializer<T : Enum<T>>(
     }
 
     override fun serialize(encoder: Encoder, value: T) = encoder.encodeString(value.words)
-
-    private val T.words get() = name.lowercase().replace('_', ' ')
 }
 
 /** Also takes the status's number, bare or in quotes, as other apps write it. */

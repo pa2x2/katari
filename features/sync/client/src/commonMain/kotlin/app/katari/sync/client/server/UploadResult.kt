@@ -7,6 +7,9 @@ enum class UploadResult {
     /** The bytes don't hash to the file's name: the file changed while it was read. */
     CHANGED,
 
+    /** It can't be read here now, as on a damaged card, which says nothing about the server. */
+    UNREADABLE,
+
     /** Too large for the server, or for a proxy in front of it, which no later upload of the same file changes. */
     TOO_LARGE,
 

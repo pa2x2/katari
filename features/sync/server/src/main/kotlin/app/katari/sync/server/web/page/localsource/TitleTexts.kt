@@ -1,14 +1,14 @@
 package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.records.localtitle.HeldFiles
-import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.web.page.byteSizeText
 import app.katari.sync.server.web.page.plural
 import eu.kanade.tachiyomi.source.entry.EntryType
 
 /** "Anime · 3 episodes · 412 MB", and how many files a device hasn't sent yet. */
-internal fun titleSummary(title: StoredLocalTitle): String {
-    val waiting = title.files.size - title.stored.count
+internal fun titleSummary(title: ListedLocalTitle): String {
+    val waiting = title.fileCount - title.stored.count
     return listOfNotNull(
         typeName(title.type),
         chapterCountText(title.type, title.chapterCount),

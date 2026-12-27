@@ -130,8 +130,36 @@ CREATE TABLE sync_local_source_news(
     type TEXT NOT NULL,
     folder TEXT NOT NULL,
     path TEXT NOT NULL,
+    -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
+    changes INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(type, folder, path)
 );
+
+-- The files of every title, with what is known of the ones here.
+CREATE VIEW sync_local_source_placed_files AS
+SELECT
+    F.type,
+    F.folder,
+    F.path,
+    F.sha256,
+    F.size,
+    F.modified_at,
+    F.is_picture_folder,
+    F.inside,
+    F.sender,
+    F.heard_at,
+    -- Of the file here where it was downloaded.
+    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
+    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
+    -- Whether the one here stays another than the account's: no change of it is on its way there, nor is the account's
+    -- on its way here.
+    coalesce(
+        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT F.sha256
+        AND (C.downloaded = 0 OR C.agreed_sha256 IS NOT C.sha256),
+        0
+    ) AS differs_here
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
 
 -- Chapters of local source titles that wait to be downloaded from the sync server.
 CREATE TABLE local_download_queue(

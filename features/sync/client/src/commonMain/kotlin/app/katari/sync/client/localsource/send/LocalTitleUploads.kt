@@ -20,6 +20,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.title.LocalTitleFile
 import tachiyomi.source.local.title.LocalTitleFolders
+import java.io.IOException
 import app.katari.sync.data.Unsent as UnsentFile
 
 /**
@@ -54,44 +55,45 @@ class LocalTitleUploads(
      * network being no longer one to send files on.
      */
     suspend fun send(title: LocalTitleId, onSent: () -> Unit): Boolean {
-        val client = server.client() ?: return true
+        // Tried again as with a server that can't be reached: a token that can't be read now can be a moment later
+        val client = server.client() ?: throw SyncFailure.Unreachable(IOException("No token to call the server with"))
         val unsent = handler.awaitList { sync_local_sourceQueries.unsent(title.type, title.folder) }
         val here = title.entryType?.let { folders.value.readFolder(it, title.folder) }?.files.orEmpty()
             .associateBy { it.path }
         val withoutRoom = ArrayList<UnsentFile>()
         val tooLarge = ArrayList<UnsentFile>()
-        unsent.chunked(CLAIM_CHUNK).forEach { chunk ->
-            val claim = client.claimFiles(chunk.map { it.reference }.distinct())
-            val missing = claim.missing.toHashSet()
-            var room = claim.storageLeft ?: Long.MAX_VALUE
-            val (lacking, there) = chunk.partition { it.reference in missing }
-            if (there.isNotEmpty()) {
-                sent(title, there)
-                onSent()
+        val claim = client.claimFiles(unsent.map { it.reference }.distinct())
+        val missing = claim.missing.toHashSet()
+        var room = claim.storageLeft ?: Long.MAX_VALUE
+        val (lacking, there) = unsent.partition { it.reference in missing }
+        there.chunked(RECORDED_AT_ONCE).forEach {
+            sent(title, it)
+            onSent()
+        }
+        lacking.forEach { file ->
+            if (!rule.allowsLocalTitlesNow()) return false
+            val source = here[file.path] ?: return@forEach
+            if (file.size > room) {
+                withoutRoom += file
+                return@forEach
             }
-            lacking.forEach { file ->
-                if (!rule.allowsLocalTitlesNow()) return false
-                val source = here[file.path] ?: return@forEach
-                if (file.size > room) {
-                    withoutRoom += file
-                    return@forEach
+            when (upload(client, file, source)) {
+                UploadResult.STORED -> {
+                    sent(title, listOf(file))
+                    room -= file.size
+                    onSent()
                 }
-                when (upload(client, file, source)) {
-                    UploadResult.STORED -> {
-                        sent(title, listOf(file))
-                        room -= file.size
-                        onSent()
-                    }
-                    UploadResult.CHANGED -> handler.await(inTransaction = true) {
-                        sync_local_sourceQueries.readAgain(title.type, title.folder, file.path)
-                        sync_local_sourceQueries.checkAt(title.type, title.folder, 0)
-                    }
-                    UploadResult.TOO_LARGE -> tooLarge += file
-                    UploadResult.STORAGE_FULL -> withoutRoom += file
+                UploadResult.CHANGED -> handler.await(inTransaction = true) {
+                    sync_local_sourceQueries.readAgain(title.type, title.folder, file.path)
+                    sync_local_sourceQueries.checkAt(title.type, title.folder, 0)
                 }
+                // Tried again with whatever else is left of the title
+                UploadResult.UNREADABLE -> Unit
+                UploadResult.TOO_LARGE -> tooLarge += file
+                UploadResult.STORAGE_FULL -> withoutRoom += file
             }
         }
-        val held = HeldFiles(
+        val held = RefusedFiles(
             withoutRoom = withoutRoom.size,
             smallestWithoutRoom = withoutRoom.minOfOrNull { it.size },
             tooLarge = tooLarge.size,
@@ -110,6 +112,9 @@ class LocalTitleUploads(
 
     private suspend fun upload(client: SyncServerClient, file: UnsentFile, source: LocalTitleFile): UploadResult = try {
         contents.read(source) { client.uploadFile(file.reference, it, progress::sending) }
+    } catch (e: IOException) {
+        logcat(LogPriority.WARN, e) { "Can't read a chapter of a local title to send it" }
+        UploadResult.UNREADABLE
     } finally {
         progress.sending(0)
     }
@@ -140,7 +145,7 @@ class LocalTitleUploads(
     private val UnsentFile.reference get() = FileReference(FileCategory.LOCAL_TITLE, sha256, size)
 
     private companion object {
-        // Well under the server's request limit, at about 100 bytes a reference
-        const val CLAIM_CHUNK = 500
+        // Few enough that nothing else waits long for the database
+        const val RECORDED_AT_ONCE = 500
     }
 }

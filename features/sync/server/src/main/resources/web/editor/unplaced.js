@@ -1,9 +1,9 @@
+import { button, byId, element } from "../localsource/dom.js";
+import { plural, wordsFor } from "../localsource/words.js";
 import { chapterName } from "./chapter-list.js";
 import { choose, confirmDeletion } from "./dialogs.js";
-import { button, byId, element } from "./dom.js";
 import { nameOf } from "./file-names.js";
 import { placeTrack } from "./tracks.js";
-import { plural, wordsFor } from "./words.js";
 
 /** The files of the title that nothing of it shows, each with what can be done about that. */
 export function showUnplaced(title) {
@@ -35,18 +35,12 @@ function ways(title, path) {
     ? { action: `Choose ${chapter}…`, onAction: () => chooseEpisode(title, path) }
     : {};
   return {
-    CHAPTER: { reason: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => addToList(title, path) },
-    SUBTITLES: { reason: `Subtitles, no ${chapter} has this name`, ...forEpisode },
-    AUDIO: { reason: `Audio, no ${chapter} has this name`, ...forEpisode },
+    CHAPTER: { reason: `Not in the list of ${chapter}s`, action: "Add to the list", onAction: () => title.showNamed([path]) },
+    SUBTITLES: { reason: `Subtitles that no ${chapter} uses`, ...forEpisode },
+    AUDIO: { reason: `Audio that no ${chapter} uses`, ...forEpisode },
     PICTURE: { reason: "Picture, not used", action: "Use as…", onAction: () => usePicture(title, path) },
     OTHER: { reason: "Katari can't use this file" },
   };
-}
-
-/** The server puts it where its name belongs among the others. */
-function addToList(title, path) {
-  title.added.add(path);
-  title.changed({ rearrange: true });
 }
 
 async function chooseEpisode(title, path) {

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import tachiyomi.data.DatabaseHandler
 
 /** Files of a title the server didn't take. */
-data class HeldFiles(
+data class RefusedFiles(
     /** That don't fit in what the account can store. */
     val withoutRoom: Int,
     /** The size of the smallest of [withoutRoom], the first to fit once there is room; null when there are none. */
@@ -34,7 +34,7 @@ data class LocalSending(
     val totalBytes: Long,
     /** Whether what is left stands still until the device is on Wi-Fi ([FileTransferRule.allowsLocalTitles]). */
     val waitsForWifi: Boolean,
-    val held: Map<LocalTitleId, HeldFiles>,
+    val held: Map<LocalTitleId, RefusedFiles>,
 ) {
     val isDone: Boolean get() = titles == 0
 
@@ -57,7 +57,7 @@ class LocalSendingProgress(
 ) {
     private val sentBefore = MutableStateFlow(0L)
     private val sentOfCurrent = MutableStateFlow(0L)
-    private val held = MutableStateFlow<Map<LocalTitleId, HeldFiles>>(emptyMap())
+    private val held = MutableStateFlow<Map<LocalTitleId, RefusedFiles>>(emptyMap())
 
     fun changes(): Flow<LocalSending> = combine(
         handler.subscribeToList { sync_local_sourceQueries.unsentTitles() },
@@ -80,7 +80,7 @@ class LocalSendingProgress(
     }.distinctUntilChanged()
 
     /** The files the server didn't take, by title. */
-    fun held(): Flow<Map<LocalTitleId, HeldFiles>> = changes().map { it.held }.distinctUntilChanged()
+    fun held(): Flow<Map<LocalTitleId, RefusedFiles>> = changes().map { it.held }.distinctUntilChanged()
 
     internal fun sending(bytes: Long) {
         sentOfCurrent.value = bytes
@@ -97,7 +97,7 @@ class LocalSendingProgress(
 
     internal fun lacksRoom(): Boolean = held.value.values.any { it.withoutRoom > 0 }
 
-    internal fun hold(title: LocalTitleId, files: HeldFiles?) =
+    internal fun hold(title: LocalTitleId, files: RefusedFiles?) =
         held.update { if (files == null) it - title else it + (title to files) }
 
     /** Nothing is left: what is sent from now on counts from the start. */

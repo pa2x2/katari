@@ -90,7 +90,7 @@ internal class LocalDownloadQueue(
             restored.value = true
             launch { resumeWhenSent() }
             launch { retryWhenReached() }
-            launch { kept.missing.collect { chapters -> if (add(chapters)) start(chapterIds = emptyList()) } }
+            launch { kept.missing.collect { chapters -> if (add(chapters)) workController.resumeIfRequested() } }
             store(before.map { it.chapterId })
         }
     }
@@ -161,10 +161,10 @@ internal class LocalDownloadQueue(
 
     /** Has the queue go on whenever the server got another of the files it waits for, and once at first. */
     private suspend fun resumeWhenSent() {
-        var couldGo = 0
+        var couldGo = emptySet<Long>()
         places.changes.collect {
-            val canGo = mutableDownloads.value.count(::canGo)
-            if (canGo > couldGo) workController.resumeIfRequested()
+            val canGo = mutableDownloads.value.filter(::canGo).mapTo(HashSet()) { it.id }
+            if (!couldGo.containsAll(canGo)) workController.resumeIfRequested()
             couldGo = canGo
         }
     }

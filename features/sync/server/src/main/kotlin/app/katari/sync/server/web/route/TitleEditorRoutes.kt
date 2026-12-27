@@ -2,6 +2,7 @@ package app.katari.sync.server.web.route
 
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.http.RequestChecks
 import app.katari.sync.server.http.group
 import app.katari.sync.server.localtitle.PictureFolderUpload
 import app.katari.sync.server.localtitle.editor.TitleChanges
@@ -26,6 +27,7 @@ import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import io.ktor.utils.io.discard
 
 /** The page a title of the local source is added or edited on, and what its script asks for. */
 internal fun Route.titleEditorRoutes(services: SyncServices) {
@@ -47,6 +49,17 @@ internal fun Route.titleEditorRoutes(services: SyncServices) {
             call.respondJson(storage { services.titleArranging.arrange(call.signedIn.id, draft) })
         }
         put("$TITLE_UPLOADS_PATH/{id}") {
+            val isPictureFolder = call.request.queryParameters["folder"] != null
+            val addedTo = call.request.queryParameters["addedTo"]?.let { sha256 ->
+                if (!RequestChecks.isSha256(sha256)) throw BadRequestException("Not a file")
+                val chapter = services.files.download(call.signedIn.id, FileCategory.LOCAL_TITLE, sha256)
+                if (chapter == null) {
+                    // A browser still sending when the server hangs up may never see the answer
+                    call.receiveChannel().discard()
+                    return@put call.respondJson(UploadAnswer.LACKS_CHAPTER)
+                }
+                chapter
+            }
             val outcome = services.unnamedUploads.uploadPart(
                 accountId = call.signedIn.id,
                 category = FileCategory.LOCAL_TITLE,
@@ -54,7 +67,11 @@ internal fun Route.titleEditorRoutes(services: SyncServices) {
                 offset = call.byteCount("offset"),
                 size = call.byteCount("size"),
                 bytes = call.receiveChannel(),
-                repack = PictureFolderUpload::pack.takeIf { call.request.queryParameters["folder"] != null },
+                repack = if (isPictureFolder) {
+                    { upload, pack -> PictureFolderUpload.pack(upload, pack, addedTo) }
+                } else {
+                    null
+                },
             )
             call.respondJson(UploadAnswer.of(outcome, services.config.maxFileBytes))
         }

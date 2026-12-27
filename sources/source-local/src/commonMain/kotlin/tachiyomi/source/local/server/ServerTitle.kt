@@ -1,17 +1,10 @@
 package tachiyomi.source.local.server
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.TitleFilePath
 import app.katari.localtitle.file.TitleFileTree
-import eu.kanade.tachiyomi.source.entry.EntryType
-
-/** A title of the local source: the same on every device whose folder for it has the same name. */
-data class LocalTitleKey(
-    val type: EntryType,
-    /** The name of its folder, which is its entries' url. */
-    val folder: String,
-)
 
 /** A title on the server, by its [files] alone; [keptBy] is null while this device has only those that were asked for. */
 class ListedServerTitle(val key: LocalTitleKey, val files: List<ServerTitleFile>, val keptBy: KeptBy?)

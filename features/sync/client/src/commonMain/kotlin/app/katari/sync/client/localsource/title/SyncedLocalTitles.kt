@@ -1,7 +1,6 @@
 package app.katari.sync.client.localsource.title
 
-import app.cash.sqldelight.async.coroutines.awaitAsList
-import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.client.account.DeviceDirectory
@@ -32,7 +31,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.server.DownloadedFile
 import tachiyomi.source.local.server.ListedServerTitle
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.ServerTitle
 import tachiyomi.source.local.server.ServerTitleFile
 import tachiyomi.source.local.server.ServerTitles
@@ -79,25 +77,37 @@ class SyncedLocalTitles(
             }
     }
 
+    override suspend fun listed(title: LocalTitleKey): ListedServerTitle? {
+        if (!takesPart.first()) return null
+        val files = filesOf(title.id)
+        return if (files.isEmpty()) null else ListedServerTitle(title, files, keeping.current().by(title.id))
+    }
+
     override suspend fun find(title: LocalTitleKey): ServerTitle? {
         if (!takesPart.first()) return null
         val id = title.id
-        val names = devices.listed()
-        return handler.await(inTransaction = true) {
-            val files = sync_local_sourceQueries.placedFilesOf(id.type, id.folder, ::PlacedFile).awaitAsList()
-            if (files.isEmpty()) return@await null
-            val row = sync_local_sourceQueries.title(id.type, id.folder).awaitAsOneOrNull()
-            val details = sync_local_sourceQueries.file(id.type, id.folder, LocalTitleDetailsFile.NAME)
-                .awaitAsOneOrNull()
-            ServerTitle(
-                files = files.map { it.toFile(names) },
-                cover = row?.cover_sha256?.let(pictures::address),
-                inside = row?.inside?.let(::readInside),
-                details = details?.text,
-                // Until the title's own record came, nothing says what the files make up
-                lacksFilesOfHere = row?.lacks_files_of_here != false,
-            )
+        val files = filesOf(id)
+        if (files.isEmpty()) return null
+        // In no transaction, which would keep sync and reading waiting for each title of a list. What changes in
+        // between is news, which has the title looked at again.
+        val row = handler.awaitOneOrNull { sync_local_sourceQueries.title(id.type, id.folder) }
+        val details = handler.awaitOneOrNull {
+            sync_local_sourceQueries.file(id.type, id.folder, LocalTitleDetailsFile.NAME)
         }
+        return ServerTitle(
+            files = files,
+            cover = row?.cover_sha256?.let(pictures::address),
+            inside = row?.inside?.let(::readInside),
+            details = details?.text,
+            // Until the title's own record came, nothing says what the files make up
+            lacksFilesOfHere = row?.lacks_files_of_here != false,
+        )
+    }
+
+    private suspend fun filesOf(title: LocalTitleId): List<ServerTitleFile> {
+        val names = devices.listed()
+        return handler.awaitList { sync_local_sourceQueries.placedFilesOf(title.type, title.folder, ::PlacedFile) }
+            .map { it.toFile(names) }
     }
 
     override suspend fun download(title: LocalTitleKey, file: ServerTitleFile, onProgress: (Long) -> Unit) =
@@ -109,7 +119,7 @@ class SyncedLocalTitles(
     override suspend fun stopKeeping(title: LocalTitleKey) = keeping.keep(title.id, keeps = false)
 
     private fun readInside(text: String): LocalTitleDetails? = try {
-        LocalTitleDetailsFile.read(text)
+        LocalTitleDetailsFile.readSent(text)
     } catch (e: Exception) {
         logcat(LogPriority.WARN, e) { "Can't read what another device found in a title's files" }
         null

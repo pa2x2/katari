@@ -62,7 +62,7 @@ private suspend fun ApplicationCall.respondLocalSourcePage(services: SyncService
         LocalSourceContent(
             account = checkNotNull(services.storage.accounts.summary(account.id)),
             titles = services.localTitles.list(account.id),
-            devices = services.localSourceDevices(account.id).filter { it.takesTitles },
+            devices = services.localSourceDevices(account.id),
             imports = services.importsSummary(account.id)
                 .takeIf { account.isAdmin && services.titleImports.folder?.isThere == true },
         )

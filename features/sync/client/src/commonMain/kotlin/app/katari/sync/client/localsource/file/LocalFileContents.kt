@@ -26,7 +26,8 @@ class LocalFileContents(directories: AppPrivateDirectories) {
         val digest = ContentDigest()
         if (file.isPictureFolder) {
             pack(file, digest)
-            digest.content()
+            val now = LocalTitleFile.of(file.file, file.path, isPictureFolder = true)
+            digest.content().takeIf { now.size == file.size && now.modifiedAt == file.modifiedAt }
         } else {
             file.file.openInputStream().use { input ->
                 val buffer = ByteArray(READ_BYTES)

@@ -3,6 +3,7 @@ package app.katari.sync.server.http
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.config.ServerConfig
+import io.ktor.http.ContentType
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
@@ -19,8 +20,10 @@ import kotlin.time.Duration.Companion.seconds
  */
 fun Application.syncApi(services: SyncServices) {
     install(Compression) {
-        encoder(AnswerGzip) { matchContentType(ProtobufContentType) }
-        deflate { matchContentType(ProtobufContentType) }
+        // The web page's too: one that lists a large library is megabytes long
+        val answers = arrayOf(ProtobufContentType, ContentType.Text.Html, ContentType.Application.Json)
+        encoder(AnswerGzip) { matchContentType(*answers) }
+        deflate { matchContentType(*answers) }
         val largestBody = maxOf(
             services.config.maxRequestBytes,
             services.config.maxFileBytes,

@@ -4,10 +4,13 @@ import app.katari.localtitle.file.isChapterFile
 import app.katari.localtitle.file.isHiddenFile
 import app.katari.localtitle.file.isPictureFile
 import app.katari.localtitle.file.isSystemFile
+import app.katari.sync.server.localtitle.TitleContent
 import eu.kanade.tachiyomi.source.entry.EntryType
 
-/** What the type of a title with files at these [paths] can only be; null when they don't tell. */
-internal fun typeOf(paths: Collection<String>): EntryType? {
+/** What the type of a title with these [files] can only be; null when they don't tell. */
+internal fun typeOf(files: Collection<TitleContent>): EntryType? {
+    if (files.any { it.isPictureFolder }) return EntryType.MANGA
+    val paths = files.map { it.path }
     // An epub is a book unless there are more of the comics it could be one of as well
     val (type, chapters) = listOf(EntryType.BOOK, EntryType.ANIME, EntryType.MANGA)
         .associateWith { type -> paths.count { isChapterFile(type, it) } }

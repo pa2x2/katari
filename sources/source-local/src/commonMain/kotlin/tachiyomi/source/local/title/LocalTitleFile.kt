@@ -14,6 +14,16 @@ class LocalTitleFile(
     /** In epoch milliseconds; of a folder, when the latest of its files or the folder itself changed. */
     val modifiedAt: Long,
 ) {
+    /** Whether folders lie in this folder of pictures, which are no part of the chapter. */
+    val holdsFolders: Boolean get() = isPictureFolder && file.listWithDetails().any { it.isDirectory }
+
+    /** Deletes it, but for the folders in a folder of pictures, which then stays for them. Returns whether that worked. */
+    fun delete(): Boolean {
+        if (!isPictureFolder) return file.delete()
+        val (folders, pictures) = file.listWithDetails().partition { it.isDirectory }
+        return pictures.all { it.file.delete() } && (folders.isNotEmpty() || file.delete())
+    }
+
     companion object {
         /** [file] as the storage has it now. */
         fun of(file: StorageFile, path: String, isPictureFolder: Boolean): LocalTitleFile {

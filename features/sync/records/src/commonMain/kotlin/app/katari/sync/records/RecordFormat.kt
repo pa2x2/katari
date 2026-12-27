@@ -16,9 +16,13 @@ open class RecordFormat<P : Any>(
     val name: String,
     val version: Int,
     val serializer: KSerializer<P>,
+    val oldestReadableVersion: Int = version,
+    /**
+     * The group a record travels in ([app.katari.sync.protocol.record.RecordEnvelope.group]), for a kind the server
+     * writes as well.
+     */
+    val groupOf: (P) -> String? = { null },
 ) {
-    open val oldestReadableVersion: Int get() = version
-
     private val fieldNumbers: Set<Int> by lazy { UnknownFields.numbersOf(serializer.descriptor) }
 
     fun reads(version: Int): Boolean = version in oldestReadableVersion..this.version

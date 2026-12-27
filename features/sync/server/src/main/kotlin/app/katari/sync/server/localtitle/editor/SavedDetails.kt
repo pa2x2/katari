@@ -35,6 +35,7 @@ internal fun detailsToSave(
         background = set.background?.ifBlank { null },
         singleChapter = true.takeIf { set.singleChapter == true },
         chapters = set.chapters?.map { it.toSave(arranged) },
+        leftOut = set.leftOut?.takeUnless { it.isEmpty() && set.chapters == null },
     )
 }
 

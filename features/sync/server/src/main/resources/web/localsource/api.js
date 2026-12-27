@@ -40,11 +40,12 @@ export class Api {
   }
 
   /**
-   * Sends a part of the upload `id`, which starts at `offset` of its `size` bytes. `onProgress` hears how much of the
-   * part has gone; only the older request object says that.
+   * Sends a part of the upload `id`, which starts at `offset` of its `size` bytes. A picture folder's go with those of
+   * the saved chapter `addedTo`, where it has one. `onProgress` hears how much of the part has gone; only the older
+   * request object says that.
    */
-  uploadPart({ id, offset, size, isPictureFolder, part, signal, onProgress }) {
-    const query = new URLSearchParams({ offset, size, ...(isPictureFolder && { folder: true }) });
+  uploadPart({ id, offset, size, isPictureFolder, addedTo, part, signal, onProgress }) {
+    const query = new URLSearchParams({ offset, size, ...(isPictureFolder && { folder: true }), ...(addedTo && { addedTo }) });
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
       request.open("PUT", `${this.uploadsPath}/${id}?${query}`);

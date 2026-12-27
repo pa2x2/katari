@@ -44,7 +44,7 @@ export function splitPictureFolders(files) {
 }
 
 function withPicture(folder, path, picture) {
-  // What was sent of it already is without this picture. A saved folder of this name is replaced as a whole.
+  // What was sent of it already is without this picture
   folder?.upload?.cancel();
   const pictures = [...(folder?.pictures ?? []).filter((other) => other.name !== picture.name), picture];
   return {
@@ -54,6 +54,8 @@ function withPicture(folder, path, picture) {
     modifiedAt: Math.max(...pictures.map(({ file }) => file.lastModified)),
     isNew: true,
     pictures,
+    // The saved chapter the pictures are added to, by its content
+    addedTo: folder?.pictures ? folder.addedTo : folder?.sha256,
     sent: 0,
   };
 }

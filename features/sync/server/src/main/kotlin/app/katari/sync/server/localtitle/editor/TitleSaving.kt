@@ -1,6 +1,5 @@
 package app.katari.sync.server.localtitle.editor
 
-import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.localtitle.file.isChapterFile
@@ -34,6 +33,8 @@ internal class TitleChanges(
     val details: LocalTitleDetails,
     val newFiles: List<NewFile> = emptyList(),
     val removedFiles: Set<String> = emptySet(),
+    /** The text of a `details.json` that came with the files and says [details], whose notes stay. */
+    val writtenDetails: String? = null,
     /** The content of the title's `details.json` as the page was opened with it, null when it had none. */
     val detailsBefore: String? = null,
     /** Whether to save over a `details.json` that a device changed since. */
@@ -92,29 +93,48 @@ class TitleSaving internal constructor(
         val before = changes.key?.let { titles.find(accountId, it) ?: return SaveOutcome.TitleGone }
         val id = before?.id
             ?: titleIdFor(changes.type, name?.takeIf(String::isNotBlank) ?: return SaveOutcome.NoName)
-        if (before == null) titles.sharingFolder(accountId, id)?.let { return SaveOutcome.SameName(it) }
         if (changes.details.title?.isBlank() == true) return SaveOutcome.NoName
         val type = before?.type ?: changes.type
-        val problem = filesProblem(accountId, id, changes) ?: detailsProblem(before, changes)
+        val problem = titleProblem(accountId, id, before, changes)
+            ?: filesProblem(accountId, id, changes)
+            ?: changes.details.chapterWithWrongNumber()?.let { SaveOutcome.NotANumber(it.file) }
         if (problem != null) return problem
 
-        val left = before?.files.orEmpty().filterNot { it.path in changes.removedFiles }.map(::KeptFile)
+        val left = before?.draftFiles().orEmpty().filterNot { it.path in changes.removedFiles }
         val newPaths = changes.newFiles.mapTo(HashSet()) { it.path }
         val title = ArrangedTitle(
             name = id.folder,
             type = type,
             files = left.filterNot { it.path in newPaths || it.path == LocalTitleDetailsFile.NAME } + changes.newFiles,
             details = changes.details,
-            added = emptySet(),
             before = before,
             insides = AccountChapters(accountId, chapters),
         )
         if (title.firstChapter == null) return SaveOutcome.NoChapters
         val found = (title.inside.details ?: LocalTitleDetails()).let { it.copy(title = it.title ?: id.folder) }
         val details = detailsToSave(changes.details, before?.details, found, title)
-        val detailsFile = detailsFile(accountId, details, before) ?: return SaveOutcome.StorageFull
-        write(accountId, id, changes, title, detailsFile.takeIf { before?.detailsFile != null || details != EMPTY })
-        return SaveOutcome.Saved
+        val detailsFile =
+            detailsFile(accountId, details, before, changes.writtenDetails) ?: return SaveOutcome.StorageFull
+        return write(
+            accountId,
+            id,
+            changes,
+            title,
+            detailsFile.takeIf { before?.detailsFile != null || details != EMPTY },
+        )
+    }
+
+    /** Why the title isn't to be written over [now], what the account has of it, null for nothing. */
+    private fun titleProblem(
+        accountId: Long,
+        id: LocalTitleId,
+        now: StoredLocalTitle?,
+        changes: TitleChanges,
+    ): SaveOutcome? = when {
+        changes.key == null -> titles.folders(accountId).sharing(id)?.let { SaveOutcome.SameName(it) }
+        now == null -> SaveOutcome.TitleGone
+        changes.overOthers || now.detailsFile?.file?.sha256 == changes.detailsBefore -> null
+        else -> SaveOutcome.ChangedByDevice
     }
 
     private fun filesProblem(accountId: Long, id: LocalTitleId, changes: TitleChanges): SaveOutcome? {
@@ -125,19 +145,18 @@ class TitleSaving internal constructor(
         return SaveOutcome.FilesGone(changes.newFiles.filter { it.sha256 in missing }.map { it.path })
     }
 
-    private fun detailsProblem(before: StoredLocalTitle?, changes: TitleChanges): SaveOutcome? {
-        if (before != null && !changes.overOthers && before.detailsFile?.file?.sha256 != changes.detailsBefore) {
-            return SaveOutcome.ChangedByDevice
-        }
-        return changes.details.chapters
-            ?.find { it.number != null && ChapterNumberText.normalize(it.number?.content) == null }
-            ?.let { SaveOutcome.NotANumber(it.file) }
-    }
-
-    /** What [details] are as the title's `details.json`, the one it has where that says the same; null without room. */
-    private fun detailsFile(accountId: Long, details: LocalTitleDetails, before: StoredLocalTitle?): LocalFileContent? {
-        before?.detailsFile?.takeIf { before.details == details }?.let { return it }
-        val text = LocalTitleDetailsFile.writeReadably(details)
+    /**
+     * What [details] are as the title's `details.json`, the one it has where that says the same and none was [written]
+     * in its place; null without room.
+     */
+    private fun detailsFile(
+        accountId: Long,
+        details: LocalTitleDetails,
+        before: StoredLocalTitle?,
+        written: String?,
+    ): LocalFileContent? {
+        before?.detailsFile?.takeIf { before.details == details && written == null }?.let { return it }
+        val text = LocalTitleDetailsFile.writeReadably(details, before = written ?: before?.detailsFile?.text)
         val bytes = text.encodeToByteArray()
         val file = files.keep(accountId, FileCategory.LOCAL_TITLE, bytes) ?: return null
         return LocalFileContent(SyncedFile(file.sha256, bytes.size.toLong()), modifiedAt = now(), text = text)
@@ -149,7 +168,7 @@ class TitleSaving internal constructor(
         changes: TitleChanges,
         title: ArrangedTitle,
         details: LocalFileContent?,
-    ) {
+    ): SaveOutcome {
         val insides = AccountChapters(accountId, chapters)
         val contents = changes.newFiles.associate { file ->
             val inside = file.takeIf { it.isPictureFolder || isChapterFile(title.type, it.path) }
@@ -161,14 +180,20 @@ class TitleSaving internal constructor(
                 inside = inside?.toJson(),
             )
         } + listOfNotNull(details?.let { LocalTitleDetailsFile.NAME to it })
-        val inside = title.inside
+        var outcome: SaveOutcome = SaveOutcome.Saved
         edits.edit(accountId) {
+            // Reading the new chapters took a while
+            val now = changes.key?.let { titles.find(accountId, it) }
+            titleProblem(accountId, id, now, changes)?.let {
+                outcome = it
+                return@edit
+            }
             put(LocalTitleRecords.TITLE, LocalTitleRecords.titleKey(id), LocalTitleRecords::filesOf) { last, now ->
                 LocalTitlePayload(
                     type = id.type,
                     folder = id.folder,
-                    cover = last?.cover.changedTo(inside.cover, now),
-                    inside = last?.inside.changedTo(inside.details?.let(LocalTitleDetailsFile::write), now),
+                    cover = last?.cover.changedTo(title.inside.cover, now),
+                    inside = last?.inside.changedTo(title.insideText, now),
                 )
             }
             (changes.removedFiles - contents.keys).forEach {
@@ -187,19 +212,13 @@ class TitleSaving internal constructor(
                 writeLibraryChange(id, change, isThere = held?.inLibrary == true)
             }
         }
+        return outcome
     }
 
     private fun sizeOf(accountId: Long, sha256: String): Long =
         checkNotNull(files.download(accountId, FileCategory.LOCAL_TITLE, sha256)).fileSize()
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
-
-    /** A file the account has of the title already. */
-    private class KeptFile(file: LocalFilePayload) : TitleContent {
-        override val path = file.path
-        override val isPictureFolder = file.content.value.isPictureFolder
-        override val sha256 = file.content.value.file.sha256
-    }
 
     private companion object {
         val EMPTY = LocalTitleDetails()

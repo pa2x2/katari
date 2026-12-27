@@ -1,5 +1,6 @@
 package app.katari.sync.client.localsource
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.part.DataGroup
@@ -12,7 +13,6 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import tachiyomi.source.local.server.LocalTitleKey
 import java.io.File
 
 class LocalTitleDeletionTest {
@@ -56,7 +56,11 @@ class LocalTitleDeletionTest {
             b.sql(*localShow(ONE, TWO))
             b.syncLocalSource()
             b.sendLocalTitles()
+            b.holdings.tell(b.deviceId())
+            b.sync() shouldBe SyncOutcome.SYNCED
+            a.sync() shouldBe SyncOutcome.SYNCED
             b.folders.put(SHOW, THREE, "not sent yet")
+            val _ = b.titleCheck.check(TITLE.id, b.deviceId(), onRecorded = {})
 
             // The card with b's files is out as it hears of it
             val card = directory.resolve("card")

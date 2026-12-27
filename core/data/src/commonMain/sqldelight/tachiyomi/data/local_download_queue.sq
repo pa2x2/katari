@@ -20,9 +20,9 @@ JOIN entries ENT ON ENT.profile_id = P._id AND ENT.source = :source AND ENT.url 
 JOIN chapters CHA ON CHA.entry_id = ENT._id
 ORDER BY ENT.favorite DESC, ENT._id, CHA.source_order DESC;
 
--- How many chapters each local title has, those of its entries in every profile together.
-chapterCounts:
-SELECT ENT.type, ENT.url AS folder, count(*) AS chapters
+-- The chapter each local title got last, whichever profile's entry of it is meant: an id is never used twice.
+newestChapters:
+SELECT ENT.type, ENT.url AS folder, max(CHA._id) AS chapter_id
 FROM profiles P
 JOIN entries ENT ON ENT.profile_id = P._id AND ENT.source = :source
 JOIN chapters CHA ON CHA.entry_id = ENT._id

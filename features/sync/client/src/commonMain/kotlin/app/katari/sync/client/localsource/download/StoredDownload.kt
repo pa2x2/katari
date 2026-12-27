@@ -5,10 +5,10 @@ import tachiyomi.core.common.storage.StorageFile
 import java.io.IOException
 import java.io.OutputStream
 
-/** The storage took no more of a file. Not an [IOException], which a download takes for the network's. */
+/** The storage took no more of a file, or gave none. Not an [IOException], which a download takes for the network's. */
 internal class StorageFailure(cause: IOException) : RuntimeException(cause)
 
-/** Runs [block], a write to the storage, with its failures told apart from the network's. */
+/** Runs [block], which writes to the storage or reads from it, with its failures told apart from the network's. */
 internal inline fun <T> storing(block: () -> T): T = try {
     block()
 } catch (e: IOException) {

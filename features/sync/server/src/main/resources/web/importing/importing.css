@@ -1,5 +1,5 @@
-/* The page titles are imported on from a folder on the server's machine; the rest of it looks as the editor's page. */
-.editor-head { margin-bottom: 16px; }
+/* The page titles are imported on from a folder on the server's machine. */
+.sticky-head { margin-bottom: 16px; }
 #folders h2 { overflow-wrap: anywhere; white-space: normal; }
 #folders .card-head .sub { font-variant-numeric: tabular-nums; }
 #folders .card-head .bt { margin-right: -12px; }

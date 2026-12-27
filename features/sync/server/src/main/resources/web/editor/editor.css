@@ -1,34 +1,16 @@
 /*
- * The page a title of the local source is added or edited on, whose parts the page they are imported on uses too. Two columns: what the title says about itself, and its
+ * The page a title of the local source is added or edited on. Two columns: what the title says about itself, and its
  * files. An open chapter takes the place of the first, beside the list of chapters. In a narrow window everything is
  * one column, and an open chapter a page of its own.
  */
 body:has(.editor) .body, body:has(.editor) .foot { max-width: 1240px; }
-[hidden] { display: none !important; }
-.ic { display: block; flex: none; width: 24px; height: 24px; fill: currentColor; }
 .editor .card { margin-bottom: 0; }
 
-/* The name and what saves it stay in view, however long the list of chapters is */
-.editor-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  flex-wrap: nowrap;
-  margin: -16px -4px 0;
-  padding: 12px 4px;
-  background: var(--background);
-}
-.editor-heading { flex: 1; min-width: 0; }
-.editor-head h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editor-head .back { margin: 0; padding: 0; border: none; background: none; color: var(--primary); font: inherit; font-weight: 500; cursor: pointer; }
-.editor-head .card-actions { flex-wrap: nowrap; }
-.editor-heading.of-chapter { display: none; }
+.heading.of-chapter { display: none; }
 
 .editor-columns, .editor-main { display: grid; gap: 16px; align-items: start; min-width: 0; }
 .editor-columns > *, .editor-main > * { min-width: 0; }
 
-.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-bottom: 8px; }
-.card-head h2 { flex: 1; margin: 0; white-space: nowrap; }
 .with-icon { gap: 4px; }
 .icon-button {
   display: inline-flex;
@@ -61,24 +43,6 @@ h3.lbl { font-weight: 400; }
 .value-chip .icon-button { width: 32px; height: 32px; color: inherit; }
 .value-chip .ic { width: 16px; height: 16px; }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 8px; cursor: pointer; }
-.switch {
-  flex: none;
-  appearance: none;
-  position: relative;
-  width: 52px;
-  height: 32px;
-  margin: 0;
-  border: 2px solid var(--outline);
-  border-radius: 16px;
-  background: var(--surface-container-high);
-  cursor: pointer;
-}
-.switch::before { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); transition: transform 0.15s; }
-.switch:checked { border-color: var(--primary); background: var(--primary); }
-.switch:checked::before { background: var(--on-primary); transform: translateX(20px) scale(1.5); }
-.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.switch:disabled { opacity: 0.4; cursor: default; }
-
 /* The cover and the wide picture behind the details, each with its button on it */
 .pictures { display: flex; gap: 12px; height: 176px; }
 .picture { position: relative; display: flex; align-items: flex-end; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--surface-container-high); }
@@ -86,21 +50,6 @@ h3.lbl { font-weight: 400; }
 .picture.background { flex: 1; }
 .picture img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 .picture .bt { position: relative; min-height: 32px; margin: 8px; padding: 0 12px; background-color: var(--background); }
-
-/* The devices the title is in the library of, each with its switch, and where it is added */
-.library-devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px; list-style: none; margin: 0; padding: 0; clip-path: inset(1px -8px 0); }
-.library-devices li { border-top: 1px solid var(--outline-variant); }
-.library-devices label { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; }
-.library-devices label:has(:enabled) { cursor: pointer; }
-.library-devices .ic { color: var(--on-surface-variant); }
-.device-text { flex: 1; min-width: 0; }
-.device-text b { font-weight: 500; overflow-wrap: anywhere; }
-.joins, .leaves { display: none; }
-.library-devices li:not(.there):has(:checked) .joins, .library-devices .there:not(:has(:checked)) .leaves { display: inline; }
-#library-place { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-#library-place .labelled { display: flex; align-items: center; gap: 8px; }
-#library-place .lbl { margin: 0; }
-#library-place .in { width: auto; max-width: 200px; height: 40px; text-overflow: ellipsis; }
 
 /* Files: what the title is, where they are dropped, and how far they have been sent */
 .segments { display: flex; min-width: 0; margin: 0; padding: 0; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
@@ -117,10 +66,6 @@ h3.lbl { font-weight: 400; }
 .drop-text { flex: 1 1 200px; }
 .drop-heading { font-size: 16px; line-height: 24px; font-weight: 500; }
 #sending { margin-top: 8px; }
-progress { display: block; appearance: none; width: 100%; height: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--outline-variant); }
-progress::-webkit-progress-bar { background: var(--outline-variant); }
-progress::-webkit-progress-value { background: var(--primary); }
-progress::-moz-progress-bar { background: var(--primary); }
 #sending progress { margin-bottom: 6px; }
 #sending .bt { min-height: 32px; }
 
@@ -156,6 +101,8 @@ progress::-moz-progress-bar { background: var(--primary); }
 .bad, .state.bad { color: var(--error); }
 .selection, .out-of-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 48px; margin: 0 -8px 8px; padding: 4px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); }
 .selection > span, .out-of-order > span { flex: 1; min-width: 72px; font-weight: 500; }
+/* Under the page's head, so that it stays in reach however far down the list the chosen ones are */
+.selection { position: sticky; top: 72px; z-index: 1; }
 .selection .icon-button { color: inherit; }
 .out-of-order { padding-left: 12px; }
 #chapters:has(#selection:not([hidden])) .list-head { display: none; }
@@ -184,10 +131,6 @@ dialog.dialog:not([open]) { display: none; }
 .still.empty .still-picture { display: none; }
 #add-track { margin: 4px 0 0 -12px; }
 
-@media (min-width: 600px) {
-  .editor-head { margin-top: -24px; }
-}
-
 @media (min-width: 880px) {
   .editor-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); }
   /* The list of the chapters keeps the wide side, and the panel its place while the list scrolls */
@@ -211,13 +154,7 @@ dialog.dialog:not([open]) { display: none; }
 }
 
 @media (max-width: 599px) {
-  .editor-head { padding: 8px 4px; }
-  .editor-head h1 { font-size: 20px; line-height: 28px; }
-  .editor-head .bt { padding: 0 14px; }
-  #library { display: flex; flex-direction: column; }
-  #library .card-head { display: contents; }
-  /* Under the switches, so that none moves as it is pressed */
-  #library-place { order: 1; margin-top: 8px; }
+  .selection { top: 64px; }
   .segments { width: 100%; }
   .segments label { flex: 1; padding: 0 6px; }
   .pictures { height: 150px; }

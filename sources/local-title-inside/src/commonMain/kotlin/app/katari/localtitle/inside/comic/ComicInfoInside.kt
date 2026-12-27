@@ -12,7 +12,7 @@ import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 
 /** What the `ComicInfo.xml` says about the comic. */
 fun ComicInfo.titleInside() = LocalTitleDetails(
-    title = series?.value,
+    title = series?.value?.ifBlank { null },
     author = writer?.value,
     artist = listOfNotNull(
         penciller?.value,
@@ -43,7 +43,7 @@ fun ComicInfo.titleInside() = LocalTitleDetails(
 
 /** What the `ComicInfo.xml` says about the chapter it is in. */
 fun ComicInfo.chapterInside() = ChapterInside(
-    name = title?.value,
+    name = title?.value?.ifBlank { null },
     number = ChapterNumberText.normalize(number?.value),
     group = volume?.let { chapterVolumeKey(it.value) },
     // ComicInfo separates the people in a credit with commas

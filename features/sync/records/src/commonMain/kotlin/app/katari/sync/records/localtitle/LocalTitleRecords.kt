@@ -6,19 +6,25 @@ import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.RecordFormat
 import app.katari.sync.records.RecordKeys
 
-/** The records of the account's local titles. */
+/** The records of the account's local titles. Those of one title share a group, which its own key names. */
 object LocalTitleRecords {
     /** A title, keyed by type and folder. */
-    val TITLE = RecordFormat("local.title", 1, LocalTitlePayload.serializer())
+    val TITLE =
+        RecordFormat("local.title", 1, LocalTitlePayload.serializer()) { titleKey(LocalTitleId(it.type, it.folder)) }
 
     /** One of its files, keyed by title and path. */
-    val FILE = RecordFormat("local.file", 1, LocalFilePayload.serializer())
+    val FILE =
+        RecordFormat("local.file", 1, LocalFilePayload.serializer()) { titleKey(LocalTitleId(it.type, it.folder)) }
 
     /** What one device has of it, keyed by title and device. */
-    val HOLDING = RecordFormat("local.holding", 1, LocalHoldingPayload.serializer())
+    val HOLDING = RecordFormat("local.holding", 1, LocalHoldingPayload.serializer()) {
+        titleKey(LocalTitleId(it.type, it.folder))
+    }
 
     /** What one device is asked to do with it, keyed by title and device. */
-    val LIBRARY_REQUEST = RecordFormat("local.library-request", 1, LibraryRequestPayload.serializer())
+    val LIBRARY_REQUEST = RecordFormat("local.library-request", 1, LibraryRequestPayload.serializer()) {
+        titleKey(LocalTitleId(it.type, it.folder))
+    }
 
     /** The files the record of a title lists in its envelope. */
     fun filesOf(title: LocalTitlePayload): List<FileReference> =

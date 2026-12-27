@@ -1,10 +1,11 @@
-import { SignedOut } from "./api.js";
+import { SignedOut } from "../localsource/api.js";
+import { byId, element } from "../localsource/dom.js";
 import { ask } from "./dialogs.js";
-import { byId, element } from "./dom.js";
 
 const SIGNED_OUT = "You are signed out, so nothing more can be sent or saved. Sign in again and start over.";
+const UNANSWERED = "The server didn't answer, so this may or may not be saved. Look in Local source before you try again.";
 
-/** Saves the title once all its files are sent, or leaves the page without. */
+/** Saves the title once all its files are sent and sorted, or leaves the page without. */
 export class Saving {
   constructor({ title, api, uploads, arranging, panel, library, data }) {
     this.title = title;
@@ -17,8 +18,9 @@ export class Saving {
     this.detailsBefore = data.title?.detailsBefore;
     this.button = byId("save");
     this.button.addEventListener("click", () => this.press());
-    uploads.addEventListener("sent", () => this.isWaiting && this.saveWhenSent());
-    document.querySelectorAll(`#editor .editor-head a`).forEach((link) => {
+    // As it is after all that can end the wait: a file that was sent or taken out, and the server's answer to it
+    title.addEventListener("change", () => this.isWaiting && this.saveWhenReady());
+    document.querySelectorAll(`#editor .sticky-head a`).forEach((link) => {
       link.addEventListener("click", (event) => this.leave(event));
     });
     window.addEventListener("beforeunload", (event) => {
@@ -31,17 +33,16 @@ export class Saving {
     this.clearProblem();
     this.isWaiting = true;
     this.uploads.retry();
-    this.saveWhenSent();
   }
 
-  saveWhenSent() {
-    if (this.uploads.isDone) {
-      this.save();
-    } else if (this.uploads.failed.length > 0) {
+  saveWhenReady() {
+    if (this.uploads.failed.length > 0) {
       this.isWaiting = false;
       this.problem = { message: "Some files couldn't be sent. Try them again, or leave them out." };
+      this.title.redraw();
+    } else if (this.uploads.isDone && this.arranging.isSettled) {
+      this.save();
     }
-    this.title.redraw();
   }
 
   async save(overOthers = false) {
@@ -60,8 +61,7 @@ export class Saving {
       await this.answerProblem(problem);
     } catch (error) {
       this.isSaving = false;
-      const message = error instanceof SignedOut ? SIGNED_OUT : "The server didn't answer. Nothing was saved. Try again.";
-      this.problem = { message };
+      this.problem = { message: error instanceof SignedOut ? SIGNED_OUT : UNANSWERED };
     }
     this.title.redraw();
   }
@@ -74,6 +74,7 @@ export class Saving {
       details: { ...title.draft().details, title: title.isNew ? title.name : title.details.title },
       newFiles: title.newFiles.map(({ path, isPictureFolder, sha256, modifiedAt }) => ({ path, isPictureFolder, sha256, modifiedAt })),
       removedFiles: [...title.removed],
+      writtenDetails: title.writtenDetails,
       detailsBefore: this.detailsBefore,
       overOthers,
       library: this.library.changes(),
@@ -95,6 +96,7 @@ export class Saving {
       if (isOver) await this.save(true);
     } else {
       this.problem = problem;
+      if (problem.isAboutName) byId("title").focus();
     }
   }
 

@@ -7,8 +7,8 @@ import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.kind.localtitle.LocalLibraryRequestKind
 import app.katari.sync.client.kind.localtitle.key
 import app.katari.sync.client.localsource.LocalTitleLibrary
-import app.katari.sync.client.localsource.download.workOn
 import app.katari.sync.client.localsource.holding.LocalTitleHoldings
+import app.katari.sync.client.localsource.workOn
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.protocol.device.DeviceId
@@ -40,6 +40,12 @@ class LocalLibraryRequests(
         }
     }
 
+    /** The titles this device was asked about and hasn't answered for yet. */
+    internal suspend fun titles(): Set<LocalTitleId> {
+        val device = connection.state().device ?: return emptySet()
+        return handler.await { libraryRequests() }.filter { it.device == device }.mapTo(HashSet()) { it.title }
+    }
+
     /** The requests to [device] about titles that are known here. */
     private fun waitingFor(device: DeviceId) = combine(
         handler.subscribeToList { sync_recordsQueries.byKind(LocalLibraryRequestKind.name) },
@@ -53,11 +59,11 @@ class LocalLibraryRequests(
         // A title of a type only a later version has waits for that version
         val title = waiting.title.key ?: return true
         val request = waiting.request.value
+        // This device doesn't take it in by itself any more: it is where the person wants it, or stays out
+        handler.await { sync_local_sourceQueries.noteJoined(waiting.title.type, waiting.title.folder) }
         val done = if (request.inLibrary) {
             library.add(title, request.profileUuid, categoryOf(request))
         } else {
-            // One this device was yet to take in by itself stays out
-            handler.await { sync_local_sourceQueries.noteJoined(waiting.title.type, waiting.title.folder) }
             library.remove(title)
         }
         if (!done) return false

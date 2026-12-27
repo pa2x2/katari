@@ -4,6 +4,7 @@ import app.katari.localtitle.chapter.PictureFolder
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.file.FileTransfers
+import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.localtitle.editor.DraftFile
 import app.katari.sync.server.localtitle.editor.LibraryChange
@@ -38,6 +39,7 @@ internal sealed interface ImportProblem {
 
 /** Copies the files of a folder into an account, and makes the title of them, or adds them to the one it has. */
 class TitleImporting internal constructor(
+    private val titles: LocalTitles,
     private val files: FileTransfers,
     private val arranging: TitleArranging,
     private val saving: TitleSaving,
@@ -64,19 +66,27 @@ class TitleImporting internal constructor(
                 val stored = copy.keep(accountId, FileCategory.LOCAL_TITLE) ?: return ImportProblem.StorageFull
                 NewFile(file.path, file.isPictureFolder, stored.sha256, file.modifiedAt)
             }
-            val before = title.before
+            // Copying can take hours, in which devices or the page may have changed the title
+            val before = titles.folders(accountId).sharing(title.id)
+            if (before?.detailsProblem != null || (before == null && title.before != null)) return ImportProblem.Other
+            val added = kept.filter { before?.file(it.path) == null }
             val changes = TitleChanges(
                 key = before?.key,
                 type = title.type,
-                details = before?.let { withAdded(accountId, it, kept) } ?: detailsOfNew(accountId, name, title, kept),
-                newFiles = kept,
+                details = before?.let { detailsForMore(accountId, it) }
+                    ?: detailsOfNew(accountId, name, title, added),
+                newFiles = added,
+                writtenDetails = title.detailsText.takeIf { before == null },
                 overOthers = true,
                 library = library,
             )
-            return when (saving.save(accountId, changes, name)) {
+            return when (val outcome = saving.save(accountId, changes, name)) {
                 SaveOutcome.Saved -> null
                 SaveOutcome.StorageFull -> ImportProblem.StorageFull
-                else -> ImportProblem.Other
+                else -> {
+                    log.warn("Can't save an imported title: {}", outcome::class.simpleName)
+                    ImportProblem.Other
+                }
             }
         } catch (e: UnreadableFile) {
             log.warn("Can't read what is to be imported", e)
@@ -99,17 +109,11 @@ class TitleImporting internal constructor(
         return details.copy(title = arranging.arrange(accountId, draft).found.title ?: name)
     }
 
-    /** What the title says already, the [added] files taking their places in the chapters it lists. */
-    private fun withAdded(accountId: Long, title: StoredLocalTitle, added: List<NewFile>): LocalTitleDetails {
+    /** What the title says already, for files that are added to it to be shown beside the chapters it lists. */
+    private fun detailsForMore(accountId: Long, title: StoredLocalTitle): LocalTitleDetails {
         val details = title.details ?: LocalTitleDetails()
-        if (details.chapters == null) return details
-        val draft = TitleDraft(
-            key = title.key,
-            files = title.draftFiles() + added.map(::drafted),
-            details = details,
-            added = added.mapTo(HashSet()) { it.path },
-        )
-        return details.copy(chapters = arranging.arrange(accountId, draft).listed)
+        val draft = TitleDraft(key = title.key, files = title.draftFiles(), details = details)
+        return details.copy(leftOut = arranging.arrange(accountId, draft).leftOut)
     }
 
     private fun drafted(file: NewFile) = DraftFile(file.path, file.isPictureFolder, file.sha256)

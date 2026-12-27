@@ -1,8 +1,8 @@
+import { button, byId, element, icon } from "../localsource/dom.js";
+import { capitalized, dateText, plural, trackTexts, wordsFor } from "../localsource/words.js";
 import { ask, askPartName, choose, confirmDeletion } from "./dialogs.js";
-import { button, byId, element, icon } from "./dom.js";
 import { nameOf } from "./file-names.js";
 import { Reordering } from "./reordering.js";
-import { capitalized, dateText, plural, trackTexts, wordsFor } from "./words.js";
 
 /** The title's chapters in reading order under the parts they are in, to be opened, moved, and changed together. */
 export class ChapterList {
@@ -20,7 +20,7 @@ export class ChapterList {
       title.sortByName();
     });
     byId("number-in-order").addEventListener("click", () => this.numberInOrder());
-    byId("clear-selection").addEventListener("click", () => this.select([]));
+    byId("clear-selection").addEventListener("click", () => this.endSelection(this.chosen[0].file));
     byId("select-all").addEventListener("click", () => this.select(title.chapters.map(({ file }) => file)));
     byId("renumber").addEventListener("click", () => this.renumber());
     byId("move-to-part").addEventListener("click", () => this.moveToPart());
@@ -37,6 +37,15 @@ export class ChapterList {
     this.title.redraw();
   }
 
+  /** Selects nothing, and goes on at the row of the chapter at `path` instead of in the bar, which is gone then. */
+  endSelection(path) {
+    this.select([]);
+    this.title.addEventListener("change", () => {
+      const row = this.rows.get(path)?.element.querySelector(".chapter-body");
+      (row ?? byId("chapters-heading")).focus({ preventScroll: Boolean(row) });
+    }, { once: true });
+  }
+
   toggle(path, isRange) {
     const paths = this.title.chapters.map(({ file }) => file);
     const [from, to] = [paths.indexOf(this.lastToggled), paths.indexOf(path)].sort((a, b) => a - b);
@@ -50,6 +59,10 @@ export class ChapterList {
   move(paths, before, part) {
     this.wasMoved = true;
     this.title.moveChapters(paths, before, part);
+    const chapter = this.title.chapter(paths[0]);
+    const place = this.title.chapters.indexOf(chapter) + 1;
+    byId("moved").textContent =
+      [`${chapterName(this.title, chapter)} is ${place} of ${this.title.chapters.length}`, part].filter(Boolean).join(", in ");
   }
 
   async moveToPart() {
@@ -60,7 +73,7 @@ export class ChapterList {
     if (part === undefined) return;
     this.wasMoved = true;
     this.title.moveToPart(paths, part);
-    this.select([]);
+    this.endSelection(paths[0]);
   }
 
   async renumber() {
@@ -82,7 +95,7 @@ export class ChapterList {
     });
     if (first === undefined) return;
     this.title.changeChapters(paths, (_, index) => ({ number: String(first + index) }));
-    this.select([]);
+    this.endSelection(paths[0]);
   }
 
   /** Gives each part's chapters the numbers they have between them, in the order they are in now. */
@@ -100,7 +113,8 @@ export class ChapterList {
     const files = this.title.filesOfChapters(paths);
     if (!(await confirmDeletion(this.title, files, this.counted(paths.length)))) return;
     if (paths.includes(this.panel.file)) this.panel.close();
-    this.select([]);
+    const last = this.title.chapters.findLastIndex(({ file }) => paths.includes(file));
+    this.endSelection(this.title.chapters[last + 1]?.file);
     this.title.list();
     this.title.removeFiles([...paths, ...files]);
   }

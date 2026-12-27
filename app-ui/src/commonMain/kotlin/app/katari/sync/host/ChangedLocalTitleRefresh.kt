@@ -3,6 +3,7 @@ package app.katari.sync.host
 import app.katari.entry.interactions.download.EntryAutomaticDownloadFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshRequest
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.chapterPlace
 import app.katari.sync.client.localsource.news.ChangedLocalTitle
 import app.katari.sync.client.localsource.news.ChangedLocalTitleListener
@@ -11,7 +12,6 @@ import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 
 /**

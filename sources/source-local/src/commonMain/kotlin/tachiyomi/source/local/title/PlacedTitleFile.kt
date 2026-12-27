@@ -28,7 +28,8 @@ internal class PlacedTitleFile(private val here: StoredTitleFile?, private val t
             onServer.values.filterNot { it.name in names }.map { PlacedTitleFile(here = null, it) }
     }
 
-    override fun holdsPictures(): Boolean = here?.holdsPictures() == true || there?.holdsPictures() == true
+    // The server's side first, as Android's storage would be asked for the files of each chapter of a comic otherwise
+    override fun holdsPictures(): Boolean = there?.holdsPictures() == true || here?.holdsPictures() == true
 
     /**
      * What lies at [path] in this folder, null where nothing does.

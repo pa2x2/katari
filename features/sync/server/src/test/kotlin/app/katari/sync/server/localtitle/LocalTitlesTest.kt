@@ -2,8 +2,11 @@ package app.katari.sync.server.localtitle
 
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.localtitle.HeldFiles
+import app.katari.sync.records.localtitle.HeldTitle
 import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
+import app.katari.sync.records.localtitle.LocalHoldingPayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitlePayload
 import app.katari.sync.records.localtitle.LocalTitleRecords
@@ -34,33 +37,35 @@ class LocalTitlesTest {
             val (annas, bens) = accounts.map { server.device(it) }
             listOf(annas, bens).forEach { device ->
                 device.push(
-                    record(LocalTitleRecords.titleKey(SHOW), basedOn = 0).copy(
-                        kind = LocalTitleRecords.TITLE.name,
-                        payload = LocalTitleRecords.TITLE.encode(title(aheadByDay), previous = null),
-                    ),
-                    record(LocalTitleRecords.fileKey(SHOW, EPISODE), basedOn = 0).copy(
-                        kind = LocalTitleRecords.FILE.name,
-                        payload = LocalTitleRecords.FILE.encode(episode(aheadByDay), previous = null),
-                    ),
+                    record(LocalTitleRecords.TITLE, LocalTitleRecords.titleKey(SHOW), title(aheadByDay)),
+                    record(LocalTitleRecords.FILE, LocalTitleRecords.fileKey(SHOW, EPISODE), episode(aheadByDay)),
+                    holding(WITH_OWN_FILES, HeldTitle(own = HeldFiles(count = 1, bytes = 5)), aheadByDay),
+                    holding(WITH_DOWNLOADS, HeldTitle(downloaded = HeldFiles(count = 1, bytes = 5)), aheadByDay),
                 )
             }
 
             server.services.localTitles.delete(accounts[0], LocalTitleRecords.titleKey(SHOW), ownFilesToo = true)
 
-            val markers = annas.pull(after = 2).shouldBeInstanceOf<PullOutcome.Page>().page.records.map { it.record }
-            markers shouldHaveSize 2
+            val markers = annas.pull(after = 4).shouldBeInstanceOf<PullOutcome.Page>().page.records.map { it.record }
+            markers shouldHaveSize 4
             val tombstones = markers.associate {
                 it.kind to
                     ProtoBuf.decodeFromByteArray(Tombstone.serializer(), it.payload)
             }
             tombstones.values.forEach { it.deletedAt shouldBeGreaterThan aheadByDay }
             val last = LocalTitleRecords.TITLE.decode(tombstones.getValue(LocalTitleRecords.TITLE.name).last)
-            last.deletesOwnFiles shouldBe true
+            last.deletesOwnFilesOn shouldBe listOf(WITH_OWN_FILES)
             server.services.localTitles.list(accounts[0]) shouldHaveSize 0
             server.services.localTitles.list(accounts[1]).map { it.name to it.chapterCount } shouldBe
                 listOf("Show" to 1)
         }
     }
+
+    private fun holding(device: DeviceId, held: HeldTitle, at: HybridTimestamp) = record(
+        LocalTitleRecords.HOLDING,
+        LocalTitleRecords.holdingKey(SHOW, device),
+        LocalHoldingPayload(SHOW.type, SHOW.folder, device, Stamped(held, at)),
+    )
 
     private fun title(at: HybridTimestamp) =
         LocalTitlePayload(SHOW.type, SHOW.folder, cover = Stamped(null, at), inside = Stamped(null, at))
@@ -75,5 +80,7 @@ class LocalTitlesTest {
     private companion object {
         val SHOW = LocalTitleId("ANIME", "Show")
         const val EPISODE = "Episode 1.mkv"
+        val WITH_OWN_FILES = DeviceId(8)
+        val WITH_DOWNLOADS = DeviceId(9)
     }
 }

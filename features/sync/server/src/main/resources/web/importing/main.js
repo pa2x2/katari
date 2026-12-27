@@ -1,10 +1,10 @@
 // The page titles are imported on from a folder on the server's machine. The server writes what is in that folder
 // (ImportPage.kt), and copies what is chosen whether or not the page stays open. While it does, the page asks how far
 // it is.
-import { Api, SignedOut } from "../editor/api.js";
-import { byId } from "../editor/dom.js";
-import { LibraryChoice } from "../editor/library.js";
-import { plural, sizeText } from "../editor/words.js";
+import { Api, SignedOut } from "../localsource/api.js";
+import { byId } from "../localsource/dom.js";
+import { LibraryChoice } from "../localsource/library.js";
+import { plural, sizeText } from "../localsource/words.js";
 import { FolderRow } from "./folder-row.js";
 
 const POLL_MILLIS = 1000;
@@ -17,8 +17,8 @@ const rows = new Map([...document.querySelectorAll("[data-place]")].map((element
   const row = new FolderRow(element, draw);
   return [row.place, row];
 }));
-// All that is imported at once joins the same libraries, as a new title of no type of its own would
-const library = new LibraryChoice({ type: "import", isNew: true, redraw: () => library.draw() }, data.profiles);
+// All that is imported at once joins the same libraries, whatever its types are
+const library = new LibraryChoice(data.profiles, { isNew: true, kind: () => "import", onChange: () => library.draw() });
 /** The places of the folders whose titles are being imported, by what the server said last. */
 let going = new Set(data.going);
 /** How those ended that this page followed. */

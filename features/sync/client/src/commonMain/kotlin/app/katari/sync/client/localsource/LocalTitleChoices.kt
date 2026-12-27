@@ -22,6 +22,8 @@ data class LocalTitleChoice(
     val isSent: Boolean,
     /** Whether the account keeps the title now, which other devices see it by. */
     val isOnServer: Boolean,
+    /** How many of the files the server has aren't on this device, or are others here. */
+    val filesNotHere: Int,
 )
 
 /** Changes which titles of the local source this device keeps on the server. */
@@ -44,11 +46,16 @@ class LocalTitleChoices(
     fun placeOf(entryId: Long): Flow<LocalTitleChoice?> = combine(
         handler.subscribeToOneOrNull { sync_local_sourceQueries.titlePlace(entryId) },
         preferences.choicesChanges(),
-        preferences.localTypesKept.changes(),
-    ) { row, choices, typesKept ->
+        preferences.localTypesSentChanges(),
+    ) { row, choices, typesSent ->
         if (row == null || !choices.syncs(DataGroup.LOCAL_SOURCE)) return@combine null
         val title = LocalTitleId(row.type, row.folder)
-        LocalTitleChoice(title, isSent = row.on_server ?: (title.entryType?.name !in typesKept), isOnServer = row.kept)
+        LocalTitleChoice(
+            title,
+            isSent = row.on_server ?: (title.entryType in typesSent),
+            isOnServer = row.kept,
+            filesNotHere = row.not_here.toInt(),
+        )
     }.distinctUntilChanged()
 
     /** Sends [title] whatever its type does, and again when it was taken off the server. */

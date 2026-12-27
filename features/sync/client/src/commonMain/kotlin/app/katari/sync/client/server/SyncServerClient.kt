@@ -49,6 +49,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.serializer
+import logcat.LogPriority
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -59,6 +60,7 @@ import okhttp3.Response
 import okio.Buffer
 import okio.GzipSink
 import okio.buffer
+import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.io.IOException
 
@@ -151,9 +153,12 @@ class SyncServerClient internal constructor(
 
     suspend fun snapshot(): SnapshotInfo = call(get(SyncHttp.SNAPSHOT))
 
-    /** Claims [files] for records about to be pushed and returns those the server lacks. */
-    suspend fun claimFiles(files: List<FileReference>): FileClaimResponse =
-        call(post(SyncHttp.FILE_CLAIM, FileClaimRequest(files)))
+    /** Claims [files], in as many calls as that takes, for records about to be pushed. Returns those the server lacks. */
+    suspend fun claimFiles(files: Collection<FileReference>): FileClaimResponse {
+        val answers = files.chunked(CLAIM_CHUNK).ifEmpty { listOf(emptyList()) }
+            .map { call<FileClaimResponse>(post(SyncHttp.FILE_CLAIM, FileClaimRequest(it))) }
+        return FileClaimResponse(answers.flatMap { it.missing }, answers.last().storageLeft)
+    }
 
     /**
      * Uploads [source] as [file] in parts ([SyncHttp.filePartsPath]), from where an earlier upload of it got to. A
@@ -170,7 +175,13 @@ class SyncServerClient internal constructor(
         var length = if (file.size > partBytes) 0 else file.size
         while (true) {
             if (source.length() != file.size) return UploadResult.CHANGED
-            when (val answer = uploadPart(file, source, received, length)) {
+            val answer = try {
+                uploadPart(file, source, received, length)
+            } catch (e: UnreadableUploadException) {
+                logcat(LogPriority.WARN, e) { "A file can't be read for its upload" }
+                return UploadResult.UNREADABLE
+            }
+            when (answer) {
                 is PartAnswer.Received -> {
                     if (answer.bytes == file.size) return UploadResult.STORED
                     val isPast = answer.bytes !in 0..file.size
@@ -366,6 +377,8 @@ class SyncServerClient internal constructor(
         val call = client.newCall(request)
         val response = try {
             call.await()
+        } catch (e: UnreadableUploadException) {
+            throw e
         } catch (e: IOException) {
             throw SyncFailure.Unreachable(e)
         }
@@ -446,6 +459,9 @@ class SyncServerClient internal constructor(
     }
 
     private companion object {
+        // Well under the server's request limit, at about 100 bytes a reference
+        const val CLAIM_CHUNK = 500
+
         const val AUTHORIZATION = "Authorization"
         const val CONTENT_ENCODING = "Content-Encoding"
         const val RANGE = "Range"

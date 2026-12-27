@@ -26,9 +26,8 @@ object ExtensionRepositoryKind : SyncedKind<ExtensionRepositoryPayload>(
     2,
     ExtensionRepositoryPayload.serializer(),
     Absence.TOMBSTONE,
+    oldestReadableVersion = 1,
 ) {
-    override val oldestReadableVersion = 1
-
     override val dataGroup = DataGroup.EXTENSION_REPOSITORIES
 
     override val capture = listOf(

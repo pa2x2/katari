@@ -26,7 +26,7 @@ class LocalSourceFileSystem(
         val directory = storageManager.getLocalSourceDirectory(type)
         // Or the pages would show among the person's photos
         directory?.let(mediaScanner::exclude)
-        val (directories, files) = directory?.listFiles().orEmpty()
+        val (directories, files) = directory?.listWithDetails().orEmpty()
             .filterNot { isHiddenFile(it.name.orEmpty()) }
             .partition { it.isDirectory }
         return LocalFolderContents(

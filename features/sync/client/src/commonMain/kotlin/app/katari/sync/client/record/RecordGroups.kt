@@ -11,7 +11,8 @@ import kotlinx.serialization.SerializationException
  * The group a record travels in ([app.katari.sync.protocol.record.RecordEnvelope.group]), which a device fetches ahead
  * of its position: an entry with everything that belongs to it, so a device picked up after another one has the
  * entry's progress first (D052), and the account's profiles, which a first sync pairs this device's with before
- * taking anything else. Group names are computed like keys, so the server learns only which records go together.
+ * taking anything else. The server finds what it shows of a local title by its group. Group names are computed like
+ * keys, so the server learns only which records go together.
  */
 object RecordGroups {
     val PROFILES: String = RecordKeys.derive("group.profiles")
@@ -37,7 +38,7 @@ object RecordGroups {
 
     /** The group of the live record [key] of [kind] whose payload is [payload]; empty when it is in none. */
     internal fun <P : Any> of(kind: SyncedKind<P>, key: String, payload: P): String =
-        ownGroup(kind, key) ?: kind.entryKeyOf(payload)?.let(::entry).orEmpty()
+        ownGroup(kind, key) ?: kind.groupOf(payload) ?: kind.entryKeyOf(payload)?.let(::entry).orEmpty()
 
     /** The group a kind's records are in by their kind alone: profiles, and entries, each its own group. */
     private fun ownGroup(kind: SyncedKind<*>, key: String): String? = when (kind) {

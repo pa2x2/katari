@@ -3,25 +3,25 @@ package app.katari.sync.server.web.page.localsource
 import app.katari.sync.protocol.device.LinkedDevice
 import app.katari.sync.records.devicechoice.PublishedChoices
 import app.katari.sync.server.SyncServices
-import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.ListedLocalTitle
 
 /** A device that syncs with the account, as its local titles concern it. */
 internal class LocalSourceDevice(val linked: LinkedDevice, private val choices: PublishedChoices?) {
-    /** Whether it takes the account's local titles; what another said it has of them isn't its to lose. */
+    /** Whether it takes the account's local titles. One that did before keeps the files it said it has. */
     val takesTitles: Boolean get() = choices?.syncsLocalSource == true
 
     /**
      * Whether [title], null for one that isn't saved yet, is in its library, or will be once it did what the page asked
      * of it.
      */
-    fun hasInLibrary(title: StoredLocalTitle?): Boolean = title?.requests?.get(linked.id)?.inLibrary
+    fun hasInLibrary(title: ListedLocalTitle?): Boolean = title?.requests?.get(linked.id)?.inLibrary
         ?: (title?.holdings?.get(linked.id)?.inLibrary == true || takesByItself(title))
 
     /**
      * Whether [title] joins its library without being asked to, as the device keeps every title. One it told of before
      * did so already, and may have been taken out there since.
      */
-    fun takesByItself(title: StoredLocalTitle?): Boolean =
+    fun takesByItself(title: ListedLocalTitle?): Boolean =
         choices?.keepsLocalFiles == true && title?.holdings?.get(linked.id) == null
 }
 

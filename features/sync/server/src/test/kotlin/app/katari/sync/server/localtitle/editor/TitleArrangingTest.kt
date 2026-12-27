@@ -23,7 +23,7 @@ import kotlin.time.Instant
 class TitleArrangingTest {
 
     @Test
-    fun `chapters added to a list the person made take places by their names and move none of the others`(
+    fun `chapters a list neither has nor leaves out take places by their names and move none of the others`(
         @TempDir dataDirectory: Path,
     ) {
         TestServer(dataDirectory).use { server ->
@@ -31,8 +31,10 @@ class TitleArrangingTest {
                 server.account(),
                 TitleDraft(
                     files = (0..5).map { DraftFile("Episode $it.mkv") },
-                    details = LocalTitleDetails(chapters = chapters("Episode 3.mkv", "Not here.mkv", "Episode 1.mkv")),
-                    added = setOf("Episode 4.mkv", "Episode 2.mkv", "Episode 0.mkv"),
+                    details = LocalTitleDetails(
+                        chapters = chapters("Episode 3.mkv", "Not here.mkv", "Episode 1.mkv"),
+                        leftOut = listOf("Episode 5.mkv"),
+                    ),
                 ),
             )
 
@@ -61,12 +63,10 @@ class TitleArrangingTest {
                     val inside = ChapterInside(date = Instant.parse(start).toEpochMilliseconds()).toJson()
                     val path = "Chapter $index.cbz"
                     val content = LocalFileContent(SyncedFile(sha256(index), size = 5), modifiedAt = 0, inside = inside)
-                    record(LocalTitleRecords.fileKey(show, path), basedOn = 0).copy(
-                        kind = LocalTitleRecords.FILE.name,
-                        payload = LocalTitleRecords.FILE.encode(
-                            LocalFilePayload(show.type, show.folder, path, Stamped(content, at)),
-                            previous = null,
-                        ),
+                    record(
+                        LocalTitleRecords.FILE,
+                        LocalTitleRecords.fileKey(show, path),
+                        LocalFilePayload(show.type, show.folder, path, Stamped(content, at)),
                     )
                 }.toTypedArray(),
             )

@@ -1,5 +1,6 @@
 package app.katari.sync.client
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.file.titlesFolder
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -14,7 +15,6 @@ import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.download.LocalChapterFiles
 import tachiyomi.source.local.download.MissingChapterFiles
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.ServerTitleFile
 import tachiyomi.source.local.title.LocalTitleFile
 import tachiyomi.source.local.title.LocalTitleFolder
@@ -67,6 +67,8 @@ internal class TestTitleFolders(private val directory: File, scope: CoroutineSco
         LocalTitleInside(details = null, cover = null).takeIf { folder(url).isDirectory }
 
     override suspend fun readChapterInside(type: EntryType, file: StorageFile): ChapterInside? = null
+
+    override suspend fun isMissing(type: EntryType, chapterUrl: String): Boolean = throw UnsupportedOperationException()
 
     override suspend fun missingFiles(type: EntryType, chapterUrl: String): MissingChapterFiles? =
         throw UnsupportedOperationException()

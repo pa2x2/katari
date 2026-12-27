@@ -1,6 +1,9 @@
 package app.katari.sync.client.localsource.download
 
 import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.katari.localtitle.LocalTitleKey
+import app.katari.localtitle.details.LocalTitleDetailsFile
+import app.katari.localtitle.file.isPictureFile
 import app.katari.localtitle.file.namesInPath
 import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.file.describes
@@ -14,7 +17,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.ServerFileException
 import tachiyomi.source.local.server.ServerFileProblem
 import tachiyomi.source.local.title.LocalTitleFile
@@ -55,7 +57,8 @@ class LocalFileDownloads(
     }
 
     /**
-     * Brings the file at [path] of [title] to what another device made of it, unless it was changed here as well.
+     * Brings the file at [path] of [title] to what another device made of it, unless it was changed here as well. A
+     * chapter the person put here themselves stays as it is, however alike the two were: nobody could give it back.
      *
      * @throws ServerFileException where it can't.
      */
@@ -65,9 +68,11 @@ class LocalFileDownloads(
             val copy = handler.awaitOneOrNull { sync_local_sourceQueries.copy(title.type, title.folder, path) }
             if (file == null || file.sender != null || copy == null) return@withLock
             if (copy.agreed_sha256 != copy.sha256 || copy.sha256 == file.sha256) return@withLock
+            if (!copy.downloaded && !file.isAboutTitle) return@withLock
             val directory = title.entryType?.let { fileSystem.getTitleDirectory(it, title.folder) } ?: return@withLock
             val here = fileSystem.findFile(directory, path) ?: return@withLock
-            fun isUnchanged() = copy.describes(LocalTitleFile.of(here, path, copy.is_picture_folder))
+            fun isUnchanged() = LocalTitleFile.of(here, path, copy.is_picture_folder)
+                .let { copy.describes(it) && !it.holdsFolders }
             if (!isUnchanged()) return@withLock
             val folder = fileSystem.folderOf(directory, path) ?: return@withLock
             val part = parts.bring(title, file, folder, onProgress = {})
@@ -154,4 +159,8 @@ class LocalFileDownloads(
     }
 
     private val FileRow.name: String get() = path.substringAfterLast('/')
+
+    /** Whether it says or shows something about the title, as its cover does, rather than being part of a chapter. */
+    private val FileRow.isAboutTitle: Boolean
+        get() = path == LocalTitleDetailsFile.NAME || (!is_picture_folder && isPictureFile(name))
 }

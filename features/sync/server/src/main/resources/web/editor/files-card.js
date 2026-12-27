@@ -1,10 +1,10 @@
+import { byId, pickFiles } from "../localsource/dom.js";
+import { plural, sizeOfText, wordsFor } from "../localsource/words.js";
 import { addToTitle, droppedFiles, pickedFiles } from "./dropped-files.js";
 import { nameOf } from "./file-names.js";
-import { byId, pickFiles } from "./dom.js";
-import { plural, sizeOfText, wordsFor } from "./words.js";
 
 /** Takes files in from anywhere on the page, and shows how far they have been sent. */
-export function showFiles(title, uploads, saving) {
+export function showFiles(title, uploads, arranging, saving) {
   const add = (files) => files.length > 0 && addToTitle(title, files);
   document.querySelectorAll("[data-picks]").forEach((button) => {
     button.addEventListener("click", () => pickFiles(button.dataset.picks, (files) => add(pickedFiles(files))));
@@ -12,12 +12,12 @@ export function showFiles(title, uploads, saving) {
   takeDrops(add);
   byId("type")?.addEventListener("change", (event) => title.chooseType(event.target.value));
   byId("send-again").addEventListener("click", () => uploads.retry());
-  uploads.addEventListener("progress", () => showProgress(title, uploads, saving));
+  uploads.addEventListener("progress", () => showProgress(title, uploads, arranging, saving));
 
   return () => {
     byId("type")?.querySelectorAll("input").forEach((choice) => (choice.checked = choice.value === title.type));
     byId("drop-hint").textContent = wordsFor(title.type).sorted;
-    showProgress(title, uploads, saving);
+    showProgress(title, uploads, arranging, saving);
   };
 }
 
@@ -41,7 +41,7 @@ function takeDrops(add) {
   });
 }
 
-function showProgress(title, uploads, saving) {
+function showProgress(title, uploads, arranging, saving) {
   const files = title.newFiles;
   const line = byId("sending");
   line.hidden = files.length === 0;
@@ -54,7 +54,8 @@ function showProgress(title, uploads, saving) {
   bar.hidden = sent === files.length;
   bar.value = allBytes > 0 ? sentBytes / allBytes : 0;
   byId("send-again").hidden = failed.length === 0;
-  line.querySelector("span").textContent = progressText({
+  // Files are sent once the server has sorted them
+  line.querySelector("span").textContent = arranging.failed ? "The server doesn't answer. Trying again…" : progressText({
     files,
     failed,
     sent,

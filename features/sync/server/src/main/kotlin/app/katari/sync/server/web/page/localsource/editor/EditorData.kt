@@ -4,6 +4,7 @@ import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.localtitle.LibraryProfile
+import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.localtitle.editor.TitleArrangement
 import app.katari.sync.server.localtitle.editor.TitleDraft
@@ -19,7 +20,7 @@ import kotlinx.serialization.Serializable
 /** What the page a title is added or edited on is made of. */
 internal class EditorContent(
     /** The title as the account has it; null for a new one. */
-    val title: StoredLocalTitle?,
+    val title: ListedLocalTitle?,
     val edited: EditedTitle?,
     /** The devices whose library it can be in. */
     val devices: List<LocalSourceDevice>,
@@ -29,7 +30,7 @@ internal class EditorContent(
 
 /** What the page needs for [title], or for a new one where it is null. */
 internal fun SyncServices.editorContent(accountId: Long, title: StoredLocalTitle?) = EditorContent(
-    title = title,
+    title = title?.listed,
     edited = title?.let { editedTitle(accountId, it) },
     devices = localSourceDevices(accountId),
     profiles = storage.libraryPlaces(accountId),

@@ -1,6 +1,7 @@
 package tachiyomi.source.local.server
 
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.chapterPlace
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -28,6 +29,7 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.measureTime
 
 /**
  * Which files of the server's titles are on this device, kept at hand for lists and downloads, which ask for many
@@ -73,9 +75,9 @@ class LocalTitlePlaces(
     init {
         scope.launch {
             merge(server.changes, storage.changes.map { noteOutdated(null) }, again).conflate().collect {
-                read()
-                // Every file sync takes in counts as a change
-                delay(LEAST_TIME_BETWEEN_LOOKS)
+                val took = measureTime { read() }
+                // Every file sync takes in counts as a change, thousands of them in a row
+                delay(maxOf(LEAST_TIME_BETWEEN_LOOKS, took * PAUSE_PER_LOOK))
             }
         }
     }
@@ -107,32 +109,40 @@ class LocalTitlePlaces(
     }
 
     /** Looks at the folder of [title], whose files just changed, before it returns. */
-    suspend fun refresh(title: LocalTitleKey) {
-        noteOutdated(title)
-        read()
+    suspend fun refresh(title: LocalTitleKey) = withContext(Dispatchers.IO) {
+        reading.withLock {
+            val listed = server.listed(title)
+            val known = read.value
+            if (known != null && listed != null) {
+                read.value = known + (title to placeOf(listed, fileSystem.getTitleDirectory(title.type, title.folder)))
+            } else {
+                noteOutdated(title)
+                readAll()
+            }
+        }
     }
 
     private fun noteOutdated(title: LocalTitleKey?) = synchronized(outdated) { val _ = outdated.add(title) }
 
-    private suspend fun read() = withContext(Dispatchers.IO) {
-        reading.withLock {
-            val outdated = synchronized(outdated) { outdated.toSet().also { outdated.clear() } }
-            val before = titles.takeUnless { null in outdated }.orEmpty() - outdated.filterNotNull().toSet()
-            val listed = server.list()
-            val left = leaving + titles.keys - listed.mapTo(HashSet()) { it.key }
-            val folders = (listed.map { it.key.type } + left.map { it.type }).distinct().associateWith { type ->
-                fileSystem.getContents(type).titleDirectories.associateBy { it.name }
-            }
-            leaving = left.filterTo(HashSet()) { it.folder in folders.getValue(it.type) }
-            read.value = listed.associate { title ->
-                val directory = folders.getValue(title.key.type)[title.key.folder]
-                val known = before[title.key]
-                val isUnchanged = known != null && known.files == title.files &&
-                    known.keptBy == title.keptBy && known.hasFilesHere == (directory != null)
-                title.key to if (isUnchanged) known else placeOf(title, directory)
-            }
-            if (leaving.size < left.size) _gone.emit(Unit)
+    private suspend fun read() = withContext(Dispatchers.IO) { reading.withLock { readAll() } }
+
+    private suspend fun readAll() {
+        val outdated = synchronized(outdated) { outdated.toSet().also { outdated.clear() } }
+        val before = titles.takeUnless { null in outdated }.orEmpty() - outdated.filterNotNull().toSet()
+        val listed = server.list()
+        val left = leaving + titles.keys - listed.mapTo(HashSet()) { it.key }
+        val folders = (listed.map { it.key.type } + left.map { it.type }).distinct().associateWith { type ->
+            fileSystem.getContents(type).titleDirectories.associate { it.name to it.file }
         }
+        leaving = left.filterTo(HashSet()) { it.folder in folders.getValue(it.type) }
+        read.value = listed.associate { title ->
+            val directory = folders.getValue(title.key.type)[title.key.folder]
+            val known = before[title.key]
+            val isUnchanged = known != null && known.files == title.files &&
+                known.keptBy == title.keptBy && known.hasFilesHere == (directory != null)
+            title.key to if (isUnchanged) known else placeOf(title, directory)
+        }
+        if (leaving.size < left.size) _gone.emit(Unit)
     }
 
     private fun placeOf(title: ListedServerTitle, directory: StorageFile?): LocalTitlePlace {
@@ -142,7 +152,7 @@ class LocalTitlePlaces(
             title.files.groupBy { it.path.substringBeforeLast('/', missingDelimiterValue = "") }
                 .flatMapTo(HashSet()) { (folder, files) ->
                     val names = (if (folder.isEmpty()) directory else fileSystem.findFile(directory, folder))
-                        ?.listFiles()
+                        ?.listWithDetails()
                         .orEmpty()
                         .mapTo(HashSet()) { it.name }
                     files.map { it.path }.filter { it.substringAfterLast('/') in names }
@@ -153,12 +163,15 @@ class LocalTitlePlaces(
     }
 
     /** What came of a download so far isn't one: its name starts with a dot, as those the source leaves out do. */
-    private fun StorageFile.holdsFiles(): Boolean = listFiles().orEmpty().any { file ->
-        !file.name.orEmpty().startsWith('.') && (!file.isDirectory || file.holdsFiles())
+    private fun StorageFile.holdsFiles(): Boolean = listWithDetails().any { listed ->
+        !listed.name.orEmpty().startsWith('.') && (!listed.isDirectory || listed.file.holdsFiles())
     }
 
     private companion object {
         val LEAST_TIME_BETWEEN_LOOKS = 300.milliseconds
+
+        /** How many times as long as a look took, which is seconds on a phone with a large library. */
+        const val PAUSE_PER_LOOK = 4
     }
 }
 
@@ -177,6 +190,9 @@ class LocalTitlePlace(
     val heardAt: Long get() = files.minOfOrNull { it.heardAt } ?: 0L
 
     fun isHere(path: String): Boolean = path in here
+
+    /** Where the server's file at [path] is loaded from, another one for other content; null where it has none. */
+    fun addressOf(path: String): String? = byPath[path]?.address
 
     /** Where the file at [path] is; null for one the server doesn't have. */
     fun of(path: String): FilePlace? {

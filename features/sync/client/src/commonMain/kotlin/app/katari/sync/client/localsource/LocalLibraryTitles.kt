@@ -1,10 +1,8 @@
 package app.katari.sync.client.localsource
 
-import app.katari.sync.client.part.enumsNamed
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -32,16 +30,16 @@ class LocalLibraryTitles(private val handler: DatabaseHandler, private val prefe
     fun changes(): Flow<List<LocalLibraryTitle>> = combine(
         handler.subscribeToList { sync_local_sourceQueries.libraryTitles() },
         preferences.choicesChanges(),
-        preferences.localTypesKept.changes(),
+        preferences.localTypesSentChanges(),
     ) { rows, _, _ -> titlesIn(rows) }.distinctUntilChanged()
 
     private fun titlesIn(rows: List<TitleRow>): List<LocalLibraryTitle> {
         val choices = preferences.choices()
-        val typesKept = preferences.localTypesKept.get().enumsNamed(EntryType.entries)
+        val typesSent = preferences.localTypesSent()
         return rows.filter { choices.syncsProfile(it.profile_uuid) }
             .map { row ->
                 val id = LocalTitleId(row.type, row.folder)
-                LocalLibraryTitle(id, isSent = row.on_server ?: (id.entryType !in typesKept), checkAt = row.check_at)
+                LocalLibraryTitle(id, isSent = row.on_server ?: (id.entryType in typesSent), checkAt = row.check_at)
             }
             .distinct()
     }

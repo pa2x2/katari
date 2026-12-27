@@ -1,5 +1,6 @@
 package tachiyomi.source.local.server
 
+import app.katari.localtitle.LocalTitleKey
 import kotlinx.coroutines.flow.Flow
 import okhttp3.OkHttpClient
 
@@ -19,6 +20,9 @@ interface ServerTitles {
 
     /** The titles with their files. */
     suspend fun list(): List<ListedServerTitle>
+
+    /** [title] as [list] gives it; null where the server has no file of it. */
+    suspend fun listed(title: LocalTitleKey): ListedServerTitle?
 
     /** Null where the server has no file of such a title. */
     suspend fun find(title: LocalTitleKey): ServerTitle?

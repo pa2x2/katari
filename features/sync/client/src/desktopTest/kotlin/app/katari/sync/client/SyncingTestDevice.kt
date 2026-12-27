@@ -4,6 +4,7 @@ import app.katari.core.common.platform.ThisDevice
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
 import app.katari.domain.device.DeviceName
+import app.katari.localtitle.LocalTitleKey
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.sync.client.account.AccountCall
 import app.katari.sync.client.account.AfterJoin
@@ -102,7 +103,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import java.io.File
 import java.io.IOException
@@ -271,7 +271,7 @@ internal class SyncingTestDevice(
         fileParts,
         fileLocks,
     )
-    private val holdings =
+    val holdings =
         LocalTitleHoldings(local.handler, libraryTitles, deviceChoices, connection, local.writing, runs)
     val titleDeletion = LocalTitleDeletion(local.handler, holdings, local.writing, runs)
 
@@ -319,7 +319,7 @@ internal class SyncingTestDevice(
         folders.storage,
         CoroutineScope(Dispatchers.IO + placesReading),
     )
-    private val titleCheck = LocalTitleCheck(
+    val titleCheck = LocalTitleCheck(
         local.handler,
         lazyOf(folders),
         fileContents,
@@ -376,10 +376,10 @@ internal class SyncingTestDevice(
                 runs,
                 localProgress,
             ),
-            LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, places, fileRule),
+            LocalFileUpdates(local.handler, localDownloads, lazyOf(folders), fileParts, places, fileRule, runs),
             localDeletions,
-            LocalTitleNews(local.handler, folders.fileSystem, titleLibrary) { emptySet() },
-            KeptTitlesJoining(local.handler, preferences, titleLibrary),
+            LocalTitleNews(local.handler, folders.storage, folders.fileSystem, titleLibrary) { emptySet() },
+            KeptTitlesJoining(local.handler, preferences, titleLibrary, libraryRequests),
             libraryRequests,
             holdings,
         ),

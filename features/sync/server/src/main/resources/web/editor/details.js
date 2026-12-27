@@ -1,7 +1,7 @@
+import { byId, show, showOption } from "../localsource/dom.js";
+import { wordsFor } from "../localsource/words.js";
 import { Chips } from "./chips.js";
-import { byId, show, showOption } from "./dom.js";
 import { languageName } from "./languages.js";
-import { wordsFor } from "./words.js";
 
 /** What the title says about itself. */
 export function showDetails(title, saving) {

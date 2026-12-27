@@ -133,8 +133,36 @@ CREATE TABLE sync_local_source_news(
     type TEXT NOT NULL,
     folder TEXT NOT NULL,
     path TEXT NOT NULL,
+    -- How often it changed, so that one the app hasn't heard of yet isn't forgotten with one it has.
+    changes INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(type, folder, path)
 );
+
+-- The files of every title, with what is known of the ones here.
+CREATE VIEW sync_local_source_placed_files AS
+SELECT
+    F.type,
+    F.folder,
+    F.path,
+    F.sha256,
+    F.size,
+    F.modified_at,
+    F.is_picture_folder,
+    F.inside,
+    F.sender,
+    F.heard_at,
+    -- Of the file here where it was downloaded.
+    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
+    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
+    -- Whether the one here stays another than the account's: no change of it is on its way there, nor is the account's
+    -- on its way here.
+    coalesce(
+        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT F.sha256
+        AND (C.downloaded = 0 OR C.agreed_sha256 IS NOT C.sha256),
+        0
+    ) AS differs_here
+FROM sync_local_source_files F
+LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path;
 
 upsertTitle:
 INSERT INTO sync_local_source_titles(record_key, type, folder, cover_sha256, cover_size, inside)
@@ -195,55 +223,16 @@ SELECT *
 FROM sync_local_source_files
 WHERE type = :type AND folder = :folder AND path = :path;
 
--- The files of every title, with what is known of the ones here.
 placedFiles:
-SELECT
-    F.type,
-    F.folder,
-    F.path,
-    F.sha256,
-    F.size,
-    F.modified_at,
-    F.is_picture_folder,
-    F.inside,
-    F.sender,
-    F.heard_at,
-    -- Of the file here where it was downloaded.
-    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
-    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
-    -- Whether each of the two has a file of its own there (FileDifference.SEPARATE).
-    coalesce(
-        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT C.sha256 AND C.agreed_sha256 IS NOT F.sha256,
-        0
-    ) AS differs_here
-FROM sync_local_source_files F
-LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
-ORDER BY F.type, F.folder, F.path;
+SELECT *
+FROM sync_local_source_placed_files
+ORDER BY type, folder, path;
 
 placedFilesOf:
-SELECT
-    F.type,
-    F.folder,
-    F.path,
-    F.sha256,
-    F.size,
-    F.modified_at,
-    F.is_picture_folder,
-    F.inside,
-    F.sender,
-    F.heard_at,
-    -- Of the file here where it was downloaded.
-    CASE WHEN C.downloaded = 1 THEN C.disk_size END AS downloaded_size,
-    CASE WHEN C.downloaded = 1 THEN C.modified_at END AS downloaded_at,
-    -- Whether each of the two has a file of its own there (FileDifference.SEPARATE).
-    coalesce(
-        C.sha256 != F.sha256 AND C.agreed_sha256 IS NOT C.sha256 AND C.agreed_sha256 IS NOT F.sha256,
-        0
-    ) AS differs_here
-FROM sync_local_source_files F
-LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
-WHERE F.type = :type AND F.folder = :folder
-ORDER BY F.path;
+SELECT *
+FROM sync_local_source_placed_files
+WHERE type = :type AND folder = :folder
+ORDER BY path;
 
 title:
 SELECT
@@ -282,8 +271,8 @@ ON CONFLICT(type, folder, path) DO UPDATE SET
     is_picture_folder = excluded.is_picture_folder,
     disk_size = excluded.disk_size,
     modified_at = excluded.modified_at,
-    -- A changed file is the person's own
-    downloaded = downloaded AND sha256 = excluded.sha256,
+    -- Another file at its place is the person's own, also one that holds the same, as on a card that is back in
+    downloaded = downloaded AND sha256 = excluded.sha256 AND modified_at = excluded.modified_at,
     goes = goes AND sha256 = excluded.sha256,
     sha256 = excluded.sha256,
     size = excluded.size;
@@ -302,12 +291,20 @@ SELECT *
 FROM sync_local_source_copies
 WHERE type = :type AND folder = :folder AND path = :path;
 
--- What this device had as the server did, and another one changed since.
+-- A new file of the account at the path of one that stayed here when the account deleted what was there: the two never
+-- had anything to do with each other.
+disagreeOnOwn:
+UPDATE sync_local_source_copies
+SET agreed_sha256 = NULL
+WHERE type = :type AND folder = :folder AND path = :path AND downloaded = 0 AND sha256 != :sha256;
+
+-- What this device had as the server did, and another one changed since. A title kept only here stays as it is.
 changedElsewhere:
 SELECT F.type, F.folder, F.path, F.sha256, F.size
 FROM sync_local_source_files F
 JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
-WHERE C.agreed_sha256 = C.sha256 AND F.sha256 != C.sha256 AND F.sender IS NULL
+LEFT JOIN sync_local_source_sending S ON S.type = F.type AND S.folder = F.folder
+WHERE C.agreed_sha256 = C.sha256 AND F.sha256 != C.sha256 AND F.sender IS NULL AND S.on_server IS NOT 0
 ORDER BY F.type, F.folder, F.path;
 
 -- A file another device added.
@@ -491,17 +488,40 @@ UPDATE sync_local_source_sending
 SET check_at = :at
 WHERE type = :type AND folder = :folder AND check_at = :claimed;
 
--- What the person sees of a title in the library: whether the account keeps it, and the choice made for it.
+-- What the person sees of a title in the library: whether the account keeps it, the choice made for it, and how many of
+-- the files the server has aren't here.
 titlePlace:
 SELECT
     Entry.type,
     Entry.url AS folder,
     EXISTS(SELECT 1 FROM sync_local_source_titles T WHERE T.type = Entry.type AND T.folder = Entry.url) AS kept,
-    S.on_server
+    S.on_server,
+    (
+        SELECT count(*)
+        FROM sync_local_source_files F
+        LEFT JOIN sync_local_source_copies C ON C.type = F.type AND C.folder = F.folder AND C.path = F.path
+        WHERE F.type = Entry.type AND F.folder = Entry.url AND F.sender IS NULL AND C.sha256 IS NOT F.sha256
+    ) AS not_here
 FROM entries Entry
 JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local'
 LEFT JOIN sync_local_source_sending S ON S.type = Entry.type AND S.folder = Entry.url
 WHERE Entry._id = :entryId AND Entry.favorite = 1;
+
+-- What the person's own files of a title take here, in bytes, for the titles whose folder isn't due for a look at :now.
+ownSizes:
+SELECT
+    S.type,
+    S.folder,
+    coalesce(
+        (
+            SELECT sum(C.disk_size)
+            FROM sync_local_source_copies C
+            WHERE C.type = S.type AND C.folder = S.folder AND C.downloaded = 0
+        ),
+        0
+    ) AS bytes
+FROM sync_local_source_sending S
+WHERE S.check_at > :now;
 
 -- How many titles the account keeps, and how much of their files the server has.
 serverSize:
@@ -575,12 +595,13 @@ FROM entries Entry
 JOIN source_identities I ON I.local_key = Entry.source AND I.id_scheme = 'local';
 
 noteNews:
-INSERT OR IGNORE INTO sync_local_source_news(type, folder, path)
-VALUES (:type, :folder, :path);
+INSERT INTO sync_local_source_news(type, folder, path)
+VALUES (:type, :folder, :path)
+ON CONFLICT(type, folder, path) DO UPDATE SET changes = changes + 1;
 
 -- Not of a title some of whose files are still to be deleted, which would be listed as it was.
 news:
-SELECT N.type, N.folder, N.path
+SELECT N.*
 FROM sync_local_source_news N
 WHERE NOT EXISTS (
     SELECT 1
@@ -591,7 +612,7 @@ ORDER BY N.type, N.folder, N.path;
 
 forgetNews:
 DELETE FROM sync_local_source_news
-WHERE type = :type AND folder = :folder AND path = :path;
+WHERE type = :type AND folder = :folder AND path = :path AND changes = :changes;
 
 putHolding:
 INSERT INTO sync_local_source_holdings(

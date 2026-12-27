@@ -23,10 +23,11 @@ data class LocalTitlePayload(
     /** What the files say about the title inside, as [app.katari.localtitle.details.LocalTitleDetails] in JSON. */
     @ProtoNumber(4) val inside: Stamped<String?>,
     /**
-     * Set as the title is deleted, for the tombstone to hold: devices then also delete the files the person put there,
-     * rather than only what was downloaded.
+     * Set as the title is deleted, for the tombstone to hold: the devices that also delete the files the person put
+     * there, rather than only what was downloaded. They are those the person was told of, which leaves out one that has
+     * such files and hadn't said so yet.
      */
-    @ProtoNumber(5) val deletesOwnFiles: Boolean = false,
+    @ProtoNumber(5) @ProtoType(ProtoIntegerType.FIXED) val deletesOwnFilesOn: List<DeviceId> = emptyList(),
 )
 
 /** One file in a title's folder, or the folder of pictures that is one of its chapters. */
@@ -48,7 +49,10 @@ data class LocalFileContent(
     @ProtoNumber(3) val isPictureFolder: Boolean = false,
     /** What a chapter says about itself inside, as [app.katari.localtitle.chapter.ChapterInside] in JSON. */
     @ProtoNumber(4) val inside: String? = null,
-    /** What the title's `details.json` holds, which is read before any file of the title is fetched. */
+    /**
+     * What the title's `details.json` holds, which is read before any file of the title is fetched; null as well for one
+     * of more than [MAX_TEXT_BYTES].
+     */
     @ProtoNumber(5) val text: String? = null,
     /** The device that is still sending the file; null once the server has it. */
     @ProtoNumber(6) @ProtoType(ProtoIntegerType.FIXED) val sender: DeviceId? = null,
@@ -56,4 +60,9 @@ data class LocalFileContent(
     // Two edits of a file never tie, and two files added at once are settled before they compare (LocalFileKind.merge)
     override fun compareTo(other: LocalFileContent): Int =
         compareValuesBy(this, other, LocalFileContent::file, { it.sender?.value }, LocalFileContent::modifiedAt)
+
+    companion object {
+        /** Room for thousands of chapters with a summary each. */
+        const val MAX_TEXT_BYTES = 2 * 1024 * 1024
+    }
 }

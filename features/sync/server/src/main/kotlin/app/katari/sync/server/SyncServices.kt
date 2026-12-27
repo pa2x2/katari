@@ -98,7 +98,7 @@ class SyncServices(
         folder = config.importDirectory?.let(::ImportFolder),
         titles = localTitles,
         reading = folderReading,
-        importing = TitleImporting(files, titleArranging, titleSaving),
+        importing = TitleImporting(localTitles, files, titleArranging, titleSaving),
     )
     val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(

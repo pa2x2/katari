@@ -1,12 +1,13 @@
-import { mergePictureFolders, splitPictureFolders } from "./picture-folders.js";
 import { endingOf } from "./file-names.js";
+import { mergePictureFolders, splitPictureFolders } from "./picture-folders.js";
 
 /**
  * The title on the page: its files, and what is set of it.
  *
  * `details` has what is set of the title itself, by the names details.json has for it: a field that isn't there is left
  * to what the title's files say, and an empty one is set to nothing. `chapters` has every chapter with all that is
- * shown of it. While `isListed` is false they are those the files' names give, and follow the files.
+ * shown of it. While `isListed` is false they are those the files' names give, and follow the files. `leftOut` has the
+ * paths of the files that aren't shown for their names; any other that comes takes the place its name gives it.
  *
  * "change" tells the page to draw itself again, once for all that happened at a time. "rearrange" asks the server to
  * sort the files again.
@@ -23,16 +24,17 @@ export class Title extends EventTarget {
     this.accountPaths = new Set(this.files.keys());
     // Paths of files the account has that go when the title is saved
     this.removed = new Set();
-    const { chapters, ...details } = title?.details ?? {};
+    const { chapters, leftOut: _, ...details } = title?.details ?? {};
     this.details = details;
     this.arrangement = title?.arrangement;
+    this.leftOut = this.arrangement?.leftOut ?? [];
     this.chosenType = title?.type;
     this.isListed = Boolean(chapters);
     this.chapters = structuredClone(this.arrangement?.listed ?? this.arrangement?.named ?? []);
-    // Paths of files that came since the listed chapters were put in order
-    this.added = new Set();
     // The text of a details.json that was dropped in, until the server has read it
     this.detailsText = undefined;
+    // That text once `details` are what it says, for its notes to stay
+    this.writtenDetails = undefined;
     // Why what a details.json says isn't shown
     this.detailsProblem = title?.detailsProblem &&
       `This title's details.json can't be read. Saving replaces it. ${title.detailsProblem}`;
@@ -88,6 +90,7 @@ export class Title extends EventTarget {
     // Only of comics is a folder of pictures one chapter
     this.files = splitPictureFolders(this.files);
     this.isListed = false;
+    this.leftOut = [];
     this.changed({ rearrange: true });
   }
 
@@ -105,8 +108,14 @@ export class Title extends EventTarget {
         sent: 0,
       });
       this.removed.delete(path);
-      this.added.add(path);
     }
+    this.showNamed(files.map(({ path }) => path));
+  }
+
+  /** Has the files at `paths` shown where their names put them. */
+  showNamed(paths) {
+    const shown = new Set(paths);
+    this.leftOut = this.leftOut.filter((path) => !shown.has(path));
     this.changed({ rearrange: true });
   }
 
@@ -119,8 +128,8 @@ export class Title extends EventTarget {
       // One that was dropped in over a file the account has goes with that one
       if (this.accountPaths.has(path)) this.removed.add(path);
       this.files.delete(path);
-      this.added.delete(path);
     });
+    this.leftOut = this.leftOut.filter((path) => !gone.has(path));
     for (const field of ["cover", "background"]) if (gone.has(this.details[field])) delete this.details[field];
     this.chapters = this.chapters.filter((chapter) => !gone.has(chapter.file));
     for (const chapter of this.chapters) {
@@ -137,7 +146,6 @@ export class Title extends EventTarget {
     if (this.isListed) return;
     this.isListed = true;
     this.chapters = structuredClone(this.chapters);
-    this.added.clear();
     for (const chapter of this.chapters) this.guessed(chapter);
   }
 
@@ -208,8 +216,12 @@ export class Title extends EventTarget {
       type: this.chosenType,
       files: [...this.files.values()].map(({ path, isPictureFolder, sha256 }) => ({ path, isPictureFolder, sha256 })),
       detailsText: this.detailsText,
-      details: { ...this.details, title: this.name || undefined, chapters: this.isListed ? this.chapters : undefined },
-      added: [...this.added],
+      details: {
+        ...this.details,
+        title: this.name || undefined,
+        chapters: this.isListed ? this.chapters : undefined,
+        leftOut: this.leftOut,
+      },
     };
   }
 
@@ -219,7 +231,7 @@ export class Title extends EventTarget {
     this.files = mergePictureFolders(this.files, new Set(arrangement.pictureFolders));
     this.files.forEach((file) => (file.isSorted = true));
     this.arrangement = arrangement;
-    if (draft.detailsText) this.takeDetails(arrangement);
+    if (draft.detailsText) this.takeDetails(arrangement, draft.detailsText);
     if (this.isListed) {
       const known = new Set(this.chapters.map((chapter) => chapter.file));
       this.chapters = structuredClone(arrangement.listed ?? this.chapters);
@@ -231,16 +243,17 @@ export class Title extends EventTarget {
     } else {
       this.chapters = structuredClone(arrangement.named);
     }
-    draft.added.forEach((path) => this.added.delete(path));
     this.redraw();
   }
 
-  takeDetails({ written, writtenProblem }) {
+  takeDetails({ written, writtenProblem, leftOut }, text) {
     this.detailsText = undefined;
     this.detailsProblem = writtenProblem && `The details.json you added can't be read, so it was left out. ${writtenProblem}`;
     if (!written) return;
-    const { chapters, ...details } = written;
+    this.writtenDetails = text;
+    const { chapters, leftOut: _, ...details } = written;
     this.details = details;
+    this.leftOut = leftOut;
     this.isListed = Boolean(chapters);
     this.guesses.clear();
   }
@@ -268,12 +281,26 @@ export class Title extends EventTarget {
    * title needs no details for; the one it had goes, or devices would find two.
    */
   setPicture(field, picture) {
-    const path = field + endingOf(picture.name);
+    const ending = endingOf(picture.name);
+    let path = field + ending;
+    for (let count = 2; this.isShownBeside(field, path); count++) path = `${field} ${count}${ending}`;
     const before = this.arrangement?.[field];
-    if (before && before !== path) this.removeFiles([before]);
+    if (before && before !== path && !this.isShownBeside(field, before)) this.removeFiles([before]);
     this.addFiles([{ path, file: picture }]);
     // A device keeps the file its person put there, which this then stands before
     if (before && before !== path) this.details[field] = path;
+  }
+
+  /** Whether the title shows the picture at `path` in another place than its own `field`. */
+  isShownBeside(field, path) {
+    const other = field === "cover" ? "background" : "cover";
+    return this.arrangement?.[other] === path || this.chapters.some((chapter) => chapter.preview === path);
+  }
+
+  /** Leaves the title's own `field`, its cover or background, to what its files give. */
+  unset(field) {
+    delete this.details[field];
+    this.changed({ rearrange: true });
   }
 
   /** Gives the chapter at `path` the still `picture`, in a folder Katari keeps out of the chapters. */

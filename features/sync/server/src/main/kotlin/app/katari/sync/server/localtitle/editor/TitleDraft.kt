@@ -16,9 +16,7 @@ internal class TitleDraft(
     val files: List<DraftFile> = emptyList(),
     /** What the title's `details.json` is to say; every other field is left to what the files say. */
     val details: LocalTitleDetails = LocalTitleDetails(),
-    /** The files that came since the chapters in [details] were put in order, to be given their places in that. */
-    val added: Set<String> = emptySet(),
-    /** A `details.json` that came with the files, which says it all in place of [details] and [added]. */
+    /** A `details.json` that came with the files, which says it all in place of [details]. */
     val detailsText: String? = null,
 )
 
@@ -47,8 +45,10 @@ internal class TitleArrangement(
     val found: LocalTitleDetails,
     /** The chapters by their files alone, in the order their names give, each with all that is shown of it. */
     val named: List<LocalTitleDetails.Chapter>,
-    /** The chapters the draft lists, with those added since in their places; null when it lists none. */
+    /** The chapters the draft lists, with those shown beside them in their places; null when it lists none. */
     val listed: List<LocalTitleDetails.Chapter>?,
+    /** The files left out of those the names give, for the draft to say so once more files may come. */
+    val leftOut: List<String>,
     val cover: String?,
     val background: String?,
     /** The cover in the first chapter, by its content; null where the title has one of its own, or none. */

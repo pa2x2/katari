@@ -1,4 +1,4 @@
-import { element, iconButton } from "./dom.js";
+import { element, iconButton } from "../localsource/dom.js";
 
 /**
  * A field of several texts, each a chip beside the `input` it was written in. Enter ends one, as does whatever

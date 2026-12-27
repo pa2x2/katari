@@ -12,6 +12,7 @@ import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitlePayload
@@ -32,7 +33,7 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, A
     override fun merge(local: LocalTitlePayload, incoming: LocalTitlePayload) = local.copy(
         cover = latest(local.cover, incoming.cover),
         inside = latest(local.inside, incoming.inside),
-        deletesOwnFiles = local.deletesOwnFiles || incoming.deletesOwnFiles,
+        deletesOwnFilesOn = (local.deletesOwnFilesOn + incoming.deletesOwnFilesOn).distinct().sortedBy { it.value },
     )
 
     override val files: (LocalTitlePayload) -> List<FileReference> = LocalTitleRecords::filesOf
@@ -62,8 +63,16 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, A
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
         val queries = writes.database.sync_local_sourceQueries
         queries.titleOf(key).awaitAsOneOrNull()?.let { title ->
-            if (writes.isArriving && writes.deletesOwnFiles(key)) queries.letOwnGo(title.type, title.folder)
+            if (writes.isArriving &&
+                writes.device in writes.deletingOwnFiles(key)
+            ) {
+                queries.letOwnGo(title.type, title.folder)
+            }
             queries.keepOnServer(title.type, title.folder, onServer = false)
+            // A file this device was about to send would bring the title back, and never come
+            queries.files(title.type, title.folder).awaitAsList()
+                .filter { it.sender == writes.device.value }
+                .forEach { writes.delete(LocalFileKind, it.record_key) }
             // Whoever deleted it, the app looks what is left
             queries.noteNews(title.type, title.folder, path = "")
         }
@@ -71,10 +80,10 @@ object LocalTitleKind : SyncedKind<LocalTitlePayload>(LocalTitleRecords.TITLE, A
         return ApplyOutcome.Applied(null)
     }
 
-    private suspend fun LocalWrites.deletesOwnFiles(key: String): Boolean {
-        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return false
-        val state = RecordState.of(stored.deleted, stored.payload) as? RecordState.Deleted ?: return false
-        return state.tombstone.last.takeIf { it.isNotEmpty() }?.let(::decode)?.deletesOwnFiles == true
+    private suspend fun LocalWrites.deletingOwnFiles(key: String): List<DeviceId> {
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+        val state = stored?.let { RecordState.of(it.deleted, it.payload) } as? RecordState.Deleted
+        return state?.tombstone?.last?.takeIf { it.isNotEmpty() }?.let(::decode)?.deletesOwnFilesOn.orEmpty()
     }
 }
 

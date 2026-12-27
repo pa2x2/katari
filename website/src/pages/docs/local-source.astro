@@ -41,7 +41,8 @@ const DETAILS = `
       "name": "Cast interview",
       "filler": true
     }
-  ]
+  ],
+  "leftOut": ["extras/bloopers.mkv"]
 }
 `;
 ---
@@ -272,7 +273,8 @@ localanime/
           <tr><td><code>cover</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>Its cover. Without it, the picture named <code>cover</code> is used.</td></tr>
           <tr><td><code>background</code></td> <td data-label="Value"><a href="#listed-pictures">Path of a picture</a></td> <td>The wide picture behind its details. Without it, the picture named <code>background</code> is used.</td></tr>
           <tr><td><code>singleChapter</code></td> <td data-label="Value"><code>true</code> or <code>false</code></td> <td>With <code>true</code>, a film or a book in one file opens at once, without its list of chapters.</td></tr>
-          <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Files the list leaves out aren't shown.</td></tr>
+          <tr><td><code>chapters</code></td> <td data-label="Value">List of <a href="#chapter-fields">chapters</a></td> <td>Its chapters or episodes, from first to last. Without <code>leftOut</code>, files the list doesn't have aren't shown.</td></tr>
+          <tr><td><code>leftOut</code></td> <td data-label="Value">List of paths</td> <td>Files that aren't chapters or tracks, though their names say so. With this list, even an empty one, files that no other list has are shown where their names put them.</td></tr>
         </tbody>
       </table>
     </Topic>

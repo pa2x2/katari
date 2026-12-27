@@ -40,7 +40,9 @@ internal fun DeleteFromServerDialog(
     onDismissRequest: () -> Unit,
 ) {
     var alsoOwnFiles by rememberSaveable { mutableStateOf(false) }
-    val hasOwnFiles = loss.devices.any { it.held.own.count > 0 }
+    val (losing, keeping) = loss.devices.partition { it.takesTitles }
+    val hasOwnFiles = losing.any { it.held.own.count > 0 }
+    val leavesNothing = keeping.all { it.held.files.count == 0 }
     val deletesOwnFiles = hasOwnFiles && alsoOwnFiles
     val rows = lossRows(loss, deletesOwnFiles)
     Dialog(
@@ -65,17 +67,15 @@ internal fun DeleteFromServerDialog(
                     if (hasOwnFiles) {
                         CheckRow(
                             title = stringResource(MR.strings.sync_local_title_delete_own),
-                            subtitle = stringResource(
-                                if (alsoOwnFiles) {
-                                    MR.strings.sync_local_title_delete_nothing_left
-                                } else {
-                                    MR.strings.sync_local_title_delete_own_off
-                                },
-                            ),
+                            subtitle = when {
+                                !leavesNothing -> null
+                                alsoOwnFiles -> stringResource(MR.strings.sync_local_title_delete_nothing_left)
+                                else -> stringResource(MR.strings.sync_local_title_delete_own_off)
+                            },
                             checked = alsoOwnFiles,
                             onCheckedChange = { alsoOwnFiles = it },
                         )
-                    } else {
+                    } else if (leavesNothing) {
                         Text(stringResource(MR.strings.sync_local_title_delete_nothing_left))
                     }
                 }
@@ -108,8 +108,15 @@ private fun lossRows(loss: LocalTitleLoss, deletesOwnFiles: Boolean): List<Loss>
     if (loss.onServer.count > 0) {
         add(Loss(stringResource(MR.strings.place_on_server), filesText(MR.plurals.files_count, loss.onServer), deleted))
     }
-    loss.devices.forEach { (device, held) ->
+    loss.devices.forEach { (device, held, takesTitles) ->
         val name = device?.description?.name ?: stringResource(MR.strings.this_device)
+        if (!takesTitles) {
+            if (held.files.count > 0) {
+                val files = filesText(MR.plurals.files_count, held.files)
+                add(Loss(name, files, MR.strings.sync_local_title_files_stay_there, stays = true))
+            }
+            return@forEach
+        }
         if (held.own.count > 0) {
             val outcome = when {
                 deletesOwnFiles -> deleted

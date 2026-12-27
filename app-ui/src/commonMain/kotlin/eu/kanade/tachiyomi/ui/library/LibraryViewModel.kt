@@ -49,6 +49,7 @@ import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.entry.ui.library.RemovedMergedEntry
 import app.katari.entry.ui.library.RemovedTitle
 import app.katari.library.search.LibrarySearchMatcher
+import app.katari.localtitle.LocalTitleKey
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileDatabase
@@ -147,7 +148,6 @@ import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds

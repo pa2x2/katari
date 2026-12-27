@@ -3,6 +3,7 @@ package app.katari.sync.server.localtitle
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.localtitle.details.TitlePicture
+import app.katari.localtitle.details.UnreadableDetailsException
 import app.katari.localtitle.file.TitleFilePath
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.localtitle.HeldFiles
@@ -39,30 +40,53 @@ class StoredLocalTitle(
     val details: LocalTitleDetails? get() = detailsText?.details
 
     /** What is wrong with the title's `details.json`. */
-    internal val detailsProblem: String? get() = detailsText?.problem
+    internal val detailsProblem: String?
+        get() = if (detailsFile != null && detailsText == null) TOO_LONG else detailsText?.problem
 
-    /** What the title's files say about it inside. */
-    val inside: LocalTitleDetails? = record?.inside?.value?.let { DetailsText(it).details }
+    /** What the title's files say about it inside, as the device that read them wrote it. */
+    val insideText: String? = record?.inside?.value
+
+    val inside: LocalTitleDetails? = insideText?.let { text ->
+        try {
+            LocalTitleDetailsFile.readSent(text)
+        } catch (_: UnreadableDetailsException) {
+            null
+        }
+    }
 
     /** The cover that is in its first chapter; null as well where it has one of its own. */
     val chapterCover: SyncedFile? get() = record?.cover?.value
 
     val name: String = details?.title ?: inside?.title ?: id.folder
 
-    val chapterCount: Int get() = folder.chapterPaths(details).size
+    /** Where the chapters lie that are there, in reading order. */
+    private val chapterPaths get() = folder.chapterPaths(details).filter(folder::contains)
+
+    val chapterCount: Int get() = chapterPaths.count()
 
     val firstChapter: LocalFilePayload? get() =
-        folder.chapterPaths(details).firstOrNull()?.let { path -> files.find { it.path == path } }
+        chapterPaths.firstOrNull()?.let { path -> files.find { it.path == path } }
 
     /** Where the cover is that is a file of the title's own. */
     val coverPath: String? get() = folder.pathOf(TitlePicture.COVER, details)
 
-    val cover: SyncedFile? get() = coverPath?.let(::file)?.file ?: chapterCover
-
-    /** What of the title has reached the server. */
-    val stored: HeldFiles
-        get() = files.map { it.content.value }.filter { it.sender == null }
-            .let { arrived -> HeldFiles(arrived.size, arrived.sumOf { it.file.size }) }
+    internal val listed: ListedLocalTitle
+        get() = ListedLocalTitle(
+            key = key,
+            type = type,
+            name = name,
+            cover = coverPath?.let(::file)?.file ?: chapterCover,
+            chapterCount = chapterCount,
+            fileCount = files.size,
+            stored = files.map { it.content.value }.filter { it.sender == null }
+                .let { arrived -> HeldFiles(arrived.size, arrived.sumOf { it.file.size }) },
+            holdings = holdings,
+            requests = requests,
+        )
 
     fun file(path: String): LocalFileContent? = files.find { it.path == path }?.content?.value
+
+    private companion object {
+        const val TOO_LONG = "It is larger than ${LocalFileContent.MAX_TEXT_BYTES / (1024 * 1024)} MB."
+    }
 }

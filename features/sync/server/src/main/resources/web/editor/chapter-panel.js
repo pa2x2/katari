@@ -1,9 +1,9 @@
+import { byId, element, pickFiles, show } from "../localsource/dom.js";
+import { capitalized, plural, wordsFor } from "../localsource/words.js";
 import { chapterName } from "./chapter-list.js";
 import { askPartName } from "./dialogs.js";
-import { byId, element, pickFiles, show } from "./dom.js";
 import { showPicture } from "./pictures.js";
 import { Tracks } from "./tracks.js";
-import { capitalized, plural, wordsFor } from "./words.js";
 
 const NEW_PART = "\n";
 
@@ -61,6 +61,8 @@ export class ChapterPanel {
     const isOwnPage = getComputedStyle(byId("chapters")).display === "none";
     if (isOwnPage) window.scrollTo(0, 0);
     else byId("chapter-list").querySelector(".open")?.scrollIntoView({ block: "nearest" });
+    // The fields come next for the keyboard, not the rest of the list
+    byId(isOwnPage ? "chapter-heading" : "panel-heading").focus({ preventScroll: true });
   }
 
   close() {

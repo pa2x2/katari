@@ -30,9 +30,8 @@ object StatisticsEpochKind : SyncedKind<StatisticsEpochPayload>(
     2,
     StatisticsEpochPayload.serializer(),
     Absence.KEEP,
+    oldestReadableVersion = 1,
 ) {
-    override val oldestReadableVersion = 1
-
     override val dataGroup = DataGroup.STATISTICS
 
     override fun profileOf(payload: StatisticsEpochPayload) = payload.profileUuid

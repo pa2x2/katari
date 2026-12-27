@@ -27,16 +27,17 @@ class LocalTitleDetailsReader(
     internal fun read(title: LocalTitle): LocalTitleDetails? {
         val here = title.filesHere.find { it.name == LocalTitleDetailsFile.NAME }
         val there = title.server?.details
-        val text = when {
-            here == null -> there
-            there != null && title.folder.find(LocalTitleDetailsFile.NAME)?.let(title::isDownload) == true -> there
-            else -> here.openInputStream().use { it.readBytes().decodeToString() }
+        val isDownloaded = title.folder.find(LocalTitleDetailsFile.NAME)?.let(title::isDownload) == true
+        return if (here == null || (there != null && isDownloaded)) {
+            there?.let { reading { LocalTitleDetailsFile.readSent(it) } }
+        } else {
+            val text = here.openInputStream().use { it.readBytes().decodeToString() }
+            reading { LocalTitleDetailsFile.read(text) }
         }
-        return text?.let(::parse)
     }
 
-    private fun parse(text: String): LocalTitleDetails = try {
-        LocalTitleDetailsFile.read(text)
+    private fun reading(read: () -> LocalTitleDetails): LocalTitleDetails = try {
+        read()
     } catch (e: UnreadableDetailsException) {
         throw Exception(context.stringResource(MR.strings.local_details_unreadable, e.problem), e)
     } catch (e: UnknownDetailsFieldException) {

@@ -36,15 +36,13 @@ internal class AccountChapters(private val accountId: Long, private val chapters
 
 /**
  * What the apps would show of a title made of these [files] with a `details.json` that says [details]. [name] is that of
- * its folder, [added] are the files the chapters in [details] were listed without, and [before] is the title as the
- * account has it, null for a new one.
+ * its folder, and [before] is the title as the account has it, null for a new one.
  */
 internal class ArrangedTitle(
     name: String,
     val type: EntryType,
     private val files: Collection<TitleContent>,
     private val details: LocalTitleDetails,
-    private val added: Set<String>,
     val before: StoredLocalTitle?,
     private val insides: AccountChapters,
 ) {
@@ -52,11 +50,20 @@ internal class ArrangedTitle(
     private val filesByPath = files.associateBy { it.path }
     private val found = folder.foundChapters(name)
 
-    /** The chapters by their files alone, in the order their names give, each with all that is shown of it. */
-    val named: List<LocalTitleDetails.Chapter> = found.map(::describe)
+    /** What the details leave out: of details that list everything there is, each file they don't show for its name. */
+    val leftOut: List<String> = details.leftOut ?: filesNotListed()
 
-    /** The chapters the details list, also those that aren't there, with the added ones in their places. */
-    val listed: List<LocalTitleDetails.Chapter>? = details.chapters?.let(::listedWithAdded)?.map(::withTracks)
+    /** The chapters by their files alone, in the order their names give, each with all that is shown of it. */
+    val named: List<LocalTitleDetails.Chapter> = leftOut.toSet().let { leftOut ->
+        found.filterNot { it.path in leftOut }.map(::describe)
+    }
+
+    /** The chapters the details list, also those that aren't there, with those that are shown beside them. */
+    val listed: List<LocalTitleDetails.Chapter>? = details.chapters?.let { chapters ->
+        val listed = chapters.associateBy { it.file }
+        val others by lazy { named.associateBy { it.file } }
+        folder.chapterPaths(details).map { path -> listed[path]?.let(::withTracks) ?: others.getValue(path) }.toList()
+    }
 
     private val chapters get() = listed ?: named
 
@@ -65,11 +72,13 @@ internal class ArrangedTitle(
 
     val firstChapter: TitleContent? = chapters.firstNotNullOfOrNull { filesByPath[it.file] }
 
+    private val comicInfo = filesByPath[COMIC_INFO_FILE].takeIf { type == EntryType.MANGA }
+
+    /** The title as it was where its files still say the same about it. A device may have read what the server can't. */
+    private val known = before?.takeIf { it.startsWithSameChapter() && it.hasSameComicInfo(comicInfo) }
+
     /** What the title's files say about it, without the first chapter's cover where the title has one of its own. */
     val inside: TitleInside by lazy {
-        val comicInfo = filesByPath[COMIC_INFO_FILE].takeIf { type == EntryType.MANGA }
-        // A device may have read what the server can't
-        val known = before?.takeIf { it.startsWithSameChapter() && it.hasSameComicInfo(comicInfo) }
         val needsCover = cover == null && known?.coverPath != null
         val read = firstChapter?.takeIf { known == null || needsCover }?.let { insides.titleInside(type, it) }
         TitleInside(
@@ -77,6 +86,10 @@ internal class ArrangedTitle(
             cover = if (cover == null) read?.cover ?: known?.chapterCover else null,
         )
     }
+
+    /** What [inside] says as the account is to keep it: what a newer app wrote stays, though this can't read all of it. */
+    val insideText: String?
+        get() = if (known != null) known.insideText else inside.details?.let(LocalTitleDetailsFile::write)
 
     private fun StoredLocalTitle.startsWithSameChapter(): Boolean {
         val first = this.firstChapter ?: return false
@@ -113,10 +126,40 @@ internal class ArrangedTitle(
 
     fun isFolder(path: String): Boolean = filesByPath[path]?.isPictureFolder == true
 
-    /** The subtitles the episode in the file [video] has by their names alone. */
-    fun namedSubtitles(video: String) = namedTracks(video, ::isSubtitleFile)
+    /** The subtitles the episode in the file [video] has when the details list none for it. */
+    fun namedSubtitles(video: String) = shownTracks(listed = null, video, ::isSubtitleFile)
 
-    fun namedAudio(video: String) = namedTracks(video, ::isAudioFile)
+    fun namedAudio(video: String) = shownTracks(listed = null, video, ::isAudioFile)
+
+    /** The [listed] tracks of the episode in the file [video], and those shown beside them for their names. */
+    private fun shownTracks(
+        listed: List<LocalTitleDetails.Track>?,
+        video: String,
+        isTrack: (String) -> Boolean,
+    ): List<LocalTitleDetails.Track> {
+        val named = namedTracks(video, isTrack).associateBy { it.file }
+        val shown = details.shownBeside(listed?.map { it.file }, named.keys.asSequence())
+        return listed.orEmpty() + shown.map(named::getValue)
+    }
+
+    private fun filesNotListed(): List<String> {
+        val chapters = details.chapters ?: return emptyList()
+        val listed = chapters.mapTo(HashSet()) { it.file }
+        val tracks = chapters.flatMap { chapter ->
+            tracksNotListed(chapter.subtitles, chapter.file, ::isSubtitleFile) +
+                tracksNotListed(chapter.audio, chapter.file, ::isAudioFile)
+        }
+        return found.map { it.path }.filterNot { it in listed } + tracks
+    }
+
+    private fun tracksNotListed(
+        listed: List<LocalTitleDetails.Track>?,
+        video: String,
+        isTrack: (String) -> Boolean,
+    ): List<String> {
+        if (listed == null) return emptyList()
+        return namedTracks(video, isTrack).map { it.file } - listed.mapTo(HashSet()) { it.file }
+    }
 
     private fun namedTracks(video: String, isTrack: (String) -> Boolean): List<LocalTitleDetails.Track> =
         if (type != EntryType.ANIME) {
@@ -147,33 +190,9 @@ internal class ArrangedTitle(
     }
 
     private fun withTracks(chapter: LocalTitleDetails.Chapter) = chapter.copy(
-        subtitles = withAdded(chapter.subtitles, namedSubtitles(chapter.file)),
-        audio = withAdded(chapter.audio, namedAudio(chapter.file)),
+        subtitles = shownTracks(chapter.subtitles, chapter.file, ::isSubtitleFile),
+        audio = shownTracks(chapter.audio, chapter.file, ::isAudioFile),
     )
-
-    /** The [listed] tracks and those that came since with the video's name, or else all with its name. */
-    private fun withAdded(
-        listed: List<LocalTitleDetails.Track>?,
-        named: List<LocalTitleDetails.Track>,
-    ): List<LocalTitleDetails.Track> {
-        if (listed == null) return named
-        val paths = listed.mapTo(HashSet()) { it.file }
-        return listed + named.filter { it.file in added && it.file !in paths }
-    }
-
-    /** The [listed] chapters with each that came since after the one its name follows. */
-    private fun listedWithAdded(listed: List<LocalTitleDetails.Chapter>): List<LocalTitleDetails.Chapter> {
-        val chapters = listed.toMutableList()
-        val before = HashSet<String>()
-        named.forEach { chapter ->
-            if (chapter.file in added && chapters.none { it.file == chapter.file }) {
-                // Before the first one that is there already, when its name comes before all of theirs
-                chapters.add(chapters.indexOfLast { it.file in before } + 1, chapter)
-            }
-            before += chapter.file
-        }
-        return chapters
-    }
 
     /**
      * The day of an [instant] a chapter names. Days are kept as their start where the file was read, which isn't known

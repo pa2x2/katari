@@ -1,4 +1,4 @@
-package app.katari.sync.server.web.page.localsource.editor
+package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.shape
@@ -25,22 +25,25 @@ internal var HTMLTag.isHidden: Boolean
     }
 
 /** Where the icons are, each under its name. */
-internal val EDITOR_ICONS_PATH = assetPath("editor/icons.svg")
+internal val ICONS_PATH = assetPath("localsource/icons.svg")
 
 internal fun FlowContent.icon(name: String) {
     svg("ic") {
         attributes["aria-hidden"] = "true"
-        shape("use", "href" to "$EDITOR_ICONS_PATH#$name")
+        shape("use", "href" to "$ICONS_PATH#$name")
     }
 }
 
-/** A labelled text field of the editor, which its script fills and reads by its [id]. */
-internal fun FlowContent.textField(id: String, label: String, inputMode: String? = null) {
+/**
+ * A labelled text field that the page's script fills and reads by its [id]; [problemId] is the element that says what is
+ * wrong with it.
+ */
+internal fun FlowContent.textField(id: String, label: String, problemId: String? = null) {
     labelled(id, label) {
         input(InputType.text, classes = "in") {
             this.id = id
             attributes["autocomplete"] = "off"
-            inputMode?.let { attributes["inputmode"] = it }
+            problemId?.let { attributes["aria-describedby"] = it }
         }
     }
 }

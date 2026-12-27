@@ -27,6 +27,8 @@ data class HeldTitle(
     @ProtoNumber(3) val downloaded: HeldFiles = HeldFiles(),
 ) {
     val isNothing: Boolean get() = this == HeldTitle()
+
+    val files: HeldFiles get() = HeldFiles(own.count + downloaded.count, own.bytes + downloaded.bytes)
 }
 
 @Serializable

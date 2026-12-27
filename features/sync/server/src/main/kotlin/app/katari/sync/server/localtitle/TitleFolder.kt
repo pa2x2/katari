@@ -19,10 +19,11 @@ internal class TitleFolder(type: EntryType, files: Collection<TitleFilePath>) {
     operator fun contains(path: String): Boolean = root.find(path) != null
 
     /** The chapters by the files' names alone, [titleName] being the folder's. */
-    fun foundChapters(titleName: String): List<FoundChapter<TitleFileTree>> = finder.findAll(titleName, root)
+    fun foundChapters(titleName: String): List<FoundChapter<TitleFileTree>> =
+        finder.findAll(titleName, root, details = null, listed = { error("None are") }, found = { it })
 
-    /** Where the title's chapters lie that are there, in reading order. */
-    fun chapterPaths(details: LocalTitleDetails?): List<String> = finder.chapterPaths(root, details).filter(::contains)
+    /** Where the title's chapters lie by its [details], in reading order, also listed ones that aren't there. */
+    fun chapterPaths(details: LocalTitleDetails?): Sequence<String> = finder.chapterPaths(root, details)
 
     fun pathOf(picture: TitlePicture, details: LocalTitleDetails?): String? =
         picture.listedIn(details)?.takeIf(::contains)

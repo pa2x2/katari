@@ -13,8 +13,8 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import tachiyomi.domain.work.WorkOutcome
@@ -59,18 +59,25 @@ class SyncBackgroundRun(
 
     /**
      * Waits until the files of local titles are sent, which goes on by itself while the app runs
-     * ([app.katari.sync.client.localsource.send.LocalTitleSending]), giving [onProgress] how far it got; retried once
-     * it stood still for a while, as while the server can't be reached.
+     * ([app.katari.sync.client.localsource.send.LocalTitleSending]), giving [onProgress] how far it got each time a
+     * whole percent or a title was sent; retried once it stood still for a while, as while the server can't be reached.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun sendLocalTitles(onProgress: (LocalSending) -> Unit): WorkOutcome = localTitles.changes()
-        .onEach(onProgress)
-        .transformLatest { sending ->
-            if (sending.isDone) emit(WorkOutcome.Done)
-            delay(STANDS_STILL)
-            emit(WorkOutcome.RetryLater)
+    suspend fun sendLocalTitles(onProgress: (LocalSending) -> Unit): WorkOutcome = coroutineScope {
+        val reporting = launch {
+            // Android drops the notifications of an app that posts one for each of many small files
+            localTitles.changes().distinctUntilChangedBy { it.titles to it.percent }.collect(onProgress)
         }
-        .first()
+        try {
+            localTitles.changes().transformLatest { sending ->
+                if (sending.isDone) emit(WorkOutcome.Done)
+                delay(STANDS_STILL)
+                emit(WorkOutcome.RetryLater)
+            }.first()
+        } finally {
+            reporting.cancel()
+        }
+    }
 
     /** Sends what changed; retried while the server can't be reached, until it has it. */
     suspend fun handOff(): WorkOutcome = runs.runAndWait(SyncRequest(onlyIfChanged = true)).toWork()

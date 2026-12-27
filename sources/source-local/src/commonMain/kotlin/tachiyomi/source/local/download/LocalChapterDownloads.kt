@@ -1,6 +1,7 @@
 package tachiyomi.source.local.download
 
 import app.katari.core.common.concurrency.KeyedMutex
+import app.katari.localtitle.LocalTitleKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 import tachiyomi.source.local.server.ServerFileException
 import tachiyomi.source.local.server.ServerFileProblem
@@ -34,7 +34,7 @@ class LocalChapterDownloads(
 
     /** What has to come here before the chapter of a title of [type] at [chapterUrl] opens; null for nothing. */
     suspend fun missing(type: EntryType, chapterUrl: String): MissingChapterFiles? =
-        files.missingFiles(type, chapterUrl)?.takeIf { it.chapter != null }
+        if (files.isMissing(type, chapterUrl)) files.missingFiles(type, chapterUrl) else null
 
     /**
      * Downloads what is missing of the chapter of a title of [type] at [chapterUrl]. It goes on from what came of it
@@ -51,6 +51,8 @@ class LocalChapterDownloads(
             chapters.withLock(chapter) {
                 try {
                     files.missingFiles(type, chapterUrl)?.let { bring(chapter, it) }
+                    // What reached the server while the chapter came, such as its subtitles
+                    files.missingFiles(type, chapterUrl)?.let { bring(chapter, it) }
                 } finally {
                     progress.update { it - chapter }
                 }
@@ -61,6 +63,7 @@ class LocalChapterDownloads(
     private suspend fun bring(chapter: Chapter, missing: MissingChapterFiles) {
         if (missing.chapter?.sender != null) throw ServerFileException(ServerFileProblem.NOT_SENT_YET)
         val others = missing.others.filter { it.sender == null }
+        if (missing.chapter == null && others.isEmpty()) return
         val total = others.sumOf { it.size } + (missing.chapter?.size ?: 0)
         var done = 0L
         fun report(bytesOfFile: Long) =

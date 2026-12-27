@@ -21,6 +21,11 @@ internal class UploadAnswer(
     val problem: String? = null,
 ) {
     companion object {
+        /** For pictures of a chapter whose others the server doesn't have. */
+        val LACKS_CHAPTER = UploadAnswer(
+            problem = "The rest of this chapter isn't on the server yet. Add these pictures once it is.",
+        )
+
         fun of(outcome: UnnamedUploadOutcome, maxFileBytes: Long): UploadAnswer = when (outcome) {
             is UnnamedUploadOutcome.Received -> UploadAnswer(received = outcome.bytes)
             is UnnamedUploadOutcome.Stored -> UploadAnswer(sha256 = outcome.sha256, size = outcome.size)

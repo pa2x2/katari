@@ -102,6 +102,25 @@ class LocalTitleSyncTest {
     }
 
     @Test
+    fun `nothing of a local title reaches the account while the local source doesn't sync`(): Unit = runBlocking {
+        withLocalDevices(directory) { _, _, a, b ->
+            a.sql(*localShow("Episode 1.mkv"))
+            a.sql(
+                "INSERT INTO activity_sessions(session_id, entry_id, started_at, ended_at, duration) " +
+                    "SELECT 'evening', _id, 1000, 61000, 60000 FROM entries",
+                "INSERT INTO activity_segments" +
+                    "(session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration) " +
+                    "SELECT 'evening', _id, '2026-12-01', 'UTC', 1000, 61000, 60000 FROM chapters",
+            )
+            a.sync() shouldBe SyncOutcome.SYNCED
+            b.sync() shouldBe SyncOutcome.SYNCED
+
+            // Which holds whatever comes of a part it doesn't sync
+            b.local.rows("SELECT kind FROM sync_pending").shouldBeEmpty()
+        }
+    }
+
+    @Test
     fun `a title taken off the server stays off until it is kept there again`(): Unit = runBlocking {
         withLocalDevices(directory) { _, _, a, b ->
             a.folders.put(SHOW, "Episode 1.mkv", "one")

@@ -53,9 +53,9 @@ class FileUploads(
     ): Set<FileReference> {
         val asked = references.distinct()
         if (asked.isEmpty()) return emptySet()
-        val claims = asked.chunked(CLAIM_CHUNK).map { client.claimFiles(it) }
-        val missing = claims.flatMapTo(HashSet()) { it.missing }
-        var room = claims.last().storageLeft ?: Long.MAX_VALUE
+        val claim = client.claimFiles(asked)
+        val missing = claim.missing.toHashSet()
+        var room = claim.storageLeft ?: Long.MAX_VALUE
         asked.filterNot(missing::contains).forEach { uploaded(it) }
         onSettled(asked.size - missing.size)
         val waiting = HashSet<FileReference>()
@@ -72,7 +72,7 @@ class FileUploads(
                         room -= reference.size
                     }
                     // Capture records the change, and the sync that starts looks again
-                    UploadResult.CHANGED -> waiting += queue(reference)
+                    UploadResult.CHANGED, UploadResult.UNREADABLE -> waiting += queue(reference)
                     UploadResult.TOO_LARGE -> refuse(reference)
                     UploadResult.STORAGE_FULL -> queueForRoom(reference)
                 }
@@ -90,14 +90,10 @@ class FileUploads(
         val refusedAfter = Clock.System.now().toEpochMilliseconds() - RETRY_REFUSED.inWholeMilliseconds
         val queued = handler.await { sync_filesQueries.uploads(Long.MAX_VALUE, refusedAfter).awaitAsList() }
         var settled = 0L
-        queued.map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }
-            .chunked(CLAIM_CHUNK)
-            .forEach { chunk ->
-                val _ = ensure(client, chunk) { count ->
-                    settled += count
-                    progress(settled, queued.size.toLong())
-                }
-            }
+        val _ = ensure(client, queued.map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }) { count ->
+            settled += count
+            progress(settled, queued.size.toLong())
+        }
     }
 
     /** A file in place here that holds [reference] now, checked by its content. */
@@ -142,9 +138,6 @@ class FileUploads(
     }
 
     private companion object {
-        // Well under the server's request limit, at about 100 bytes a reference.
-        const val CLAIM_CHUNK = 500
-
         val RETRY_REFUSED = 1.days
     }
 }

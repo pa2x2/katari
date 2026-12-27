@@ -290,9 +290,8 @@ object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
     2,
     TranslationLanguagesPayload.serializer(),
     Absence.TOMBSTONE,
+    oldestReadableVersion = 1,
 ) {
-    override val oldestReadableVersion = 1
-
     override val dataGroup = DataGroup.TITLE_CHOICES
 
     override val capture = triggers(

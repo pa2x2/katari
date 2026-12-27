@@ -1,5 +1,6 @@
 package tachiyomi.data.entry
 
+import app.katari.localtitle.LocalTitleKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -35,18 +36,23 @@ class LocalDownloadQueueRepositoryImpl(
         handler.await { local_download_queueQueries.delete(chapterIds) }
     }
 
-    override suspend fun getChaptersOf(type: EntryType, folder: String): List<QueuedLocalDownload> =
+    override suspend fun getChaptersOf(title: LocalTitleKey): List<QueuedLocalDownload> =
         handler.awaitList {
             local_download_queueQueries.chaptersOf(
                 LOCAL_SOURCE_ID,
-                folder,
-                type.name.lowercase(),
+                title.folder,
+                title.type.name.lowercase(),
                 ::QueuedLocalDownload,
             )
         }
 
-    override fun subscribeChapterCounts(): Flow<Map<Pair<EntryType, String>, Long>> =
-        handler.subscribeToList { local_download_queueQueries.chapterCounts(LOCAL_SOURCE_ID) }
-            .map { rows -> rows.associate { (EntryType.valueOf(it.type.uppercase()) to it.folder) to it.chapters } }
+    override fun subscribeNewestChapters(): Flow<Map<LocalTitleKey, Long>> =
+        handler.subscribeToList { local_download_queueQueries.newestChapters(LOCAL_SOURCE_ID) }
+            .map { rows ->
+                rows.associate {
+                    LocalTitleKey(EntryType.valueOf(it.type.uppercase()), it.folder) to
+                        checkNotNull(it.chapter_id)
+                }
+            }
             .distinctUntilChanged()
 }

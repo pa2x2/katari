@@ -1,4 +1,4 @@
-import { button, byId, element } from "./dom.js";
+import { button, byId, element } from "../localsource/dom.js";
 
 /**
  * Asks something over the page. Resolves to what `read` makes of the fields in `content` once `confirm` is pressed, and

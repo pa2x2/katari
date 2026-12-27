@@ -1,5 +1,6 @@
 package app.katari.sync.client.localsource.download
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.sync.client.kind.localtitle.id
 import app.katari.sync.client.localsource.file.describes
 import app.katari.sync.records.localtitle.LocalTitleId
@@ -9,7 +10,6 @@ import kotlinx.coroutines.withContext
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.title.LocalTitleFile
 
 /** Deletes files of local titles here that the server has as well, so they can be downloaded again. */
@@ -31,7 +31,7 @@ class LocalFileRemoval(
                 delete(id, path, folder)
             }
         }
-        fileSystem.deleteEmptyFolders(directory, paths)
+        locks.cleanFolders(id) { fileSystem.deleteEmptyFolders(directory, paths) }
     }
 
     private suspend fun delete(title: LocalTitleId, path: String, folder: StorageFile) {
@@ -41,11 +41,8 @@ class LocalFileRemoval(
         // A server that lost it may be getting it back from this very copy
         if (there == null || there.sender != null) return
         val here = folder.findFile(path.substringAfterLast('/'))
-        val isGone = when {
-            here == null -> true
-            copy.describes(LocalTitleFile.of(here, path, copy.is_picture_folder)) -> here.delete()
-            else -> false
-        }
+            ?.let { LocalTitleFile.of(it, path, copy.is_picture_folder) }
+        val isGone = here == null || (copy.describes(here) && here.delete())
         if (isGone) handler.await { sync_local_sourceQueries.forgetCopy(title.type, title.folder, path) }
     }
 }

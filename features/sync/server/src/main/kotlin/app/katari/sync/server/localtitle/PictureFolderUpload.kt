@@ -5,10 +5,11 @@ import app.katari.sync.records.file.isPlainFileName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.DataInputStream
+import java.io.OutputStream
 import java.nio.file.Path
+import java.util.zip.ZipFile
 import kotlin.io.path.fileSize
 import kotlin.io.path.inputStream
-import kotlin.io.path.outputStream
 
 /**
  * How the web page sends a folder of pictures as one upload: the names and sizes of its files as JSON, after the length
@@ -19,8 +20,13 @@ internal object PictureFolderUpload {
     @Serializable
     private class Picture(val name: String, val size: Int)
 
-    /** @throws IllegalArgumentException for an upload that isn't one of a folder. */
-    fun pack(upload: Path, pack: Path) {
+    /**
+     * Writes to [pack] the pictures in [upload] with those in [stored], the pack of the chapter they are added to; a
+     * new picture takes the place of the one with its name.
+     *
+     * @throws IllegalArgumentException for an upload that isn't one of a folder.
+     */
+    fun pack(upload: Path, pack: OutputStream, stored: Path?) {
         val (pictures, start) = DataInputStream(upload.inputStream()).use { input ->
             val length = input.readInt()
             require(length in 1..MAX_LIST_BYTES) { "Not a list of pictures" }
@@ -34,7 +40,15 @@ internal object PictureFolderUpload {
             offset += picture.size
             PictureFolder.PackedFile(picture.name) { upload.read(from, picture.size).inputStream() }
         }
-        pack.outputStream().buffered().use { PictureFolder.pack(files, it) }
+        if (stored == null) return PictureFolder.pack(files, pack)
+        ZipFile(stored.toFile()).use { zip -> PictureFolder.pack(zip.filesBut(files) + files, pack) }
+    }
+
+    private fun ZipFile.filesBut(replaced: List<PictureFolder.PackedFile>): List<PictureFolder.PackedFile> {
+        val names = replaced.mapTo(HashSet()) { it.name }
+        return entries().asSequence().filterNot { it.name in names }
+            .map { PictureFolder.PackedFile(it.name) { getInputStream(it) } }
+            .toList()
     }
 
     private fun Path.read(from: Long, size: Int): ByteArray = inputStream().use { input ->

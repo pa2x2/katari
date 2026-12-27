@@ -1,8 +1,7 @@
-package app.katari.sync.server.web.page.localsource.editor
+package app.katari.sync.server.web.page.localsource
 
-import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.web.page.lastSync
-import app.katari.sync.server.web.page.localsource.LocalSourceDevice
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
 import kotlinx.html.UL
@@ -22,7 +21,7 @@ import kotlinx.html.ul
  * Which [devices] have [title] in their library, null for a new one, each with a switch that adds it there or takes it
  * out, and where it is added (`library.js`).
  */
-internal fun FlowContent.libraryCard(devices: List<LocalSourceDevice>, title: StoredLocalTitle?, nowMillis: Long) {
+internal fun FlowContent.libraryCard(devices: List<LocalSourceDevice>, title: ListedLocalTitle?, nowMillis: Long) {
     section("card") {
         id = "library"
         div("card-head") {
@@ -43,7 +42,7 @@ internal fun FlowContent.libraryCard(devices: List<LocalSourceDevice>, title: St
     }
 }
 
-private fun UL.deviceRow(device: LocalSourceDevice, title: StoredLocalTitle?, nowMillis: Long) {
+private fun UL.deviceRow(device: LocalSourceDevice, title: ListedLocalTitle?, nowMillis: Long) {
     val linked = device.linked
     val isThere = title?.holdings?.get(linked.id)?.inLibrary == true
     li(if (isThere) "there" else null) {

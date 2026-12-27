@@ -16,7 +16,7 @@ class TitleArranging internal constructor(
         val written = draft.detailsText?.let(::DetailsText)
         val details = written?.details ?: draft.details
         val (systemFiles, files) = draft.files.partition { isSystemPath(it.path) }
-        val type = before?.type ?: draft.type ?: typeOf(files.map { it.path })
+        val type = before?.type ?: draft.type ?: typeOf(files)
         val pictureFolders = pictureFoldersIn(type, files.filterNot { it.isPictureFolder }.map { it.path })
         val whole = files.filter { folderHolding(it.path, pictureFolders) == null } +
             pictureFolders.map { DraftFile(it, isPictureFolder = true) }
@@ -26,11 +26,6 @@ class TitleArranging internal constructor(
                 type = it,
                 files = whole,
                 details = details,
-                added = if (written?.details != null) {
-                    emptySet()
-                } else {
-                    draft.added.mapTo(HashSet()) { path -> folderHolding(path, pictureFolders) ?: path }
-                },
                 before = before,
                 insides = AccountChapters(accountId, chapters),
             )
@@ -43,6 +38,7 @@ class TitleArranging internal constructor(
             found = inside.details ?: LocalTitleDetails(),
             named = title?.named.orEmpty(),
             listed = title?.listed,
+            leftOut = title?.leftOut.orEmpty(),
             cover = title?.cover,
             background = title?.background,
             chapterCover = inside.cover?.sha256,

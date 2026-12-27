@@ -1,4 +1,4 @@
-import { PartTooLarge, SignedOut } from "./api.js";
+import { PartTooLarge, SignedOut } from "../localsource/api.js";
 import { packPictures } from "./picture-folders.js";
 
 const AT_ONCE = 3;
@@ -37,6 +37,7 @@ export class Uploads extends EventTarget {
     }
   }
 
+  /** Tries the files again that weren't taken. The page draws itself again for it whether or not there are any. */
   retry() {
     this.failed.forEach((file) => delete file.problem);
     this.start();
@@ -89,6 +90,7 @@ export class Uploads extends EventTarget {
           offset,
           size: body.size,
           isPictureFolder: file.isPictureFolder,
+          addedTo: file.addedTo,
           part,
           signal,
           onProgress: (gone) => this.progressed(file, (offset + gone) / Math.max(body.size, 1)),

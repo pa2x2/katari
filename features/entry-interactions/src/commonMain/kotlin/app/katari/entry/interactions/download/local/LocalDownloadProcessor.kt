@@ -6,6 +6,7 @@ import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.EntrySourceDownloadProcessor
+import app.katari.localtitle.LocalTitleKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -23,7 +24,6 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.download.LocalChapterDownloads
 import tachiyomi.source.local.server.FilePlace
 import tachiyomi.source.local.server.KeptBy
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 
 /**

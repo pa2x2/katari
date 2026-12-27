@@ -3,11 +3,9 @@ package app.katari.sync.server.file
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.http.SyncHttp
 import io.ktor.utils.io.ByteReadChannel
+import java.io.OutputStream
 import java.nio.file.Path
-import java.security.MessageDigest
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.fileSize
-import kotlin.io.path.inputStream
 
 /**
  * Uploads of a sender that can't name a file by its content as devices do: a browser hashes only on pages it got over
@@ -24,7 +22,7 @@ class UnnamedUploads(
 
     /**
      * Takes a part of the upload [id] as [FileTransfers.uploadPart] does. With [repack], what is kept is what that
-     * writes to its second file from the first, which has everything that came.
+     * writes from the file with everything that came.
      */
     suspend fun uploadPart(
         accountId: Long,
@@ -33,7 +31,7 @@ class UnnamedUploads(
         offset: Long,
         size: Long,
         bytes: ByteReadChannel,
-        repack: ((Path, Path) -> Unit)? = null,
+        repack: ((Path, OutputStream) -> Unit)? = null,
     ): UnnamedUploadOutcome {
         val part = content.newUpload()
         try {
@@ -59,40 +57,24 @@ class UnnamedUploads(
         accountId: Long,
         category: FileCategory,
         partial: PartialFiles.PartialFile,
-        repack: ((Path, Path) -> Unit)?,
+        repack: ((Path, OutputStream) -> Unit)?,
     ): UnnamedUploadOutcome {
-        if (repack == null) return store(StoredFile(accountId, category, partial.sha256()), partial.path, partial.path)
-        val repacked = content.newUpload()
-        try {
-            repack(partial.path, repacked)
-            return store(StoredFile(accountId, category, repacked.sha256()), repacked, partial.path)
-        } finally {
-            repacked.deleteIfExists()
-        }
-    }
-
-    private fun store(file: StoredFile, arrived: Path, upload: Path): UnnamedUploadOutcome {
-        val size = arrived.fileSize()
-        if (files.store(file, arrived, size) !is UploadOutcome.Received) return UnnamedUploadOutcome.StorageFull
-        return UnnamedUploadOutcome.Stored(file.sha256, size).also { stored[upload] = it }
-    }
-
-    private fun Path.sha256(): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        inputStream().use { input ->
-            val buffer = ByteArray(BUFFER_BYTES)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
+        val kept = if (repack == null) {
+            StoredFile(accountId, category, partial.sha256()).let { file ->
+                val size = partial.length
+                if (files.store(file, partial.path, size) is UploadOutcome.Received) file to size else null
+            }
+        } else {
+            files.prepare { repack(partial.path, it) }.use { packed ->
+                packed.keep(accountId, category)?.let { it to packed.size }
             }
         }
-        return digest.digest().toHexString()
+        val (file, size) = kept ?: return UnnamedUploadOutcome.StorageFull
+        return UnnamedUploadOutcome.Stored(file.sha256, size).also { stored[partial.path] = it }
     }
 
     private companion object {
         const val REMEMBERED_UPLOADS = 1000
-        const val BUFFER_BYTES = 256 * 1024
     }
 }
 

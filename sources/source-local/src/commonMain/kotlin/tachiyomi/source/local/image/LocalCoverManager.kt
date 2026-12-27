@@ -1,14 +1,15 @@
 package tachiyomi.source.local.image
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.TitlePicture
+import app.katari.localtitle.file.isHiddenFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.ServerTitles
 import tachiyomi.source.local.title.LocalTitle
 import tachiyomi.source.local.title.PlacedTitleFile
@@ -58,6 +59,8 @@ class LocalCoverManager(
     private val LocalTitleDetails.coverIsPage: Boolean
         get() {
             val folder = cover?.substringBeforeLast('/', "")?.ifEmpty { null } ?: return false
-            return chapters?.any { it.file == folder } ?: folder.split('/').none { it.startsWith('.') }
+            val listed = chapters?.map { it.file }
+            val isFound = folder.split('/').none(::isHiddenFile) && shownBeside(listed, sequenceOf(folder)).any()
+            return isFound || folder in listed.orEmpty()
         }
 }

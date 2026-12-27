@@ -1,4 +1,4 @@
-package app.katari.sync.client.localsource.download
+package app.katari.sync.client.localsource
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope

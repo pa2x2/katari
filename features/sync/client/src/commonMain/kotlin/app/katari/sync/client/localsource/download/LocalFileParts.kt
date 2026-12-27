@@ -3,8 +3,9 @@ package app.katari.sync.client.localsource.download
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.localtitle.chapter.PictureFolder
 import app.katari.sync.client.connection.AccountServer
-import app.katari.sync.client.file.local.ContentDigest
 import app.katari.sync.client.file.local.contentOf
+import app.katari.sync.client.file.transfer.DownloadResult
+import app.katari.sync.client.file.transfer.downloadChecked
 import app.katari.sync.client.localsource.file.LocalFileContents
 import app.katari.sync.client.server.DownloadTarget
 import app.katari.sync.client.server.SyncFailure
@@ -25,7 +26,6 @@ import tachiyomi.source.local.server.ServerFileException
 import tachiyomi.source.local.server.ServerFileProblem
 import tachiyomi.source.local.title.LocalTitleFile
 import java.io.File
-import java.io.InputStream
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import app.katari.sync.data.Sync_local_source_files as FileRow
@@ -103,9 +103,7 @@ class LocalFileParts(
             val type = title.entryType ?: return@forEach
             // On a card that was taken out it is still there when the card comes back
             if (storage.getLocalSourceDirectory(type) == null) return@forEach
-            val folder = fileSystem.getTitleDirectory(type, part.folder)?.let { directory ->
-                if ('/' in part.path) fileSystem.findFile(directory, part.path.substringBeforeLast('/')) else directory
-            }
+            val folder = fileSystem.getTitleDirectory(type, part.folder)?.let { fileSystem.folderOf(it, part.path) }
             if (folder != null) deletePart(part.path, part.sha256, folder)
             handler.await { sync_local_sourceQueries.forgetPart(part.type, part.folder, part.path) }
         }
@@ -115,7 +113,7 @@ class LocalFileParts(
         val part = partIn(folder, file)
         requireSpace(folder, file.size - part.length())
         load(file, StoredDownload(part), onProgress) {
-            contents.contentOf(LocalTitleFile.of(part, file.path, isPictureFolder = false))
+            storing { contents.contentOf(LocalTitleFile.of(part, file.path, isPictureFolder = false)) }
         }
         return part
     }
@@ -123,7 +121,7 @@ class LocalFileParts(
     private suspend fun bringFolder(file: FileRow, folder: StorageFile, onProgress: (Long) -> Unit): StorageFile {
         requireSpace(folder, file.size)
         val pack = packOf(file.path, file.sha256).also { it.parentFile?.mkdirs() }
-        load(file, CachedDownload(pack.asDownloadTarget()), onProgress) { contentOf(pack) }
+        load(file, CachedDownload(pack.asDownloadTarget()), onProgress) { storing { contentOf(pack) } }
         val name = partName(file.path, file.sha256)
         folder.findFile(name)?.delete()
         val part = folder.createDirectory(name) ?: throw ServerFileException(ServerFileProblem.STORAGE_UNAVAILABLE)
@@ -150,19 +148,15 @@ class LocalFileParts(
     ) {
         val client = server.client() ?: throw ServerFileException(ServerFileProblem.SERVER_UNREACHABLE)
         val reference = FileReference(FileCategory.LOCAL_TITLE, file.sha256, file.size)
-        var goesOn = target.length() > 0
-        while (true) {
-            val isThere = try {
-                client.downloadFile(reference, target, onProgress)
-            } catch (e: SyncFailure) {
-                throw ServerFileException(ServerFileProblem.SERVER_UNREACHABLE, e)
-            }
-            if (!isThere) throw ServerFileException(ServerFileProblem.GONE_FROM_SERVER)
-            if (read() == SyncedFile(file.sha256, file.size)) return
-            target.open(append = false).close()
-            // What was there before may have been cut off while it was written, as when the power went
-            if (!goesOn) throw ServerFileException(ServerFileProblem.DAMAGED)
-            goesOn = false
+        val result = try {
+            client.downloadChecked(reference, target, onProgress, read)
+        } catch (e: SyncFailure) {
+            throw ServerFileException(ServerFileProblem.SERVER_UNREACHABLE, e)
+        }
+        when (result) {
+            DownloadResult.DOWNLOADED -> Unit
+            DownloadResult.NOT_ON_SERVER -> throw ServerFileException(ServerFileProblem.GONE_FROM_SERVER)
+            DownloadResult.DAMAGED -> throw ServerFileException(ServerFileProblem.DAMAGED)
         }
     }
 

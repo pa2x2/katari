@@ -100,7 +100,7 @@ class LocalFileRecords(
         modifiedAt = file.file.modifiedAt,
         isPictureFolder = file.file.isPictureFolder,
         inside = if (isChapter) insideOf(type, file) else null,
-        text = if (file.path == LocalTitleDetailsFile.NAME && file.content.size <= MAX_TEXT_BYTES) {
+        text = if (file.path == LocalTitleDetailsFile.NAME && file.content.size <= LocalFileContent.MAX_TEXT_BYTES) {
             withContext(Dispatchers.IO) { file.file.file.openInputStream().use { it.readBytes() }.decodeToString() }
         } else {
             null
@@ -142,9 +142,6 @@ class LocalFileRecords(
             (file.isPictureFolder && gone.path.startsWith("$path/"))
 
     private companion object {
-        /** Many times what a title's details take, which is all that is read this way. */
-        const val MAX_TEXT_BYTES = 256 * 1024
-
         /** Stands for any time where only whether there is one matters. */
         val NOT_RECORDED = Stamped.UNKNOWN_EDIT
     }

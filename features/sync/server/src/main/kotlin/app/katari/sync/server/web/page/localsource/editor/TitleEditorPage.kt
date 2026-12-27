@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.page.localsource.editor
 
 import app.katari.core.common.entry.EntryStatus
+import app.katari.localtitle.details.inDetails
 import app.katari.localtitle.file.AUDIO_EXTENSIONS
 import app.katari.localtitle.file.PICTURE_EXTENSIONS
 import app.katari.localtitle.file.SUBTITLE_EXTENSIONS
@@ -10,9 +11,19 @@ import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.VERSIONED_ASSETS_PATH
 import app.katari.sync.server.web.page.assetPath
 import app.katari.sync.server.web.page.linkButton
+import app.katari.sync.server.web.page.localsource.chipsField
+import app.katari.sync.server.web.page.localsource.closeButton
+import app.katari.sync.server.web.page.localsource.fieldPair
+import app.katari.sync.server.web.page.localsource.icon
+import app.katari.sync.server.web.page.localsource.isHidden
+import app.katari.sync.server.web.page.localsource.libraryCard
+import app.katari.sync.server.web.page.localsource.longTextField
+import app.katari.sync.server.web.page.localsource.selectField
+import app.katari.sync.server.web.page.localsource.switchField
+import app.katari.sync.server.web.page.localsource.textField
 import app.katari.sync.server.web.page.localsource.typeName
 import app.katari.sync.server.web.page.respondPage
-import app.katari.sync.server.web.request.WebJson
+import app.katari.sync.server.web.page.scriptData
 import app.katari.sync.server.web.request.WebSecurityHeaders
 import app.katari.sync.server.web.request.visitor
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
@@ -44,8 +55,8 @@ import kotlinx.html.role
 import kotlinx.html.script
 import kotlinx.html.section
 import kotlinx.html.span
+import kotlinx.html.tabIndex
 import kotlinx.html.ul
-import kotlinx.html.unsafe
 
 /**
  * The page a title of the local source is added on, or changed on when the account has it already. Everything that
@@ -61,6 +72,7 @@ internal suspend fun ApplicationCall.respondTitleEditor(content: EditorContent) 
         title = heading,
         section = PageSection.LocalSource,
         head = {
+            link(rel = "stylesheet", href = assetPath("localsource/localsource.css"))
             link(rel = "stylesheet", href = assetPath("editor/editor.css"))
             script(type = "module", src = "$VERSIONED_ASSETS_PATH/editor/main.js") {}
         },
@@ -75,6 +87,9 @@ internal suspend fun ApplicationCall.respondTitleEditor(content: EditorContent) 
                 isHidden = true
             }
             div("editor-columns") {
+                id = "editor-columns"
+                // Until the script can take in what is written
+                attributes["inert"] = ""
                 detailsCard()
                 div("editor-main") {
                     filesCard(edited?.type)
@@ -91,27 +106,26 @@ internal suspend fun ApplicationCall.respondTitleEditor(content: EditorContent) 
         filePicker("pick-picture", endings = PICTURE_EXTENSIONS)
         filePicker("pick-subtitles", endings = SUBTITLE_EXTENSIONS)
         filePicker("pick-audio", endings = AUDIO_EXTENSIONS)
-        script(type = "application/json") {
-            attributes["id"] = "editor-data"
-            // So no name in it can end the script
-            unsafe { +WebJson.encodeToString(data).replace("<", "\\u003c") }
-        }
+        scriptData("editor-data", data)
     }
 }
 
 /** On a phone, an open chapter is a page of its own, and the head names that one instead. */
 private fun FlowContent.editorHead(heading: String, saves: String) {
-    div("page-head editor-head") {
-        div("editor-heading of-title") {
+    div("page-head sticky-head") {
+        div("heading of-title") {
             a(href = LOCAL_SOURCE_PATH, classes = "back") { +"← Local source" }
             h1 {
                 id = "heading"
                 +heading
             }
         }
-        div("editor-heading of-chapter") {
+        div("heading of-chapter") {
             button(type = ButtonType.button, classes = "back") { id = "close-chapter-page" }
-            h1 { id = "chapter-heading" }
+            h1 {
+                id = "chapter-heading"
+                tabIndex = "-1"
+            }
         }
         div("card-actions") {
             linkButton("Discard", LOCAL_SOURCE_PATH, ButtonStyle.Text)
@@ -131,9 +145,10 @@ private fun FlowContent.detailsCard() {
             picture("cover", "Cover…")
             picture("background", "Background…")
         }
-        textField("title", "Title")
+        textField("title", "Title", problemId = "title-problem")
         p("field-error") {
             id = "title-problem"
+            role = "alert"
             isHidden = true
         }
         chipsField("alternativeTitles", "Other titles")
@@ -145,8 +160,8 @@ private fun FlowContent.detailsCard() {
             selectField("status", "Status") {
                 EntryStatus.entries.forEach { status ->
                     option {
-                        value = status.words
-                        +status.words.replaceFirstChar(Char::titlecase)
+                        value = status.inDetails
+                        +status.inDetails.replaceFirstChar(Char::titlecase)
                     }
                 }
             }
@@ -163,8 +178,8 @@ private fun FlowContent.detailsCard() {
                 }
                 EntryReadingMode.entries.forEach { mode ->
                     option {
-                        value = mode.words
-                        +mode.words.replaceFirstChar(Char::titlecase)
+                        value = mode.inDetails
+                        +mode.inDetails.replaceFirstChar(Char::titlecase)
                     }
                 }
             }
@@ -172,9 +187,6 @@ private fun FlowContent.detailsCard() {
         switchField("singleChapter", "Single title")
     }
 }
-
-/** As a title's `details.json` writes it. */
-private val Enum<*>.words get() = name.lowercase().replace('_', ' ')
 
 private fun FlowContent.picture(id: String, label: String) {
     div("picture $id") {
@@ -253,7 +265,10 @@ private fun FlowContent.chaptersCard() {
         id = "chapters"
         isHidden = true
         div("card-head list-head") {
-            h2 { id = "chapters-heading" }
+            h2 {
+                id = "chapters-heading"
+                tabIndex = "-1"
+            }
             button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
                 id = "sort-by-name"
                 +"Sort by name"
@@ -304,6 +319,11 @@ private fun FlowContent.chaptersCard() {
             isHidden = true
         }
         ol("chapter-list") { id = "chapter-list" }
+        // Where a chapter went, for those who can't see it move
+        p("hidden-label") {
+            id = "moved"
+            role = "status"
+        }
     }
 }
 
@@ -325,16 +345,20 @@ private fun FlowContent.chapterPanel() {
         id = "panel"
         isHidden = true
         div("card-head") {
-            h2 { id = "panel-heading" }
+            h2 {
+                id = "panel-heading"
+                tabIndex = "-1"
+            }
             closeButton("close-panel", "Close")
         }
         p("sub file-name") { id = "chapter-file" }
         fieldPair("wide-first") {
             textField("chapter-name", "Name")
-            textField("chapter-number", "Number")
+            textField("chapter-number", "Number", problemId = "number-problem")
         }
         p("field-error") {
             id = "number-problem"
+            role = "alert"
             isHidden = true
         }
         fieldPair {

@@ -1,4 +1,4 @@
-import { byId, element, showOption } from "./dom.js";
+import { byId, element, showOption } from "../localsource/dom.js";
 import { nameOf } from "./file-names.js";
 
 /** The name of the language `tag` stands for, or the tag where the browser knows none either. */

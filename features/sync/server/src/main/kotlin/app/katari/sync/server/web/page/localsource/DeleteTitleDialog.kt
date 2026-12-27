@@ -1,7 +1,7 @@
 package app.katari.sync.server.web.page.localsource
 
 import app.katari.sync.records.localtitle.HeldTitle
-import app.katari.sync.server.localtitle.StoredLocalTitle
+import app.katari.sync.server.localtitle.ListedLocalTitle
 import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.actions
 import app.katari.sync.server.web.page.byteSizeText
@@ -27,10 +27,10 @@ import kotlinx.html.ul
 /** Set by the checkbox that also deletes the files people put on their devices. */
 internal const val OWN_FILES_FIELD = "own_files"
 
-private fun dialogId(title: StoredLocalTitle) = "delete-title-${title.key}"
+private fun dialogId(title: ListedLocalTitle) = "delete-title-${title.key}"
 
 /** Opens [deleteTitleDialog], from anywhere on the page. */
-internal fun FlowContent.deleteTitleOpener(title: StoredLocalTitle) {
+internal fun FlowContent.deleteTitleOpener(title: ListedLocalTitle) {
     button(type = ButtonType.button, classes = ButtonStyle.DangerText.classes) {
         attributes["popovertarget"] = dialogId(title)
         +"Delete…"
@@ -42,19 +42,25 @@ internal fun FlowContent.deleteTitleOpener(title: StoredLocalTitle) {
  * put on their [devices] go too, which is off each time.
  */
 internal fun FlowContent.deleteTitleDialog(
-    title: StoredLocalTitle,
+    title: ListedLocalTitle,
     devices: List<LocalSourceDevice>,
     formToken: String,
     pagePath: String,
 ) {
-    val held = devices.map { it.linked }
-        .mapNotNull { device -> title.holdings[device.id]?.let { device.description.name to it } }
-    val hasOwnFiles = held.any { (_, what) -> what.own.count > 0 }
+    val held = devices.mapNotNull { device -> title.holdings[device.linked.id]?.let { device to it } }
+    val losing = held.filter { (device, _) -> device.takesTitles }
+    val keeping = held.filter { (device, what) -> !device.takesTitles && what.files.count > 0 }
+    val hasOwnFiles = losing.any { (_, what) -> what.own.count > 0 }
+    val nothingLeft = if (keeping.isEmpty()) "No copy is left. $FINAL" else FINAL
     dialog(dialogId(title), heading = "Delete “${title.name}” from the server?") {
         postForm(deleteLocalTitlePath(title.key), formToken) {
             ul("losses") {
                 if (title.stored.count > 0) loss("On the server", filesText(title.stored)) { goes() }
-                held.forEach { (device, what) -> losses(device, what) }
+                losing.forEach { (device, what) -> losses(device.linked.description.name, what) }
+                keeping.forEach { (device, what) ->
+                    val about = "${filesText(what.files)}. Local source is off there."
+                    loss(device.linked.description.name, about) { span("stays") { +"Stays there" } }
+                }
             }
             if (hasOwnFiles) {
                 label("check") {
@@ -65,12 +71,12 @@ internal fun FlowContent.deleteTitleDialog(
                     }
                     span {
                         b { +"Also delete the files devices added" }
-                        span("sub own-stays") { +"Nothing is left anywhere then." }
-                        span("sub own-goes") { +NOTHING_LEFT }
+                        if (keeping.isEmpty()) span("sub own-stays") { +"Nothing is left anywhere then." }
+                        span("sub own-goes") { +nothingLeft }
                     }
                 }
             } else {
-                p("sub") { +NOTHING_LEFT }
+                p("sub") { +nothingLeft }
             }
             actions {
                 cancelButton(dialogId(title), pagePath)
@@ -81,7 +87,7 @@ internal fun FlowContent.deleteTitleDialog(
     }
 }
 
-private const val NOTHING_LEFT = "No copy is left. This can't be undone."
+private const val FINAL = "This can't be undone."
 
 private fun UL.losses(device: String, held: HeldTitle) {
     if (held.own.count > 0) {

@@ -1,6 +1,5 @@
 -- What the web page shows of each account. Last sync is the newest any of its devices was seen, removed ones included,
--- so an account whose devices were removed doesn't look as if it never synced; storage is every payload, file and
--- backup the account holds on the server, deletion markers and files in their grace day included.
+-- so an account whose devices were removed doesn't look as if it never synced.
 CREATE VIEW account_summaries AS
 SELECT
     a._id,
@@ -9,9 +8,7 @@ SELECT
     a.is_disabled,
     (SELECT count(*) FROM devices d WHERE d.account_id = a._id AND d.is_revoked = 0) AS devices,
     (SELECT max(d.last_seen_at) FROM devices d WHERE d.account_id = a._id) AS last_seen,
-    (SELECT coalesce(sum(length(r.payload)), 0) FROM records r WHERE r.account_id = a._id)
-        + (SELECT coalesce(sum(f.size), 0) FROM stored_files f WHERE f.account_id = a._id)
-        + (SELECT coalesce(sum(b.size), 0) FROM backups b WHERE b.account_id = a._id) AS stored_bytes,
+    a.stored_bytes,
     a.storage_limit
 FROM accounts a;
 
@@ -25,10 +22,10 @@ SELECT *
 FROM account_summaries
 WHERE _id = :id;
 
--- How many more bytes the account can store, negative past its limit; null for no limit, without adding up what it holds.
+-- How many more bytes the account can store, negative past its limit; null for no limit.
 storageLeft:
-SELECT CASE WHEN storage_limit IS NOT NULL THEN storage_limit - stored_bytes END AS bytes
-FROM account_summaries
+SELECT storage_limit - stored_bytes AS bytes
+FROM accounts
 WHERE _id = :id;
 
 -- One account's stored_bytes in its parts: record payloads, and files by category.

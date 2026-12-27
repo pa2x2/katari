@@ -117,9 +117,16 @@ internal class SqliteRecordStore(private val database: SyncServerDatabase) : Rec
     }
 
     override fun live(accountId: Long, kind: String): List<StoredPayload> =
-        records.liveOfKind(accountId, kind) { key, kindVersion, payload ->
-            StoredPayload(key, kindVersion.toInt(), payload)
-        }.executeAsList()
+        records.liveOfKind(accountId, kind, ::storedPayload).executeAsList()
+
+    override fun liveInGroup(accountId: Long, group: String): List<StoredPayload> =
+        records.liveInGroup(accountId, group, ::storedPayload).executeAsList()
+
+    override fun groupsOf(accountId: Long, kind: String): Set<String> =
+        records.groupsOfKind(accountId, kind).executeAsList().toSet()
+
+    private fun storedPayload(key: String, kind: String, kindVersion: Long, payload: ByteArray) =
+        StoredPayload(key, kind, kindVersion.toInt(), payload)
 
     override fun liveTotals(accountId: Long): RecordTotals = records.liveTotals(accountId) { count, bytes ->
         RecordTotals(records = count, payloadBytes = bytes ?: 0)

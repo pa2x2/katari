@@ -13,6 +13,7 @@ import app.katari.sync.client.localsource.holding.LocalTitleHoldings
 import app.katari.sync.client.localsource.request.libraryRequests
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
+import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.localtitle.HeldFiles
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitleRecords
@@ -52,9 +53,12 @@ class LocalTitleDeletion(
             sync_local_sourceQueries.letDownloadsGo(title.type, title.folder)
             if (ownFilesToo) {
                 sync_local_sourceQueries.letOwnGo(title.type, title.folder)
+                val devices = sync_local_sourceQueries.holdings(title.type, title.folder).awaitAsList()
+                    .filter { it.own_files > 0 }
+                    .map { DeviceId(it.device) }
                 val key = LocalTitleRecords.titleKey(title)
                 sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.takeUnless { it.deleted }?.let { stored ->
-                    val payload = LocalTitleKind.decode(stored.payload).copy(deletesOwnFiles = true)
+                    val payload = LocalTitleKind.decode(stored.payload).copy(deletesOwnFilesOn = devices)
                     session.change(LocalTitleKind, key, payload)
                 }
             }

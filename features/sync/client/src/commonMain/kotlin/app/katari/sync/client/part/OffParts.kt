@@ -6,9 +6,9 @@ import app.katari.sync.client.kind.entry.EntryPayload
 import app.katari.sync.client.kind.localtitle.LOCAL_SOURCE_REFERENCE
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.record.RecordOfKind
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.record.SequencedRecord
-import app.katari.sync.records.localtitle.LocalTitleId
 import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database
 
@@ -17,7 +17,8 @@ import tachiyomi.data.Database
  * ([SyncedKind.syncsOn]), a title's own value of a setting that doesn't sync here ([SyncedKind.overriddenSetting],
  * found through [viewerSettings]), one of a local title while the local source doesn't sync, or one in a profile the
  * device doesn't sync. A record of an entry is in the entry's profile and of its source, found from the entry's record,
- * stored or held; one whose entry isn't here at all counts as synced, and waits for its entry as any record does.
+ * stored or held; one whose entry isn't here at all counts as synced, and waits for its entry as any record does. A
+ * record that is a part of another ([SyncedKind.wholeOf]) is of that one's entry.
  *
  * With [ChoiceSet.askBeforeNewProfiles], a profile this device never had is off from its first record on, and [ask]
  * hears of it once, to keep it waiting for the person's answer. A profile [admit]ted is never asked about.
@@ -29,6 +30,9 @@ internal class OffParts(
     private val ask: (profileUuid: String) -> Unit = {},
 ) {
     private val entries = HashMap<String, EntryPayload?>()
+
+    /** The keys of the entries that the records others are a part of name, by those records' keys. */
+    private val entryKeysOfWholes = HashMap<String, String>()
     private val asked = HashSet<String>()
     private val known = HashSet<String>()
 
@@ -74,8 +78,13 @@ internal class OffParts(
         kind.profileOf(payload) ?: entryOf(kind, payload)?.profileUuid
 
     /** The entry the record belongs to; null for a record of none, or of one that isn't here. */
-    private suspend fun <P : Any> entryOf(kind: SyncedKind<P>, payload: P): EntryPayload? =
-        kind.entryKeyOf(payload)?.let { entry(it) }
+    private suspend fun <P : Any> entryOf(kind: SyncedKind<P>, payload: P): EntryPayload? {
+        val entryKey = kind.entryKeyOf(payload) ?: kind.wholeOf(payload)?.let { entryKeyOf(it) }
+        return entryKey?.let { entry(it) }
+    }
+
+    private suspend fun <P : Any> entryKeyOf(whole: RecordOfKind<P>): String? = entryKeysOfWholes[whole.key]
+        ?: lastPayloadOf(whole.kind, whole.key)?.let(whole.kind::entryKeyOf)?.also { entryKeysOfWholes[whole.key] = it }
 
     private suspend fun asksAbout(profile: String): Boolean {
         if (!choices.askBeforeNewProfiles || profile == ProfileKind.DEFAULT_UUID || profile in known) return false
@@ -92,16 +101,21 @@ internal class OffParts(
 
     private suspend fun entry(entryKey: String): EntryPayload? {
         if (entryKey in entries) return entries[entryKey]
-        val stored = database.sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()
+        return lastPayloadOf(EntryKind, entryKey).also { entries[entryKey] = it }
+    }
+
+    /** What the record [key], one of [kind], says or last said, stored or held; null where it isn't here. */
+    private suspend fun <P : Any> lastPayloadOf(kind: SyncedKind<P>, key: String): P? {
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
         val state = if (stored != null) {
             RecordState.of(stored.deleted, stored.payload)
         } else {
-            database.sync_pendingQueries.get(entryKey).awaitAsOneOrNull()
+            database.sync_pendingQueries.get(key).awaitAsOneOrNull()
                 ?.let { ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), it.record).record }
-                ?.takeIf { it.kind == EntryKind.name && EntryKind.reads(it.kindVersion) }
+                ?.takeIf { it.kind == kind.name && kind.reads(it.kindVersion) }
                 ?.let { RecordState.of(it.deleted, it.payload) }
         }
-        return state?.let(::lastPayload)?.let(EntryKind::decode).also { entries[entryKey] = it }
+        return state?.let(::lastPayload)?.let(kind::decode)
     }
 
     private fun lastPayload(state: RecordState): ByteArray? = when (state) {

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.download.local
 
+import app.katari.localtitle.LocalTitleKey
 import app.katari.localtitle.chapter.chapterAddress
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
@@ -17,7 +18,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.QueuedLocalDownload
 import tachiyomi.domain.entry.repository.LocalDownloadQueueRepository
-import tachiyomi.source.local.server.LocalTitleKey
 import tachiyomi.source.local.server.LocalTitlePlaces
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,11 +59,11 @@ class KeptTitleChaptersTest {
     private fun keptTitleChapters(): KeptTitleChapters {
         val places = mockk<LocalTitlePlaces> { every { missingOfKept } returns missingFiles }
         val stored = object : LocalDownloadQueueRepository by mockk() {
-            override suspend fun getChaptersOf(type: EntryType, folder: String) =
+            override suspend fun getChaptersOf(title: LocalTitleKey) =
                 listed.value.indices.map { QueuedLocalDownload(profileId = 1, entryId = 1, chapterId = it.toLong()) }
 
-            override fun subscribeChapterCounts() =
-                listed.map { mapOf((key.type to key.folder) to it.size.toLong()) }
+            override fun subscribeNewestChapters() =
+                listed.map { mapOf(key to it.size.toLong()) }
         }
         val loader = mockk<LocalDownloadLoader> {
             coEvery { load(any()) } answers {

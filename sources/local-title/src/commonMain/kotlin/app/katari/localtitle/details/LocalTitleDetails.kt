@@ -1,5 +1,6 @@
 package app.katari.localtitle.details
 
+import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.core.common.entry.EntryStatus
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import kotlinx.datetime.LocalDate
@@ -30,9 +31,28 @@ data class LocalTitleDetails(
     val background: String? = null,
     /** Whether the title is one chapter for good, as a film is. */
     val singleChapter: Boolean? = null,
-    /** Every chapter of the title in reading order; null leaves the chapters to the files' names. */
+    /** The chapters of the title in reading order; null leaves the chapters to the files' names. */
     val chapters: List<Chapter>? = null,
+    /**
+     * Paths of files that are no chapters or tracks though their names say so. Without this, [chapters] and the tracks
+     * of a chapter are all there are; with it, even empty, other files are shown as well where their names put them.
+     */
+    val leftOut: List<String>? = null,
 ) {
+    /**
+     * Those of the files at [found], named as chapters or as a chapter's tracks, that are shown beside the [listed]
+     * ones; that is null where this lists none.
+     */
+    fun shownBeside(listed: Collection<String>?, found: Sequence<String>): Sequence<String> {
+        if (listed != null && leftOut == null) return emptySequence()
+        val others = listed.orEmpty().toSet() + leftOut.orEmpty()
+        return found.filter { it !in others }
+    }
+
+    /** The first chapter whose number isn't one, which the apps would show without any; null where all are. */
+    fun chapterWithWrongNumber(): Chapter? =
+        chapters?.find { it.number != null && ChapterNumberText.normalize(it.number.content) == null }
+
     // A type's name is shown to the person when one misses its file
     @Serializable
     @SerialName("chapter")
