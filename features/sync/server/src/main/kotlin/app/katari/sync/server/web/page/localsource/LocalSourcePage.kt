@@ -6,6 +6,10 @@ import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.linkButton
+import app.katari.sync.server.web.page.localsource.importing.IMPORT_TITLES_LABEL
+import app.katari.sync.server.web.page.localsource.importing.IMPORT_TITLES_PATH
+import app.katari.sync.server.web.page.localsource.importing.ImportsSummary
+import app.katari.sync.server.web.page.localsource.importing.importsCard
 import app.katari.sync.server.web.page.notice
 import app.katari.sync.server.web.page.respondPage
 import app.katari.sync.server.web.page.rowMenu
@@ -25,33 +29,43 @@ import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.ul
 
-/** The titles of the account's local source, with which of the [devices] that take them have each. */
-internal suspend fun ApplicationCall.respondLocalSource(
-    account: AccountSummary,
-    titles: List<StoredLocalTitle>,
-    devices: List<LocalSourceDevice>,
-) {
+/** What the page of the account's local source shows. */
+internal class LocalSourceContent(
+    val account: AccountSummary,
+    val titles: List<StoredLocalTitle>,
+    /** Those that take titles. */
+    val devices: List<LocalSourceDevice>,
+    /** Null for someone who can't import any. */
+    val imports: ImportsSummary?,
+)
+
+/** The titles of the account's local source, with which devices have each. */
+internal suspend fun ApplicationCall.respondLocalSource(content: LocalSourceContent) {
     val token = visitor.formToken
     respondPage("Local source", section = PageSection.LocalSource) {
         notice(this@respondLocalSource)
         div("page-head") {
             h1 { +"Local source" }
-            div("card-actions") { linkButton("Add a title", ADD_LOCAL_TITLE_PATH, ButtonStyle.Filled) }
-        }
-        account.storageLimit?.let { limit ->
-            div("card") {
-                p("sub used") { +usedOfLimitText(account.storedBytes, limit) }
-                usageBar(account.storedBytes, limit)
+            div("card-actions") {
+                content.imports?.let { linkButton(IMPORT_TITLES_LABEL, IMPORT_TITLES_PATH, ButtonStyle.Outlined) }
+                linkButton("Add a title", ADD_LOCAL_TITLE_PATH, ButtonStyle.Filled)
             }
         }
+        content.account.storageLimit?.let { limit ->
+            div("card") {
+                p("sub used") { +usedOfLimitText(content.account.storedBytes, limit) }
+                usageBar(content.account.storedBytes, limit)
+            }
+        }
+        content.imports?.let { importsCard(it) }
         div("card") {
-            if (titles.isEmpty()) {
+            if (content.titles.isEmpty()) {
                 p("sub empty") {
                     +"No titles yet. Add one here, or turn on Local source in Katari under Settings → Sync, and the "
                     +"titles in that device's library come here."
                 }
             } else {
-                ul("titles") { titles.forEach { titleRow(it, devices, token) } }
+                ul("titles") { content.titles.forEach { titleRow(it, content.devices, token) } }
             }
         }
     }

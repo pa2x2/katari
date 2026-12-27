@@ -1,8 +1,6 @@
 /** The element with this id, which the server wrote into the page. */
 export const byId = (id) => document.getElementById(id);
 
-const ICONS = byId("files").querySelector("use").getAttribute("href").split("#")[0];
-
 /** A new element. `properties` are set as they are named in scripts, and those in `attributes` as in HTML. */
 export function element(tag, { attributes = {}, on = {}, ...properties } = {}, ...children) {
   const made = Object.assign(document.createElement(tag), properties);
@@ -17,10 +15,13 @@ export function icon(name) {
   svg.setAttribute("class", "ic");
   svg.setAttribute("aria-hidden", "true");
   const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute("href", `${ICONS}#${name}`);
+  use.setAttribute("href", `${iconsPath()}#${name}`);
   svg.append(use);
   return svg;
 }
+
+/** Where the icons are that the server wrote into the page. */
+const iconsPath = () => document.querySelector(".ic use").getAttribute("href").split("#")[0];
 
 export const button = (label, classes, onClick, attributes) =>
   element("button", { type: "button", className: classes, attributes, on: { click: onClick } }, label);

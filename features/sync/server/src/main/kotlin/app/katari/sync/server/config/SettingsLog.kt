@@ -11,8 +11,9 @@ private const val PREFIX = "KATARI_SYNC_"
 internal fun logSettings(environment: Map<String, String>) {
     val log = KtorSimpleLogger("app.katari.sync.server")
     val variables = environment.filterKeys { it.startsWith(PREFIX) }
-    // The image sets the data directory itself, and the startup line names it.
-    val set = variables.filterKeys { it in ServerConfig.NAMES && it != ServerConfig.DATA_DIRECTORY }
+    // The image sets these itself, and the startup lines name them.
+    val byImage = setOf(ServerConfig.DATA_DIRECTORY, ServerConfig.IMPORT_DIRECTORY)
+    val set = variables.filterKeys { it in ServerConfig.NAMES && it !in byImage }
     if (set.isNotEmpty()) log.info("Settings: " + set.entries.joinToString { (name, value) -> "$name=$value" })
     for (name in variables.keys - ServerConfig.NAMES.toSet()) {
         log.warn(

@@ -52,6 +52,9 @@ class FileContentStore(dataDirectory: Path) {
 
     fun newUpload(): Path = Files.createTempFile(uploads, "upload-", "")
 
+    /** How many bytes more the server's disk takes. */
+    fun freeSpace(): Long = Files.getFileStore(uploads).usableSpace
+
     fun moveIntoPlace(upload: Path, file: StoredFile) {
         val target = pathOf(file)
         target.parent.createDirectories()

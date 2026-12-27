@@ -224,7 +224,8 @@ code {
   position: absolute;
   right: 0;
   top: calc(100% + 4px);
-  z-index: 1;
+  /* Over the head that stays in view while local titles are edited */
+  z-index: 3;
   min-width: 220px;
   max-width: calc(100vw - 32px);
   padding: 8px 0;

@@ -8,10 +8,13 @@ import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.storage.StorageThreads
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.withContext
+import java.io.OutputStream
 import java.nio.file.Path
+import java.security.DigestOutputStream
 import java.security.MessageDigest
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.writeBytes
+import kotlin.io.path.fileSize
+import kotlin.io.path.outputStream
 import kotlin.time.Clock
 
 /**
@@ -97,14 +100,34 @@ class FileTransfers(
     fun missing(files: Collection<StoredFile>): List<StoredFile> = storage.transaction { files.filterNot(::has) }
 
     /** Keeps [bytes] as a file of the account; null when it doesn't fit in what the account can store. */
-    fun keep(accountId: Long, category: FileCategory, bytes: ByteArray): StoredFile? {
-        val file = StoredFile(accountId, category, MessageDigest.getInstance("SHA-256").digest(bytes).toHexString())
-        val upload = content.newUpload()
+    fun keep(accountId: Long, category: FileCategory, bytes: ByteArray): StoredFile? =
+        prepare { it.write(bytes) }.use { it.keep(accountId, category) }
+
+    /** A file made of what [write] writes, which belongs to no account until it is kept. */
+    fun prepare(write: (OutputStream) -> Unit): PreparedFile {
+        val path = content.newUpload()
         try {
-            upload.writeBytes(bytes)
-            return file.takeIf { store(it, upload, bytes.size.toLong()) is UploadOutcome.Received }
-        } finally {
-            upload.deleteIfExists()
+            val digest = MessageDigest.getInstance("SHA-256")
+            DigestOutputStream(path.outputStream(), digest).use(write)
+            return PreparedFile(path, digest.digest().toHexString(), path.fileSize())
+        } catch (e: Throwable) {
+            path.deleteIfExists()
+            throw e
+        }
+    }
+
+    /** A whole file, gone once it is closed unless it was kept. */
+    inner class PreparedFile internal constructor(
+        private val path: Path,
+        private val sha256: String,
+        val size: Long,
+    ) : AutoCloseable {
+        /** Makes it a file of the account; null when it doesn't fit in what the account can store. */
+        fun keep(accountId: Long, category: FileCategory): StoredFile? =
+            StoredFile(accountId, category, sha256).takeIf { store(it, path, size) is UploadOutcome.Received }
+
+        override fun close() {
+            path.deleteIfExists()
         }
     }
 
@@ -123,6 +146,9 @@ class FileTransfers(
         content.moveIntoPlace(arrived, file)
         return UploadOutcome.Received(size)
     }
+
+    /** How many bytes more the server's disk takes, whatever the account can store. */
+    internal fun freeSpace(): Long = content.freeSpace()
 
     /** Whether [size] bytes more fit in what the account can store. */
     internal fun hasRoomFor(accountId: Long, size: Long): Boolean =

@@ -1,6 +1,7 @@
 package app.katari.sync.client
 
 import app.katari.localtitle.chapter.ChapterInside
+import app.katari.localtitle.file.titlesFolder
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
@@ -8,7 +9,6 @@ import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.core.common.storage.PathStorageFile
 import tachiyomi.core.common.storage.PathStorageFileResolver
 import tachiyomi.core.common.storage.StorageFile
-import tachiyomi.domain.storage.service.StorageFolders
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.download.LocalChapterFiles
@@ -47,7 +47,7 @@ internal class TestTitleFolders(private val directory: File, scope: CoroutineSco
         check(file.setLastModified((Clock.System.now() - 1.hours).toEpochMilliseconds()))
     }
 
-    fun folder(title: String): File = directory.resolve(StorageFolders.localSource(EntryType.ANIME)).resolve(title)
+    fun folder(title: String): File = directory.resolve(EntryType.ANIME.titlesFolder).resolve(title)
 
     override suspend fun readFolder(type: EntryType, url: String): LocalTitleFolder? {
         val root = folder(url).takeIf { it.isDirectory } ?: return null

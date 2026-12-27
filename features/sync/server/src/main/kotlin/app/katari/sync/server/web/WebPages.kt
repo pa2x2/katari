@@ -15,6 +15,7 @@ import app.katari.sync.server.web.route.setupRoutes
 import app.katari.sync.server.web.route.signInRoutes
 import app.katari.sync.server.web.route.startRoute
 import app.katari.sync.server.web.route.titleEditorRoutes
+import app.katari.sync.server.web.route.titleImportRoutes
 import io.ktor.http.CacheControl
 import io.ktor.server.application.Application
 import io.ktor.server.http.content.staticResources
@@ -24,8 +25,8 @@ import io.ktor.server.routing.routing
 /**
  * The server's own web page, beside the sync API: setting the server up, signing in, admins managing accounts, and
  * everyone managing their own devices and data. Plain HTML forms that work without JavaScript, rendered here; the
- * script they share only adds copy buttons. The editor of local titles is the exception, since files are put in order
- * while others are still being sent.
+ * script they share only adds copy buttons. The pages local titles are edited and imported on are the exception, since
+ * files are put in order while others are still being sent or copied.
  */
 fun Application.webPages(services: SyncServices) {
     routing {
@@ -43,6 +44,7 @@ fun Application.webPages(services: SyncServices) {
             adminRoutes(services)
             localSourceRoutes(services)
             titleEditorRoutes(services)
+            titleImportRoutes(services)
             ownAccountRoutes(services)
             ownBackupRoutes(services)
             // Any other address a browser opens, below every route above in precedence.

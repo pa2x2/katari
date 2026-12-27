@@ -42,9 +42,9 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
     /** The title [key] names; null when the account has none. */
     fun find(accountId: Long, key: String): StoredLocalTitle? = list(accountId).find { it.key == key }
 
-    /** A title of the account that a device would keep in the folder of [id]; storage often takes no two so alike. */
+    /** The account's title [sharingFolder] finds. */
     internal fun sharingFolder(accountId: Long, id: LocalTitleId): StoredLocalTitle? =
-        list(accountId).find { it.id.type == id.type && it.id.folder.equals(id.folder, ignoreCase = true) }
+        list(accountId).sharingFolder(id)
 
     /** What each device chose to sync; one that never said is left out. */
     internal fun deviceChoices(accountId: Long): Map<DeviceId, PublishedChoices> = storage.read {
@@ -72,3 +72,7 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
         return found
     }
 }
+
+/** The title that a device would keep in the folder of [id]; storage often takes no two so alike. */
+internal fun List<StoredLocalTitle>.sharingFolder(id: LocalTitleId): StoredLocalTitle? =
+    find { it.id.type == id.type && it.id.folder.equals(id.folder, ignoreCase = true) }

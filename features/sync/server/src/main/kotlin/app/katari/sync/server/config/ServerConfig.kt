@@ -21,6 +21,11 @@ data class ServerConfig(
      * the header, which a client can forge, is ignored.
      */
     val trustedProxies: Int,
+    /**
+     * The folder admins import titles of their own from, null for none. It may not be there: the image names one that
+     * is only once it is mounted.
+     */
+    val importDirectory: Path?,
     /** Whether the server asks GitHub once a day for a newer release, to tell admins on its web page and in its log. */
     val checkForUpdates: Boolean,
 ) {
@@ -39,6 +44,7 @@ data class ServerConfig(
         const val MAX_BACKUP_BYTES = "KATARI_SYNC_MAX_BACKUP_BYTES"
         const val PULL_PAGE_SIZE = "KATARI_SYNC_PULL_PAGE_SIZE"
         const val TRUSTED_PROXIES = "KATARI_SYNC_TRUSTED_PROXIES"
+        const val IMPORT_DIRECTORY = "KATARI_SYNC_IMPORT_DIR"
         const val CHECK_FOR_UPDATES = "KATARI_SYNC_CHECK_FOR_UPDATES"
 
         val NAMES = listOf(
@@ -50,6 +56,7 @@ data class ServerConfig(
             MAX_BACKUP_BYTES,
             PULL_PAGE_SIZE,
             TRUSTED_PROXIES,
+            IMPORT_DIRECTORY,
             CHECK_FOR_UPDATES,
         )
 
@@ -88,6 +95,7 @@ data class ServerConfig(
                 // for more records, which halved what a device downloading a library wrote.
                 pullPageSize = number(PULL_PAGE_SIZE, default = 2000, range = 1L..10_000).toInt(),
                 trustedProxies = number(TRUSTED_PROXIES, default = 0, range = 0L..10).toInt(),
+                importDirectory = value(IMPORT_DIRECTORY)?.let(::Path),
                 checkForUpdates = switch(CHECK_FOR_UPDATES, default = true),
             )
         }

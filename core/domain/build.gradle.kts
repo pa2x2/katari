@@ -26,6 +26,7 @@ kotlin {
 
                 implementation(projects.sources.entrySourceApi)
                 implementation(projects.sources.sourceApi)
+                implementation(projects.sources.localTitle)
                 implementation(projects.core.common)
                 implementation(projects.features.language.api)
 

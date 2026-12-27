@@ -116,6 +116,8 @@ class WebAccessTest {
             "/invites/new",
             "/accounts/${ids.kiryl}",
             "/accounts/${ids.kiryl}/activity",
+            "/local-source/import",
+            "/local-source/import/progress",
         )
 
     private fun adminActions(ids: Accounts): List<Pair<String, Map<String, String>>> = listOf(
@@ -128,6 +130,8 @@ class WebAccessTest {
         "/accounts/${ids.anna}/admin" to mapOf("admin" to "true"),
         "/accounts/${ids.kiryl}/disabled" to mapOf("disabled" to "true"),
         "/accounts/${ids.kiryl}/delete" to mapOf("username" to "kiryl"),
+        "/local-source/import" to emptyMap(),
+        "/local-source/import/stop" to emptyMap(),
     )
 
     /** Everything an action could change, password hashes included. */

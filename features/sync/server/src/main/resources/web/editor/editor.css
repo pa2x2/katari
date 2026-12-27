@@ -1,5 +1,5 @@
 /*
- * The page a title of the local source is added or edited on. Two columns: what the title says about itself, and its
+ * The page a title of the local source is added or edited on, whose parts the page they are imported on uses too. Two columns: what the title says about itself, and its
  * files. An open chapter takes the place of the first, beside the list of chapters. In a narrow window everything is
  * one column, and an open chapter a page of its own.
  */
@@ -117,10 +117,11 @@ h3.lbl { font-weight: 400; }
 .drop-text { flex: 1 1 200px; }
 .drop-heading { font-size: 16px; line-height: 24px; font-weight: 500; }
 #sending { margin-top: 8px; }
-#sending progress { display: block; appearance: none; width: 100%; height: 6px; margin-bottom: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--outline-variant); }
-#sending progress::-webkit-progress-bar { background: var(--outline-variant); }
-#sending progress::-webkit-progress-value { background: var(--primary); }
-#sending progress::-moz-progress-bar { background: var(--primary); }
+progress { display: block; appearance: none; width: 100%; height: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--outline-variant); }
+progress::-webkit-progress-bar { background: var(--outline-variant); }
+progress::-webkit-progress-value { background: var(--primary); }
+progress::-moz-progress-bar { background: var(--primary); }
+#sending progress { margin-bottom: 6px; }
 #sending .bt { min-height: 32px; }
 
 /* Chapters: each row its checkbox, its handle, what opens it, and where its file is */

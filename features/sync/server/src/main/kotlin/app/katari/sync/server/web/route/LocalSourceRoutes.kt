@@ -7,8 +7,10 @@ import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.Notice
+import app.katari.sync.server.web.page.localsource.LocalSourceContent
 import app.katari.sync.server.web.page.localsource.OWN_FILES_FIELD
 import app.katari.sync.server.web.page.localsource.deleteLocalTitlePath
+import app.katari.sync.server.web.page.localsource.importing.importsSummary
 import app.katari.sync.server.web.page.localsource.localPicturePath
 import app.katari.sync.server.web.page.localsource.localSourceDevices
 import app.katari.sync.server.web.page.localsource.respondLocalSource
@@ -56,14 +58,16 @@ internal fun Route.localSourceRoutes(services: SyncServices) {
 
 private suspend fun ApplicationCall.respondLocalSourcePage(services: SyncServices) {
     val account = signedIn
-    val page = storage {
-        Triple(
-            services.storage.accounts.summary(account.id),
-            services.localTitles.list(account.id),
-            services.localSourceDevices(account.id).filter { it.takesTitles },
+    val content = storage {
+        LocalSourceContent(
+            account = checkNotNull(services.storage.accounts.summary(account.id)),
+            titles = services.localTitles.list(account.id),
+            devices = services.localSourceDevices(account.id).filter { it.takesTitles },
+            imports = services.importsSummary(account.id)
+                .takeIf { account.isAdmin && services.titleImports.folder?.isThere == true },
         )
     }
-    respondLocalSource(checkNotNull(page.first), page.second, page.third)
+    respondLocalSource(content)
 }
 
 private const val PICTURE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60

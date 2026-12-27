@@ -9,6 +9,7 @@ import app.katari.localtitle.chapter.chapterPlace
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.file.isChapterFile
 import app.katari.localtitle.file.isSystemFile
+import app.katari.localtitle.file.titlesFolder
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -28,7 +29,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.volumeChapterGroups
 import tachiyomi.domain.entry.service.withDeclaredChapterOrder
 import tachiyomi.domain.entry.service.withDeclaredReleaseDate
-import tachiyomi.domain.storage.service.StorageFolders
 import tachiyomi.i18n.*
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
@@ -274,7 +274,7 @@ internal abstract class LocalTitles(
     suspend fun readChapterInside(file: StorageFile): ChapterInside? = withIOContext { chapterInside(file) }
 
     private fun folderMissing(titleUrl: String) = Exception(
-        localize(MR.strings.local_title_folder_missing).format("${StorageFolders.localSource(type)}/$titleUrl"),
+        localize(MR.strings.local_title_folder_missing).format("${type.titlesFolder}/$titleUrl"),
     )
 
     private fun readChapter(

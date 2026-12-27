@@ -1,6 +1,7 @@
 package app.katari.sync.server.localtitle.editor
 
 import app.katari.localtitle.details.LocalTitleDetails
+import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.localtitle.TitleContent
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
@@ -28,6 +29,10 @@ internal class DraftFile(
     override val isPictureFolder: Boolean = false,
     override val sha256: String? = null,
 ) : TitleContent
+
+/** The files the account has of the title. */
+internal fun StoredLocalTitle.draftFiles(): List<DraftFile> =
+    files.map { DraftFile(it.path, it.content.value.isPictureFolder, it.content.value.file.sha256) }
 
 /** What the server makes of a [TitleDraft]. */
 @Serializable

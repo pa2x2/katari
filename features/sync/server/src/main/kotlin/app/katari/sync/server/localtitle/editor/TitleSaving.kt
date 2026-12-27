@@ -83,9 +83,15 @@ class TitleSaving internal constructor(
     private val edits: RecordEdits,
     private val clock: Clock,
 ) {
-    internal fun save(accountId: Long, changes: TitleChanges): SaveOutcome {
+    /** [name] is what the folder of a new title is named after. */
+    internal fun save(
+        accountId: Long,
+        changes: TitleChanges,
+        name: String? = changes.details.title,
+    ): SaveOutcome {
         val before = changes.key?.let { titles.find(accountId, it) ?: return SaveOutcome.TitleGone }
-        val id = before?.id ?: LocalTitleId(changes.type, folderFor(changes.details) ?: return SaveOutcome.NoName)
+        val id = before?.id
+            ?: titleIdFor(changes.type, name?.takeIf(String::isNotBlank) ?: return SaveOutcome.NoName)
         if (before == null) titles.sharingFolder(accountId, id)?.let { return SaveOutcome.SameName(it) }
         if (changes.details.title?.isBlank() == true) return SaveOutcome.NoName
         val type = before?.type ?: changes.type
@@ -110,10 +116,6 @@ class TitleSaving internal constructor(
         write(accountId, id, changes, title, detailsFile.takeIf { before?.detailsFile != null || details != EMPTY })
         return SaveOutcome.Saved
     }
-
-    /** The folder a new title named so is kept in, a name every device's storage takes; null when it isn't named. */
-    private fun folderFor(details: LocalTitleDetails): String? =
-        details.title?.takeIf(String::isNotBlank)?.let(StorageFileNames::buildValidFilename)
 
     private fun filesProblem(accountId: Long, id: LocalTitleId, changes: TitleChanges): SaveOutcome? {
         require(changes.newFiles.all { id.canHold(it.path) }) { "Not files of a title" }
@@ -203,3 +205,6 @@ class TitleSaving internal constructor(
         val EMPTY = LocalTitleDetails()
     }
 }
+
+/** The title called [name], in a folder whose name every device's storage takes. */
+internal fun titleIdFor(type: EntryType, name: String) = LocalTitleId(type, StorageFileNames.buildValidFilename(name))

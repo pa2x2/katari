@@ -5,9 +5,9 @@ import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.localtitle.LibraryProfile
 import app.katari.sync.server.localtitle.StoredLocalTitle
-import app.katari.sync.server.localtitle.editor.DraftFile
 import app.katari.sync.server.localtitle.editor.TitleArrangement
 import app.katari.sync.server.localtitle.editor.TitleDraft
+import app.katari.sync.server.localtitle.editor.draftFiles
 import app.katari.sync.server.localtitle.libraryPlaces
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.localsource.LOCAL_PICTURES_PATH
@@ -99,7 +99,7 @@ private fun SyncServices.editedTitle(accountId: Long, title: StoredLocalTitle): 
     val devices = devices.list(accountId).devices.associate { it.id to it.description.name }
     val draft = TitleDraft(
         key = title.key,
-        files = title.files.map { DraftFile(it.path, it.content.value.isPictureFolder, it.content.value.file.sha256) },
+        files = title.draftFiles(),
         details = title.details ?: LocalTitleDetails(),
     )
     return EditedTitle(

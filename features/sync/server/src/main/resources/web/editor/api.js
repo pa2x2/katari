@@ -4,7 +4,7 @@ export class SignedOut extends Error {}
 /** The server, or a proxy before it, doesn't take a part this large. */
 export class PartTooLarge extends Error {}
 
-/** What the page asks of the server. Every answer is JSON; anything else is a failure worth another try. */
+/** What a page asks of the server. Every answer is JSON; anything else is a failure worth another try. */
 export class Api {
   constructor({ formToken, arrangePath, savePath, uploadsPath }) {
     this.headers = { "X-Form-Token": formToken };
@@ -19,6 +19,14 @@ export class Api {
 
   save(changes) {
     return this.post(this.savePath, changes);
+  }
+
+  async get(path) {
+    const response = await fetch(path);
+    // Someone signed out is led to the page to sign in on
+    if (response.redirected) throw new SignedOut();
+    this.check(response.status);
+    return response.json();
   }
 
   async post(path, body) {

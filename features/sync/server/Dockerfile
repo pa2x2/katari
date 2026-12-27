@@ -16,7 +16,8 @@ COPY . /opt/katari-sync-server
 RUN mkdir /data && chown 1000:1000 /data
 
 ENV PATH="/opt/katari-sync-server/bin:${PATH}" \
-    KATARI_SYNC_DATA_DIR=/data
+    KATARI_SYNC_DATA_DIR=/data \
+    KATARI_SYNC_IMPORT_DIR=/import
 
 USER 1000:1000
 VOLUME /data
