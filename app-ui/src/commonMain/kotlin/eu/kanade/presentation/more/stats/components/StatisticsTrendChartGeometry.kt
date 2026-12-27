@@ -35,9 +35,14 @@ internal fun trendTickIndices(pointCount: Int): List<Int> {
         pointCount <= 31 -> 6
         else -> 5
     }
-    if (tickCount == 1) return listOf(0)
-    return (0 until tickCount).map { tick ->
-        (tick.toFloat() * (pointCount - 1) / (tickCount - 1)).roundToInt()
+    return evenlySpacedIndices(pointCount, tickCount)
+}
+
+/** [count] of the indices below [size], from the first to the last with even gaps between them. */
+private fun evenlySpacedIndices(size: Int, count: Int): List<Int> {
+    if (count == 1) return listOf(0)
+    return (0 until count).map { position ->
+        (position.toFloat() * (size - 1) / (count - 1)).roundToInt()
     }.distinct()
 }
 
@@ -49,12 +54,27 @@ internal fun trendLabelsThatFit(centers: List<Float>, widths: List<Float>, gap: 
     if (centers.isEmpty()) return emptyList()
     return (1..centers.size).asSequence()
         .map { step -> centers.indices.filter { (centers.lastIndex - it) % step == 0 } }
-        .first { shown ->
-            shown.zipWithNext().all { (left, right) ->
-                centers[right] - centers[left] >= (widths[left] + widths[right]) / 2f + gap
-            }
-        }
+        .first { shown -> labelsFit(shown, centers, widths, gap) }
 }
+
+/**
+ * Which of the labels centred at [centers] under a chart's bars to show so that none runs into the next: every one when
+ * they fit, otherwise at most [MAX_THINNED_LABELS], spread evenly between the first and the last, which stay named.
+ */
+internal fun slotLabelsThatFit(centers: List<Float>, widths: List<Float>, gap: Float): List<Int> {
+    if (centers.isEmpty()) return emptyList()
+    return (sequenceOf(centers.size) + (minOf(centers.size, MAX_THINNED_LABELS) downTo 1))
+        .map { count -> evenlySpacedIndices(centers.size, count) }
+        .first { shown -> labelsFit(shown, centers, widths, gap) }
+}
+
+private fun labelsFit(shown: List<Int>, centers: List<Float>, widths: List<Float>, gap: Float): Boolean =
+    shown.zipWithNext().all { (left, right) ->
+        centers[right] - centers[left] >= (widths[left] + widths[right]) / 2f + gap
+    }
+
+/** Enough to place the bars in time without the dates reading as one line of text. */
+private const val MAX_THINNED_LABELS = 6
 
 internal data class TrendDurationAxis(
     val maximumMillis: Long,

@@ -231,10 +231,7 @@ private fun ActivityBars(activity: EntryActivityBars, formatDuration: (Long) -> 
             val formatter = DateTimeFormatter.ofPattern("MMMMM", locale)
             bars.map { it.startDate.format(formatter) }
         } else {
-            bars.mapIndexed { index, bar ->
-                bar.startDate.takeIf { index == 0 || index == bars.lastIndex }
-                    ?.let { platformContext.formatStatisticsDay(it, withYear = false) }
-            }
+            bars.map { platformContext.formatStatisticsDay(it.startDate, withYear = false) }
         }
     }
     val busiest = bars[activity.busiestIndex]
