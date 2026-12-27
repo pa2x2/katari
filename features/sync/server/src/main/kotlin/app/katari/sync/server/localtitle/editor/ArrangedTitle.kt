@@ -45,7 +45,7 @@ internal class ArrangedTitle(
     private val files: Collection<TitleContent>,
     private val details: LocalTitleDetails,
     private val added: Set<String>,
-    private val before: StoredLocalTitle?,
+    val before: StoredLocalTitle?,
     private val insides: AccountChapters,
 ) {
     private val folder = TitleFolder(type, files.map { TitleFilePath(it.path, it.isPictureFolder) })

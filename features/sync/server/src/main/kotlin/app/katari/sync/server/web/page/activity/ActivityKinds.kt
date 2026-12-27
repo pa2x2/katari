@@ -43,6 +43,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "local.title" to (ActivityArea.Library to "local titles"),
     "local.file" to (ActivityArea.Library to "files of local titles"),
     "local.holding" to (ActivityArea.Library to "what each device has of local titles"),
+    "local.library-request" to (ActivityArea.Library to "devices chosen for local titles"),
     "category" to (ActivityArea.Categories to "categories"),
     "category.membership" to (ActivityArea.Categories to "titles in categories"),
     "category.update-rules" to (ActivityArea.Categories to "category update rules"),

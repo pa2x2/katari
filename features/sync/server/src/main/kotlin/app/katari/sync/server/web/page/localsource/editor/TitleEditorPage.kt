@@ -48,13 +48,14 @@ import kotlinx.html.ul
 import kotlinx.html.unsafe
 
 /**
- * The page a title of the local source is added on, or changed on when it is [edited]. Everything that stays in place
- * is written here; its script (`resources/web/editor/main.js`) fills it in, since files are put in order while others
- * are still being sent.
+ * The page a title of the local source is added on, or changed on when the account has it already. Everything that
+ * stays in place is written here; its script (`resources/web/editor/main.js`) fills it in, since files are put in order
+ * while others are still being sent.
  */
-internal suspend fun ApplicationCall.respondTitleEditor(edited: EditedTitle?) {
+internal suspend fun ApplicationCall.respondTitleEditor(content: EditorContent) {
     WebSecurityHeaders.allowScriptedUploads(this)
-    val data = EditorData(visitor.formToken, edited)
+    val edited = content.edited
+    val data = EditorData(visitor.formToken, edited, content.profiles)
     val heading = edited?.name ?: "Add a title"
     respondPage(
         title = heading,
@@ -77,6 +78,7 @@ internal suspend fun ApplicationCall.respondTitleEditor(edited: EditedTitle?) {
                 detailsCard()
                 div("editor-main") {
                     filesCard(edited?.type)
+                    if (content.devices.isNotEmpty()) libraryCard(content.devices, content.title, content.nowMillis)
                     chaptersCard()
                     unplacedCard()
                 }

@@ -6,9 +6,11 @@ import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.kind.localtitle.LocalFileKind
 import app.katari.sync.client.kind.localtitle.LocalHoldingKind
+import app.katari.sync.client.kind.localtitle.LocalLibraryRequestKind
 import app.katari.sync.client.kind.localtitle.LocalTitleKind
 import app.katari.sync.client.localsource.holding.LocalTitleHolding
 import app.katari.sync.client.localsource.holding.LocalTitleHoldings
+import app.katari.sync.client.localsource.request.libraryRequests
 import app.katari.sync.client.run.SyncRequest
 import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.records.localtitle.HeldFiles
@@ -67,5 +69,6 @@ internal suspend fun ApplySession.deleteLocalTitle(title: LocalTitleId) {
     val queries = database.sync_local_sourceQueries
     queries.files(title.type, title.folder).awaitAsList().forEach { delete(LocalFileKind, it.record_key) }
     queries.holdings(title.type, title.folder).awaitAsList().forEach { delete(LocalHoldingKind, it.record_key) }
+    database.libraryRequests().filter { it.title == title }.forEach { delete(LocalLibraryRequestKind, it.key) }
     delete(LocalTitleKind, LocalTitleRecords.titleKey(title))
 }

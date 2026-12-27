@@ -6,12 +6,13 @@ const SIGNED_OUT = "You are signed out, so nothing more can be sent or saved. Si
 
 /** Saves the title once all its files are sent, or leaves the page without. */
 export class Saving {
-  constructor({ title, api, uploads, arranging, panel, data }) {
+  constructor({ title, api, uploads, arranging, panel, library, data }) {
     this.title = title;
     this.api = api;
     this.uploads = uploads;
     this.arranging = arranging;
     this.panel = panel;
+    this.library = library;
     this.listPath = data.listPath;
     this.detailsBefore = data.title?.detailsBefore;
     this.button = byId("save");
@@ -50,6 +51,7 @@ export class Saving {
     try {
       const { saved, problem } = await this.api.save(this.changes(overOthers));
       if (saved) {
+        this.library.remember();
         this.isLeaving = true;
         location.assign(saved);
         return;
@@ -74,6 +76,7 @@ export class Saving {
       removedFiles: [...title.removed],
       detailsBefore: this.detailsBefore,
       overOthers,
+      library: this.library.changes(),
     };
   }
 

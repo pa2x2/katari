@@ -20,17 +20,14 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.CategoryPayload
+import app.katari.sync.records.library.LibraryRecords
 
 /**
  * Categories a person made, with random keys ([LocalReads.categoryKey]). Local ref: `[categories._id]`. The Default
  * category is never a record of its own.
  */
-object CategoryKind : SyncedKind<CategoryPayload>(
-    LocalReads.CATEGORY,
-    1,
-    CategoryPayload.serializer(),
-    Absence.TOMBSTONE,
-) {
+object CategoryKind : SyncedKind<CategoryPayload>(LibraryRecords.CATEGORY, Absence.TOMBSTONE) {
     override val dataGroup = DataGroup.CATEGORIES
 
     override fun profileOf(payload: CategoryPayload) = payload.profileUuid

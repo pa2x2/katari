@@ -3,6 +3,7 @@ package app.katari.sync.client.localsource.keep
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.client.preference.SyncPreferences
+import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.records.localtitle.LocalTitleId
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,7 @@ class LocalTitleKeeping(
     private val preferences: SyncPreferences,
     private val profileStore: ProfileStore,
     private val profiles: ProfileDatabase,
+    private val runs: SyncRuns,
 ) {
     fun changes(): Flow<KeptLocalTitles> = combine(
         preferences.localFilesKeptFor.changes(),
@@ -51,9 +53,15 @@ class LocalTitleKeeping(
         val profile = checkNotNull(profiles.getProfileById(profileStore.currentProfileId))
         // Turned on again, it takes in what was taken out before
         handler.await { sync_local_sourceQueries.forgetJoined() }
-        preferences.localFilesKeptFor.set(profile.uuid)
+        keepEverythingFor(profile.uuid)
     }
 
     /** What is here stays, as downloads. */
-    fun stopKeepingEverything() = preferences.localFilesKeptFor.set("")
+    fun stopKeepingEverything() = keepEverythingFor("")
+
+    private fun keepEverythingFor(profileUuid: String) {
+        preferences.localFilesKeptFor.set(profileUuid)
+        // The server's page shows which devices take every title by themselves
+        runs.request()
+    }
 }

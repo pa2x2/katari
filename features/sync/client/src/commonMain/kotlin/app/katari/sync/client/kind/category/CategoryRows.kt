@@ -10,6 +10,7 @@ import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.newChangeId
+import app.katari.sync.records.library.CategoryPayload
 import app.katari.sync.records.payload.Tombstone
 
 /**

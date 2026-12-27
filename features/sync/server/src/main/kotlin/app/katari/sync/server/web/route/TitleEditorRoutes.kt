@@ -13,7 +13,7 @@ import app.katari.sync.server.web.page.localsource.editor.SAVE_TITLE_PATH
 import app.katari.sync.server.web.page.localsource.editor.SaveAnswer
 import app.katari.sync.server.web.page.localsource.editor.TITLE_UPLOADS_PATH
 import app.katari.sync.server.web.page.localsource.editor.UploadAnswer
-import app.katari.sync.server.web.page.localsource.editor.editedTitle
+import app.katari.sync.server.web.page.localsource.editor.editorContent
 import app.katari.sync.server.web.page.localsource.editor.respondTitleEditor
 import app.katari.sync.server.web.page.localsource.localTitlePath
 import app.katari.sync.server.web.page.respondNotFound
@@ -32,10 +32,15 @@ internal fun Route.titleEditorRoutes(services: SyncServices) {
     group("title editor") {
         install(RequireSignIn)
 
-        get(ADD_LOCAL_TITLE_PATH) { call.respondTitleEditor(edited = null) }
+        get(ADD_LOCAL_TITLE_PATH) {
+            call.respondTitleEditor(storage { services.editorContent(call.signedIn.id, title = null) })
+        }
         get(localTitlePath("{key}")) {
-            val edited = storage { services.editedTitle(call.signedIn.id, checkNotNull(call.parameters["key"])) }
-            if (edited == null) call.respondNotFound() else call.respondTitleEditor(edited)
+            val content = storage {
+                services.localTitles.find(call.signedIn.id, checkNotNull(call.parameters["key"]))
+                    ?.let { services.editorContent(call.signedIn.id, it) }
+            }
+            if (content == null) call.respondNotFound() else call.respondTitleEditor(content)
         }
         post(ARRANGE_TITLE_PATH) {
             val draft = call.receiveJson<TitleDraft>(services.config.maxRequestBytes)

@@ -68,7 +68,8 @@ class LocalTitleHoldings(
         }
     }
 
-    private suspend fun tell(device: DeviceId) {
+    /** Tells the account now what this device, which is [device] there, has. */
+    suspend fun tell(device: DeviceId) {
         val held = heldHere().first()
         val told = toldBy(device).first()
         val changed = held.filter { (title, now) -> told[title] != now }

@@ -1,6 +1,5 @@
 package app.katari.sync.server.web.page.localsource
 
-import app.katari.sync.protocol.device.LinkedDevice
 import app.katari.sync.records.localtitle.HeldTitle
 import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.web.page.ButtonStyle
@@ -44,11 +43,12 @@ internal fun FlowContent.deleteTitleOpener(title: StoredLocalTitle) {
  */
 internal fun FlowContent.deleteTitleDialog(
     title: StoredLocalTitle,
-    devices: List<LinkedDevice>,
+    devices: List<LocalSourceDevice>,
     formToken: String,
     pagePath: String,
 ) {
-    val held = devices.mapNotNull { device -> title.holdings[device.id]?.let { device.description.name to it } }
+    val held = devices.map { it.linked }
+        .mapNotNull { device -> title.holdings[device.id]?.let { device.description.name to it } }
     val hasOwnFiles = held.any { (_, what) -> what.own.count > 0 }
     dialog(dialogId(title), heading = "Delete “${title.name}” from the server?") {
         postForm(deleteLocalTitlePath(title.key), formToken) {

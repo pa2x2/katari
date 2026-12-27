@@ -1,4 +1,4 @@
-package app.katari.sync.client.kind.profile
+package app.katari.sync.records.library
 
 import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable

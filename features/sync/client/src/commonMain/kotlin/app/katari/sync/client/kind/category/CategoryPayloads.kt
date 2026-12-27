@@ -4,15 +4,6 @@ import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-@Serializable
-data class CategoryPayload(
-    @ProtoNumber(1) val profileUuid: String,
-    @ProtoNumber(2) val name: Stamped<String>,
-    @ProtoNumber(3) val order: Stamped<Long>,
-    /** Per-category sort and display flags. */
-    @ProtoNumber(4) val flags: Stamped<Long>,
-)
-
 /** One entry in one category. Removing it keeps the record with [removed] set, so adding and removing both merge. */
 @Serializable
 data class CategoryMembershipPayload(

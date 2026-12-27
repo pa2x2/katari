@@ -35,6 +35,7 @@ class DeviceChoices(
         val device = DeviceId(sync_stateQueries.get().awaitAsOne().device_id ?: return@write)
         val key = DeviceChoicesRecords.key(device)
         val choices = preferences.choices().published()
+            .copy(keepsLocalFiles = preferences.localFilesKeptFor.get().isNotEmpty())
         val told = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
             ?.takeIf { !it.deleted && DeviceChoicesKind.reads(it.kind_version.toInt()) }
             ?.let { DeviceChoicesKind.decode(it.payload).choices.value }

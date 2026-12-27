@@ -10,6 +10,7 @@ import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.localsource.OWN_FILES_FIELD
 import app.katari.sync.server.web.page.localsource.deleteLocalTitlePath
 import app.katari.sync.server.web.page.localsource.localPicturePath
+import app.katari.sync.server.web.page.localsource.localSourceDevices
 import app.katari.sync.server.web.page.localsource.respondLocalSource
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.request.form
@@ -56,11 +57,10 @@ internal fun Route.localSourceRoutes(services: SyncServices) {
 private suspend fun ApplicationCall.respondLocalSourcePage(services: SyncServices) {
     val account = signedIn
     val page = storage {
-        val takingPart = services.localTitles.devicesTakingPart(account.id)
         Triple(
             services.storage.accounts.summary(account.id),
             services.localTitles.list(account.id),
-            services.devices.list(account.id).devices.filter { !it.backupsOnly && it.id in takingPart },
+            services.localSourceDevices(account.id).filter { it.takesTitles },
         )
     }
     respondLocalSource(checkNotNull(page.first), page.second, page.third)

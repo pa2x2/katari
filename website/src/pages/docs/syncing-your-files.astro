@@ -68,7 +68,7 @@ import Topic from "../../guide/Topic.astro";
       The next chapter downloads while you read. On mobile data, or on Linux on a metered network, Katari asks first.
     </p>
     <p>
-      A title joins this device's library only when you add it here. New chapters then show in <strong>Updates</strong> as they reach
+      A title joins this device's library when you add it here, or <a href="#library-in-browser">in a browser</a>. New chapters then show in <strong>Updates</strong> as they reach
       the server.
     </p>
 
@@ -113,15 +113,31 @@ import Topic from "../../guide/Topic.astro";
         <a href="/docs/local-source/#folder">folder on a device</a>.
       </li>
       <li>Correct what the files don't say, such as the title, its cover or the order of the chapters.</li>
+      <li>Under <strong>Add to library on</strong>, turn on the devices whose library it should join.</li>
       <li>
         Select <strong>Add title</strong>. If files are still being sent, leave the page open: it saves the title once the server has
         them.
       </li>
     </ol>
     <p>
-      The title is then in <strong>Local source</strong> on your devices. To change it later, select its name in the list on the web page.
-      Your devices take the changes over when you select <strong>Save</strong>.
+      Your other devices show the title in <strong>Local source</strong>. To change it later, select its name in the list on the web
+      page. Your devices take the changes over when you select <strong>Save</strong>.
     </p>
+
+    <Topic id="library-in-browser" title="Choose which devices have it in their library">
+      <p>
+        On the title's page, <strong>In library on</strong> lists your devices. Turn one on or off, then select <strong>Save</strong>. A
+        device that isn't connected follows when it next syncs.
+      </p>
+      <p>
+        If you have several profiles or categories, you can also pick the ones the title joins. Taking it out of a library deletes neither
+        its files nor your progress.
+      </p>
+      <p>
+        If a device says <strong>Local source is off there</strong>, turn it on in <Path>Settings › Sync</Path> on that device. One that
+        says <strong>Adds every title by itself</strong> <a href="#everything-library">keeps everything</a>.
+      </p>
+    </Topic>
 
     <Topic id="chapters-in-browser" title="Change its chapters">
       <table class="terms">

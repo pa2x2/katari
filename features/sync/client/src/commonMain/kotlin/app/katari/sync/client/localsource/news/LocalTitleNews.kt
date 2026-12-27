@@ -61,7 +61,7 @@ class LocalTitleNews(
     private suspend fun tell(title: LocalTitleId, news: List<Sync_local_source_news>) {
         val entryIds = handler.awaitList { sync_local_sourceQueries.entriesOf(title.type, title.folder) }
         if (isGone(title)) {
-            title.key?.let { library.remove(it) }
+            title.key?.let { val _ = library.remove(it) }
             handler.await { sync_local_sourceQueries.forgetChoices(title.type, title.folder) }
         } else if (entryIds.isNotEmpty()) {
             val changed = ChangedLocalTitle(entryIds, news.mapNotNullTo(HashSet()) { it.path.ifEmpty { null } })

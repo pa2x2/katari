@@ -3,13 +3,38 @@ package app.katari.sync.server.web.page.localsource.editor
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.localtitle.LibraryProfile
+import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.localtitle.editor.DraftFile
 import app.katari.sync.server.localtitle.editor.TitleArrangement
 import app.katari.sync.server.localtitle.editor.TitleDraft
+import app.katari.sync.server.localtitle.libraryPlaces
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.localsource.LOCAL_PICTURES_PATH
+import app.katari.sync.server.web.page.localsource.LocalSourceDevice
+import app.katari.sync.server.web.page.localsource.localSourceDevices
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
+
+/** What the page a title is added or edited on is made of. */
+internal class EditorContent(
+    /** The title as the account has it; null for a new one. */
+    val title: StoredLocalTitle?,
+    val edited: EditedTitle?,
+    /** The devices whose library it can be in. */
+    val devices: List<LocalSourceDevice>,
+    val profiles: List<LibraryProfile>,
+    val nowMillis: Long,
+)
+
+/** What the page needs for [title], or for a new one where it is null. */
+internal fun SyncServices.editorContent(accountId: Long, title: StoredLocalTitle?) = EditorContent(
+    title = title,
+    edited = title?.let { editedTitle(accountId, it) },
+    devices = localSourceDevices(accountId),
+    profiles = storage.libraryPlaces(accountId),
+    nowMillis = clock.now().toEpochMilliseconds(),
+)
 
 /** What the script of the page starts from. */
 @Serializable
@@ -17,6 +42,8 @@ internal class EditorData(
     val formToken: String,
     /** Null for a new title. */
     val title: EditedTitle?,
+    /** Where the title can join on a device. */
+    val profiles: List<LibraryProfile>,
     val listPath: String,
     val arrangePath: String,
     val uploadsPath: String,
@@ -25,9 +52,10 @@ internal class EditorData(
     /** How much of a file is sent at once. */
     val partBytes: Long,
 ) {
-    constructor(formToken: String, title: EditedTitle?) : this(
+    constructor(formToken: String, title: EditedTitle?, profiles: List<LibraryProfile>) : this(
         formToken = formToken,
         title = title,
+        profiles = profiles,
         listPath = LOCAL_SOURCE_PATH,
         arrangePath = ARRANGE_TITLE_PATH,
         uploadsPath = TITLE_UPLOADS_PATH,
@@ -66,17 +94,16 @@ internal class EditedFile(
     val sender: String?,
 )
 
-/** The title [key] names, as the page shows it; null when the account has none. */
-internal fun SyncServices.editedTitle(accountId: Long, key: String): EditedTitle? {
-    val title = localTitles.find(accountId, key) ?: return null
+/** [title] as the page shows it. */
+private fun SyncServices.editedTitle(accountId: Long, title: StoredLocalTitle): EditedTitle {
     val devices = devices.list(accountId).devices.associate { it.id to it.description.name }
     val draft = TitleDraft(
-        key = key,
+        key = title.key,
         files = title.files.map { DraftFile(it.path, it.content.value.isPictureFolder, it.content.value.file.sha256) },
         details = title.details ?: LocalTitleDetails(),
     )
     return EditedTitle(
-        key = key,
+        key = title.key,
         type = title.type,
         name = title.name,
         folder = title.id.folder,

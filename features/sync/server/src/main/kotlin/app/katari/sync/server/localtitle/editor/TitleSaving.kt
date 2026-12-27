@@ -4,14 +4,12 @@ import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.localtitle.file.isChapterFile
-import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitlePayload
 import app.katari.sync.records.localtitle.LocalTitleRecords
-import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.SyncedFile
 import app.katari.sync.server.file.FileTransfers
 import app.katari.sync.server.file.StoredFile
@@ -20,6 +18,7 @@ import app.katari.sync.server.localtitle.StoredChapters
 import app.katari.sync.server.localtitle.StoredLocalTitle
 import app.katari.sync.server.localtitle.TitleContent
 import app.katari.sync.server.record.RecordEdits
+import app.katari.sync.server.record.changedTo
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
 import tachiyomi.core.common.storage.StorageFileNames
@@ -39,6 +38,8 @@ internal class TitleChanges(
     val detailsBefore: String? = null,
     /** Whether to save over a `details.json` that a device changed since. */
     val overOthers: Boolean = false,
+    /** Whose library the title joins or leaves; a device that isn't among them keeps it as it does now. */
+    val library: List<LibraryChange> = emptyList(),
 )
 
 @Serializable
@@ -179,6 +180,10 @@ class TitleSaving internal constructor(
                     LocalFilePayload(id.type, id.folder, path, last?.content.changedTo(content, now))
                 }
             }
+            changes.library.forEach { change ->
+                val held = title.before?.holdings?.get(change.deviceId)
+                writeLibraryChange(id, change, isThere = held?.inLibrary == true)
+            }
         }
     }
 
@@ -186,9 +191,6 @@ class TitleSaving internal constructor(
         checkNotNull(files.download(accountId, FileCategory.LOCAL_TITLE, sha256)).fileSize()
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
-
-    private fun <T> Stamped<T>?.changedTo(value: T, now: HybridTimestamp): Stamped<T> =
-        if (this != null && this.value == value) this else Stamped(value, now)
 
     /** A file the account has of the title already. */
     private class KeptFile(file: LocalFilePayload) : TitleContent {

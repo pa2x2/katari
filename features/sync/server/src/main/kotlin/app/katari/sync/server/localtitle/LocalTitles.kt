@@ -1,23 +1,31 @@
 package app.katari.sync.server.localtitle
 
 import app.katari.sync.protocol.device.DeviceId
-import app.katari.sync.records.RecordFormat
 import app.katari.sync.records.devicechoice.DeviceChoicesRecords
+import app.katari.sync.records.devicechoice.PublishedChoices
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.localtitle.LocalTitleRecords
 import app.katari.sync.server.record.RecordEdits
+import app.katari.sync.server.record.payloads
 import app.katari.sync.server.storage.ServerStorage
 
 /**
  * The titles of accounts' local sources, put together from the records the devices sync and changed through them, so
- * devices take a change of the page as they do one another's. A record in a version only newer apps write is left out.
+ * devices take a change of the page as they do one another's.
  */
 class LocalTitles(private val storage: ServerStorage, private val edits: RecordEdits) {
     /** The titles of the account by name. */
     fun list(accountId: Long): List<StoredLocalTitle> = storage.read {
-        val titles = payloads(accountId, LocalTitleRecords.TITLE).associateBy { LocalTitleId(it.type, it.folder) }
-        val files = payloads(accountId, LocalTitleRecords.FILE).groupBy { LocalTitleId(it.type, it.folder) }
-        val holdings = payloads(accountId, LocalTitleRecords.HOLDING).groupBy { LocalTitleId(it.type, it.folder) }
+        val titles = storage.payloads(accountId, LocalTitleRecords.TITLE).values.associateBy {
+            LocalTitleId(it.type, it.folder)
+        }
+        val files = storage.payloads(accountId, LocalTitleRecords.FILE).values.groupBy {
+            LocalTitleId(it.type, it.folder)
+        }
+        val holdings = storage.payloads(accountId, LocalTitleRecords.HOLDING).values
+            .groupBy { LocalTitleId(it.type, it.folder) }
+        val requests = storage.payloads(accountId, LocalTitleRecords.LIBRARY_REQUEST).values
+            .groupBy { LocalTitleId(it.type, it.folder) }
         (titles.keys + files.keys).mapNotNull { id ->
             StoredLocalTitle(
                 key = LocalTitleRecords.titleKey(id),
@@ -26,6 +34,7 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
                 record = titles[id],
                 files = files[id].orEmpty(),
                 holdings = holdings[id].orEmpty().associate { it.device to it.held.value },
+                requests = requests[id].orEmpty().associate { it.device to it.request.value },
             )
         }
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, StoredLocalTitle::name))
@@ -37,11 +46,9 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
     internal fun sharingFolder(accountId: Long, id: LocalTitleId): StoredLocalTitle? =
         list(accountId).find { it.id.type == id.type && it.id.folder.equals(id.folder, ignoreCase = true) }
 
-    /** The devices that take the account's local titles; what others said they have isn't theirs to lose. */
-    fun devicesTakingPart(accountId: Long): Set<DeviceId> = storage.read {
-        payloads(accountId, DeviceChoicesRecords.FORMAT)
-            .filter { it.choices.value.syncsLocalSource }
-            .mapTo(HashSet()) { it.device }
+    /** What each device chose to sync; one that never said is left out. */
+    internal fun deviceChoices(accountId: Long): Map<DeviceId, PublishedChoices> = storage.read {
+        storage.payloads(accountId, DeviceChoicesRecords.FORMAT).values.associate { it.device to it.choices.value }
     }
 
     /**
@@ -57,13 +64,11 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
             title.holdings.keys.forEach { device ->
                 delete(LocalTitleRecords.HOLDING, LocalTitleRecords.holdingKey(title.id, device))
             }
+            title.requests.keys.forEach { device ->
+                delete(LocalTitleRecords.LIBRARY_REQUEST, LocalTitleRecords.libraryRequestKey(title.id, device))
+            }
             delete(LocalTitleRecords.TITLE, title.key) { it.copy(deletesOwnFiles = ownFilesToo) }
         }
         return found
     }
-
-    private fun <P : Any> payloads(accountId: Long, format: RecordFormat<P>): List<P> =
-        storage.records.live(accountId, format.name)
-            .filter { format.reads(it.kindVersion) }
-            .map { format.decode(it.payload) }
 }

@@ -15,10 +15,12 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.LibraryRecords
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.payload.Stamped
 
 /** Profiles, keyed by their uuid, which is random for every profile but `default`. Local ref: `[uuid]`. */
-object ProfileKind : SyncedKind<ProfilePayload>("profile", 1, ProfilePayload.serializer(), Absence.TOMBSTONE) {
+object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.TOMBSTONE) {
     override fun profileOf(payload: ProfilePayload) = payload.uuid
 
     override val capture = listOf(

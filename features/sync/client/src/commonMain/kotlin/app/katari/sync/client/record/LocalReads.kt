@@ -8,6 +8,7 @@ import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.data.EntryRow
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.LibraryRecords
 import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
@@ -79,7 +80,7 @@ class LocalReads internal constructor(
         if (categoryId == DEFAULT_CATEGORY_ID) {
             return RecordKeys.derive(DEFAULT_CATEGORY, profileUuid(profileId) ?: return null)
         }
-        return randomKey(CATEGORY, LocalRef.of(categoryId))
+        return randomKey(LibraryRecords.CATEGORY.name, LocalRef.of(categoryId))
     }
 
     /** The key a record of [kind] made by a person has: the one it was stored with, or a new random one. */
@@ -91,7 +92,6 @@ class LocalReads internal constructor(
     companion object {
         const val ENTRY = "entry"
         const val CHAPTER = "chapter"
-        const val CATEGORY = "category"
         const val DEFAULT_CATEGORY = "category.default"
         private const val DEFAULT_CATEGORY_ID = 0L
 

@@ -25,9 +25,8 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.source.local.server.LocalTitleKey
 
 /**
- * Adds local titles to a library as the person does from Browse, with the categories new titles get by themselves, and
- * takes them out of every library that has them. A title added lists its chapters afterwards, which downloading them
- * takes.
+ * Adds local titles to a library as the person does from Browse, and takes them out of every library that has them. A
+ * title added lists its chapters afterwards, which downloading them takes.
  */
 @Inject
 @ContributesBinding(AppScope::class)
@@ -39,22 +38,35 @@ class AppLocalTitleLibrary(
     private val refresh: EntrySourceRefreshFeature,
     private val membership: EntryLibraryMembershipFeature,
 ) : LocalTitleLibrary {
-    override suspend fun add(title: LocalTitleKey, profileUuid: String): Boolean {
+    override suspend fun add(title: LocalTitleKey, profileUuid: String, categoryId: Long?): Boolean {
         val inLibrary = inLibraries(title).firstOrNull()
         // One added from Browse lists no chapters until it is opened
         if (inLibrary != null) return hasChapters(inLibrary) || refresh(inLibrary)
         val profileId = profiles.getProfileByUuid(profileUuid)?.id ?: ProfileConstants.DEFAULT_PROFILE_ID
         val entry = find(title, profileId) ?: networkToLocalEntry(title.toEntry(), profileId)
         // First, as a title in the library keeps the name it joined with
-        return refresh(entry) && add(entries.getEntryById(entry.id, profileId) ?: return false)
+        if (!refresh(entry)) return false
+        val categories = categoryId?.let { EntryLibraryCategorySelection.Selected(listOf(it)) }
+            ?: EntryLibraryCategorySelection.ResolveDefault
+        return add(entries.getEntryById(entry.id, profileId) ?: return false, categories)
     }
 
-    override suspend fun remove(title: LocalTitleKey) = inLibraries(title).forEach { entry ->
-        val result = membership.remove(membership.askRemoval(listOf(entry)), removeDownloads = false)
-        if (result is EntryLibraryRemovalResult.Failed) {
-            logcat(LogPriority.ERROR, result.cause) { "A local title that is gone couldn't leave the library" }
+    override suspend fun remove(title: LocalTitleKey): Boolean = inLibraries(title).map { entry ->
+        val question = membership.askRemoval(listOf(entry))
+        // As nobody is asked, what is downloaded stays, and what the person last answered isn't replaced
+        val unasked = question.copy(downloads = question.downloads.copy(deletable = 0))
+        when (val result = membership.remove(unasked, removeDownloads = false)) {
+            is EntryLibraryRemovalResult.Failed -> {
+                logcat(LogPriority.ERROR, result.cause) { "A local title couldn't leave the library" }
+                false
+            }
+            // Trying again wouldn't take it out of its merged entry
+            is EntryLibraryRemovalResult.LockedInMerge,
+            is EntryLibraryRemovalResult.Removed,
+            EntryLibraryRemovalResult.NoChange,
+            -> true
         }
-    }
+    }.all { it }
 
     private suspend fun inLibraries(title: LocalTitleKey): List<Entry> = profiles.getProfiles()
         .mapNotNull { profile -> find(title, profile.id)?.takeIf { it.favorite } }
@@ -66,7 +78,7 @@ class AppLocalTitleLibrary(
 
     private suspend fun add(
         entry: Entry,
-        categories: EntryLibraryCategorySelection = EntryLibraryCategorySelection.ResolveDefault,
+        categories: EntryLibraryCategorySelection,
     ): Boolean {
         val request = EntryLibraryAddRequest(entry, EntryLibraryDuplicatePolicy.ALLOW, categories)
         return when (val result = membership.add(request)) {

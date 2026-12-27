@@ -17,6 +17,9 @@ object LocalTitleRecords {
     /** What one device has of it, keyed by title and device. */
     val HOLDING = RecordFormat("local.holding", 1, LocalHoldingPayload.serializer())
 
+    /** What one device is asked to do with it, keyed by title and device. */
+    val LIBRARY_REQUEST = RecordFormat("local.library-request", 1, LibraryRequestPayload.serializer())
+
     /** The files the record of a title lists in its envelope. */
     fun filesOf(title: LocalTitlePayload): List<FileReference> =
         listOfNotNull(title.cover.value?.reference(FileCategory.LOCAL_TITLE))
@@ -33,4 +36,7 @@ object LocalTitleRecords {
 
     fun holdingKey(title: LocalTitleId, device: DeviceId): String =
         RecordKeys.derive(HOLDING.name, title.type, title.folder, device.value.toString())
+
+    fun libraryRequestKey(title: LocalTitleId, device: DeviceId): String =
+        RecordKeys.derive(LIBRARY_REQUEST.name, title.type, title.folder, device.value.toString())
 }

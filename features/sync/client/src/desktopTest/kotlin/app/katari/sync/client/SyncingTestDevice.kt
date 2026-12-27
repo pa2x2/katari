@@ -55,6 +55,7 @@ import app.katari.sync.client.localsource.file.LocalFileContents
 import app.katari.sync.client.localsource.holding.LocalTitleHoldings
 import app.katari.sync.client.localsource.keep.KeptTitlesJoining
 import app.katari.sync.client.localsource.news.LocalTitleNews
+import app.katari.sync.client.localsource.request.LocalLibraryRequests
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.localsource.send.LocalSendingProgress
 import app.katari.sync.client.localsource.send.LocalTitleSending
@@ -265,12 +266,27 @@ internal class SyncingTestDevice(
         LocalTitleHoldings(local.handler, libraryTitles, deviceChoices, connection, local.writing, runs)
     val titleDeletion = LocalTitleDeletion(local.handler, holdings, local.writing, runs)
 
+    /** The folders of the titles that joined the library, each after a `+`, and of those that left it, after a `-`. */
+    val libraryChanges: MutableList<String> = Collections.synchronizedList(mutableListOf())
+
+    /** What happens as a title joins the library, before that is done. */
+    var onJoining: suspend () -> Unit = {}
+
     /** Takes in every title, and lets it go again. */
     private val titleLibrary = object : LocalTitleLibrary {
-        override suspend fun add(title: LocalTitleKey, profileUuid: String) = true
+        override suspend fun add(title: LocalTitleKey, profileUuid: String, categoryId: Long?): Boolean {
+            libraryChanges += "+${title.folder}"
+            onJoining()
+            return true
+        }
 
-        override suspend fun remove(title: LocalTitleKey) = Unit
+        override suspend fun remove(title: LocalTitleKey): Boolean {
+            libraryChanges += "-${title.folder}"
+            return true
+        }
     }
+    val libraryRequests =
+        LocalLibraryRequests(local.handler, connection, titleLibrary, holdings, local.writing, runs)
     private val titleCheck = LocalTitleCheck(
         local.handler,
         lazyOf(folders),
@@ -332,6 +348,7 @@ internal class SyncingTestDevice(
             localDeletions,
             LocalTitleNews(local.handler, folders.fileSystem, titleLibrary) { emptySet() },
             KeptTitlesJoining(local.handler, preferences, titleLibrary),
+            libraryRequests,
             holdings,
         ),
         localProgress,

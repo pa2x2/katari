@@ -25,7 +25,9 @@ CREATE INDEX records_group_index ON records(account_id, record_group, sequence) 
 CREATE INDEX records_marker_index ON records(account_id, sequence) WHERE is_deleted = 1;
 -- Finds the few kinds the server reads itself, for its page. A query uses it only when it repeats their list.
 CREATE INDEX records_read_index ON records(account_id, kind, sequence)
-WHERE kind IN ('local.title', 'local.file', 'local.holding', 'device.sync-choices');
+WHERE kind IN (
+    'local.title', 'local.file', 'local.holding', 'local.library-request', 'device.sync-choices', 'profile', 'category'
+);
 
 sequencesOf:
 SELECT record_key, sequence
@@ -77,7 +79,10 @@ SELECT record_key, kind_version, payload
 FROM records
 WHERE account_id = :accountId
     AND kind = :kind
-    AND kind IN ('local.title', 'local.file', 'local.holding', 'device.sync-choices')
+    AND kind IN (
+        'local.title', 'local.file', 'local.holding', 'local.library-request', 'device.sync-choices', 'profile',
+        'category'
+    )
     AND is_deleted = 0
 ORDER BY sequence;
 

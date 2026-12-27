@@ -4,6 +4,7 @@ import app.katari.localtitle.details.LocalTitleDetails
 import app.katari.localtitle.details.LocalTitleDetailsFile
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileCategory
+import app.katari.sync.records.localtitle.LibraryRequest
 import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
 import app.katari.sync.records.localtitle.LocalTitleRecords
@@ -88,10 +89,33 @@ class TitleSavingTest {
         }
     }
 
-    private fun show(author: String, episode: NewFile) = TitleChanges(
+    @Test
+    fun `a device is asked nothing more once the page has the title as that device does`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val device = server.device(account).device.id
+            fun asks(inLibrary: Boolean) = listOf(LibraryChange(device.value.toString(), inLibrary, "work", "category"))
+
+            server.save(account, show(author = "Page", server.episode(account), asks(inLibrary = true)))
+            val title = server.title(account)
+            title.requests shouldBe mapOf(device to LibraryRequest(inLibrary = true, "work", "category"))
+
+            val details = checkNotNull(title.details)
+            val before = title.detailsFile?.file?.sha256
+            val withdrawn =
+                TitleChanges(title.key, title.type, details, detailsBefore = before, library = asks(inLibrary = false))
+            server.save(account, withdrawn) shouldBe SaveOutcome.Saved
+            server.title(account).requests shouldBe emptyMap()
+        }
+    }
+
+    private fun show(author: String, episode: NewFile, library: List<LibraryChange> = emptyList()) = TitleChanges(
         type = EntryType.ANIME,
         details = LocalTitleDetails(title = "Show", author = author),
         newFiles = listOf(episode),
+        library = library,
     )
 
     private fun TestServer.episode(account: Long) =

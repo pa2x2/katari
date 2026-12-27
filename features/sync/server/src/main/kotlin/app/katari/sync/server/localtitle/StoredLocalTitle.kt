@@ -7,6 +7,7 @@ import app.katari.localtitle.file.TitleFilePath
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.localtitle.HeldFiles
 import app.katari.sync.records.localtitle.HeldTitle
+import app.katari.sync.records.localtitle.LibraryRequest
 import app.katari.sync.records.localtitle.LocalFileContent
 import app.katari.sync.records.localtitle.LocalFilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
@@ -25,6 +26,8 @@ class StoredLocalTitle(
     val files: List<LocalFilePayload>,
     /** What each device last said it has of the title. */
     val holdings: Map<DeviceId, HeldTitle>,
+    /** What the page asked devices to do with it that they haven't done yet. */
+    val requests: Map<DeviceId, LibraryRequest>,
 ) {
     private val folder = TitleFolder(type, files.map { TitleFilePath(it.path, it.content.value.isPictureFolder) })
 

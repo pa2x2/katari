@@ -2,9 +2,9 @@ package app.katari.sync.client.part
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.profile.ProfileKind
-import app.katari.sync.client.kind.profile.ProfilePayload
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.library.ProfilePayload
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

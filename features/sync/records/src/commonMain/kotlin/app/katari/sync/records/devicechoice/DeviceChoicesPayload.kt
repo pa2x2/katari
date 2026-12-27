@@ -26,6 +26,8 @@ data class PublishedChoices(
     @ProtoNumber(4) val menusOff: List<String> = emptyList(),
     @ProtoNumber(5) val settingsOn: List<String> = emptyList(),
     @ProtoNumber(6) val dataOn: List<String> = emptyList(),
+    /** Whether the device keeps the files of every local title, each of which joins its library by itself. */
+    @ProtoNumber(7) val keepsLocalFiles: Boolean = false,
 ) {
     /** Whether the device takes the account's local titles, as its [dataOn] names that group. */
     val syncsLocalSource: Boolean get() = "LOCAL_SOURCE" in dataOn
