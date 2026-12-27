@@ -33,8 +33,8 @@ class FileTransfers(
         val missing = storage.transaction {
             request.files.filterNot { has(StoredFile(accountId, it.category, it.sha256)) }
         }
-        val left = storage.read { storage.accounts.storageLeft(accountId) }
-        return FileClaimResponse(missing, storageLeft = left?.coerceAtLeast(0))
+        val left = storage.read { storage.accounts.storageLeft(accountId) } ?: Long.MAX_VALUE
+        return FileClaimResponse(missing, storageLeft = left.coerceIn(0, freeSpace()))
     }
 
     /** A whole file in one request, as apps before protocol version 6 send them. */
@@ -83,7 +83,9 @@ class FileTransfers(
         size: Long,
     ): UploadOutcome {
         if (storage.transaction { has(file) }) return UploadOutcome.Received(size)
-        if (!storage.read { hasRoom(file, size) }) return UploadOutcome.StorageFull
+        if (!storage.read { hasRoom(file, size) } || size - partial.length > freeSpace()) {
+            return UploadOutcome.StorageFull
+        }
         partial.take(part, offset, size)
         val received = partial.length
         if (received < size) return UploadOutcome.Received(received)
@@ -147,7 +149,7 @@ class FileTransfers(
         return UploadOutcome.Received(size)
     }
 
-    /** How many bytes more the server's disk takes, whatever the account can store. */
+    /** How many bytes more of files the server's disk takes, whatever the account can store. */
     internal fun freeSpace(): Long = content.freeSpace()
 
     /** Whether [size] bytes more fit in what the account can store. */
@@ -183,6 +185,9 @@ sealed interface UploadOutcome {
 
     data object TooLarge : UploadOutcome
 
-    /** The file doesn't fit in what the account can store ([app.katari.sync.server.account.AccountStore.storageLeft]). */
+    /**
+     * The file doesn't fit in what the account can store ([app.katari.sync.server.account.AccountStore.storageLeft]),
+     * or on the server's disk.
+     */
     data object StorageFull : UploadOutcome
 }

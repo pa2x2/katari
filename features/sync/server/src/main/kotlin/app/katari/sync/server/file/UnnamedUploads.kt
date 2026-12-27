@@ -40,6 +40,7 @@ class UnnamedUploads(
             return partials.withFile(content.partialPathOf(accountId, id)) { partial ->
                 stored[partial.path]?.let { return@withFile it }
                 if (!files.hasRoomFor(accountId, size)) return@withFile UnnamedUploadOutcome.StorageFull
+                if (size - partial.length > files.freeSpace()) return@withFile UnnamedUploadOutcome.DiskFull
                 partial.take(part, offset, size)
                 if (partial.length < size) return@withFile UnnamedUploadOutcome.Received(partial.length)
                 try {
@@ -87,5 +88,9 @@ sealed interface UnnamedUploadOutcome {
 
     data object TooLarge : UnnamedUploadOutcome
 
+    /** It doesn't fit in what the account can store. */
     data object StorageFull : UnnamedUploadOutcome
+
+    /** It doesn't fit on the server's disk. */
+    data object DiskFull : UnnamedUploadOutcome
 }

@@ -32,6 +32,7 @@ internal class UploadAnswer(
             UnnamedUploadOutcome.TooLarge ->
                 UploadAnswer(problem = "Too large. This server takes files up to ${byteSizeText(maxFileBytes)}.")
             UnnamedUploadOutcome.StorageFull -> UploadAnswer(problem = "Your storage on this server is full.")
+            UnnamedUploadOutcome.DiskFull -> UploadAnswer(problem = "The server's disk is full.")
         }
     }
 }

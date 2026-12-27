@@ -52,8 +52,13 @@ class FileContentStore(dataDirectory: Path) {
 
     fun newUpload(): Path = Files.createTempFile(uploads, "upload-", "")
 
-    /** How many bytes more the server's disk takes. */
-    fun freeSpace(): Long = Files.getFileStore(uploads).usableSpace
+    /** How many bytes more of files the server's disk takes, with [KEPT_FREE] left. */
+    fun freeSpace(): Long {
+        val disk = Files.getFileStore(uploads)
+        // Some network folders don't tell their size
+        if (disk.totalSpace <= 0) return Long.MAX_VALUE
+        return (disk.usableSpace - KEPT_FREE).coerceAtLeast(0)
+    }
 
     fun moveIntoPlace(upload: Path, file: StoredFile) {
         val target = pathOf(file)
@@ -97,4 +102,9 @@ class FileContentStore(dataDirectory: Path) {
             FileCategory.UPSCALER -> "upscalers"
             FileCategory.LOCAL_TITLE -> "local-titles"
         }
+
+    private companion object {
+        // Without room for the database and for what requests are sending, nothing syncs any more for any account
+        const val KEPT_FREE = 100L * 1024 * 1024
+    }
 }
