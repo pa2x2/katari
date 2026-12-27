@@ -1,33 +1,96 @@
 import { byId, show, showOption } from "../localsource/dom.js";
-import { wordsFor } from "../localsource/words.js";
 import { Chips } from "./chips.js";
 import { languageName } from "./languages.js";
+import { changePicture, pictureAddress, showPicture } from "./picture-window.js";
 
-/** What the title says about itself. */
-export function showDetails(title, saving) {
-  const texts = ["author", "artist", "description"];
-  texts.forEach((field) => {
-    byId(field).addEventListener("input", (event) => title.set(field, event.target.value));
-  });
-  byId("title").addEventListener("input", (event) => {
-    saving.clearProblem();
-    title.set("title", event.target.value);
-  });
-  ["status", "language"].forEach((field) => {
-    byId(field).addEventListener("change", (event) => title.set(field, event.target.value));
-  });
-  byId("readingMode").addEventListener("change", (event) => title.set("readingMode", event.target.value || undefined));
-  byId("singleChapter").addEventListener("change", (event) => title.set("singleChapter", event.target.checked));
-  const lists = {
-    alternativeTitles: new Chips(byId("alternativeTitles"), {
-      onChange: (values) => title.set("alternativeTitles", values),
-    }),
-    genre: new Chips(byId("genre"), { separator: /[,;]/, onChange: (values) => title.set("genre", values) }),
-  };
+const TEXTS = ["author", "artist", "description"];
+const PICTURES = ["cover", "background"];
 
-  return () => {
+/** The dialog with what a title says about itself. All that is changed in it is kept together once it closes. */
+export class DetailsDialog {
+  constructor({ api, signal }) {
+    this.dialog = byId("details");
+    this.signal = signal;
+    TEXTS.forEach((field) => byId(field).addEventListener("input", (event) => this.title.set(field, event.target.value)));
+    byId("title").addEventListener("input", (event) => {
+      this.showNameProblem(undefined);
+      this.title.set("title", event.target.value);
+    });
+    ["status", "language"].forEach((field) => {
+      byId(field).addEventListener("change", (event) => this.title.set(field, event.target.value));
+    });
+    byId("readingMode").addEventListener("change", (event) => this.title.set("readingMode", event.target.value || undefined));
+    byId("singleChapter").addEventListener("change", (event) => this.title.set("singleChapter", event.target.checked));
+    byId("type")?.addEventListener("change", (event) => this.title.chooseType(event.target.value));
+    PICTURES.forEach((field) => {
+      byId(field).querySelector("button").addEventListener("click", () => changePicture(this.title, field, api));
+    });
+    this.lists = {
+      alternativeTitles: new Chips(byId("alternativeTitles"), { onChange: (values) => this.title.set("alternativeTitles", values) }),
+      genre: new Chips(byId("genre"), { separator: /[,;]/, onChange: (values) => this.title.set("genre", values) }),
+    };
+    byId("details-done").addEventListener("click", () => this.finish());
+    this.dialog.addEventListener("cancel", (event) => {
+      // What is typed as a genre is taken in as its field is left
+      event.preventDefault();
+      this.finish();
+    });
+  }
+
+  /** Has the person change what `work`'s title says about itself; resolves once they are done. */
+  edit(work) {
+    const { title } = work;
+    this.title = title;
+    const wasHeld = work.isHeld;
+    work.hold();
+    const open = new AbortController();
+    return new Promise((resolve) => {
+      const closed = () => {
+        if (open.signal.aborted) return;
+        open.abort();
+        if (!wasHeld) work.release();
+        resolve();
+      };
+      title.addEventListener("change", () => this.draw(), { signal: open.signal });
+      this.dialog.addEventListener("close", closed, { signal: open.signal });
+      this.signal.addEventListener("abort", closed, { signal: open.signal });
+      this.showNameProblem(undefined);
+      this.draw();
+      byId("more-details").open = this.hasMore();
+      this.dialog.showModal();
+      this.dialog.scrollTo(0, 0);
+    });
+  }
+
+  finish() {
+    document.activeElement?.blur();
+    if (!this.title.name.trim()) {
+      this.showNameProblem("Give the title a name.");
+      byId("title").focus();
+      return;
+    }
+    this.dialog.close();
+  }
+
+  showNameProblem(message) {
+    byId("title-problem").hidden = !message;
+    byId("title-problem").textContent = message ?? "";
+    byId("title").setAttribute("aria-invalid", String(Boolean(message)));
+  }
+
+  /** Whether any of what is under More details is filled in. */
+  hasMore() {
+    const { title } = this;
+    return [title.value("artist"), title.value("language"), title.value("readingMode")].some(Boolean) ||
+      (title.value("alternativeTitles") ?? []).length > 0 || title.details.singleChapter === true;
+  }
+
+  draw() {
+    const { title, lists } = this;
+    byId("type")?.querySelectorAll("input").forEach((choice) => (choice.checked = choice.value === title.type));
+    PICTURES.forEach((field) => showPicture(byId(field), pictureAddress(title, field)));
     show(byId("title"), title.name);
-    texts.forEach((field) => show(byId(field), title.value(field) ?? ""));
+    TEXTS.forEach((field) => show(byId(field), title.value(field) ?? ""));
     for (const [field, chips] of Object.entries(lists)) chips.show(title.value(field) ?? []);
     byId("status").value = title.value("status") ?? "unknown";
     const language = title.value("language") ?? "";
@@ -36,9 +99,8 @@ export function showDetails(title, saving) {
     byId("readingMode").value = title.value("readingMode") ?? "";
     // What the files say stands again where nothing is set, so there it can't be chosen
     byId("readingMode").options[0].hidden = Boolean(title.found.readingMode);
-    byId("singleChapter").checked = title.details.singleChapter === true;
+    byId("singleChapter").checked = title.isSingle;
     // A title of several chapters isn't one, but one that says so has to be able to say otherwise
-    byId("singleChapter-row").hidden = title.chapters.length > 1 && !title.details.singleChapter;
-    byId("singleChapter-row").querySelector("span").textContent = wordsFor(title.type).single;
-  };
+    byId("singleChapter-row").hidden = title.chapters.length > 1 && !title.isSingle;
+  }
 }

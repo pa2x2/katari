@@ -1,5 +1,5 @@
 import { byId, element, showOption } from "../localsource/dom.js";
-import { nameOf } from "./file-names.js";
+import { nameOf } from "../title/file-names.js";
 
 /** The name of the language `tag` stands for, or the tag where the browser knows none either. */
 export function languageName(tag) {

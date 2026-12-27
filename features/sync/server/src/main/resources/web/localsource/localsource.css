@@ -1,8 +1,31 @@
-/* What the page titles are added and edited on shares with the one they are imported on. */
+/* What the pages of the local source share. */
 [hidden] { display: none !important; }
 .ic { display: block; flex: none; width: 24px; height: 24px; fill: currentColor; }
+/* Focused only so that a screen reader goes on from there; they aren't controls */
+main:focus, h2:focus { outline: none; }
+.bad { color: var(--error); }
 
-/* The name and what saves it stay in view, however long the list of chapters is */
+.with-icon { gap: 6px; }
+.with-icon .ic { width: 20px; height: 20px; margin-left: -6px; }
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.icon-button .ic { width: 20px; height: 20px; }
+.icon-button:hover { background: var(--state-hover); }
+.icon-button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* What the page is about and what is done with it stay in view, however long the list under them is */
 .sticky-head {
   position: sticky;
   top: 0;
@@ -14,11 +37,80 @@
 }
 .heading { flex: 1; min-width: 0; }
 .sticky-head h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sticky-head .back { margin: 0; padding: 0; border: none; background: none; color: var(--primary); font: inherit; font-weight: 500; cursor: pointer; }
+.sticky-head .back { margin: 0; }
 .sticky-head .card-actions { flex-wrap: nowrap; }
 
-.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-bottom: 8px; }
-.card-head h2 { flex: 1; margin: 0; white-space: nowrap; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; min-height: 40px; margin-bottom: 8px; }
+.card-head :is(h2, .sub) { flex: 1; margin: 0; }
+.card-head h2 { white-space: nowrap; }
+.card-head > :last-child { margin-right: -12px; }
+
+/* The ways to bring files in */
+.add-menu summary { list-style: none; }
+.add-menu summary::-webkit-details-marker { display: none; }
+.drop-place { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 48px 20px; border: 2px dashed var(--outline-variant); background: none; text-align: center; }
+.drop-icon { margin-bottom: 8px; padding: 16px; border-radius: 50%; background: var(--primary-container); color: var(--on-primary-container); }
+.drop-heading { font-size: 18px; line-height: 24px; }
+.drop-place .card-actions { justify-content: center; margin-top: 16px; }
+.after-drop-place { text-align: center; }
+.drop-over { position: fixed; inset: 0; z-index: 8; display: flex; padding: 16px; background: color-mix(in srgb, var(--background) 72%, transparent); }
+.drop-over > div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 3px dashed var(--primary); border-radius: 24px; background: color-mix(in srgb, var(--primary-container) 85%, transparent); color: var(--on-primary-container); font-size: 22px; line-height: 28px; }
+.drop-over .ic { width: 48px; height: 48px; }
+/* A finger can't drop files on the page */
+@media (hover: none) and (pointer: coarse) {
+  .drop-heading { display: none; }
+}
+
+/* One of several, or on and off, each a chip */
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  cursor: pointer;
+}
+.choice:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); background-origin: border-box; }
+.choice:has(:checked:not(option)) { border-color: transparent; background-color: var(--primary-container); color: var(--on-primary-container); }
+.choice:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.choice .ic { width: 18px; height: 18px; }
+
+/* The devices a title is, or is to be, in the library of */
+.device { padding-left: 8px; }
+.device.off { border-style: dashed; font-weight: 400; }
+.device.off, .device:has(:disabled) { background-image: none; cursor: default; }
+.place-fields { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.place-fields .labelled { flex: 1 1 160px; min-width: 0; }
+.card.library h2 { margin-bottom: 12px; }
+.card.library .place-fields { max-width: 480px; }
+
+/* A cover, or the title's name in the place of one */
+.cover { display: block; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--surface-container-high); }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.no-cover { position: relative; display: block; height: 100%; padding: 9%; background: linear-gradient(160deg, #3d5488, #26365c); color: #e6ebff; font-weight: 500; text-align: left; container-type: size; }
+.no-cover span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; font-size: 12cqw; line-height: 1.2; }
+.no-cover .ic { position: absolute; right: 6%; bottom: 5%; width: 22%; height: auto; aspect-ratio: 1; opacity: 0.7; }
+button.cover { position: relative; flex: none; padding: 0; border: none; font: inherit; cursor: pointer; }
+button.cover::after {
+  content: "Change";
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 0 8px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  opacity: 0;
+}
+button.cover:is(:hover, :focus-visible)::after { opacity: 1; }
+button.cover:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .switch {
   flex: none;
@@ -36,7 +128,6 @@
 .switch:checked { border-color: var(--primary); background: var(--primary); }
 .switch:checked::before { background: var(--on-primary); transform: translateX(20px) scale(1.5); }
 .switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.switch:disabled { opacity: 0.4; cursor: default; }
 
 /* How far something is */
 progress { display: block; appearance: none; width: 100%; height: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--outline-variant); }
@@ -44,20 +135,43 @@ progress::-webkit-progress-bar { background: var(--outline-variant); }
 progress::-webkit-progress-value { background: var(--primary); }
 progress::-moz-progress-bar { background: var(--primary); }
 
-/* The devices the title is in the library of, each with its switch, and where it is added */
-.library-devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px; list-style: none; margin: 0; padding: 0; clip-path: inset(1px -8px 0); }
-.library-devices li { border-top: 1px solid var(--outline-variant); }
-.library-devices label { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; }
-.library-devices label:has(:enabled) { cursor: pointer; }
-.library-devices .ic { color: var(--on-surface-variant); }
-.device-text { flex: 1; min-width: 0; }
-.device-text b { font-weight: 500; overflow-wrap: anywhere; }
-.joins, .leaves { display: none; }
-.library-devices li:not(.there):has(:checked) .joins, .library-devices .there:not(:has(:checked)) .leaves { display: inline; }
-#library-place { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-#library-place .labelled { display: flex; align-items: center; gap: 8px; }
-#library-place .lbl { margin: 0; }
-#library-place .in { width: auto; max-width: 200px; height: 40px; text-overflow: ellipsis; }
+/* Files that nothing uses: a quiet line that opens to a row for each */
+.unused summary { display: flex; align-items: center; gap: 4px; min-height: 40px; margin-top: 8px; list-style: none; cursor: pointer; }
+.unused summary::-webkit-details-marker { display: none; }
+.unused summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 8px; }
+.unused summary .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unused details[open] .show-more, .unused details:not([open]) .show-less { display: none; }
+.unused-list { list-style: none; margin: 0; padding: 0; }
+.unused-list li { display: flex; flex-wrap: wrap; align-items: center; min-height: 56px; padding: 4px 0; border-top: 1px solid var(--outline-variant); }
+.unused-list li .bt:last-child { margin-right: -12px; }
+.file-text { flex: 1 1 200px; min-width: 0; }
+.file-text b { font-weight: 500; }
+
+/* What a dialog has to choose from */
+.options { max-height: 60vh; list-style: none; margin: 0 -24px; padding: 0; overflow: auto; }
+.options button { width: 100%; min-height: 48px; padding: 10px 24px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.options button:hover, .options button:focus-visible { outline: none; background: var(--state-hover); }
+.options b { font-weight: 500; }
+.options .sub { display: block; }
+
+/* Over whichever page is open: what was just done, and what is on its way */
+.floating { position: fixed; right: 16px; bottom: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.floating > * { pointer-events: auto; }
+.notice-line { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 4px 4px 16px; border-radius: 8px; background: var(--on-surface); color: var(--background); box-shadow: 0 4px 12px rgb(0 0 0 / 30%); }
+.notice-line span { flex: 1; padding: 4px 0; }
+.notice-line > .ic { width: 20px; height: 20px; }
+.notice-line .bt { color: var(--inverse-primary); }
+.notice-line .icon-button { color: inherit; }
+.sending-panel { width: 100%; padding: 8px 8px 8px 20px; border-radius: 20px; background: var(--surface-container-high); box-shadow: 0 4px 20px rgb(0 0 0 / 30%); }
+.sending-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sending-head b { font-size: 16px; line-height: 24px; font-weight: 500; }
+.sending-head .icon-button[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.sending-bar { display: flex; align-items: center; gap: 8px; }
+.sending-panel p.sub:last-of-type { padding-bottom: 8px; font-variant-numeric: tabular-nums; }
+.failures { list-style: none; margin: 0; padding: 0; }
+.failures li { display: flex; align-items: center; min-height: 56px; border-top: 1px solid var(--outline-variant); }
+.failure-text { flex: 1; min-width: 0; padding: 8px 0; }
+.failure-text b { font-weight: 500; }
 
 @media (min-width: 600px) {
   .sticky-head { margin-top: -24px; }
@@ -67,8 +181,6 @@ progress::-moz-progress-bar { background: var(--primary); }
   .sticky-head { padding: 8px 4px; }
   .sticky-head h1 { font-size: 20px; line-height: 28px; }
   .sticky-head .bt { padding: 0 14px; }
-  #library { display: flex; flex-direction: column; }
-  #library .card-head { display: contents; }
-  /* Under the switches, so that none moves as it is pressed */
-  #library-place { order: 1; margin-top: 8px; }
+  .drop-place { padding: 32px 16px; }
+  .floating { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
 }

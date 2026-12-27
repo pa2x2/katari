@@ -42,7 +42,7 @@ internal class ArrangedTitle(
     name: String,
     val type: EntryType,
     private val files: Collection<TitleContent>,
-    private val details: LocalTitleDetails,
+    val details: LocalTitleDetails,
     val before: StoredLocalTitle?,
     private val insides: AccountChapters,
 ) {
@@ -66,6 +66,9 @@ internal class ArrangedTitle(
     }
 
     private val chapters get() = listed ?: named
+
+    /** How many chapters there are the files of. */
+    val chapterCount: Int get() = chapters.count { it.file in filesByPath }
 
     val cover: String? = folder.pathOf(TitlePicture.COVER, details)
     val background: String? = folder.pathOf(TitlePicture.BACKGROUND, details)

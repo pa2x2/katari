@@ -33,7 +33,7 @@ class TitleSavingTest {
         TestServer(dataDirectory).use { server ->
             val account = server.account()
             val device = server.device(account)
-            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            server.save(account, show(author = "Page", server.episode(account))).shouldBeInstanceOf<SaveOutcome.Saved>()
             val opened = server.title(account)
             device.pushDetails(opened, """{"author": "Device"}""")
 
@@ -47,7 +47,7 @@ class TitleSavingTest {
             server.save(account, changes(overOthers = false)) shouldBe SaveOutcome.ChangedMeanwhile
             server.title(account).details?.author shouldBe "Device"
 
-            server.save(account, changes(overOthers = true)) shouldBe SaveOutcome.Saved
+            server.save(account, changes(overOthers = true)).shouldBeInstanceOf<SaveOutcome.Saved>()
             server.title(account).details?.author shouldBe "Page again"
         }
     }
@@ -56,15 +56,17 @@ class TitleSavingTest {
     fun `the notes a person made in details json stay when the title is saved`(@TempDir dataDirectory: Path) {
         TestServer(dataDirectory).use { server ->
             val account = server.account()
-            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            server.save(account, show(author = "Page", server.episode(account))).shouldBeInstanceOf<SaveOutcome.Saved>()
             val opened = server.title(account)
             val written = """{"_from": "a friend", "chapters": [{"file": "Episode 1.mkv", "_seen": "in 2019"}]}"""
             server.device(account).pushDetails(opened, written)
 
             val chapters = listOf(LocalTitleDetails.Chapter(file = "Episode 1.mkv", name = "Pilot"))
             val details = LocalTitleDetails(author = "Page again", chapters = chapters)
-            server.save(account, TitleChanges(opened.key, opened.type, details, overOthers = true)) shouldBe
-                SaveOutcome.Saved
+            server.save(
+                account,
+                TitleChanges(opened.key, opened.type, details, overOthers = true),
+            ).shouldBeInstanceOf<SaveOutcome.Saved>()
 
             val saved = server.title(account)
             saved.details shouldBe details
@@ -78,7 +80,7 @@ class TitleSavingTest {
     ) {
         TestServer(dataDirectory).use { server ->
             val account = server.account()
-            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            server.save(account, show(author = "Page", server.episode(account))).shouldBeInstanceOf<SaveOutcome.Saved>()
             val opened = server.title(account)
             val content = LocalFileContent(SyncedFile("e".repeat(64), size = 5), modifiedAt = 0)
             val added = "Episode 2.mkv"
@@ -94,7 +96,7 @@ class TitleSavingTest {
                 details = listed,
                 detailsBefore = opened.detailsFile?.file?.sha256,
             )
-            server.save(account, changes) shouldBe SaveOutcome.Saved
+            server.save(account, changes).shouldBeInstanceOf<SaveOutcome.Saved>()
 
             server.title(account).details?.chapters shouldBe listOf(pilot)
             server.title(account).chapterCount shouldBe 2
@@ -112,7 +114,7 @@ class TitleSavingTest {
             val first = file("Episode 1.mkv", "one")
             val files = listOf(first, file("Episode 2.mkv", "two"))
             val show = TitleChanges(type = EntryType.ANIME, details = LocalTitleDetails("Show"), newFiles = files)
-            server.save(account, show) shouldBe SaveOutcome.Saved
+            server.save(account, show).shouldBeInstanceOf<SaveOutcome.Saved>()
             val opened = server.title(account)
             fun changes(details: LocalTitleDetails, newFiles: List<NewFile>, removed: Set<String> = emptySet()) =
                 TitleChanges(
@@ -127,12 +129,12 @@ class TitleSavingTest {
 
             val other =
                 changes(LocalTitleDetails(), listOf(file(first.path, "from another page")), setOf("Episode 2.mkv"))
-            server.save(account, other) shouldBe SaveOutcome.Saved
+            server.save(account, other).shouldBeInstanceOf<SaveOutcome.Saved>()
             val replacing = changes(LocalTitleDetails(), listOf(file(first.path, "from this page")))
             server.save(account, replacing) shouldBe SaveOutcome.ChangedMeanwhile
 
             val listed = LocalTitleDetails(chapters = files.map { LocalTitleDetails.Chapter(it.path, name = it.path) })
-            server.save(account, changes(listed, newFiles = emptyList())) shouldBe SaveOutcome.Saved
+            server.save(account, changes(listed, newFiles = emptyList())).shouldBeInstanceOf<SaveOutcome.Saved>()
             server.title(account).details?.chapters?.map { it.file } shouldBe listOf(first.path)
         }
     }
@@ -144,7 +146,7 @@ class TitleSavingTest {
         TestServer(dataDirectory).use { server ->
             val (anna, ben) = listOf(server.account("anna"), server.account("ben"))
             val annas = show(author = "Anna", server.episode(anna))
-            server.save(anna, annas) shouldBe SaveOutcome.Saved
+            server.save(anna, annas).shouldBeInstanceOf<SaveOutcome.Saved>()
             val title = server.title(anna)
 
             server.save(ben, annas).shouldBeInstanceOf<SaveOutcome.FilesGone>()
@@ -169,10 +171,14 @@ class TitleSavingTest {
             )
             val set = LocalTitleDetails(title = "Comic", author = "Writer", artist = "Artist", description = "")
 
-            server.save(account, TitleChanges(type = EntryType.MANGA, details = set, newFiles = files)) shouldBe
-                SaveOutcome.Saved
+            server.save(
+                account,
+                TitleChanges(type = EntryType.MANGA, details = set, newFiles = files),
+            ).shouldBeInstanceOf<SaveOutcome.Saved>()
 
-            server.title(account).details shouldBe LocalTitleDetails(artist = "Artist", description = "")
+            // A new title in one file opens straight away
+            server.title(account).details shouldBe
+                LocalTitleDetails(artist = "Artist", description = "", singleChapter = true)
         }
     }
 
@@ -193,7 +199,7 @@ class TitleSavingTest {
             val before = title.detailsFile?.file?.sha256
             val withdrawn =
                 TitleChanges(title.key, title.type, details, detailsBefore = before, library = asks(inLibrary = false))
-            server.save(account, withdrawn) shouldBe SaveOutcome.Saved
+            server.save(account, withdrawn).shouldBeInstanceOf<SaveOutcome.Saved>()
             server.title(account).requests shouldBe emptyMap()
         }
     }
@@ -205,7 +211,7 @@ class TitleSavingTest {
         TestServer(dataDirectory).use { server ->
             val account = server.account()
             val device = server.device(account)
-            server.save(account, show(author = "Page", server.episode(account))) shouldBe SaveOutcome.Saved
+            server.save(account, show(author = "Page", server.episode(account))).shouldBeInstanceOf<SaveOutcome.Saved>()
             val opened = server.title(account)
             val found = """{"artist":"Inside","status":"paused","rating":5}"""
             device.push(opened, LocalTitleRecords.TITLE, LocalTitleRecords.titleKey(opened.id)) { at ->
@@ -215,7 +221,7 @@ class TitleSavingTest {
 
             val details = LocalTitleDetails(title = "Show", author = "Page again")
             val changes = TitleChanges(opened.key, opened.type, details, overOthers = true)
-            server.save(account, changes) shouldBe SaveOutcome.Saved
+            server.save(account, changes).shouldBeInstanceOf<SaveOutcome.Saved>()
 
             server.title(account).insideText shouldBe found
         }

@@ -45,8 +45,8 @@ async function copy(text) {
 const openMenus = () => document.querySelectorAll(".menu-of[open]");
 document.addEventListener("click", (event) => {
   openMenus().forEach((menu) => {
-    // An item that opens a dialog leaves its menu behind it
-    if (!menu.contains(event.target) || event.target.closest("[popovertarget]")) menu.open = false;
+    // An item that does something on the page leaves its menu behind it
+    if (!menu.contains(event.target) || event.target.closest('.menu button[type="button"]')) menu.open = false;
   });
 });
 document.addEventListener("keydown", (event) => {

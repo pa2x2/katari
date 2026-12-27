@@ -2,9 +2,7 @@ package app.katari.sync.server.web.page.localsource.editor
 
 import app.katari.sync.server.file.UnnamedUploadOutcome
 import app.katari.sync.server.localtitle.editor.SaveOutcome
-import app.katari.sync.server.localtitle.editor.TitleChanges
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
-import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.byteSizeText
 import app.katari.sync.server.web.page.localsource.localTitlePath
 import kotlinx.serialization.Serializable
@@ -37,21 +35,28 @@ internal class UploadAnswer(
     }
 }
 
+/** A picture on another site that the person has the title take. */
+@Serializable
+internal class LinkedPicture(val address: String)
+
 /** What became of the changes the page's script sent. */
 @Serializable
-internal class SaveAnswer(
-    /** Where to go when they were saved. */
-    val saved: String? = null,
-    val problem: SaveProblem? = null,
-) {
+internal class SaveAnswer(val saved: SavedTitle? = null, val problem: SaveProblem? = null) {
     companion object {
-        fun of(outcome: SaveOutcome, changes: TitleChanges): SaveAnswer {
-            if (outcome != SaveOutcome.Saved) return SaveAnswer(problem = SaveProblem.of(outcome))
-            val notice = if (changes.key == null) Notice.LocalTitleAdded else Notice.LocalTitleSaved
-            return SaveAnswer(saved = notice.path(LOCAL_SOURCE_PATH))
+        fun of(outcome: SaveOutcome): SaveAnswer = when (outcome) {
+            is SaveOutcome.Saved -> SaveAnswer(saved = SavedTitle(outcome.key, outcome.detailsFile))
+            else -> SaveAnswer(problem = SaveProblem.of(outcome))
         }
     }
 }
+
+/** What the page goes on from once its changes were saved. */
+@Serializable
+internal class SavedTitle(
+    val key: String,
+    /** The content of its `details.json` now, as [app.katari.sync.server.localtitle.editor.TitleChanges.detailsBefore]. */
+    val detailsBefore: String?,
+)
 
 /** Why a title wasn't saved, and where on the page that is about. */
 @Serializable
@@ -71,7 +76,7 @@ internal class SaveProblem(
 ) {
     companion object {
         fun of(outcome: SaveOutcome): SaveProblem? = when (outcome) {
-            SaveOutcome.Saved -> null
+            is SaveOutcome.Saved -> null
             SaveOutcome.NoName -> SaveProblem("Give the title a name.", isAboutName = true)
             SaveOutcome.NoChapters -> SaveProblem("Add at least one file to read or watch.")
             is SaveOutcome.SameName -> SaveProblem(

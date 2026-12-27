@@ -1,0 +1,26 @@
+/* The page the titles found in what was dropped are checked on: a row for each, whose name is changed in place. */
+[data-view="add"] .sticky-head { margin-bottom: 8px; }
+.drafts { list-style: none; margin: 0; padding: 0; }
+.draft { display: flex; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
+.draft > .cover { width: 52px; border-radius: 6px; }
+.draft > .cover::after { padding: 16px 0 4px; font-size: 11px; line-height: 16px; }
+.draft-text { flex: 1; min-width: 0; }
+.draft-text .in { height: 40px; margin-left: -8px; padding: 0 7px; border-color: transparent; background: none; font-weight: 500; }
+.draft-text .in:hover, .draft-text .in::placeholder { border-color: var(--outline); }
+.draft-text .in:is(:focus, [aria-invalid="true"], :placeholder-shown) { border-color: var(--outline); background: var(--background); }
+.draft-text .in[aria-invalid="true"] { border-color: var(--error); }
+.draft-text .field-error { margin: 4px 0; }
+.draft-status { display: flex; flex: none; align-items: center; justify-content: flex-end; min-width: 72px; }
+.draft-status .ic { width: 20px; height: 20px; color: var(--tertiary); }
+.draft .row-menu { flex: none; margin-right: -12px; }
+
+@media (max-width: 599px) {
+  .draft { flex-wrap: wrap; }
+  .draft > .edit { display: none; }
+  .draft-status { min-width: 0; }
+  .draft-status progress { width: 48px; }
+  [data-view="add"] .card-head { justify-content: flex-start; }
+  [data-view="add"] .card-head .sub { flex-basis: 100%; }
+  #combine { margin-left: -12px; }
+  .draft-status[data-state="failed"] { order: 1; flex-basis: 100%; justify-content: space-between; }
+}

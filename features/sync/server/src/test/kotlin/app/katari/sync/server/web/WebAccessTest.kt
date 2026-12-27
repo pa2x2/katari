@@ -80,6 +80,7 @@ class WebAccessTest {
             listOf(null, annasToken).forEach { token ->
                 kiryl.uploadBackup(token).status shouldBe HttpStatusCode.Forbidden
                 kiryl.scripted("/local-source/save", token).status shouldBe HttpStatusCode.Forbidden
+                kiryl.scripted("/local-source/linked-picture", token).status shouldBe HttpStatusCode.Forbidden
                 val upload = "/local-source/uploads/${"0".repeat(32)}?offset=0&size=2"
                 kiryl.scripted(upload, token, HttpMethod.Put).status shouldBe HttpStatusCode.Forbidden
             }

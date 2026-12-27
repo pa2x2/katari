@@ -26,6 +26,7 @@ import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.localtitle.StoredChapters
+import app.katari.sync.server.localtitle.editor.LinkedPictures
 import app.katari.sync.server.localtitle.editor.TitleArranging
 import app.katari.sync.server.localtitle.editor.TitleSaving
 import app.katari.sync.server.localtitle.importing.FolderReading
@@ -93,6 +94,7 @@ class SyncServices(
     private val storedChapters = StoredChapters(files)
     val titleArranging = TitleArranging(localTitles, storedChapters)
     val titleSaving = TitleSaving(localTitles, storedChapters, files, edits, clock)
+    val linkedPictures = LinkedPictures()
     val folderReading = FolderReading(titleArranging)
     val titleImports = TitleImports(
         folder = config.importDirectory?.let(::ImportFolder),

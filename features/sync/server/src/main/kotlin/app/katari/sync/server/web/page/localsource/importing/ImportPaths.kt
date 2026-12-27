@@ -9,6 +9,6 @@ internal const val IMPORT_TITLES_PATH = "$LOCAL_SOURCE_PATH/import"
 internal const val IMPORT_PROGRESS_PATH = "$IMPORT_TITLES_PATH/progress"
 
 /** What the page is called, on it and where it is opened. */
-internal const val IMPORT_TITLES_LABEL = "Import from the server"
+internal const val IMPORT_TITLES_LABEL = "From the server's folder"
 
 internal const val STOP_IMPORT_PATH = "$IMPORT_TITLES_PATH/stop"

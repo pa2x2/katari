@@ -30,7 +30,7 @@ class PictureFolderUploadTest {
         pictures shouldBe mapOf("001.png" to "one", "002.png" to "two again", "003.png" to "three")
     }
 
-    /** As `packPictures` in `resources/web/editor/picture-folders.js` writes it. */
+    /** As `packPictures` in `resources/web/title/picture-folders.js` writes it. */
     private fun Path.upload(vararg pictures: Pair<String, String>): Path {
         val list = pictures.joinToString(",", "[", "]") { (name, text) -> """{"name":"$name","size":${text.length}}""" }
         return resolve("upload").also { upload ->

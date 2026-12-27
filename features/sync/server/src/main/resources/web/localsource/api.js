@@ -6,19 +6,34 @@ export class PartTooLarge extends Error {}
 
 /** What a page asks of the server. Every answer is JSON; anything else is a failure worth another try. */
 export class Api {
-  constructor({ formToken, arrangePath, savePath, uploadsPath }) {
+  constructor({ formToken, ...paths }) {
     this.headers = { "X-Form-Token": formToken };
-    this.arrangePath = arrangePath;
-    this.savePath = savePath;
-    this.uploadsPath = uploadsPath;
+    this.paths = paths;
+  }
+
+  /** Which titles the dropped files are, by where each lay. */
+  find(dropped) {
+    return this.post(this.paths.findPath, dropped);
   }
 
   arrange(draft) {
-    return this.post(this.arrangePath, draft);
+    return this.post(this.paths.arrangePath, draft);
   }
 
   save(changes) {
-    return this.post(this.savePath, changes);
+    return this.post(this.paths.savePath, changes);
+  }
+
+  /** The picture at `address`, which the server gets, since browsers don't let a page read other sites. */
+  async linkedPicture(address, signal) {
+    const response = await fetch(this.paths.linkedPicturePath, {
+      method: "POST",
+      headers: { ...this.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ address }),
+      signal,
+    });
+    this.check(response.status);
+    return response.blob();
   }
 
   async get(path) {
@@ -48,7 +63,7 @@ export class Api {
     const query = new URLSearchParams({ offset, size, ...(isPictureFolder && { folder: true }), ...(addedTo && { addedTo }) });
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
-      request.open("PUT", `${this.uploadsPath}/${id}?${query}`);
+      request.open("PUT", `${this.paths.uploadsPath}/${id}?${query}`);
       request.setRequestHeader("Content-Type", "application/octet-stream");
       for (const [name, value] of Object.entries(this.headers)) request.setRequestHeader(name, value);
       request.upload.addEventListener("progress", (event) => onProgress(event.loaded));

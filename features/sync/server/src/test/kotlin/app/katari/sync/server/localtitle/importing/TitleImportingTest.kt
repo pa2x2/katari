@@ -37,7 +37,7 @@ class TitleImportingTest {
                 details = LocalTitleDetails(author = "Page", chapters = chapters),
                 overOthers = true,
             )
-            server.services.titleSaving.save(account, set) shouldBe SaveOutcome.Saved
+            server.services.titleSaving.save(account, set).shouldBeInstanceOf<SaveOutcome.Saved>()
 
             show.resolve("Episode 2.mkv").writeText("two")
             import() shouldBe null

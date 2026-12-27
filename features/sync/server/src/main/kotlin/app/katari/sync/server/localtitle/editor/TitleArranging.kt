@@ -5,6 +5,7 @@ import app.katari.sync.server.localtitle.DetailsText
 import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.localtitle.StoredChapters
 import app.katari.sync.server.localtitle.TitleInside
+import eu.kanade.tachiyomi.source.entry.EntryType
 
 /** Sorts the files of the title on the web page into chapters, tracks and pictures, as the apps would show them. */
 class TitleArranging internal constructor(
@@ -45,6 +46,13 @@ class TitleArranging internal constructor(
             unplaced = title?.unplaced ?: whole.map { UnplacedFile(it.path, UnplacedFile.Kind.OTHER) },
             written = written?.details,
             writtenProblem = written?.problem,
+            existing = if (type == null || before != null) null else existing(accountId, type, details.title),
         )
     }
+
+    /** The title of the account that one called [name] would be the same as. */
+    private fun existing(accountId: Long, type: EntryType, name: String?): ExistingTitle? =
+        name?.takeIf(String::isNotBlank)
+            ?.let { titles.folders(accountId).sharing(titleIdFor(type, it)) }
+            ?.let { ExistingTitle(it.key, it.name) }
 }
