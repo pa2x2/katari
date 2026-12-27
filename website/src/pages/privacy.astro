@@ -7,7 +7,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
   <main id="content" data-pagefind-body data-pagefind-filter="section:Privacy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 25 December 2026</p>
+    <p class="updated">Last updated 27 December 2026</p>
     <p>
       Katari keeps your library, reading and watching progress, history, downloads, backups and settings on your device.
       It has no accounts, and no server of its own that receives them. This page lists everything that leaves your
@@ -96,6 +96,14 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         profiles, library, feeds, progress, history, statistics and settings, the covers, fonts, subtitles and upscalers
         you added, the files of your <a href="/docs/syncing-your-files/">Local source</a> if you turn that on, your extension stores and installed extensions, and each device's name, system and Katari version.
         Your backups go there too when you turn that on.
+      </li>
+      <li>
+        <strong>Look it up</strong>, for a title of your own files on the sync server's web page, sends nothing until you search.
+        Then the server sends the words you search for to Open Library for a book, or to AniList for a comic or an anime, and gets the
+        details and pictures of what they found. The sites see the server's address, not your device's. A picture you add by its link
+        is fetched by the server too.
+        <a href="https://archive.org/about/terms" {...leavesSite()}>Open Library's</a> and
+        <a href="https://anilist.co/terms" {...leavesSite()}>AniList's</a> terms apply.
       </li>
       <li>
         <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
