@@ -6,39 +6,50 @@ package app.katari.appupdate.check
  * lines that may start with a bold area label such as `**Sync:**`.
  *
  * Kinds keep the order the changelog writes them in. Each lists the lines of every release, newest release first,
- * with the lines that share an area label together where that label first appears.
+ * with the lines of one area together where that area first appears.
  */
 data class UpdateNotes(
     /** Plain text to read before updating, newest release first. */
     val warnings: List<String>,
     /** Markdown a release has above its first kind besides warnings, as releases before the current rules had. */
     val prefaces: List<String>,
+    /** What someone would update for, which major and minor releases sum up ahead of their changes. */
+    val highlights: ChangeKind?,
     val kinds: List<ChangeKind>,
 ) {
     /** Whether there is more than warnings: the changes the update brings. */
-    val hasChanges: Boolean get() = prefaces.isNotEmpty() || kinds.isNotEmpty()
+    val hasChanges: Boolean get() = prefaces.isNotEmpty() || highlights != null || kinds.isNotEmpty()
 }
 
 data class ChangeKind(
     /** As the changelog writes it, such as `Fixed`, or `🐛 Fixed` in releases from before 2026-11-29. */
     val heading: String,
-    /** Markdown, one change each. */
-    val changes: List<String>,
+    val changes: List<Change>,
+)
+
+data class Change(
+    /** The part of the app it changes, such as `Sync`; null in releases from before lines had labels. */
+    val area: String?,
+    /** One line of Markdown, without the area label. */
+    val text: String,
 )
 
 /** [bodies] are the cleaned release notes, newest release first. */
 fun combineReleaseNotes(bodies: List<String>): UpdateNotes {
     val releases = bodies.map(::parseRelease)
     val headings = mergedOrder(releases.map { release -> release.kinds.map { it.heading } })
+    val kinds = headings.map { heading ->
+        val changes = releases.flatMap { release ->
+            release.kinds.filter { it.heading == heading }.flatMap { it.changes }
+        }
+        ChangeKind(heading, changes.groupedByArea())
+    }
+    val (highlights, others) = kinds.partition { it.heading == HIGHLIGHTS }
     return UpdateNotes(
         warnings = releases.flatMap { it.warnings },
         prefaces = releases.mapNotNull { it.preface },
-        kinds = headings.map { heading ->
-            val changes = releases.flatMap { release ->
-                release.kinds.filter { it.heading == heading }.flatMap { it.changes }
-            }
-            ChangeKind(heading, changes.groupedByArea())
-        },
+        highlights = highlights.singleOrNull(),
+        kinds = others,
     )
 }
 
@@ -81,8 +92,15 @@ private fun parseRelease(body: String): ParsedRelease {
     return ParsedRelease(
         warnings = warnings,
         preface = preface.joinToString("\n").trim().ifEmpty { null },
-        kinds = kinds.filter { it.second.isNotEmpty() }.map { (heading, changes) -> ChangeKind(heading, changes) },
+        kinds = kinds.filter { it.second.isNotEmpty() }.map { (heading, changes) ->
+            ChangeKind(heading, changes.map(::parseChange))
+        },
     )
+}
+
+private fun parseChange(line: String): Change {
+    val label = AREA_LABEL.find(line) ?: return Change(area = null, text = line)
+    return Change(area = label.groupValues[1], text = line.substring(label.range.last + 1).trim())
 }
 
 /**
@@ -106,12 +124,13 @@ private fun mergedOrder(orders: List<List<String>>): List<String> {
     return merged
 }
 
-/** Lines with the same area label move up to the first of them; lines without one keep their place. */
-private fun List<String>.groupedByArea(): List<String> =
+/** Changes to the same area move up to the first of them; changes without one keep their place. */
+private fun List<Change>.groupedByArea(): List<Change> =
     withIndex()
-        .groupBy({ (index, change) -> AREA_LABEL.find(change)?.groupValues?.get(1) ?: index }, { it.value })
+        .groupBy({ (index, change) -> change.area ?: index }, { it.value })
         .values
         .flatten()
 
+private const val HIGHLIGHTS = "Highlights"
 private val LIST_ITEM = Regex("""^[-*] """)
 private val AREA_LABEL = Regex("""^\*\*([^*]+?):\*\*""")

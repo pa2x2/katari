@@ -1,6 +1,7 @@
 package app.katari.appupdate.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,9 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.dialog.DialogScrollEdges
+import app.katari.presentation.kit.list.RowGroupGap
+import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.sheet.Sheet
@@ -20,6 +24,7 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -27,9 +32,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The frame both update sheets share: title, a one-line summary, [warnings] to read before updating, what the update
- * brings in a card that scrolls inside the capped sheet, then where the download or install stands, then [actions].
- * Swiping it away is "Not now".
+ * The frame both update sheets share: title and a one-line summary, then a page that scrolls inside the capped sheet
+ * with the [warnings] to read before updating and what the update brings as [UpdateNotesSection]s, then where the
+ * download or install stands, then [actions]. Swiping it away is "Not now".
  */
 @Composable
 fun UpdateSheetFrame(
@@ -46,6 +51,7 @@ fun UpdateSheetFrame(
         Column {
             SheetHeader(
                 title = title,
+                subtitle = summary,
                 mascot = PonFace.Hello,
                 actions = if (onOpenReleasePage != null) {
                     {
@@ -59,38 +65,13 @@ fun UpdateSheetFrame(
                     null
                 },
             )
-            Text(
-                text = summary,
-                modifier = Modifier.padding(horizontal = KatariTheme.spacing.rowInset),
-                role = TextRole.Body,
-                tone = ContentTone.Secondary,
-            )
-            warnings.forEach { warning ->
-                NoticeCard(
-                    text = warning,
-                    tone = NoticeTone.Warning,
-                    modifier = Modifier.padding(top = KatariTheme.spacing.m),
-                )
-            }
-            if (notes != null) {
-                // Inset like the notices above it, which keeps its text in line with the title's
-                Card(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(
-                            start = KatariTheme.spacing.m,
-                            end = KatariTheme.spacing.m,
-                            top = KatariTheme.spacing.m,
-                        )
-                        .fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(KatariTheme.spacing.m),
-                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-                        content = notes,
-                    )
+            val scroll = rememberScrollState()
+            DialogScrollEdges(scroll, Modifier.weight(1f, fill = false)) {
+                Column(Modifier.verticalScroll(scroll).padding(bottom = KatariTheme.spacing.m)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                        warnings.forEach { NoticeCard(text = it, tone = NoticeTone.Warning) }
+                    }
+                    notes?.invoke(this)
                 }
             }
             if (detail != null) {
@@ -104,6 +85,51 @@ fun UpdateSheetFrame(
                 )
             }
             actions()
+        }
+    }
+}
+
+/**
+ * One part of what an update brings on a card of its own, such as its fixes, headed by [title] with how many changes it
+ * holds as [count]. [highlighted] sets the part to read first apart from the others. [footer] is a button at the card's
+ * end, lined up with the text above it.
+ */
+@Composable
+fun UpdateNotesSection(
+    title: String?,
+    modifier: Modifier = Modifier,
+    count: Int? = null,
+    highlighted: Boolean = false,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val spacing = KatariTheme.spacing
+    Column(modifier) {
+        if (title != null) {
+            RowGroupHeader(
+                text = title,
+                actions = count?.let {
+                    { Text(text = it.toString(), role = TextRole.Label, tone = ContentTone.Secondary) }
+                },
+            )
+        } else {
+            RowGroupGap()
+        }
+        Card(
+            modifier = Modifier.padding(horizontal = spacing.m).fillMaxWidth(),
+            container = if (highlighted) SurfaceContainer.SecondaryContainer else null,
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    start = spacing.l,
+                    end = spacing.l,
+                    top = spacing.l,
+                    bottom = if (footer == null) spacing.l else KatariTheme.sizes.none,
+                ),
+                content = content,
+            )
+            // A text button's label starts inside its own padding
+            footer?.let { Box(Modifier.padding(horizontal = spacing.xs)) { it() } }
         }
     }
 }
