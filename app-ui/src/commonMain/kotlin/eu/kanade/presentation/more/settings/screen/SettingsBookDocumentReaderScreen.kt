@@ -23,6 +23,7 @@ import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.presetNameRes
 import app.katari.entry.interactions.reader.settings.systemNameRes
+import app.katari.entry.viewer.chrome.ui.tap.DISABLED_TAP_ZONES
 import app.katari.entry.viewer.chrome.ui.tap.readerTapInversionLabels
 import app.katari.entry.viewer.chrome.ui.tap.readerTapZoneLabels
 import app.katari.entry.viewer.settings.asProfilePreference
@@ -56,6 +57,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         val readingMode = remember(provider, binder) { binder.bind(provider.readingModeSetting).asProfilePreference() }
         val pageLayout = remember(provider, binder) { binder.bind(provider.pageLayoutSetting).asProfilePreference() }
         val tapZones = remember(provider, binder) { binder.bind(provider.tapZonesSetting).asProfilePreference() }
+        val tapZoneLayout by tapZones.collectAsState()
         val tapInversion =
             remember(provider, binder) { binder.bind(provider.tapInversionSetting).asProfilePreference() }
         val pageTurn = remember(provider, binder) { binder.bind(provider.pageTurnSetting).asProfilePreference() }
@@ -166,6 +168,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         title = stringResource(platformPresentation.invertPageZonesLabel),
                         entries = readerTapInversionLabels
                             .mapIndexed { index, label -> index to stringResource(label) }.toMap(),
+                        visible = tapZoneLayout != DISABLED_TAP_ZONES,
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = pageTurn,

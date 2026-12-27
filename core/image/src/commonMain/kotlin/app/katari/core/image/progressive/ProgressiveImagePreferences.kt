@@ -8,6 +8,6 @@ class ProgressiveImagePreferences(
 ) {
     val enabled: Preference<Boolean> = preferenceStore.getBoolean(
         key = "progressive_image_loading",
-        defaultValue = false,
+        defaultValue = true,
     )
 }

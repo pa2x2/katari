@@ -8,6 +8,6 @@ class GlobalCustomPreferences(
 ) {
     val extensionsAutoUpdates: Preference<Boolean> = preferenceStore.getBoolean(
         Preference.appStateKey("extensions_auto_updates"),
-        false,
+        true,
     )
 }
