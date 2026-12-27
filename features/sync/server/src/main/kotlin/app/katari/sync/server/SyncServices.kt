@@ -33,6 +33,7 @@ import app.katari.sync.server.localtitle.importing.FolderReading
 import app.katari.sync.server.localtitle.importing.ImportFolder
 import app.katari.sync.server.localtitle.importing.TitleImporting
 import app.katari.sync.server.localtitle.importing.TitleImports
+import app.katari.sync.server.localtitle.lookup.TitleLookUp
 import app.katari.sync.server.message.DeviceMessages
 import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordEdits
@@ -95,6 +96,9 @@ class SyncServices(
     val titleArranging = TitleArranging(localTitles, storedChapters)
     val titleSaving = TitleSaving(localTitles, storedChapters, files, edits, clock)
     val linkedPictures = LinkedPictures()
+
+    /** Null where admins turned it off. */
+    val titleLookUp = if (config.lookUpTitles) TitleLookUp() else null
     val folderReading = FolderReading(titleArranging)
     val titleImports = TitleImports(
         folder = config.importDirectory?.let(::ImportFolder),

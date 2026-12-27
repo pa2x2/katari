@@ -12,6 +12,9 @@ export const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1
 
 export const plural = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 
+/** Without what a person leaves out as they search: case and accents. */
+export const comparable = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 const SIZE_UNITS = ["B", "kB", "MB", "GB", "TB"];
 
 /** A size as the server's pages write it. */

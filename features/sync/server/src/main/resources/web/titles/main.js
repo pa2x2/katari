@@ -3,6 +3,7 @@
 // comes back; the order stays for good.
 import { byId } from "../localsource/dom.js";
 import { takeFiles } from "../localsource/drops.js";
+import { comparable } from "../localsource/words.js";
 import { PendingTitles } from "./pending-titles.js";
 
 const CHOSEN = "local-titles";
@@ -113,11 +114,6 @@ class TitleList {
     this.pending.draw();
     store(localStorage, ORDER, by);
   }
-}
-
-/** Without what a person leaves out as they search: case and accents. */
-function comparable(text) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
 // A browser that blocks the site's data throws on both

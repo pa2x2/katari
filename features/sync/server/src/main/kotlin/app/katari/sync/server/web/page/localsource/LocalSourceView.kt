@@ -12,8 +12,11 @@ import app.katari.sync.server.web.page.localsource.adding.ADD_TITLES_PATH
 import app.katari.sync.server.web.page.localsource.adding.FIND_TITLES_PATH
 import app.katari.sync.server.web.page.localsource.editor.ARRANGE_TITLE_PATH
 import app.katari.sync.server.web.page.localsource.editor.LINKED_PICTURE_PATH
+import app.katari.sync.server.web.page.localsource.editor.LOOK_UP_DESCRIPTION_PATH
+import app.katari.sync.server.web.page.localsource.editor.LOOK_UP_PATH
 import app.katari.sync.server.web.page.localsource.editor.SAVE_TITLE_PATH
 import app.katari.sync.server.web.page.localsource.editor.TITLE_UPLOADS_PATH
+import app.katari.sync.server.web.page.localsource.editor.USED_DETAILS_PATH
 import app.katari.sync.server.web.page.respondPage
 import app.katari.sync.server.web.page.scriptData
 import app.katari.sync.server.web.request.WebSecurityHeaders
@@ -117,6 +120,9 @@ private class LocalSourceData(
     val savePath: String,
     val picturesPath: String,
     val linkedPicturePath: String,
+    val lookUpPath: String,
+    val lookUpDescriptionPath: String,
+    val usedDetailsPath: String,
     val titlesPath: String,
     /** How much of a file is sent at once. */
     val partBytes: Long,
@@ -131,6 +137,9 @@ private class LocalSourceData(
         savePath = SAVE_TITLE_PATH,
         picturesPath = LOCAL_PICTURES_PATH,
         linkedPicturePath = LINKED_PICTURE_PATH,
+        lookUpPath = LOOK_UP_PATH,
+        lookUpDescriptionPath = LOOK_UP_DESCRIPTION_PATH,
+        usedDetailsPath = USED_DETAILS_PATH,
         titlesPath = LOCAL_TITLES_PATH,
         partBytes = SyncHttp.MAX_PART_BYTES,
     )

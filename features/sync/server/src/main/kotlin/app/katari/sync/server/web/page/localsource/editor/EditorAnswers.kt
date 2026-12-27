@@ -2,9 +2,11 @@ package app.katari.sync.server.web.page.localsource.editor
 
 import app.katari.sync.server.file.UnnamedUploadOutcome
 import app.katari.sync.server.localtitle.editor.SaveOutcome
+import app.katari.sync.server.localtitle.lookup.FoundTitle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.byteSizeText
 import app.katari.sync.server.web.page.localsource.localTitlePath
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
 
 /** What became of a file's part the page's script sent. */
@@ -38,6 +40,23 @@ internal class UploadAnswer(
 /** A picture on another site that the person has the title take. */
 @Serializable
 internal class LinkedPicture(val address: String)
+
+/** The [words] the person looks a title of [type] up by. */
+@Serializable
+internal class LookUp(val type: EntryType, val words: String)
+
+@Serializable
+internal class LookUpAnswer(
+    /** Null when the site didn't say. */
+    val found: List<FoundTitle>?,
+)
+
+/** The title of [type] that the site calls [id] ([FoundTitle.describedBy]). */
+@Serializable
+internal class DescriptionLookUp(val type: EntryType, val id: String)
+
+@Serializable
+internal class DescriptionAnswer(val description: String?)
 
 /** What became of the changes the page's script sent. */
 @Serializable

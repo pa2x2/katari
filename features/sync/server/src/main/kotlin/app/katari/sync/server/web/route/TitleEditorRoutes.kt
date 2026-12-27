@@ -5,6 +5,7 @@ import app.katari.sync.server.SyncServices
 import app.katari.sync.server.http.RequestChecks
 import app.katari.sync.server.http.group
 import app.katari.sync.server.localtitle.PictureFolderUpload
+import app.katari.sync.server.localtitle.UsedDetails
 import app.katari.sync.server.localtitle.editor.DroppedFiles
 import app.katari.sync.server.localtitle.editor.TitleChanges
 import app.katari.sync.server.localtitle.editor.TitleDraft
@@ -15,11 +16,18 @@ import app.katari.sync.server.web.page.localsource.adding.FIND_TITLES_PATH
 import app.katari.sync.server.web.page.localsource.adding.addTitlesContent
 import app.katari.sync.server.web.page.localsource.adding.respondAddTitles
 import app.katari.sync.server.web.page.localsource.editor.ARRANGE_TITLE_PATH
+import app.katari.sync.server.web.page.localsource.editor.DescriptionAnswer
+import app.katari.sync.server.web.page.localsource.editor.DescriptionLookUp
 import app.katari.sync.server.web.page.localsource.editor.LINKED_PICTURE_PATH
+import app.katari.sync.server.web.page.localsource.editor.LOOK_UP_DESCRIPTION_PATH
+import app.katari.sync.server.web.page.localsource.editor.LOOK_UP_PATH
 import app.katari.sync.server.web.page.localsource.editor.LinkedPicture
+import app.katari.sync.server.web.page.localsource.editor.LookUp
+import app.katari.sync.server.web.page.localsource.editor.LookUpAnswer
 import app.katari.sync.server.web.page.localsource.editor.SAVE_TITLE_PATH
 import app.katari.sync.server.web.page.localsource.editor.SaveAnswer
 import app.katari.sync.server.web.page.localsource.editor.TITLE_UPLOADS_PATH
+import app.katari.sync.server.web.page.localsource.editor.USED_DETAILS_PATH
 import app.katari.sync.server.web.page.localsource.editor.UploadAnswer
 import app.katari.sync.server.web.page.localsource.editor.respondTitlePage
 import app.katari.sync.server.web.page.localsource.editor.titlePageContent
@@ -96,6 +104,19 @@ internal fun Route.titleEditorRoutes(services: SyncServices) {
                 null -> call.respond(HttpStatusCode.NotFound)
                 else -> call.respondBytes(picture, type)
             }
+        }
+        services.titleLookUp?.let { lookUp ->
+            post(LOOK_UP_PATH) {
+                val asked = call.receiveJson<LookUp>(services.config.maxRequestBytes)
+                call.respondJson(LookUpAnswer(lookUp.find(asked.type, asked.words)))
+            }
+            post(LOOK_UP_DESCRIPTION_PATH) {
+                val asked = call.receiveJson<DescriptionLookUp>(services.config.maxRequestBytes)
+                call.respondJson(DescriptionAnswer(lookUp.describe(asked.type, asked.id)))
+            }
+        }
+        get(USED_DETAILS_PATH) {
+            call.respondJson(UsedDetails.of(storage { services.localTitles.list(call.signedIn.id) }))
         }
         post(SAVE_TITLE_PATH) {
             val changes = call.receiveJson<TitleChanges>(services.config.maxRequestBytes)

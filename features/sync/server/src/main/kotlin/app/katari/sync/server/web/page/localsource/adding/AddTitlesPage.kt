@@ -13,6 +13,7 @@ import app.katari.sync.server.web.page.localsource.libraryCard
 import app.katari.sync.server.web.page.localsource.localSourceDevices
 import app.katari.sync.server.web.page.localsource.respondLocalSourceView
 import app.katari.sync.server.web.page.scriptData
+import eu.kanade.tachiyomi.source.entry.EntryType
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.ButtonType
 import kotlinx.html.a
@@ -32,12 +33,15 @@ internal class AddTitlesContent(
     val profiles: List<LibraryProfile>,
     /** Whether the person can also import from the server's folder. */
     val canImport: Boolean,
+    /** What titles of each type can be looked up on; empty where the server doesn't do that. */
+    val catalogs: Map<EntryType, String>,
 )
 
 internal fun SyncServices.addTitlesContent(accountId: Long, canImport: Boolean) = AddTitlesContent(
     devices = localSourceDevices(accountId),
     profiles = storage.libraryPlaces(accountId),
     canImport = canImport,
+    catalogs = titleLookUp?.names.orEmpty(),
 )
 
 /**
@@ -89,7 +93,7 @@ internal suspend fun ApplicationCall.respondAddTitles(content: AddTitlesContent)
             ul("drafts") { id = "drafts" }
             div("unused") { id = "unused" }
         }
-        titleDetailsDialog(isNew = true)
+        titleDetailsDialog(isNew = true, content.catalogs)
         scriptData("add-data", AddTitlesData(content.profiles))
     }
 

@@ -56,7 +56,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sqldelight.sqliteDriver)
     implementation(libs.bouncycastle.prov)
-    // Pictures of local titles are got from the sites they are linked on.
+    // Pictures of local titles, and what other sites know of them, are got from there.
     implementation(libs.okhttp.core)
     // The web page shows an invite as a QR code the app's scanner reads.
     implementation(libs.zxing.core)

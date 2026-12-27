@@ -21,6 +21,8 @@ internal class TitlePageContent(
     /** The devices whose library it can be in. */
     val devices: List<LocalSourceDevice>,
     val profiles: List<LibraryProfile>,
+    /** What titles of each type can be looked up on; empty where the server doesn't do that. */
+    val catalogs: Map<EntryType, String>,
 )
 
 internal fun SyncServices.titlePageContent(accountId: Long, title: StoredLocalTitle) = TitlePageContent(
@@ -28,6 +30,7 @@ internal fun SyncServices.titlePageContent(accountId: Long, title: StoredLocalTi
     edited = editedTitle(accountId, title),
     devices = localSourceDevices(accountId),
     profiles = storage.libraryPlaces(accountId),
+    catalogs = titleLookUp?.names.orEmpty(),
 )
 
 /** What the script of the page starts from. */

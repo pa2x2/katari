@@ -138,6 +138,33 @@ h3.lbl { font-weight: 400; }
 .segments label:has(:checked) { background: var(--primary-container); color: var(--on-primary-container); }
 .segments label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: 20px; }
 
+/* What the account's titles say already, under the field it goes with */
+.labelled { position: relative; }
+.suggestions { position: absolute; left: 0; right: 0; z-index: 2; list-style: none; margin: 4px 0 0; padding: 6px 0; border-radius: 12px; background: var(--surface-container); box-shadow: 0 4px 16px rgb(0 0 0 / 30%); }
+.suggestions li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 4px 14px; cursor: pointer; }
+.suggestions li:is(:hover, [aria-selected="true"]) { background: var(--state-hover); }
+.suggestions .sub { flex: none; }
+
+/* What another site knows of the title */
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.dialog-head h2 { margin: 0; }
+.look-up-dialog { width: min(560px, calc(100vw - 32px)); }
+.look-up-dialog > .icon-button { position: absolute; top: 20px; right: 16px; }
+.look-up-search { display: flex; align-items: center; gap: 8px; }
+.look-up-search + .sub { margin: 8px 0 12px; }
+.look-up-search .search { flex-basis: 0; min-width: 0; background: var(--surface-container); }
+.found-titles { max-height: 55vh; }
+.found-titles button { display: flex; align-items: center; gap: 14px; }
+.found-titles .cover { flex: none; width: 44px; border-radius: 6px; }
+.found-titles .no-cover .ic { position: static; width: 100%; height: 100%; }
+.found-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--outline-variant); cursor: pointer; }
+.found-row > .sub:nth-child(2) { flex: none; width: 80px; }
+.found-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.found-row + .sub { margin-top: 12px; }
+.found-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; }
+.found-cover, .found-background { height: 66px; min-width: 44px; border-radius: 6px; overflow: hidden; background: var(--surface-container); }
+.found-cover img, .found-background img { display: block; height: 100%; max-width: 100%; object-fit: cover; }
+
 /* The window a picture is changed in, with every way to give one */
 .picture-dialog { width: min(720px, calc(100vw - 32px)); }
 .picture-dialog > .icon-button { position: absolute; top: 20px; right: 16px; }

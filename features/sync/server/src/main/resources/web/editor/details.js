@@ -1,7 +1,9 @@
 import { byId, show, showOption } from "../localsource/dom.js";
 import { Chips } from "./chips.js";
 import { languageName } from "./languages.js";
+import { lookUp } from "./look-up.js";
 import { changePicture, pictureAddress, showPicture } from "./picture-window.js";
+import { Suggestions } from "./suggestions.js";
 
 const TEXTS = ["author", "artist", "description"];
 const PICTURES = ["cover", "background"];
@@ -11,6 +13,7 @@ export class DetailsDialog {
   constructor({ api, signal }) {
     this.dialog = byId("details");
     this.signal = signal;
+    this.api = api;
     TEXTS.forEach((field) => byId(field).addEventListener("input", (event) => this.title.set(field, event.target.value)));
     byId("title").addEventListener("input", (event) => {
       this.showNameProblem(undefined);
@@ -29,6 +32,22 @@ export class DetailsDialog {
       alternativeTitles: new Chips(byId("alternativeTitles"), { onChange: (values) => this.title.set("alternativeTitles", values) }),
       genre: new Chips(byId("genre"), { separator: /[,;]/, onChange: (values) => this.title.set("genre", values) }),
     };
+    this.suggestions = {
+      author: new Suggestions(byId("author"), {
+        onChosen: (text) => {
+          byId("author").value = text;
+          this.title.set("author", text);
+        },
+      }),
+      genre: new Suggestions(byId("genre"), {
+        isTaken: (text) => this.lists.genre.values.includes(text),
+        onChosen: (text) => this.lists.genre.enter([text]),
+      }),
+    };
+    byId("look-up")?.addEventListener("click", async () => {
+      await lookUp(this.title, { api, catalog: this.catalog });
+      if (this.hasMore()) byId("more-details").open = true;
+    });
     byId("details-done").addEventListener("click", () => this.finish());
     this.dialog.addEventListener("cancel", (event) => {
       // What is typed as a genre is taken in as its field is left
@@ -55,11 +74,26 @@ export class DetailsDialog {
       this.dialog.addEventListener("close", closed, { signal: open.signal });
       this.signal.addEventListener("abort", closed, { signal: open.signal });
       this.showNameProblem(undefined);
+      this.takeSuggestions();
       this.draw();
       byId("more-details").open = this.hasMore();
       this.dialog.showModal();
       this.dialog.scrollTo(0, 0);
     });
+  }
+
+  async takeSuggestions() {
+    try {
+      const used = await this.api.usedDetails();
+      for (const [field, suggestions] of Object.entries(this.suggestions)) suggestions.known = used[field];
+    } catch {
+      // Everything can be written without them
+    }
+  }
+
+  /** The site that titles like this one are looked up on; undefined where the server doesn't do that. */
+  get catalog() {
+    return byId("look-up")?.dataset[(this.title.type ?? "").toLowerCase()];
   }
 
   finish() {
@@ -87,6 +121,7 @@ export class DetailsDialog {
 
   draw() {
     const { title, lists } = this;
+    if (byId("look-up")) byId("look-up").hidden = !this.catalog;
     byId("type")?.querySelectorAll("input").forEach((choice) => (choice.checked = choice.value === title.type));
     PICTURES.forEach((field) => showPicture(byId(field), pictureAddress(title, field)));
     show(byId("title"), title.name);

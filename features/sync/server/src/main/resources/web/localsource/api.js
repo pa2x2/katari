@@ -36,6 +36,21 @@ export class Api {
     return response.blob();
   }
 
+  /** The titles of `type` that go with `words`, on the site that the server asks. */
+  lookUp({ type, words }, signal) {
+    return this.post(this.paths.lookUpPath, { type, words }, signal);
+  }
+
+  /** What the title the site calls `id` is about; undefined where it doesn't say. */
+  async describe(type, id, signal) {
+    return (await this.post(this.paths.lookUpDescriptionPath, { type, id }, signal)).description;
+  }
+
+  /** What the account's titles say already, by field. */
+  usedDetails() {
+    return this.get(this.paths.usedDetailsPath);
+  }
+
   async get(path) {
     const response = await fetch(path);
     // Someone signed out is led to the page to sign in on
@@ -44,11 +59,12 @@ export class Api {
     return response.json();
   }
 
-  async post(path, body) {
+  async post(path, body, signal) {
     const response = await fetch(path, {
       method: "POST",
       headers: { ...this.headers, "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal,
     });
     this.check(response.status);
     return response.json();

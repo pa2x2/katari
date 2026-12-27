@@ -15,6 +15,7 @@ import app.katari.sync.server.web.page.localsource.textField
 import app.katari.sync.server.web.page.localsource.typeIcon
 import app.katari.sync.server.web.page.localsource.typeName
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
@@ -36,8 +37,11 @@ import kotlinx.html.span
 import kotlinx.html.summary
 import kotlinx.html.tabIndex
 
-/** What a title says about itself, filled in by `editor/details.js`. What a new one is can still be chosen. */
-internal fun FlowContent.titleDetailsDialog(isNew: Boolean) {
+/**
+ * What a title says about itself, filled in by `editor/details.js`. What a new one is can still be chosen. [catalogs] is
+ * what titles of each type can be looked up on.
+ */
+internal fun FlowContent.titleDetailsDialog(isNew: Boolean, catalogs: Map<EntryType, String>) {
     dialog("dialog details-dialog") {
         id = "details"
         attributes["aria-labelledby"] = "details-heading"
@@ -48,6 +52,15 @@ internal fun FlowContent.titleDetailsDialog(isNew: Boolean) {
                 // What is filled in already is read first
                 attributes["autofocus"] = ""
                 +"Details"
+            }
+            if (catalogs.isNotEmpty()) {
+                button(type = ButtonType.button, classes = "${ButtonStyle.Outlined.classes} with-icon") {
+                    id = "look-up"
+                    catalogs.forEach { (type, name) -> attributes["data-${type.name.lowercase()}"] = name }
+                    isHidden = true
+                    icon("search")
+                    +"Look it up"
+                }
             }
         }
         if (isNew) typeChoice()

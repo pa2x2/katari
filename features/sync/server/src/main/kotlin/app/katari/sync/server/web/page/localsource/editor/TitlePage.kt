@@ -81,7 +81,7 @@ internal suspend fun ApplicationCall.respondTitlePage(content: TitlePageContent)
         }
         chaptersCard()
         chapterPanel()
-        titleDetailsDialog(isNew = false)
+        titleDetailsDialog(isNew = false, content.catalogs)
         deleteTitleDialog(content.title, content.devices, formToken, pagePath = localTitlePath(content.title.key))
         scriptData("title-data", TitlePageData(content.edited, content.profiles))
     }
