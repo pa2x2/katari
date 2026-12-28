@@ -1135,6 +1135,7 @@
     <string name="follow_language">Follow language</string>
     <string name="time_24_hours">24-hour</string>
     <string name="time_12_hours">12-hour</string>
+    <string name="pref_opening_covers">Open covers to show what\'s next</string>
     <string name="pref_display_images_description">Show images in descriptions</string>
 
     <string name="pref_manage_notifications">Manage notifications</string>

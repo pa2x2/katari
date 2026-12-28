@@ -10,6 +10,7 @@ import app.katari.core.common.homeScreenContentTabOrder
 import app.katari.core.common.navigation.resolveHomeNavigationConfiguration
 import app.katari.core.common.resolveHomeScreenTab
 import app.katari.core.common.toHomeScreenTabs
+import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -115,6 +116,11 @@ class SettingsAppearanceScreen : SearchableSettings() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.imagesInDescription,
                     title = stringResource(MR.strings.pref_display_images_description),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.openingCovers,
+                    title = stringResource(MR.strings.pref_opening_covers),
+                    subtitle = stringResource(platformPresentation.openingCoversSummary),
                 ),
             ),
         )

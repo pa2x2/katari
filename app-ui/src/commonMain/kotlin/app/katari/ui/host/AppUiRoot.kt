@@ -2,6 +2,7 @@ package app.katari.ui.host
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -26,6 +27,7 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.presentation.util.rememberCurrentDate
 import eu.kanade.tachiyomi.ui.browse.source.fix.AppSourceFixing
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * What every composition of the app's screens is given, on every platform: what [CrashUiRoot] gives, the sync marks of
@@ -39,10 +41,11 @@ fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
     val sourceFixing = remember(graph) { AppSourceFixing(graph.webViewDestination, graph.sourcePreferencesDestination) }
     // Built once a cover is rested on, as a reader's or player's window may show none
     val coverInsides = remember(graph) { CoverInsides { graph.coverInsides.of(it) } }
+    val coversOpen by graph.uiPreferences.openingCovers.collectAsState()
     CrashUiRoot(graph) {
         CompositionLocalProvider(
             LocalSourceFixing provides sourceFixing,
-            LocalCoverInsides provides coverInsides,
+            LocalCoverInsides provides coverInsides.takeIf { coversOpen },
         ) { ProvideSettingSyncMarks(content) }
     }
 }

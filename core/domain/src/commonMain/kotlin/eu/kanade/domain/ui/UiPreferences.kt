@@ -34,6 +34,8 @@ class UiPreferences(
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
 
+    val openingCovers: Preference<Boolean> = preferenceStore.getBoolean("opening_covers", false)
+
     companion object {
         /** The light or dark choice's key, as the app names it. */
         const val THEME_MODE_KEY = "pref_theme_mode_key"

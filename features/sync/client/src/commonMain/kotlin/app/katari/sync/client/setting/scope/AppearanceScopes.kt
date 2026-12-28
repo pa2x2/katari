@@ -9,6 +9,7 @@ internal val AppearanceScopes = PreferenceScopeTable(SettingsArea.APPEARANCE) {
         "app_date_format",
         "app_time_format",
         "pref_render_images_description",
+        "opening_covers",
     )
     // Dynamic colour exists only where the system offers it. Pure black is for OLED screens and the tablet layout for
     // large ones, which a person may have more than one of.

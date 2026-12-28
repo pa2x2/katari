@@ -10,4 +10,5 @@ fun interface CoverInsides {
     suspend fun of(cover: EntryCoverModel): CoverInside?
 }
 
+/** Null while the setting for covers that open is off. */
 val LocalCoverInsides = staticCompositionLocalOf<CoverInsides?> { null }

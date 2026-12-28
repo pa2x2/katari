@@ -14,6 +14,7 @@
     <string name="download_options_failed">Couldn\'t load the options for this choice. Tap it to try again, or pick another.</string>
     <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking %s. Tap to learn more.</string>
     <string name="information_empty_category">You have no categories. Tap the plus button to create one for organizing your library.</string>
+    <string name="pref_opening_covers_summary">With a mouse or keyboard connected, rest on a title in your library to see what comes next in it.</string>
     <string name="pref_double_tap_zoom">Double tap to zoom</string>
     <string name="pref_double_tap_anim_speed">Double tap animation speed</string>
     <string name="pref_page_text_translation_overlay_summary">Translate every recognized text while translate mode is on, instead of only tapped text</string>
