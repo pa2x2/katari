@@ -28,14 +28,14 @@ internal fun AppUpdateError.message(): String = when (this) {
 }
 
 /**
- * "Version 1.13.0 · 61.6 MB", with "Pre-release" for one and [extra] last, such as the download of what the update
+ * "Version 1.13.0 · 61.6 MB", with "Nightly" for one and [extra] last, such as the download of what the update
  * brings along.
  */
 @Composable
 internal fun AvailableUpdate.summary(extra: String?): String = listOfNotNull(
     stringResource(MR.strings.app_update_version, version),
     shortFileSize(asset.size),
-    stringResource(MR.strings.app_update_channel_prerelease).takeIf { prerelease },
+    stringResource(MR.strings.app_update_channel_nightly).takeIf { prerelease },
     extra,
 ).joinToString(" · ")
 

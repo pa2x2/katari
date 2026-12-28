@@ -20,6 +20,11 @@ object FirebaseReleasePushBindings {
     @ElementsIntoSet
     fun releasePush(application: Application, @BasePreferenceStore store: PreferenceStore): Set<ReleasePush> {
         if (FirebaseOptions.fromResource(application) == null) return emptySet()
-        return setOf(FirebaseReleasePush(store.getBoolean(Preference.appStateKey("release_push_registered"), false)))
+        return setOf(
+            FirebaseReleasePush(
+                registered = store.getBoolean(Preference.appStateKey("release_push_registered"), false),
+                followsNightlies = store.getBoolean(Preference.appStateKey("release_push_follows_nightlies"), false),
+            ),
+        )
     }
 }

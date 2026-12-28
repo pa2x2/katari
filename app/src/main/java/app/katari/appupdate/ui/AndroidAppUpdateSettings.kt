@@ -16,6 +16,7 @@ class AndroidAppUpdateSettings(
     private val preferences: AppUpdatePreferences,
     private val releaseNotification: ReleaseNotification,
 ) : AppUpdateSettings {
+    @Composable
     override fun aboutRows(): List<@Composable () -> Unit> =
         if (AppUpdateBuild.isSupported) {
             appUpdateAboutRows(
