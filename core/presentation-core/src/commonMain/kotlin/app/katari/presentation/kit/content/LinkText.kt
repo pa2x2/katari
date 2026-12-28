@@ -3,7 +3,6 @@ package app.katari.presentation.kit.content
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
@@ -23,9 +22,8 @@ fun LinkText(
         modifier = modifier
             .then(
                 if (onClick != null) {
-                    Modifier
-                        .clip(KatariTheme.shapes.small)
-                        .pressable(shape = KatariTheme.shapes.small, role = Role.Button, onClick = onClick)
+                    // A ripple's focus frame lies inside the edge, over the first and last letter
+                    Modifier.pressable(ripple = false, role = Role.Button, onClick = onClick)
                 } else {
                     Modifier
                 },
