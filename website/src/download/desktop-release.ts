@@ -8,7 +8,7 @@ import { offeredRelease } from "./published-releases.ts";
 import type { ReleaseFile } from "./release-format.ts";
 
 export interface DesktopRelease {
-  /** Such as `0.1.0-alpha.1`. */
+  /** Such as `1.13.0`. */
   version: string;
   publishedAt: Date;
   /** The release's page on GitHub, with its notes. */

@@ -55,6 +55,7 @@
 - **Downloads:** A chapter you retry no longer gets stuck in the queue while another source downloads.
 - **Browse:** Details you remove from a *Local source* title no longer stay on its page.
 - **Appearance:** The drawings of the display modes no longer blend into their background in some themes.
+- **App:** The notes of an update cover every version since yours, even when yours is several weeks old.
 
 ## [3.16.0] - 2026-12-27
 
