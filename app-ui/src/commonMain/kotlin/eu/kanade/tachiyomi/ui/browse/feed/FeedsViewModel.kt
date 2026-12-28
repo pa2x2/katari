@@ -89,7 +89,6 @@ class FeedsViewModel(
     /** The tab's use, which the feeds it shows wait on before following another device. */
     val use = FeedUse()
 
-    /** The visits to the tab, by which the feeds it shows load what is new. */
     val visits = FeedVisits()
 
     // The feed another device picked, shown once the person leaves the tab's feeds alone.

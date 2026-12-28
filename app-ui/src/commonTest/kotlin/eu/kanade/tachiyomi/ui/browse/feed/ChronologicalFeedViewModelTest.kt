@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,6 +66,45 @@ class ChronologicalFeedViewModelTest {
             visits.arrived()
             advanceUntilIdle()
             pagingSource.loadKeys.size shouldBe 2
+        } finally {
+            viewModels.clear()
+        }
+    }
+
+    @Test
+    fun `a visit begun while older items load still brings what is new`() = feedTest { viewModels ->
+        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson))
+        val olderItems = CompletableDeferred<Unit>()
+        val pagingSource = RecordingPagingSource(
+            pages = mapOf(
+                null to pageResult(listOf(manga(1)), nextKey = 2L),
+                2L to pageResult(listOf(manga(2)), nextKey = null),
+            ),
+            beforeLoad = { key -> if (key == 2L) olderItems.await() },
+        )
+        val visits = FeedVisits()
+        val viewModel = viewModels.fakeFeedViewModel(
+            feedId = FEED_ID,
+            browseFeedService = browseFeedService,
+            workerDispatcher = Dispatchers.Main,
+            itemsById = listOf(manga(1), manga(2)).associateBy { it.id },
+            pagingSourceFactory = { pagingSource },
+            visits = visits.current,
+        )
+
+        try {
+            visits.arrived()
+            advanceUntilIdle()
+            viewModel.loadMore()
+            advanceUntilIdle()
+            visits.left()
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys shouldBe listOf(null, 2L)
+
+            olderItems.complete(Unit)
+            advanceUntilIdle()
+            pagingSource.loadKeys shouldBe listOf(null, 2L, null)
         } finally {
             viewModels.clear()
         }

@@ -106,7 +106,7 @@ class FeedViewModel<T : Any> internal constructor(
     init {
         viewModelScope.launch(workerDispatcher) {
             // A feed can be composed without being visited, as its tab fades out
-            val firstVisit = visits.filterNotNull().first()
+            val _ = visits.filterNotNull().first()
             val stored = browseFeedService.feedStateSnapshot(feedId)
             val timeline = browseFeedService.timelineSnapshot(feedId).copy(newItems = stored.newItems)
             currentSavedAnchor = SourceFeedAnchor.fromItem(stored.position?.ref, stored.scrollOffset)
@@ -140,19 +140,24 @@ class FeedViewModel<T : Any> internal constructor(
                 }
             }
 
-            visits.filterNotNull().collect { visit ->
-                if (visit == firstVisit && followsElsewhere) return@collect
-                launchLoad {
-                    if (visit == firstVisit && filter.leavesOutAny) {
-                        normalizeTimeline()
-                    }
+            var opening = true
+            visits.filterNotNull().collect {
+                val justOpened = opening
+                opening = false
+                if (justOpened && followsElsewhere) return@collect
+                // Waits for a load still under way from the visit before, such as older items on a slow source. In a job
+                // of its own, as a source can cancel its load.
+                launch {
+                    loadLock.withLock {
+                        if (justOpened && filter.leavesOutAny) normalizeTimeline()
 
-                    // A chronological feed keeps the reader's place while new items arrive above it; any other feed
-                    // would lose it, so only an empty one loads unasked.
-                    if (chronological || state.value.itemRefs.isEmpty()) {
-                        refreshInternal(reportsNothingNew = false)
+                        // A chronological feed keeps the reader's place while new items arrive above it; any other feed
+                        // would lose it, so only an empty one loads unasked.
+                        if (chronological || state.value.itemRefs.isEmpty()) {
+                            refreshInternal(reportsNothingNew = false)
+                        }
                     }
-                }
+                }.join()
             }
         }
     }

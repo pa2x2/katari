@@ -62,12 +62,16 @@ class HomeNavigationState internal constructor(
         }
 
     /**
-     * The tab [profileId] has on top; null while another screen covers it, and until home has picked the profile's tab
-     * after a switch.
+     * Whether the person is at [profileId]'s [tab] rather than at another tab or page. Null while a screen opened from
+     * one of them covers it, and until home has picked the profile's tab after a switch.
      */
-    internal fun openTab(profileId: Long?, navigator: Navigator): HomeScreenTabs? {
+    internal fun isAt(tab: HomeScreenTabs, profileId: Long?, navigator: Navigator): Boolean? {
         val top = navigator.lastItem
-        return top.shownTab().takeUnless { top is HomeScreen && selectedTabProfileId != profileId }
+        return when {
+            !isPage(top) -> null
+            top is HomeScreen && selectedTabProfileId != profileId -> null
+            else -> top.shownTab() == tab
+        }
     }
 
     /** Whether [tab] itself is on top, rather than under another screen. */

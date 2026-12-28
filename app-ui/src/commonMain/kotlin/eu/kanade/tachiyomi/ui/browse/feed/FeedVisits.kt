@@ -13,7 +13,6 @@ import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.tachiyomi.ui.home.navigation.LocalHomeNavigation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.dropWhile
 
 /**
  * The person's visits to the Feeds tab, by which its feeds know when to load what is new: once a visit. A visit goes on
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.dropWhile
  */
 class FeedVisits {
     private var count = 0
+    private var appLeft = false
 
     /** Tells the visit under way from the ones before it; null while the tab isn't visited. */
     val current: StateFlow<Int?>
@@ -36,6 +36,19 @@ class FeedVisits {
     fun left() {
         current.value = null
     }
+
+    // Kept here, as Android can recreate the screen on the way back into the app, such as after a colour scheme change
+    @Synchronized
+    fun appLeft() {
+        appLeft = true
+    }
+
+    /** The app is in view, and [atTab] when it shows the tab itself, which is a new visit if the person had left. */
+    @Synchronized
+    fun appInView(atTab: Boolean) {
+        if (appLeft && atTab) current.value = ++count
+        appLeft = false
+    }
 }
 
 /** Tells [visits] when the Feeds tab, whose feeds are [profileId]'s, is opened and left. */
@@ -45,27 +58,32 @@ internal fun ReportsFeedVisits(visits: FeedVisits, navigator: Navigator, profile
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val graph = LocalAppUiGraph.current
     val presence = remember { graph.appPresence }
-    // By the tab that is on top, not by this being composed: a tab being left stays composed while it fades out
+    // By where the person is, not by this being composed: a tab being left stays composed while it fades out, and
+    // Android recreates the screen of one that isn't
     LaunchedEffect(visits, navigator, homeNavigation, profileId) {
-        snapshotFlow { homeNavigation.openTab(profileId, navigator) }.collect { tab ->
-            when (tab) {
-                HomeScreenTabs.Feeds -> visits.arrived()
+        snapshotFlow { homeNavigation.isAt(HomeScreenTabs.Feeds, profileId, navigator) }.collect { atFeeds ->
+            when (atFeeds) {
+                true -> visits.arrived()
+                false -> visits.left()
                 null -> Unit
-                else -> visits.left()
-            }
-        }
-    }
-    LaunchedEffect(visits, navigator, homeNavigation, presence, profileId) {
-        presence.isAway.dropWhile { away -> !away }.collect { away ->
-            // On Android a chapter opens in an activity over this one; back in the app at the chapter, this isn't started
-            val inView = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-            if (!away && inView && homeNavigation.openTab(profileId, navigator) == HomeScreenTabs.Feeds) {
-                visits.left()
-                visits.arrived()
             }
         }
     }
     DisposableEffect(visits, navigator, homeNavigation, profileId) {
-        onDispose { if (homeNavigation.openTab(profileId, navigator) != null) visits.left() }
+        onDispose { if (homeNavigation.isAt(HomeScreenTabs.Feeds, profileId, navigator) == false) visits.left() }
+    }
+    LaunchedEffect(visits, navigator, homeNavigation, presence, profileId) {
+        presence.isAway.collect { away ->
+            if (away) {
+                visits.appLeft()
+            } else {
+                // On Android a chapter opens in an activity over this one; back in the app at the chapter, this isn't
+                // started
+                val inView = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                visits.appInView(
+                    atTab = inView && homeNavigation.isAt(HomeScreenTabs.Feeds, profileId, navigator) == true,
+                )
+            }
+        }
     }
 }
