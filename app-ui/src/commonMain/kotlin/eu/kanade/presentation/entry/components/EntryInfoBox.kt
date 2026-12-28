@@ -112,6 +112,7 @@ private fun HeaderCover(entry: Entry, onClick: () -> Unit) {
             .data(entry)
             .crossfade(true)
             .build(),
+        title = entry.displayTitle,
         contentDescription = stringResource(MR.strings.manga_cover),
         onClick = onClick,
     )

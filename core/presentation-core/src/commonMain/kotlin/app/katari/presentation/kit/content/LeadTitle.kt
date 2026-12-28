@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -31,16 +32,20 @@ fun LeadTitle(text: String, modifier: Modifier = Modifier, onCut: (Boolean) -> U
         maxLines = MAX_LINES,
         onTextLayout = { onCut(it.hasVisualOverflow) },
         autoSize = LeadTitleSizes,
-        style = MaterialTheme.typography.headlineLarge.copy(
-            fontWeight = FontWeight.Black,
-            letterSpacing = HEAVY_LETTER_SPACING,
-            lineHeight = LINE_HEIGHT,
-            // Together they hyphenate only a word wider than the line
-            hyphens = Hyphens.Auto,
-            lineBreak = LineBreak.Simple,
-        ),
+        style = heavyTitleStyle(),
     )
 }
+
+/** The type a work's name is set in where it stands for the work. The size is the caller's. */
+@Composable
+internal fun heavyTitleStyle(): TextStyle = MaterialTheme.typography.headlineLarge.copy(
+    fontWeight = FontWeight.Black,
+    letterSpacing = HEAVY_LETTER_SPACING,
+    lineHeight = HEAVY_LINE_HEIGHT.em,
+    // Together they hyphenate only a word wider than the line
+    hyphens = Hyphens.Auto,
+    lineBreak = LineBreak.Simple,
+)
 
 /** The largest size that keeps the title within [LINES_WANTED] with its words whole, or the smallest there is. */
 private data object LeadTitleSizes : TextAutoSize {
@@ -56,4 +61,5 @@ private data object LeadTitleSizes : TextAutoSize {
 private const val LINES_WANTED = 4
 private const val MAX_LINES = 6
 
-private val LINE_HEIGHT = 1.12.em
+/** In shares of the letters' size. */
+internal const val HEAVY_LINE_HEIGHT = 1.12f

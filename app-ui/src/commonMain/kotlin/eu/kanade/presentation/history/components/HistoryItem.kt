@@ -53,6 +53,7 @@ fun HistoryListItem(
             EntryCover.Book(
                 modifier = Modifier.fillMaxSize(),
                 data = item.visibleCoverData,
+                title = item.visibleTitle,
                 contentDescription = item.visibleTitle,
                 frame = CoverFrame.Thumbnail,
                 onClick = onClickCover,

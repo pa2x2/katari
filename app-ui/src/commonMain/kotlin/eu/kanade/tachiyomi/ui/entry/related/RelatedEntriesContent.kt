@@ -200,6 +200,7 @@ internal fun RelatedEntryRow(
         cover = {
             sourceItemOrientation.toGridCoverType()(
                 data = entry.coverData(),
+                title = entry.displayTitle,
                 modifier = Modifier.fillMaxSize().alpha(entry.coverAlpha()),
                 frame = CoverFrame.Thumbnail,
             )

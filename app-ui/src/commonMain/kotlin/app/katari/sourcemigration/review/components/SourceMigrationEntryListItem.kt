@@ -36,7 +36,7 @@ internal fun SourceMigrationEntryListItem(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     CoverRow(
-        cover = { SourceMigrationEntryCover(cover) },
+        cover = { SourceMigrationEntryCover(cover, title) },
         modifier = modifier,
         onClick = onClick?.takeIf { enabled },
         trailing = trailingContent,
@@ -47,9 +47,10 @@ internal fun SourceMigrationEntryListItem(
 
 /** A migration entry's cover, filling the slot it is given. */
 @Composable
-internal fun SourceMigrationEntryCover(cover: DomainEntryCover?) {
+internal fun SourceMigrationEntryCover(cover: DomainEntryCover?, title: String) {
     EntryCover.Book(
         data = cover,
+        title = title,
         modifier = Modifier.fillMaxSize(),
         frame = CoverFrame.Thumbnail,
     )

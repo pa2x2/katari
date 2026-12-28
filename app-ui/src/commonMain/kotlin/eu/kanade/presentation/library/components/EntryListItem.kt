@@ -45,6 +45,7 @@ fun EntryListItem(
                     .fillMaxSize()
                     .alpha(coverAlpha),
                 data = coverData,
+                title = title,
                 frame = CoverFrame.Thumbnail,
             )
         },

@@ -116,6 +116,13 @@ private fun OpeningTitle(entry: Entry, coverModifier: Modifier) {
     LoadingSubject(
         title = entry.displayTitle,
         caption = entryByline(entry),
-        picture = { modifier -> coverType(data = entry, modifier = modifier.then(coverModifier), raised = true) },
+        picture = { modifier ->
+            coverType(
+                data = entry,
+                title = entry.displayTitle,
+                modifier = modifier.then(coverModifier),
+                raised = true,
+            )
+        },
     )
 }

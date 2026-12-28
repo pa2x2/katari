@@ -29,6 +29,7 @@ fun UpcomingItem(
         cover = {
             EntryCover.Book(
                 modifier = Modifier.fillMaxSize(),
+                title = upcoming.title,
                 frame = CoverFrame.Thumbnail,
                 data = DomainEntryCover(
                     entryId = upcoming.entry.id,

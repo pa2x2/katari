@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
@@ -75,7 +76,9 @@ internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>, modifier: Modifi
                             translationX = -(travelled % loop.value).dp.toPx()
                         },
                 ) {
-                    repeat(copies) { rowCovers.forEach { RecapCover(it, width = COVER_WIDTH) } }
+                    repeat(copies) {
+                        rowCovers.forEach { RecapCover(it, width = COVER_WIDTH, lettering = CoverLettering.Title()) }
+                    }
                 }
             }
         }

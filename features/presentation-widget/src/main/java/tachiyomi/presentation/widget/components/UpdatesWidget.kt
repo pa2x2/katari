@@ -1,7 +1,6 @@
 package tachiyomi.presentation.widget.components
 
 import android.content.Intent
-import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.glance.GlanceModifier
@@ -29,12 +28,13 @@ import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 import tachiyomi.presentation.widget.R
+import tachiyomi.presentation.widget.UpdatedEntry
 import tachiyomi.presentation.widget.WidgetMetrics
 import tachiyomi.presentation.widget.util.calculateRowAndColumnCount
 
 @Composable
 fun UpdatesWidget(
-    data: List<Pair<Long, Bitmap?>>?,
+    data: List<UpdatedEntry>?,
     contentColor: ColorProvider,
     topPadding: Dp,
     bottomPadding: Dp,
@@ -82,7 +82,7 @@ fun UpdatesWidget(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            coverRow.forEach { (mangaId, cover) ->
+                            coverRow.forEach { entry ->
                                 Box(
                                     modifier = GlanceModifier
                                         .padding(horizontal = WidgetMetrics.coverGap),
@@ -93,15 +93,17 @@ fun UpdatesWidget(
                                         Class.forName(Constants.MAIN_ACTIVITY),
                                     ).apply {
                                         action = Constants.SHORTCUT_MANGA
-                                        putExtra(Constants.ENTRY_EXTRA, mangaId)
+                                        putExtra(Constants.ENTRY_EXTRA, entry.id)
                                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
                                         // https://issuetracker.google.com/issues/238793260
-                                        addCategory(mangaId.toString())
+                                        addCategory(entry.id.toString())
                                     }
                                     UpdatesEntryCover(
-                                        cover = cover,
+                                        cover = entry.cover,
+                                        title = entry.title,
+                                        contentColor = contentColor,
                                         modifier = GlanceModifier.clickable(actionStartActivity(intent)),
                                     )
                                 }

@@ -118,6 +118,7 @@ private fun MergeTargetRow(
             EntryCover.Book(
                 modifier = Modifier.fillMaxSize(),
                 data = entry.coverData,
+                title = entry.title,
                 frame = CoverFrame.Thumbnail,
             )
         },

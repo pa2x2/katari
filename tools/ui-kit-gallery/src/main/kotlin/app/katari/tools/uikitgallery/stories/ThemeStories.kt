@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,6 +15,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
@@ -61,6 +63,11 @@ private fun ThemeSample() {
         SideBySide {
             FloatingActionButton("Start", MaterialSymbols.RoundedFilled.PlayArrow, {})
             FloatingActionButton("Resume · Ch. 6", MaterialSymbols.RoundedFilled.PlayArrow, {}, progress = 0.5f)
+        }
+        SideBySide {
+            val width = Modifier.width(KatariTheme.sizes.artworkLarge * 1.5f)
+            TitleCover("Twenty Years After", width, CoverLettering.Title())
+            TitleCover("Twenty Years After", width, CoverLettering.Initial)
         }
         Column {
             RowGroupItem(RowGroupPosition.First) { SettingsRow("Row in a card", subtitle = "Its second line") }

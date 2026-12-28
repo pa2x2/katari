@@ -71,7 +71,12 @@ internal fun StatisticsTopTitleRow(
     if (inRowGroup) {
         CoverRow(
             cover = {
-                EntryCover.Book(data = cover, modifier = Modifier.fillMaxSize(), frame = CoverFrame.Thumbnail)
+                EntryCover.Book(
+                    data = cover,
+                    title = title,
+                    modifier = Modifier.fillMaxSize(),
+                    frame = CoverFrame.Thumbnail,
+                )
             },
             onClick = onClick,
             leading = if (rank != null) rankText else null,
@@ -92,6 +97,7 @@ internal fun StatisticsTopTitleRow(
         rankText()
         EntryCover.Book(
             data = cover,
+            title = title,
             modifier = Modifier.width(StatisticsMetrics.rankedCoverWidth * entryCoverScale()),
             frame = CoverFrame.Thumbnail,
         )

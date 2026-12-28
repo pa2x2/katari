@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
@@ -41,7 +42,7 @@ internal fun ColumnScope.RecapFinishedPage(page: StatisticsRecapPage.Finished) {
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
             modifier = Modifier.recapReveal(row + 2),
         ) {
-            titles.forEach { RecapCover(it, width = StoryMetrics.coverGrid) }
+            titles.forEach { RecapCover(it, width = StoryMetrics.coverGrid, lettering = CoverLettering.Title()) }
         }
     }
     Spacer(Modifier.weight(1f))

@@ -65,7 +65,8 @@ private fun drawDots(area: IntSize, spacing: Float, dots: DotSize): ImageBitmap 
 /** The size, in shares of the dots' spacing, at which a dot fills its place to the corners. */
 internal const val TOUCHING_DOTS = 0.71f
 
-private val DotSpacing = 5.dp
+/** How far apart printer's dots are. */
+internal val DotSpacing = 5.dp
 
 // In pixels. A smaller dot is only a grey smudge
 private const val SMALLEST_RADIUS = 0.4f

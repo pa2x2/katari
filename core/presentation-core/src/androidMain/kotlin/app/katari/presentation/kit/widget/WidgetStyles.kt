@@ -2,6 +2,7 @@ package app.katari.presentation.kit.widget
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
+import androidx.glance.text.FontWeight
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
@@ -22,4 +23,11 @@ fun widgetNoteStyle(color: ColorProvider): TextStyle = TextStyle(
     color = color,
     fontSize = 12.sp,
     textAlign = TextAlign.Center,
+)
+
+/** The letter on the cover of an entry that has none, in [color]. */
+fun widgetTitleCoverStyle(color: ColorProvider): TextStyle = TextStyle(
+    color = color,
+    fontSize = 28.sp,
+    fontWeight = FontWeight.Bold,
 )

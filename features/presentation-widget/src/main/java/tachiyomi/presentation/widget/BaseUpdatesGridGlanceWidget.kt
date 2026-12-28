@@ -1,7 +1,6 @@
 package tachiyomi.presentation.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -102,7 +101,7 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
         context: Context,
         rowCount: Int,
         columnCount: Int,
-    ): List<Pair<Long, Bitmap?>> {
+    ): List<UpdatedEntry> {
         // Resize to cover size
         val widthPx = WidgetMetrics.coverWidth.value.toInt().dpToPx
         val heightPx = WidgetMetrics.coverHeight.value.toInt().dpToPx
@@ -130,7 +129,7 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
                         .image
                         ?.asDrawable(context.resources)
                         ?.toBitmap()
-                    Pair(updatesView.entryId, bitmap)
+                    UpdatedEntry(updatesView.entryId, updatesView.entryTitle, bitmap)
                 }
         }
     }
