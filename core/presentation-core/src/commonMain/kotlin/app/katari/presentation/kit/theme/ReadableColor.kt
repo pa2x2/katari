@@ -60,10 +60,10 @@ private const val UNREACHABLE_TONE = -1.0
 private const val SEE_THROUGH_STEP_ALPHA = 0.2f
 
 /**
- * This colour at [tone] (0 black, 100 white) with its hue still showing: a pale colour, such as a light theme's
- * containers, turns grey when it is only darkened. A grey stays grey.
+ * This colour at [tone] (0 black, 100 white, its own if left out) with its hue still showing: a pale colour, such as a
+ * light theme's containers, turns grey when it is only darkened. A grey stays grey.
  */
-internal fun Color.vividAt(tone: Double): Color {
+internal fun Color.vividAt(tone: Double = toHct().tone): Color {
     val hct = toHct()
     val chroma = if (hct.chroma < MIN_HUED_CHROMA) {
         hct.chroma
