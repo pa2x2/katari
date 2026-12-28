@@ -1,15 +1,14 @@
 package eu.kanade.presentation.entry.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
 import app.katari.entry.ui.cover.EntryCover
 import app.katari.entry.ui.cover.toGridCoverType
@@ -42,7 +41,10 @@ internal fun EntryInfoBox(
     }
 }
 
-/** An entry's cover with its header [text] beside it. */
+/**
+ * An entry's cover with its header [text] beside it, or under it where too little room is left beside, as at large text
+ * sizes.
+ */
 @Composable
 internal fun EntryCoverBesideText(
     entry: Entry,
@@ -52,15 +54,32 @@ internal fun EntryCoverBesideText(
     text: @Composable () -> Unit,
 ) {
     val spacing = KatariTheme.spacing
-    Row(
+    Layout(
+        contents = listOf({ HeaderCover(entry, onClick = onCoverClick) }, text),
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = spacing.contentInset, top = topPadding, end = spacing.contentInset),
-        horizontalArrangement = Arrangement.spacedBy(spacing.l),
-        verticalAlignment = verticalAlignment,
-    ) {
-        HeaderCover(entry, onClick = onCoverClick)
-        text()
+    ) { (covers, texts), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val cover = covers.single().measure(loose)
+        val textStart = cover.width + spacing.l.roundToPx()
+        val beside = constraints.maxWidth - textStart >= headerTextMinWidth()
+        val heading = texts.single().measure(
+            if (beside) loose.copy(maxWidth = constraints.maxWidth - textStart) else loose,
+        )
+        if (beside) {
+            val height = maxOf(cover.height, heading.height)
+            layout(constraints.maxWidth, height) {
+                cover.placeRelative(0, verticalAlignment.align(cover.height, height))
+                heading.placeRelative(textStart, verticalAlignment.align(heading.height, height))
+            }
+        } else {
+            val textTop = cover.height + spacing.m.roundToPx()
+            layout(constraints.maxWidth, textTop + heading.height) {
+                cover.placeRelative(0, 0)
+                heading.placeRelative(0, textTop)
+            }
+        }
     }
 }
 

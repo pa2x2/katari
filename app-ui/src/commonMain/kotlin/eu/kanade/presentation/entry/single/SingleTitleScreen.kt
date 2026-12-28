@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -88,6 +89,7 @@ internal fun SingleTitleScreen(
     val progress = chapter?.let { state.childProgressLabels[it.id] }
     val scrollState = rememberScrollState()
     var headerHeight by remember { mutableIntStateOf(0) }
+    var titleCut by remember { mutableStateOf(false) }
     val shownPages = pages?.takeIf { it.hasContent }
     val shownRelated = relatedEntries?.takeIf { it.hasContent }
     val twoPanes = currentWindowLayout().usesTwoPanes && (shownPages != null || shownRelated != null)
@@ -172,6 +174,7 @@ internal fun SingleTitleScreen(
                     onSourceClicked = onSourceClicked,
                     onOtherNamesClicked = onOtherNamesClicked,
                     onSearch = onSearch,
+                    onTitleCut = { titleCut = it },
                     onStartOver = onStartOver,
                     modifier = Modifier.onSizeChanged { headerHeight = it.height },
                 )
@@ -190,6 +193,7 @@ internal fun SingleTitleScreen(
                 )
                 EntryAbout(
                     entry = entry,
+                    titleCut = titleCut,
                     activity = activity,
                     onSearch = onTagSearch,
                     onCopy = onCopyTagToClipboard,

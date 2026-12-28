@@ -68,6 +68,7 @@ internal fun SingleTitleHeader(
     onSourceClicked: () -> Unit,
     onOtherNamesClicked: () -> Unit,
     onSearch: (String) -> Unit,
+    onTitleCut: (Boolean) -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,6 +87,7 @@ internal fun SingleTitleHeader(
             onSourceClick = onSourceClicked,
             onOtherNamesClick = onOtherNamesClicked,
             onSearch = onSearch,
+            onTitleCut = onTitleCut,
             modifier = textModifier,
         )
     }
