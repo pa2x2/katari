@@ -1,6 +1,7 @@
 package app.katari.desktop.presence
 
 import app.katari.desktop.window.MainWindowVisibility
+import app.katari.ui.host.AppPresence
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -10,18 +11,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * Whether the user has left the app, which starts the clock of a profile's "Lock when idle", as Android's app going to
- * the background does: the main window is minimized or hidden in the tray while no picture-in-picture window is open,
- * or the screen is locked. A window that is only covered by others still counts as in view, since a desktop doesn't
- * tell.
+ * The person has left the app, as when Android's goes to the background, while the main window is minimized or hidden
+ * in the tray and no picture-in-picture window is open, or while the screen is locked. A window that is only covered
+ * by others still counts as in view, since a desktop doesn't tell.
  */
 @SingleIn(AppScope::class)
 @Inject
-class AppPresence(screenLock: ScreenLock, mainWindow: MainWindowVisibility) {
+class DesktopAppPresence(screenLock: ScreenLock, mainWindow: MainWindowVisibility) : AppPresence {
     private val mainWindowMinimized = MutableStateFlow(false)
     private val pictureInPictureOpen = MutableStateFlow(false)
 
-    val isAway: Flow<Boolean> = combine(
+    override val isAway: Flow<Boolean> = combine(
         mainWindowMinimized,
         mainWindow.isHidden,
         pictureInPictureOpen,

@@ -18,6 +18,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -70,6 +72,7 @@ internal fun ViewModelStore.fakeFeedViewModel(
     pagingSourceFactory: () -> RecordingPagingSource<FakeItem> = { RecordingPagingSource(emptyMap()) },
     use: FeedUse = FeedUse(),
     hideInLibraryItems: Boolean = true,
+    visits: StateFlow<Int?> = MutableStateFlow(1),
 ) = createViewModel {
     val source = FakeFeedItemSource(itemsById, pagingSourceFactory)
     FeedViewModel(
@@ -86,6 +89,7 @@ internal fun ViewModelStore.fakeFeedViewModel(
             listing = source,
         ),
         use = use,
+        visits = visits,
         workerDispatcher = workerDispatcher,
     )
 }

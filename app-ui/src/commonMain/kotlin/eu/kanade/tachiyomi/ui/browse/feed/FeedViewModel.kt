@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -43,6 +45,8 @@ class FeedViewModel<T : Any> internal constructor(
     private val pages: FeedPages<T>,
     /** The tab's use, which holds back positions other devices move to while the person is using the feeds. */
     private val use: FeedUse,
+    /** The tab's visits ([FeedVisits.current]), each of which loads what is new. */
+    private val visits: StateFlow<Int?>,
     private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -101,6 +105,8 @@ class FeedViewModel<T : Any> internal constructor(
 
     init {
         viewModelScope.launch(workerDispatcher) {
+            // A feed can be composed without being visited, as its tab fades out
+            val firstVisit = visits.filterNotNull().first()
             val stored = browseFeedService.feedStateSnapshot(feedId)
             val timeline = browseFeedService.timelineSnapshot(feedId).copy(newItems = stored.newItems)
             currentSavedAnchor = SourceFeedAnchor.fromItem(stored.position?.ref, stored.scrollOffset)
@@ -134,9 +140,10 @@ class FeedViewModel<T : Any> internal constructor(
                 }
             }
 
-            if (!followsElsewhere) {
+            visits.filterNotNull().collect { visit ->
+                if (visit == firstVisit && followsElsewhere) return@collect
                 launchLoad {
-                    if (filter.leavesOutAny) {
+                    if (visit == firstVisit && filter.leavesOutAny) {
                         normalizeTimeline()
                     }
 

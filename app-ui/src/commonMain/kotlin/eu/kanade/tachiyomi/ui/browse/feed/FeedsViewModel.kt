@@ -89,6 +89,9 @@ class FeedsViewModel(
     /** The tab's use, which the feeds it shows wait on before following another device. */
     val use = FeedUse()
 
+    /** The visits to the tab, by which the feeds it shows load what is new. */
+    val visits = FeedVisits()
+
     // The feed another device picked, shown once the person leaves the tab's feeds alone.
     private var pickedElsewhere: Job? = null
 
@@ -114,6 +117,8 @@ class FeedsViewModel(
             ).collectLatest { observedState ->
                 val shown = state.value.selectedFeedId
                 savedPick = observedState.selectedFeedId
+                // The other profile's feeds are visited once its home shows this tab, which may open on another
+                if (observedState.profileId != state.value.profileId) visits.left()
                 val here = pickedHere?.takeIf {
                     it.replaced == observedState.selectedFeedId && it.profileId == observedState.profileId
                 }

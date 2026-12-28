@@ -21,6 +21,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.jupiter.api.Test
@@ -80,6 +81,7 @@ class SourceFeedPagesTest {
             source = RefItems,
             pages = SourceFeedPages(load = feed::page),
             use = FeedUse(),
+            visits = MutableStateFlow(1),
             workerDispatcher = Dispatchers.Main,
         )
     }

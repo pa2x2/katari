@@ -19,7 +19,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.DialogProperties
-import app.katari.desktop.presence.AppPresence
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Visibility
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
@@ -30,6 +29,7 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.SecureTextField
 import app.katari.presentation.kit.list.InfoRow
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.ui.host.AppPresence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.i18n.*

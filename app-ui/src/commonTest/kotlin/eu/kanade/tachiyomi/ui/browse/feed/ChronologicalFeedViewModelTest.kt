@@ -33,6 +33,44 @@ import tachiyomi.core.common.preference.FakePreferenceStore
 class ChronologicalFeedViewModelTest {
 
     @Test
+    fun `a feed loads what is new at each visit and not while its tab is not visited`() = feedTest { viewModels ->
+        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson))
+        val pagingSource = RecordingPagingSource(pages = mapOf(null to pageResult(listOf(manga(1)), nextKey = null)))
+        val visits = FeedVisits()
+        val _ = viewModels.fakeFeedViewModel(
+            feedId = FEED_ID,
+            browseFeedService = browseFeedService,
+            workerDispatcher = Dispatchers.Main,
+            itemsById = mapOf(1L to manga(1)),
+            pagingSourceFactory = { pagingSource },
+            visits = visits.current,
+        )
+
+        try {
+            // Composed in a tab that fades out, as while a profile switch opens the library
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 0
+
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 1
+
+            // Back from a series opened from the feed
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 1
+
+            visits.left()
+            advanceUntilIdle()
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 2
+        } finally {
+            viewModels.clear()
+        }
+    }
+
+    @Test
     fun `init cleans saved favorites while preserving surviving anchor`() = feedTest { viewModels ->
         val preferences = SourcePreferences(FakePreferenceStore(), testJson)
         preferences.hideInLibraryItems.set(true)
