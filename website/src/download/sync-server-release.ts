@@ -5,7 +5,7 @@
 import { offeredRelease } from "./published-releases.ts";
 
 export interface SyncServerRelease {
-  /** Such as `1.0.0-beta.1`. */
+  /** Such as `1.6.0`. */
   version: string;
   publishedAt: Date;
   /** The release's page on GitHub, with its notes. */
@@ -14,7 +14,7 @@ export interface SyncServerRelease {
 
 const TAG_PREFIX = "sync-server-v";
 
-/** The tag that sync-server-image.yml moves to each published release, so commands naming it stay current. */
+/** The tag that sync-server-image.yml moves to the newest stable release, so commands naming it stay current. */
 export const SYNC_SERVER_IMAGE = "ghcr.io/pa2x2/katari-sync-server:latest";
 
 /** Starts the server with its data in a named volume, as the docs and the download page show it. */

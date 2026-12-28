@@ -1,9 +1,10 @@
 /**
- * The Android app's newest published release, read from GitHub while the site builds, so the download buttons link the
- * APKs themselves. The site workflow runs again when a release is published, which keeps these links current.
+ * The Android app's release the site offers (see offeredRelease), read from GitHub while the site builds, so the
+ * download buttons link the APKs themselves. The site workflow runs again when a release is published, which keeps these
+ * links current.
  */
 import type { GitHubAsset } from "./github.ts";
-import { publishedReleases } from "./published-releases.ts";
+import { offeredRelease } from "./published-releases.ts";
 import type { ReleaseFile } from "./release-format.ts";
 
 
@@ -29,8 +30,7 @@ export interface Release {
   mpvRequirement?: string;
 }
 
-/** v<version>, as release.yml tags the Android app; the desktop app's desktop-v tags don't match. */
-const ANDROID_TAG = /^v\d/;
+const TAG_PREFIX = "v";
 
 /** The ABIs release.yml builds APKs for, from releasedAbis in app/build.gradle.kts. */
 export const RELEASED_ABIS = ["arm64-v8a", "armeabi-v7a"];
@@ -47,8 +47,7 @@ export function latestRelease(): Promise<Release | undefined> {
 }
 
 async function fetchLatestRelease(): Promise<Release> {
-  // Pre-releases are left out, as GitHub's "latest" release leaves them out.
-  const latest = (await publishedReleases()).find((candidate) => !candidate.prerelease && ANDROID_TAG.test(candidate.tag_name));
+  const latest = await offeredRelease(TAG_PREFIX);
   if (!latest) throw new Error("GitHub lists no published Android release");
   const tag = latest.tag_name;
   // Named as release.yml names them.
@@ -61,7 +60,7 @@ async function fetchLatestRelease(): Promise<Release> {
   const foss = apk(`katari-${tag}-foss.apk`);
   if (!standard || !foss) throw new Error(`${tag} has no universal APKs`);
   return {
-    version: tag.replace(/^v/, ""),
+    version: tag.slice(TAG_PREFIX.length),
     publishedAt: new Date(latest.published_at),
     page: latest.html_url,
     standard,
