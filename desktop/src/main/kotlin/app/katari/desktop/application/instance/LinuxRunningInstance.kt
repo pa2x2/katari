@@ -23,7 +23,7 @@ import kotlin.concurrent.thread
  */
 @LinuxApi
 internal class LinuxRunningInstance private constructor(
-    // Held, not read: the lock lasts as long as its channel stays open
+    // Lasts as long as its channel stays open
     private val lock: FileLock,
     private val socket: UnixDomainSocketAddress,
     private val server: ServerSocketChannel?,
@@ -39,6 +39,15 @@ internal class LinuxRunningInstance private constructor(
             Files.deleteIfExists(socket.path)
         } catch (e: IOException) {
             logcat(LogPriority.WARN, e) { "Couldn't close the instance socket" }
+        }
+    }
+
+    override fun release() {
+        stopAnswering()
+        try {
+            lock.acquiredBy().close()
+        } catch (e: IOException) {
+            logcat(LogPriority.WARN, e) { "Couldn't release the instance lock" }
         }
     }
 

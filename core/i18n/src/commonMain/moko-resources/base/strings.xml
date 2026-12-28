@@ -3197,6 +3197,11 @@
     <string name="crash_screen_report_description">%s ran into an unexpected error. Please share the crash logs in an issue on GitHub.</string>
     <string name="crash_screen_restart_application">Restart the application</string>
 
+    <!-- The desktop app's window in place of the app when a newer version of it has opened the library -->
+    <string name="newer_library_title">Update Katari to open your library</string>
+    <!-- %s is this app's version, such as 1.13.0 -->
+    <string name="newer_library_description">A newer version changed your library, so %s can\'t open it. Nothing is lost.</string>
+
     <!-- Stats screen -->
     <string name="label_overview_section">Overview</string>
     <string name="statistics_range_7_days">7D</string>

@@ -29,6 +29,9 @@ sealed interface InstanceClaim {
          * its place: a restart starts the next process before this one has ended.
          */
         fun stopAnswering()
+
+        /** Lets a later launch become the running instance beside this process, which must open none of the files. */
+        fun release()
     }
 
     /** Another instance runs and has this launch's request. */

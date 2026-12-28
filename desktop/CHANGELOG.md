@@ -31,6 +31,7 @@
 - **Appearance:** Tabs and the dock have rounded corners instead of fully round ends.
 - **Appearance:** Cards are lighter than the page in the light *Default* theme.
 - **App:** While something loads, a leaf turns into a book, a play button and a comic panel.
+- **App:** When a newer version has changed your library, Katari says so and offers the download instead of opening it.
 
 ### Improved
 
