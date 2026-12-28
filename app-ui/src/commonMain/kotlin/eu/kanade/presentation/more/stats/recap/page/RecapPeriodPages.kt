@@ -128,6 +128,7 @@ internal fun RecapMonthHighlightsPage(page: StatisticsRecapPage.MonthHighlights)
     val formats = rememberRecapFormats()
     RecapPageLayout(
         head = { StoryLetters(stringResource(MR.strings.statistics_recap_month_kicker), StoryLetterRole.Heading) },
+        bookPicture = RecapBookPicture.Foot,
         picture = { RecapStand(page.titles, Modifier.fillMaxWidth()) },
         foot = {
             RecapBiggestDayHeading(page.biggestDay, formats)

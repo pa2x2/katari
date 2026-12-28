@@ -27,17 +27,20 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The card a recap is shared as: the total, the top five as a pile and up to four figures, readable at a glance. */
 @Composable
 internal fun RecapSummaryCard(summary: StatisticsRecapSummary, periodTitle: String) {
+    val isBook = LocalRecapPageForm.current.isBook
     RecapPageLayout(
         head = {
-            Column {
+            Column(
+                verticalArrangement = if (isBook) Arrangement.spacedBy(KatariTheme.spacing.s) else Arrangement.Top,
+            ) {
                 StoryLetters(
                     stringResource(MR.strings.statistics_recap_summary_kicker, periodTitle),
-                    StoryLetterRole.Small,
+                    if (isBook) StoryLetterRole.Heading else StoryLetterRole.Small,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                     RecapTotalCountUp(
                         summary.durationMillis,
-                        StoryLetterRole.Figure,
+                        if (isBook) StoryLetterRole.Hero else StoryLetterRole.Figure,
                         Modifier.weight(1f, fill = false).alignByBaseline(),
                     )
                     StoryLetters(
@@ -48,6 +51,7 @@ internal fun RecapSummaryCard(summary: StatisticsRecapSummary, periodTitle: Stri
                 }
             }
         },
+        bookPicture = RecapBookPicture.Foot,
         gap = StoryMetrics.cardGap,
         picture = {
             if (summary.titles.size > MOST_STANDING) {
@@ -56,19 +60,22 @@ internal fun RecapSummaryCard(summary: StatisticsRecapSummary, periodTitle: Stri
                 RecapStand(summary.titles, Modifier.fillMaxWidth())
             }
         },
-        foot = { SummaryFigures(summary.figures) },
+        foot = { SummaryFigures(summary.figures, isBook) },
     )
 }
 
-/** Two columns of figures; the second is as wide as its widest, so a long genre gets the room beside a short number. */
+/**
+ * Two columns of figures. The second is as wide as its widest, so a long genre gets the room beside a short number, or
+ * both are [even] where there is room enough.
+ */
 @Composable
-private fun SummaryFigures(figures: List<SummaryFigure>) {
+private fun SummaryFigures(figures: List<SummaryFigure>, even: Boolean) {
     val formats = rememberRecapFormats()
     Row(horizontalArrangement = Arrangement.spacedBy(StoryMetrics.pageGap)) {
         val (first, second) = figures.withIndex().partition { it.index % 2 == 0 }
         listOf(
             first to Modifier.weight(1f),
-            second to Modifier.widthIn(max = StoryMetrics.cardFigureMax),
+            second to if (even) Modifier.weight(1f) else Modifier.widthIn(max = StoryMetrics.cardFigureMax),
         ).forEach { (column, modifier) ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 column.forEach { (_, figure) ->

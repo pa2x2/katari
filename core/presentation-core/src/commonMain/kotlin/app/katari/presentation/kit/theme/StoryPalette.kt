@@ -111,10 +111,7 @@ private const val INK_TRACK = 0.3f
 private const val INK_FAINT = 0.16f
 private const val MUTED_FAINT = 0.35f
 
-/**
- * The colours of the closed books a story page piles up, whose covers are their only colour of their own, and of the
- * page as an open book in a wide window.
- */
+/** The colours of the closed books a story page piles up, whose covers are their only colour of their own. */
 object StoryBookColors {
     /** Text on a book's cover colour. */
     val text: Color = Color.White
@@ -127,10 +124,6 @@ object StoryBookColors {
 
     /** The shadow a book casts on the one below it. */
     val shadow: Color = Color.Black.copy(alpha = 0.3f)
-
-    /** The dip between the two halves of an open book, from its outside to the middle, and the light past it. */
-    val fold: List<Color> = listOf(Color.Transparent, Color.Black.copy(alpha = 0.22f))
-    val foldLight: List<Color> = listOf(Color.White.copy(alpha = 0.07f), Color.Transparent)
 
     /**
      * The colour of a closed book whose cover's is [argb]: no lighter than white text on it can stand, and no darker

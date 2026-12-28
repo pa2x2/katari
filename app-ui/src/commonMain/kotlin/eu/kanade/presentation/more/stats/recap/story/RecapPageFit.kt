@@ -15,7 +15,7 @@ import eu.kanade.presentation.more.stats.recap.page.RecapPageForm
 
 /**
  * Shows a page as large as the window allows beside what's around it, and tells it how far the window goes on past its
- * edges. The page keeps its own fixed size; only its drawing is scaled.
+ * edges. The page keeps its own fixed height, and upright its width too; only its drawing is scaled.
  *
  * @param around the room the story's controls and the system take at the window's edges. The page stays in the middle
  *   of the window between its sides, so an open book's fold is on that of a folding screen.
@@ -30,15 +30,26 @@ internal fun RecapPageFit(
 ) {
     val direction = LocalLayoutDirection.current
     BoxWithConstraints(modifier) {
-        val size = RecapPageForm.sizeOf(isBook)
         val side = maxOf(around.calculateStartPadding(direction), around.calculateEndPadding(direction))
         val top = around.calculateTopPadding()
         val height = maxHeight - top - around.calculateBottomPadding()
         // How many of the window's dp one of the page's takes
-        val scale = minOf((maxWidth - side * 2) / size.width, height / size.height)
+        val scale = if (isBook) {
+            height / StoryMetrics.bookHeight
+        } else {
+            minOf((maxWidth - side * 2) / StoryMetrics.pageWidth, height / StoryMetrics.pageHeight)
+        }
+        val fitted = if (isBook) {
+            RecapPageForm.book(
+                maxWidth / scale,
+                unsafeSide = side / scale,
+            )
+        } else {
+            RecapPageForm.Upright
+        }
+        val size = fitted.size
         val shownTop = top + (height - size.height * scale) / 2
-        val form = RecapPageForm(
-            isBook = isBook,
+        val form = fitted.copy(
             beside = (maxWidth / scale - size.width) / 2 + StoryMetrics.pastWindow,
             above = shownTop / scale + StoryMetrics.pastWindow,
             below = (maxHeight - shownTop) / scale - size.height + StoryMetrics.pastWindow,

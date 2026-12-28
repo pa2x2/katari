@@ -8,7 +8,8 @@ import androidx.compose.ui.unit.dp
 /**
  * Fixed geometry of a shared story page, such as a statistics recap page. A page is laid out at [pageWidth] by
  * [pageHeight] and captured at three pixels per dp, so these values are positions on the shared 1080 by 1920 image
- * rather than spacing that adapts to the screen. A wide window shows it as an open book of [bookWidth] by [bookHeight].
+ * rather than spacing that adapts to the screen. A wide window shows it as an open book [bookHeight] tall and as wide as
+ * the window makes it.
  */
 internal object StoryMetrics {
     val pageWidth: Dp = 360.dp
@@ -29,17 +30,15 @@ internal object StoryMetrics {
     /** How much further than the window what runs past a page is drawn, so rounding never leaves a line open. */
     val pastWindow: Dp = 1.dp
 
-    val bookWidth: Dp = 900.dp
-    val bookHeight: Dp = 560.dp
-    val bookTop: Dp = 56.dp
-    val bookPictureMargin: Dp = 60.dp
-    val bookPictureBottom: Dp = 44.dp
-    val bookWordsMargin: Dp = 50.dp
-    val bookWordsGap: Dp = 18.dp
+    val bookHeight: Dp = 500.dp
+    val bookSideMargin: Dp = 32.dp
 
-    /** Where the words of an open book start, from its left edge. */
-    val bookWordsStart: Dp = bookWidth / 2 + bookWordsMargin
-    val bookFold: Dp = 70.dp
+    /** Clears the story's controls, which lie over the corners of an open book. */
+    val bookEndMargin: Dp = 48.dp
+
+    /** The widest a picture or a paragraph gets on its half of an open book; past it the margins grow instead. */
+    val bookContentMax: Dp = 400.dp
+    val bookWordsGap: Dp = 18.dp
 
     /** Cover of the title a year starts or ends with. */
     val coverBookend: Dp = 214.dp
@@ -73,7 +72,8 @@ internal object StoryMetrics {
 
     private val coverShadowMax: Dp = 12.dp
 
-    /** Gaps of the grid of months. */
+    /** Gaps of the grid of months, and its width where the page has room for a wider one. */
+    val monthGridMax: Dp = 304.dp
     val monthColumnGap: Dp = 12.dp
     val monthRowGap: Dp = 9.dp
 

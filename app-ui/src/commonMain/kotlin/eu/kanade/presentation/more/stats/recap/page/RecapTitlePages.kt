@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -81,11 +82,14 @@ internal fun RecapTopTitlePage(page: StatisticsRecapPage.TopTitle) {
 @Composable
 private fun BoxScope.GiantOne() {
     val rise by rememberRecapEntrance(ONE_MILLIS, ONE_DELAY_MILLIS, OneEasing)
+    // Beside the cover, however much wider than it the page is
+    val beside = LocalRecapPageForm.current.sideMargin - StoryMetrics.pageSideMargin
     StoryLetters(
         text = "1",
         role = StoryLetterRole.Backdrop,
         tone = ContentTone.Primary,
         modifier = Modifier
+            .padding(horizontal = beside)
             .align(BiasAlignment(horizontalBias = -0.85f, verticalBias = -0.4f))
             .graphicsLayer {
                 translationY = (1f - rise) * ONE_RISE * size.height
@@ -98,6 +102,7 @@ private fun BoxScope.GiantOne() {
 internal fun RecapTopFivePage(page: StatisticsRecapPage.TopFive) {
     RecapPageLayout(
         head = { StoryLetters(stringResource(MR.strings.statistics_recap_top_five), StoryLetterRole.Heading) },
+        bookPicture = RecapBookPicture.Foot,
         picture = { RecapRankedPile(page.titles, thinnest = StoryMetrics.rankedBookMin, Modifier.fillMaxWidth()) },
         foot = {
             Text(stringResource(MR.strings.statistics_recap_top_five_share, page.sharePercent), role = TextRole.Body)
@@ -112,7 +117,11 @@ internal fun RecapBookendPage(page: StatisticsRecapPage.Bookend) {
     val time = formats.time(page.at.toLocalTime())
     RecapPageLayout(
         pictureArrangement = Arrangement.Top,
-        pictureAlignment = if (page.isFirst) Alignment.Start else Alignment.End,
+        pictureAlignment = when {
+            LocalRecapPageForm.current.isBook -> Alignment.CenterHorizontally
+            page.isFirst -> Alignment.Start
+            else -> Alignment.End
+        },
         picture = { RecapSettlingCover(page.title, StoryMetrics.coverBookend) },
         foot = {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {

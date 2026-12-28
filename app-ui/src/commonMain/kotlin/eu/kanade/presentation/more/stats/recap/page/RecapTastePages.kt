@@ -29,6 +29,7 @@ import java.time.YearMonth
 internal fun RecapTypesPage(page: StatisticsRecapPage.Types) {
     RecapPageLayout(
         head = { StoryLetters(stringResource(MR.strings.statistics_recap_types_kicker), StoryLetterRole.Heading) },
+        bookPicture = RecapBookPicture.WholePage,
         picture = { RecapTypeParts(page.shares, Modifier.fillMaxSize()) },
         foot = page.ledMonths?.let { (type, months) -> { Text(ledMonthsText(type, months), role = TextRole.Body) } },
     )

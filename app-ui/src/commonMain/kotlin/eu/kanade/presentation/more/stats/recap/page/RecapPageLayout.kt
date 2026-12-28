@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +23,8 @@ import eu.kanade.presentation.more.stats.recap.StoryMetrics
  * words take the height they need and the picture gets what is left, so a picture has to fit any height.
  *
  * @param behind drawn over the picture's whole page, margins included, behind everything else.
- * @param pictureArrangement where the picture sits upright; in a book it's always in the middle.
+ * @param pictureArrangement where the picture sits upright.
+ * @param bookPicture where it sits on its page of an open book.
  */
 @Composable
 internal fun RecapPageLayout(
@@ -30,6 +32,7 @@ internal fun RecapPageLayout(
     foot: (@Composable ColumnScope.() -> Unit)? = null,
     behind: @Composable BoxScope.() -> Unit = {},
     pictureArrangement: Arrangement.Vertical = Arrangement.Bottom,
+    bookPicture: RecapBookPicture = RecapBookPicture.Middle,
     pictureAlignment: Alignment.Horizontal = Alignment.Start,
     gap: Dp = StoryMetrics.pageGap,
     picture: @Composable ColumnScope.() -> Unit,
@@ -41,29 +44,27 @@ internal fun RecapPageLayout(
             content = content,
         )
     }
-    if (LocalRecapPageForm.current.isBook) {
+    val form = LocalRecapPageForm.current
+    val sides = PaddingValues(horizontal = form.sideMargin)
+    val bookEnds = PaddingValues(vertical = StoryMetrics.bookEndMargin)
+    if (form.isBook) {
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 behind()
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(
-                        start = StoryMetrics.bookPictureMargin,
-                        end = StoryMetrics.bookPictureMargin,
-                        top = StoryMetrics.bookTop,
-                        bottom = StoryMetrics.bookPictureBottom,
-                    ),
-                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxSize().padding(sides)
+                        .then(if (bookPicture == RecapBookPicture.WholePage) Modifier else Modifier.padding(bookEnds)),
+                    verticalArrangement = if (bookPicture == RecapBookPicture.Foot) {
+                        Arrangement.Bottom
+                    } else {
+                        Arrangement.Center
+                    },
                     horizontalAlignment = pictureAlignment,
                     content = picture,
                 )
             }
             Column(
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(
-                    start = StoryMetrics.bookWordsMargin,
-                    end = StoryMetrics.bookWordsMargin,
-                    top = StoryMetrics.bookTop,
-                    bottom = StoryMetrics.pageBottom,
-                ),
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(sides).padding(bookEnds),
                 verticalArrangement = Arrangement.spacedBy(StoryMetrics.bookWordsGap, Alignment.CenterVertically),
             ) {
                 head?.let { words(it) }
@@ -74,12 +75,8 @@ internal fun RecapPageLayout(
         Box(Modifier.fillMaxSize()) {
             behind()
             Column(
-                modifier = Modifier.fillMaxSize().padding(
-                    start = StoryMetrics.pageSideMargin,
-                    end = StoryMetrics.pageSideMargin,
-                    top = StoryMetrics.pageTop,
-                    bottom = StoryMetrics.pageBottom,
-                ),
+                modifier = Modifier.fillMaxSize().padding(sides)
+                    .padding(top = StoryMetrics.pageTop, bottom = StoryMetrics.pageBottom),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 head?.let { words(it) }
@@ -93,4 +90,15 @@ internal fun RecapPageLayout(
             }
         }
     }
+}
+
+/** Where a picture sits on its page of an open book. */
+internal enum class RecapBookPicture {
+    Middle,
+
+    /** For what lies or stands on a floor. */
+    Foot,
+
+    /** From the top of the page to its foot, without margins there. */
+    WholePage,
 }

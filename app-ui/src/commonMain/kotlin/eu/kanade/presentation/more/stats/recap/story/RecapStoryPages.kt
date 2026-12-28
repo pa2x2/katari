@@ -12,8 +12,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.presentation.kit.theme.StoryPalette
+import app.katari.presentation.kit.window.WindowLayout
 import app.katari.presentation.kit.window.WindowWidth
-import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
 import eu.kanade.presentation.more.stats.recap.page.RecapPage
@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
  * that was pressed, over the one before it, which gives way a little.
  *
  * @param palettes the colours of each of [pages].
+ * @param isBook whether pages open as a book, for which see [isRecapBook].
  * @param around the room the controls and the system take at the window's edges.
  */
 @Composable
@@ -33,10 +34,9 @@ internal fun RecapStoryPages(
     palettes: List<StoryPalette>,
     periodTitle: String,
     footer: String,
+    isBook: Boolean,
     around: PaddingValues,
 ) {
-    val window = currentWindowLayout()
-    val isBook = window.width != WindowWidth.Compact && window.size.width >= window.size.height * BOOK_RATIO
     val current = visits.current
     for (visit in listOfNotNull(visits.leaving, current)) {
         key(visit) {
@@ -61,6 +61,10 @@ internal fun RecapStoryPages(
         }
     }
 }
+
+/** Whether pages open as a book in this window, which it has to be a good deal wider than tall for. */
+internal val WindowLayout.isRecapBook: Boolean
+    get() = width != WindowWidth.Compact && size.width >= size.height * BOOK_RATIO
 
 private fun Modifier.turnedIn(visit: RecapVisit): Modifier = drawWithContent {
     val covered = size.width * (1f - visit.clock.turned)

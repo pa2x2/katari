@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.core.platform.currentPlatformContext
@@ -46,10 +48,11 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
     RecapPageLayout(
         head = { StoryLetters(stringResource(MR.strings.statistics_recap_months_led), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Top,
+        pictureAlignment = Alignment.CenterHorizontally,
         picture = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(StoryMetrics.monthRowGap),
-                modifier = Modifier.graphicsLayer {
+                modifier = Modifier.widthIn(max = StoryMetrics.monthGridMax).graphicsLayer {
                     alpha = rise
                     translationY = (1f - rise) * StoryMetrics.monthsRise.toPx()
                 },

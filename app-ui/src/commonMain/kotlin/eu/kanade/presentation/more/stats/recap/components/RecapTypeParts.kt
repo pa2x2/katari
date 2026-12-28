@@ -15,13 +15,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import app.katari.presentation.kit.content.StoryLetterRole
 import app.katari.presentation.kit.content.StoryLetters
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.theme.StoryTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
@@ -38,6 +38,9 @@ import eu.kanade.tachiyomi.ui.stats.recap.story.TypeShare
 @Composable
 internal fun RecapTypeParts(shares: List<TypeShare>, modifier: Modifier = Modifier) {
     val palette = LocalRecapPalette.current
+    val form = LocalRecapPageForm.current
+    // In an open book the parts are the whole of their page, so they go on to the window's top and foot.
+    val (reachAbove, reachBelow) = if (form.isBook) form.above to form.below else 0.dp to 0.dp
     BoxWithConstraints(modifier) {
         val room = maxHeight
         val total = shares.sumOf { it.durationMillis }.coerceAtLeast(1L)
@@ -46,7 +49,7 @@ internal fun RecapTypeParts(shares: List<TypeShare>, modifier: Modifier = Modifi
         // Parts rise from under the foot of the picture, but reach past its sides to the window's edges.
         Column(
             Modifier.drawWithContent {
-                clipRect(-OPEN, 0f, OPEN, size.height) { this@drawWithContent.drawContent() }
+                clipRect(-OPEN, -OPEN, OPEN, size.height + reachBelow.toPx()) { this@drawWithContent.drawContent() }
             },
         ) {
             shares.forEachIndexed { index, share ->
@@ -56,16 +59,20 @@ internal fun RecapTypeParts(shares: List<TypeShare>, modifier: Modifier = Modifi
                     easing = RecapGrow,
                 )
                 val colors = when (index % 3) {
-                    0 -> palette.copy(background = palette.shade)
+                    0 -> if (form.isBook) palette else palette.copy(background = palette.shade)
                     1 -> palette.onAccent
                     else -> palette.onInk
                 }
-                val below = heights.drop(index).fold(room - room) { sum, height -> sum + height }
+                val below = heights.drop(index).fold(reachBelow) { sum, height -> sum + height }
                 StoryTheme(colors, page = true) {
                     TypePart(
                         share = share,
                         height = heights[index],
-                        colors = colors,
+                        band = Modifier.recapBand(
+                            colors.background,
+                            above = if (index == 0) reachAbove else 0.dp,
+                            below = if (index == shares.lastIndex) reachBelow else 0.dp,
+                        ),
                         modifier = if (index == 0) {
                             Modifier
                         } else {
@@ -80,15 +87,15 @@ internal fun RecapTypeParts(shares: List<TypeShare>, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun TypePart(share: TypeShare, height: Dp, colors: StoryPalette, modifier: Modifier) {
+private fun TypePart(share: TypeShare, height: Dp, band: Modifier, modifier: Modifier) {
     val percent = if (share.percent < 1) "<\u200A1%" else "${share.percent}%"
     val time = rememberStatisticsDurationFormatter()(share.durationMillis)
     val name = recapTypeTitles(share.type)
     val part = modifier
-        .recapBand(colors.background)
+        .then(band)
         .fillMaxWidth()
         .height(height)
-        .padding(horizontal = LocalRecapPageForm.current.pictureMargin)
+        .padding(horizontal = LocalRecapPageForm.current.sideMargin)
     if (height >= StoryMetrics.typePartTall) {
         Column(part, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs, Alignment.CenterVertically)) {
             StoryLetters(percent, StoryLetterRole.Hero, Modifier.heightIn(max = height * TALL_SHARE))

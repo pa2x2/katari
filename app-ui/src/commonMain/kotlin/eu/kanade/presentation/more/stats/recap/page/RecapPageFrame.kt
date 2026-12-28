@@ -5,24 +5,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.StoryBookColors
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.theme.StoryTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -53,44 +55,38 @@ internal fun RecapPageFrame(
             LocalRecapPageForm provides form,
         ) {
             Box(modifier.requiredSize(form.size)) {
+                if (form.isBook) WordsPage(palette.shade, form, Modifier.align(Alignment.CenterEnd))
                 content()
-                if (form.isBook) BookFold(form, Modifier.align(Alignment.Center))
                 // Pon signs every page, so a page shared on its own still shows whose app made it
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(
-                            start = if (form.isBook) StoryMetrics.bookWordsStart else StoryMetrics.pageSideMargin,
+                            start = form.sideMargin + if (form.isBook) form.size.width / 2 else 0.dp,
                             bottom = StoryMetrics.footerBottom,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Pon(PonFace.PleasedWithItself)
-                    Text(text = footer, role = TextRole.Caption, tone = ContentTone.Secondary)
+                    // An open book has the period's name over it already
+                    if (!form.isBook) Text(text = footer, role = TextRole.Caption, tone = ContentTone.Secondary)
                 }
             }
         }
     }
 }
 
-/** The dip between an open book's pages, from the top of the window to its foot. */
+/** The other half of an open book, a step from the picture's in colour, from the top of the window to its foot. */
 @Composable
-private fun BookFold(form: RecapPageForm, modifier: Modifier = Modifier) {
+private fun WordsPage(color: Color, form: RecapPageForm, modifier: Modifier = Modifier) {
     Spacer(
-        modifier.width(StoryMetrics.bookFold).fillMaxHeight().drawBehind {
-            val top = -form.above.toPx()
-            val height = size.height + (form.above + form.below).toPx()
-            val half = size.copy(width = size.width / 2f, height = height)
+        modifier.fillMaxWidth(0.5f).fillMaxHeight().drawBehind {
+            val end = form.beside.toPx()
             drawRect(
-                Brush.horizontalGradient(StoryBookColors.fold, endX = half.width),
-                topLeft = Offset(0f, top),
-                size = half,
-            )
-            drawRect(
-                Brush.horizontalGradient(StoryBookColors.foldLight, startX = half.width, endX = size.width),
-                topLeft = Offset(half.width, top),
-                size = half,
+                color,
+                topLeft = Offset(if (layoutDirection == LayoutDirection.Ltr) 0f else -end, -form.above.toPx()),
+                size = Size(size.width + end, size.height + (form.above + form.below).toPx()),
             )
         },
     )

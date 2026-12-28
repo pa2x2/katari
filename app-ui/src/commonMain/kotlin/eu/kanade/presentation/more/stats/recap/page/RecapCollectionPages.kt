@@ -47,6 +47,7 @@ internal fun RecapFinishedPage(page: StatisticsRecapPage.Finished) {
                 StoryLetterRole.Title,
             )
         },
+        bookPicture = RecapBookPicture.Foot,
         picture = {
             when {
                 page.count <= MOST_STANDING ->

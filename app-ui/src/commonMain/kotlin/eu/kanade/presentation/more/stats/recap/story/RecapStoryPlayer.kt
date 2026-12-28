@@ -134,7 +134,9 @@ internal fun RecapStoryPlayer(
     RecapSystemBars(isDeep = palette.isDeep)
 
     FullWindowContent(Modifier.fillMaxSize()) {
-        val isShort = currentWindowLayout().isShort
+        val window = currentWindowLayout()
+        val isShort = window.isShort
+        val isBook = window.isRecapBook
         val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
         val progressRoom = if (pages.size > 1) StoryMetrics.progressRoom else 0.dp
         CompositionLocalProvider(LocalRecapBookColors provides bookColors) {
@@ -144,7 +146,9 @@ internal fun RecapStoryPlayer(
                 palettes = palettes,
                 periodTitle = title,
                 footer = footer,
-                around = insets + if (isShort) {
+                isBook = isBook,
+                // A low window and an open book have room for the controls in their corners.
+                around = insets + if (isShort || isBook) {
                     PaddingValues(top = progressRoom)
                 } else {
                     PaddingValues(
@@ -215,8 +219,10 @@ internal fun RecapStoryPlayer(
                 )
                 Spacer(Modifier.weight(1f))
                 RecapBottomBar(
+                    palette = palette,
                     isLastPage = index == pages.lastIndex,
                     isShort = isShort,
+                    isBook = isBook,
                     canReplay = pages.size > 1,
                     onShare = if (onShare != null) ({ sharing = true }) else null,
                     onReplay = { visits.turnTo(0) },

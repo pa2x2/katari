@@ -26,6 +26,7 @@ import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
+import app.katari.presentation.kit.theme.StoryTheme
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -111,12 +112,15 @@ internal fun RecapTopBar(
 /**
  * Share for any page, where the platform can share; on the last page also a way to watch the story again.
  *
- * @param isShort keeps the buttons to the corner, where a low window has room beside the page but none below it.
+ * @param isShort leaves the buttons their icons only, as a low window has room beside the page but none below it.
+ * @param isBook keeps them to the corner of the right page, clear of the fold.
  */
 @Composable
 internal fun RecapBottomBar(
+    palette: StoryPalette,
     isLastPage: Boolean,
     isShort: Boolean,
+    isBook: Boolean,
     canReplay: Boolean,
     onShare: (() -> Unit)?,
     onReplay: () -> Unit,
@@ -124,7 +128,7 @@ internal fun RecapBottomBar(
     Row(
         horizontalArrangement = Arrangement.spacedBy(
             KatariTheme.spacing.m,
-            if (isLastPage && !isShort) Alignment.CenterHorizontally else Alignment.End,
+            if (isLastPage && !isShort && !isBook) Alignment.CenterHorizontally else Alignment.End,
         ),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -148,11 +152,14 @@ internal fun RecapBottomBar(
                         onClick = onReplay,
                     )
                 } else {
-                    Button(
-                        label = stringResource(MR.strings.action_watch_again),
-                        onClick = onReplay,
-                        style = ButtonStyle.Tonal,
-                    )
+                    // Its fill is a step from the page's colour, which on a book's right page is the shade.
+                    StoryTheme(if (isBook) palette.copy(background = palette.shade) else palette) {
+                        Button(
+                            label = stringResource(MR.strings.action_watch_again),
+                            onClick = onReplay,
+                            style = ButtonStyle.Tonal,
+                        )
+                    }
                 }
             }
         }
