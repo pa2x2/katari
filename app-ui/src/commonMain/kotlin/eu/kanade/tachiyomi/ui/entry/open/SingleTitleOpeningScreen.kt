@@ -6,8 +6,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.length.entryByline
@@ -30,6 +36,7 @@ import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.math.roundToInt
 
 /**
  * The wait between a tap on a title that is always one chapter and its reader or player, while its source says what
@@ -62,11 +69,30 @@ class SingleTitleOpeningScreen(
                 frame = ScreenFrame.Window,
                 topBar = { AppBar(titleContent = {}, navigateUp = navigator::pop, containerAlpha = { 0f }) },
             ) { contentPadding ->
-                Box {
-                    entry?.let { EntryArtworkBackdrop(it, Modifier.matchParentSize()) }
+                var screen by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                var coverBottom by remember { mutableIntStateOf(0) }
+                Box(Modifier.onPlaced { screen = it }) {
+                    entry?.let {
+                        EntryArtworkBackdrop(
+                            entry = it,
+                            barHeight = contentPadding.calculateTopPadding(),
+                            modifier = Modifier.matchParentSize(),
+                            end = { coverBottom },
+                        )
+                    }
                     LoadingScreen(
                         modifier = Modifier.padding(contentPadding),
-                        subject = entry?.let { { OpeningTitle(it) } },
+                        subject = entry?.let {
+                            {
+                                OpeningTitle(
+                                    entry = it,
+                                    coverModifier = Modifier.onPlaced { cover ->
+                                        val foot = Offset(0f, cover.size.height.toFloat())
+                                        coverBottom = screen?.localPositionOf(cover, foot)?.y?.roundToInt() ?: 0
+                                    },
+                                )
+                            }
+                        },
                         action = {
                             Button(
                                 label = stringResource(MR.strings.action_details),
@@ -82,7 +108,7 @@ class SingleTitleOpeningScreen(
 }
 
 @Composable
-private fun OpeningTitle(entry: Entry) {
+private fun OpeningTitle(entry: Entry, coverModifier: Modifier) {
     val catalogueFeature = LocalAppUiGraph.current.entryCatalogueFeature
     val coverType = remember(entry.source) {
         catalogueFeature.description(entry.source).itemOrientation.toGridCoverType()
@@ -90,6 +116,13 @@ private fun OpeningTitle(entry: Entry) {
     LoadingSubject(
         title = entry.displayTitle,
         caption = entryByline(entry),
-        picture = { modifier -> coverType(data = entry, modifier = modifier, raised = true) },
+        picture = { modifier ->
+            coverType(
+                data = entry,
+                title = entry.displayTitle,
+                modifier = modifier.then(coverModifier),
+                raised = true,
+            )
+        },
     )
 }

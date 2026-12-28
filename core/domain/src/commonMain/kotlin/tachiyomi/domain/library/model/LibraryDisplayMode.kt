@@ -8,6 +8,9 @@ sealed interface LibraryDisplayMode {
     data object List : LibraryDisplayMode
     data object CoverOnlyGrid : LibraryDisplayMode
 
+    /** Books on shelves, by their spines. */
+    data object Shelf : LibraryDisplayMode
+
     object Serializer {
         fun deserialize(serialized: String): LibraryDisplayMode {
             return LibraryDisplayMode.deserialize(serialized)
@@ -19,7 +22,7 @@ sealed interface LibraryDisplayMode {
     }
 
     companion object {
-        val values by lazy { setOf(CompactGrid, ComfortableGrid, ComfortableList, List, CoverOnlyGrid) }
+        val values by lazy { setOf(CompactGrid, ComfortableGrid, ComfortableList, List, CoverOnlyGrid, Shelf) }
         val default = CompactGrid
 
         fun deserialize(serialized: String): LibraryDisplayMode {
@@ -29,13 +32,14 @@ sealed interface LibraryDisplayMode {
                 "COMPACT_GRID" -> CompactGrid
                 "COVER_ONLY_GRID" -> CoverOnlyGrid
                 "LIST" -> List
+                "SHELF" -> Shelf
                 else -> default
             }
         }
     }
 
-    /** Whether this lays covers out in columns the cover size decides, as every mode but the two lists does. */
-    val isCoverGrid: Boolean
+    /** Whether the cover size changes how large entries are, as in every mode but the two lists. */
+    val usesCoverSize: Boolean
         get() = this != List && this != ComfortableList
 
     fun serialize(): String {
@@ -45,6 +49,7 @@ sealed interface LibraryDisplayMode {
             CompactGrid -> "COMPACT_GRID"
             CoverOnlyGrid -> "COVER_ONLY_GRID"
             List -> "LIST"
+            Shelf -> "SHELF"
         }
     }
 }

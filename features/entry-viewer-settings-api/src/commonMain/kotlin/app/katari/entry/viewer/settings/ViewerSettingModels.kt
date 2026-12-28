@@ -132,6 +132,9 @@ interface ViewerSettingsProvider {
     val settings: List<ViewerSettingDefinition<*>>
     val sharedSettingDefinitions: Map<ReaderSharedSettingId, ViewerSettingDefinition<Boolean>>
         get() = emptyMap()
+
+    /** Whether the viewer turns the pages of the entry [entryId] from right to left. */
+    suspend fun turnsRightToLeft(entryId: Long, binder: ViewerSettingBinder): Boolean = false
 }
 
 data class ViewerSettingOverride(

@@ -24,10 +24,10 @@ import eu.kanade.presentation.entry.components.EntryChapterListItem
 import eu.kanade.presentation.entry.components.MergedMemberHeader
 import eu.kanade.presentation.entry.components.chapterPreview
 import eu.kanade.presentation.entry.components.entryChapterDate
+import eu.kanade.presentation.entry.components.entryChapterHeadline
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
 import eu.kanade.presentation.entry.components.entryChapterLock
 import eu.kanade.presentation.entry.components.entryChapterPlace
-import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.entryChaptersElsewhere
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
@@ -156,8 +156,10 @@ internal fun LazyListScope.entryChapterRows(
                     onChapterClicked
                 }
                 val readProgress = childProgressLabels[item.chapter.id]?.resolve(currentPlatformContext())
+                val headline = entryChapterHeadline(entry, item.chapter)
                 EntryChapterListItem(
-                    title = entryChapterTitle(entry, item.chapter),
+                    title = headline.title,
+                    number = headline.number,
                     date = entryChapterDate(item.chapter),
                     readProgress = readProgress,
                     // Beside a place, such as an episode's time while it is watched again, it reads as part of it

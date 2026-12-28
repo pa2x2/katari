@@ -1,5 +1,6 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.CalendarDayCell
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.content.FactLines
 import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.FigureGrid
@@ -20,6 +23,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.content.chartCell
 import app.katari.presentation.kit.content.chartLegendSample
+import app.katari.presentation.kit.content.rememberTitleCover
 import app.katari.presentation.kit.layout.DashboardTiles
 import app.katari.presentation.kit.layout.TileGrid
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -102,7 +106,6 @@ internal val DashboardStories = listOf(
         "Modifier.chartLegendSample",
         "LegendSwatch",
         "CalendarDayCell",
-        "EventDots",
     ) {
         Specimen("LegendSwatch, in the chart's accents") {
             SideBySide {
@@ -122,14 +125,12 @@ internal val DashboardStories = listOf(
                 }
             }
         }
-        Specimen("CalendarDayCell: past, today, coming, with events") {
-            Row {
-                CalendarDayCell("20", false, true, 0, {}, Modifier.weight(1f))
-                CalendarDayCell("21", false, true, 2, {}, Modifier.weight(1f))
-                CalendarDayCell("22", true, false, 1, {}, Modifier.weight(1f))
-                CalendarDayCell("23", false, false, 3, {}, Modifier.weight(1f))
-                CalendarDayCell("24", false, false, 9, {}, Modifier.weight(1f))
-                CalendarDayCell("25", false, false, 0, {}, Modifier.weight(1f))
+        Specimen("CalendarDayCell: past, today, coming; one title, two, three and more; today with covers") {
+            Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+                CalendarWeek(listOf(20 to 0, 21 to 0, 22 to 0, 23 to 0, 24 to 0, 25 to 0, 26 to 0), today = 22)
+                CalendarWeek(listOf(1 to 0, 2 to 1, 3 to 0, 4 to 2, 5 to 3, 6 to 4, 7 to 130), today = 1)
+                CalendarWeek(listOf(15 to 1, 16 to 7, 17 to 0, 18 to 1, 19 to 0, 20 to 0, 21 to 0), today = 15)
+                CalendarWeek(listOf(22 to 0, 23 to 2, 24 to 12, 25 to 0, 26 to 0, 27 to 0, 28 to 0), today = 24)
             }
         }
     },
@@ -145,3 +146,28 @@ private fun sampleTile(index: Int): @Composable (Modifier) -> Unit = { modifier 
         )
     }
 }
+
+/** A week of days with how many titles each has. */
+@Composable
+private fun CalendarWeek(days: List<Pair<Int, Int>>, today: Int) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        days.forEach { (day, count) ->
+            val titles = List(count) { WeekTitles[(day + it) % WeekTitles.size] }
+            CalendarDayCell(
+                day = "$day",
+                today = day == today,
+                past = day < today,
+                onClick = {},
+                modifier = Modifier.weight(1f),
+                titles = titles,
+            ) { index ->
+                Image(rememberTitleCover(titles[index], CoverLettering.Initial), contentDescription = null)
+            }
+        }
+    }
+}
+
+private val WeekTitles = listOf("Twenty Years After", "吾輩は猫である", "Mobile Suit", "If", "Frankenstein")

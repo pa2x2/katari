@@ -32,6 +32,7 @@ import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.TwoPanes
+import app.katari.presentation.kit.list.DayDate
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -44,7 +45,6 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.refresh.PullRefresh
-import app.katari.presentation.kit.surface.ArtworkBackdrop
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.LeadArtwork
@@ -71,6 +71,32 @@ internal val ScreenStories = listOf(
                     }
                 }
                 item { RowGroupNote("Applies to this device only.") }
+            }
+        }
+    },
+    window("dated-rows", "Rows beside their dates", "RowList") {
+        Scaffold(topBar = { AppBar("History") }) { padding ->
+            RowList(contentPadding = padding) {
+                SampleDays.forEachIndexed { index, (date, rows) ->
+                    rowsOfDay(
+                        key = "day-$index",
+                        rows = List(rows) { it },
+                        rowKey = { "row-$index-$it" },
+                        date = { date },
+                        onClickDate = {}.takeIf { date.total != null },
+                    ) { row ->
+                        SettingsRow(
+                            if (row ==
+                                0
+                            ) {
+                                "The Life and Strange Surprizing Adventures of Robinson Crusoe"
+                            } else {
+                                "Title ${row + 1}"
+                            },
+                            subtitle = "8:12 PM · Ch. ${row + 1}",
+                        )
+                    }
+                }
             }
         }
     },
@@ -233,21 +259,12 @@ internal val ScreenStories = listOf(
             }
         }
     },
-    window("artwork-backdrop", "ArtworkBackdrop behind a header", "ArtworkBackdrop") {
-        Scaffold(topBar = { AppBar("", navigateUp = {}) }) { padding ->
-            Box {
-                ArtworkBackdrop(Modifier.matchParentSize()) { SampleArt(1, it) }
-                Row(
-                    Modifier.fillMaxWidth().padding(padding).padding(KatariTheme.spacing.l),
-                    Arrangement.spacedBy(KatariTheme.spacing.l),
-                ) {
-                    SampleCover(1, Modifier.width(KatariTheme.sizes.artworkLarge * 2))
-                    Column(Modifier.weight(1f)) {
-                        Text("Frieren", role = TextRole.ScreenTitle)
-                        Text("Evening Star · Ongoing", role = TextRole.Supporting)
-                    }
-                }
-            }
-        }
-    },
+)
+
+private val SampleDays = listOf(
+    DayDate("28", "Today", year = null, total = "1h 3m", isToday = true, spoken = "Today, 1h 3m") to 3,
+    DayDate("27", "Sun", year = null, total = null, isToday = false, spoken = "Yesterday") to 1,
+    DayDate("24", "Thu", year = null, total = "11h 41m", isToday = false, spoken = "4 days ago, 11h 41m") to 1,
+    DayDate("30", "Nov", year = null, total = "48m", isToday = false, spoken = "11/30/26, 48m") to 2,
+    DayDate("1", "Jan", year = "2025", total = "2h", isToday = false, spoken = "1/1/25, 2h") to 1,
 )

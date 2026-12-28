@@ -120,6 +120,19 @@ internal fun LibraryPager(
                     end = hiddenBySources,
                 )
             }
+            LibraryDisplayMode.Shelf -> LibraryShelf(
+                items = items,
+                sizing = sizing,
+                contentPadding = contentPadding,
+                selection = selection,
+                clicks = clicks,
+                onClickContinueReading = onClickContinueReading,
+                isContinueReadingAvailable = isContinueReadingAvailable,
+                displaySettings = displaySettings,
+                scrollToTopTarget = pageScrollToTopTarget,
+                order = libraryPage.order,
+                end = hiddenBySources,
+            )
             LibraryDisplayMode.ComfortableList -> LibraryComfortableGrid(
                 items = items,
                 columns = coverListCells(),

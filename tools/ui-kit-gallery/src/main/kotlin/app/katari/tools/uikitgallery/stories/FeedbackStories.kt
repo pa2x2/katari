@@ -48,6 +48,7 @@ import app.katari.presentation.kit.progress.SegmentedRing
 import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.OverlayPanel
+import app.katari.presentation.kit.theme.EInkScreen
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.SideBySide
@@ -66,9 +67,10 @@ internal val FeedbackStories = listOf(
         "WavyProgressIndicator",
         "SegmentedRing",
     ) {
-        Specimen("LoadingIndicator, CircularProgressIndicator by size, Combined") {
+        Specimen("LoadingIndicator, still on e-ink; CircularProgressIndicator by size, Combined") {
             SideBySide {
                 LoadingIndicator()
+                EInkScreen(true) { LoadingIndicator() }
                 ProgressSize.entries.forEach { size ->
                     CircularProgressIndicator(size = size)
                     CircularProgressIndicator(size = size, progress = { 0.4f })

@@ -19,23 +19,18 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
 
     private val multiPage = HistoryViewModel.State(
         searchQuery = null,
-        list =
-        listOf(HistoryUiModelExamples.headerToday)
-            .asSequence()
-            .plus(HistoryUiModelExamples.items().take(3))
-            .plus(HistoryUiModelExamples.header { it.minus(1.days) })
-            .plus(HistoryUiModelExamples.items().take(1))
-            .plus(HistoryUiModelExamples.header { it.minus(2.days) })
-            .plus(HistoryUiModelExamples.items().take(7))
-            .toList(),
+        list = listOf(
+            HistoryDayExamples.day(rows = 3),
+            HistoryDayExamples.day(rows = 1) { it.minus(1.days) },
+            HistoryDayExamples.day(rows = 7) { it.minus(2.days) },
+        ),
         dialog = null,
     )
 
     private val shortRecent = HistoryViewModel.State(
         searchQuery = null,
         list = listOf(
-            HistoryUiModelExamples.headerToday,
-            HistoryUiModelExamples.items().first(),
+            HistoryDayExamples.day(rows = 1),
         ),
         dialog = null,
     )
@@ -43,8 +38,7 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
     private val shortFuture = HistoryViewModel.State(
         searchQuery = null,
         list = listOf(
-            HistoryUiModelExamples.headerTomorrow,
-            HistoryUiModelExamples.items().first(),
+            HistoryDayExamples.day(rows = 1) { it.plus(1.days) },
         ),
         dialog = null,
     )
@@ -74,26 +68,13 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
         loading,
     )
 
-    private object HistoryUiModelExamples {
-        val headerToday = header()
-        val headerTomorrow = HistoryUiModel.Header(
-            Clock.System.now().plus(1.days).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
+    private object HistoryDayExamples {
+        fun day(rows: Int, at: (Instant) -> Instant = { it }) = HistoryDay(
+            date = at(Clock.System.now()).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
+            items = List(rows) { index -> randItem { it.copy(visibleTitle = "Example Title ${index + 1}") } },
         )
 
-        fun header(instantBuilder: (Instant) -> Instant = { it }) =
-            HistoryUiModel.Header(
-                instantBuilder(Clock.System.now()).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
-            )
-
-        fun items() = sequence {
-            var count = 1
-            while (true) {
-                yield(randItem { it.copy(visibleTitle = "Example Title $count") })
-                count += 1
-            }
-        }
-
-        fun randItem(historyBuilder: (HistoryUiItem) -> HistoryUiItem = { it }): HistoryUiModel.Item {
+        fun randItem(historyBuilder: (HistoryUiItem) -> HistoryUiItem = { it }): HistoryUiItem {
             val isManga = Random.nextBoolean()
             val historyItem = if (isManga) {
                 HistoryItem.EntryHistory(
@@ -135,7 +116,7 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
                 memberTitle = null,
                 visibleCoverData = historyItem.coverData,
             )
-            return HistoryUiModel.Item(historyBuilder(uiItem))
+            return historyBuilder(uiItem)
         }
 
         private fun randomCover() = EntryCover(

@@ -165,7 +165,8 @@ internal fun Placeable.PlacementScope.placeBadge(badge: Placeable, cornerX: Int,
     )
 }
 
-private const val MAX_COUNT = 99
+/** The highest count a badge about as wide as an icon shows. */
+internal const val MAX_COUNT = 99
 
 // A dot fits inside the icon's corner whole, while a count covers only this much of it
 private val BadgeOverlap = 8.dp
@@ -228,7 +229,7 @@ private fun BadgeContent(
 
 /** The badge's fill and what is drawn on it. */
 @Composable
-private fun BadgeTone.colors(): Pair<Color, Color> {
+internal fun BadgeTone.colors(): Pair<Color, Color> {
     val colors = KatariTheme.colors
     return when (this) {
         BadgeTone.Primary -> colors.primary to colors.onPrimary

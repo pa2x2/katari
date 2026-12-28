@@ -194,7 +194,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                     preference = libraryPreferences.coverSize,
                     entries = CoverSize.entries.associateWith { stringResource(it.labelRes) },
                     title = stringResource(MR.strings.pref_library_cover_size),
-                    visible = displayMode.isCoverGrid,
+                    visible = displayMode.usesCoverSize,
                 ),
             ),
         )

@@ -128,7 +128,12 @@ private fun LeavingSentence(text: String) {
 private fun LeavingTitleRow(title: RemovedTitle) {
     CoverRow(
         cover = {
-            EntryCover.Book(modifier = Modifier.fillMaxSize(), data = title.entry, frame = CoverFrame.Thumbnail)
+            EntryCover.Book(
+                modifier = Modifier.fillMaxSize(),
+                data = title.entry,
+                title = title.entry.displayTitle,
+                frame = CoverFrame.Thumbnail,
+            )
         },
     ) {
         Text(

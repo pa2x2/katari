@@ -1,36 +1,37 @@
 package eu.kanade.presentation.more.stats.recap.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import app.katari.entry.ui.cover.CoverStrip
 import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.more.stats.recap.motion.recapSet
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 
-/** A title's cover as recap pages show it: lifted off the page, and holdable to hide the title. */
+/**
+ * A title's cover as recap pages show it: lifted off the page, and holdable to hide the title. A page that doesn't name
+ * the title says with [lettering] that a missing cover does.
+ */
 @Composable
 internal fun RecapCover(
     title: StatisticsRecapTitle,
     width: Dp,
     modifier: Modifier = Modifier,
+    lettering: CoverLettering = CoverLettering.Initial,
 ) {
     CoverImage(
         title,
+        lettering = lettering,
         contentDescription = title.title,
         modifier = modifier
             .recapTitleTarget(title.entryId)
@@ -61,26 +62,19 @@ internal fun ColumnScope.RecapSettlingCover(title: StatisticsRecapTitle, widest:
 /** A strip of a title's cover that fills this element, as on a book lying down. */
 @Composable
 internal fun RecapCoverStrip(title: StatisticsRecapTitle, modifier: Modifier = Modifier) {
-    Box(modifier.clipToBounds()) {
-        CoverImage(
-            title,
-            contentDescription = null,
-            modifier = Modifier.layout { measurable, constraints ->
-                val width = maxOf(constraints.maxWidth, ceil(constraints.maxHeight * COVER_RATIO).toInt())
-                val cover = measurable.measure(Constraints(minWidth = width, maxWidth = width))
-                layout(constraints.maxWidth, constraints.maxHeight) {
-                    cover.place(
-                        x = (constraints.maxWidth - cover.width) / 2,
-                        y = ((constraints.maxHeight - cover.height) * STRIP_FROM).roundToInt(),
-                    )
-                }
-            },
-        )
+    CoverStrip(title.title, modifier) { coverModifier, onSettled ->
+        CoverImage(title, contentDescription = null, onSettled = onSettled, modifier = coverModifier)
     }
 }
 
 @Composable
-private fun CoverImage(title: StatisticsRecapTitle, contentDescription: String?, modifier: Modifier) {
+private fun CoverImage(
+    title: StatisticsRecapTitle,
+    contentDescription: String?,
+    modifier: Modifier,
+    lettering: CoverLettering = CoverLettering.Initial,
+    onSettled: (isDrawnFromTitle: Boolean) -> Unit = {},
+) {
     val loads = LocalRecapCoverLoads.current
     val load = remember { Any() }
     if (loads != null) {
@@ -95,15 +89,17 @@ private fun CoverImage(title: StatisticsRecapTitle, contentDescription: String?,
         } else {
             remember(title.cover) { ImageRequest.Builder(context).data(title.cover).crossfade(false).build() }
         },
+        title = title.title,
+        lettering = lettering,
         contentDescription = contentDescription,
         frame = CoverFrame.None,
-        onSettled = { loads?.settled(load) },
+        onSettled = {
+            loads?.settled(load)
+            onSettled(it)
+        },
         modifier = modifier,
     )
 }
 
 /** Width of a cover against its height. */
 internal const val COVER_RATIO = 2f / 3f
-
-/** How far down a cover its strip is taken from: most covers have their picture above the middle. */
-private const val STRIP_FROM = 0.3f

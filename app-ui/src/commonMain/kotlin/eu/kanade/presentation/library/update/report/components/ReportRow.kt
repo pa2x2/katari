@@ -92,6 +92,7 @@ internal fun ReportRow(
 internal fun ReportCover(entry: Entry, onClick: (() -> Unit)?) {
     EntryCover.Book(
         data = entry.asEntryCover(),
+        title = entry.displayTitle,
         modifier = Modifier.fillMaxSize(),
         frame = CoverFrame.Thumbnail,
         onClick = onClick,

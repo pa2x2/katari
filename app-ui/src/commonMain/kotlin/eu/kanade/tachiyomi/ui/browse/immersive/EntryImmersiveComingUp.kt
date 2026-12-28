@@ -71,6 +71,7 @@ internal fun EntryImmersiveComingUp(
                 if (!currentWindowLayout().isShort) {
                     EntryCover.Book(
                         data = entry,
+                        title = entry.title,
                         modifier = Modifier
                             .padding(bottom = spacing.m)
                             .width(BrowseMetrics.immersiveLoadingCoverWidth * entryCoverScale()),

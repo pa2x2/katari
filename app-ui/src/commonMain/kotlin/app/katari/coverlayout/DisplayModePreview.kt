@@ -51,7 +51,25 @@ internal fun DisplayModePreview(mode: LibraryDisplayMode) {
                 PreviewCover(Modifier.fillMaxHeight().aspectRatio(LIST_COVER_ASPECT_RATIO))
                 PreviewLine(Modifier.fillMaxWidth())
             }
+            LibraryDisplayMode.Shelf -> Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+                PREVIEW_SPINES.forEach { heights -> PreviewShelf(heights, Modifier.weight(1f)) }
+            }
         }
+    }
+}
+
+/** Spines as tall as [heights] say, in shares of the shelf's height, on a board. */
+@Composable
+private fun PreviewShelf(heights: List<Float>, modifier: Modifier) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+        ) {
+            heights.forEach { PreviewCover(Modifier.weight(1f).fillMaxHeight(it)) }
+        }
+        PreviewLine(Modifier.fillMaxWidth())
     }
 }
 
@@ -101,19 +119,24 @@ private fun PreviewCover(modifier: Modifier, titleInside: Boolean = false) {
         contentAlignment = Alignment.BottomCenter,
     ) {
         if (titleInside) {
-            PreviewLine(Modifier.fillMaxWidth().padding(KatariTheme.spacing.xxs))
+            PreviewLine(Modifier.fillMaxWidth().padding(KatariTheme.spacing.xxs), SchematicPart.BlockLine)
         }
     }
 }
 
 @Composable
-private fun PreviewLine(modifier: Modifier) {
+private fun PreviewLine(modifier: Modifier, part: SchematicPart = SchematicPart.Line) {
     Box(
         modifier = modifier
             .height(KatariTheme.spacing.xxs)
-            .schematic(SchematicPart.Line),
+            .schematic(part),
     )
 }
+
+private val PREVIEW_SPINES = listOf(
+    listOf(0.9f, 1f, 0.75f, 0.95f, 0.85f, 1f),
+    listOf(1f, 0.8f, 0.95f, 0.85f, 1f, 0.75f),
+)
 
 private const val PREVIEW_ASPECT_RATIO = 1.25f
 private const val SHORT_LINE_FRACTION = 0.6f

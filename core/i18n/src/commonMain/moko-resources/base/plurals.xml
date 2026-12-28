@@ -818,7 +818,7 @@
         <item quantity="other">%d are hidden</item>
     </plurals>
 
-    <plurals name="anime_episode_minutes_left">
+    <plurals name="minutes_left">
         <item quantity="one">%d min left</item>
         <item quantity="other">%d min left</item>
     </plurals>

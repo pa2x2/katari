@@ -44,6 +44,8 @@ fun EntryContinueActions(
     /** The main button's action; null hides it and everything stacked over it. */
     action: EntryMainAction?,
     targetChapter: EntryChapter?,
+    /** How far through [targetChapter] reading is, null where that isn't known. */
+    targetProgress: Float?,
     entryType: EntryType,
     onTargetReached: () -> Unit,
     onAction: (EntryMainAction) -> Unit,
@@ -120,6 +122,7 @@ fun EntryContinueActions(
             action = action,
             onClick = onAction,
             openLabel = { continueLabel(it == EntryMainAction.Resume, targetChapter, entryType) },
+            resumeProgress = targetProgress,
             expanded = listState.shouldExpandFAB(),
             loading = handOffNote == HandOffNote.Checking,
         )

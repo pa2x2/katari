@@ -156,14 +156,17 @@ internal val SurfaceStories = listOf(
                 Box(Modifier.backgroundHalo()) { IconButton(MaterialSymbols.Rounded.KeyboardArrowDown, "Show all", {}) }
             }
         }
-        Specimen("schematic: every part") {
-            SideBySide {
-                SchematicPart.entries.forEach { part ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(KatariTheme.sizes.artworkLarge).schematic(part))
-                        Text(part.name, role = TextRole.Caption)
-                    }
+        Specimen("schematic: every part, on the part it lies on") {
+            Column(
+                Modifier.schematic(SchematicPart.Backdrop).padding(KatariTheme.spacing.s),
+                Arrangement.spacedBy(KatariTheme.spacing.s),
+            ) {
+                SchematicLine(SchematicPart.Accent)
+                Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                    repeat(3) { SampleSchematicItem() }
                 }
+                SchematicLine(SchematicPart.Line)
+                Box(Modifier.schematic(SchematicPart.Panel).padding(KatariTheme.spacing.s)) { SampleSchematicItem() }
             }
         }
     },
@@ -204,6 +207,22 @@ internal val SurfaceStories = listOf(
         }
     },
 )
+
+@Composable
+private fun SampleSchematicItem() {
+    Column(
+        Modifier.schematic(SchematicPart.Block).padding(KatariTheme.spacing.xs),
+        Arrangement.spacedBy(KatariTheme.spacing.xs),
+    ) {
+        Box(Modifier.size(KatariTheme.sizes.artworkLarge).schematic(SchematicPart.BlockArt))
+        SchematicLine(SchematicPart.BlockLine)
+    }
+}
+
+@Composable
+private fun SchematicLine(part: SchematicPart) {
+    Box(Modifier.size(KatariTheme.sizes.artworkLarge, KatariTheme.spacing.xs).schematic(part))
+}
 
 @Composable
 private fun StoryPage(title: String, seed: Int, deep: Boolean, content: @Composable () -> Unit) {

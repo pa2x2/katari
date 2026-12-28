@@ -231,6 +231,7 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
                     EntryCover.Book(
                         modifier = Modifier.fillMaxSize(),
                         data = edit.main.entry.coverData,
+                        title = edit.name,
                         frame = CoverFrame.Thumbnail,
                     )
                 },
@@ -341,6 +342,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                     EntryCover.Book(
                         modifier = Modifier.fillMaxSize(),
                         data = mergeTitle.entry.coverData,
+                        title = mergeTitle.entry.title,
                         frame = CoverFrame.Thumbnail,
                     )
                 },
@@ -460,7 +462,12 @@ private fun TakenEntryRow(
     val tone = if (movingHere) ContentTone.Inherit else ContentTone.Secondary
     CoverRow(
         cover = {
-            EntryCover.Book(modifier = Modifier.fillMaxSize(), data = entry.coverData, frame = CoverFrame.Thumbnail)
+            EntryCover.Book(
+                data = entry.coverData,
+                title = entry.title,
+                modifier = Modifier.fillMaxSize(),
+                frame = CoverFrame.Thumbnail,
+            )
         },
         leading = {
             Icon(imageVector = MaterialSymbols.Rounded.LockOpen, contentDescription = null, tone = tone)

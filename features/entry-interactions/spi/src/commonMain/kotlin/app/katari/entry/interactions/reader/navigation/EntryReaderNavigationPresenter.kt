@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.headline
 import tachiyomi.domain.entry.service.areInSeveralLanguages
 
 data class EntryReaderNavigationPresentation(
@@ -23,16 +24,20 @@ data class EntryReaderNavigationPresentation(
     private val severalGroups = chapters.mapNotNullTo(hashSetOf(), EntryChapter::scanlator).size > 1
 
     /** Top-level row for one reader chapter, carrying its live status and progress label. */
-    fun <T> chapterRow(chapter: EntryChapter, item: T): EntryReaderNavigationRow<T> = EntryReaderNavigationRow(
-        item = item,
-        title = chapter.name,
-        read = chapter.read,
-        bookmark = chapter.bookmark,
-        progressLabel = progressLabels[chapter.id],
-        language = chapter.language.takeIf { severalLanguages },
-        scanlator = chapter.scanlator.takeIf { severalGroups },
-        hasMusic = chapter.hasMusic,
-    )
+    fun <T> chapterRow(chapter: EntryChapter, item: T): EntryReaderNavigationRow<T> {
+        val headline = chapter.headline
+        return EntryReaderNavigationRow(
+            item = item,
+            title = headline.title,
+            number = headline.number,
+            read = chapter.read,
+            bookmark = chapter.bookmark,
+            progressLabel = progressLabels[chapter.id],
+            language = chapter.language.takeIf { severalLanguages },
+            scanlator = chapter.scanlator.takeIf { severalGroups },
+            hasMusic = chapter.hasMusic,
+        )
+    }
 }
 
 class EntryReaderNavigationPresenter(

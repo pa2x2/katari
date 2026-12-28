@@ -1,7 +1,5 @@
 package app.katari.upcoming
 
-import androidx.compose.ui.util.fastMap
-import androidx.compose.ui.util.fastMapIndexedNotNull
 import androidx.lifecycle.ViewModel
 import app.katari.core.common.entry.EntryStatus
 import app.katari.domain.upcoming.UpcomingRelease
@@ -21,7 +19,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import eu.kanade.core.util.insertSeparatorsReversed
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -109,22 +106,17 @@ class UpcomingViewModel(
                         it.copy(
                             profileId = event.profileId,
                             isLoading = true,
-                            items = emptyList(),
-                            events = emptyMap(),
-                            headerIndexes = emptyMap(),
+                            days = emptyList(),
                             hasActiveFilters = false,
                             dialog = null,
                         )
                     }
                     is ProfileScopedStateEvent.Value -> mutableState.update { state ->
                         val (filter, releases, notChecked) = event.value
-                        val upcomingItems = releases.toUpcomingUIModels(notChecked)
                         state.copy(
                             profileId = event.profileId,
                             isLoading = false,
-                            items = upcomingItems,
-                            events = upcomingItems.toEvents(),
-                            headerIndexes = upcomingItems.getHeaderIndexes(),
+                            days = releases.toDays(notChecked),
                             hasActiveFilters = filter.included.isNotEmpty() || filter.excluded.isNotEmpty(),
                         )
                     }
@@ -163,23 +155,11 @@ class UpcomingViewModel(
             .onStart { emit(emptyMap()) }
     }
 
-    private fun List<UpcomingRelease>.toUpcomingUIModels(
-        notChecked: Map<Long, EntryUpdateDecisionReason>,
-    ): List<UpcomingUIModel> {
-        var entryCount = 0
-        return fastMap { UpcomingUIModel.Item(it, notChecked[it.item.entry.id]) }
-            .insertSeparatorsReversed { before, after ->
-                if (after != null) entryCount++
-
-                val beforeDate = before?.release?.expectedAt?.toLocalDate()
-                val afterDate = after?.release?.expectedAt?.toLocalDate()
-
-                if (beforeDate != afterDate && afterDate != null) {
-                    UpcomingUIModel.Header(afterDate, entryCount).also { entryCount = 0 }
-                } else {
-                    null
-                }
-            }
+    private fun List<UpcomingRelease>.toDays(notChecked: Map<Long, EntryUpdateDecisionReason>): List<UpcomingDay> {
+        return groupBy { it.expectedAt.toLocalDate() }.map { (date, releases) ->
+            val titles = releases.map { UpcomingTitle(it, notChecked[it.item.entry.id]) }
+            UpcomingDay(date, titles.sortedBy { it.notCheckedReason != null })
+        }
     }
 
     private fun Instant.toLocalDate(): LocalDate {
@@ -188,22 +168,6 @@ class UpcomingViewModel(
 
     private fun startOfToday(): Instant {
         return Clock.System.now().toLocalDate().atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
-    }
-
-    private fun List<UpcomingUIModel>.toEvents(): Map<LocalDate, Int> {
-        return filterIsInstance<UpcomingUIModel.Header>()
-            .associate { it.date to it.entryCount }
-    }
-
-    private fun List<UpcomingUIModel>.getHeaderIndexes(): Map<LocalDate, Int> {
-        return fastMapIndexedNotNull { index, upcomingUIModel ->
-            if (upcomingUIModel is UpcomingUIModel.Header) {
-                upcomingUIModel.date to index
-            } else {
-                null
-            }
-        }
-            .toMap()
     }
 
     fun setSelectedYearMonth(yearMonth: YearMonth) {
@@ -258,9 +222,7 @@ class UpcomingViewModel(
             .date
             .yearMonth,
         val isLoading: Boolean = true,
-        val items: List<UpcomingUIModel> = listOf(),
-        val events: Map<LocalDate, Int> = mapOf(),
-        val headerIndexes: Map<LocalDate, Int> = mapOf(),
+        val days: List<UpcomingDay> = listOf(),
         val hasActiveFilters: Boolean = false,
         val dialog: Dialog? = null,
     )

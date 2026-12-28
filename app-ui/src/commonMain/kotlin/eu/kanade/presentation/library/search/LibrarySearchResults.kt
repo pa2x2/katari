@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -39,6 +40,8 @@ import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowGridColumn
+import app.katari.presentation.kit.layout.ShelfBooks
+import app.katari.presentation.kit.layout.ShelfGrid
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.layout.plus
@@ -59,6 +62,7 @@ import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryListEntry
 import eu.kanade.presentation.library.components.LibraryPageClicks
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
+import eu.kanade.presentation.library.components.LibrarySpine
 import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
@@ -127,7 +131,7 @@ internal fun LibrarySearchResults(
         { cells, gridContentPadding ->
             LibrarySearchResultsGrid(
                 cells = cells,
-                sizing = sizing.takeIf { displayMode.isCoverGrid },
+                sizing = sizing,
                 contentPadding = gridContentPadding + PaddingValues(gridPadding),
                 gridState = gridState,
                 sections = sections,
@@ -150,7 +154,11 @@ internal fun LibrarySearchResults(
     if (displayMode == LibraryDisplayMode.List) {
         RowGridColumn(contentPadding, modifier.fillMaxSize()) { cells, rowPadding -> results(cells, rowPadding) }
     } else {
-        val cells = if (displayMode.isCoverGrid) coverGridCells(sizing.size) else coverListCells()
+        val cells = if (displayMode == LibraryDisplayMode.ComfortableList) {
+            coverListCells()
+        } else {
+            coverGridCells(sizing.size)
+        }
         Box(modifier = modifier.fillMaxSize()) { results(cells, contentPadding) }
     }
 }
@@ -158,7 +166,7 @@ internal fun LibrarySearchResults(
 @Composable
 private fun LibrarySearchResultsGrid(
     cells: GridCells,
-    sizing: CoverSizing?,
+    sizing: CoverSizing,
     contentPadding: PaddingValues,
     gridState: LazyGridState,
     sections: List<Pair<LibraryPage, List<LibraryItem>>>,
@@ -176,22 +184,7 @@ private fun LibrarySearchResultsGrid(
     onGlobalSearchClicked: (() -> Unit)?,
 ) {
     val defaultCategoryTitle = stringResource(MR.strings.label_default)
-    CoverGrid(
-        columns = cells,
-        state = gridState,
-        contentPadding = contentPadding,
-        fastScroll = true,
-        // List rows are slices of one card per section, so no gap may open between them.
-        verticalArrangement = Arrangement.spacedBy(
-            if (displayMode == LibraryDisplayMode.List) {
-                KatariTheme.sizes.none
-            } else {
-                CommonEntryItemDefaults.GridVerticalSpacer
-            },
-        ),
-        horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
-        sizing = sizing,
-    ) { columns ->
+    val content: LazyGridScope.(Int) -> Unit = { columns ->
         if (onGlobalSearchClicked != null) {
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_global_search_item") {
                 GlobalSearchItem(
@@ -216,6 +209,7 @@ private fun LibrarySearchResultsGrid(
             val preview = searchResultPreview(
                 items = items,
                 columns = columns,
+                displayMode = displayMode,
                 rows = if (columns == 1) SINGLE_COLUMN_PREVIEW_ROWS else GRID_PREVIEW_ROWS,
             )
             val isOpen = page.id in openedPageIds
@@ -237,8 +231,10 @@ private fun LibrarySearchResultsGrid(
             itemsIndexed(
                 items = shown,
                 key = { _, item -> "search_item:${page.id}:${item.key}" },
-                span = { _, item -> GridItemSpan(item.gridSpan(columns)) },
-                contentType = { _, _ -> "library_search_item" },
+                span = { _, item -> GridItemSpan(item.gridSpan(columns, displayMode)) },
+                contentType = { _, _ ->
+                    if (displayMode == LibraryDisplayMode.Shelf) ShelfBooks else "library_search_item"
+                },
             ) { index, item ->
                 val clicks = pageClicks.on(page)
                 when (displayMode) {
@@ -263,6 +259,7 @@ private fun LibrarySearchResultsGrid(
                         isContinueReadingAvailable = isContinueReadingAvailable,
                         displaySettings = displaySettings,
                     )
+                    LibraryDisplayMode.Shelf -> LibrarySpine(item, selection, clicks, displaySettings)
                     LibraryDisplayMode.ComfortableGrid, LibraryDisplayMode.ComfortableList ->
                         LibraryComfortableGridEntry(
                             libraryItem = item,
@@ -291,6 +288,33 @@ private fun LibrarySearchResultsGrid(
             }
         }
     }
+    if (displayMode == LibraryDisplayMode.Shelf) {
+        ShelfGrid(
+            sizing = sizing,
+            state = gridState,
+            contentPadding = contentPadding,
+            fastScroll = true,
+            content = content,
+        )
+        return
+    }
+    CoverGrid(
+        columns = cells,
+        state = gridState,
+        contentPadding = contentPadding,
+        fastScroll = true,
+        // List rows are slices of one card per section, so no gap may open between them.
+        verticalArrangement = Arrangement.spacedBy(
+            if (displayMode == LibraryDisplayMode.List) {
+                KatariTheme.sizes.none
+            } else {
+                CommonEntryItemDefaults.GridVerticalSpacer
+            },
+        ),
+        horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
+        sizing = sizing.takeIf { displayMode.usesCoverSize },
+        content = content,
+    )
 }
 
 /** Names the query that matched nothing, or only titles that are hidden, and offers to look for it in sources instead. */
@@ -410,18 +434,24 @@ private fun LibrarySearchSectionHeader(
 }
 
 /** The first [rows] rows of a page's results, where a landscape cover takes two cells as it does on the page. */
-private fun searchResultPreview(items: List<LibraryItem>, columns: Int, rows: Int): List<LibraryItem> {
+private fun searchResultPreview(
+    items: List<LibraryItem>,
+    columns: Int,
+    displayMode: LibraryDisplayMode,
+    rows: Int,
+): List<LibraryItem> {
     var remainingCells = columns * rows
     return items.takeWhile { item ->
-        val span = item.gridSpan(columns)
+        val span = item.gridSpan(columns, displayMode)
         if (span > remainingCells) return@takeWhile false
         remainingCells -= span
         true
     }
 }
 
-private fun LibraryItem.gridSpan(columns: Int): Int {
-    return if (sourceItemOrientation == EntryItemOrientation.HORIZONTAL) minOf(2, columns) else 1
+private fun LibraryItem.gridSpan(columns: Int, displayMode: LibraryDisplayMode): Int {
+    val wide = sourceItemOrientation == EntryItemOrientation.HORIZONTAL && displayMode != LibraryDisplayMode.Shelf
+    return if (wide) minOf(2, columns) else 1
 }
 
 private const val GRID_PREVIEW_ROWS = 2

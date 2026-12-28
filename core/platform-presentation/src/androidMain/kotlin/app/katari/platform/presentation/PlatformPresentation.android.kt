@@ -18,6 +18,7 @@ actual val platformPresentation = PlatformPresentation(
     imageUnavailableLabel = PlatformStrings.book_document_image_unavailable,
     backupLockedProfileLabel = PlatformStrings.backup_profile_locked,
     retryMergeMaintenanceSummary = PlatformStrings.pref_retry_merge_maintenance_summary,
+    openingCoversSummary = PlatformStrings.pref_opening_covers_summary,
     doubleTapZoomLabel = PlatformStrings.pref_double_tap_zoom,
     doubleTapAnimationSpeedLabel = PlatformStrings.pref_double_tap_anim_speed,
     translateEveryTextSummary = PlatformStrings.pref_page_text_translation_overlay_summary,

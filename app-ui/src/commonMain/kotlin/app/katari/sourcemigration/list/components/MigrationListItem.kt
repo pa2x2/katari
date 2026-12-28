@@ -70,6 +70,7 @@ fun MigrationListItem(
                 EntryCover.Book(
                     modifier = Modifier.fillMaxWidth(),
                     data = entry,
+                    title = entry.title,
                 )
                 MediaScrim(
                     edge = MediaScrimEdge.Bottom,

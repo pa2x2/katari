@@ -46,6 +46,9 @@
     <!-- Shared labels -->
     <string name="label_started">Started</string>
     <string name="label_not_started">Not started</string>
+    <!-- A title nothing of which is read or watched, and one all of which is -->
+    <string name="title_not_started">Not started</string>
+    <string name="title_done">Done</string>
     <string name="label_downloaded">Downloaded</string>
 
     <string name="unlock_app_title">Unlock %s</string>
@@ -172,6 +175,7 @@
     <string name="action_display_comfortable_list">Comfortable list</string>
     <string name="action_display_list">List</string>
     <string name="action_display_cover_only_grid">Cover-only grid</string>
+    <string name="action_display_shelf">Shelf</string>
     <string name="action_display_download_badge">Download count</string>
     <string name="language">Language</string>
     <string name="action_display_entry_type_badge">Entry type</string>
@@ -1131,6 +1135,7 @@
     <string name="follow_language">Follow language</string>
     <string name="time_24_hours">24-hour</string>
     <string name="time_12_hours">12-hour</string>
+    <string name="pref_opening_covers">Open covers to show what\'s next</string>
     <string name="pref_display_images_description">Show images in descriptions</string>
 
     <string name="pref_manage_notifications">Manage notifications</string>
@@ -1306,7 +1311,6 @@
     <string name="library_update_reason_not_due">Not due yet</string>
     <string name="library_update_reason_fetch_once">Source checks it only once</string>
     <string name="library_update_reason_has_unread">Has unread items</string>
-    <string name="library_update_reason_not_started">Not started</string>
     <string name="library_update_reason_outside_release">No release expected yet</string>
     <string name="pref_library_update_interval">Automatic updates</string>
     <string name="update_15min">Every 15 minutes</string>

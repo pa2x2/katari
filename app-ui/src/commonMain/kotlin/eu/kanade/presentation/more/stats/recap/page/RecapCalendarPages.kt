@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.content.StoryLetterRole
 import app.katari.presentation.kit.content.StoryLetters
 import app.katari.presentation.kit.content.Text
@@ -90,7 +91,7 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
 private fun MonthCover(title: StatisticsRecapTitle?) {
     val width = StoryMetrics.coverMonth
     if (title != null) {
-        RecapCover(title, width)
+        RecapCover(title, width, lettering = CoverLettering.Title())
     } else {
         Box(
             Modifier

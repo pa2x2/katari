@@ -350,6 +350,26 @@ fun CatalogFeedBrowseContent(
                 rowContent = comfortableRowContent,
                 footer = footer,
             )
+            LibraryDisplayMode.Shelf -> FeedLazyShelf(
+                rows = rows,
+                sizing = sizing,
+                gridState = gridState,
+                contentPadding = contentPadding,
+                showFooter = showFooter,
+                rowContent = { row ->
+                    rowContent(row) {
+                        CatalogFeedSpine(
+                            ref = it.ref,
+                            viewModel = viewModel,
+                            marks = marks,
+                            onItemClick = onItemClick,
+                            onItemLongClick = onItemLongClick,
+                            itemMenu = itemMenu,
+                        )
+                    }
+                },
+                footer = footer,
+            )
             LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> FeedLazyGrid(
                 rows = rows,
                 columns = columns,

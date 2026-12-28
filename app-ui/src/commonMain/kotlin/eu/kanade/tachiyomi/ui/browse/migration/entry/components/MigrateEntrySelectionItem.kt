@@ -123,6 +123,7 @@ internal fun MigrateEntrySelectionCover(
 ) {
     itemOrientation.toGridCoverType()(
         data = entry,
+        title = entry.displayTitle,
         modifier = when (itemOrientation) {
             EntryItemOrientation.VERTICAL -> Modifier.fillMaxHeight()
             EntryItemOrientation.HORIZONTAL -> Modifier.fillMaxWidth()

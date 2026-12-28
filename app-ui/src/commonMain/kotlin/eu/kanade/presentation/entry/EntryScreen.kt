@@ -270,6 +270,7 @@ fun EntryScreen(
     ).count { it }
     var topBarHeight by remember { mutableIntStateOf(0) }
     var titleBottom by remember { mutableIntStateOf(0) }
+    var titleCut by remember { mutableStateOf(false) }
     RevealTitles(titlesToReveal, state, rowsBeforeChapters) { index ->
         if (twoPanes) {
             // The list runs under the bar here, which the revealed row has to clear
@@ -372,6 +373,7 @@ fun EntryScreen(
                 },
                 action = mainAction.takeIf { !isAnySelected },
                 targetChapter = state.continueTargetChapter,
+                targetProgress = state.childProgressLabels[state.continueTargetChapterId]?.fraction,
                 entryType = state.entry.type,
                 onTargetReached = {
                     highlightedChapterId = state.continueTargetChapterId
@@ -408,6 +410,7 @@ fun EntryScreen(
                     onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSourceClicked),
                     onOtherNamesClick = onOtherNamesClicked,
                     onSearch = onSearch,
+                    onTitleCut = { titleCut = it },
                     titleCount = state.entry.mergedTitleCount(state.memberIds.size),
                     onTitlesClick = onTitlesClicked,
                 )
@@ -437,6 +440,7 @@ fun EntryScreen(
         val about = @Composable {
             EntryAbout(
                 entry = state.entry,
+                titleCut = titleCut,
                 activity = activity.summary,
                 onSearch = onTagSearch,
                 onCopy = onCopyTagToClipboard,

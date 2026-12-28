@@ -113,6 +113,7 @@ internal fun Screen.SourceMigrationCandidateSheet(
                             cover = {
                                 SourceMigrationEntryCover(
                                     coverOutsideLibrary(it.candidate.targetSourceId, it.candidate.targetThumbnailUrl),
+                                    title = it.candidate.targetTitle,
                                 )
                             },
                             trailing = { candidate ->

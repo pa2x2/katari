@@ -11,6 +11,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.DotBadge
+import app.katari.presentation.kit.content.SpineBadge
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import eu.kanade.presentation.browse.components.CatalogTypeBadge
 import eu.kanade.presentation.entry.components.EntryActionIcons
@@ -128,6 +129,32 @@ internal fun LibraryItemProgressBadges(item: LibraryItem, settings: LibraryDispl
     }
     if (settings.downloadBadge) {
         DownloadsBadge(count = item.downloadCount)
+    }
+}
+
+/** What stands at the foot of [item]'s spine: how much is unread, or the dot that says so without counting. */
+@Composable
+internal fun librarySpineFoot(item: LibraryItem, settings: LibraryDisplaySettings): (@Composable () -> Unit)? {
+    val unread = item.unconsumedCount ?: 0L
+    if (!settings.unreadBadge || unread == 0L) return null
+    val presentation = item.entry.type.entryTypePresentation()
+    if (item.isSingleTitle) {
+        return {
+            DotBadge(
+                contentDescription = stringResource(presentation.unconsumedIndicatorLabel),
+                tone = BadgeTone.Primary,
+            )
+        }
+    }
+    return {
+        SpineBadge(
+            text = unread.toString(),
+            contentDescription = pluralStringResource(
+                presentation.unconsumedCountPlural,
+                unread.toInt(),
+                unread.toInt(),
+            ),
+        )
     }
 }
 

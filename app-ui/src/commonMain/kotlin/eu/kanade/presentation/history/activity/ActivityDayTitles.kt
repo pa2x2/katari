@@ -73,6 +73,7 @@ internal fun ActivityDayTitleRow(
             cover = {
                 EntryCover.Book(
                     data = title.coverData,
+                    title = title.entryTitle,
                     contentDescription = title.entryTitle,
                     modifier = Modifier.fillMaxSize(),
                     frame = CoverFrame.Thumbnail,

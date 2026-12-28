@@ -18,3 +18,8 @@ fun EntryLength.text(): String = when (this) {
 @Composable
 fun entryByline(entry: Entry): String? =
     listOfNotNull(entry.author?.takeIf(String::isNotBlank), entry.length?.text()).joinToString(" · ").ifEmpty { null }
+
+/** Rounded up, so the last seconds of a video still read "1 min left" rather than 0. */
+fun minutesLeft(remainingMs: Long): Int = ((remainingMs + MS_PER_MINUTE - 1) / MS_PER_MINUTE).toInt().coerceAtLeast(1)
+
+private const val MS_PER_MINUTE = 60_000L

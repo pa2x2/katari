@@ -23,9 +23,8 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
-import eu.kanade.core.util.insertSeparators
+import eu.kanade.presentation.history.HistoryDay
 import eu.kanade.presentation.history.HistoryUiItem
-import eu.kanade.presentation.history.HistoryUiModel
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.collapseByVisibleEntry
@@ -135,12 +134,12 @@ class HistoryViewModel(
                                 val stated = feed.rows.filter { it.chapterLanguage != null }
                                 languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId })
                                     .map { inSeveralLanguages ->
-                                        val list = feed.rows.toHistoryUiModels(inSeveralLanguages)
+                                        val list = feed.rows.toHistoryDays(inSeveralLanguages)
                                         list to entryMergeNavigationFeature.countRowsLeftOut(
                                             profileId = profileId,
                                             entryIds = feed.fromHiddenSources,
-                                            shownEntryIds = list.filterIsInstance<HistoryUiModel.Item>()
-                                                .mapTo(mutableSetOf()) { it.item.visibleEntryId },
+                                            shownEntryIds = list.flatMap(HistoryDay::items)
+                                                .mapTo(mutableSetOf()) { it.visibleEntryId },
                                         )
                                     }
                             }
@@ -161,9 +160,9 @@ class HistoryViewModel(
     }
 
     /** [inSeveralLanguages] are the entries whose chapters say their language, those of series shown in several. */
-    private suspend fun List<HistoryWithRelations>.toHistoryUiModels(
+    private suspend fun List<HistoryWithRelations>.toHistoryDays(
         inSeveralLanguages: Set<Long>,
-    ): List<HistoryUiModel> {
+    ): List<HistoryDay> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
         val timeZone = TimeZoneContext.System.currentTimeZone()
@@ -185,40 +184,32 @@ class HistoryViewModel(
             val visibleTitle = entry?.displayTitle ?: historyItem.entryTitle
             val visibleCoverData = entry?.asEntryCover() ?: historyItem.coverData
 
-            HistoryUiModel.Item(
-                HistoryUiItem(
-                    historyItem = historyItem,
-                    visibleEntryId = visibleEntryId,
-                    visibleTitle = visibleTitle,
-                    memberTitle = ownerEntry?.let { entryMergeNavigationFeature.ownTitle(it) }?.takeIf {
-                        visibleEntryId != historyItem.entryId && it != visibleTitle
-                    },
-                    visibleCoverData = visibleCoverData,
-                    chapterLanguage = historyWithRelations.chapterLanguage
-                        .takeIf { historyItem.entryId in inSeveralLanguages },
-                ),
+            HistoryUiItem(
+                historyItem = historyItem,
+                visibleEntryId = visibleEntryId,
+                visibleTitle = visibleTitle,
+                memberTitle = ownerEntry?.let { entryMergeNavigationFeature.ownTitle(it) }?.takeIf {
+                    visibleEntryId != historyItem.entryId && it != visibleTitle
+                },
+                visibleCoverData = visibleCoverData,
+                chapterLanguage = historyWithRelations.chapterLanguage
+                    .takeIf { historyItem.entryId in inSeveralLanguages },
             )
         }
             .collapseByVisibleEntry(
-                actualEntryId = { it.item.historyItem.entryId },
-                visibleEntryId = { it.item.visibleEntryId },
+                actualEntryId = { it.historyItem.entryId },
+                visibleEntryId = { it.visibleEntryId },
             )
-            .insertSeparators { before, after ->
-                val beforeDate = before?.item?.historyItem?.readAt?.toLocalDateTime(timeZone)?.date
-                val afterDate = after?.item?.historyItem?.readAt?.toLocalDateTime(timeZone)?.date
-                when {
-                    beforeDate != afterDate && afterDate != null -> HistoryUiModel.Header(afterDate)
-                    else -> null
-                }
-            }
+            .groupBy { it.historyItem.readAt.toLocalDateTime(timeZone).date }
+            .map { (date, items) -> HistoryDay(date, items) }
     }
 
     suspend fun getMostRecentItem(): HistoryUiItem? {
         return withIOContext {
             mutableState.value.list
-                ?.filterIsInstance<HistoryUiModel.Item>()
                 ?.firstOrNull()
-                ?.item
+                ?.items
+                ?.firstOrNull()
         }
     }
 
@@ -301,7 +292,7 @@ class HistoryViewModel(
     @Immutable
     data class State(
         val searchQuery: String? = null,
-        val list: List<HistoryUiModel>? = null,
+        val list: List<HistoryDay>? = null,
         /** Records [list] leaves out because their source is turned off. */
         val fromHiddenSources: Int = 0,
         val dialog: Dialog? = null,
