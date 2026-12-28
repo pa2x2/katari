@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
 ## [3.16.0] - 2026-12-27
 
 > Before updating: Syncing needs sync server 1.5.0, so update your server first, or this device stops syncing until you do.

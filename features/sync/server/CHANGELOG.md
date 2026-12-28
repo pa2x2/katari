@@ -1,5 +1,19 @@
 # Sync Server Changelog
 
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
 ## [1.6.0] - 2026-12-27
 
 ### Added
