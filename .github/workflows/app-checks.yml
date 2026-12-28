@@ -1,9 +1,19 @@
 name: App checks
 
 # The checks of everything Gradle builds. checks.yml calls it for each push to upcoming and pull request that changes
-# something Gradle reads, and for each push to a hotfix branch.
+# something Gradle reads, and for each push to a hotfix branch, nightly.yml for the commit it releases.
 on:
   workflow_call:
+    inputs:
+      # The run's own when empty. Another one saves no caches, since those would belong to this run's branch.
+      commit:
+        required: false
+        type: string
+      # Off when the caller builds the releases itself.
+      release_builds:
+        required: false
+        default: true
+        type: boolean
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
@@ -23,12 +33,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          read-only: ${{ inputs.commit != '' }}
 
       - name: Check code format
         run: ./gradlew spotlessCheck
@@ -57,12 +69,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          read-only: ${{ inputs.commit != '' }}
 
       - name: Run every module's tests
         id: unit_tests
@@ -77,6 +91,7 @@ jobs:
 
   release:
     name: Release build
+    if: inputs.release_builds
     runs-on: 'ubuntu-26.04'
     timeout-minutes: 60
 
@@ -84,12 +99,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          read-only: ${{ inputs.commit != '' }}
 
       # Carries PostHog to check it builds, but not the project token, so it sends nothing. Only a tagged release
       # uploads its R8 mapping to PostHog.
@@ -110,6 +127,7 @@ jobs:
 
   desktop_release:
     name: Desktop release build
+    if: inputs.release_builds
     runs-on: 'ubuntu-26.04'
     timeout-minutes: 60
 
@@ -117,12 +135,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          read-only: ${{ inputs.commit != '' }}
 
       # Carries PostHog to check it builds, but not the project token, so it sends nothing
       - name: Build the desktop AppImage
@@ -148,12 +168,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          read-only: ${{ inputs.commit != '' }}
 
       - name: Build the server
         run: ./gradlew :features:sync:server:installDist

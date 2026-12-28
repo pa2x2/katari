@@ -1,0 +1,69 @@
+name: Send push
+
+# Tells the installed Android apps of a release through Firebase Cloud Messaging. The app decides whether to show it. A
+# sent message can't be taken back, and running this again sends it again, which only replaces the notification.
+on:
+  workflow_call:
+    inputs:
+      # Google trusts only the environments its workload identity provider names, so the caller's says who may send.
+      environment:
+        required: true
+        type: string
+      # The Android release's, such as v3.17.0.
+      tag:
+        required: true
+        type: string
+      prerelease:
+        required: true
+        type: boolean
+      # One FirebaseReleasePush.kt follows.
+      topic:
+        required: true
+        type: string
+      # Leaves a phone that was off with only the newest message that has the same key.
+      collapse_key:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  send:
+    name: Tell the apps
+    runs-on: ubuntu-26.04
+    environment: ${{ inputs.environment }}
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+
+      # Normal priority: a release needn't wake a sleeping phone.
+      - name: Send
+        env:
+          ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PROJECT_ID: ${{ steps.google.outputs.project_id }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          TOPIC: ${{ inputs.topic }}
+          COLLAPSE_KEY: ${{ inputs.collapse_key }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          jq -n --arg version "${TAG#v}" --arg prerelease "$PRERELEASE" --arg topic "$TOPIC" --arg collapse_key "$COLLAPSE_KEY" '{message: {
+              topic: $topic,
+              data: {version: $version, prerelease: $prerelease},
+              android: {priority: "normal", collapse_key: $collapse_key}
+            }}' \
+            | curl --silent --show-error --fail-with-body --json @- \
+                --header "Authorization: Bearer $ACCESS_TOKEN" \
+                "https://fcm.googleapis.com/v1/projects/$PROJECT_ID/messages:send"

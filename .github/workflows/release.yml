@@ -182,6 +182,17 @@ jobs:
               exit 1
             fi
 
+            # Whoever has a nightly before this version gets it as an update, and would lose what only the nightly has.
+            local nightly
+            nightly="$(git tag --list "${prefix}[0-9]*-nightly.*" --sort=v:refname | while read -r name; do
+              core="${name#"$prefix"}"
+              if printf '%s\n' "${core%-nightly.*}" "$version" | sort -VC; then echo "$name"; fi
+            done | tail -n 1)"
+            if [[ -n "$nightly" ]] && ! git merge-base --is-ancestor "$nightly" HEAD; then
+              echo "::error::$COMMIT doesn't contain $nightly, the newest nightly before $tag. Merge upcoming."
+              exit 1
+            fi
+
             if [[ -n "$HOTFIX" ]]; then
               local next="${last%.*}.$(( ${last##*.} + 1 ))"
               if [[ "$tag" != "$next" ]]; then
@@ -211,273 +222,33 @@ jobs:
 
           echo "version_code=$(git rev-list --count HEAD)" | tee -a "$GITHUB_OUTPUT"
 
-  build:
-    name: Build
-    runs-on: ubuntu-26.04
+  android:
+    name: Android
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
-    # Holds only what ships inside the apps. The signing keys are in `release`, for jobs that run no project code.
-    environment: build
     permissions:
       contents: read
-      # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
-      # trusts this environment's runs on main, for error tracking uploads only (`hog ci setup`).
       id-token: write
-
-    steps:
-      # GitHub creates a missing environment without its values instead of failing.
-      - name: Check that the environment has its values
-        shell: bash
-        env:
-          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-        run: |
-          for name in POSTHOG_PROJECT_ID POSTHOG_PROJECT_TOKEN FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_PROJECT_ID; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::The build environment has no secret $name. Add it under Settings, Environments, build."
-              exit 1
-            fi
-          done
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.get_tag.outputs.commit }}
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      # No cache: a restore unpacks anywhere the runner's user can write, and these jobs sign and publish.
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Set the version code
-        env:
-          VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
-        run: sed -i "s/^\( *versionCode = \)[0-9]*$/\1$VERSION_CODE/" app/build.gradle.kts
-
-      # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports.
-      # The package has no install scripts.
-      - name: Install the PostHog CLI
-        run: npm ci --ignore-scripts --prefix .github/hog
-
-      # The project token is passed here alone, so only a release sends to PostHog. The plugin finds hog on the PATH.
-      # The Firebase values, from the project's google-services.json, let the app hear of releases (release-push.yml).
-      - name: Build
-        run: |
-          PATH="$GITHUB_WORKSPACE/.github/hog/node_modules/.bin:$PATH" \
-            ./gradlew assembleRelease verifyExtensionRuntimeAbi -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN" \
-              -Pfirebase-api-key="$FIREBASE_API_KEY" -Pfirebase-app-id="$FIREBASE_APP_ID" -Pfirebase-project-id="$FIREBASE_PROJECT_ID"
-        env:
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          HOG_HOST: https://eu.posthog.com
-          HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
-
-      - name: Rename APK
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -e
-
-          mv app/build/outputs/apk/release/app-universal-release.apk "katari-$TAG.apk"
-          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "katari-arm64-v8a-$TAG.apk"
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "katari-armeabi-v7a-$TAG.apk"
-
-      # Which mpv add-on this release needs, so the version it updates from can bring the add-on along when the
-      # installed one won't run with it. Read from the APK's copy of the libmpv load order, which the FOSS build shares.
-      - name: Write the mpv add-on requirement
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -eo pipefail
-
-          unzip -p "katari-$TAG.apk" assets/libmpv/load-order.json \
-            | jq 'if .format == 2 and (.glue | type) == "number" and (.versionCode | type) == "number"
-                 then {format: 1, glue: .glue, minVersionCode: .versionCode}
-                 else error("not a format 2 libmpv load order") end' > "katari-$TAG-mpv.json"
-          cat "katari-$TAG-mpv.json"
-
-      # Every ABI split shares the variant's one mapping. PostHog gets its own copy, but a crash log pasted into an issue
-      # is retraced with this one.
-      - name: Zip the R8 mapping
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: zip -j "katari-$TAG-mapping.zip" app/build/outputs/mapping/release/mapping.txt
-
-      - name: Upload the APKs to sign
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unsigned-standard
-          path: |
-            katari-${{ needs.get_tag.outputs.tag }}.apk
-            katari-arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
-            katari-armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
-
-      - name: Upload the other files
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: katari-standard
-          path: |
-            katari-${{ needs.get_tag.outputs.tag }}-mpv.json
-            katari-${{ needs.get_tag.outputs.tag }}-mapping.zip
-
-  build_foss:
-    name: Build (FOSS)
-    runs-on: ubuntu-26.04
-    needs: get_tag
-    if: needs.get_tag.outputs.tag != ''
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.get_tag.outputs.commit }}
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Set the version code
-        env:
-          VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
-        run: sed -i "s/^\( *versionCode = \)[0-9]*$/\1$VERSION_CODE/" app/build.gradle.kts
-
-      - name: Build
-        run: ./gradlew assembleFoss verifyFossExtensionRuntimeAbi
-
-      - name: Rename APK
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -e
-
-          # Per-ABI FOSS names contain neither "-foss" nor "-<abi>", which earlier app versions match to pick their
-          # update; see ReleaseApkSelection.kt.
-          mv app/build/outputs/apk/foss/app-universal-foss.apk "katari-$TAG-foss.apk"
-          mv app/build/outputs/apk/foss/app-arm64-v8a-foss.apk "katari_foss_arm64-v8a-$TAG.apk"
-          mv app/build/outputs/apk/foss/app-armeabi-v7a-foss.apk "katari_foss_armeabi-v7a-$TAG.apk"
-
-      # The release is the only copy of the FOSS build's mapping: that build sends nothing to PostHog. Every ABI split
-      # shares the variant's one mapping. App versions before 1.11.0 take any file whose name contains "-foss" as the
-      # FOSS update, so the name follows the per-ABI FOSS APKs instead of katari-<tag>-foss.apk.
-      - name: Zip the R8 mapping
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: zip -j "katari_foss_mapping-$TAG.zip" app/build/outputs/mapping/foss/mapping.txt
-
-      - name: Upload the APKs to sign
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unsigned-foss
-          path: |
-            katari-${{ needs.get_tag.outputs.tag }}-foss.apk
-            katari_foss_arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
-            katari_foss_armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
-
-      - name: Upload the mapping
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: katari-foss
-          path: katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
-
-  # Apart from the builds, so no build code or Gradle plugin ever has the key. Nothing of the project is checked out
-  # either.
-  sign_android:
-    name: Sign (Android)
-    runs-on: ubuntu-26.04
-    needs: [get_tag, build, build_foss]
-    environment: release
-
-    steps:
-      - name: Download the APKs
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: unsigned-*
-          merge-multiple: true
-          path: unsigned
-
-      - name: Find the Android build tools
-        run: printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1 >> "$GITHUB_PATH"
-
-      - name: Check that the APKs are this release
-        shell: bash
-        env:
-          VERSION: ${{ needs.get_tag.outputs.version }}
-          VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
-        run: |
-          set -euo pipefail
-
-          for apk in unsigned/*.apk; do
-            package=app.katari
-            if [[ "$apk" == *foss* ]]; then package=app.katari.foss; fi
-            expected="package: name='$package' versionCode='$VERSION_CODE' versionName='$VERSION'"
-
-            contents="$(aapt2 dump badging "$apk")"
-            if [[ "$contents" != "$expected "* ]]; then
-              echo "::error::${apk#unsigned/} should be $expected, but is ${contents%%$'\n'*}"
-              exit 1
-            fi
-            if grep -q '^application-debuggable' <<< "$contents"; then
-              echo "::error::${apk#unsigned/} is debuggable, so anyone with the phone in hand could read the app's data."
-              exit 1
-            fi
-          done
-
-      # Replaces the debug key's signature from the build. With scheme v2 alone, as Gradle signs.
-      - name: Sign
-        shell: bash
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          KEY_ALIAS: ${{ secrets.ALIAS }}
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-
-          keystore="$RUNNER_TEMP/katari.keystore"
-          base64 -d <<< "$SIGNING_KEY" > "$keystore"
-          mkdir signed
-          for apk in unsigned/*.apk; do
-            signed="signed/${apk#unsigned/}"
-            apksigner sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
-              --v3-signing-enabled false --v4-signing-enabled false --out "$signed" "$apk"
-            echo "$signed"
-            apksigner verify --print-certs "$signed"
-          done
-          rm "$keystore"
-
-      - name: Upload the signed APKs
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: katari-signed
-          path: signed/*.apk
-          if-no-files-found: error
+    uses: ./.github/workflows/build-android.yml
+    with:
+      commit: ${{ needs.get_tag.outputs.commit }}
+      version: ${{ needs.get_tag.outputs.version }}
+      version_code: ${{ needs.get_tag.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   release:
     name: Create GitHub Release
     runs-on: ubuntu-26.04
-    needs: [get_tag, sign_android]
+    needs: [get_tag, android]
     permissions:
       contents: write
 
@@ -525,7 +296,7 @@ jobs:
             katari-${{ needs.get_tag.outputs.tag }}-mapping.zip
             katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
           draft: true
-          # A suffixed version (v1.2.0-beta1) is offered in the app only on the Pre-release update channel.
+          # A suffixed version (v1.2.0-beta1) is offered in the app only on the Nightly update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.tag, '-') }}
 
       # A PATCH that leaves out tag_name gives a draft an untagged-<hash> tag, which publishing then creates instead.
@@ -536,136 +307,23 @@ jobs:
           TAG: ${{ needs.get_tag.outputs.tag }}
         run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" -f tag_name="$TAG" > /dev/null
 
-  build_desktop:
-    name: Build (desktop)
-    runs-on: ubuntu-26.04
+  desktop:
+    name: Desktop
     needs: get_tag
     if: needs.get_tag.outputs.desktop_tag != ''
-    environment: build
-
-    steps:
-      # GitHub creates a missing environment without its values instead of failing.
-      - name: Check that the environment has its values
-        shell: bash
-        env:
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-        run: |
-          if [[ -z "$POSTHOG_PROJECT_TOKEN" ]]; then
-            echo "::error::The build environment has no secret POSTHOG_PROJECT_TOKEN. Add it under Settings, Environments, build."
-            exit 1
-          fi
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.get_tag.outputs.commit }}
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Set the version code
-        env:
-          VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
-        run: sed -i "s/^\( *versionCode = \)[0-9]*$/\1$VERSION_CODE/" app/build.gradle.kts
-
-      # The project token is passed here alone, so only a release sends to PostHog
-      - name: Build
-        run: ./gradlew :desktop:packageAppImage -Pdesktop-release -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
-        env:
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-
-      # Only the release build is named Katari-<version>; a development build, made without -Pdesktop-release,
-      # finds nothing to upload and fails the release.
-      - name: Upload AppImage
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: desktop-appimage
-          path: desktop/build/appimage/Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
-          if-no-files-found: error
-
-  # Apart from build_desktop, so no build code or Gradle plugin ever has the key.
-  sign_desktop:
-    name: Sign (desktop)
-    runs-on: ubuntu-26.04
-    needs: [get_tag, build_desktop]
-    environment: release
-
-    steps:
-      - name: Checkout the keys the app trusts
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.get_tag.outputs.commit }}
-          persist-credentials: false
-          sparse-checkout: desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt
-          sparse-checkout-cone-mode: false
-          path: source
-
-      - name: Download the packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: desktop-appimage
-          path: packages
-
-      # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.
-      - name: Write the signed manifest
-        env:
-          KEYS: ${{ secrets.DESKTOP_UPDATE_KEY }}
-          VERSION: ${{ needs.get_tag.outputs.desktop_version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          manifest="$RUNNER_TEMP/manifest.json"
-          for file in packages/*; do
-            jq -n --arg name "${file#packages/}" --arg sha256 "$(sha256sum "$file" | cut -d ' ' -f 1)" \
-              '{name: $name, sha256: $sha256}'
-          done | jq -cs --arg version "$VERSION" '{version: $version, files: .}' > "$manifest"
-          cat "$manifest"
-
-          trusted="$(awk '/val updateKeys/,/^    }/' source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt \
-            | sed -n 's/^ *"\([A-Za-z0-9+/=]*\)",$/\1/p')"
-          keys="$RUNNER_TEMP/keys"
-          mkdir -m 700 "$keys"
-          printf '%s\n' "$KEYS" | awk -v dir="$keys" '/^-----BEGIN /{n++} n{print > (dir "/" n ".pem")}'
-          signatures=()
-          shopt -s nullglob
-          for key in "$keys"/*.pem; do
-            public="$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)"
-            if ! grep -qxF "$public" <<< "$trusted"; then
-              echo "::error::DESKTOP_UPDATE_KEY holds a key that isn't in DesktopRelease.updateKeys, so no installed app would trust its signature."
-              exit 1
-            fi
-            signatures+=("$(openssl pkeyutl -sign -rawin -inkey "$key" -in "$manifest" | base64 -w0)")
-          done
-          rm -r "$keys"
-          if (( ${#signatures[@]} == 0 )); then
-            echo "::error::DESKTOP_UPDATE_KEY holds no PEM key."
-            exit 1
-          fi
-
-          jq -cn --arg manifest "$(base64 -w0 "$manifest")" '{manifest: $manifest, signatures: $ARGS.positional}' \
-            --args "${signatures[@]}" > "katari-desktop-$VERSION.update.json"
-
-      - name: Upload the signed manifest
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: desktop-update-manifest
-          path: katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
-          if-no-files-found: error
+    uses: ./.github/workflows/build-desktop.yml
+    with:
+      commit: ${{ needs.get_tag.outputs.commit }}
+      version: ${{ needs.get_tag.outputs.desktop_version }}
+      version_code: ${{ needs.get_tag.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
 
   release_desktop:
     name: Create GitHub Release (desktop)
     runs-on: ubuntu-26.04
-    needs: [get_tag, build_desktop, sign_desktop]
+    needs: [get_tag, desktop]
     permissions:
       contents: write
 
@@ -696,7 +354,7 @@ jobs:
             Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
             katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
           draft: true
-          # A suffixed version (0.1.0-alpha.1) is offered in the app only on the Pre-release update channel.
+          # A suffixed version (0.1.0-alpha.1) is offered in the app only on the Nightly update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.desktop_version, '-') }}
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false

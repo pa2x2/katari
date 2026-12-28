@@ -5,6 +5,8 @@ whose version is new and has notes, and drafts a GitHub release for it. Nobody i
 
 A bug that can't wait for the next such merge gets [a hotfix](#a-hotfix), built from the last release instead of `upcoming`.
 
+Every night, [a nightly](#nightlies) gives what is on `upcoming` to those who picked the *Nightly* update channel.
+
 The Android app, the desktop app and the sync server have versions of their own, and one merge can release any of them:
 
 | | Version | Changelog | Tag |
@@ -122,12 +124,50 @@ With an agent: ask it for a hotfix of the bug. It prepares the branch and starts
 
    If `upcoming` already has a higher version, the merge stops at that line. Keep the higher one.
 
+## Nightlies
+
+Every night after 01:37 UTC, the *Nightly* workflow takes the newest commit of `upcoming` that passed its *Checks* and
+publishes it as a GitHub pre-release of the Android app, the desktop app and the sync server. It builds and signs them as a
+stable release is, runs the apps' checks on that commit, and publishes nothing unless all of it worked.
+
+- **Version:** the minor version after the one on `main`, then the version code: `v3.17.0-nightly.20100`. Leave the versions
+  in the build files alone.
+- **Notes:** the lines under `## [Unreleased]` that the nightly before didn't have.
+- **No nightly** comes out of a product without anything new. For the apps, the website, documentation, tests, tools and
+  workflows don't count. For the server, only its own code does.
+- **Who gets it:** apps on the *Nightly* channel offer it, phones are notified, and the server's image is also tagged
+  `nightly`.
+- **Cleaning up:** the newest five of each product stay. Older ones are deleted with their tags.
+
+| To | On GitHub | From a terminal |
+|---|---|---|
+| Make one now | *Actions › Nightly › Run workflow*, on `main` | `gh workflow run nightly.yml` |
+| Pause them | *Actions › Nightly › ⋯ › Disable workflow* | `gh workflow disable nightly.yml` |
+| Go on | *Enable workflow* in the same place | `gh workflow enable nightly.yml` |
+
+- **A night failed.** Nobody was offered anything, unless it had begun to publish. If the code is at fault, fix it on
+  `upcoming`, and the next night takes it. Otherwise use *Re-run failed jobs*, which leaves out what is already published.
+- **A nightly has a bad bug.** Push the fix to `upcoming`, wait for its checks, and make a nightly. To keep others from
+  getting the bad one meanwhile, delete it with its tag. Whoever has it keeps it until the next one:
+
+  ```shell
+  gh release delete v3.17.0-nightly.20100 --cleanup-tag
+  ```
+
+  The next nightly needs a new commit on `upcoming`, since GitHub never takes the same version twice.
+- **A migration came out in a nightly.** From then on it can't change, as if it were in a stable release. *Checks* refuses it.
+- **The workflow needs a change.** GitHub runs the copy on `main` of every file in `.github/workflows` that a nightly uses, so
+  a change on `upcoming` counts only after the next stable release. When the code on `upcoming` doesn't build without the
+  change, bring that commit to `main` by itself with `git cherry-pick`.
+
 ## When something goes wrong
 
 - **The run failed.** Start it again with *Re-run failed jobs*. If the code is at fault, fix it on `upcoming` and merge again. A
   draft called "(incomplete)" is filled by the next run.
 - **The run stops because a commit "doesn't contain" the newest release.** A hotfix was published and never merged into `main`.
   Merge its tag into `main` and push.
+- **The run stops because the commit "doesn't contain" the newest nightly.** People on *Nightly* would lose what only the
+  nightly has. Merge `upcoming` into `main`, all of it.
 - **A draft has a bug.** Delete the draft first, with the bin on the Releases page or `gh release delete <tag>`: a finished draft
   counts as released, so the next run would skip that version. Then fix the bug on `upcoming` and merge again.
 - **A published release has a bug.** Its files can't be replaced, and its tag can't be used again even after deleting it. Release

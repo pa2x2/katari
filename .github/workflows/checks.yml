@@ -210,6 +210,14 @@ jobs:
           sdk sdk-
           END_OF_PREFIXES
 
+          # Nightlies are only made of upcoming, so other branches lack what they shipped.
+          nightlies=()
+          for prefix in v desktop-v sync-server-v; do
+            tag="$(git tag --list "${prefix}[0-9]*-nightly.*" --merged HEAD --sort=v:refname | tail -n 1)"
+            if [[ -n "$tag" ]]; then nightlies+=("$tag"); fi
+          done
+          echo "nightlies=${nightlies[*]}" | tee -a "$GITHUB_OUTPUT"
+
       - name: Check that no released version gained a changelog line
         shell: bash
         env:
@@ -254,12 +262,13 @@ jobs:
           ANDROID: ${{ steps.releases.outputs.android }}
           DESKTOP: ${{ steps.releases.outputs.desktop }}
           SERVER: ${{ steps.releases.outputs.server }}
+          NIGHTLIES: ${{ steps.releases.outputs.nightlies }}
         run: |
           set -euo pipefail
 
           failed=false
           declare -A reported
-          for tag in "$ANDROID" "$DESKTOP" "$SERVER"; do
+          for tag in "$ANDROID" "$DESKTOP" "$SERVER" $NIGHTLIES; do
             changed="$(git diff --no-renames --diff-filter=MDT --name-only "$tag" HEAD -- '*.sqm')"
             while IFS= read -r file; do
               if [[ -z "$file" || -n "${reported[$file]:-}" ]]; then continue; fi

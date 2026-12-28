@@ -52,6 +52,31 @@ import Topic from "../../guide/Topic.astro";
       </p>
     </PlatformAnswers>
     <p>To stop the checks, turn off <strong>Check for updates automatically</strong> in <Path>Settings › About</Path>.</p>
+
+    <Topic id="nightly" title="Get new features before they are released">
+      <p>
+        Nightly versions show what the next version of Katari is getting while it is being made. One comes out on most nights, and things in
+        it may break or change again.
+      </p>
+      <ol>
+        <li>In <Path>Settings › About</Path>, open <strong>Update channel</strong> and select <strong>Nightly</strong>.</li>
+        <li>Select <strong>Back up first</strong>, so that you have a way back, and create a backup.</li>
+        <li>When you are asked again, select <strong>Switch</strong>. Katari offers the newest nightly as an update.</li>
+      </ol>
+      <p>If you sync through a server of your own, it may need <a href="/docs/sync-server/#nightly">a nightly version</a> too.</p>
+    </Topic>
+
+    <Topic id="leave-nightly" title="Go back to stable versions">
+      <p>
+        Set <strong>Update channel</strong> to <strong>Stable</strong>. You keep your last nightly until a newer stable version is out,
+        because an older Katari can't open a library that a newer one has changed.
+      </p>
+      <p>
+        If you can't wait, start over with the stable version and <a href="/docs/backups-and-storage/#restore">restore the backup</a> you
+        made before the switch. On Android, uninstall the nightly first. On Linux, delete the <code>katari</code> folder in
+        <a href="#data-folders"><code>~/.local/share</code></a> first.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="data-sent" title="What does Katari send, and can I turn it off?">

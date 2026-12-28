@@ -1,7 +1,8 @@
 # Changelog lines
 
 A change that the people using Katari notice says so in the changelogs, on the branch that makes the change, as its last
-step. The lines wait under `## [Unreleased]` until a release takes them.
+step. The lines wait under `## [Unreleased]` until a release takes them, and a nightly shows each one the night after it is
+merged.
 
 ## Which changelog
 
