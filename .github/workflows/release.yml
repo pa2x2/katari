@@ -182,6 +182,17 @@ jobs:
               exit 1
             fi
 
+            # Whoever has a nightly before this version gets it as an update, and would lose what only the nightly has.
+            local nightly
+            nightly="$(git tag --list "${prefix}[0-9]*-nightly.*" --sort=v:refname | while read -r name; do
+              core="${name#"$prefix"}"
+              if printf '%s\n' "${core%-nightly.*}" "$version" | sort -VC; then echo "$name"; fi
+            done | tail -n 1)"
+            if [[ -n "$nightly" ]] && ! git merge-base --is-ancestor "$nightly" HEAD; then
+              echo "::error::$COMMIT doesn't contain $nightly, the newest nightly before $tag. Merge upcoming."
+              exit 1
+            fi
+
             if [[ -n "$HOTFIX" ]]; then
               local next="${last%.*}.$(( ${last##*.} + 1 ))"
               if [[ "$tag" != "$next" ]]; then

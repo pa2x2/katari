@@ -1,0 +1,396 @@
+name: Nightly
+
+# Once a night, the newest commit of upcoming that passed its checks becomes a nightly of each app, and of the sync server
+# when that changed: pre-releases of the next minor version with the version code behind it, such as v3.17.0-nightly.20100,
+# offered to whoever has the Nightly update channel. Nothing is published unless all of it was checked and built. A night
+# without anything new for a product makes no nightly of it.
+#
+# GitHub runs main's copy of this file, so a change to it counts once it is merged there. RELEASING.md says how to start,
+# pause, repeat and take back a nightly. It takes no commit as an input: whoever may start workflows could then have any
+# commit signed.
+on:
+  schedule:
+    # Off the full hour, when GitHub starts scheduled runs late.
+    - cron: '37 1 * * *'
+  workflow_dispatch:
+
+# A second run waits, and then finds nothing new.
+concurrency:
+  group: nightly
+
+permissions: {}
+
+env:
+  # What follows a nightly tag's prefix. The rulesets that let only admins create and delete tags leave out exactly this
+  # shape: a wider one would let through tags the apps take for a stable version.
+  NIGHTLY: '[0-9]\.[0-9]{1,2}\.0-nightly\.[0-9]{5}'
+
+jobs:
+  pick:
+    name: Decide what to release
+    runs-on: ubuntu-26.04
+    # Every other job needs this one, so a manual run on another branch releases nothing.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      # Empty when there is nothing to release.
+      commit: ${{ steps.decide.outputs.commit }}
+      version_code: ${{ steps.decide.outputs.version_code }}
+      # Each version is empty when that product has nothing new, which skips its jobs.
+      android_version: ${{ steps.decide.outputs.android_version }}
+      android_notes: ${{ steps.decide.outputs.android_notes }}
+      desktop_version: ${{ steps.decide.outputs.desktop_version }}
+      desktop_notes: ${{ steps.decide.outputs.desktop_notes }}
+      server_version: ${{ steps.decide.outputs.server_version }}
+      server_notes: ${{ steps.decide.outputs.server_notes }}
+
+    steps:
+      # The full history counts the commits and has the tags of the nightlies.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: upcoming
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the commit, and each product's version and notes
+        id: decide
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # The runs of the workflow itself: a check of that name could come from any token that writes checks.
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?branch=upcoming&event=push&status=success&per_page=100" \
+            --jq '.workflow_runs[].head_sha')"
+          commit=""
+          for sha in $passed; do
+            if git merge-base --is-ancestor "$sha" HEAD 2> /dev/null; then
+              commit="$sha"
+              break
+            fi
+          done
+          if [[ -z "$commit" ]]; then
+            echo "::error::Checks passed for no commit of upcoming."
+            exit 1
+          fi
+          echo "Newest commit that passed its checks: $(git log -1 --format='%h %s' "$commit")"
+
+          # main's own commits count too, so a nightly is always newer to Android than the stable version before it.
+          version_code="$(git rev-list --count "$commit" origin/main)"
+
+          # The lines of a changelog that aren't released yet, each kind of change and warning once.
+          unreleased() {
+            local revision="$1" changelog="$2"
+            awk '
+              FILENAME == ARGV[1] { released[$0]; next }
+              /^## \[/ && $2 in released { exit }
+              { print }
+            ' <(git show "origin/main:$changelog" | awk '/^## \[[0-9]/ { print $2 }') <(git show "$revision:$changelog")
+          }
+
+          # The unreleased lines of COMMIT that BEFORE didn't have, under their headings. Highlights only repeat others.
+          new_lines() {
+            local before="$1" changelog="$2"
+            awk '
+              FILENAME == ARGV[1] { known[$0]; next }
+              /^## / { kind = ""; next }
+              /^### / { kind = $0; if (!(kind in lines)) { lines[kind] = ""; kinds[++count] = kind }; next }
+              $0 in known || kind == "### Highlights" { next }
+              /^> / && kind == "" { warnings = warnings $0 "\n>\n" }
+              /^- / { lines[kind] = lines[kind] $0 "\n" }
+              END {
+                sub(/>\n$/, "", warnings)
+                if (warnings != "") print warnings
+                for (i = 1; i <= count; i++) if (lines[kinds[i]] != "") print kinds[i] "\n\n" lines[kinds[i]]
+              }
+            ' <(if [[ -n "$before" ]]; then unreleased "$before" "$changelog"; fi) <(unreleased "$commit" "$changelog")
+          }
+
+          # nightly_of PRODUCT VERSION_FILE VERSION_PATTERN TAG_PREFIX CHANGELOG GUIDE HINT PATH...
+          # GUIDE is what the website says of its nightlies. HINT says what to download, with VERSION for the version.
+          nightly_of() {
+            local product="$1" file="$2" pattern="$3" prefix="$4" changelog="$5" guide="$6" hint="$7"
+            shift 7
+
+            # Compared with main as well, since a stable release takes everything the nightlies had.
+            if git diff --quiet "origin/main...$commit" -- "$@"; then
+              echo "::notice::main has everything new for $product."
+              return
+            fi
+            local last
+            last="$(git tag --list "$prefix*" --sort=v:refname | { grep -xE "$prefix$NIGHTLY" || true; } | tail -n 1)"
+            if [[ -n "$last" ]]; then
+              if git merge-base --is-ancestor "$commit" "$last" || git diff --quiet "$last" "$commit" -- "$@"; then
+                echo "::notice::$last has everything new for $product."
+                return
+              fi
+              if ! git merge-base --is-ancestor "$last" "$commit"; then
+                echo "::error::$commit doesn't contain $last, the nightly before, so people would lose its changes."
+                exit 1
+              fi
+            fi
+
+            # A minor version ahead, so no hotfix is ever newer than it.
+            local stable
+            stable="$(git show "origin/main:$file" | sed -n "s/$pattern/\1/p")"
+            if [[ ! "$stable" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+              echo "::error::main's $file has no X.Y.Z version, got '$stable'"
+              exit 1
+            fi
+            local version="${BASH_REMATCH[1]}.$(( BASH_REMATCH[2] + 1 )).0-nightly.$version_code"
+            if [[ ! "$version" =~ ^$NIGHTLY$ ]]; then
+              echo "::error::The tag rulesets keep $version for admins. Widen NIGHTLY and their exceptions together."
+              exit 1
+            fi
+
+            local repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" lines
+            lines="$(new_lines "$last" "$changelog")"
+            {
+              echo "${product}_version=$version"
+              echo "${product}_notes<<END_OF_NOTES"
+              if [[ -n "$lines" ]]; then echo "$lines"; echo; fi
+              # The apps leave this block out, so an update over several nights shows only what changed.
+              echo "> [!NOTE]"
+              echo ">"
+              if [[ -z "$lines" ]]; then
+                echo "> Nothing you would notice changed since the last nightly."
+                echo ">"
+              fi
+              if [[ -n "$hint" ]]; then
+                echo "> ${hint//VERSION/$version}"
+                echo ">"
+              fi
+              echo "> A nightly has what the next version is getting, before it is finished. [What to expect](https://katari.kvit.cc/docs/$guide)"
+              echo ">"
+              # By commit, since the tag before is deleted after some nights.
+              echo "> [Commits since ${last:-$stable}]($repository/compare/$(git rev-parse "${last:-origin/main}^{commit}")...$commit) · [Everything new since $stable]($repository/blob/$commit/$changelog#unreleased)"
+              echo "END_OF_NOTES"
+            } >> "$GITHUB_OUTPUT"
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+            echo "::notice::Releasing $prefix$version."
+          }
+
+          # Paths no app is built from. A path this doesn't know makes a nightly too many rather than one too few.
+          apps=(':!website' ':!tools' ':!.github' ':!.agents' ':!.claude' ':!.idea' ':!*.md' ':!*/src/*Test/*' ':!*/src/test/*' ':!features/sync/server')
+          # The server and the modules it is made of. What those share with the apps changes nearly every day.
+          server=(features/sync/server features/sync/protocol features/sync/records sources/local-title sources/local-title-inside
+            ':!*.md' ':!*/src/*Test/*' ':!*/src/test/*')
+
+          nightly_of android app/build.gradle.kts '^ *versionName = "\(.*\)"$' v CHANGELOG.md 'install/#nightly' \
+            "If you are unsure which file to download, use \`katari-vVERSION.apk\`." "${apps[@]}"
+          nightly_of desktop desktop/build.gradle.kts '^version = "\(.*\)"$' desktop-v desktop/CHANGELOG.md 'install/#nightly' '' "${apps[@]}"
+          nightly_of server features/sync/server/build.gradle.kts '^version = "\(.*\)"$' sync-server-v features/sync/server/CHANGELOG.md 'sync-server/#nightly' \
+            "The image is \`ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/katari-sync-server:VERSION\`." "${server[@]}"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+
+  # A push checks only what it changed, so its commit can hold what an earlier push broke.
+  checks:
+    name: App checks
+    needs: pick
+    if: needs.pick.outputs.commit != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/app-checks.yml
+    with:
+      commit: ${{ needs.pick.outputs.commit }}
+      release_builds: false
+
+  android:
+    name: Android
+    needs: pick
+    if: needs.pick.outputs.android_version != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/build-android.yml
+    with:
+      commit: ${{ needs.pick.outputs.commit }}
+      version: ${{ needs.pick.outputs.android_version }}
+      version_code: ${{ needs.pick.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+  desktop:
+    name: Desktop
+    needs: pick
+    if: needs.pick.outputs.desktop_version != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-desktop.yml
+    with:
+      commit: ${{ needs.pick.outputs.commit }}
+      version: ${{ needs.pick.outputs.desktop_version }}
+      version_code: ${{ needs.pick.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+
+  server:
+    name: Sync server
+    needs: pick
+    if: needs.pick.outputs.server_version != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-sync-server-image.yml
+    with:
+      commit: ${{ needs.pick.outputs.commit }}
+      version: ${{ needs.pick.outputs.server_version }}
+
+  # Before the release, so the server's web page never names a version that can't be pulled.
+  push_server:
+    name: Sync server
+    needs: [pick, checks, android, desktop, server]
+    if: >-
+      !cancelled() && needs.pick.outputs.server_version != '' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    permissions:
+      packages: write
+    uses: ./.github/workflows/push-sync-server-image.yml
+    with:
+      version: ${{ needs.pick.outputs.server_version }}
+
+  # Runs no project code: its token can publish and delete any release.
+  publish:
+    name: Publish
+    needs: [pick, checks, android, desktop, server, push_server]
+    if: >-
+      !cancelled() && needs.pick.outputs.commit != '' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the Android app
+        if: needs.pick.outputs.android_version != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: katari-*
+          merge-multiple: true
+          path: android
+
+      - name: Download the desktop app
+        if: needs.pick.outputs.desktop_version != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: desktop
+
+      # The server first, since the apps may need it. Always marked as pre-releases, which is all that sync servers up to
+      # 1.6.0 go by.
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.pick.outputs.commit }}
+          ANDROID_VERSION: ${{ needs.pick.outputs.android_version }}
+          ANDROID_NOTES: ${{ needs.pick.outputs.android_notes }}
+          DESKTOP_VERSION: ${{ needs.pick.outputs.desktop_version }}
+          DESKTOP_NOTES: ${{ needs.pick.outputs.desktop_notes }}
+          SERVER_VERSION: ${{ needs.pick.outputs.server_version }}
+          SERVER_NOTES: ${{ needs.pick.outputs.server_notes }}
+        run: |
+          set -euo pipefail
+
+          published="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name')"
+
+          # publish PREFIX VERSION NOTES [FILE...]
+          publish() {
+            local version="$2" tag="$1$2" notes="$3"
+            shift 3
+            if [[ -z "$version" ]]; then return; fi
+            if [[ ! "$version" =~ ^$NIGHTLY$ ]]; then
+              echo "::error::$tag isn't a nightly."
+              exit 1
+            fi
+            # Started again after a failure further down, which must not stop at what is out already.
+            if grep -qxF -- "$tag" <<< "$published"; then
+              echo "::notice::$tag is already published."
+              return
+            fi
+            # A draft until it has its files, so nobody is offered it without them.
+            gh release create "$tag" --target "$COMMIT" --title "$tag" --notes-file - --prerelease --latest=false "$@" <<< "$notes"
+          }
+
+          publish sync-server-v "$SERVER_VERSION" "$SERVER_NOTES"
+          publish desktop-v "$DESKTOP_VERSION" "$DESKTOP_NOTES" desktop/*
+          publish v "$ANDROID_VERSION" "$ANDROID_NOTES" android/*
+
+      - name: Delete the artifacts
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
+        with:
+          failOnError: false
+          name: |
+            katari-*
+            unsigned-*
+            desktop-*
+            image
+
+  # `on: release` workflows don't start for what a workflow's own token publishes, so release-push.yml won't tell of it.
+  notify:
+    name: Push
+    needs: [pick, publish]
+    # success() would also ask for the server's jobs, which most nights skip.
+    if: "!cancelled() && needs.publish.result == 'success' && needs.pick.outputs.android_version != ''"
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/send-push.yml
+    with:
+      environment: nightly-push
+      tag: v${{ needs.pick.outputs.android_version }}
+      prerelease: true
+      topic: android-nightlies
+      collapse_key: nightly
+
+  clean_up:
+    name: Delete old nightlies
+    needs: publish
+    if: "!cancelled() && needs.publish.result == 'success'"
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+
+    steps:
+      # Installed apps up to 3.16.0 and 1.13.0 read only the newest 30 releases, so more nightlies would push the stable
+      # ones out of their sight.
+      - name: Keep the newest five of each product
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          nightlies="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.prerelease) | "\(if .draft then "draft" else "published" end) \(.tag_name) \(.id)"' |
+            { grep -E "^[a-z]+ (v|desktop-v|sync-server-v)$NIGHTLY [0-9]+$" || true; })"
+
+          for prefix in v desktop-v sync-server-v; do
+            old="$(awk -v prefix="$prefix" '$1 == "published" && $2 ~ "^" prefix "[0-9]" { print $2 }' <<< "$nightlies" | sort -V | head -n -5)"
+            for tag in $old; do
+              gh release delete "$tag" --cleanup-tag --yes
+              echo "Deleted $tag."
+            done
+          done
+
+          # What a run that stopped halfway left. No other nightly runs beside this one.
+          while read -r state tag id; do
+            if [[ "$state" == draft ]]; then
+              gh api --method DELETE "repos/$GH_REPO/releases/$id"
+              echo "Deleted the draft of $tag."
+            fi
+          done <<< "$nightlies"

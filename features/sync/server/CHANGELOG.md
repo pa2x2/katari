@@ -5,6 +5,7 @@
 ### Added
 
 - The details of a book on the *Local source* page have a reading mode, as a comic's do.
+- The image tag `nightly` follows the newest version, including the nightlies that come out ahead of a release.
 
 ### Changed
 

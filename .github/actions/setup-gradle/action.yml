@@ -5,6 +5,10 @@ inputs:
   cache-encryption-key:
     description: Key that encrypts the configuration cache stored in the Gradle cache
     required: false
+  read-only:
+    description: Whether to save nothing, whatever the branch
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -15,7 +19,7 @@ runs:
       id: cache
       shell: bash
       env:
-        READ_ONLY: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming' }}
+        READ_ONLY: ${{ inputs.read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}
         # Each job unpacks only the runtimes it starts, so one job's entry would lack another's
         RUNTIMES_KEY: katari-runtimes-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('gradle/katari.versions.toml') }}
       run: |
