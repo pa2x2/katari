@@ -295,6 +295,26 @@ ${SYNC_SERVER_RUN}`}
       </p>
     </Topic>
 
+    <Topic id="nightly" title="Run a nightly version">
+      <p>
+        A nightly version has the server's latest changes ahead of their release. You need one if a nightly of the app asks for a newer
+        server than there is.
+      </p>
+      <ol>
+        <li>
+          <a href="#backup">Back up the server</a>. A nightly may change the database so that the stable version can't open it any more.
+        </li>
+        <li>
+          Write <code>:nightly</code> instead of <code>:latest</code> in your <code>docker</code> commands or <code>compose.yaml</code>, and
+          update.
+        </li>
+      </ol>
+      <p>
+        <code>:nightly</code> always is the newest version there is. Once that is a stable one, you can return to <code>:latest</code>. To
+        return earlier, <a href="#restore-in-place">restore your backup</a>.
+      </p>
+    </Topic>
+
     <Topic id="downgrade" title="Go back to the version before">
       <p>
         Some versions change the database so that older ones can't open it. Before that, the server saves a copy in
