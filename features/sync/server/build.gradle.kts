@@ -39,6 +39,7 @@ sqldelight {
         create("SyncServerDatabase") {
             packageName.set("app.katari.sync.server.storage.sqlite")
             dialect(libs.sqldelight.sqliteDialect338)
+            schemaOutputDirectory.set(project.file("./src/main/sqldelight"))
         }
     }
 }

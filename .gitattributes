@@ -14,6 +14,9 @@ gradlew.bat -text
 # Prebuilt Android libraries
 *.aar binary
 
+# Database schemas the migrations are checked against
+*.db binary
+
 # Images
 *.webp binary
 *.png binary
