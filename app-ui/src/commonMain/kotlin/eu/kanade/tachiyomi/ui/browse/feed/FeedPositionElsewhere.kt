@@ -39,6 +39,10 @@ internal class FeedPositionElsewhere(
     private var movedAt: Long? = null
     private var following: Job? = null
 
+    // The position a failed page kept from being reached, until it is looked for again, the reader moves or it changes
+    @Volatile
+    private var unreached: FeedItemKey? = null
+
     /**
      * The feed opened with [stored] and [loaded] in its timeline; true when it goes to a position the timeline doesn't
      * hold yet, which it then loads instead of what it loads when opened.
@@ -52,11 +56,23 @@ internal class FeedPositionElsewhere(
         return true
     }
 
+    /**
+     * The person is back at the feed, which has [stored] and [loaded] in its timeline; true when it looks again for a
+     * position it couldn't reach before and doesn't hold yet, which loads what is new too.
+     */
+    fun visitedAgain(stored: SourceFeedState, loaded: List<FeedItemRef>): Boolean {
+        val position = stored.position
+        if (position == null || position.key != unreached) return false
+        follow(position.key, stored.positionIndex, waitForIdle = false)
+        return position.ref !in loaded
+    }
+
     /** The feed's state as sync or this device last wrote it. */
     fun stored(state: SourceFeedState) {
         val position = state.position
         if (position?.key == storedKey) return
         storedKey = position?.key
+        unreached = null
         // Cleared, as for a preset that now lists something else: the reader stays where they are.
         if (position == null || state.positionMissed) return
         if (position.ref != null && synchronized(saved) { position.ref in saved }) return
@@ -77,6 +93,7 @@ internal class FeedPositionElsewhere(
     /** The reader picked where the feed is, as by undoing a move another device made; their next moves are theirs. */
     fun readerChose() {
         movedAt = null
+        unreached = null
         following?.cancel()
     }
 
@@ -90,6 +107,7 @@ internal class FeedPositionElsewhere(
 
     private fun follow(key: FeedItemKey, index: Int?, waitForIdle: Boolean) {
         movedAt = use.now()
+        unreached = null
         following?.cancel()
         following = scope.launch {
             if (waitForIdle) use.awaitIdle()
@@ -102,8 +120,11 @@ internal class FeedPositionElsewhere(
                     missed(key)
                     notFound()
                 }
-                // The feed shows what failed, and the next time it opens it looks again.
-                FeedReach.Failed -> notFound()
+                // The feed shows what failed, and looks again at the next visit
+                FeedReach.Failed -> {
+                    unreached = key
+                    notFound()
+                }
             }
         }
     }

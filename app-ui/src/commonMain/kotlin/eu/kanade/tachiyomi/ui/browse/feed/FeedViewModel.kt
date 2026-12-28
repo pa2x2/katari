@@ -144,7 +144,12 @@ class FeedViewModel<T : Any> internal constructor(
             visits.filterNotNull().collect {
                 val justOpened = opening
                 opening = false
-                if (justOpened && followsElsewhere) return@collect
+                val follows = if (justOpened) {
+                    followsElsewhere
+                } else {
+                    positionElsewhere.visitedAgain(browseFeedService.feedStateSnapshot(feedId), state.value.itemRefs)
+                }
+                if (follows) return@collect
                 // Waits for a load still under way from the visit before, such as older items on a slow source. In a job
                 // of its own, as a source can cancel its load.
                 launch {
