@@ -372,6 +372,7 @@ fun EntryScreen(
                 },
                 action = mainAction.takeIf { !isAnySelected },
                 targetChapter = state.continueTargetChapter,
+                targetProgress = state.childProgressLabels[state.continueTargetChapterId]?.fraction,
                 entryType = state.entry.type,
                 onTargetReached = {
                     highlightedChapterId = state.continueTargetChapterId

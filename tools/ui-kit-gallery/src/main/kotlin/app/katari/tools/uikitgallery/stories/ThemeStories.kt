@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
@@ -47,6 +50,10 @@ private fun ThemeSample() {
             Button("Tonal", {}, style = ButtonStyle.Tonal)
             Button("Text", {}, style = ButtonStyle.Text)
             Button("Delete", {}, destructive = true)
+        }
+        SideBySide {
+            FloatingActionButton("Start", MaterialSymbols.RoundedFilled.PlayArrow, {})
+            FloatingActionButton("Resume · Ch. 6", MaterialSymbols.RoundedFilled.PlayArrow, {}, progress = 0.5f)
         }
         Column {
             RowGroupItem(RowGroupPosition.First) { SettingsRow("Row in a card", subtitle = "Its second line") }
