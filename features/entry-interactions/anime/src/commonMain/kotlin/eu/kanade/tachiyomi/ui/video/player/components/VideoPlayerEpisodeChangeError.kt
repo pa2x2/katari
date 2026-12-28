@@ -18,7 +18,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.ProblemAction
-import app.katari.presentation.kit.focus.firstKeyTakesOffer
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -79,10 +79,11 @@ internal fun VideoPlayerEpisodeChangeError(
             if (missing != null) {
                 missing.action?.let { SourceFixButton(it) }
             } else {
+                val retry = stringResource(MR.strings.action_retry)
                 Button(
-                    label = stringResource(MR.strings.action_retry),
+                    label = retry,
                     onClick = onRetry,
-                    modifier = if (fix != null) Modifier else Modifier.firstKeyTakesOffer(),
+                    modifier = if (fix != null) Modifier else Modifier.takesOffer(retry, onRetry),
                     style = if (fix != null) ButtonStyle.Text else ButtonStyle.Filled,
                 )
             }

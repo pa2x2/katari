@@ -70,7 +70,7 @@ fun EntryCompactGridItem(
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
     selectionMode: Boolean = false,
 ) {
-    var coverDrawn by remember { mutableStateOf(false) }
+    var coverDrawn by remember(coverData) { mutableStateOf(false) }
     val badgesHeight = remember { mutableIntStateOf(0) }
     CoverCell(
         title = spokenTitle(title, subtitle),
@@ -104,7 +104,7 @@ fun EntryCompactGridItem(
                                 hasSubtitle = showsTitle && subtitle != null,
                             ),
                         ),
-                        onDrawn = { coverDrawn = it },
+                        onSettled = { coverDrawn = it },
                     )
                 }
             },

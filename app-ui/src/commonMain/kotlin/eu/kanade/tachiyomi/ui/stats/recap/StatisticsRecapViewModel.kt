@@ -13,19 +13,27 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import eu.kanade.tachiyomi.ui.stats.recap.cover.recapCoverSeedColor
+import eu.kanade.tachiyomi.ui.stats.recap.cover.RecapCoverColors
+import eu.kanade.tachiyomi.ui.stats.recap.cover.recapCoverColors
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.editionKey
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.newYearRecap
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.period.previous
 import eu.kanade.tachiyomi.ui.stats.recap.period.scope
+import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapStory
+import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import eu.kanade.tachiyomi.ui.stats.recap.story.buildStatisticsRecapStory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
@@ -37,6 +45,7 @@ import tachiyomi.domain.statistics.recap.StatisticsRecapPeriodTotals
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
 import tachiyomi.domain.statistics.service.StatisticsPreferences
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Loads a period's activity once, then rebuilds its story whenever titles are hidden or shown, so hiding a title
@@ -69,10 +78,12 @@ class StatisticsRecapViewModel(
     /** Hidden titles are kept per year, so a title hidden from a month stays hidden from that year's other recaps. */
     private val hiddenPrefix = "${period.end.year}:"
 
-    private val mutableCoverSeeds = MutableStateFlow<Map<Long, Int?>>(emptyMap())
+    /** The colours of the covers the story takes some from, by entry id; null where a cover couldn't be loaded. */
+    val coverColors: StateFlow<Map<Long, RecapCoverColors?>>
+        field = MutableStateFlow<Map<Long, RecapCoverColors?>>(emptyMap())
 
-    /** The colour each featured cover was reduced to; null where a cover has no usable colour. */
-    val coverSeeds: StateFlow<Map<Long, Int?>> = mutableCoverSeeds.asStateFlow()
+    private val coverColorLoads = mutableMapOf<Long, Job>()
+    private val coverColorSlots = Semaphore(COLOR_LOADS_AT_ONCE)
 
     init {
         if (period is StatisticsRecapPeriod.Year && period.editionKey == newYearRecap(LocalDate.now())?.editionKey) {
@@ -133,23 +144,41 @@ class StatisticsRecapViewModel(
                 .map { RecapListedTitle(it.id, it.title, shown = it.id !in handHidden) }
             State.Success(story, titles, includeNsfw)
         }.collect { success ->
+            val loads = loadCoverColors(success.story)
+            // A story that opens in the theme's colours and changes to its covers' as they come would flicker.
+            if (state.value !is State.Success) withTimeoutOrNull(LONGEST_COLOR_WAIT) { loads.joinAll() }
             state.update { success }
-            loadCoverSeeds(success.story)
         }
     }
 
-    private suspend fun loadCoverSeeds(story: StatisticsRecapStory) {
-        story.pages.mapNotNull { it.featured }.distinctBy { it.entryId }
-            .filterNot { it.entryId in mutableCoverSeeds.value }
-            .forEach { title ->
-                val seed = try {
-                    imageContext.recapCoverSeedColor(title.cover)
-                } catch (error: Exception) {
-                    logcat(LogPriority.WARN, error)
-                    null
+    /** Starts loading the colours [story] uses and doesn't have. Returns the loads of those its pages take. */
+    private fun loadCoverColors(story: StatisticsRecapStory): List<Job> {
+        fun load(titles: List<StatisticsRecapTitle>) = titles.distinctBy { it.entryId }.map { title ->
+            coverColorLoads.getOrPut(title.entryId) {
+                viewModelScope.launchIO {
+                    val colors = try {
+                        coverColorSlots.withPermit { imageContext.recapCoverColors(title.cover) }
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        logcat(LogPriority.WARN, error)
+                        null
+                    }
+                    coverColors.update { it + (title.entryId to colors) }
                 }
-                mutableCoverSeeds.update { it + (title.entryId to seed) }
             }
+        }
+        val pages = load(story.pages.mapNotNull { it.featured })
+        val _ = load(
+            story.pages.flatMap { page ->
+                when (page) {
+                    is StatisticsRecapPage.TopFive -> page.titles
+                    is StatisticsRecapPage.Finished -> page.titles.take(COLORED_BOOKS)
+                    is StatisticsRecapPage.Summary -> page.summary.titles
+                    else -> emptyList()
+                }
+            },
+        )
+        return pages
     }
 
     fun hide(entryId: Long) {
@@ -180,6 +209,11 @@ class StatisticsRecapViewModel(
         ) : State
     }
 }
+
+/** How many finished titles give their books a colour; the recap shows no more by name, and more only share these. */
+const val COLORED_BOOKS = 24
+private const val COLOR_LOADS_AT_ONCE = 4
+private val LONGEST_COLOR_WAIT = 2.seconds
 
 /** A title the recap can show, or leaves out while it isn't [shown]. */
 data class RecapListedTitle(val entryId: Long, val title: String, val shown: Boolean)

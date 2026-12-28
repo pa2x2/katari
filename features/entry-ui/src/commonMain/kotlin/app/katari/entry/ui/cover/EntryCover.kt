@@ -32,7 +32,9 @@ enum class EntryCover(val ratio: Float) {
     /**
      * The cover in [frame]. A cover fit inside its frame ([ContentScale.Fit]) is letterboxed; a [raised] one casts a
      * shadow, such as the cover at the top of an entry. One that is missing or doesn't load is drawn from the entry's
-     * [title] with [lettering] on it, and [onDrawn] says whether it is.
+     * [title] with [lettering] on it.
+     *
+     * @param onSettled called once the cover shows, with whether it is the one drawn from the title.
      */
     @Composable
     operator fun invoke(
@@ -44,16 +46,15 @@ enum class EntryCover(val ratio: Float) {
         contentScale: ContentScale = ContentScale.Crop,
         raised: Boolean = false,
         lettering: CoverLettering = CoverLettering.Initial,
-        onDrawn: ((Boolean) -> Unit)? = null,
+        onSettled: ((isDrawnFromTitle: Boolean) -> Unit)? = null,
         onClick: (() -> Unit)? = null,
     ) {
         AsyncImage(
             model = data,
             placeholder = rememberArtworkPlaceholder(),
             error = rememberTitleCover(title.ifBlank { stringResource(MR.strings.unknown_title) }, lettering),
-            onLoading = onDrawn?.let { { _ -> it(false) } },
-            onSuccess = onDrawn?.let { { _ -> it(false) } },
-            onError = onDrawn?.let { { _ -> it(true) } },
+            onSuccess = onSettled?.let { { _ -> it(false) } },
+            onError = onSettled?.let { { _ -> it(true) } },
             contentDescription = contentDescription,
             modifier = modifier
                 .aspectRatio(ratio)

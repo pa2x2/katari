@@ -173,7 +173,7 @@ fun ViewerBarsTabStop(bars: ViewerBarsFocus, enabled: Boolean = true) {
 
 /**
  * For content that has the keys itself, such as a book's page: Tab goes from it to an offer over the page
- * ([firstKeyTakesOffer]) or else to the [bars], and round in those rather than on into the page's text and links, where
+ * ([takesOffer]) or else to the [bars], and round in those rather than on into the page's text and links, where
  * no frame shows and the page would scroll along.
  */
 fun Modifier.tabLeadsToBars(bars: ViewerBarsFocus): Modifier = this

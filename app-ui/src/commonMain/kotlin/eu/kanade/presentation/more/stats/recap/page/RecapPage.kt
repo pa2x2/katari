@@ -1,7 +1,5 @@
 package eu.kanade.presentation.more.stats.recap.page
 
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.theme.StoryPalette
@@ -20,17 +18,9 @@ internal fun RecapPage(
     periodTitle: String,
     footer: String,
     modifier: Modifier = Modifier,
+    form: RecapPageForm = RecapPageForm.Upright,
 ) {
-    RecapPageFrame(
-        palette = palette,
-        footer = footer,
-        modifier = modifier,
-        behind = {
-            if (page is StatisticsRecapPage.Opening) {
-                RecapCoverWall(page.covers, Modifier.fillMaxWidth().fillMaxHeight(OPENING_WALL_HEIGHT))
-            }
-        },
-    ) {
+    RecapPageFrame(palette = palette, footer = footer, form = form, modifier = modifier) {
         when (page) {
             is StatisticsRecapPage.Opening -> RecapOpeningPage(page)
             is StatisticsRecapPage.TotalTime -> RecapTotalTimePage(page, periodTitle)
@@ -46,13 +36,10 @@ internal fun RecapPage(
             is StatisticsRecapPage.NewTitles -> RecapNewTitlesPage(page)
             is StatisticsRecapPage.Types -> RecapTypesPage(page)
             is StatisticsRecapPage.Genres -> RecapGenresPage(page)
-            is StatisticsRecapPage.Comparison -> RecapComparisonPage(page)
+            is StatisticsRecapPage.Comparison -> RecapComparisonPage(page, periodTitle)
             is StatisticsRecapPage.MonthTotal -> RecapMonthTotalPage(page)
             is StatisticsRecapPage.MonthHighlights -> RecapMonthHighlightsPage(page)
             is StatisticsRecapPage.Summary -> RecapSummaryCard(page.summary, periodTitle)
         }
     }
 }
-
-/** How much of the opening page, from the top, its cover wall takes. */
-private const val OPENING_WALL_HEIGHT = 0.56f

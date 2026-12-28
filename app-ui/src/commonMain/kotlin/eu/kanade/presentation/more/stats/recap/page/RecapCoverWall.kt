@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,10 +25,10 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
+import eu.kanade.presentation.more.stats.recap.components.COVER_RATIO
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
 import eu.kanade.presentation.more.stats.recap.components.RecapCover
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
-import eu.kanade.presentation.more.stats.recap.motion.recapReveal
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import kotlin.math.ceil
 
@@ -34,9 +38,18 @@ import kotlin.math.ceil
  * into the page's background.
  */
 @Composable
-internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>, modifier: Modifier = Modifier) {
+internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>) {
     val clock = LocalRecapClock.current
-    val rows = remember(covers) { wallRows(covers) }
+    val form = LocalRecapPageForm.current
+    val pageHeight = if (form.isBook) form.size.height + form.below else form.size.height * UPRIGHT_SHARE
+    val height = pageHeight + form.above
+    val pageWidth = if (form.isBook) form.size.width / 2 else form.size.width
+    val width = pageWidth + form.beside + form.beyondEnd
+    // Tilted, a row starts higher at one end than at the other, by more the wider the wall is.
+    val rowHeight = COVER_WIDTH / COVER_RATIO + GAP
+    val rowCount = ceil((height + width * WALL_LEAN) / rowHeight).toInt()
+    val wallWidth = width * WALL_OVERREACH
+    val rows = remember(covers, rowCount) { wallRows(covers, rowCount) }
     // Only the mask's alpha matters to the blend, so any opaque colour serves for the solid middle.
     val opaque = LocalRecapPalette.current.background
     val fadeMask = remember(opaque) {
@@ -48,7 +61,10 @@ internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>, modifier: Modifi
         )
     }
     Box(
-        modifier
+        Modifier
+            .offset(x = -form.beside, y = -form.above)
+            .wrapContentSize(Alignment.TopStart, unbounded = true)
+            .size(width, height)
             .graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
                 clip = true
@@ -61,18 +77,20 @@ internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>, modifier: Modifi
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(GAP),
-            modifier = Modifier.align(Alignment.Center).requiredWidth(WALL_WIDTH).rotate(WALL_TILT),
+            modifier = Modifier.align(
+                Alignment.Center,
+            ).requiredWidth(wallWidth).wrapContentHeight(unbounded = true).rotate(WALL_TILT),
         ) {
             rows.forEachIndexed { row, rowCovers ->
                 val loop = (COVER_WIDTH + GAP) * rowCovers.size
-                val copies = ceil(WALL_WIDTH / loop).toInt() + 1
+                val copies = ceil(wallWidth / loop).toInt() + 1
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(GAP),
                     modifier = Modifier
                         .wrapContentWidth(Alignment.Start, unbounded = true)
-                        .recapReveal(row)
                         .graphicsLayer {
-                            val travelled = ROW_STARTS[row] + clock.storyMillis * ROW_SPEEDS[row] / 1000f
+                            val travelled = ROW_STARTS[row % ROW_STARTS.size] +
+                                clock.ambientMillis * ROW_SPEEDS[row % ROW_SPEEDS.size] / 1000f
                             translationX = -(travelled % loop.value).dp.toPx()
                         },
                 ) {
@@ -89,17 +107,25 @@ internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>, modifier: Modifi
  * Splits [covers] into the wall's rows. With enough titles each shows once; with fewer, every row holds all of them,
  * starting a third further along than the row above so neighbouring rows don't line up.
  */
-private fun <T> wallRows(covers: List<T>): List<List<T>> {
+private fun <T> wallRows(covers: List<T>, count: Int): List<List<T>> {
     if (covers.isEmpty()) return emptyList()
-    if (covers.size >= ROWS * MIN_ROW_COVERS) return covers.chunked(ceil(covers.size / ROWS.toFloat()).toInt())
-    return List(ROWS) { row -> List(covers.size) { covers[(it + row * covers.size / ROWS) % covers.size] } }
+    if (covers.size >= count * MIN_ROW_COVERS) return covers.chunked(ceil(covers.size / count.toFloat()).toInt())
+    return List(count) { row -> List(covers.size) { covers[(it + row * covers.size / ROWS_APART) % covers.size] } }
 }
 
-private const val ROWS = 3
+private const val ROWS_APART = 3
 private const val MIN_ROW_COVERS = 4
 private const val WALL_ALPHA = 0.6f
 private const val WALL_TILT = -8f
-private val WALL_WIDTH = StoryMetrics.coverWallWidth
+
+/** How much further one end of the tilted wall is down than the other, against its width. */
+private const val WALL_LEAN = 0.14f
+
+/** How far the wall is wider than what shows of it, so its tilted rows reach past both edges. */
+private const val WALL_OVERREACH = 1.3f
+
+/** How much of an upright page, from the top, the wall takes. */
+private const val UPRIGHT_SHARE = 0.56f
 private val COVER_WIDTH = StoryMetrics.coverWall
 private val GAP = KatariTheme.spacing.m
 

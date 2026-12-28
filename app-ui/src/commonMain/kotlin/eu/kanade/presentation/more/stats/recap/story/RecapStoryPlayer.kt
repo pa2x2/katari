@@ -1,37 +1,33 @@
 package eu.kanade.presentation.more.stats.recap.story
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -40,14 +36,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
 import app.katari.icons.materialsymbols.rounded.Explicit
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -55,29 +52,25 @@ import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.theme.StoryTheme
+import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
-import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
-import eu.kanade.presentation.more.stats.recap.components.RecapTitleTargets
-import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
-import eu.kanade.presentation.more.stats.recap.motion.RecapClock
-import eu.kanade.presentation.more.stats.recap.motion.recapSlowdown
-import eu.kanade.presentation.more.stats.recap.page.RecapPage
-import eu.kanade.presentation.more.stats.recap.page.drawRecapBackdrop
+import eu.kanade.presentation.more.stats.recap.components.LocalRecapBookColors
 import eu.kanade.tachiyomi.ui.stats.recap.RecapListedTitle
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapStory
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
 
 /**
  * Plays a recap story: each page enters, stays a while and moves on by itself, except the year's opening page, which
- * waits for a tap. Tapping the left third goes back, elsewhere forward; holding pauses, and holding or right-clicking a
- * title offers to hide it; swiping down closes. The story stops on its last page, the summary card.
+ * waits for a press. Pressing the left third goes back, elsewhere forward, though while a page is still moving a press
+ * only finishes that; holding pauses, and holding or right-clicking a title offers to hide it; dragging down closes.
+ * The story stops on its last page, the summary card.
  *
- * @param paletteOf the colours of a page.
+ * @param palettes the colours of each of the story's pages.
+ * @param bookColors the colours of the books drawn for titles, as ARGB by entry id.
  * @param title how the period reads above the story and on its pages, such as "2026".
  * @param footer the line at the foot of every page.
  * @param onShare receives the current page as a 1080 by 1920 image; null where the platform can't share, which hides
@@ -86,7 +79,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun RecapStoryPlayer(
     story: StatisticsRecapStory,
-    paletteOf: (StatisticsRecapPage) -> StoryPalette,
+    palettes: List<StoryPalette>,
+    bookColors: Map<Long, Int>,
     title: String,
     footer: String,
     includeNsfw: Boolean,
@@ -98,109 +92,104 @@ internal fun RecapStoryPlayer(
     onClose: () -> Unit,
 ) {
     val pages = story.pages
-    var index by rememberSaveable(story.period) { mutableIntStateOf(0) }
-    val current = index.coerceIn(0, pages.lastIndex)
-    val page = pages[current]
-    val palette = paletteOf(page)
-    val shownPalette = animateRecapPalette(palette)
+    val visits = rememberRecapVisits(story.period)
+    val visit = visits.current
+    val index = visit.index.coerceAtMost(pages.lastIndex)
+    val waitsForPress = pages[index] is StatisticsRecapPage.Opening
 
-    val context = currentPlatformContext()
-    val scope = rememberCoroutineScope()
-    val layer = rememberGraphicsLayer()
-    val targets = remember { RecapTitleTargets() }
-    val reducedMotion = KatariTheme.reducedMotion
-    val clock = remember {
-        RecapClock(still = reducedMotion, slowdown = context.recapSlowdown())
-    }
-    val waitsForTap = page is StatisticsRecapPage.Opening
     var holding by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var titlesOpen by remember { mutableStateOf(false) }
     var hideOffer by remember { mutableStateOf<Pair<Long, Offset>?>(null) }
     var sharing by remember { mutableStateOf(false) }
-    var pageArea by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    // Both are written on every move, though the objects stay the same, so the backdrop follows the page.
-    var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
-    var pageCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val paused by rememberUpdatedState(
         holding || menuOpen || titlesOpen || hideOffer != null || sharing ||
             !lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
     )
 
-    LaunchedEffect(clock) {
+    LaunchedEffect(visit) {
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
-            if (!paused) clock.advance(now - last)
+            if (!paused) visit.clock.advance(now - last)
             last = now
         }
     }
 
-    // The page restarts with the index rather than in an effect afterwards, so a new page's first frame doesn't show
-    // it already entered.
-    fun goTo(target: Int) {
-        index = target
-        clock.restartPage()
+    LaunchedEffect(visit, waitsForPress, pages.lastIndex) {
+        if (waitsForPress || index == pages.lastIndex) return@LaunchedEffect
+        snapshotFlow { visit.clock.pageMillis >= PAGE_MILLIS }.first { it }
+        visits.turnTo(index + 1)
     }
 
-    LaunchedEffect(current, waitsForTap) {
-        if (waitsForTap) return@LaunchedEffect
-        snapshotFlow { clock.pageMillis >= PAGE_MILLIS }.first { it }
-        if (current < pages.lastIndex) goTo(current + 1)
-    }
-
-    // The tap handler outlives compositions, so these read the page index when called rather than capturing it.
-    fun previous() {
-        if (index > 0) goTo(index - 1)
-    }
-
-    fun next() {
-        if (index < pages.lastIndex) goTo(index + 1)
-    }
-
-    fun offerToHide(at: Offset) {
-        val root = pageArea?.localToRoot(at) ?: return
-        targets.entryAt(root)?.let { hideOffer = it to at }
-    }
-
-    fun share(send: suspend (ImageBitmap) -> Unit) {
-        scope.launch {
-            sharing = true
-            try {
-                clock.skipEntrance()
-                // Let the finished entrance draw into the layer, which records only while sharing, before reading it.
-                withFrameMillis {}
-                withFrameMillis {}
-                send(layer.toImageBitmap())
-            } finally {
-                sharing = false
-            }
+    // The controls change colour with the page under them, half way through its turn
+    val shownIndex by remember(visits, pages.lastIndex) {
+        derivedStateOf {
+            val shown = visits.leaving?.takeIf { visits.current.clock.turned < 0.5f } ?: visits.current
+            shown.index.coerceAtMost(pages.lastIndex)
         }
     }
+    val palette = palettes[shownIndex]
+    RecapSystemBars(isDeep = palette.isDeep)
 
-    StoryTheme(palette) {
-        FullWindowContent(
-            Modifier
-                .fillMaxSize()
-                .onGloballyPositioned { screenCoordinates = it }
-                .drawBehind {
-                    val screen = screenCoordinates
-                    val shown = pageCoordinates
-                    val bounds = if (screen?.isAttached == true && shown?.isAttached == true) {
-                        screen.localBoundingBoxOf(shown)
-                    } else {
-                        Rect(Offset.Zero, size)
-                    }
-                    drawRecapBackdrop(shownPalette, clock.storyMillis, bounds)
+    FullWindowContent(Modifier.fillMaxSize()) {
+        val window = currentWindowLayout()
+        val isShort = window.isShort
+        val isBook = window.isRecapBook
+        val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+        val progressRoom = if (pages.size > 1) StoryMetrics.progressRoom else 0.dp
+        CompositionLocalProvider(LocalRecapBookColors provides bookColors) {
+            RecapStoryPages(
+                visits = visits,
+                pages = pages,
+                palettes = palettes,
+                periodTitle = title,
+                footer = footer,
+                isBook = isBook,
+                // A low window and an open book have room for the controls in their corners.
+                around = insets + if (isShort || isBook) {
+                    PaddingValues(top = progressRoom)
+                } else {
+                    PaddingValues(
+                        top = progressRoom + StoryMetrics.topBarHeight,
+                        bottom = StoryMetrics.controlsHeight,
+                    )
                 },
-        ) {
-            Column(Modifier.fillMaxSize().systemBarsPadding()) {
+            )
+            if (sharing && onShare != null) {
+                RecapShareImage(pages[index], palettes[index], title, footer) { image ->
+                    try {
+                        onShare(image)
+                    } finally {
+                        sharing = false
+                    }
+                }
+            }
+        }
+        StoryTheme(palette) {
+            RecapStoryGestures(
+                visits = visits,
+                lastIndex = pages.lastIndex,
+                onHoldingChange = { holding = it },
+                onOfferToHide = { entryId, at -> hideOffer = entryId to at },
+                onClose = onClose,
+                modifier = Modifier.fillMaxSize(),
+            )
+            HideTitleMenu(
+                offer = hideOffer,
+                onHide = { entryId ->
+                    hideOffer = null
+                    onHide(entryId)
+                },
+                onDismiss = { hideOffer = null },
+            )
+            Column(Modifier.fillMaxSize().padding(insets)) {
                 if (pages.size > 1) {
                     RecapProgressBars(
                         count = pages.size,
-                        index = current,
-                        progress = { if (waitsForTap) 0f else clock.pageMillis / PAGE_MILLIS.toFloat() },
+                        index = index,
+                        progress = { if (waitsForPress) 0f else visit.clock.pageMillis / PAGE_MILLIS.toFloat() },
                         palette = palette,
                         modifier = Modifier.padding(
                             horizontal = KatariTheme.spacing.m,
@@ -209,7 +198,7 @@ internal fun RecapStoryPlayer(
                     )
                 }
                 RecapTopBar(
-                    title = title,
+                    title = title.takeUnless { isShort },
                     onMore = { menuOpen = true },
                     onClose = onClose,
                     moreMenu = {
@@ -228,102 +217,84 @@ internal fun RecapStoryPlayer(
                         }
                     },
                 )
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .onGloballyPositioned { pageArea = it }
-                        .pointerInput(onClose) {
-                            var dragged = 0f
-                            detectVerticalDragGestures(
-                                onDragStart = { dragged = 0f },
-                                onDragEnd = { if (dragged > StoryMetrics.dismissDrag.toPx()) onClose() },
-                                onVerticalDrag = { change, amount ->
-                                    change.consume()
-                                    dragged += amount
-                                },
-                            )
-                        }
-                        .pointerInput(targets) { detectSecondaryClicks(::offerToHide) }
-                        .pointerInput(pages.size) {
-                            detectTapGestures(
-                                onPress = {
-                                    holding = true
-                                    tryAwaitRelease()
-                                    holding = false
-                                },
-                                onLongPress = ::offerToHide,
-                                onTap = { offset -> if (offset.x < size.width / 3f) previous() else next() },
-                            )
-                        },
-                ) {
-                    CompositionLocalProvider(
-                        LocalRecapClock provides clock,
-                        LocalRecapTitleTargets provides targets,
-                    ) {
-                        RecapPageFit(Modifier.fillMaxSize()) {
-                            RecapPage(
-                                page = page,
-                                palette = palette,
-                                periodTitle = title,
-                                footer = footer,
-                                modifier = Modifier
-                                    .onGloballyPositioned { pageCoordinates = it }
-                                    .drawWithContent {
-                                        if (sharing) {
-                                            layer.record {
-                                                drawRecapBackdrop(palette, clock.storyMillis, Rect(Offset.Zero, size))
-                                                this@drawWithContent.drawContent()
-                                            }
-                                        }
-                                        drawContent()
-                                    },
-                            )
-                        }
-                    }
-                    HideTitleMenu(
-                        offer = hideOffer,
-                        onHide = { entryId ->
-                            hideOffer = null
-                            onHide(entryId)
-                        },
-                        onDismiss = { hideOffer = null },
-                    )
-                }
+                Spacer(Modifier.weight(1f))
                 RecapBottomBar(
-                    isLastPage = current == pages.lastIndex,
+                    palette = palette,
+                    isLastPage = index == pages.lastIndex,
+                    isShort = isShort,
+                    isBook = isBook,
                     canReplay = pages.size > 1,
-                    onShare = onShare?.let { { share(it) } },
-                    onReplay = { goTo(0) },
+                    onShare = if (onShare != null) ({ sharing = true }) else null,
+                    onReplay = { visits.turnTo(0) },
                 )
             }
-        }
-
-        if (titlesOpen) {
-            RecapTitlesDialog(
-                titles = titles,
-                onShownChange = { entryId, shown -> if (shown) onShowAgain(entryId) else onHide(entryId) },
-                onDismiss = { titlesOpen = false },
-            )
+            if (titlesOpen) {
+                RecapTitlesDialog(
+                    titles = titles,
+                    onShownChange = { entryId, shown -> if (shown) onShowAgain(entryId) else onHide(entryId) },
+                    onDismiss = { titlesOpen = false },
+                )
+            }
         }
     }
 }
 
-/** [palette] with each colour easing into the next page's, so pages change colour without a cut. */
+/** What a press, a hold or a drag does anywhere on a story's page. */
 @Composable
-private fun animateRecapPalette(palette: StoryPalette): StoryPalette {
-    val motion = KatariTheme.motion
-    return StoryPalette(
-        background = animateColorAsState(palette.background, motion.fade(), label = "recapBackground").value,
-        backgroundEnd = animateColorAsState(palette.backgroundEnd, motion.fade(), label = "recapBackgroundEnd").value,
-        ink = animateColorAsState(palette.ink, motion.fade(), label = "recapInk").value,
-        accent = animateColorAsState(palette.accent, motion.fade(), label = "recapAccent").value,
-        muted = animateColorAsState(palette.muted, motion.fade(), label = "recapMuted").value,
-        faint = animateColorAsState(palette.faint, motion.fade(), label = "recapFaint").value,
+private fun RecapStoryGestures(
+    visits: RecapVisits,
+    lastIndex: Int,
+    onHoldingChange: (Boolean) -> Unit,
+    onOfferToHide: (entryId: Long, at: Offset) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var area by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    fun offerToHide(at: Offset) {
+        val root = area?.localToRoot(at) ?: return
+        visits.current.targets.entryAt(root)?.let { onOfferToHide(it, at) }
+    }
+
+    fun press(isBack: Boolean) {
+        val open = visits.current
+        val target = open.index.coerceAtMost(lastIndex) + if (isBack) -1 else 1
+        when {
+            open.clock.isEntering -> open.clock.skipEntrance()
+            target in 0..lastIndex -> visits.turnTo(target)
+        }
+    }
+
+    Spacer(
+        modifier
+            .onGloballyPositioned { area = it }
+            .pointerInput(onClose) {
+                var dragged = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (dragged > StoryMetrics.dismissDrag.toPx()) onClose() },
+                    onVerticalDrag = { change, amount ->
+                        change.consume()
+                        dragged += amount
+                    },
+                )
+            }
+            .pointerInput(visits) { detectSecondaryClicks(::offerToHide) }
+            .pointerInput(visits, lastIndex) {
+                detectTapGestures(
+                    onPress = {
+                        onHoldingChange(true)
+                        tryAwaitRelease()
+                        onHoldingChange(false)
+                    },
+                    onLongPress = ::offerToHide,
+                    onTap = { offset -> press(isBack = offset.x < size.width / 3f) },
+                )
+            },
     )
 }
 
-/** Takes right-clicks before the page's own taps, which would turn the page on them. */
+/** Takes right-clicks before the page's own presses, which would turn the page on them. */
 private suspend fun PointerInputScope.detectSecondaryClicks(onClick: (Offset) -> Unit) = awaitPointerEventScope {
     while (true) {
         val event = awaitPointerEvent(PointerEventPass.Initial)

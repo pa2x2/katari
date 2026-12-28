@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.stats.recap.story.ComparedPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapConsumedCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapItems
+import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -108,8 +109,16 @@ internal fun recapItemsText(items: StatisticsRecapItems): String = when (items) 
 internal fun recapConsumedText(count: StatisticsRecapConsumedCount): String =
     pluralStringResource(count.plural, count.count.toInt(), count.count.toInt())
 
+/** What titles of [type] are called together, such as "Books". */
 @Composable
-internal fun recapTypeName(type: EntryType): String = stringResource(type.entryTypePresentation().displayNameLabel)
+internal fun recapTypeTitles(type: EntryType): String = stringResource(type.entryTypePresentation().titlesLabel)
+
+/** A title's name for the middle of a sentence, where one that runs on for lines would bury the rest. */
+internal fun StatisticsRecapTitle.nameInSentence(): String {
+    if (title.length <= NAME_IN_SENTENCE) return title
+    val cut = title.take(NAME_IN_SENTENCE)
+    return cut.substringBeforeLast(' ').trimEnd(' ', ',', ':', ';', '-') + "…"
+}
 
 @Composable
 internal fun recapComparedPeriodText(period: ComparedPeriod, formats: RecapFormats): String = when (period) {
@@ -119,3 +128,4 @@ internal fun recapComparedPeriodText(period: ComparedPeriod, formats: RecapForma
 
 internal const val HOUR_MILLIS = 3_600_000L
 internal const val MINUTE_MILLIS = 60_000L
+private const val NAME_IN_SENTENCE = 60

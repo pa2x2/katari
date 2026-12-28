@@ -1,7 +1,9 @@
 package app.katari.presentation.kit.shortcut
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -51,6 +53,22 @@ object ScreenShortcuts {
             group = ShortcutGroup.CurrentScreen,
             whileTyping = false,
         )
+
+    /**
+     * Enter takes what is offered over the screen, which [label] names, such as a message's Undo or the player's Skip,
+     * unless the keyboard moved focus to another control, which Enter then presses. A control focused by a click
+     * doesn't keep Enter: Compose focuses whatever the mouse presses, and counts the mouse as touch input until a key
+     * moves focus.
+     */
+    @Composable
+    fun takeOffer(label: String): KeyboardShortcut = KeyboardShortcut(
+        id = "screen.takeOffer",
+        label = label,
+        keys = listOf(ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter))),
+        group = ShortcutGroup.CurrentScreen,
+        whileTyping = false,
+        beforeFocus = LocalInputModeManager.current.inputMode == InputMode.Touch,
+    )
 
     /** Declared after the window's back, so Esc clears a selection before it goes back. */
     val ClearSelection: KeyboardShortcut

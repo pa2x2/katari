@@ -27,7 +27,7 @@ import java.util.regex.Pattern
  * The year's recap, played as a story. The clip taps through its opening pages faster than they advance on their own;
  * the share image is written to the app's cache, where the pipeline picks it up.
  *
- * The emulator draws in software, a few frames a second of the recap's moving gradients, so the clip is recorded
+ * The emulator draws in software, a few frames a second of a page as large as the window, so the clip is recorded
  * [CLIP_SLOWDOWN] times slower, the benchmark build's recap following the animator scale, and sped up again.
  */
 @RunWith(AndroidJUnit4::class)

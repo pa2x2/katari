@@ -54,6 +54,7 @@ internal fun VideoPlayerControlsLayer(
     markers: List<PlaybackMarker>,
     chapters: List<VideoPlayerChapter>,
     skipOffer: VideoPlayerSkipOffer?,
+    skipShown: Boolean,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
@@ -216,6 +217,7 @@ internal fun VideoPlayerControlsLayer(
                 actions.openSettings(VideoPlayerSettingsSection.Chapters)
             }.takeIf { chapters.isNotEmpty() },
             skipOffer = skipOffer,
+            skipShown = skipShown,
             skipCountdown = skipCountdown,
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->

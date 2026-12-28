@@ -240,5 +240,5 @@ private const val TITLE_WIDTH = 0.86f
 private const val TITLE_TOP = 0.14f
 private const val TITLE_FOOT = 0.05f
 
-private val SmallCover = 64.dp
+private val SmallCover = 60.dp
 private val SmallestTitle = 11.dp
