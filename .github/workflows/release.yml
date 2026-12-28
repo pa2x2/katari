@@ -48,6 +48,7 @@ jobs:
       version_code: ${{ steps.decide.outputs.version_code }}
       # Each app's tag is empty when it has nothing to release, which skips its jobs.
       tag: ${{ steps.decide.outputs.android_tag }}
+      version: ${{ steps.decide.outputs.android_version }}
       notes: ${{ steps.decide.outputs.android_notes }}
       desktop_tag: ${{ steps.decide.outputs.desktop_tag }}
       desktop_version: ${{ steps.decide.outputs.desktop_version }}
@@ -215,14 +216,32 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
-    environment: release
+    # Holds only what ships inside the apps. The signing keys are in `release`, for jobs that run no project code.
+    environment: build
     permissions:
       contents: read
       # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
-      # trusts this repository's pushes to main for error tracking uploads only (`hog ci setup`).
+      # trusts this environment's runs on main, for error tracking uploads only (`hog ci setup`).
       id-token: write
 
     steps:
+      # GitHub creates a missing environment without its values instead of failing.
+      - name: Check that the environment has its values
+        shell: bash
+        env:
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          for name in POSTHOG_PROJECT_ID POSTHOG_PROJECT_TOKEN FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_PROJECT_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::The build environment has no secret $name. Add it under Settings, Environments, build."
+              exit 1
+            fi
+          done
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -246,11 +265,6 @@ jobs:
           VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
         run: sed -i "s/^\( *versionCode = \)[0-9]*$/\1$VERSION_CODE/" app/build.gradle.kts
 
-      - name: Decode signing keystore
-        run: echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/katari.keystore"
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-
       # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports.
       # The package has no install scripts.
       - name: Install the PostHog CLI
@@ -268,12 +282,6 @@ jobs:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          # Signs with the keystore below; the desktop job has none, so the app's build script must not ask for it.
-          KATARI_GITHUB_RELEASE: true
-          storeFile: ${{ runner.temp }}/katari.keystore
-          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyAlias: ${{ secrets.ALIAS }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
           HOG_HOST: https://eu.posthog.com
           HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
 
@@ -308,14 +316,20 @@ jobs:
           TAG: ${{ needs.get_tag.outputs.tag }}
         run: zip -j "katari-$TAG-mapping.zip" app/build/outputs/mapping/release/mapping.txt
 
-      - name: Upload APK
+      - name: Upload the APKs to sign
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: katari
+          name: unsigned-standard
           path: |
             katari-${{ needs.get_tag.outputs.tag }}.apk
             katari-arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
             katari-armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
+
+      - name: Upload the other files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-standard
+          path: |
             katari-${{ needs.get_tag.outputs.tag }}-mpv.json
             katari-${{ needs.get_tag.outputs.tag }}-mapping.zip
 
@@ -324,7 +338,6 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
-    environment: release
 
     steps:
       - name: Checkout
@@ -349,20 +362,8 @@ jobs:
           VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
         run: sed -i "s/^\( *versionCode = \)[0-9]*$/\1$VERSION_CODE/" app/build.gradle.kts
 
-      - name: Decode signing keystore
-        run: echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/katari.keystore"
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-
       - name: Build
         run: ./gradlew assembleFoss verifyFossExtensionRuntimeAbi
-        env:
-          # Signs with the keystore below; the desktop job has none, so the app's build script must not ask for it.
-          KATARI_GITHUB_RELEASE: true
-          storeFile: ${{ runner.temp }}/katari.keystore
-          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyAlias: ${{ secrets.ALIAS }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
 
       - name: Rename APK
         env:
@@ -384,20 +385,99 @@ jobs:
           TAG: ${{ needs.get_tag.outputs.tag }}
         run: zip -j "katari_foss_mapping-$TAG.zip" app/build/outputs/mapping/foss/mapping.txt
 
-      - name: Upload APK
+      - name: Upload the APKs to sign
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: katari-foss
+          name: unsigned-foss
           path: |
             katari-${{ needs.get_tag.outputs.tag }}-foss.apk
             katari_foss_arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
             katari_foss_armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
-            katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
+
+      - name: Upload the mapping
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-foss
+          path: katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
+
+  # Apart from the builds, so no build code or Gradle plugin ever has the key. Nothing of the project is checked out
+  # either.
+  sign_android:
+    name: Sign (Android)
+    runs-on: ubuntu-26.04
+    needs: [get_tag, build, build_foss]
+    environment: release
+
+    steps:
+      - name: Download the APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unsigned-*
+          merge-multiple: true
+          path: unsigned
+
+      - name: Find the Android build tools
+        run: printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1 >> "$GITHUB_PATH"
+
+      - name: Check that the APKs are this release
+        shell: bash
+        env:
+          VERSION: ${{ needs.get_tag.outputs.version }}
+          VERSION_CODE: ${{ needs.get_tag.outputs.version_code }}
+        run: |
+          set -euo pipefail
+
+          for apk in unsigned/*.apk; do
+            package=app.katari
+            if [[ "$apk" == *foss* ]]; then package=app.katari.foss; fi
+            expected="package: name='$package' versionCode='$VERSION_CODE' versionName='$VERSION'"
+
+            contents="$(aapt2 dump badging "$apk")"
+            if [[ "$contents" != "$expected "* ]]; then
+              echo "::error::${apk#unsigned/} should be $expected, but is ${contents%%$'\n'*}"
+              exit 1
+            fi
+            if grep -q '^application-debuggable' <<< "$contents"; then
+              echo "::error::${apk#unsigned/} is debuggable, so anyone with the phone in hand could read the app's data."
+              exit 1
+            fi
+          done
+
+      # Replaces the debug key's signature from the build. With scheme v2 alone, as Gradle signs.
+      - name: Sign
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          keystore="$RUNNER_TEMP/katari.keystore"
+          base64 -d <<< "$SIGNING_KEY" > "$keystore"
+          mkdir signed
+          for apk in unsigned/*.apk; do
+            signed="signed/${apk#unsigned/}"
+            apksigner sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --v3-signing-enabled false --v4-signing-enabled false --out "$signed" "$apk"
+            echo "$signed"
+            apksigner verify --print-certs "$signed"
+          done
+          rm "$keystore"
+
+      - name: Upload the signed APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-signed
+          path: signed/*.apk
+          if-no-files-found: error
 
   release:
     name: Create GitHub Release
     runs-on: ubuntu-26.04
-    needs: [get_tag, build, build_foss]
+    needs: [get_tag, sign_android]
     permissions:
       contents: write
 
@@ -405,8 +485,8 @@ jobs:
       - name: Download the build files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          # katari and katari-foss, not the desktop app's
-          pattern: katari*
+          # Neither the APKs before signing nor the desktop app's
+          pattern: katari-*
           merge-multiple: true
 
       - name: Delete all artifacts
@@ -414,8 +494,11 @@ jobs:
         with:
           failOnError: false
           name: |
-            katari
+            katari-standard
             katari-foss
+            katari-signed
+            unsigned-standard
+            unsigned-foss
 
       - name: Create GitHub Release
         id: draft
@@ -458,9 +541,20 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.desktop_tag != ''
-    environment: release
+    environment: build
 
     steps:
+      # GitHub creates a missing environment without its values instead of failing.
+      - name: Check that the environment has its values
+        shell: bash
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+        run: |
+          if [[ -z "$POSTHOG_PROJECT_TOKEN" ]]; then
+            echo "::error::The build environment has no secret POSTHOG_PROJECT_TOKEN. Add it under Settings, Environments, build."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
