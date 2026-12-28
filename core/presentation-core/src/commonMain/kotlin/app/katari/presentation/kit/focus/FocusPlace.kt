@@ -30,7 +30,7 @@ internal enum class FocusPlaceKind {
 
     /**
      * What an offer over the page is for, such as Start over in the player's note that an episode went on, or the way
-     * past a problem in it.
+     * past a problem in it ([takesOffer]).
      */
     Offer,
 
@@ -62,13 +62,6 @@ internal fun Modifier.focusPlace(kind: FocusPlaceKind): Modifier = this then Foc
  * the keyboard on it. Without one, that is the first title or row in view.
  */
 fun Modifier.firstKeyLandsHere(): Modifier = focusPlace(FocusPlaceKind.Main)
-
-/**
- * The control after it is what an offer over the page is for, such as Start over in the player's note that an episode
- * went on from its place, or it holds the way past a problem in the page, such as Retry on a chapter that failed to
- * load. The first key lands on it ahead of what the page is for ([firstKeyLandsHere]).
- */
-fun Modifier.firstKeyTakesOffer(): Modifier = focusPlace(FocusPlaceKind.Offer)
 
 private data class FocusPlaceElement(val kind: FocusPlaceKind) : ModifierNodeElement<FocusPlaceNode>() {
     override fun create() = FocusPlaceNode(kind)

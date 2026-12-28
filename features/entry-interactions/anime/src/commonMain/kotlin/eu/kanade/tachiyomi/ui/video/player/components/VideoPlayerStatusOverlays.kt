@@ -19,7 +19,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.MessageRow
-import app.katari.presentation.kit.focus.firstKeyTakesOffer
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -105,7 +105,8 @@ internal fun VideoPlayerPicturePill(
 
 /**
  * A word about the player itself, such as the engine Auto moved to, with up to two actions and a way to dismiss it;
- * [failure] marks one about something that didn't work. The caller decides how long it stays.
+ * [failure] marks one about something that didn't work. Enter takes the first action. The caller decides how long it
+ * stays.
  */
 @Composable
 internal fun VideoPlayerNoticePill(
@@ -141,7 +142,7 @@ internal fun VideoPlayerNoticePill(
                         Button(
                             label = it,
                             onClick = onAction,
-                            modifier = Modifier.firstKeyTakesOffer(),
+                            modifier = Modifier.takesOffer(it, onAction),
                             style = ButtonStyle.Text,
                         )
                     }

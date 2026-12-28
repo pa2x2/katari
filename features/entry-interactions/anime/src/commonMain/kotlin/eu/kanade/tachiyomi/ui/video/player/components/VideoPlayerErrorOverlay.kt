@@ -7,7 +7,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.focus.firstKeyTakesOffer
+import app.katari.presentation.kit.focus.takesOffer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import tachiyomi.i18n.*
@@ -61,10 +61,11 @@ internal fun VideoPlayerErrorOverlay(
         }
         // The episode opens by itself once its missing source is back
         if (missing == null) {
+            val retry = stringResource(MR.strings.action_retry)
             Button(
-                label = stringResource(MR.strings.action_retry),
+                label = retry,
                 onClick = onRetry,
-                modifier = if (fix != null) Modifier else Modifier.firstKeyTakesOffer(),
+                modifier = if (fix != null) Modifier else Modifier.takesOffer(retry, onRetry),
                 // Retrying can't help until the source has what it needs
                 style = if (fix != null) ButtonStyle.Tonal else ButtonStyle.Filled,
             )
