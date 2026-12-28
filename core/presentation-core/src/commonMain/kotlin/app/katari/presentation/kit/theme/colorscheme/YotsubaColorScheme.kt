@@ -41,6 +41,8 @@ internal object YotsubaColorScheme : BaseColorScheme() {
         surfaceTint = Color(0xFFFFB59D),
         inverseSurface = Color(0xFFEDE0DD),
         inverseOnSurface = Color(0xFF211A18),
+        error = Color(0xFFFF6B6B),
+        onError = Color(0xFF3A0006),
         outline = Color(0xFFA08C87),
         surfaceContainerLowest = Color(0xFF2E221F),
         surfaceContainerLow = Color(0xFF312521),
