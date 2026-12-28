@@ -69,6 +69,7 @@ import app.katari.entry.interactions.book.document.reader.transition.LocalBookDo
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentLockedChapters
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShownTransitions
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShowsLanguages
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
@@ -93,6 +94,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.ShownEntryChildTransitions
 import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
@@ -359,6 +361,7 @@ internal fun BookDocumentReaderScreen(
         )
     }
 
+    val shownTransitions = remember { ShownEntryChildTransitions(EntryChapter::id) }
     CompositionLocalProvider(
         LocalBookDocumentTextInteraction provides textInteraction,
         LocalBookDocumentTypography provides BookDocumentTypography(
@@ -378,6 +381,7 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentReaderPalette provides readerPalette,
         LocalBookDocumentAuthoredStyling provides authoredStyling,
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
+        LocalBookDocumentShownTransitions provides shownTransitions,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
         LocalBookDocumentLockedChapters provides state.readingOrder::lockedAfter,
         LocalBookDocumentShowsLanguages provides state.readingOrder.showsLanguages,

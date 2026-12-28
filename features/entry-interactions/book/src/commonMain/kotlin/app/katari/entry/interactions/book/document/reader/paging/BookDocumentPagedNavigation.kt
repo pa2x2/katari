@@ -25,6 +25,7 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyC
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.pageWheel
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShownTransitions
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
@@ -83,6 +84,7 @@ internal fun rememberBookDocumentPagedNavigation(
     val currentOnScrollStarted by rememberUpdatedState(onScrollStarted)
     val currentPageTurn by rememberUpdatedState(pageTurn)
     val currentLeaves by rememberUpdatedState(leaves)
+    val shownTransitions = LocalBookDocumentShownTransitions.current
     val focus = remember { FocusRequester() }
     LaunchedEffect(chromeVisible, mode, pager.currentPage) {
         // Selection takes focus inside a page. Return it to the stable pager when that page
@@ -167,6 +169,7 @@ internal fun rememberBookDocumentPagedNavigation(
             val transition = (page.fragments.first().item as? BookDocumentViewerItem.Transition)?.transition
             anchor.settledTransition = transition
             if (transition != null) {
+                shownTransitions.add(transition)
                 transition.to?.let(currentOnChapterBoundaryReached)
             } else {
                 val first = page.fragments.first()
