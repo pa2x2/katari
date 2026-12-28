@@ -33,7 +33,7 @@ internal fun openComicEpisode() {
     settle(extraMs = 3_000)
 }
 
-private const val ENGLISH_EPISODE = "Episode 6: The Potion Contest"
+private const val ENGLISH_EPISODE = "The Potion Contest"
 private const val JAPANESE_EPISODE = "第6話"
 private val EPISODE_6_IN_EITHER = Pattern.compile(
     "${Pattern.quote(ENGLISH_EPISODE)}|${Pattern.quote(JAPANESE_EPISODE)}",
