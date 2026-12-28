@@ -4,6 +4,8 @@
 
 ### Added
 
+- The details of a book on the *Local source* page have a reading mode, as a comic's do.
+
 ### Changed
 
 ### Improved
