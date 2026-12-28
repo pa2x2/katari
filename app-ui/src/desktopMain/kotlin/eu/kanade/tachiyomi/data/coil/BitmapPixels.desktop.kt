@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.stats.recap.cover
+package eu.kanade.tachiyomi.data.coil
 
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import coil3.Bitmap

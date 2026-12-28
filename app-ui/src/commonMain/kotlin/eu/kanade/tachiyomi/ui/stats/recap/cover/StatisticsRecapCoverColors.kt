@@ -7,6 +7,8 @@ import coil3.toBitmap
 import com.materialkolor.hct.Hct
 import com.materialkolor.quantize.QuantizerCelebi
 import com.materialkolor.score.Score
+import eu.kanade.tachiyomi.data.coil.argbPixels
+import eu.kanade.tachiyomi.data.coil.readableOnCpu
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.EntryCover
 

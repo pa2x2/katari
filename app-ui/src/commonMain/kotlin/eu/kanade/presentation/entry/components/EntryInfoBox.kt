@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -23,7 +26,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** An entry's cover beside its header [text], an [EntryHeaderText], over its artwork. */
+/** An entry's cover beside its header [text], an [EntryHeaderText], over its artwork, which ends above the text. */
 @Composable
 internal fun EntryInfoBox(
     appBarPadding: Dp,
@@ -33,10 +36,23 @@ internal fun EntryInfoBox(
     backdropBleed: PaddingValues = PaddingValues(),
     text: @Composable () -> Unit,
 ) {
+    var textTop by remember { mutableIntStateOf(0) }
     Box(modifier = modifier) {
-        EntryArtworkBackdrop(entry, Modifier.matchParentSize(), bleed = backdropBleed)
+        EntryArtworkBackdrop(
+            entry = entry,
+            barHeight = appBarPadding,
+            modifier = Modifier.matchParentSize(),
+            bleed = backdropBleed,
+            end = { textTop },
+        )
         ContentOn(SurfaceContainer.Surface) {
-            EntryCoverBesideText(entry, appBarPadding + KatariTheme.spacing.l, onCoverClick, text = text)
+            EntryCoverBesideText(
+                entry = entry,
+                topPadding = appBarPadding + KatariTheme.spacing.l,
+                onCoverClick = onCoverClick,
+                onTextPlaced = { textTop = it },
+                text = text,
+            )
         }
     }
 }
@@ -51,6 +67,8 @@ internal fun EntryCoverBesideText(
     topPadding: Dp,
     onCoverClick: () -> Unit,
     verticalAlignment: Alignment.Vertical = Alignment.Bottom,
+    /** Told how far down the text starts, in pixels and with [topPadding]. */
+    onTextPlaced: (Int) -> Unit = {},
     text: @Composable () -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -67,18 +85,19 @@ internal fun EntryCoverBesideText(
         val heading = texts.single().measure(
             if (beside) loose.copy(maxWidth = constraints.maxWidth - textStart) else loose,
         )
+        val height: Int
+        val textTop: Int
         if (beside) {
-            val height = maxOf(cover.height, heading.height)
-            layout(constraints.maxWidth, height) {
-                cover.placeRelative(0, verticalAlignment.align(cover.height, height))
-                heading.placeRelative(textStart, verticalAlignment.align(heading.height, height))
-            }
+            height = maxOf(cover.height, heading.height)
+            textTop = verticalAlignment.align(heading.height, height)
         } else {
-            val textTop = cover.height + spacing.m.roundToPx()
-            layout(constraints.maxWidth, textTop + heading.height) {
-                cover.placeRelative(0, 0)
-                heading.placeRelative(0, textTop)
-            }
+            textTop = cover.height + spacing.m.roundToPx()
+            height = textTop + heading.height
+        }
+        layout(constraints.maxWidth, height) {
+            onTextPlaced(topPadding.roundToPx() + textTop)
+            cover.placeRelative(0, if (beside) verticalAlignment.align(cover.height, height) else 0)
+            heading.placeRelative(if (beside) textStart else 0, textTop)
         }
     }
 }

@@ -19,9 +19,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.MIN_HUED_CHROMA
 import app.katari.presentation.kit.theme.TEXT_CONTRAST
 import app.katari.presentation.kit.theme.readableOn
+import app.katari.presentation.kit.theme.vividAt
 import com.materialkolor.contrast.Contrast
 import com.materialkolor.hct.Hct
 import com.materialkolor.ktx.toColor
@@ -49,13 +49,8 @@ internal fun rememberProgressFillColors(container: Color, content: Color): Progr
             (hct.tone - DONE_STEP).coerceAtLeast(minOf(hct.tone, DARKEST_UNDER_BLACK))
         }
         val rest = if (contentIsLighter) done - PARTS_APART else done + PARTS_APART
-        // A pale container only darkened turns grey, which reads as a disabled button
-        val doneChroma = if (hct.chroma < MIN_HUED_CHROMA) {
-            hct.chroma
-        } else {
-            maxOf(hct.chroma, minOf(hct.chroma * CHROMA_GAIN, DONE_CHROMA))
-        }
-        val doneColor = Hct.from(hct.hue, doneChroma, done).toColor()
+        // Grey would read as a disabled button
+        val doneColor = container.vividAt(done)
         ProgressFillColors(
             done = doneColor,
             rest = Hct.from(hct.hue, hct.chroma, rest.coerceIn(0.0, 100.0)).toColor(),
@@ -92,9 +87,6 @@ internal fun Modifier.progressFill(
 private const val DONE_STEP = 12.0
 
 private const val PARTS_APART = 16.0
-
-private const val DONE_CHROMA = 30.0
-private const val CHROMA_GAIN = 3.0
 
 // How far the part done may go while white or black still reads on it. The margin is for rounding: at the bare limit the
 // content would turn to the other side, where it doesn't read on the rest

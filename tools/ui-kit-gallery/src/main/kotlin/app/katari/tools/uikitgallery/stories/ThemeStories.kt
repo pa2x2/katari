@@ -1,6 +1,7 @@
 package app.katari.tools.uikitgallery.stories
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,10 +13,12 @@ import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.shortcut.KeyboardShortcutRegistry
+import app.katari.presentation.kit.surface.ScreentoneBackdrop
 import app.katari.presentation.kit.surface.StatusPill
 import app.katari.presentation.kit.surface.StatusTone
 import app.katari.presentation.kit.surface.Surface
@@ -44,6 +47,10 @@ internal val ThemeStories = listOf(
 @Composable
 private fun ThemeSample() {
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+        Box(Modifier.fillMaxWidth()) {
+            ScreentoneBackdrop(rememberSampleTone(), Modifier.matchParentSize(), end = { it })
+            IconButton(MaterialSymbols.RoundedFilled.PlayArrow, "Start", onClick = {})
+        }
         SideBySide { StatusTone.entries.forEach { StatusPill(it.name, it) } }
         SideBySide {
             Button("Filled", {})

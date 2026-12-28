@@ -44,7 +44,6 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.refresh.PullRefresh
-import app.katari.presentation.kit.surface.ArtworkBackdrop
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.LeadArtwork
@@ -230,23 +229,6 @@ internal val ScreenStories = listOf(
             ) { SampleArt(1, it) }
             Column(Modifier.padding(horizontal = KatariTheme.spacing.l)) {
                 LeadArtwork(LeadArtworkPlace.Card, {}, progress = 0.4f) { SampleArt(3, it) }
-            }
-        }
-    },
-    window("artwork-backdrop", "ArtworkBackdrop behind a header", "ArtworkBackdrop") {
-        Scaffold(topBar = { AppBar("", navigateUp = {}) }) { padding ->
-            Box {
-                ArtworkBackdrop(Modifier.matchParentSize()) { SampleArt(1, it) }
-                Row(
-                    Modifier.fillMaxWidth().padding(padding).padding(KatariTheme.spacing.l),
-                    Arrangement.spacedBy(KatariTheme.spacing.l),
-                ) {
-                    SampleCover(1, Modifier.width(KatariTheme.sizes.artworkLarge * 2))
-                    Column(Modifier.weight(1f)) {
-                        Text("Frieren", role = TextRole.ScreenTitle)
-                        Text("Evening Star · Ongoing", role = TextRole.Supporting)
-                    }
-                }
             }
         }
     },
