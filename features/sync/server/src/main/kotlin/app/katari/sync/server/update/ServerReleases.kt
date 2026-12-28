@@ -23,19 +23,30 @@ internal class ServerReleases(private val runningVersion: String) {
 
     /** See [newerServerRelease]. Throws when GitHub can't be read. */
     fun newer(): ServerRelease? {
-        val request = HttpRequest.newBuilder(URI(RELEASES))
+        val running = Version.parse(runningVersion)
+        val releases = mutableListOf<GitHubRelease>()
+        var page = 1
+        // GitHub lists the newest first, so everything newer than a release is on its page or one before it.
+        do {
+            val listed = releasesPage(page++)
+            releases += listed
+        } while (listed.isNotEmpty() && listed.none { release -> release.serverVersion?.let { it <= running } == true })
+        return newerServerRelease(releases, runningVersion)
+    }
+
+    /** Empty past the end of the list. */
+    private fun releasesPage(page: Int): List<GitHubRelease> {
+        val request = HttpRequest.newBuilder(URI("$RELEASES&page=$page"))
             .timeout(TIMEOUT)
             .header("Accept", "application/vnd.github+json")
             .header("User-Agent", "katari-sync-server/$runningVersion")
             .build()
         val response = client.send(request, HttpResponse.BodyHandlers.ofString())
         check(response.statusCode() == 200) { "GitHub answered HTTP ${response.statusCode()}" }
-        return newerServerRelease(json.decodeFromString<List<GitHubRelease>>(response.body()), runningVersion)
+        return json.decodeFromString(response.body())
     }
 
     private companion object {
-        // The most GitHub lists at once. In late 2026 that was seven weeks of releases; one older than the list isn't
-        // found.
         const val RELEASES = "https://api.github.com/repos/pa2x2/katari/releases?per_page=100"
         val TIMEOUT: Duration = Duration.ofSeconds(30)
     }
@@ -48,7 +59,11 @@ internal class GitHubRelease(
     val draft: Boolean,
     val prerelease: Boolean,
     @SerialName("html_url") val page: String,
-)
+) {
+    /** Null for a release of something other than the server. */
+    val serverVersion: Version?
+        get() = if (tag.startsWith(TAG_PREFIX)) Version.parse(tag.removePrefix(TAG_PREFIX)) else null
+}
 
 /**
  * The newest of the server's [releases] after [runningVersion], or null when there is none. A stable server hears of
