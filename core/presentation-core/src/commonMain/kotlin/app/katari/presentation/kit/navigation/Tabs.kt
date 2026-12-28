@@ -50,6 +50,7 @@ import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.raised
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -241,12 +242,7 @@ private fun TabSurface(
 /** Where a tab is in a row that only has the ones near its edges; a screen reader would count from the first of those. */
 private val LocalTabIndex = staticCompositionLocalOf<Int?> { null }
 
-/** An unselected tab's fill: one step above the surface the row sits on. */
-private fun SurfaceContainer.raised(): SurfaceContainer = when (this) {
-    SurfaceContainer.High, SurfaceContainer.Highest -> SurfaceContainer.Highest
-    else -> SurfaceContainer.High
-}
-
+/** An unselected tab's fill. */
 private val LocalTabContainer = staticCompositionLocalOf { SurfaceContainer.High }
 
 /**

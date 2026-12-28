@@ -28,7 +28,7 @@ fun Card(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val fill = container ?: when (style) {
-        CardStyle.Filled -> SurfaceContainer.Highest
+        CardStyle.Filled -> currentSurfaceContainer().raised()
         CardStyle.Elevated -> SurfaceContainer.Low
         CardStyle.Outlined -> SurfaceContainer.Surface
     }

@@ -176,6 +176,12 @@ private val LocalSurfaceContainer = staticCompositionLocalOf { SurfaceContainer.
 @Composable
 internal fun currentSurfaceContainer(): SurfaceContainer = LocalSurfaceContainer.current
 
+/** One step above this surface, for what sits on it and stands out, such as an unselected tab or a filled card. */
+internal fun SurfaceContainer.raised(): SurfaceContainer = when (this) {
+    SurfaceContainer.High, SurfaceContainer.Highest -> SurfaceContainer.Highest
+    else -> SurfaceContainer.High
+}
+
 /** The fill behind the content composed here, which content with a colour of its own must read on. */
 @Composable
 @ReadOnlyComposable
