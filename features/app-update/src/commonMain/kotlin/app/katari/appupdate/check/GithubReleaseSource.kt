@@ -19,9 +19,17 @@ class GithubReleaseSource(
     private val json: Json,
 ) {
 
-    /** The repository's latest releases, newest first. Enough to cover anyone a few months behind. */
-    suspend fun releases(repository: String): List<GithubRelease> =
-        releasesAt("https://api.github.com/repos/$repository/releases?per_page=30")
+    /**
+     * The repository's latest releases, newest first, read a page at a time until one has a release that is
+     * [farEnough]. One page is enough for whoever updated lately.
+     */
+    suspend fun releases(repository: String, farEnough: (GithubRelease) -> Boolean): List<GithubRelease> = buildList {
+        var page = 1
+        do {
+            val listed = releasesAt("https://api.github.com/repos/$repository/releases?per_page=30&page=${page++}")
+            addAll(listed)
+        } while (listed.isNotEmpty() && listed.none(farEnough))
+    }
 
     /** A release list in the shape of GitHub's, such as a local copy for testing. */
     suspend fun releasesAt(url: String): List<GithubRelease> {
