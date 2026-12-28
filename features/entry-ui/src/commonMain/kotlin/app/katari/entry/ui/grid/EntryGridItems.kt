@@ -269,7 +269,7 @@ fun EntryComfortableGridItem(
  * Common cover layout to add contents to be drawn on top of the cover.
  */
 @Composable
-private fun EntryGridCover(
+internal fun EntryGridCover(
     modifier: Modifier = Modifier,
     coverType: EntryCover = EntryCover.Book,
     cover: @Composable BoxScope.() -> Unit = {},

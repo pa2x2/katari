@@ -52,3 +52,14 @@ internal fun Modifier.libraryItemPointer(
     onSelectRange = { clicks.onSelectRange(item) },
     onOpen = { clicks.onOpen(item) },
 )
+
+/** What an item's resume button does: [onContinue], unless there is nothing in it to go on with, or null for no button. */
+internal fun continueReadingAction(
+    item: LibraryItem,
+    onContinue: ((LibraryItem) -> Unit)?,
+    isAvailable: (LibraryItem) -> Boolean,
+): (() -> Unit)? {
+    if (onContinue == null || !isAvailable(item)) return null
+    if (item.hasProgressSummary && !item.canContinue) return null
+    return { onContinue(item) }
+}

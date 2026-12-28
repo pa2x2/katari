@@ -36,13 +36,13 @@ fun SampleCover(seed: Int, modifier: Modifier = Modifier) {
 
 /** [SampleArt] as the picture a component takes instead of drawing one. */
 @Composable
-fun rememberSamplePicture(): ImageBitmap {
+fun rememberSamplePicture(seed: Int = 1): ImageBitmap {
     val accents = KatariTheme.chart.accents
-    return remember(accents) {
+    return remember(accents, seed) {
         ImageBitmap(PICTURE_WIDTH, PICTURE_WIDTH * 3 / 2).also { picture ->
             val size = Size(picture.width.toFloat(), picture.height.toFloat())
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, PictureCanvas(picture), size) {
-                drawSampleArt(accents[1], accents[3])
+                drawSampleArt(accents[seed.mod(accents.size)], accents[(seed + 2).mod(accents.size)])
             }
         }
     }

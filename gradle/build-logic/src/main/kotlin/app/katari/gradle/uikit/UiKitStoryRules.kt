@@ -120,6 +120,8 @@ private val DRAWS_NOTHING = setOf(
     "columnCount",
     "coverShelfWidth",
     "entryCoverScale",
+    "facingBookSpan",
+    "label",
     "markdownStyle",
     "rememberCollapsingHeaderState",
     "rememberCoverSizing",

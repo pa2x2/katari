@@ -209,6 +209,16 @@ fun CatalogContent(
             itemMenu = itemMenu,
             positionState = positionState,
         )
+        LibraryDisplayMode.Shelf -> CatalogShelf(
+            catalogList = catalogList,
+            sizing = sizing,
+            contentPadding = contentPadding,
+            selectedIds = selectedIds,
+            onItemClick = onItemClick,
+            onItemLongClick = onItemLongClick,
+            itemMenu = itemMenu,
+            positionState = positionState,
+        )
         LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> CatalogCompactGrid(
             catalogList = catalogList,
             columns = columns,
@@ -455,7 +465,7 @@ internal fun catalogLazyIndex(
 }
 
 @Composable
-private fun TrackCatalogPosition(
+internal fun TrackCatalogPosition(
     positionState: EntryImmersivePositionState?,
     prependItemCount: Int,
     itemCount: Int,

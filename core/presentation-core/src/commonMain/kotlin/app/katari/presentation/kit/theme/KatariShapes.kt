@@ -37,6 +37,9 @@ internal class KatariShapes private constructor(
     /** Entry covers shown as a row's leading thumbnail, where [cover]'s corners would eat into the art. */
     val coverThumbnail: Shape get() = extraSmall
 
+    /** The back of a book standing on a shelf, square where it meets the board. */
+    val spine: Shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomEnd = 0.dp, bottomStart = 0.dp)
+
     /** Pill or circle, depending on the element's aspect. */
     val full: Shape = CircleShape
 

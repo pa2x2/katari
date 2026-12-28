@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
+import app.katari.icons.materialsymbols.roundedfilled.Newsstand
 import app.katari.icons.materialsymbols.roundedfilled.ViewCompact
 import app.katari.icons.materialsymbols.roundedfilled.ViewModule
 import app.katari.presentation.kit.button.IconButton
@@ -85,4 +86,5 @@ private val LibraryDisplayMode.icon: ImageVector
         LibraryDisplayMode.CompactGrid,
         LibraryDisplayMode.CoverOnlyGrid,
         -> MaterialSymbols.RoundedFilled.ViewCompact
+        LibraryDisplayMode.Shelf -> MaterialSymbols.RoundedFilled.Newsstand
     }

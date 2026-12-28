@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -14,6 +15,8 @@ import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ShelfBooks
+import app.katari.presentation.kit.layout.ShelfGrid
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -79,17 +82,47 @@ internal fun FeedLazyGrid(
         horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
         sizing = sizing,
     ) {
-        items(
-            items = rows,
-            key = FeedRow::key,
-            span = { row -> if (row is FeedRow.Item) GridItemSpan(1) else GridItemSpan(maxLineSpan) },
-            contentType = FeedRow::contentType,
-        ) { row ->
-            rowContent(row)
-        }
-        if (showFooter) {
-            item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) { footer() }
-        }
+        feedRows(rows, itemContentType = FeedRow.Item::class, showFooter, rowContent, footer)
+    }
+}
+
+/** A feed's rows as books on shelves, whose gap and divider rows take a whole line as in [FeedLazyGrid]. */
+@Composable
+internal fun FeedLazyShelf(
+    rows: List<FeedRow>,
+    sizing: CoverSizing,
+    gridState: LazyGridState,
+    contentPadding: PaddingValues,
+    showFooter: Boolean,
+    rowContent: @Composable (FeedRow) -> Unit,
+    footer: @Composable () -> Unit,
+) {
+    ShelfGrid(
+        sizing = sizing,
+        state = gridState,
+        contentPadding = contentPadding + PaddingValues(KatariTheme.spacing.s),
+    ) {
+        feedRows(rows, itemContentType = ShelfBooks, showFooter, rowContent, footer)
+    }
+}
+
+private fun LazyGridScope.feedRows(
+    rows: List<FeedRow>,
+    itemContentType: Any,
+    showFooter: Boolean,
+    rowContent: @Composable (FeedRow) -> Unit,
+    footer: @Composable () -> Unit,
+) {
+    items(
+        items = rows,
+        key = FeedRow::key,
+        span = { row -> if (row is FeedRow.Item) GridItemSpan(1) else GridItemSpan(maxLineSpan) },
+        contentType = { row -> if (row is FeedRow.Item) itemContentType else row.contentType() },
+    ) { row ->
+        rowContent(row)
+    }
+    if (showFooter) {
+        item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) { footer() }
     }
 }
 

@@ -26,13 +26,14 @@ internal fun DisplayModeChooser(
     }
 }
 
-/** The grids, then the lists, so a chooser of two lines gives each its own. */
+/** The grids, then the rest, so a chooser of two lines gives each its own. */
 internal val DisplayModes = listOf(
     LibraryDisplayMode.CompactGrid,
     LibraryDisplayMode.ComfortableGrid,
     LibraryDisplayMode.CoverOnlyGrid,
     LibraryDisplayMode.ComfortableList,
     LibraryDisplayMode.List,
+    LibraryDisplayMode.Shelf,
 )
 
 @Composable
@@ -49,4 +50,5 @@ internal val LibraryDisplayMode.labelRes: StringResource
         LibraryDisplayMode.ComfortableList -> MR.strings.action_display_comfortable_list
         LibraryDisplayMode.CoverOnlyGrid -> MR.strings.action_display_cover_only_grid
         LibraryDisplayMode.List -> MR.strings.action_display_list
+        LibraryDisplayMode.Shelf -> MR.strings.action_display_shelf
     }

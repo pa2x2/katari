@@ -61,6 +61,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 
 internal const val LIBRARY_PINNED_HEADER_KEY = "library_pinned_header"
 internal const val LIBRARY_PINNED_FOOTER_KEY = "library_pinned_footer"
+internal const val LIBRARY_PINNED_SHELF_KEY = "library_pinned_shelf"
 
 private val SHELF_HORIZONTAL_PADDING = KatariSpacing.s
 private const val SHELF_NEXT_ITEM_PEEK_FRACTION = 0.18f
@@ -77,7 +78,7 @@ internal fun LazyGridScope.libraryPinnedGridItems(
     if (items.isEmpty()) return
     if (style == LibraryPinnedDisplayStyle.Shelf) {
         item(
-            key = "library_pinned_shelf",
+            key = LIBRARY_PINNED_SHELF_KEY,
             span = { GridItemSpan(maxLineSpan) },
             contentType = "library_pinned_shelf",
         ) {
@@ -136,7 +137,7 @@ internal fun LazyListScope.libraryPinnedListItems(
     if (items.isEmpty()) return
     if (style == LibraryPinnedDisplayStyle.Shelf) {
         item(
-            key = "library_pinned_shelf",
+            key = LIBRARY_PINNED_SHELF_KEY,
             contentType = "library_pinned_shelf",
         ) {
             LibraryPinnedListShelf(items, itemContent)
@@ -317,7 +318,7 @@ private fun listShelfItemWidth(availableWidth: Dp, itemCount: Int, preferredWidt
     }
 }
 
-private fun Modifier.shelfInputIsolation(): Modifier {
+internal fun Modifier.shelfInputIsolation(): Modifier {
     return focusProperties {
         onExit = {
             when (requestedFocusDirection) {

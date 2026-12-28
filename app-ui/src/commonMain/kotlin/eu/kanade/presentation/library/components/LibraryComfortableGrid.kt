@@ -129,14 +129,6 @@ internal fun LibraryComfortableGridEntry(
         onLongClick = { clicks.onLongClick(libraryItem) },
         onClick = { clicks.onClick(libraryItem) },
         continueReadingProgress = libraryItem.progressFraction.takeIf { libraryItem.hasInProgress },
-        onClickContinueReading = if (
-            onClickContinueReading != null &&
-            isContinueReadingAvailable(libraryItem) &&
-            (!libraryItem.hasProgressSummary || libraryItem.canContinue)
-        ) {
-            { onClickContinueReading(libraryItem) }
-        } else {
-            null
-        },
+        onClickContinueReading = continueReadingAction(libraryItem, onClickContinueReading, isContinueReadingAvailable),
     )
 }

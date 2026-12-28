@@ -19,10 +19,14 @@ import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.entry.ui.grid.EntryCompactGridItem
+import app.katari.entry.ui.grid.EntrySpineItem
 import app.katari.presentation.kit.content.Badge
+import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.CoverBacking
+import app.katari.presentation.kit.content.SpineBadge
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.surface.BlankSpine
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.presentation.browse.components.CatalogBadges
@@ -31,6 +35,8 @@ import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 import app.katari.entry.ui.cover.EntryCover as CoverType
 
 /**
@@ -157,6 +163,43 @@ internal fun CatalogFeedComfortableGridItem(
     }
 }
 
+/** An item as a book on a shelf, which has room for the number of a release's chapters but not for when it came out. */
+@Composable
+internal fun CatalogFeedSpine(
+    ref: FeedItemRef,
+    viewModel: FeedViewModel<FeedListItem>,
+    marks: FeedCoverMarks,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
+) {
+    val feedItem = rememberFeedItem(ref, viewModel, marks)
+    val item = feedItem?.entry
+    if (item == null) {
+        BlankSpine(index = ref.hashCode())
+        return
+    }
+
+    val number = feedItem.releaseNumber()
+    val name = feedItem.releaseName()
+    Box {
+        EntrySpineItem(
+            coverData = item.cover,
+            title = item.title,
+            onClick = { onItemClick(feedItem) },
+            onLongClick = { onItemLongClick(feedItem) },
+            faded = feedItem.recedes,
+            status = if (item.favorite) stringResource(MR.strings.in_library) else null,
+            foot = if (number != null && name != null) {
+                { SpineBadge(text = number, contentDescription = name, tone = BadgeTone.Secondary) }
+            } else {
+                null
+            },
+        )
+        itemMenu(feedItem)
+    }
+}
+
 @Composable
 private fun rememberFeedItem(
     ref: FeedItemRef,
@@ -208,10 +251,10 @@ private fun CatalogFeedPlaceholderBlock(
 
 // A library entry's cover recedes as Browse's do, as there's nothing new in it; a release of one is new, so only a release
 // already read recedes
-private fun FeedListItem.coverAlpha(): Float {
-    val dimmed = if (isRelease) isReadRelease else entry.favorite
-    return if (dimmed) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f
-}
+private val FeedListItem.recedes: Boolean
+    get() = if (isRelease) isReadRelease else entry.favorite
+
+private fun FeedListItem.coverAlpha(): Float = if (recedes) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f
 
 @Composable
 private fun FeedListItem.publishedBadge(): (@Composable RowScope.() -> Unit)? {

@@ -228,7 +228,7 @@ private fun BadgeContent(
 
 /** The badge's fill and what is drawn on it. */
 @Composable
-private fun BadgeTone.colors(): Pair<Color, Color> {
+internal fun BadgeTone.colors(): Pair<Color, Color> {
     val colors = KatariTheme.colors
     return when (this) {
         BadgeTone.Primary -> colors.primary to colors.onPrimary

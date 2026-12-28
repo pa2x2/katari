@@ -30,16 +30,14 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import kotlinx.coroutines.delay
 import tachiyomi.domain.library.model.CoverSize
-import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
-import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
 
 /**
  * The cover size a [CoverGrid] lays out, which the person can change on the grid itself, shared with a control that
  * changes it too, such as a display panel's slider. Over a grid given it, Ctrl and the wheel, a touchpad pinch or a
  * two-finger pinch step [size] through the sizes, and a pill over the grid names the size and how many covers fit per
- * row while it changes. [columns] is how many covers the grid fits across, 0 until it has laid out.
+ * row while it changes. [columns] is how many covers the grid fits across, 0 until it has laid out and on a [ShelfGrid],
+ * where the size is how tall the books are and as many fit at each.
  */
 @Stable
 class CoverSizing internal constructor(size: CoverSize, onSizeChange: (CoverSize) -> Unit) {
@@ -166,12 +164,7 @@ internal fun CoverSizePill(sizing: CoverSizing, modifier: Modifier = Modifier) {
     ) {
         OverlayPill(style = OverlayStyle.Raised) {
             Text(
-                text = pluralStringResource(
-                    MR.plurals.cover_size_per_row,
-                    sizing.columns,
-                    stringResource(sizing.size.labelRes),
-                    sizing.columns,
-                ),
+                text = sizing.label(),
                 role = TextRole.Label,
                 modifier = Modifier.padding(
                     horizontal = KatariTheme.spacing.m,

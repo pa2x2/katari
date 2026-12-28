@@ -25,6 +25,7 @@ import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.entry.ui.grid.EntryCompactGridItem
+import app.katari.entry.ui.grid.EntrySpineItem
 import app.katari.entry.ui.length.entryByline
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.CoverFrame
@@ -33,6 +34,8 @@ import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ShelfBooks
+import app.katari.presentation.kit.layout.ShelfGrid
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.layout.coverShelfWidth
@@ -84,18 +87,34 @@ internal fun RelatedEntryGrid(
         }
         return
     }
+    if (displayMode == LibraryDisplayMode.Shelf) {
+        ShelfGrid(sizing = sizing, contentPadding = PaddingValues(KatariTheme.spacing.s)) {
+            items(entries, key = { "${it.type}:${it.id}" }, contentType = { ShelfBooks }) { initialEntry ->
+                val entry by entryState(initialEntry)
+                EntrySpineItem(
+                    coverData = entry.coverData(),
+                    title = entry.displayTitle,
+                    onClick = { onEntryClick(entry) },
+                    onLongClick = null,
+                    faded = entry.favorite,
+                    status = if (entry.favorite) stringResource(MR.strings.in_library) else null,
+                )
+            }
+        }
+        return
+    }
     val gridState = rememberLazyGridState()
     CoverGrid(
         state = gridState,
-        columns = if (displayMode.isCoverGrid) {
-            coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
-        } else {
+        columns = if (displayMode == LibraryDisplayMode.ComfortableList) {
             coverListCells()
+        } else {
+            coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
         },
         contentPadding = PaddingValues(KatariTheme.spacing.s),
         verticalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridVerticalSpacer),
         horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
-        sizing = sizing.takeIf { displayMode.isCoverGrid },
+        sizing = sizing.takeIf { displayMode.usesCoverSize },
     ) {
         items(
             items = entries,
