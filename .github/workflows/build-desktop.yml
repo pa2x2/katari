@@ -1,0 +1,154 @@
+name: Build desktop
+
+# The desktop app of one commit, built and signed for release.yml and nightly.yml. The files are left as artifacts named
+# desktop-*, for a job that may write releases and runs no project code. build-android.yml says how the secrets arrive.
+on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+      # Such as 1.14.0, or 1.14.0-nightly.20100.
+      version:
+        required: true
+        type: string
+      version_code:
+        required: true
+        type: string
+    secrets:
+      POSTHOG_PROJECT_TOKEN:
+        required: true
+      DESKTOP_UPDATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    environment: build
+
+    steps:
+      # GitHub creates a missing environment without its values instead of failing.
+      - name: Check that the environment has its values
+        shell: bash
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+        run: |
+          if [[ -z "$POSTHOG_PROJECT_TOKEN" ]]; then
+            echo "::error::The build environment has no secret POSTHOG_PROJECT_TOKEN. Add it under Settings, Environments, build."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+
+      # The build takes the version code from the Android app's file.
+      - name: Set the version
+        env:
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          sed -i "s/^version = .*$/version = \"$VERSION\"/" desktop/build.gradle.kts
+          sed -i "s/^\( *versionCode = \).*$/\1$VERSION_CODE/" app/build.gradle.kts
+
+      # The project token is passed here alone, so only a release sends to PostHog
+      - name: Build
+        run: ./gradlew :desktop:packageAppImage -Pdesktop-release -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+
+      # Only the release build is named Katari-<version>; a development build, made without -Pdesktop-release,
+      # finds nothing to upload and fails the release.
+      - name: Upload AppImage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-appimage
+          path: desktop/build/appimage/Katari-${{ inputs.version }}-x86_64.AppImage
+          if-no-files-found: error
+
+  # Apart from the build, so no build code or Gradle plugin ever has the key.
+  sign:
+    name: Sign
+    runs-on: ubuntu-26.04
+    needs: build
+    environment: release
+
+    steps:
+      - name: Checkout the keys the app trusts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+          sparse-checkout: desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt
+          sparse-checkout-cone-mode: false
+          path: source
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-appimage
+          path: packages
+
+      # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.
+      - name: Write the signed manifest
+        env:
+          KEYS: ${{ secrets.DESKTOP_UPDATE_KEY }}
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          manifest="$RUNNER_TEMP/manifest.json"
+          for file in packages/*; do
+            jq -n --arg name "${file#packages/}" --arg sha256 "$(sha256sum "$file" | cut -d ' ' -f 1)" \
+              '{name: $name, sha256: $sha256}'
+          done | jq -cs --arg version "$VERSION" '{version: $version, files: .}' > "$manifest"
+          cat "$manifest"
+
+          trusted="$(awk '/val updateKeys/,/^    }/' source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt \
+            | sed -n 's/^ *"\([A-Za-z0-9+/=]*\)",$/\1/p')"
+          keys="$RUNNER_TEMP/keys"
+          mkdir -m 700 "$keys"
+          printf '%s\n' "$KEYS" | awk -v dir="$keys" '/^-----BEGIN /{n++} n{print > (dir "/" n ".pem")}'
+          signatures=()
+          shopt -s nullglob
+          for key in "$keys"/*.pem; do
+            public="$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)"
+            if ! grep -qxF "$public" <<< "$trusted"; then
+              echo "::error::DESKTOP_UPDATE_KEY holds a key that isn't in DesktopRelease.updateKeys, so no installed app would trust its signature."
+              exit 1
+            fi
+            signatures+=("$(openssl pkeyutl -sign -rawin -inkey "$key" -in "$manifest" | base64 -w0)")
+          done
+          rm -r "$keys"
+          if (( ${#signatures[@]} == 0 )); then
+            echo "::error::DESKTOP_UPDATE_KEY holds no PEM key."
+            exit 1
+          fi
+
+          jq -cn --arg manifest "$(base64 -w0 "$manifest")" '{manifest: $manifest, signatures: $ARGS.positional}' \
+            --args "${signatures[@]}" > "katari-desktop-$VERSION.update.json"
+
+      - name: Upload the signed manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-update-manifest
+          path: katari-desktop-${{ inputs.version }}.update.json
+          if-no-files-found: error

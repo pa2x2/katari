@@ -1,0 +1,306 @@
+name: Build Android
+
+# The Android app of one commit, standard and FOSS, built and signed for release.yml and nightly.yml. The files are left
+# as artifacts named katari-*, for a job that may write releases and runs no project code.
+#
+# The secrets are in the environments of the jobs here. GitHub fills them in only when the caller names each one, though
+# they are empty there.
+on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+      # Such as 3.17.0, or 3.17.0-nightly.20100.
+      version:
+        required: true
+        type: string
+      version_code:
+        required: true
+        type: string
+    secrets:
+      POSTHOG_PROJECT_ID:
+        required: true
+      POSTHOG_PROJECT_TOKEN:
+        required: true
+      FIREBASE_API_KEY:
+        required: true
+      FIREBASE_APP_ID:
+        required: true
+      FIREBASE_PROJECT_ID:
+        required: true
+      SIGNING_KEY:
+        required: true
+      ALIAS:
+        required: true
+      KEY_STORE_PASSWORD:
+        required: true
+      KEY_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    # Holds only what ships inside the apps. The signing keys are in `release`, for jobs that run no project code.
+    environment: build
+    permissions:
+      contents: read
+      # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
+      # trusts this environment's runs on main, for error tracking uploads only (`hog ci setup`).
+      id-token: write
+
+    steps:
+      # GitHub creates a missing environment without its values instead of failing.
+      - name: Check that the environment has its values
+        shell: bash
+        env:
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          for name in POSTHOG_PROJECT_ID POSTHOG_PROJECT_TOKEN FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_PROJECT_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::The build environment has no secret $name. Add it under Settings, Environments, build."
+              exit 1
+            fi
+          done
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      # No cache: a restore unpacks anywhere the runner's user can write, and these jobs sign and publish.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+
+      - name: Set the version
+        env:
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          sed -i "s/^\( *versionName = \).*$/\1\"$VERSION\"/; s/^\( *versionCode = \).*$/\1$VERSION_CODE/" app/build.gradle.kts
+
+      # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports.
+      # The package has no install scripts.
+      - name: Install the PostHog CLI
+        run: npm ci --ignore-scripts --prefix .github/hog
+
+      # The project token is passed here alone, so only a release sends to PostHog. The plugin finds hog on the PATH.
+      # The Firebase values, from the project's google-services.json, let the app hear of releases (release-push.yml).
+      - name: Build
+        run: |
+          PATH="$GITHUB_WORKSPACE/.github/hog/node_modules/.bin:$PATH" \
+            ./gradlew assembleRelease verifyExtensionRuntimeAbi -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN" \
+              -Pfirebase-api-key="$FIREBASE_API_KEY" -Pfirebase-app-id="$FIREBASE_APP_ID" -Pfirebase-project-id="$FIREBASE_PROJECT_ID"
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          HOG_HOST: https://eu.posthog.com
+          HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+
+      - name: Rename APK
+        env:
+          TAG: v${{ inputs.version }}
+        run: |
+          set -e
+
+          mv app/build/outputs/apk/release/app-universal-release.apk "katari-$TAG.apk"
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "katari-arm64-v8a-$TAG.apk"
+          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "katari-armeabi-v7a-$TAG.apk"
+
+      # Which mpv add-on this release needs, so the version it updates from can bring the add-on along when the
+      # installed one won't run with it. Read from the APK's copy of the libmpv load order, which the FOSS build shares.
+      - name: Write the mpv add-on requirement
+        env:
+          TAG: v${{ inputs.version }}
+        run: |
+          set -eo pipefail
+
+          unzip -p "katari-$TAG.apk" assets/libmpv/load-order.json \
+            | jq 'if .format == 2 and (.glue | type) == "number" and (.versionCode | type) == "number"
+                 then {format: 1, glue: .glue, minVersionCode: .versionCode}
+                 else error("not a format 2 libmpv load order") end' > "katari-$TAG-mpv.json"
+          cat "katari-$TAG-mpv.json"
+
+      # Every ABI split shares the variant's one mapping. PostHog gets its own copy, but a crash log pasted into an issue
+      # is retraced with this one.
+      - name: Zip the R8 mapping
+        env:
+          TAG: v${{ inputs.version }}
+        run: zip -j "katari-$TAG-mapping.zip" app/build/outputs/mapping/release/mapping.txt
+
+      - name: Upload the APKs to sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-standard
+          path: |
+            katari-v${{ inputs.version }}.apk
+            katari-arm64-v8a-v${{ inputs.version }}.apk
+            katari-armeabi-v7a-v${{ inputs.version }}.apk
+
+      - name: Upload the other files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-standard
+          path: |
+            katari-v${{ inputs.version }}-mpv.json
+            katari-v${{ inputs.version }}-mapping.zip
+
+  build_foss:
+    name: Build (FOSS)
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+
+      - name: Set the version
+        env:
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          sed -i "s/^\( *versionName = \).*$/\1\"$VERSION\"/; s/^\( *versionCode = \).*$/\1$VERSION_CODE/" app/build.gradle.kts
+
+      - name: Build
+        run: ./gradlew assembleFoss verifyFossExtensionRuntimeAbi
+
+      - name: Rename APK
+        env:
+          TAG: v${{ inputs.version }}
+        run: |
+          set -e
+
+          # Per-ABI FOSS names contain neither "-foss" nor "-<abi>", which earlier app versions match to pick their
+          # update; see ReleaseApkSelection.kt.
+          mv app/build/outputs/apk/foss/app-universal-foss.apk "katari-$TAG-foss.apk"
+          mv app/build/outputs/apk/foss/app-arm64-v8a-foss.apk "katari_foss_arm64-v8a-$TAG.apk"
+          mv app/build/outputs/apk/foss/app-armeabi-v7a-foss.apk "katari_foss_armeabi-v7a-$TAG.apk"
+
+      # The release is the only copy of the FOSS build's mapping: that build sends nothing to PostHog. Every ABI split
+      # shares the variant's one mapping. App versions before 1.11.0 take any file whose name contains "-foss" as the
+      # FOSS update, so the name follows the per-ABI FOSS APKs instead of katari-<tag>-foss.apk.
+      - name: Zip the R8 mapping
+        env:
+          TAG: v${{ inputs.version }}
+        run: zip -j "katari_foss_mapping-$TAG.zip" app/build/outputs/mapping/foss/mapping.txt
+
+      - name: Upload the APKs to sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-foss
+          path: |
+            katari-v${{ inputs.version }}-foss.apk
+            katari_foss_arm64-v8a-v${{ inputs.version }}.apk
+            katari_foss_armeabi-v7a-v${{ inputs.version }}.apk
+
+      - name: Upload the mapping
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-foss
+          path: katari_foss_mapping-v${{ inputs.version }}.zip
+
+  # Apart from the builds, so no build code or Gradle plugin ever has the key. Nothing of the project is checked out
+  # either.
+  sign:
+    name: Sign
+    runs-on: ubuntu-26.04
+    needs: [build, build_foss]
+    environment: release
+
+    steps:
+      - name: Download the APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unsigned-*
+          merge-multiple: true
+          path: unsigned
+
+      - name: Find the Android build tools
+        run: printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1 >> "$GITHUB_PATH"
+
+      - name: Check that the APKs are this release
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+
+          for apk in unsigned/*.apk; do
+            package=app.katari
+            if [[ "$apk" == *foss* ]]; then package=app.katari.foss; fi
+            expected="package: name='$package' versionCode='$VERSION_CODE' versionName='$VERSION'"
+
+            contents="$(aapt2 dump badging "$apk")"
+            if [[ "$contents" != "$expected "* ]]; then
+              echo "::error::${apk#unsigned/} should be $expected, but is ${contents%%$'\n'*}"
+              exit 1
+            fi
+            if grep -q '^application-debuggable' <<< "$contents"; then
+              echo "::error::${apk#unsigned/} is debuggable, so anyone with the phone in hand could read the app's data."
+              exit 1
+            fi
+          done
+
+      # Replaces the debug key's signature from the build. With scheme v2 alone, as Gradle signs.
+      - name: Sign
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          keystore="$RUNNER_TEMP/katari.keystore"
+          base64 -d <<< "$SIGNING_KEY" > "$keystore"
+          mkdir signed
+          for apk in unsigned/*.apk; do
+            signed="signed/${apk#unsigned/}"
+            apksigner sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --v3-signing-enabled false --v4-signing-enabled false --out "$signed" "$apk"
+            echo "$signed"
+            apksigner verify --print-certs "$signed"
+          done
+          rm "$keystore"
+
+      - name: Upload the signed APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: katari-signed
+          path: signed/*.apk
+          if-no-files-found: error
