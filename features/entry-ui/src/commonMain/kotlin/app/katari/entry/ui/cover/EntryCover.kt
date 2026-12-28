@@ -28,6 +28,8 @@ enum class EntryCover(val ratio: Float) {
     /**
      * The cover in [frame]. A cover fit inside its frame ([ContentScale.Fit]) is letterboxed; a [raised] one casts a
      * shadow, such as the cover at the top of an entry.
+     *
+     * @param onSettled called once the cover is drawn, or can't be loaded and its stand-in is.
      */
     @Composable
     operator fun invoke(
@@ -37,12 +39,15 @@ enum class EntryCover(val ratio: Float) {
         frame: CoverFrame = CoverFrame.Cover,
         contentScale: ContentScale = ContentScale.Crop,
         raised: Boolean = false,
+        onSettled: (() -> Unit)? = null,
         onClick: (() -> Unit)? = null,
     ) {
         AsyncImage(
             model = data,
             placeholder = rememberArtworkPlaceholder(),
             error = coverErrorPainter(),
+            onSuccess = onSettled?.let { settled -> { settled() } },
+            onError = onSettled?.let { settled -> { settled() } },
             contentDescription = contentDescription,
             modifier = modifier
                 .aspectRatio(ratio)

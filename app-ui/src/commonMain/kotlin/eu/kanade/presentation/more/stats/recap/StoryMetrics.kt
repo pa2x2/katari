@@ -8,29 +8,46 @@ import androidx.compose.ui.unit.dp
 /**
  * Fixed geometry of a shared story page, such as a statistics recap page. A page is laid out at [pageWidth] by
  * [pageHeight] and captured at three pixels per dp, so these values are positions on the shared 1080 by 1920 image
- * rather than spacing that adapts to the screen.
+ * rather than spacing that adapts to the screen. A wide window shows it as an open book [bookHeight] tall and as wide as
+ * the window makes it.
  */
 internal object StoryMetrics {
     val pageWidth: Dp = 360.dp
     val pageHeight: Dp = 640.dp
     val pageSideMargin: Dp = 28.dp
-    val pageTopMargin: Dp = 40.dp
-    val pageBottomMargin: Dp = 22.dp
+    val pageTop: Dp = 38.dp
 
-    /** How far a page's parts rise as they enter. */
-    val revealRise: Dp = 28.dp
+    /** The room under a page's words, which holds the footer. */
+    val pageBottom: Dp = 74.dp
+    val footerBottom: Dp = 18.dp
 
-    /** How far a floating cover lifts at the top of its drift. */
-    val floatLift: Dp = 7.dp
+    /** Between a page's head, picture and foot. */
+    val pageGap: Dp = 14.dp
 
-    /** Cover of the one title a page is about. */
-    val coverHero: Dp = 176.dp
+    /** The same on the summary card, which has the most to fit. */
+    val cardGap: Dp = 11.dp
 
-    /** Cover above a title's name and figures. */
-    val coverFeature: Dp = 156.dp
+    /** How much further than the window what runs past a page is drawn, so rounding never leaves a line open. */
+    val pastWindow: Dp = 1.dp
+
+    val bookHeight: Dp = 500.dp
+    val bookSideMargin: Dp = 32.dp
+
+    /** Clears the story's controls, which lie over the corners of an open book. */
+    val bookEndMargin: Dp = 48.dp
+
+    /** The widest a picture or a paragraph gets on its half of an open book; past it the margins grow instead. */
+    val bookContentMax: Dp = 400.dp
+    val bookWordsGap: Dp = 18.dp
+
+    /** Cover of the title a year starts or ends with. */
+    val coverBookend: Dp = 214.dp
+
+    /** Cover of the title with the most time. */
+    val coverTop: Dp = 206.dp
 
     /** Cover beside a paragraph about it. */
-    val coverStandout: Dp = 112.dp
+    val coverStandout: Dp = 130.dp
 
     /** Covers of the drifting wall behind the opening page. */
     val coverWall: Dp = 84.dp
@@ -39,16 +56,13 @@ internal object StoryMetrics {
     val coverMedium: Dp = 72.dp
 
     /** Cover in a grid of months. */
-    val coverMonth: Dp = 64.dp
+    val coverMonth: Dp = 62.dp
 
-    /** Cover in a ranked row. */
-    val coverRow: Dp = 46.dp
+    /** Cover beside a sentence on a page with little room. */
+    val coverSmall: Dp = 52.dp
 
-    /** Cover in a grid of finished titles. */
-    val coverGrid: Dp = 44.dp
-
-    /** Cover in a row of the summary card. */
-    val coverSmall: Dp = 30.dp
+    /** Covers standing on the floor, by how many stand there: one, two or three. */
+    val coversStanding: List<Dp> = listOf(150.dp, 138.dp, 94.dp)
 
     /** Corners of a cover of [width], in proportion so small and large covers look alike. */
     fun coverShape(width: Dp): Shape = RoundedCornerShape(width / COVER_CORNER_DIVISOR)
@@ -58,44 +72,94 @@ internal object StoryMetrics {
 
     private val coverShadowMax: Dp = 12.dp
 
-    /** Width of the rank before a ranked row. */
-    val rankWidth: Dp = 30.dp
+    /** Gaps of the grid of months, and its width where the page has room for a wider one. */
+    val monthGridMax: Dp = 304.dp
+    val monthColumnGap: Dp = 12.dp
+    val monthRowGap: Dp = 9.dp
 
-    /** Width of the rank before a row of the summary card. */
-    val rankWidthSmall: Dp = 18.dp
+    /** How far the grid of months rises as it enters. */
+    val monthsRise: Dp = 40.dp
+
+    /** From how far above its place a lone cover falls, and how far it bounces. */
+    val coverFall: Dp = 520.dp
+    val coverBounce: Dp = 9.dp
+
+    /** The same for a book of a pile. */
+    val pileFall: Dp = 470.dp
+    val pileBounce: Dp = 6.dp
+
+    /** The floor books lie and stand on. */
+    val floorHeight: Dp = 3.dp
+
+    /** The tallest a pile grows, so it stays a pile with air over it. */
+    val pileTallest: Dp = 392.dp
+
+    /** The thinnest book of a ranked pile that still holds its name and time, on a page and on the summary card. */
+    val rankedBookMin: Dp = 38.dp
+    val rankedBookMinOnCard: Dp = 34.dp
+
+    /** The thickest book of a pile of finished titles. */
+    val finishedBookMax: Dp = 40.dp
+
+    /** How much narrower than the page the narrowest book of a pile is, and how far to the side one lies at most. */
+    val pileNarrowing: Dp = 34.dp
+    val pileShift: Dp = 13.dp
+    val bookCorner: Dp = 4.dp
+    val bookEdge: Dp = 1.dp
+    val bookShade: Dp = 4.dp
+    val bookGap: Dp = 10.dp
+
+    /** From this thickness a lying book has its time under its name rather than beside it. */
+    val thickBook: Dp = 150.dp
+
+    /** The strip of its cover a lying book shows. */
+    val coverStripMin: Dp = 26.dp
+    val coverStripMax: Dp = 58.dp
+    val coverStripMaxThick: Dp = 96.dp
+
+    /** The least thickness of an unnamed book before the pile is split in more. */
+    val slabMin: Dp = 6.5.dp
+    val slabPileGap: Dp = 8.dp
+    val slabCorner: Dp = 1.5.dp
+
+    /** Cells of time: the tallest a row of one of many days gets, a lone row, and a month's row in a filled year. */
+    val timeRowMax: Dp = 27.dp
+    val timeRowLone: Dp = 64.dp
+    val timeRowYear: Dp = 14.dp
+    val timeRowGap: Dp = 6.dp
+    val timeRowGapTight: Dp = 2.dp
+    val timeRowGapYear: Dp = 4.dp
+    val timeCellGap: Dp = 2.dp
+    val timeCellCorner: Dp = 1.5.dp
+    val timeMonthLabel: Dp = 19.dp
+
+    /** The day a biggest day is drawn on, and the least width a sitting shows. */
+    val dayTrackHeight: Dp = 104.dp
+    val sittingMin: Dp = 3.dp
+    val midnightDash: Dp = 6.dp
+
+    /** How far the clock of a day reaches past the page's margins, so it is nearly as wide as the page. */
+    val hourClockOutset: Dp = 18.dp
+
+    /** Width of the hand that runs round the clock. */
+    val hourHand: Dp = 3.dp
+
+    /** The least height of a type's part of the page, which still holds its name. */
+    val typePartMin: Dp = 34.dp
+
+    /** From this height a type's part sets its name under its share. */
+    val typePartTall: Dp = 140.dp
+
+    /** The tallest column of a comparison, and the least one shows. */
+    val comparedColumnMax: Dp = 190.dp
+    val comparedColumnMin: Dp = 4.dp
+    val comparedColumnGap: Dp = 14.dp
 
     /** Height of the bars comparing the months of a period. */
-    val monthBarsHeight: Dp = 240.dp
+    val monthBarsHeight: Dp = 236.dp
 
-    /** Size of the clock face showing the hours of a day. */
-    val hourClockSize: Dp = 260.dp
-
-    /** Room around the clock face for its hour labels. */
-    val hourClockLabelSpace: Dp = 22.dp
-
-    /** Largest a ring of the day rings grows. */
-    val dayRingMax: Dp = 76.dp
-
-    /** Smallest a ring of the day rings shrinks to fit many days. */
-    val dayRingMin: Dp = 10.dp
-
-    /** Size step the day rings shrink by while finding their size. */
-    val dayRingStep: Dp = 2.dp
-
-    /** Tallest the day rings grow. */
-    val dayRingsMaxHeight: Dp = 190.dp
-
-    /** Smallest ring that still has room for its hours inside it. */
-    val dayRingLabelled: Dp = 56.dp
-
-    /** Thinnest a ring's stroke gets. */
-    val dayRingMinStroke: Dp = 2.dp
-
-    /** Height of a bar split into shares. */
-    val splitBarHeight: Dp = 22.dp
-
-    /** Height of a bar under a ranked name. */
-    val rankBarHeight: Dp = 6.dp
+    /** The most width a figure on the right of the summary card takes. */
+    val cardFigureMax: Dp = 190.dp
 
     /** Height of a week in a calendar of weeks. */
     val calendarWeekHeight: Dp = 34.dp
@@ -121,11 +185,14 @@ internal object StoryMetrics {
     /** Radius of a day's dot in a calendar of dots. */
     val calendarDayDotRadius: Dp = 1.5.dp
 
-    /** Width of the drifting cover wall, wider than the page so its tilted rows reach past both edges. */
-    val coverWallWidth: Dp = 470.dp
-
     /** Height of the progress bars above a story. */
     val progressHeight: Dp = 3.dp
+
+    /** Height of the progress bars with the room around them. */
+    val progressRoom: Dp = 19.dp
+
+    /** Height of the bar with a story's title and menu. */
+    val topBarHeight: Dp = 48.dp
 
     /** Height of the controls below a story. */
     val controlsHeight: Dp = 64.dp

@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.stats.recap.components
+package eu.kanade.presentation.more.stats.recap.components.time
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,28 +14,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartCell
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.more.stats.recap.motion.RECAP_GROW_MILLIS
+import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
+import eu.kanade.presentation.more.stats.recap.motion.RecapGrow
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 
-/**
- * Vertical bars that grow in at step [order] of the page's entrance, the [highlight] one in full accent and the rest
- * dimmed.
- */
+/** A bar for each month, growing in together, the [highlight] one in full accent and the rest dimmed. */
 @Composable
-internal fun RecapBars(
+internal fun RecapMonthBars(
     values: List<Long>,
     labels: List<String>,
     highlight: Int,
     height: Dp,
-    order: Int,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalRecapPalette.current
-    val grow by rememberRecapEntrance(order, RECAP_GROW_MILLIS)
+    val grow by rememberRecapEntrance(GROW_MILLIS, GROW_DELAY_MILLIS, RecapGrow)
     val max = values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     Row(
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
@@ -62,7 +60,7 @@ internal fun RecapBars(
                         )
                     }
                 }
-                RecapText(
+                Text(
                     text = labels[index],
                     role = TextRole.Badge,
                     tone = ContentTone.Secondary,
@@ -76,3 +74,5 @@ internal fun RecapBars(
 
 /** The least a bar shows, so a little time still reads as some; no time shows no bar. */
 private const val MIN_SHARE = 0.03f
+private const val GROW_MILLIS = 1_100
+private const val GROW_DELAY_MILLIS = 150

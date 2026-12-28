@@ -22,6 +22,7 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.story.RecapStoryPlayer
+import eu.kanade.presentation.more.stats.recap.story.recapPagePalettes
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import logcat.LogPriority
@@ -42,9 +43,9 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
             create(period)
         }
         val state by viewModel.state.collectAsState()
-        val seeds by viewModel.coverSeeds.collectAsState()
+        val coverColors by viewModel.coverColors.collectAsState()
         val title = recapPeriodTitle(period)
-        val footer = "${stringResource(MR.strings.app_name)} · $title"
+        val footer = "${stringResource(MR.strings.app_name)} $title"
 
         when (val current = state) {
             StatisticsRecapViewModel.State.Loading -> LoadingScreen()
@@ -60,17 +61,14 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
             }
             is StatisticsRecapViewModel.State.Success -> {
                 val story = current.story
-                val palettes = remember(seeds) { mutableMapOf<Int, StoryPalette>() }
-                val themePalette = StoryPalette.App
-                // A page about a title takes its cover's colours, and one about no title in particular the first
-                // usable cover's; without a usable colour, and until covers load, pages take the app theme's.
-                val storySeed = story.pages.firstNotNullOfOrNull { page -> page.featured?.let { seeds[it.entryId] } }
+                val appSeed = StoryPalette.appSeed
                 RecapStoryPlayer(
                     story = story,
-                    paletteOf = { page ->
-                        val featured = page.featured
-                        val seed = if (featured != null) seeds[featured.entryId] else storySeed
-                        seed?.let { palettes.getOrPut(it) { StoryPalette.fromSeed(it) } } ?: themePalette
+                    palettes = remember(story, coverColors, appSeed) {
+                        recapPagePalettes(story.pages, coverColors, appSeed)
+                    },
+                    bookColors = remember(coverColors) {
+                        buildMap { coverColors.forEach { (entryId, colors) -> colors?.let { put(entryId, it.book) } } }
                     },
                     title = title,
                     footer = footer,
