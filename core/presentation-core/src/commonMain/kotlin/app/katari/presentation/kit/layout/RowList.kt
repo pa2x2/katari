@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +30,7 @@ import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.scroll.STICKY_HEADER_KEY_PREFIX
 import app.katari.presentation.kit.layout.scroll.VerticalFastScroller
 import app.katari.presentation.kit.layout.scroll.drawVerticalScrollbar
+import app.katari.presentation.kit.list.DayDate
 import app.katari.presentation.kit.list.LocalRowListState
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.sheet.LocalSheetColumns
@@ -56,7 +58,8 @@ import kotlinx.coroutines.launch
  * such as the chapter being read in a table of contents; where the group's rows wrap into lines, that row's line.
  *
  * In its scope, [RowListScope.stickyRowGroupHeader] keeps a header at the top while its rows scroll, and
- * [RowListScope.stickySearchField] a search field filtering them.
+ * [RowListScope.stickySearchField] a search field filtering them. [RowListScope.rowsOfDay] adds rows that belong to a
+ * day beside their date.
  */
 @Composable
 fun RowList(
@@ -89,6 +92,7 @@ fun RowList(
             start = padding.calculateStartPadding(direction),
             end = padding.calculateEndPadding(direction),
         )
+        val dateMargin = dateMargin(rowsWidth, frameMargin = LocalContentSides.current.frameMargin)
         val list = @Composable { listModifier: Modifier ->
             SidesApplied {
                 FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
@@ -99,7 +103,7 @@ fun RowList(
                             contentPadding = padding,
                             verticalArrangement = verticalArrangement,
                         ) {
-                            RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
+                            RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth, dateMargin).content()
                         }
                     }
                 }
@@ -195,6 +199,21 @@ interface RowListScope : LazyListScope {
      * on-screen keyboard covers the lower part of the window.
      */
     fun stickySearchField(key: String, query: String, onQueryChange: (String) -> Unit, placeholder: String)
+
+    /**
+     * The [rows] of one day as a row group card, with their [date] large in the margin beside it, such as what was read
+     * on a day in History. The date stays in view while the day's rows scroll by. It stands above the card instead
+     * where the rows would get too narrow, as on a phone at large text sizes. With [onClickDate] the date opens the
+     * day. In the list, the date is one item and each row another.
+     */
+    fun <T> rowsOfDay(
+        key: String,
+        rows: List<T>,
+        rowKey: (T) -> Any,
+        date: @Composable () -> DayDate,
+        onClickDate: (() -> Unit)? = null,
+        row: @Composable LazyItemScope.(T) -> Unit,
+    )
 }
 
 private fun stickyKey(key: String): String = STICKY_HEADER_KEY_PREFIX + key
@@ -206,6 +225,7 @@ internal class RowListScopeImpl(
     override val groupColumns: Int,
     // The width between the list's sides that its rows or cards share
     val rowsWidth: Dp,
+    private val dateMargin: DateMargin?,
 ) : RowListScope, LazyListScope by scope {
     override fun stickySearchField(key: String, query: String, onQueryChange: (String) -> Unit, placeholder: String) {
         stickyRowGroupHeader(key = key) {
@@ -225,6 +245,15 @@ internal class RowListScopeImpl(
             )
         }
     }
+
+    override fun <T> rowsOfDay(
+        key: String,
+        rows: List<T>,
+        rowKey: (T) -> Any,
+        date: @Composable () -> DayDate,
+        onClickDate: (() -> Unit)?,
+        row: @Composable LazyItemScope.(T) -> Unit,
+    ) = rowsOfDay(state, dateMargin, stickyKey(key), rows, rowKey, date, onClickDate, row)
 }
 
 /** [this] padding widened at the end so the content between the sides is at most [RowListMaxWidth] across [width]. */

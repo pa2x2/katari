@@ -4,18 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.DeleteSweep
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -23,9 +20,6 @@ import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.RowList
-import app.katari.presentation.kit.list.RowGroupHeader
-import app.katari.presentation.kit.list.RowGroupItem
-import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
@@ -34,14 +28,11 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchAppBar
-import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.selection.SelectableItems
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.switcher.ActiveProfileButton
-import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.components.dayDate
 import eu.kanade.presentation.filter.HiddenBySourcesScreen
 import eu.kanade.presentation.filter.MoreHiddenBySourcesLine
 import eu.kanade.presentation.history.components.HistoryListItem
@@ -136,7 +127,7 @@ fun HistoryScreen(
 
 @Composable
 private fun HistoryScreenContent(
-    history: List<HistoryUiModel>,
+    history: List<HistoryDay>,
     /** The list is all of history, not a search's matches, so its end is where reading here began. */
     showsAll: Boolean,
     fromHiddenSources: Int,
@@ -152,57 +143,37 @@ private fun HistoryScreenContent(
 ) {
     val formatDuration = rememberStatisticsDurationFormatter()
     val timeFormatter = rememberTimeFormatter()
-    val positions = remember(history) { RowGroupPosition.ofRuns(history) { it is HistoryUiModel.Item } }
     // History has no selection, so a right-click only opens an entry's own menu
     SelectableItems(selection = null) {
         RowList(
             fastScroll = true,
             contentPadding = contentPadding,
         ) {
-            itemsIndexed(
-                items = history,
-                key = { _, item -> item.key },
-                contentType = { _, item ->
-                    when (item) {
-                        is HistoryUiModel.Header -> "header"
-                        is HistoryUiModel.Item -> "item"
+            history.forEach { day ->
+                val duration = dayDurations[day.date]?.takeIf { it > 0L }
+                rowsOfDay(
+                    key = "history-${day.date}",
+                    rows = day.items,
+                    rowKey = { "history-${it.historyItem.history.id}" },
+                    date = { dayDate(day.date, total = duration?.let(formatDuration)) },
+                    onClickDate = { onClickDay(day.date) }.takeIf { duration != null },
+                ) { item ->
+                    val historyItem = item.historyItem
+                    val readOn by produceState<String?>(null, historyItem.history.chapterId, historyItem.readAt) {
+                        value = otherReadingDevice(historyItem)
                     }
-                },
-            ) { index, item ->
-                when (item) {
-                    is HistoryUiModel.Header -> {
-                        val duration = dayDurations[item.date]?.takeIf { it > 0L }
-                        RowGroupHeader(
-                            text = relativeDateText(item.date),
-                            modifier = Modifier
-                                .then(itemMotion())
-                                .pressable(onClick = { onClickDay(item.date) }.takeIf { duration != null }),
-                            trailing = duration?.let {
-                                { Text(formatDuration(it), role = TextRole.Body, tone = ContentTone.Secondary) }
-                            },
-                        )
-                    }
-                    is HistoryUiModel.Item -> RowGroupItem(
-                        position = positions[index] ?: RowGroupPosition.Alone,
-                        modifier = itemMotion(),
-                    ) {
-                        val historyItem = item.item.historyItem
-                        val readOn by produceState<String?>(null, historyItem.history.chapterId, historyItem.readAt) {
-                            value = otherReadingDevice(historyItem)
-                        }
-                        HistoryListItem(
-                            item = item.item,
-                            readOn = readOn,
-                            timeFormatter = timeFormatter,
-                            onClickCover = { onClickCover(item.item) },
-                            onClickResume = if (canResume(item.item)) {
-                                { onClickResume(item.item) }
-                            } else {
-                                null
-                            },
-                            onClickDelete = { onClickDelete(item.item) },
-                        )
-                    }
+                    HistoryListItem(
+                        item = item,
+                        readOn = readOn,
+                        timeFormatter = timeFormatter,
+                        onClickCover = { onClickCover(item) },
+                        onClickResume = if (canResume(item)) {
+                            { onClickResume(item) }
+                        } else {
+                            null
+                        },
+                        onClickDelete = { onClickDelete(item) },
+                    )
                 }
             }
             if (fromHiddenSources > 0) {
@@ -229,17 +200,8 @@ private fun HistoryScreenContent(
     }
 }
 
-sealed class HistoryUiModel {
-    abstract val key: String
-
-    data class Header(val date: LocalDate) : HistoryUiModel() {
-        override val key: String get() = "history-header-$date"
-    }
-
-    data class Item(val item: HistoryUiItem) : HistoryUiModel() {
-        override val key: String get() = "history-${item.historyItem.history.id}"
-    }
-}
+/** What was last read or watched on [date], newest first. */
+data class HistoryDay(val date: LocalDate, val items: List<HistoryUiItem>)
 
 @PreviewLightDark
 @Composable
