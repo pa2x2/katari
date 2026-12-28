@@ -54,7 +54,10 @@ internal fun <T> LazyListScope.rowsOfDay(
         item(key = dateKey, contentType = DATE_CONTENT) { DayDateAbove(date(), onClickDate, itemMotion()) }
     } else {
         stickyHeader(key = dateKey, contentType = DATE_CONTENT) {
-            Box(itemMotion().besideRows(state, margin, dateKey, rows.size)) { DayDateBeside(date(), onClickDate) }
+            // The date is drawn outside its item, where a fade would cut it off
+            Box(itemMotion(fades = false).besideRows(state, margin, dateKey, rows.size)) {
+                DayDateBeside(date(), onClickDate)
+            }
         }
     }
     itemsIndexed(items = rows, key = { _, item ->
