@@ -8,6 +8,7 @@ import app.katari.appupdate.AppUpdatePreferences
 import app.katari.appupdate.AppUpdateStatus
 import app.katari.appupdate.check.AppUpdateChannel
 import app.katari.appupdate.check.isReleasedFor
+import app.katari.appupdate.check.shownVersion
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.notification.AppNotificationKind
 import app.katari.ui.notification.AppNotification
@@ -74,7 +75,7 @@ class ReleaseNotification(
             AppNotification(
                 kind = AppNotificationKind.APP_UPDATES,
                 title = context.stringResource(MR.strings.app_update_available),
-                body = context.stringResource(MR.strings.app_update_version_available, version),
+                body = context.stringResource(MR.strings.app_update_version_available, shownVersion(version)),
                 onClick = NotificationResponse.Open(HomeDestination.About),
             ),
         )

@@ -1,5 +1,7 @@
 package app.katari.ui.buildinfo
 
+import app.katari.appupdate.check.ReleaseVersion
+
 /**
  * The running build as the settings describe it: About and the debug info name its version. Each platform's graph fills
  * it from that platform's build.
@@ -19,13 +21,16 @@ data class AppBuild(
     val releaseNotesUrl: String?,
     /** Whether features not ready for stable releases, such as setting update intervals by hand, are hidden. */
     val hidesUnfinishedFeatures: Boolean,
-)
+) {
+    val isNightly: Boolean
+        get() = type == AppBuildType.Release && ReleaseVersion.parse(versionName)?.isPrerelease == true
+}
 
 /** How About names a build's version. */
 enum class AppBuildType {
     Debug,
     Preview,
 
-    /** A tagged release; whether it is stable or a pre-release comes from [AppBuild.versionName]. */
+    /** A tagged release; [AppBuild.isNightly] says whether it is a stable one. */
     Release,
 }

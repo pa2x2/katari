@@ -8,6 +8,7 @@ import app.katari.gradle.getAppVersionName
 import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
+import app.katari.gradle.isNightlyVersion
 import app.katari.gradle.tasks.GenerateDesktopBuildInfoTask
 
 plugins {
@@ -41,8 +42,12 @@ kotlin {
     }
 }
 
-// The Android app's launcher icon of the same build: the development one for every build but the release
-val (iconSourceSet, iconName) = if (Config.desktopRelease) "main" to "ic_launcher" else "debug" to "ic_launcher_dev"
+// The Android app's launcher icon of the same build: the development one for every build but the release, a nightly's own
+val (iconSourceSet, iconName) = when {
+    !Config.desktopRelease -> "debug" to "ic_launcher_dev"
+    isNightlyVersion(version.toString()) -> "nightly" to "ic_launcher"
+    else -> "main" to "ic_launcher"
+}
 val iconDrawables = layout.settingsDirectory.dir("app/src/$iconSourceSet/res/drawable")
 val generateDesktopIcon = tasks.register<GenerateDesktopIconTask>("generateDesktopIcon") {
     background.set(iconDrawables.file("${iconName}_background.xml"))

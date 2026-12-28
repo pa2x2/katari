@@ -38,6 +38,9 @@ fun Project.getAppVersionCode(): Provider<Int> {
     }
 }
 
+/** Whether a release of [versionName] is a pre-release, which the app calls a nightly and which has an icon of its own. */
+fun isNightlyVersion(versionName: String): Boolean = '-' in versionName
+
 fun Project.getLatestCommitCount(): Provider<String> {
     return git("rev-list", "--count", "HEAD", default = provider { "0" }).map { it.first }
 }
