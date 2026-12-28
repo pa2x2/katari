@@ -9,8 +9,10 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
+# Only a pull request's newer run replaces the one before. A push checks just its own changes, so each one gets its own
+# group: in a shared one, a later push would cancel the checks of an earlier one and not repeat them.
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
