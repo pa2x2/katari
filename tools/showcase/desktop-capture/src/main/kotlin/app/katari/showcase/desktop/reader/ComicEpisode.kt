@@ -23,7 +23,7 @@ internal fun openComicEpisode() {
     Desktop.find(Selector.text("1 / 10"))
 }
 
-private val ENGLISH_EPISODE = Selector.text("Episode 6: The Potion Contest")
+private val ENGLISH_EPISODE = Selector.text("The Potion Contest")
 private val JAPANESE_EPISODE = Selector.text("第6話")
 private val EPISODE_6_IN_EITHER = Selector("episode 6 in either edition") {
     ENGLISH_EPISODE.matches(it) || JAPANESE_EPISODE.matches(it)

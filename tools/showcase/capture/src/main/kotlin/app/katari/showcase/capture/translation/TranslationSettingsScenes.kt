@@ -42,7 +42,7 @@ class TranslationSettingsScenes {
     fun beforeTranslating() {
         openProfile("Family")
         openEntry("Pepper&Carrot")
-        whileRedrawn { find(By.text("Episode 7: The Wish")).longClick() }
+        whileRedrawn { find(By.text("The Wish")).longClick() }
         tap(By.text("More"))
         tap(By.text("Translate"))
         find(By.text("Before translating"))
