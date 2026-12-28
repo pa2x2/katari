@@ -61,7 +61,7 @@ internal object ClassicColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFB0C6FF),
         secondary = Color(0xFF0058CA), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFD9E2FF), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFD9E2FF), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF001945), // Navigation bar selector icon
         tertiary = Color(0xFF006E1B), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text

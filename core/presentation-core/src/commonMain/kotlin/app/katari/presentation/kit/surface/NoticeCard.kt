@@ -17,8 +17,10 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.progress.WavyProgressIndicator
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
@@ -54,7 +56,7 @@ fun NoticeCard(
     val content: @Composable () -> Unit = {
         if (actionLabel != null || dismissLabel != null) {
             TrailingControlsLayout(
-                leading = { Icon(icon ?: tone.icon, contentDescription = null) },
+                leading = { NoticeIcon(icon, tone) },
                 words = { NoticeText(text, detail) },
                 trailing = {
                     FlowRow(horizontalArrangement = Arrangement.End) {
@@ -88,7 +90,7 @@ fun NoticeCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.l, vertical = spacing.m),
                 horizontalArrangement = Arrangement.spacedBy(spacing.m),
             ) {
-                Icon(icon ?: tone.icon, contentDescription = null)
+                NoticeIcon(icon, tone)
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
                     NoticeText(text, detail)
                     if (progress != null) {
@@ -100,7 +102,7 @@ fun NoticeCard(
     }
     val inset = modifier.padding(horizontal = spacing.m)
     val container = when (tone) {
-        NoticeTone.Info -> SurfaceContainer.SecondaryContainer
+        NoticeTone.Info -> LocalRowGroupContainer.current
         NoticeTone.Warning -> SurfaceContainer.WarningContainer
     }
     if (onClick != null) {
@@ -121,6 +123,19 @@ fun NoticeCard(
             content = content,
         )
     }
+}
+
+@Composable
+private fun NoticeIcon(icon: ImageVector?, tone: NoticeTone) {
+    Icon(
+        icon ?: tone.icon,
+        contentDescription = null,
+        // An Info notice is filled like the cards around it, so its icon is what sets it apart
+        tone = when (tone) {
+            NoticeTone.Info -> ContentTone.Primary
+            NoticeTone.Warning -> ContentTone.Inherit
+        },
+    )
 }
 
 @Composable

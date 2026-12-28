@@ -176,6 +176,12 @@ private val LocalSurfaceContainer = staticCompositionLocalOf { SurfaceContainer.
 @Composable
 internal fun currentSurfaceContainer(): SurfaceContainer = LocalSurfaceContainer.current
 
+/** One step above this surface, for what sits on it and stands out, such as an unselected tab or a filled card. */
+internal fun SurfaceContainer.raised(): SurfaceContainer = when (this) {
+    SurfaceContainer.High, SurfaceContainer.Highest -> SurfaceContainer.Highest
+    else -> SurfaceContainer.High
+}
+
 /** The fill behind the content composed here, which content with a colour of its own must read on. */
 @Composable
 @ReadOnlyComposable
@@ -220,7 +226,7 @@ private fun ProvideSurfaceContainer(
 }
 
 /**
- * A secondary container on a fill of the same colour, such as a letter tile in a selected row, would vanish into it; it
+ * A secondary container on a fill of the same colour, such as a pill in a selected row, would vanish into it; it
  * takes the stronger secondary fill there instead. A surface on the inverse fill, such as a key cap in a tooltip, would
  * be a patch of the other theme's colours; it takes the inverse fill, which stands for the surface there.
  */

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -49,13 +50,14 @@ import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.raised
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import kotlinx.coroutines.flow.first
 
 /**
- * A row of pill [Tab]s over a fixed set of pages, such as Browse's sections or a sheet's tabs. It scrolls when the
+ * A row of [Tab]s over a fixed set of pages, such as Browse's sections or a sheet's tabs. It scrolls when the
  * tabs don't fit, fading the edge tabs are hidden past, and brings the selected tab into view when it changes
  * elsewhere, such as by swiping the pager.
  * [container] is the surface the row sits on, such as a sheet, so unselected tabs stand out from it.
@@ -128,12 +130,12 @@ internal fun TabRow(
 }
 
 /**
- * A scrolling row of pill tabs over pages whose list the user defines, such as library categories, fading the edge
+ * A scrolling row of tabs over pages whose list the user defines, such as library categories, fading the edge
  * tabs are hidden past. The selected tab is centred when it changes elsewhere, such as by swiping the pager. [tab]
  * draws one [Tab].
  */
 @Composable
-fun PillTabRow(
+fun LazyTabRow(
     count: Int,
     selectedIndex: Int,
     modifier: Modifier = Modifier,
@@ -164,7 +166,7 @@ fun PillTabRow(
     }
 }
 
-/** One tab of a [TabRow] or a [PillTabRow]. [count] follows the title, such as the number of entries in a category. */
+/** One tab of a [TabRow] or a [LazyTabRow]. [count] follows the title, such as the number of entries in a category. */
 @Composable
 fun Tab(
     title: String,
@@ -173,7 +175,7 @@ fun Tab(
     modifier: Modifier = Modifier,
     count: Int? = null,
 ) {
-    TabPill(selected = selected, onClick = onClick, modifier = modifier) {
+    TabSurface(selected = selected, onClick = onClick, modifier = modifier) {
         val tone = if (selected) ContentTone.Inherit else ContentTone.Secondary
         Text(title, role = TextRole.Label, tone = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (count != null) {
@@ -183,7 +185,7 @@ fun Tab(
 }
 
 @Composable
-private fun TabPill(
+private fun TabSurface(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -220,14 +222,16 @@ private fun TabPill(
                 if (index != null) collectionItemInfo = CollectionItemInfo(0, 1, index, 1)
             },
         container = if (selected) SurfaceContainer.Selected else LocalTabContainer.current,
-        shape = KatariTheme.shapes.full,
+        shape = KatariTheme.shapes.medium,
         focusPlace = selectedPlace(selected),
     ) {
         Row(
             modifier = Modifier
+                // Drawn as wide as what can be pressed, or a short title such as All would leave a wider gap beside it
+                .widthIn(min = KatariTheme.sizes.touchTarget)
                 .heightIn(min = TabHeight)
                 .padding(horizontal = TabSidePadding),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content()
@@ -238,16 +242,11 @@ private fun TabPill(
 /** Where a tab is in a row that only has the ones near its edges; a screen reader would count from the first of those. */
 private val LocalTabIndex = staticCompositionLocalOf<Int?> { null }
 
-/** An unselected tab's fill: one step above the surface the row sits on. */
-private fun SurfaceContainer.raised(): SurfaceContainer = when (this) {
-    SurfaceContainer.High, SurfaceContainer.Highest -> SurfaceContainer.Highest
-    else -> SurfaceContainer.High
-}
-
+/** An unselected tab's fill. */
 private val LocalTabContainer = staticCompositionLocalOf { SurfaceContainer.High }
 
 /**
- * Inside a [TabRow] the selected tab scrolls itself into view; [PillTabRow] scrolls by index instead, as its tabs
+ * Inside a [TabRow] the selected tab scrolls itself into view; [LazyTabRow] scrolls by index instead, as its tabs
  * may not be composed yet.
  */
 private val LocalTabBringsItselfIntoView = staticCompositionLocalOf { false }

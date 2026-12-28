@@ -24,7 +24,7 @@ internal object TidalWaveColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFa12b03),
         secondary = Color(0xFF5ed4fc), // Unread badge
         onSecondary = Color(0xFF003544), // Unread badge text
-        secondaryContainer = Color(0xFF004d61), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFF004d61), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFFb8eaff), // Navigation bar selector icon
         tertiary = Color(0xFF92f7bc), // Downloaded badge
         onTertiary = Color(0xFF001c3b), // Downloaded badge text
@@ -55,7 +55,7 @@ internal object TidalWaveColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFff987f),
         secondary = Color(0xFF006780), // Unread badge
         onSecondary = Color(0xFFffffff), // Unread badge text
-        secondaryContainer = Color(0xFF9AE1FF), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFF9AE1FF), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF001f28), // Navigation bar selector icon
         tertiary = Color(0xFF92f7bc), // Downloaded badge
         onTertiary = Color(0xFF001c3b), // Downloaded badge text

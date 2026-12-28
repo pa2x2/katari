@@ -45,6 +45,7 @@ import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.Tile
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -467,12 +468,13 @@ internal val LocalInRowGroup = staticCompositionLocalOf { false }
 
 @Composable
 internal fun RowIconTile(icon: ImageVector, alert: Boolean = false) {
+    val dimmed = LocalContentDimmed.current
+    if (!dimmed && !alert) {
+        Tile(Modifier.size(IconTileSize)) { Icon(icon, contentDescription = null) }
+        return
+    }
     Surface(
-        container = when {
-            LocalContentDimmed.current -> SurfaceContainer.Disabled
-            alert -> SurfaceContainer.ErrorContainer
-            else -> SurfaceContainer.SecondaryContainer
-        },
+        container = if (dimmed) SurfaceContainer.Disabled else SurfaceContainer.ErrorContainer,
         shape = KatariTheme.shapes.small,
     ) {
         Box(modifier = Modifier.size(IconTileSize), contentAlignment = Alignment.Center) {
