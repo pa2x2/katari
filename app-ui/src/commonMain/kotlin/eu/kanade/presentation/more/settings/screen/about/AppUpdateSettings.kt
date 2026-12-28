@@ -8,8 +8,9 @@ import app.katari.core.common.platform.PlatformFacility
 interface AppUpdateSettings {
     /**
      * About's update rows: the check with the update's state, and the settings that shape it. Empty where the build
-     * can't update itself.
+     * can't update itself. What the settings ask opens over About.
      */
+    @Composable
     fun aboutRows(): List<@Composable () -> Unit>
 
     /**

@@ -3305,7 +3305,10 @@
     <string name="app_update_check_automatically_summary">Look for a new version on GitHub every 6 hours while Katari is open</string>
     <string name="app_update_channel">Update channel</string>
     <string name="app_update_channel_stable">Stable</string>
-    <string name="app_update_channel_prerelease">Pre-release</string>
+    <string name="app_update_channel_nightly">Nightly</string>
+    <string name="switch_to_nightly_title">Switch to Nightly?</string>
+    <string name="switch_to_nightly_description">Nightly gets changes early, so things may break. If you switch back, you keep your last nightly until a newer stable version is out.</string>
+    <string name="action_back_up_first">Back up first</string>
     <string name="app_update_error_github_unreachable">Couldn\'t reach GitHub. Check your internet connection.</string>
     <string name="app_update_error_github_rate_limited">GitHub is limiting update checks from this network. Try again later.</string>
     <string name="app_update_error_github_status">GitHub answered the update check with HTTP %1$d.</string>

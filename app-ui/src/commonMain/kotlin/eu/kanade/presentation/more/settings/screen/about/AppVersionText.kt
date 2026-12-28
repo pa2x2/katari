@@ -31,7 +31,7 @@ fun AppBuild.versionText(buildDateTimeFormat: DateTimeFormatter? = null): String
             }
         }
         AppBuildType.Release -> {
-            val channel = if (ReleaseVersion.parse(versionName)?.isPrerelease == true) "Pre-release" else "Stable"
+            val channel = if (ReleaseVersion.parse(versionName)?.isPrerelease == true) "Nightly" else "Stable"
             "$channel $versionName".let {
                 if (buildDateTimeFormat != null) {
                     "$it (${formattedBuildTime(buildDateTimeFormat)})"

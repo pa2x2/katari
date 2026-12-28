@@ -16,6 +16,7 @@ class DesktopAppUpdateSettings(
     private val preferences: AppUpdatePreferences,
     private val installation: AppInstallation,
 ) : AppUpdateSettings {
+    @Composable
     override fun aboutRows(): List<@Composable () -> Unit> =
         if (installation.update != null) appUpdateAboutRows(controller, preferences) else emptyList()
 
