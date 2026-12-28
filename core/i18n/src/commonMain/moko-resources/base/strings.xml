@@ -46,6 +46,9 @@
     <!-- Shared labels -->
     <string name="label_started">Started</string>
     <string name="label_not_started">Not started</string>
+    <!-- A title nothing of which is read or watched, and one all of which is -->
+    <string name="title_not_started">Not started</string>
+    <string name="title_done">Done</string>
     <string name="label_downloaded">Downloaded</string>
 
     <string name="unlock_app_title">Unlock %s</string>
@@ -1307,7 +1310,6 @@
     <string name="library_update_reason_not_due">Not due yet</string>
     <string name="library_update_reason_fetch_once">Source checks it only once</string>
     <string name="library_update_reason_has_unread">Has unread items</string>
-    <string name="library_update_reason_not_started">Not started</string>
     <string name="library_update_reason_outside_release">No release expected yet</string>
     <string name="pref_library_update_interval">Automatic updates</string>
     <string name="update_15min">Every 15 minutes</string>

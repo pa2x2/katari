@@ -2,6 +2,7 @@ package app.katari.entry.interactions.reader.settings
 
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.tools.BookReaderTool
+import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
 import app.katari.entry.viewer.settings.tools.ViewerToolLayout
@@ -49,6 +50,9 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
     val showReadingProgressSetting: ViewerSettingDefinition<Boolean>
     val readingProgressStyleSetting: ViewerSettingDefinition<BookDocumentReaderProgressStyle>
     val chapterTransitionModeSetting: ViewerSettingDefinition<ChapterTransitionMode>
+
+    override suspend fun turnsRightToLeft(entryId: Long, binder: ViewerSettingBinder): Boolean =
+        binder.resolve(readingModeSetting, entryId).effectiveValue == BookDocumentReadingMode.PAGED_RTL
 
     companion object {
         const val SURFACE_ID = "builtin.book.document"

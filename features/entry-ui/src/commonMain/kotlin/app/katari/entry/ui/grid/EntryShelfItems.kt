@@ -105,6 +105,8 @@ fun EntryFacingItem(
         facingRatio = coverType.ratio,
     ) {
         EntryGridCover(
+            coverData = coverData,
+            selectionMode = selectionMode,
             coverType = coverType,
             cover = {
                 coverType(
@@ -124,20 +126,14 @@ fun EntryFacingItem(
             badgesStart = coverBadgeStart,
             badgesEnd = coverBadgeEnd,
             onBadgesPlaced = { badgesHeight.intValue = it },
-            content = {
-                coverTrailingAction(
-                    selectionMode = selectionMode,
-                    isSelected = isSelected,
-                    onClickContinueReading = onClickContinueReading,
-                    continueReadingProgress = continueReadingProgress,
-                    continueReadingContentDescription = continueReadingContentDescription,
-                    large = true,
-                )?.invoke(
-                    Modifier
-                        .padding(KatariTheme.spacing.s)
-                        .align(Alignment.BottomEnd),
-                )
-            },
+            trailingAction = coverTrailingAction(
+                selectionMode = selectionMode,
+                isSelected = isSelected,
+                onClickContinueReading = onClickContinueReading,
+                continueReadingProgress = continueReadingProgress,
+                continueReadingContentDescription = continueReadingContentDescription,
+                large = true,
+            ),
         )
     }
 }

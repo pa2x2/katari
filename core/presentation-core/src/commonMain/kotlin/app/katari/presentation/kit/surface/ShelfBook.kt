@@ -46,31 +46,34 @@ fun ShelfBook(
         targetValue = if (selected) ShelfMetrics.raise else KatariTheme.sizes.none,
         animationSpec = KatariTheme.motion.moveSmall(),
     )
-    Box(
-        modifier = modifier
-            .placeOnShelf(if (facingRatio == null) ShelfMetrics.spine else height * facingRatio)
-            .offset { IntOffset(0, -lift.roundToPx()) },
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Surface(
-            onClick = onClick,
-            onLongClick = onLongClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .secondaryClickAsLongClick(onLongClick)
-                .selectionWords(selected),
-            container = SurfaceContainer.None,
-            shape = if (facingRatio == null) KatariTheme.shapes.spine else KatariTheme.shapes.cover,
-            focusPlace = FocusPlaceKind.ListItem,
+    ProvideCoverStage { stage ->
+        Box(
+            modifier = modifier
+                .then(stage)
+                .placeOnShelf(if (facingRatio == null) ShelfMetrics.spine else height * facingRatio)
+                .offset { IntOffset(0, -lift.roundToPx()) },
+            contentAlignment = Alignment.BottomStart,
         ) {
-            Box {
-                Box(
-                    Modifier.matchParentSize().semantics {
-                        contentDescription = title
-                        if (status != null) stateDescription = status
-                    },
-                )
-                content()
+            Surface(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .secondaryClickAsLongClick(onLongClick)
+                    .selectionWords(selected),
+                container = SurfaceContainer.None,
+                shape = if (facingRatio == null) KatariTheme.shapes.spine else KatariTheme.shapes.cover,
+                focusPlace = FocusPlaceKind.ListItem,
+            ) {
+                Box {
+                    Box(
+                        Modifier.matchParentSize().semantics {
+                            contentDescription = title
+                            if (status != null) stateDescription = status
+                        },
+                    )
+                    content()
+                }
             }
         }
     }

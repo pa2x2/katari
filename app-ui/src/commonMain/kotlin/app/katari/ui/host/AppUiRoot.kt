@@ -8,6 +8,8 @@ import androidx.compose.ui.platform.UriHandler
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
+import app.katari.entry.ui.cover.CoverInsides
+import app.katari.entry.ui.cover.LocalCoverInsides
 import app.katari.entry.ui.source.LocalSourceFixing
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.feedback.LocalAppMessages
@@ -27,15 +29,21 @@ import eu.kanade.tachiyomi.ui.browse.source.fix.AppSourceFixing
 
 /**
  * What every composition of the app's screens is given, on every platform: what [CrashUiRoot] gives, the sync marks of
- * settings rows, and the way to what a source needs of the person. The host provides around it only what its platform alone has, such as a desktop window's platform
- * context and density; the build fails when a host provides one of these itself.
+ * settings rows, the way to what a source needs of the person, and what covers have inside. The host provides around it
+ * only what its platform alone has, such as a desktop window's platform context and density; the build fails when a host
+ * provides one of these itself.
  */
 @HostEntryPoint
 @Composable
 fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
     val sourceFixing = remember(graph) { AppSourceFixing(graph.webViewDestination, graph.sourcePreferencesDestination) }
+    // Built once a cover is rested on, as a reader's or player's window may show none
+    val coverInsides = remember(graph) { CoverInsides { graph.coverInsides.of(it) } }
     CrashUiRoot(graph) {
-        CompositionLocalProvider(LocalSourceFixing provides sourceFixing) { ProvideSettingSyncMarks(content) }
+        CompositionLocalProvider(
+            LocalSourceFixing provides sourceFixing,
+            LocalCoverInsides provides coverInsides,
+        ) { ProvideSettingSyncMarks(content) }
     }
 }
 

@@ -1,9 +1,7 @@
 package app.katari.entry.ui.grid
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,7 +20,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.cover.LocalCoverInsides
 import app.katari.presentation.kit.button.ResumeButtonSize
 import app.katari.presentation.kit.content.CoverBadges
 import app.katari.presentation.kit.content.CoverLettering
@@ -31,6 +31,8 @@ import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.surface.CoverCell
 import app.katari.presentation.kit.surface.MediaScrim
 import app.katari.presentation.kit.surface.MediaScrimEdge
+import app.katari.presentation.kit.surface.OpeningCover
+import app.katari.presentation.kit.surface.rememberCoverRest
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -72,6 +74,14 @@ fun EntryCompactGridItem(
 ) {
     var coverDrawn by remember(coverData) { mutableStateOf(false) }
     val badgesHeight = remember { mutableIntStateOf(0) }
+    val trailingAction = coverTrailingAction(
+        selectionMode = selectionMode,
+        isSelected = isSelected,
+        onClickContinueReading = onClickContinueReading,
+        continueReadingProgress = continueReadingProgress,
+        continueReadingContentDescription = continueReadingContentDescription,
+        large = !showsTitle,
+    )
     CoverCell(
         title = spokenTitle(title, subtitle),
         onClick = onClick,
@@ -82,6 +92,8 @@ fun EntryCompactGridItem(
         EntryGridCover(
             modifier = coverModifier,
             coverType = coverType,
+            coverData = coverData,
+            selectionMode = selectionMode,
             cover = {
                 if (coverReplacement != null) {
                     coverReplacement()
@@ -117,30 +129,14 @@ fun EntryCompactGridItem(
                     CoverTextOverlay(
                         title = title.takeUnless { coverDrawn && coverReplacement == null },
                         subtitle = subtitle,
-                        trailingAction = coverTrailingAction(
-                            selectionMode = selectionMode,
-                            isSelected = isSelected,
-                            onClickContinueReading = onClickContinueReading,
-                            continueReadingProgress = continueReadingProgress,
-                            continueReadingContentDescription = continueReadingContentDescription,
-                            large = false,
+                        modifier = Modifier.padding(
+                            end =
+                            trailingAction?.let { it.width + KatariTheme.spacing.s } ?: 0.dp,
                         ),
-                    )
-                } else {
-                    coverTrailingAction(
-                        selectionMode = selectionMode,
-                        isSelected = isSelected,
-                        onClickContinueReading = onClickContinueReading,
-                        continueReadingProgress = continueReadingProgress,
-                        continueReadingContentDescription = continueReadingContentDescription,
-                        large = true,
-                    )?.invoke(
-                        Modifier
-                            .padding(KatariTheme.spacing.s)
-                            .align(Alignment.BottomEnd),
                     )
                 }
             },
+            trailingAction = trailingAction,
         )
     }
 }
@@ -150,7 +146,7 @@ fun EntryCompactGridItem(
 private fun BoxScope.CoverTextOverlay(
     title: String?,
     subtitle: String?,
-    trailingAction: (@Composable (Modifier) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     if (title != null || subtitle != null) {
         MediaScrim(
@@ -162,24 +158,13 @@ private fun BoxScope.CoverTextOverlay(
                 .align(Alignment.BottomCenter),
         ) {}
     }
-    Row(
-        modifier = Modifier.align(Alignment.BottomStart),
-        verticalAlignment = Alignment.Bottom,
+    Column(
+        modifier = modifier
+            .align(Alignment.BottomStart)
+            .padding(KatariTheme.spacing.s),
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(KatariTheme.spacing.s),
-        ) {
-            if (title != null) GridItemTitle(title = title, tone = ContentTone.OnMedia, minLines = 1)
-            if (subtitle != null) GridItemSubtitle(subtitle, tone = ContentTone.OnMedia)
-        }
-        trailingAction?.invoke(
-            Modifier.padding(
-                end = KatariTheme.spacing.s,
-                bottom = KatariTheme.spacing.s,
-            ),
-        )
+        if (title != null) GridItemTitle(title = title, tone = ContentTone.OnMedia, minLines = 1)
+        if (subtitle != null) GridItemSubtitle(subtitle, tone = ContentTone.OnMedia)
     }
 }
 
@@ -220,6 +205,8 @@ fun EntryComfortableGridItem(
             EntryGridCover(
                 modifier = coverModifier,
                 coverType = coverType,
+                coverData = coverData,
+                selectionMode = selectionMode,
                 cover = {
                     if (coverReplacement != null) {
                         coverReplacement()
@@ -236,21 +223,15 @@ fun EntryComfortableGridItem(
                 },
                 badgesStart = coverBadgeStart,
                 badgesEnd = coverBadgeEnd,
-                content = {
-                    coverOverlay?.invoke(this)
-                    coverTrailingAction(
-                        selectionMode = selectionMode,
-                        isSelected = isSelected,
-                        onClickContinueReading = onClickContinueReading,
-                        continueReadingProgress = continueReadingProgress,
-                        continueReadingContentDescription = continueReadingContentDescription,
-                        large = true,
-                    )?.invoke(
-                        Modifier
-                            .padding(KatariTheme.spacing.s)
-                            .align(Alignment.BottomEnd),
-                    )
-                },
+                content = coverOverlay,
+                trailingAction = coverTrailingAction(
+                    selectionMode = selectionMode,
+                    isSelected = isSelected,
+                    onClickContinueReading = onClickContinueReading,
+                    continueReadingProgress = continueReadingProgress,
+                    continueReadingContentDescription = continueReadingContentDescription,
+                    large = true,
+                ),
             )
             GridItemTitle(
                 modifier = Modifier.padding(horizontal = KatariTheme.spacing.xxs).padding(top = KatariTheme.spacing.s),
@@ -266,10 +247,13 @@ fun EntryComfortableGridItem(
 }
 
 /**
- * Common cover layout to add contents to be drawn on top of the cover.
+ * A cover with what is drawn on it, which opens under the pointer for a title in the library ([LocalCoverInsides]).
+ * [trailingAction] stays in its corner as it does.
  */
 @Composable
 internal fun EntryGridCover(
+    coverData: EntryCoverModel,
+    selectionMode: Boolean,
     modifier: Modifier = Modifier,
     coverType: EntryCover = EntryCover.Book,
     cover: @Composable BoxScope.() -> Unit = {},
@@ -277,11 +261,26 @@ internal fun EntryGridCover(
     badgesEnd: (@Composable RowScope.() -> Unit)? = null,
     onBadgesPlaced: (height: Int) -> Unit = {},
     content: @Composable (BoxScope.() -> Unit)? = null,
+    trailingAction: CoverTrailingAction? = null,
 ) {
-    Box(
+    val insides = LocalCoverInsides.current
+    val rest = rememberCoverRest(
+        load = insides?.takeIf { coverData.isFavorite && !selectionMode }?.let { { it.of(coverData) } },
+    )
+    OpeningCover(
+        inside = rest.inside,
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(coverType.ratio),
+            .aspectRatio(coverType.ratio)
+            .then(rest.modifier),
+        over = {
+            trailingAction?.content?.invoke(
+                Modifier
+                    .padding(KatariTheme.spacing.s)
+                    .align(Alignment.BottomEnd),
+            )
+        },
+        overWidth = trailingAction?.width ?: 0.dp,
     ) {
         cover()
         content?.invoke(this)

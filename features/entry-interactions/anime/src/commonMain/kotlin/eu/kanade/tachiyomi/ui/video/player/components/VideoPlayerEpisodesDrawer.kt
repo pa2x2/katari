@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.placeIn
+import app.katari.entry.ui.length.minutesLeft
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -270,7 +271,7 @@ private fun VideoPlayerEpisodeRow(
         ),
         onClick = onClick,
         progress = progress?.let {
-            pluralStringResource(MR.plurals.anime_episode_minutes_left, it.minutesLeft, it.minutesLeft)
+            pluralStringResource(MR.plurals.minutes_left, it.minutesLeft, it.minutesLeft)
         },
         progressFraction = progress?.fraction,
         language = language,
@@ -296,12 +297,8 @@ private class EpisodeProgress(val fraction: Float, val minutesLeft: Int)
 
 private fun episodeProgress(placeMs: Long, durationMs: Long): EpisodeProgress? {
     if (durationMs <= 0L || placeMs <= 0L) return null
-    val remainingMs = (durationMs - placeMs).coerceAtLeast(0L)
     return EpisodeProgress(
         fraction = (placeMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f),
-        // Rounded up, so the last seconds of an episode still read "1 min left" rather than 0.
-        minutesLeft = ((remainingMs + MS_PER_MINUTE - 1) / MS_PER_MINUTE).toInt().coerceAtLeast(1),
+        minutesLeft = minutesLeft(durationMs - placeMs),
     )
 }
-
-private const val MS_PER_MINUTE = 60_000L

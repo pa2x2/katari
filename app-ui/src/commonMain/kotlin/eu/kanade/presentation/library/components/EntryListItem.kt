@@ -63,7 +63,7 @@ fun EntryListItem(
                 continueReadingContentDescription = continueReadingContentDescription,
                 large = false,
                 onCover = false,
-            )?.invoke(Modifier)
+            )?.content?.invoke(Modifier)
         },
     ) {
         Text(

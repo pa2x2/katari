@@ -2,6 +2,7 @@ package app.katari.entry.interactions.reader.settings
 
 import androidx.compose.ui.graphics.BlendMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
+import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
 import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
@@ -42,6 +43,9 @@ interface MangaReaderSettings : ViewerSettingsProvider {
             StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter,
             StandardReaderSharedSettingIds.EInkScreen to display.eInkScreen,
         )
+
+    override suspend fun turnsRightToLeft(entryId: Long, binder: ViewerSettingBinder): Boolean =
+        binder.resolve(reading.readingMode, entryId).effectiveValue == ReadingMode.RIGHT_TO_LEFT.flagValue
 
     /** Where the reader shows each of its tools, for every series and reading mode. */
     val toolLayout: Preference<ViewerToolLayout<MangaReaderTool>>

@@ -23,7 +23,10 @@ internal data object WholeWords : TextAutoSize {
 /** Whether a line ends inside a word, or between a word and the sign that closes it, such as a comma. */
 internal fun TextLayoutResult.breaksWord(): Boolean {
     val text = layoutInput.text
-    return (1..<lineCount).any { line ->
+    // Where the text was cut, the line its widest word would have broken on may be among those not laid out
+    val cutsWord = multiParagraph.didExceedMaxLines &&
+        multiParagraph.intrinsics.minIntrinsicWidth > layoutInput.constraints.maxWidth
+    return cutsWord || (1..<lineCount).any { line ->
         val start = getLineStart(line)
         start in 1..<text.length &&
             text[start - 1].continuesWord() &&
