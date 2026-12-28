@@ -2,7 +2,7 @@ package app.katari.upgrade.migrations
 
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.lang.withIOContext
 
@@ -11,22 +11,21 @@ import tachiyomi.core.common.util.lang.withIOContext
  * so a recap opened before the update stays opened.
  */
 class YearRecapOpenedMigration : Migration {
-    override val version: Float = 115f
+    override val name = "year_recap_opened"
+    override val version = 115
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
         profileIds.forEach { profileId ->
-            val opened = migrationContext.profileStore.profileStore(profileId)
+            val opened = graph.profileStore.profileStore(profileId)
                 .getString(Preference.appStateKey("statistics_last_opened_year_recap"), "")
             if (!opened.isSet()) return@forEach
             opened.get().takeIf { it.isNotEmpty() }?.let {
-                migrationContext.statisticsRecapRepository.setOpenedYearRecap(profileId, it)
+                graph.statisticsRecapRepository.setOpenedYearRecap(profileId, it)
             }
             opened.delete()
         }
-
-        return@withIOContext true
     }
 }

@@ -22,6 +22,11 @@
 - `./gradlew verifyTests --console=plain --warning-mode=all` runs every module's host tests and build-logic tests and compiles every device test.
 - After touching `core/data/src/commonMain/sqldelight`, run `./gradlew verifySqlDelightMigration`.
 
+## Stored data
+- Once a release has it, a database migration (`.sqm`) is never changed or deleted, not even when its feature is reverted: a further change is a new migration. Only one that fails for some people may be repaired; it gives everyone else the same result and starts with the line `-- Repaired: <why>`.
+- The same goes for sync record formats and protocol numbers: a released one keeps its meaning, and a change gets a new one.
+- A settings migration (`app.katari.upgrade.migrations`) has a `name` that never changes and goes at the end of the list.
+
 ## Changelogs
 - A change that users, server owners or extension developers notice adds its lines under `## [Unreleased]` as its last step, on the same branch. Read `.agents/skills/release-notes/lines.md` first.
 

@@ -174,8 +174,8 @@ jobs:
 
   # A branch cut before a release and merged after it puts its changelog lines into that release's section, since Git
   # goes by the text around them. Rewording a released line stays possible.
-  changelogs:
-    name: Changelogs
+  last_releases:
+    name: Compare with the last releases
     needs: changes
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -188,8 +188,30 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Find the last releases
+        id: releases
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while read -r name prefix; do
+            tag="$(git tag --list "$prefix*" --sort=v:refname | awk -v prefix="$prefix" \
+              'index($0, prefix) == 1 && substr($0, length(prefix) + 1) ~ /^[0-9]+\.[0-9]+\.[0-9]+$/ { newest = $0 } END { print newest }')"
+            echo "$name=${tag:?No release starts with $prefix}" | tee -a "$GITHUB_OUTPUT"
+          done << 'END_OF_PREFIXES'
+          android v
+          desktop desktop-v
+          server sync-server-v
+          sdk sdk-
+          END_OF_PREFIXES
+
       - name: Check that no released version gained a changelog line
         shell: bash
+        env:
+          ANDROID: ${{ steps.releases.outputs.android }}
+          DESKTOP: ${{ steps.releases.outputs.desktop }}
+          SERVER: ${{ steps.releases.outputs.server }}
+          SDK: ${{ steps.releases.outputs.sdk }}
         run: |
           set -euo pipefail
 
@@ -199,9 +221,7 @@ jobs:
           }
 
           failed=false
-          while read -r prefix file; do
-            tag="$(git tag --list "$prefix*" --sort=v:refname | awk -v prefix="$prefix" \
-              'index($0, prefix) == 1 && substr($0, length(prefix) + 1) ~ /^[0-9]+\.[0-9]+\.[0-9]+$/ { newest = $0 } END { print newest }')"
+          while read -r tag file; do
             gained="$(awk -F '\t' '
               NR == FNR { count[$1]++; known[$0]; next }
               $1 in count { count[$1]--; if (!($0 in known)) added[$1] = added[$1] $0 "\n" }
@@ -213,12 +233,42 @@ jobs:
                 failed=true
               fi
             done <<< "$gained"
-          done << 'END_OF_CHANGELOGS'
-          v CHANGELOG.md
-          desktop-v desktop/CHANGELOG.md
-          sync-server-v features/sync/server/CHANGELOG.md
-          sdk- sources/entry-source-api/CHANGELOG.md
+          done << END_OF_CHANGELOGS
+          $ANDROID CHANGELOG.md
+          $DESKTOP desktop/CHANGELOG.md
+          $SERVER features/sync/server/CHANGELOG.md
+          $SDK sources/entry-source-api/CHANGELOG.md
           END_OF_CHANGELOGS
+          [[ "$failed" == false ]]
+
+      # Databases that ran a migration never run it again, so a change to it would leave them unlike the others.
+      - name: Check that released database migrations stay as they are
+        if: ${{ !cancelled() && steps.releases.outcome == 'success' }}
+        shell: bash
+        env:
+          ANDROID: ${{ steps.releases.outputs.android }}
+          DESKTOP: ${{ steps.releases.outputs.desktop }}
+          SERVER: ${{ steps.releases.outputs.server }}
+        run: |
+          set -euo pipefail
+
+          failed=false
+          declare -A reported
+          for tag in "$ANDROID" "$DESKTOP" "$SERVER"; do
+            changed="$(git diff --no-renames --diff-filter=MDT --name-only "$tag" HEAD -- '*.sqm')"
+            while IFS= read -r file; do
+              if [[ -z "$file" || -n "${reported[$file]:-}" ]]; then continue; fi
+              reported[$file]=true
+              first_line=""
+              if [[ -f "$file" ]]; then IFS= read -r first_line < "$file" || true; fi
+              if [[ "$first_line" == "-- Repaired: "?* ]]; then
+                echo "::notice file=$file::Changed since $tag. ${first_line#-- }"
+              else
+                echo "::error file=$file::$tag has this migration, so it can't change or go; add a new one. To repair one that fails, begin it with a line '-- Repaired: <why>'."
+                failed=true
+              fi
+            done <<< "$changed"
+          done
           [[ "$failed" == false ]]
 
   app:
@@ -330,7 +380,7 @@ jobs:
   gate:
     name: PR checks
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, dependencies, website, changelogs, app, ui_kit, workflows, renovate, showcase]
+    needs: [changes, dependencies, website, last_releases, app, ui_kit, workflows, renovate, showcase]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 

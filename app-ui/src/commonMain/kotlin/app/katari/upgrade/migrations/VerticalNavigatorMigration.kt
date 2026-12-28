@@ -3,16 +3,17 @@ package app.katari.upgrade.migrations
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.preference.getEnumSet
 import tachiyomi.core.common.util.lang.withIOContext
 
 class VerticalNavigatorMigration : Migration {
-    override val version: Float = 91f
+    override val name = "vertical_navigator"
+    override val version = 91
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileDatabase = migrationContext.profileDatabase
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileDatabase = graph.profileDatabase
         val profileIds = profileDatabase.getProfiles(includeArchived = true).map { it.id }
 
         profileIds.forEach { profileId ->
@@ -35,7 +36,5 @@ class VerticalNavigatorMigration : Migration {
                 oldVerticalNavigatorOnLeft.delete()
             }
         }
-
-        return@withIOContext true
     }
 }

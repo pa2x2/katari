@@ -1,13 +1,13 @@
 package app.katari.upgrade.migrations
 
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 
 class SetupStatisticsRecapMigration : Migration {
-    override val version: Float = Migration.ALWAYS
+    override val name = "setup_statistics_recap"
+    override val isAlways = true
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean {
-        migrationContext.statisticsRecapSchedule.setupTask()
-        return true
+    override suspend fun invoke(graph: MigrationGraph) {
+        graph.statisticsRecapSchedule.setupTask()
     }
 }

@@ -10,6 +10,9 @@ interface DesktopDirectories {
     /** The user's own data, such as the database, which the app cannot rebuild. */
     val data: Path
 
+    val database: Path
+        get() = data.resolve("katari.db")
+
     val configuration: Path
 
     /** Files the app can rebuild, which the system or the user may delete at any time. */
