@@ -299,60 +299,74 @@ val verifyKomikkuAniyomiSourceAbi = registerAniyomiSourceAbiCheck(
     expectedSha256Value = "85913c74fa02583a6e2cfae28cf62d0bd1fd408eb32a412ef426d5f12ec726ac",
 )
 
-// Every check compares against all three SDK modules, so a class moving between them still links.
-fun registerEntrySdkAbiCheck(
-    taskName: String,
-    baseline: String,
-    baselineLabel: String,
-    expectedSha256Value: String,
-    includedElements: List<String>,
-) = registerExtensionAbiCheck(
-    taskName = taskName,
-    baseline = "sources/entry-source-api/abi/$baseline",
-    baselineLabel = baselineLabel,
-    expectedSha256Value = expectedSha256Value,
-    currentJarFiles = listOf(entrySourceApiJar, bookApiJar, coreCommonJar),
-    buildTasks = listOf(
-        ":sources:entry-source-api:syncAndroidMainLibJars",
-        ":sources:book-api:syncAndroidMainLibJars",
-        ":core:common:syncAndroidMainLibJars",
+/**
+ * A module of the Entry SDK: the packages extensions use, and the SHA-256 of the baseline of each SDK release that
+ * changed something in them. A release without one of its own is covered by the one before it.
+ */
+class EntrySdkAbiModule(val name: String, val includedElements: List<String>, val baselines: Map<String, String>)
+
+val entrySdkAbiModules = listOf(
+    EntrySdkAbiModule(
+        name = "entry-source-api",
+        includedElements = listOf("eu.kanade.tachiyomi.source.entry.*"),
+        baselines = mapOf(
+            "5.0.0" to "1259efdaf6e1d15a244940ea9163f5df64048ffde19f6edaf0742c04e2a73261",
+            "5.1.0" to "83b4129a61a169aaac31a3f5bd8b380c908e5ecbce7b74545f47dc582299f613",
+            "5.2.0" to "c3d02c001021b967060c9362e4b6cb4c20195bd82a5de5cc9d6fbcdfcdaed13d",
+            "5.3.0" to "e47886298f01e7de9be6fb419e51c1ca55a9a970be1af9a2300a5165f7b8ca79",
+            "5.3.1" to "7ae28e32729a542d48c7f32eb147388f094ad91695ed3e21c56f726b72579f3a",
+        ),
     ),
-    includedElements = includedElements,
-    excludedElements = emptyList(),
+    EntrySdkAbiModule(
+        name = "book-api",
+        includedElements = listOf("app.katari.book.api.*"),
+        baselines = mapOf(
+            "5.0.0" to "8cfdde46b26d4527991ec0154658dc8c72495e0b683d46f189b9cdec914b9437",
+            "5.1.0" to "664db56e31e0b7029d3f0ef3860f20e1765e285ab5ebcf85fb35b16b5c69144e",
+        ),
+    ),
+    // Only the part extensions use: the rest of core-common is the app's own code, which the SDK publishes because
+    // entry-source-api depends on the module.
+    EntrySdkAbiModule(
+        name = "core-common",
+        includedElements = listOf(
+            "eu.kanade.tachiyomi.network.*",
+            "eu.kanade.tachiyomi.util.*",
+            "tachiyomi.core.common.util.lang.*",
+        ),
+        baselines = mapOf(
+            "5.0.0" to "1b92614a78560b28ceefb9efd841fc8f2dcd04f5316ed25e99dff62dea436c32",
+            "5.1.0" to "0a2eb2241b8356e4a015d6cf7d277760ac0622a09f12a51a61be511ba5ee6082",
+            "5.2.0" to "11b1df1755eca30914e3c33bdfa9d3c3230cb34f91637e576e22182fd7f5147c",
+        ),
+    ),
 )
 
-val verifyEntrySourceApiAbi50 = registerEntrySdkAbiCheck(
-    taskName = "verifyEntrySourceApiAbi50",
-    baseline = "entry-source-api-sdk-5.0.0",
-    baselineLabel = "Entry SDK 5.0.0 entry-source-api",
-    expectedSha256Value = "1259efdaf6e1d15a244940ea9163f5df64048ffde19f6edaf0742c04e2a73261",
-    includedElements = listOf("eu.kanade.tachiyomi.source.entry.*"),
-)
-val verifyBookApiAbi50 = registerEntrySdkAbiCheck(
-    taskName = "verifyBookApiAbi50",
-    baseline = "book-api-sdk-5.0.0",
-    baselineLabel = "Entry SDK 5.0.0 book-api",
-    expectedSha256Value = "8cfdde46b26d4527991ec0154658dc8c72495e0b683d46f189b9cdec914b9437",
-    includedElements = listOf("app.katari.book.api.*"),
-)
-// Only the part extensions use: the rest of core-common is the app's own code, which the SDK publishes because
-// entry-source-api depends on the module.
-val verifyCoreCommonAbi50 = registerEntrySdkAbiCheck(
-    taskName = "verifyCoreCommonAbi50",
-    baseline = "core-common-sdk-5.0.0",
-    baselineLabel = "Entry SDK 5.0.0 core-common",
-    expectedSha256Value = "1b92614a78560b28ceefb9efd841fc8f2dcd04f5316ed25e99dff62dea436c32",
-    includedElements = listOf(
-        "eu.kanade.tachiyomi.network.*",
-        "eu.kanade.tachiyomi.util.*",
-        "tachiyomi.core.common.util.lang.*",
-    ),
-)
+// Every check compares against all three SDK modules, so a class moving between them still links.
+val entrySdkAbiChecks = entrySdkAbiModules.flatMap { module ->
+    module.baselines.map { (version, sha256) ->
+        val taskModule = module.name.split('-').joinToString("") { it.replaceFirstChar(Char::uppercase) }
+        registerExtensionAbiCheck(
+            taskName = "verify${taskModule}Abi${version.replace(".", "")}",
+            baseline = "sources/entry-source-api/abi/${module.name}-sdk-$version",
+            baselineLabel = "Entry SDK $version ${module.name}",
+            expectedSha256Value = sha256,
+            currentJarFiles = listOf(entrySourceApiJar, bookApiJar, coreCommonJar),
+            buildTasks = listOf(
+                ":sources:entry-source-api:syncAndroidMainLibJars",
+                ":sources:book-api:syncAndroidMainLibJars",
+                ":core:common:syncAndroidMainLibJars",
+            ),
+            includedElements = module.includedElements,
+            excludedElements = emptyList(),
+        )
+    }
+}
 
 tasks.register("verifyEntrySdkAbi") {
     group = "verification"
-    description = "Checks runtime ABI compatibility with Katari extensions built against Entry SDK 5.0"
-    dependsOn(verifyEntrySourceApiAbi50, verifyBookApiAbi50, verifyCoreCommonAbi50)
+    description = "Checks runtime ABI compatibility with Katari extensions built against every Entry SDK the app loads"
+    dependsOn(entrySdkAbiChecks)
 }
 
 tasks.register("verifyLegacySourceAbi") {

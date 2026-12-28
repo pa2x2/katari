@@ -71,9 +71,10 @@ The SDK isn't part of the above. Pushing a tag `sdk-<version>` releases it: JitP
 Release* waits until its files can be downloaded.
 
 1. For a new minor or major version, add it to the Katari extensions in `app/extension-compatibility.json`, or the app won't
-   load what is built with it. `./gradlew spotlessApply` copies it into the README. A new major version also needs new
-   [ABI baselines](sources/entry-source-api/abi/README.md).
-2. Push the tag.
-3. Give the lines under `## [Unreleased]` in `sources/entry-source-api/CHANGELOG.md` the version, as
+   load what is built with it. `./gradlew spotlessApply` copies it into the README.
+2. Commit the release's ABI baselines, as [their README](sources/entry-source-api/abi/README.md#for-a-new-release) describes. They
+   show later whether Katari still runs what was built with it.
+3. Push the tag.
+4. Give the lines under `## [Unreleased]` in `sources/entry-source-api/CHANGELOG.md` the version, as
    [sdk.md](.agents/skills/release-notes/sdk.md) describes. This comes after the tag, because an extension is built against the
    published SDK first.
