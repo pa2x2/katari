@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import app.katari.presentation.kit.surface.currentFill
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.SHAPE_CONTRAST
 import app.katari.presentation.kit.theme.readableOn
+import app.katari.presentation.kit.theme.steppedToward
 
 /**
  * A progress bar as wide as the room it is given; without [progress] it runs indeterminately. [progress] is 0..1.
@@ -24,7 +27,10 @@ fun LinearProgressIndicator(
     // Material's bar is otherwise 240 dp, which stops part way across anything wider than a phone
     val filling = modifier.fillMaxWidth()
     if (progress == null) {
-        androidx.compose.material3.LinearProgressIndicator(filling)
+        androidx.compose.material3.LinearProgressIndicator(
+            modifier = filling,
+            trackColor = progressTrack(),
+        )
     } else if (onContainer) {
         val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         androidx.compose.material3.LinearProgressIndicator(
@@ -36,7 +42,11 @@ fun LinearProgressIndicator(
             drawStopIndicator = {},
         )
     } else {
-        androidx.compose.material3.LinearProgressIndicator(progress = progress, modifier = filling)
+        androidx.compose.material3.LinearProgressIndicator(
+            progress = progress,
+            modifier = filling,
+            trackColor = progressTrack(),
+        )
     }
 }
 
@@ -67,10 +77,23 @@ fun CircularProgressIndicator(
             gapSize = KatariTheme.sizes.none,
         )
     } else {
-        androidx.compose.material3.CircularProgressIndicator(progress = progress, modifier = sized)
+        androidx.compose.material3.CircularProgressIndicator(
+            progress = progress,
+            modifier = sized,
+            trackColor = progressTrack(),
+        )
     }
 }
 
+/** What is still to come: a step off the surface, as the selection colour would read as something picked. */
+@Composable
+private fun progressTrack(): Color {
+    val surface = currentFill()
+    val ink = KatariTheme.colors.onSurface
+    return remember(surface, ink) { surface.steppedToward(ink, TRACK_CONTRAST) }
+}
+
+private const val TRACK_CONTRAST = 1.6
 private const val ON_CONTAINER_TRACK_ALPHA = 0.24f
 
 /**
@@ -91,7 +114,11 @@ fun WavyProgressIndicator(
     // Material's own amplitude goes flat near both ends, where the last few items of an update can take the longest
     val amplitude = if (running && !KatariTheme.reducedMotion) 1f else 0f
     if (progress == null) {
-        LinearWavyProgressIndicator(modifier = filling, amplitude = amplitude)
+        LinearWavyProgressIndicator(
+            modifier = filling,
+            trackColor = progressTrack(),
+            amplitude = amplitude,
+        )
     } else if (onContainer) {
         val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         LinearWavyProgressIndicator(
@@ -103,6 +130,11 @@ fun WavyProgressIndicator(
             amplitude = { amplitude },
         )
     } else {
-        LinearWavyProgressIndicator(progress = progress, modifier = filling, amplitude = { amplitude })
+        LinearWavyProgressIndicator(
+            progress = progress,
+            modifier = filling,
+            trackColor = progressTrack(),
+            amplitude = { amplitude },
+        )
     }
 }

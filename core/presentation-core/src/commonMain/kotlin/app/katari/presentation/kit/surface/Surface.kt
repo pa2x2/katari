@@ -220,7 +220,7 @@ private fun ProvideSurfaceContainer(
 }
 
 /**
- * A secondary container on a fill of the same colour, such as a letter tile in a selected row, would vanish into it; it
+ * A secondary container on a fill of the same colour, such as a pill in a selected row, would vanish into it; it
  * takes the stronger secondary fill there instead. A surface on the inverse fill, such as a key cap in a tooltip, would
  * be a patch of the other theme's colours; it takes the inverse fill, which stands for the surface there.
  */

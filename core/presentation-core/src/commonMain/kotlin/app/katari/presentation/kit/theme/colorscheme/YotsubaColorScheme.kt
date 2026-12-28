@@ -59,7 +59,7 @@ internal object YotsubaColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFFFB59D),
         secondary = Color(0xFFAE3200), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFEBCDC2), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFEBCDC2), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF3B0A00), // Navigation bar selector icon
         tertiary = Color(0xFF6B5E2F), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
