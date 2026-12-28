@@ -97,7 +97,7 @@ internal fun TextRole.style(typography: Typography): TextStyle = when (this) {
         fontWeight = FontWeight.Medium,
     )
     TextRole.Metric -> typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold)
-    TextRole.LeadMetric -> typography.displaySmall
+    TextRole.LeadMetric -> typography.displaySmall.copy(fontWeight = FontWeight.SemiBold)
     TextRole.Display -> typography.displayMedium
     TextRole.Hero -> typography.displayLarge
     TextRole.Code -> typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)

@@ -4,12 +4,15 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 /**
  * The Material type scale with Expressive's emphasized title. The display, headline and titleLarge slots, which titles
  * and figures take, are set in [titleFamily]; the rest in [interfaceFamily], or Material's default family when null.
  * App bars and other Material components read titleLarge straight from the theme, so its weight is set here; the other
  * emphasized roles only change in [TextRole.style], where Material's own text fields, tabs and pickers don't see them.
+ * Body and label text is set closer than Material's, whose spacing looks stretched beside the titles.
  */
 internal fun katariTypography(interfaceFamily: FontFamily?, titleFamily: FontFamily): Typography {
     val typography = Typography().setIn(interfaceFamily, titleFamily)
@@ -18,7 +21,8 @@ internal fun katariTypography(interfaceFamily: FontFamily?, titleFamily: FontFam
 
 private fun Typography.setIn(interfaceFamily: FontFamily?, titleFamily: FontFamily): Typography {
     fun TextStyle.inTitle() = copy(fontFamily = titleFamily)
-    fun TextStyle.inInterface() = if (interfaceFamily != null) copy(fontFamily = interfaceFamily) else this
+    fun TextStyle.inInterface(spacing: TextUnit = letterSpacing) =
+        copy(fontFamily = interfaceFamily ?: fontFamily, letterSpacing = spacing)
     return Typography(
         displayLarge = displayLarge.inTitle(),
         displayMedium = displayMedium.inTitle(),
@@ -29,12 +33,12 @@ private fun Typography.setIn(interfaceFamily: FontFamily?, titleFamily: FontFami
         titleLarge = titleLarge.inTitle(),
         titleMedium = titleMedium.inInterface(),
         titleSmall = titleSmall.inInterface(),
-        bodyLarge = bodyLarge.inInterface(),
-        bodyMedium = bodyMedium.inInterface(),
-        bodySmall = bodySmall.inInterface(),
-        labelLarge = labelLarge.inInterface(),
-        labelMedium = labelMedium.inInterface(),
-        labelSmall = labelSmall.inInterface(),
+        bodyLarge = bodyLarge.inInterface(0.1.sp),
+        bodyMedium = bodyMedium.inInterface(0.sp),
+        bodySmall = bodySmall.inInterface(0.1.sp),
+        labelLarge = labelLarge.inInterface(0.sp),
+        labelMedium = labelMedium.inInterface(0.1.sp),
+        labelSmall = labelSmall.inInterface(0.2.sp),
         displayLargeEmphasized = displayLargeEmphasized.inTitle(),
         displayMediumEmphasized = displayMediumEmphasized.inTitle(),
         displaySmallEmphasized = displaySmallEmphasized.inTitle(),
@@ -44,11 +48,11 @@ private fun Typography.setIn(interfaceFamily: FontFamily?, titleFamily: FontFami
         titleLargeEmphasized = titleLargeEmphasized.inTitle(),
         titleMediumEmphasized = titleMediumEmphasized.inInterface(),
         titleSmallEmphasized = titleSmallEmphasized.inInterface(),
-        bodyLargeEmphasized = bodyLargeEmphasized.inInterface(),
-        bodyMediumEmphasized = bodyMediumEmphasized.inInterface(),
-        bodySmallEmphasized = bodySmallEmphasized.inInterface(),
-        labelLargeEmphasized = labelLargeEmphasized.inInterface(),
-        labelMediumEmphasized = labelMediumEmphasized.inInterface(),
-        labelSmallEmphasized = labelSmallEmphasized.inInterface(),
+        bodyLargeEmphasized = bodyLargeEmphasized.inInterface(0.1.sp),
+        bodyMediumEmphasized = bodyMediumEmphasized.inInterface(0.sp),
+        bodySmallEmphasized = bodySmallEmphasized.inInterface(0.1.sp),
+        labelLargeEmphasized = labelLargeEmphasized.inInterface(0.sp),
+        labelMediumEmphasized = labelMediumEmphasized.inInterface(0.1.sp),
+        labelSmallEmphasized = labelSmallEmphasized.inInterface(0.2.sp),
     )
 }
