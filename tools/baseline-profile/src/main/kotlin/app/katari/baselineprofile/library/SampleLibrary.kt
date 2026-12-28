@@ -8,6 +8,7 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import app.katari.baselineprofile.waitAndClick
+import app.katari.baselineprofile.withoutAnimations
 import java.util.regex.Pattern
 
 /**
@@ -30,17 +31,24 @@ internal object SampleLibrary {
             .writeBytes(SampleLibraryBackup(CoverServer::url).encode(System.currentTimeMillis()))
         // Restoring reports its end in a notification
         device.executeShellCommand("pm grant $packageName android.permission.POST_NOTIFICATIONS")
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW, SampleLibraryProvider.uri)
-                .setComponent(ComponentName(packageName, "eu.kanade.tachiyomi.ui.main.MainActivity"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION),
-        )
-        device.waitAndClick(restoreButton)
-        device.openNotification()
-        checkNotNull(device.wait(Until.findObject(By.text("Restore completed")), RESTORE_TIMEOUT_MS)) {
-            "The sample library didn't finish restoring"
+        // The library's progress card moves for as long as the restore takes, which can double it without a GPU
+        device.withoutAnimations {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, SampleLibraryProvider.uri)
+                    .setComponent(ComponentName(packageName, "eu.kanade.tachiyomi.ui.main.MainActivity"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            )
+            device.waitAndClick(restoreButton)
+            device.openNotification()
+            try {
+                checkNotNull(device.wait(Until.findObject(By.text("Restore completed")), RESTORE_TIMEOUT_MS)) {
+                    "The sample library didn't finish restoring"
+                }
+            } finally {
+                // Left open, it would hide the app from the next generator
+                device.pressBack()
+            }
         }
-        device.pressBack()
     }
 
     /** Waits for the library to show sample titles, then scrolls it and switches categories. */
