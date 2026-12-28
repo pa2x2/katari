@@ -13,11 +13,12 @@ import app.katari.tools.uikitgallery.story.StoryLayout
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.skia.Data
 import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
+import org.jetbrains.skia.impl.use
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
@@ -80,6 +81,7 @@ private fun draw(story: Story, settings: StageSettings): Image {
     if (story.layout == StoryLayout.Window) return draw(story, settings, density, settings.size.height).picture
     var page = draw(story, settings, density, USUAL_PAGE)
     if (page.contentHeight > page.picture.height) {
+        page.picture.close()
         page = draw(story, settings, density, ceil(page.contentHeight / density).toInt())
     }
     return page.picture.cutTo(page.contentHeight.coerceIn(1, page.picture.height))
@@ -107,30 +109,36 @@ private fun draw(story: Story, settings: StageSettings, density: Float, height: 
         for (frame in 1..SETTLING_FRAMES) {
             Thread.sleep(LOADING_WAIT_MILLIS)
             clock.advanceTimeBy(FRAME)
+            // Tens of megabytes outside the Java heap, which the collector doesn't see and lets pile up
+            picture.close()
             picture = scene.render(frame * FRAME.inWholeNanoseconds)
         }
         Page(picture, contentHeight)
     }
 }
 
-private fun Image.cutTo(height: Int): Image {
-    val surface = Surface.makeRasterN32Premul(width, height)
-    surface.canvas.drawImage(this, 0f, 0f)
-    return surface.makeImageSnapshot(IRect.makeWH(width, height)) ?: this
-}
-
-private fun sideBySide(pictures: List<Image>): Image {
-    val surface = Surface.makeRasterN32Premul(pictures.sumOf(Image::width), pictures.maxOf(Image::height))
-    var x = 0f
-    pictures.forEach { picture ->
-        surface.canvas.drawImageRect(picture, Rect.makeXYWH(x, 0f, picture.width.toFloat(), picture.height.toFloat()))
-        x += picture.width
+private fun Image.cutTo(height: Int): Image = use {
+    Surface.makeRasterN32Premul(width, height).use { surface ->
+        surface.canvas.drawImage(this, 0f, 0f)
+        surface.makeImageSnapshot()
     }
-    return surface.makeImageSnapshot()
 }
 
-private fun Image.png(): ByteArray =
-    checkNotNull(encodeToData(EncodedImageFormat.PNG)) { "The picture couldn't be encoded" }.bytes
+private fun sideBySide(pictures: List<Image>): Image =
+    Surface.makeRasterN32Premul(pictures.sumOf(Image::width), pictures.maxOf(Image::height)).use { surface ->
+        var x = 0f
+        pictures.forEach { picture ->
+            picture.use {
+                surface.canvas.drawImageRect(it, Rect.makeXYWH(x, 0f, it.width.toFloat(), it.height.toFloat()))
+                x += it.width
+            }
+        }
+        surface.makeImageSnapshot()
+    }
+
+private fun Image.png(): ByteArray = use {
+    checkNotNull(encodeToData(EncodedImageFormat.PNG)) { "The picture couldn't be encoded" }.use(Data::bytes)
+}
 
 // In dp; a taller page is drawn again at its height
 private const val USUAL_PAGE = 5000
