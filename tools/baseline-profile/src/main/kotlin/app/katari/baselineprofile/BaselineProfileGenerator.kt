@@ -20,6 +20,9 @@ class BaselineProfileGenerator {
     @get:Rule
     val rule = BaselineProfileRule()
 
+    @get:Rule
+    val failureScreen = FailureScreenRule()
+
     @Test
     fun generate() {
         CoverServer().use {
