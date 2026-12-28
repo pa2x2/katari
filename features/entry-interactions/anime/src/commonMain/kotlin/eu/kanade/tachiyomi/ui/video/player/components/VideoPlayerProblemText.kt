@@ -10,7 +10,7 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.ProblemAction
-import app.katari.presentation.kit.focus.firstKeyTakesOffer
+import app.katari.presentation.kit.focus.takesOffer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
@@ -86,7 +86,7 @@ internal fun SourceFixButton(action: ProblemAction) {
     Button(
         label = action.label,
         onClick = action.onClick,
-        modifier = Modifier.firstKeyTakesOffer(),
+        modifier = Modifier.takesOffer(action.label, action.onClick),
         icon = action.icon,
     )
 }

@@ -18,7 +18,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.focus.firstKeyTakesOffer
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -31,7 +31,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * An offer floating over what is being read or watched, such as going to where another device got to: [heading] says
  * what is offered, such as "Desktop is further", and [text] the details, such as the episode and page. Unlike a message
  * it doesn't time out: it stays until [onAction] or [onDismiss], or until what it offers stops applying, which its owner
- * decides, such as when a page is turned. [icon] names what it is about.
+ * decides, such as when a page is turned. Enter takes it. [icon] names what it is about.
  */
 @Composable
 fun OfferNote(
@@ -65,7 +65,7 @@ fun OfferNote(
                     Button(
                         label = actionLabel,
                         onClick = onAction,
-                        modifier = Modifier.firstKeyTakesOffer(),
+                        modifier = Modifier.takesOffer(actionLabel, onAction),
                         style = ButtonStyle.Text,
                         size = ButtonSize.Small,
                     )

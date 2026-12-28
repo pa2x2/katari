@@ -31,6 +31,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
@@ -97,9 +98,11 @@ fun ViewedSingleTitleEnd(
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s, Alignment.CenterHorizontally),
         ) {
+            val again = stringResource(single.againLabel(entry))
             Button(
-                label = stringResource(single.againLabel(entry)),
+                label = again,
                 onClick = onAgain,
+                modifier = Modifier.takesOffer(again, onAgain),
                 icon = MaterialSymbols.Rounded.RestartAlt,
             )
             Button(

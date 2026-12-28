@@ -21,6 +21,8 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
+import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -29,7 +31,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * A scaffold's snackbars; one opened with `MascotSnackbarVisuals` shows Pon's face, for a result worth one, such as a
  * finished library update. Each is Material's own `Snackbar(snackbarData)` with a Material Symbols close button that
  * indefinite snackbars always get, so it has to restate that overload's margin and action color, which the slot-based
- * `Snackbar` leaves out. Every snackbar can be swiped away sideways, which dismisses it as its close button would.
+ * `Snackbar` leaves out. Every snackbar can be swiped away sideways, which dismisses it as its close button would, and
+ * Enter picks its action.
  */
 @Composable
 fun SnackbarHost(
@@ -62,6 +65,7 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
         shape = KatariTheme.shapes.medium,
         action = snackbarData.visuals.actionLabel?.let { actionLabel ->
             {
+                KeyboardShortcutHandler(ScreenShortcuts.takeOffer(actionLabel), onTrigger = snackbarData::performAction)
                 TextButton(
                     onClick = snackbarData::performAction,
                     interactionSource = rememberControlInteractions(),
