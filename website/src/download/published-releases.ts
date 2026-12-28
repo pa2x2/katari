@@ -1,23 +1,24 @@
 /**
- * Katari's published releases, most recently published first, read once while the site builds. The apps and the sync
+ * Katari's published releases, each page of GitHub's list read at most once while the site builds. The apps and the sync
  * server release from pa2x2/katari: the Android app tagged v<version>, the desktop app desktop-v<version>, the server
  * sync-server-v<version>, so each picks its own from this one list rather than from GitHub's single "latest" release.
  */
 import { fetchFromGitHub, type GitHubRelease } from "./github.ts";
 
-/** The most GitHub lists at once. In late 2026 that was seven weeks of releases; one older than the list isn't found. */
 const RELEASES = "https://api.github.com/repos/pa2x2/katari/releases?per_page=100";
 
-let releases: Promise<GitHubRelease[]> | undefined;
+const pages = new Map<number, Promise<GitHubRelease[]>>();
 
-function publishedReleases(): Promise<GitHubRelease[]> {
-  releases ??= fetchFromGitHub(RELEASES).then((body) =>
+/** Most recently published first; empty past the end of the list. */
+function publishedReleases(page: number): Promise<GitHubRelease[]> {
+  const read = pages.get(page) ?? fetchFromGitHub(`${RELEASES}&page=${page}`).then((body) =>
     (JSON.parse(body) as GitHubRelease[])
       .filter((release) => !release.draft)
       // GitHub lists releases by when they were created, and a draft can be published after one created later.
       .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at)),
   );
-  return releases;
+  pages.set(page, read);
+  return read;
 }
 
 /**
@@ -27,5 +28,9 @@ function publishedReleases(): Promise<GitHubRelease[]> {
  */
 export async function offeredRelease(prefix: string): Promise<GitHubRelease | undefined> {
   const stable = new RegExp(`^${prefix}\\d+\\.\\d+\\.\\d+$`);
-  return (await publishedReleases()).find((candidate) => !candidate.prerelease && stable.test(candidate.tag_name));
+  for (let page = 1; ; page++) {
+    const releases = await publishedReleases(page);
+    const offered = releases.find((candidate) => !candidate.prerelease && stable.test(candidate.tag_name));
+    if (offered || releases.length === 0) return offered;
+  }
 }
