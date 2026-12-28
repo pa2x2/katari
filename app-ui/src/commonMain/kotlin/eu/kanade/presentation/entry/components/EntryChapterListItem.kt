@@ -32,6 +32,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun EntryChapterListItem(
     title: String,
+    number: String?,
     date: String?,
     readProgress: String?,
     scanlator: String?,
@@ -111,6 +112,7 @@ fun EntryChapterListItem(
                     iterations = 2,
                     highlightDurationMillis = 1_400L,
                 ),
+            number = number,
             date = date,
             duration = duration,
             progress = readProgress,

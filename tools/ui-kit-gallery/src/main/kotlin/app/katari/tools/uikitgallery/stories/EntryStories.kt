@@ -58,13 +58,16 @@ private const val LONG_TITLE =
 
 internal val EntryStories = listOf(
     specimens("chapter-rows", "Chapter rows", "ChapterRow", "ChapterMarks", "ChapterWorkMarks", "ChapterPreview") {
-        Specimen("Unread, read, bookmarked, part read, selected", bleeds = true) {
+        Specimen("Unread, read, bookmarked, part read, selected; the number under a title without it", bleeds = true) {
             RowGroup {
                 row {
-                    ChapterRow("Chapter 128 – The Dragon's Homecoming", false, false, {
-                    }, date = "Today", scanlator = "Evening Star")
+                    ChapterRow("The Dragon's Homecoming", false, false, {
+                    }, number = "128", date = "Today", scanlator = "Evening Star")
                 }
-                row { ChapterRow("Chapter 127", true, false, {}, date = "14/12/2026", scanlator = "Evening Star") }
+                row {
+                    ChapterRow("The Quiet Harbour", true, false, {
+                    }, number = "127", date = "14/12/2026", scanlator = "Evening Star")
+                }
                 row {
                     ChapterRow("Chapter 126", false, true, {
                     }, date = "7/12/2026", progress = "Page 12", progressFraction = 0.4f)
@@ -120,16 +123,17 @@ internal val EntryStories = listOf(
                 }
                 row {
                     ChapterRow(
-                        "Chapter 130",
+                        "The Road South",
                         false,
                         false,
                         {},
+                        number = "1130.5",
                         date = "Yesterday",
                         lock = ChapterLock("Unlocks in 9 days", scheduled = true),
                     )
                 }
                 row { ChapterRow("Chapter 129", false, false, {}, date = "14/12/2026", hasMusic = true) }
-                row { ChapterRow("Capítulo 129", false, false, {}, date = "15/12/2026", language = "pt-BR") }
+                row { ChapterRow("O Farol", false, false, {}, number = "129", date = "15/12/2026", language = "pt-BR") }
             }
         }
         Specimen("A table of contents' whole titles", bleeds = true) {
@@ -160,8 +164,8 @@ internal val EntryStories = listOf(
             RowGroup {
                 row {
                     ChapterRow(
-                        "Episode 4 – The Land Where Souls Rest", false, false, {
-                        }, date = "Yesterday", duration = "24 min",
+                        "The Land Where Souls Rest", false, false, {
+                        }, number = "4", date = "Yesterday", duration = "24 min",
                         progress = "11 min left", progressFraction = 0.55f, preview = {
                             SampleArt(1, it)
                         }, onPreviewClick = {},

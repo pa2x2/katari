@@ -16,8 +16,10 @@ import eu.kanade.presentation.util.rememberTimeFormatter
 import eu.kanade.tachiyomi.data.coil.SourceImage
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.ChapterHeadline
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.headline
 import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -26,6 +28,15 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun entryChapterTitle(entry: Entry, chapter: EntryChapter): String {
     val number = chapter.numberLabel.takeIf { entry.displayMode == Entry.CHAPTER_DISPLAY_NUMBER } ?: return chapter.name
     return stringResource(entry.type.entryTypePresentation().childNumberDisplayLabel, number)
+}
+
+/** How a chapter shows in the entry's list: its title under the entry's display mode, with its number apart. */
+@Composable
+fun entryChapterHeadline(entry: Entry, chapter: EntryChapter): ChapterHeadline {
+    val title = entryChapterTitle(entry, chapter)
+    return remember(chapter, title) {
+        if (title == chapter.name) chapter.headline else ChapterHeadline(title, number = null)
+    }
 }
 
 /** A chapter's number in short, such as "Ch. 39", which says how far a title reaches; null without one. */

@@ -26,6 +26,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 data class EntryReaderNavigationRow<T>(
     val item: T,
     val title: String,
+    /** Set for a chapter whose [title] doesn't say its number. */
+    val number: String? = null,
     val read: Boolean? = null,
     val bookmark: Boolean = false,
     val progressLabel: EntryChildProgressLabel? = null,
@@ -74,6 +76,7 @@ fun <T> EntryReaderNavigationSheet(
                             onDismissRequest()
                         },
                         modifier = (if (selected) Modifier.firstKeyLandsHere() else Modifier).fillMaxWidth(),
+                        number = row.number,
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
                         scanlator = row.scanlator,
                         language = row.language,

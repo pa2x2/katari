@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerEpisodeListEntry
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.model.headline
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -257,8 +258,10 @@ private fun VideoPlayerEpisodeRow(
     onClick: () -> Unit,
 ) {
     val progress = playbackState?.let { episodeProgress(placeMs, it.durationMs) }
+    val headline = remember(episode) { episode.headline }
     ChapterRow(
-        title = episode.name.ifBlank { episode.url },
+        title = headline.title.ifBlank { episode.url },
+        number = headline.number,
         read = episode.read || playbackState?.completed == true,
         bookmark = episode.bookmark,
         stateLabels = ChapterStateLabels(
