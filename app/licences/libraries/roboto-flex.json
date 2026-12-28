@@ -1,0 +1,10 @@
+{
+  "uniqueId": "com.google.fonts:robotoflex",
+  "artifactVersion": "3.000",
+  "name": "Roboto Flex",
+  "description": "The typeface of a recap's large letters.",
+  "website": "https://github.com/googlefonts/roboto-flex",
+  "licenses": [
+    "robotoflex-ofl"
+  ]
+}

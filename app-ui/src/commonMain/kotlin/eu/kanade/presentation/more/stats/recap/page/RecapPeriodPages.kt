@@ -1,69 +1,68 @@
 package eu.kanade.presentation.more.stats.recap.page
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.content.StoryLetterRole
+import app.katari.presentation.kit.content.StoryLetters
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.HOUR_MILLIS
 import eu.kanade.presentation.more.stats.recap.components.MINUTE_MILLIS
-import eu.kanade.presentation.more.stats.recap.components.RecapCover
-import eu.kanade.presentation.more.stats.recap.components.RecapDayRings
-import eu.kanade.presentation.more.stats.recap.components.RecapKicker
-import eu.kanade.presentation.more.stats.recap.components.RecapText
+import eu.kanade.presentation.more.stats.recap.components.RecapComparedColumns
+import eu.kanade.presentation.more.stats.recap.components.RecapCoverSentence
 import eu.kanade.presentation.more.stats.recap.components.RecapTotal
+import eu.kanade.presentation.more.stats.recap.components.books.RecapStand
+import eu.kanade.presentation.more.stats.recap.components.nameInSentence
 import eu.kanade.presentation.more.stats.recap.components.recapComparedPeriodText
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
+import eu.kanade.presentation.more.stats.recap.components.time.RecapTimeFill
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
-import eu.kanade.presentation.more.stats.recap.motion.recapFloat
-import eu.kanade.presentation.more.stats.recap.motion.recapReveal
+import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 
 @Composable
-internal fun ColumnScope.RecapTotalTimePage(page: StatisticsRecapPage.TotalTime, periodTitle: String) {
-    RecapKicker(stringResource(MR.strings.statistics_recap_spent_in, periodTitle))
-    Spacer(Modifier.weight(1f))
-    RecapTotalCountUp(page.durationMillis, order = 1)
+internal fun RecapTotalTimePage(page: StatisticsRecapPage.TotalTime, periodTitle: String) {
     val days = (page.durationMillis / DAY_MILLIS).toInt()
     val hours = (page.durationMillis % DAY_MILLIS / HOUR_MILLIS).toInt()
-    if (days > 0) {
-        RecapDayRings(page.durationMillis, order = 1, modifier = Modifier.recapReveal(1))
-        RecapText(
-            text = if (hours > 0) {
-                stringResource(
-                    MR.strings.statistics_recap_days_and_hours,
-                    pluralStringResource(MR.plurals.day, days, days),
-                    pluralStringResource(MR.plurals.statistics_recap_hours, hours, hours),
+    RecapPageLayout(
+        head = { TotalWords(page.durationMillis, periodTitle) },
+        picture = { RecapTimeFill(page.durationMillis, page.year, Modifier.fillMaxWidth()) },
+        foot = if (days > 0) {
+            {
+                Text(
+                    text = if (hours > 0) {
+                        stringResource(
+                            MR.strings.statistics_recap_days_and_hours,
+                            pluralStringResource(MR.plurals.day, days, days),
+                            pluralStringResource(MR.plurals.statistics_recap_hours, hours, hours),
+                        )
+                    } else {
+                        pluralStringResource(MR.plurals.statistics_recap_full_days, days, days)
+                    },
+                    role = TextRole.Body,
                 )
-            } else {
-                pluralStringResource(MR.plurals.statistics_recap_full_days, days, days)
-            },
-            role = TextRole.Body,
-            order = 2,
-        )
-    }
-    Spacer(Modifier.weight(1.4f))
+            }
+        } else {
+            null
+        },
+    )
 }
 
 /** A month's opening: its total against the month before, and where most of it went. */
 @Composable
-internal fun ColumnScope.RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
+internal fun RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
     val formats = rememberRecapFormats()
     val formatDuration = rememberStatisticsDurationFormatter()
-    RecapKicker(stringResource(MR.strings.statistics_recap_spent_in, formats.month(page.month)))
-    Spacer(Modifier.weight(1f))
-    RecapTotalCountUp(page.durationMillis, order = 1)
     val change = page.previousDurationMillis?.let { previous ->
         val previousMonth = formats.month(page.month.minusMonths(1L))
         val difference = page.durationMillis - previous
@@ -74,124 +73,123 @@ internal fun ColumnScope.RecapMonthTotalPage(page: StatisticsRecapPage.MonthTota
             else -> stringResource(MR.strings.statistics_recap_month_less, amount, previousMonth)
         }
     }
-    change?.let { RecapText(text = it, role = TextRole.Body, order = 2) }
-    Spacer(Modifier.weight(1f))
-    page.topTitle?.let { top ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
-            modifier = Modifier.recapReveal(3),
-        ) {
-            RecapCover(top, width = StoryMetrics.coverMedium, modifier = Modifier.recapFloat())
-            RecapText(
-                text = stringResource(MR.strings.statistics_recap_most_of_it, top.title),
-                role = TextRole.Body,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
+    RecapPageLayout(
+        head = { TotalWords(page.durationMillis, formats.month(page.month)) },
+        pictureArrangement = Arrangement.Center,
+        picture = { RecapTimeFill(page.durationMillis, year = null, Modifier.fillMaxWidth()) },
+        foot = {
+            change?.let { Text(it, role = TextRole.Body) }
+            page.topTitle?.let {
+                RecapCoverSentence(
+                    title = it,
+                    text = stringResource(MR.strings.statistics_recap_most_of_it, it.nameInSentence()),
+                    coverWidth = StoryMetrics.coverSmall,
+                )
+            }
+        },
+    )
 }
 
+/** "In 2026 you spent" with the total counting up under it. */
 @Composable
-internal fun ColumnScope.RecapMonthHighlightsPage(page: StatisticsRecapPage.MonthHighlights) {
+private fun TotalWords(durationMillis: Long, periodTitle: String) {
+    StoryLetters(stringResource(MR.strings.statistics_recap_spent_in, periodTitle), StoryLetterRole.Heading)
+    RecapTotalCountUp(durationMillis, StoryLetterRole.Hero)
+    StoryLetters(recapTotalUnit(durationMillis), StoryLetterRole.Title)
+}
+
+/** A period's [RecapTotal] counting up. */
+@Composable
+internal fun RecapTotalCountUp(durationMillis: Long, role: StoryLetterRole, modifier: Modifier = Modifier) {
     val formats = rememberRecapFormats()
-    RecapKicker(stringResource(MR.strings.statistics_recap_month_kicker))
-    Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
-        page.titles.forEachIndexed { index, title -> RecapRankRow(rank = index + 1, title = title, order = index + 1) }
-    }
-    Spacer(Modifier.weight(1f))
-    RecapKicker(stringResource(MR.strings.statistics_recap_biggest_day_kicker), order = 4)
-    RecapText(formats.weekdayDayMonth(page.biggestDay.date), TextRole.Metric, order = 4)
-    RecapText(biggestDayText(page.biggestDay, formats), TextRole.Body, order = 5)
+    val total = RecapTotal(durationMillis)
+    // Under a minute there is nothing to count up to, so the bound shows from the start.
+    val lessThanMinute = "<\u200A${formats.number(total.value)}"
+    RecapCountUp(
+        value = total.value,
+        format = if (total.underMinute) { _ -> lessThanMinute } else formats::number,
+        role = role,
+        modifier = modifier,
+    )
+}
+
+/** What a total counts: "hours", or "minutes" under an hour. */
+@Composable
+internal fun recapTotalUnit(durationMillis: Long): String {
+    val total = RecapTotal(durationMillis)
+    return pluralStringResource(
+        if (total.inHours) MR.plurals.statistics_recap_hours_unit else MR.plurals.statistics_recap_minutes_unit,
+        total.value.toInt(),
+    )
 }
 
 @Composable
-internal fun ColumnScope.RecapComparisonPage(page: StatisticsRecapPage.Comparison) {
+internal fun RecapMonthHighlightsPage(page: StatisticsRecapPage.MonthHighlights) {
+    val formats = rememberRecapFormats()
+    RecapPageLayout(
+        head = { StoryLetters(stringResource(MR.strings.statistics_recap_month_kicker), StoryLetterRole.Heading) },
+        picture = { RecapStand(page.titles, Modifier.fillMaxWidth()) },
+        foot = {
+            RecapBiggestDayHeading(page.biggestDay, formats)
+            Text(biggestDayText(page.biggestDay, formats), role = TextRole.Body)
+        },
+    )
+}
+
+/** This period against the one before it, as a change or, once it is several times as much, as how many times. */
+@Composable
+internal fun RecapComparisonPage(page: StatisticsRecapPage.Comparison, periodTitle: String) {
     val formats = rememberRecapFormats()
     val previous = recapComparedPeriodText(page.previous, formats)
-    RecapKicker(stringResource(MR.strings.statistics_recap_compared_kicker, previous))
-    Spacer(Modifier.weight(1f))
-    val sign = if (page.changePercent > 0) {
-        "+"
-    } else if (page.changePercent < 0) {
-        "−"
-    } else {
-        ""
+    val change = page.changePercent
+    val ratio = 1f + change / 100f
+    val inTimes = change >= TIMES_FROM_PERCENT
+    val count by rememberRecapCount()
+    val figure: (Float) -> String = { counted ->
+        if (inTimes) {
+            formats.number((ratio * counted).roundToInt().toLong())
+        } else {
+            val sign = if (change > 0) {
+                "+\u200A"
+            } else if (change < 0) {
+                "−\u200A"
+            } else {
+                ""
+            }
+            "$sign${formats.number((change.absoluteValue * counted).roundToInt().toLong())}%"
+        }
     }
-    RecapText("$sign${page.changePercent.absoluteValue}%", TextRole.Hero, order = 1)
-    RecapText(
-        text = stringResource(
-            when {
-                page.changePercent > 0 -> MR.strings.statistics_recap_more_time
-                page.changePercent < 0 -> MR.strings.statistics_recap_less_time
-                else -> MR.strings.statistics_recap_same_time
-            },
-            previous,
-        ),
-        role = TextRole.Body,
-        order = 2,
+    RecapPageLayout(
+        head = {
+            StoryLetters(figure(count), StoryLetterRole.Hero, longest = figure(1f))
+            StoryLetters(
+                text = when {
+                    inTimes -> pluralStringResource(
+                        MR.plurals.statistics_recap_times_time,
+                        ratio.roundToInt(),
+                        previous,
+                    )
+                    change > 0 -> stringResource(MR.strings.statistics_recap_more_time, previous)
+                    change < 0 -> stringResource(MR.strings.statistics_recap_less_time, previous)
+                    else -> stringResource(MR.strings.statistics_recap_same_time, previous)
+                },
+                role = StoryLetterRole.Title,
+            )
+        },
+        picture = { RecapComparedColumns(ratio, previousLabel = previous, currentLabel = periodTitle) },
+        foot = page.sameTopTitle?.let {
+            {
+                RecapCoverSentence(
+                    title = it,
+                    text = stringResource(MR.strings.statistics_recap_same_top, it.nameInSentence()),
+                    coverWidth = StoryMetrics.coverSmall,
+                )
+            }
+        },
     )
-    Spacer(Modifier.weight(1f))
-    page.sameTopTitle?.let { top ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
-            modifier = Modifier.recapReveal(3),
-        ) {
-            RecapCover(top, width = StoryMetrics.coverMedium)
-            RecapText(
-                text = stringResource(MR.strings.statistics_recap_same_top, top.title),
-                role = TextRole.Body,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-/**
- * A period's [RecapTotal] counting up. The unit sits apart from the number, smaller, so the number keeps its size; on
- * its own line the number shrinks only when it can't fit the page's width.
- *
- * @param compact sets the unit beside the number at a smaller size, for the summary card.
- */
-@Composable
-internal fun RecapTotalCountUp(durationMillis: Long, order: Int, compact: Boolean = false) {
-    val total = RecapTotal(durationMillis)
-    val value = total.value
-    val formats = rememberRecapFormats()
-    // Under a minute there is nothing to count up to, so the bound shows from the start.
-    val lessThanMinute = "<${formats.number(value)}"
-    val format: (Long) -> String = if (total.underMinute) { _ -> lessThanMinute } else formats::number
-    val unit = pluralStringResource(
-        if (total.inHours) MR.plurals.statistics_recap_hours_unit else MR.plurals.statistics_recap_minutes_unit,
-        value.toInt(),
-    )
-    if (compact) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-            modifier = Modifier.recapReveal(order),
-        ) {
-            RecapCountUp(
-                value = value,
-                format = format,
-                role = TextRole.Display,
-                order = order,
-                modifier = Modifier.alignByBaseline(),
-            )
-            RecapText(unit, TextRole.SheetTitle, modifier = Modifier.alignByBaseline())
-        }
-    } else {
-        Column(Modifier.recapReveal(order)) {
-            RecapCountUp(
-                value = value,
-                format = format,
-                role = TextRole.Hero,
-                order = order,
-                shrinkTo = TextRole.Display,
-            )
-            RecapText(unit, TextRole.Metric)
-        }
-    }
 }
 
 private const val DAY_MILLIS = 24 * HOUR_MILLIS
+
+/** From three times the time before, a percentage no longer says much. */
+private const val TIMES_FROM_PERCENT = 200
