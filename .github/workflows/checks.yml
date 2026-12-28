@@ -1,11 +1,13 @@
 name: Checks
 
 # Every push to upcoming and every pull request runs the checks of the areas its changes touch. "PR checks" is the
-# check the branch rules require, so it passes when a check the changes don't need is skipped.
+# check the branch rules require, so it passes when a check the changes don't need is skipped. A push to a hotfix branch
+# runs every check: release.yml only asks whether its newest commit passed, not what earlier pushes left unchecked.
 on:
   push:
     branches:
       - upcoming
+      - hotfix/**
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
@@ -58,10 +60,10 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             paths="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
           # A new branch or a force push has no earlier commit to compare with.
-          elif git cat-file -e "$BEFORE_SHA^{commit}" 2> /dev/null; then
+          elif [[ "$GITHUB_REF" != refs/heads/hotfix/* ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2> /dev/null; then
             paths="$(git diff --name-only "$BEFORE_SHA..$GITHUB_SHA")"
           else
-            echo "::notice::$BEFORE_SHA is not in the history, so every check runs."
+            echo "::notice::This is a hotfix, or $BEFORE_SHA is not in the history, so every check runs."
             paths=""
             gradle=true
             ui_kit=true
@@ -194,8 +196,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          # A hotfix starts from its own product's newest release, which another product's can be newer than.
+          contained=()
+          if [[ "$GITHUB_REF" == refs/heads/hotfix/* ]]; then contained=(--merged HEAD); fi
           while read -r name prefix; do
-            tag="$(git tag --list "$prefix*" --sort=v:refname | awk -v prefix="$prefix" \
+            tag="$(git tag --list "$prefix*" "${contained[@]}" --sort=v:refname | awk -v prefix="$prefix" \
               'index($0, prefix) == 1 && substr($0, length(prefix) + 1) ~ /^[0-9]+\.[0-9]+\.[0-9]+$/ { newest = $0 } END { print newest }')"
             echo "$name=${tag:?No release starts with $prefix}" | tee -a "$GITHUB_OUTPUT"
           done << 'END_OF_PREFIXES'

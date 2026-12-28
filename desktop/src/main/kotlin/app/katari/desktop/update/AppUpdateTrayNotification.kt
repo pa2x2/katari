@@ -1,6 +1,7 @@
 package app.katari.desktop.update
 
 import app.katari.appupdate.AppUpdateController
+import app.katari.appupdate.check.shownVersion
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.AppNotificationKind
@@ -56,7 +57,7 @@ class AppUpdateTrayNotification(
     private fun notification(version: String) = AppNotification(
         kind = AppNotificationKind.COMMON,
         title = stringResource(MR.strings.app_update_available),
-        body = stringResource(MR.strings.app_update_version_available, version),
+        body = stringResource(MR.strings.app_update_version_available, shownVersion(version)),
         onClick = NotificationResponse.Show(controller::openSheet),
     )
 

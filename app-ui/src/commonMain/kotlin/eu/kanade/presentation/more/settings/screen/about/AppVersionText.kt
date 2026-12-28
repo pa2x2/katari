@@ -1,6 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.about
 
-import app.katari.appupdate.check.ReleaseVersion
+import app.katari.appupdate.check.shownVersion
 import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.buildinfo.AppBuildType
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
@@ -31,10 +31,10 @@ fun AppBuild.versionText(buildDateTimeFormat: DateTimeFormatter? = null): String
             }
         }
         AppBuildType.Release -> {
-            val channel = if (ReleaseVersion.parse(versionName)?.isPrerelease == true) "Nightly" else "Stable"
-            "$channel $versionName".let {
+            val channel = if (isNightly) "Nightly" else "Stable"
+            "$channel ${shownVersion(versionName)}".let {
                 if (buildDateTimeFormat != null) {
-                    "$it (${formattedBuildTime(buildDateTimeFormat)})"
+                    "$it · ${formattedBuildTime(buildDateTimeFormat)}"
                 } else {
                     it
                 }

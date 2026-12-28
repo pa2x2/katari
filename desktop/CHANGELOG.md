@@ -8,6 +8,7 @@
 - **Library:** *Open covers to show what's next*, once you turn it on, opens the cover of a library title you rest the mouse on or reach with the arrow keys.
 - **Entry page:** Films and shows have stills on their page, when their source offers them.
 - **App:** Enter takes what a message offers, such as *Undo*, and retries a chapter or episode that failed to load.
+- **App:** A nightly has an icon of its own, with a moon around the logo.
 
 ### Changed
 

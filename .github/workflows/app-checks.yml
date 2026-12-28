@@ -1,7 +1,7 @@
 name: App checks
 
 # The checks of everything Gradle builds. checks.yml calls it for each push to upcoming and pull request that changes
-# something Gradle reads.
+# something Gradle reads, and for each push to a hotfix branch.
 on:
   workflow_call:
     secrets:
