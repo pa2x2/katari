@@ -157,7 +157,8 @@ class UpcomingViewModel(
 
     private fun List<UpcomingRelease>.toDays(notChecked: Map<Long, EntryUpdateDecisionReason>): List<UpcomingDay> {
         return groupBy { it.expectedAt.toLocalDate() }.map { (date, releases) ->
-            UpcomingDay(date, releases.map { UpcomingTitle(it, notChecked[it.item.entry.id]) })
+            val titles = releases.map { UpcomingTitle(it, notChecked[it.item.entry.id]) }
+            UpcomingDay(date, titles.sortedBy { it.notCheckedReason != null })
         }
     }
 

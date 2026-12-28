@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -134,7 +133,6 @@ private fun UpcomingScreenSmallImpl(
     onClickUpcoming: (entryId: Long) -> Unit,
     nothing: UpcomingNothing?,
 ) {
-    val events = remember(days) { days.associate { it.date to it.titles.size } }
     RowList(
         fastScroll = true,
         contentPadding = paddingValues,
@@ -143,7 +141,7 @@ private fun UpcomingScreenSmallImpl(
         item(key = "upcoming-calendar") {
             Calendar(
                 selectedYearMonth = selectedYearMonth,
-                events = events,
+                days = days,
                 setSelectedYearMonth = setSelectedYearMonth,
                 onClickDay = onClickDay,
             )
@@ -164,14 +162,13 @@ private fun UpcomingScreenLargeImpl(
     onClickUpcoming: (entryId: Long) -> Unit,
     nothing: UpcomingNothing?,
 ) {
-    val events = remember(days) { days.associate { it.date to it.titles.size } }
     TwoPanes(
         modifier = Modifier.padding(paddingValues),
         start = {
             FramedContent {
                 Calendar(
                     selectedYearMonth = selectedYearMonth,
-                    events = events,
+                    days = days,
                     setSelectedYearMonth = setSelectedYearMonth,
                     onClickDay = onClickDay,
                 )
@@ -198,8 +195,7 @@ private fun RowListScope.upcomingDays(days: List<UpcomingDay>, onClickUpcoming: 
             date = { dayDate(day.date) },
         ) { title ->
             UpcomingItem(
-                upcoming = title.release.item,
-                notCheckedReason = title.notCheckedReason,
+                title = title,
                 onClick = { onClickUpcoming(title.release.item.entry.id) },
             )
         }

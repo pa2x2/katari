@@ -52,7 +52,7 @@ enum class EntryCover(val ratio: Float) {
         AsyncImage(
             model = data,
             placeholder = rememberArtworkPlaceholder(),
-            error = rememberTitleCover(title.ifBlank { stringResource(MR.strings.unknown_title) }, lettering),
+            error = rememberEntryTitleCover(title, lettering),
             onSuccess = onSettled?.let { { _ -> it(false) } },
             onError = onSettled?.let { { _ -> it(true) } },
             contentDescription = contentDescription,
@@ -68,6 +68,11 @@ enum class EntryCover(val ratio: Float) {
         )
     }
 }
+
+/** The cover of an entry without one, drawn from its [title]. */
+@Composable
+internal fun rememberEntryTitleCover(title: String, lettering: CoverLettering): Painter =
+    rememberTitleCover(title.ifBlank { stringResource(MR.strings.unknown_title) }, lettering)
 
 /** What stands in for an icon that can't be loaded or an entry that wasn't found. */
 @Composable

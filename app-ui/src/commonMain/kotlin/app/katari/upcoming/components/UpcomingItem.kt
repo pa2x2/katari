@@ -10,18 +10,14 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.upcoming.UpcomingTitle
 import eu.kanade.presentation.library.update.labelRes
-import tachiyomi.domain.library.model.LibraryItem
-import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.domain.entry.model.EntryCover as DomainEntryCover
 
-/** @param notCheckedReason why the next automatic update would leave the title out, if it would. */
 @Composable
 fun UpcomingItem(
-    upcoming: LibraryItem,
-    notCheckedReason: EntryUpdateDecisionReason?,
+    title: UpcomingTitle,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -29,29 +25,23 @@ fun UpcomingItem(
         cover = {
             EntryCover.Book(
                 modifier = Modifier.fillMaxSize(),
-                title = upcoming.title,
+                title = title.name,
                 frame = CoverFrame.Thumbnail,
-                data = DomainEntryCover(
-                    entryId = upcoming.entry.id,
-                    sourceId = upcoming.sourceId,
-                    isFavorite = upcoming.favorite,
-                    url = upcoming.cover,
-                    lastModified = upcoming.entry.coverLastModified,
-                ),
+                data = title.cover,
             )
         },
         modifier = modifier,
         onClick = onClick,
     ) {
         Text(
-            text = upcoming.title,
+            text = title.name,
             role = TextRole.ItemTitle,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (notCheckedReason != null) {
+        title.notCheckedReason?.let { reason ->
             Text(
-                text = stringResource(MR.strings.upcoming_not_checked, stringResource(notCheckedReason.labelRes)),
+                text = stringResource(MR.strings.upcoming_not_checked, stringResource(reason.labelRes)),
                 role = TextRole.Supporting,
                 tone = ContentTone.Error,
                 maxLines = 1,
