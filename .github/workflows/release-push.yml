@@ -1,7 +1,7 @@
 name: Release push
 
-# Publishing an Android release, tagged v<version>, tells the installed apps of it. A suffixed version is sent too: the
-# apps on the Nightly update channel show it. nightly.yml tells of nightlies itself.
+# Publishing a stable Android release, tagged v<version>, tells the installed apps of it. nightly.yml tells of nightlies
+# itself.
 on:
   release:
     types: [published]
@@ -11,12 +11,13 @@ permissions: {}
 jobs:
   push:
     name: Push
-    if: startsWith(github.event.release.tag_name, 'v')
+    # The environment would refuse a suffixed version, and the run would fail.
+    if: startsWith(github.event.release.tag_name, 'v') && !contains(github.event.release.tag_name, '-')
     permissions:
       id-token: write
     uses: ./.github/workflows/send-push.yml
     with:
-      # Only runs for v* tags, which only admins may create.
+      # Only runs for the tags of stable versions, which only admins may create.
       environment: release-push
       tag: ${{ github.event.release.tag_name }}
       prerelease: ${{ github.event.release.prerelease }}
