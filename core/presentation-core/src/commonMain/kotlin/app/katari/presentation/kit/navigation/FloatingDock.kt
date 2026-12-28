@@ -50,7 +50,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * Where the home destinations sit. A [FloatingDock] floats across the bottom edge of a narrow window ([Bottom]), or
- * down the start edge of a wider one ([Side]), where it takes no height and stays under the thumb; the same pill and
+ * down the start edge of a wider one ([Side]), where it takes no height and stays under the thumb; the same panel and
  * items serve both, so folding a foldable only moves it. From Expanded windows on
  * ([app.katari.presentation.kit.window.WindowLayout.usesSidebar]) a [Sidebar] runs the full height of the start edge
  * instead, with room to name every destination.
@@ -127,7 +127,7 @@ fun FloatingDockHost(
 }
 
 /**
- * The home destinations on a pill floating at the [placement] edge, centred and only as long as its items. Fill it with
+ * The home destinations on a panel floating at the [placement] edge, centred and only as long as its items. Fill it with
  * [FloatingDockItem]s. [actions] follow the destinations after a line, as icon buttons like an app bar's: status that
  * belongs beside every screen rather than to one, such as sync's beside the side dock.
  */
@@ -161,7 +161,7 @@ fun FloatingDock(
     Box(modifier = modifier.then(edgeModifier), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Surface(
             modifier = Modifier.testTag(FLOATING_DOCK_TEST_TAG),
-            shape = KatariTheme.shapes.full,
+            shape = KatariTheme.shapes.extraLarge,
             color = KatariTheme.colors.surfaceContainerHigh,
             contentColor = KatariTheme.colors.onSurface,
             shadowElevation = DockElevation,
@@ -280,7 +280,7 @@ private val LocalDockHostRoom = compositionLocalOf<DockHostRoom?> { null }
 /** Ends the selections the screens beside a [FloatingDockHost]'s dock make way for, see [HideDocksForSelection]. */
 internal val LocalEndDockSelections = staticCompositionLocalOf<() -> Unit> { {} }
 
-// UI automation, such as the showcase capture scenes, finds the pill by this to keep what it taps out from under it.
+// UI automation, such as the showcase capture scenes, finds the dock by this to keep what it taps out from under it.
 private const val FLOATING_DOCK_TEST_TAG = "floating_dock"
 
 internal val DockPadding = KatariSpacing.s

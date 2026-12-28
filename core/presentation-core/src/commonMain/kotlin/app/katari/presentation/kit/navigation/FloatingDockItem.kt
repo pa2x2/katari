@@ -52,7 +52,7 @@ internal class BottomDockScope(val row: RowScope) : DockScope
 internal class SideDockScope(val column: ColumnScope) : DockScope
 
 /**
- * One destination of a [FloatingDock]. Only the selected one shows its [label] on a tonal pill: beside the icon at the
+ * One destination of a [FloatingDock]. Only the selected one shows its [label] on a tonal panel: beside the icon at the
  * bottom, where it gives up label width first when the dock runs out of room, and under the icon at the side. [icon] is
  * a slot so a destination can animate its icon or carry a badge, and [menu] holds a dropdown anchored to the item. A
  * screen reader says [label] whether it shows or not, so the icon itself needs no description.
@@ -91,13 +91,13 @@ fun DockScope.FloatingDockItem(
         is SideDockScope -> Modifier
     }
     Box(modifier = modifier.then(scopeModifier)) {
-        // The pill and its ripple sit behind the item rather than clipping it, so an icon's badge can overhang
+        // The fill and its ripple sit behind the item rather than clipping it, so an icon's badge can overhang
         Spacer(
             modifier = Modifier
                 .matchParentSize()
-                .clip(KatariTheme.shapes.full)
+                .clip(KatariTheme.shapes.large)
                 .background(container)
-                .indication(interactionSource, framedRipple(focusRingShape = KatariTheme.shapes.full)),
+                .indication(interactionSource, framedRipple(focusRingShape = KatariTheme.shapes.large)),
         )
         val namedIcon = @Composable {
             Box {
@@ -145,7 +145,7 @@ fun DockScope.FloatingDockItem(
             }
         }
         if (menu != null) {
-            // The menu anchors to a box moved past the dock's padding, so it opens clear of the pill, not over its edge:
+            // The menu anchors to a box moved past the dock's padding, so it opens clear of the dock, not over its edge:
             // above a bottom dock, and beside a side dock from the item's top, flipping to end there when there's no room
             val menuOffset = DockPadding + DockMenuGap
             val anchor = when (this@FloatingDockItem) {
