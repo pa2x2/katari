@@ -50,7 +50,7 @@ data class StoryPalette(
     fun glow(color: Color, strength: Float): Color = color.copy(alpha = strength.coerceIn(0f, 1f))
 
     companion object {
-        /** The palette of the app theme's primary colour, for pages without a seed and what points to a story. */
+        /** The palette of the app theme's primary colour, for pages without a seed. */
         val App: StoryPalette
             @Composable
             get() {

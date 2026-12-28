@@ -13,8 +13,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Points to the year recap at the top of Statistics until it's opened, in the colours its pages take by default, with
- * Pon delighted at its start.
+ * Points to the year recap at the top of Statistics until it's opened, with Pon delighted at its start.
  */
 @Composable
 internal fun StatisticsYearRecapBanner(title: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
