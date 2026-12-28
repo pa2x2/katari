@@ -21,6 +21,9 @@ class StartupProfileGenerator {
     @get:Rule
     val failureScreen = FailureScreenRule()
 
+    @get:Rule
+    val noErrorDialogs = NoErrorDialogsRule()
+
     @Test
     fun generate() {
         // Startup opens the library, so it starts on a full one
