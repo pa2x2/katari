@@ -3,6 +3,7 @@ package app.katari.desktop.di
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.presence.FreedesktopScreenLock
 import app.katari.desktop.presence.ScreenLock
 import app.katari.desktop.profile.DesktopProfileStore
@@ -11,6 +12,7 @@ import app.katari.desktop.profile.NoLegacyProfilePreferenceKeys
 import app.katari.profiles.core.LegacyProfilePreferenceKeys
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.ui.ProfileUnlock
+import app.katari.ui.host.AppPresence
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -32,6 +34,9 @@ interface ProfileBindings {
 
     @Binds
     val DesktopProfileUnlock.profileUnlock: ProfileUnlock
+
+    @Binds
+    val DesktopAppPresence.appPresence: AppPresence
 
     companion object {
         // The screen lock starts a profile's "Lock when idle" clock, as the app going to the background does on Android

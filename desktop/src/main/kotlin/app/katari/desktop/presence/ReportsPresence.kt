@@ -11,7 +11,7 @@ import javax.swing.JFrame
 
 /** Tells [presence] whether the main [window] is minimized and whether [player] shows in a picture-in-picture window. */
 @Composable
-internal fun ReportsPresence(window: JFrame, player: WindowAnimePlayer, presence: AppPresence) {
+internal fun ReportsPresence(window: JFrame, player: WindowAnimePlayer, presence: DesktopAppPresence) {
     DisposableEffect(window) {
         val listener = WindowStateListener { event ->
             presence.mainWindowMinimized(event.newState and Frame.ICONIFIED != 0)

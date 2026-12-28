@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.katari.desktop.presence.AppPresence
 import app.katari.desktop.window.appHasFocus
+import app.katari.ui.host.AppPresence
 import kotlinx.coroutines.flow.firstOrNull
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

@@ -43,6 +43,9 @@ class HomeNavigationState internal constructor(
     /** Null until home is first shown. */
     var selectedTab by mutableStateOf<HomeScreenTabs?>(null)
 
+    /** The profile home picked [selectedTab] for; right after a switch, still the previous one. */
+    internal var selectedTabProfileId by mutableStateOf<Long?>(null)
+
     /** The tab the screen on top is to go to, or to act on when it already shows it. */
     var requestedTab by mutableStateOf<HomeScreenTabs?>(null)
 
@@ -57,6 +60,19 @@ class HomeNavigationState internal constructor(
         } else {
             navigator.items.asReversed().firstNotNullOfOrNull { it.shownTab() } ?: homeTab
         }
+
+    /**
+     * Whether the person is at [profileId]'s [tab] rather than at another tab or page. Null while a screen opened from
+     * one of them covers it, and until home has picked the profile's tab after a switch.
+     */
+    internal fun isAt(tab: HomeScreenTabs, profileId: Long?, navigator: Navigator): Boolean? {
+        val top = navigator.lastItem
+        return when {
+            !isPage(top) -> null
+            top is HomeScreen && selectedTabProfileId != profileId -> null
+            else -> top.shownTab() == tab
+        }
+    }
 
     /** Whether [tab] itself is on top, rather than under another screen. */
     internal fun isOpen(tab: HomeScreenTabs, navigator: Navigator): Boolean = when (tab) {

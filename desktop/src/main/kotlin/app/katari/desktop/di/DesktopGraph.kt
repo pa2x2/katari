@@ -18,7 +18,7 @@ import app.katari.desktop.extension.dialog.WindowExtensionDialogs
 import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.player.WindowAnimePlayer
-import app.katari.desktop.presence.AppPresence
+import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.profile.ProfileRelock
 import app.katari.desktop.security.signin.SignInPrompts
 import app.katari.desktop.security.signin.SystemSignIn
@@ -125,7 +125,7 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val appUpdateTrayNotification: AppUpdateTrayNotification
     val windowAnimePlayer: WindowAnimePlayer
     val profileRelock: ProfileRelock
-    val appPresence: AppPresence
+    val desktopAppPresence: DesktopAppPresence
     val signInPrompts: SignInPrompts
     val systemSignIn: SystemSignIn
 

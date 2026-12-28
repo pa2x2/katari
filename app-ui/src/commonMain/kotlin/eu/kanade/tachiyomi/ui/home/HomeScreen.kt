@@ -136,6 +136,7 @@ object HomeScreen : Screen() {
                 previousProfileId = currentProfileId
 
                 if (lastProfileId == null || currentProfileId == lastProfileId) {
+                    homeNavigation.selectedTabProfileId = currentProfileId
                     return@LaunchedEffect
                 }
 
@@ -152,6 +153,9 @@ object HomeScreen : Screen() {
                 if (tabNavigator.current::class != profileLaunchTab::class) {
                     tabNavigator.current = profileLaunchTab
                 }
+                // Together, so the tab being left is never taken for the new profile's
+                homeNavigation.selectedTab = profileLaunchTab.toHomeScreenTab()
+                homeNavigation.selectedTabProfileId = currentProfileId
             }
 
             // Reads the tab when it runs rather than when composed, so a switch's tab change above isn't recorded

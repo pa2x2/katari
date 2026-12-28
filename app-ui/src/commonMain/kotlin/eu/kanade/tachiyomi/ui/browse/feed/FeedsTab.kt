@@ -173,10 +173,11 @@ private fun Screen.FeedsScreen(
     val navigator = LocalNavigator.currentOrThrow
     val graph = LocalAppUiGraph.current
     val profileManager = remember { graph.profileManager }
-    val activeProfile by profileManager.activeProfile.collectAsState()
-    val activeProfileId = activeProfile?.id ?: profileManager.activeProfileId
     val viewModel = assistedMetroViewModel<FeedsViewModel, FeedsViewModel.Factory> { create(contentMode) }
     val state by viewModel.state.collectAsState()
+    // The profile whose feeds the state holds: right after a switch, those are still the previous profile's
+    val activeProfileId = state.profileId ?: profileManager.activeProfileId
+    ReportsFeedVisits(viewModel.visits, navigator, state.profileId)
     // Saved with the screen: on desktop the player opens over it as a screen of its own, and coming back from an episode
     // opened from the immersive feed returns to it.
     var feedViewMode by rememberSaveable { mutableStateOf(FeedViewMode.Regular) }
@@ -496,6 +497,7 @@ private fun Screen.FeedsTabContent(
                             source = items,
                             pages = feedPages(graph, activeFeed.id, activePreset, browseFeedService, items),
                             use = viewModel.use,
+                            visits = viewModel.visits.current,
                         )
                     }
                 val timelineState by timelineModel.state.collectAsState()

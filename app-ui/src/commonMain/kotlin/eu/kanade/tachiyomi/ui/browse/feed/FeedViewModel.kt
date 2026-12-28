@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -43,6 +45,8 @@ class FeedViewModel<T : Any> internal constructor(
     private val pages: FeedPages<T>,
     /** The tab's use, which holds back positions other devices move to while the person is using the feeds. */
     private val use: FeedUse,
+    /** The tab's visits ([FeedVisits.current]), each of which loads what is new. */
+    private val visits: StateFlow<Int?>,
     private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -101,6 +105,8 @@ class FeedViewModel<T : Any> internal constructor(
 
     init {
         viewModelScope.launch(workerDispatcher) {
+            // A feed can be composed without being visited, as its tab fades out
+            val _ = visits.filterNotNull().first()
             val stored = browseFeedService.feedStateSnapshot(feedId)
             val timeline = browseFeedService.timelineSnapshot(feedId).copy(newItems = stored.newItems)
             currentSavedAnchor = SourceFeedAnchor.fromItem(stored.position?.ref, stored.scrollOffset)
@@ -134,18 +140,29 @@ class FeedViewModel<T : Any> internal constructor(
                 }
             }
 
-            if (!followsElsewhere) {
-                launchLoad {
-                    if (filter.leavesOutAny) {
-                        normalizeTimeline()
-                    }
-
-                    // A chronological feed keeps the reader's place while new items arrive above it; any other feed
-                    // would lose it, so only an empty one loads unasked.
-                    if (chronological || state.value.itemRefs.isEmpty()) {
-                        refreshInternal(reportsNothingNew = false)
-                    }
+            var opening = true
+            visits.filterNotNull().collect {
+                val justOpened = opening
+                opening = false
+                val follows = if (justOpened) {
+                    followsElsewhere
+                } else {
+                    positionElsewhere.visitedAgain(browseFeedService.feedStateSnapshot(feedId), state.value.itemRefs)
                 }
+                if (follows) return@collect
+                // Waits for a load still under way from the visit before, such as older items on a slow source. In a job
+                // of its own, as a source can cancel its load.
+                launch {
+                    loadLock.withLock {
+                        if (justOpened && filter.leavesOutAny) normalizeTimeline()
+
+                        // A chronological feed keeps the reader's place while new items arrive above it; any other feed
+                        // would lose it, so only an empty one loads unasked.
+                        if (chronological || state.value.itemRefs.isEmpty()) {
+                            refreshInternal(reportsNothingNew = false)
+                        }
+                    }
+                }.join()
             }
         }
     }

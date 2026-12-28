@@ -96,7 +96,7 @@ private fun ConnectsWindow(
     }
     ReportsOpen(graph)
     ReportsForeground(window, graph)
-    ReportsPresence(window, graph.windowAnimePlayer, graph.appPresence)
+    ReportsPresence(window, graph.windowAnimePlayer, graph.desktopAppPresence)
     AnswerLaterLaunches(laterLaunches, graph.mainWindowVisibility, graph.homeDestinations)
     AnswerTrayRequests(graph.appTray, graph.mainWindowVisibility, graph.workCloseGuard, onQuit = onQuit)
     ReturnsFromTray(graph)
