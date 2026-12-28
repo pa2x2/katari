@@ -3,7 +3,7 @@ package app.katari.upgrade.migrations
 import app.katari.library.update.legacy.LegacyUpdateCategoriesConversion
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.library.service.LibraryPreferences
 
@@ -15,13 +15,14 @@ import tachiyomi.domain.library.service.LibraryPreferences
  * hiding chapters from excluded scanlators because they are always hidden.
  */
 class LibraryUpdateRulesMigration : Migration {
-    override val version: Float = 69f
+    override val name = "library_update_rules"
+    override val version = 69
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileDatabase = migrationContext.profileDatabase
-        val categoryRepository = migrationContext.categoryRepository
-        val rulesRepository = migrationContext.libraryUpdateRulesRepository
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileDatabase = graph.profileDatabase
+        val categoryRepository = graph.categoryRepository
+        val rulesRepository = graph.libraryUpdateRulesRepository
         val categoriesConversion = LegacyUpdateCategoriesConversion(categoryRepository, rulesRepository)
         val profileIds = profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
@@ -35,8 +36,6 @@ class LibraryUpdateRulesMigration : Migration {
             categoriesConversion.convert(profileId, store)
             store.getBoolean(LEGACY_HIDE_EXCLUDED_SCANLATORS).delete()
         }
-
-        return@withIOContext true
     }
 
     private companion object {

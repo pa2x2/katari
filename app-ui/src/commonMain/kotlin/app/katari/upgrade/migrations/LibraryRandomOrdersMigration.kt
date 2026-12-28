@@ -2,7 +2,7 @@ package app.katari.upgrade.migrations
 
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.library.random.LIBRARY_WIDE_RANDOM_ORDER
 import tachiyomi.domain.library.random.LibraryRandomOrder
@@ -15,25 +15,24 @@ import kotlin.time.Clock
  * from the old seed, so a library sorted by Random shows the same order after the update.
  */
 class LibraryRandomOrdersMigration : Migration {
-    override val version: Float = 115f
+    override val name = "library_random_orders"
+    override val version = 115
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
         val now = Clock.System.now().toEpochMilliseconds()
 
         profileIds.forEach { profileId ->
-            val store = migrationContext.profileStore.profileStore(profileId)
+            val store = graph.profileStore.profileStore(profileId)
             val oldSeed = store.getInt(OLD_SEED_KEY, 0)
             if (!oldSeed.isSet()) return@forEach
             val order = LibraryRandomOrder(oldSeed.get(), drawnAt = now)
             val scopes =
-                migrationContext.getCategories.awaitForProfile(profileId).map { it.id } + LIBRARY_WIDE_RANDOM_ORDER
+                graph.getCategories.awaitForProfile(profileId).map { it.id } + LIBRARY_WIDE_RANDOM_ORDER
             LibraryPreferences(store).randomOrders.set(LibraryRandomOrders(scopes.associateWith { order }))
             oldSeed.delete()
         }
-
-        return@withIOContext true
     }
 
     private companion object {

@@ -2,7 +2,7 @@ package app.katari.upgrade.migrations
 
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import eu.kanade.domain.source.model.SourceFeedAnchor
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.serialization.json.Json
@@ -15,16 +15,17 @@ import tachiyomi.core.common.util.lang.withIOContext
  * so a feed opens where it was left before the update. The feeds' loaded items stay where they are.
  */
 class FeedStatesMigration : Migration {
-    override val version: Float = 119f
+    override val name = "feed_states"
+    override val version = 119
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val repository = migrationContext.feedStateRepository
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val repository = graph.feedStateRepository
         val json = Json { ignoreUnknownKeys = true }
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
         profileIds.forEach { profileId ->
-            val store = migrationContext.profileStore.profileStore(profileId)
+            val store = graph.profileStore.profileStore(profileId)
             val preferences = SourcePreferences(store, json)
             val feedIds = preferences.savedFeeds.get().map { it.id }.toSet()
 
@@ -58,8 +59,6 @@ class FeedStatesMigration : Migration {
                 selected.delete()
             }
         }
-
-        return@withIOContext true
     }
 
     private companion object {

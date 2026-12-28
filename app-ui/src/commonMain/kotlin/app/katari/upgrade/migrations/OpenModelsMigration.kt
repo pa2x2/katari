@@ -3,7 +3,7 @@ package app.katari.upgrade.migrations
 import app.katari.profiles.core.ProfileConstants
 import app.katari.text.recognition.api.configuration.LegacyProviderIdConversion
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import kotlinx.coroutines.flow.first
 import tachiyomi.core.common.util.lang.withIOContext
 
@@ -13,19 +13,18 @@ import tachiyomi.core.common.util.lang.withIOContext
  * engine, which nothing reads any more, are deleted; the new ones download when next needed.
  */
 class OpenModelsMigration : Migration {
-    override val version: Float = 124f
+    override val name = "open_models"
+    override val version = 124
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
-        profileIds.forEach { LegacyProviderIdConversion.convert(migrationContext.profileStore.profileStore(it)) }
+        profileIds.forEach { LegacyProviderIdConversion.convert(graph.profileStore.profileStore(it)) }
 
-        val store = migrationContext.modelArtifactStore
+        val store = graph.modelArtifactStore
         store.observeStored().first()
             .map { it.descriptor.id }
             .filter { LegacyProviderIdConversion.isLegacy(it.value) }
             .forEach { store.delete(it) }
-
-        return@withIOContext true
     }
 }

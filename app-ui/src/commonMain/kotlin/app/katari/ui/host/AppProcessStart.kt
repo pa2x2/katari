@@ -5,13 +5,13 @@ import app.katari.telemetry.Telemetry
 import app.katari.telemetry.TelemetryHost
 import app.katari.ui.buildinfo.AppBuildType
 import app.katari.upgrade.Migrator
+import app.katari.upgrade.PendingMigrations
 import app.katari.upgrade.migrations.migrations
 import eu.kanade.tachiyomi.crash.CrashPresenter
 import eu.kanade.tachiyomi.crash.UncaughtCrashHandling
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import logcat.LogcatLogger
-import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import java.util.concurrent.Executor
 
@@ -82,24 +82,12 @@ object AppProcessStart {
     }
 
     /**
-     * Starts the migrations from the version the app last ran as to this one, in the background; the home screen waits
-     * for them. A first start runs only the migrations that always run, since there is nothing older to migrate.
+     * Starts the migrations this install has yet to run, in the background; the home screen waits for them. A first
+     * start runs only the migrations that always run, since there is nothing older to migrate.
      */
     @HostEntryPoint
     fun runAppUpgradeMigrations(graph: AppProcessGraph) {
-        val versionCode = graph.appBuild.versionCode
-        val preference = graph.preferenceStore.getInt(Preference.appStateKey("last_version_code"), 0)
-        logcat { "Migration from ${preference.get()} to $versionCode" }
-        Migrator.initialize(
-            old = preference.get(),
-            new = versionCode,
-            migrations = migrations,
-            graph = graph,
-            onMigrationComplete = {
-                logcat { "Updating last version to $versionCode" }
-                preference.set(versionCode)
-            },
-        )
+        Migrator.start(PendingMigrations(migrations, graph.appBuild.versionCode, graph.preferenceStore), graph)
     }
 
     /**
@@ -109,7 +97,7 @@ object AppProcessStart {
     @HostEntryPoint
     fun startSourceLanguageRecord(graph: AppProcessGraph) {
         Migrator.scope.launch {
-            val _ = Migrator.await()
+            Migrator.await()
             graph.sourceLanguageRecord.start(graph.appScope)
         }
     }
@@ -125,7 +113,7 @@ object AppProcessStart {
     @HostEntryPoint
     fun startSync(graph: AppProcessGraph) {
         Migrator.scope.launch {
-            val _ = Migrator.await()
+            Migrator.await()
             graph.syncCapture.resume()
             graph.restoreStamping.finishInterrupted()
             graph.syncTriggers.start()

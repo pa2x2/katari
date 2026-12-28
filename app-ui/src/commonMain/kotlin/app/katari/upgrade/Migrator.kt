@@ -1,44 +1,24 @@
 package app.katari.upgrade
 
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 object Migrator {
 
-    private var result: Deferred<Boolean>? = null
+    private var running: Job? = null
     val scope = CoroutineScope(Dispatchers.IO + Job())
 
-    fun initialize(
-        old: Int,
-        new: Int,
-        migrations: List<Migration>,
-        graph: MigrationGraph,
-        dryrun: Boolean = false,
-        onMigrationComplete: () -> Unit,
-    ) {
-        val migrationContext = MigrationContext(dryrun, old, graph)
-        val migrationJobFactory = MigrationJobFactory(migrationContext, scope)
-        val migrationStrategyFactory = MigrationStrategyFactory(migrationJobFactory, onMigrationComplete)
-        val strategy = migrationStrategyFactory.create(old, new)
-        result = strategy(migrations)
-    }
-
-    suspend fun await(): Boolean {
-        val result = result ?: CompletableDeferred(false)
-        return result.await()
-    }
-
-    fun release() {
-        result = null
-    }
-
     val isRunning: Boolean
-        get() = result?.isCompleted == false
+        get() = running?.isCompleted == false
 
-    suspend fun awaitAndRelease(): Boolean {
-        return await().also { release() }
+    fun start(pending: PendingMigrations, graph: MigrationGraph) {
+        if (pending.isEmpty) return
+        running = scope.launch { pending.run(graph) }
+    }
+
+    suspend fun await() {
+        running?.join()
     }
 }
