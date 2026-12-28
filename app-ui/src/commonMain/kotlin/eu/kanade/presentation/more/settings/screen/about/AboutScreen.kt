@@ -92,7 +92,7 @@ class AboutScreen : Screen() {
                 contentPadding = contentPadding,
             ) {
                 item {
-                    LogoHeader()
+                    LogoHeader(nightly = appBuild.isNightly)
                 }
 
                 rowGroupItems(versionRows) { it() }

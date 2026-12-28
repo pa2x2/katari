@@ -6,6 +6,7 @@
 
 - **Library:** The display mode *Shelf* stands titles on shelves as books, in your library, sources and feeds.
 - **Library:** *Open covers to show what's next*, once you turn it on, opens the cover of a library title you rest on with a mouse or keyboard.
+- **App:** A nightly has an icon of its own, with a moon around the logo.
 
 ### Changed
 

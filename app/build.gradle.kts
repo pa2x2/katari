@@ -4,6 +4,7 @@ import app.katari.gradle.getCurrentTime
 import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
+import app.katari.gradle.isNightlyVersion
 import app.katari.gradle.licences.GenerateLibmpvLicencesTask
 import app.katari.gradle.platformparity.exposeAndroidPlatformApiLibraries
 import app.katari.gradle.releasedAbis
@@ -123,6 +124,10 @@ android {
     sourceSets {
         getByName("preview").res.directories.add("src/debug/res")
         getByName("benchmark").res.directories.add("src/debug/res")
+        if (isNightlyVersion(checkNotNull(defaultConfig.versionName))) {
+            // The nightly launcher icon, in place of the drawables of the same names in main
+            releasedBuildTypes.forEach { getByName(it).res.directories.add("src/nightly/res") }
+        }
     }
 
     splits {
