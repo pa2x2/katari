@@ -45,6 +45,7 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
+        // Releases replace it with the number of commits up to theirs (release.yml).
         versionCode = 132
         versionName = "3.16.0"
 

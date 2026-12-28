@@ -3,6 +3,8 @@
 Work is merged into `upcoming`. Merging `upcoming` into `main` releases what is ready: the *Release* workflow builds each app
 whose version is new and has notes, and drafts a GitHub release for it. Nobody is offered a draft until you publish it.
 
+A bug that can't wait for the next such merge gets [a hotfix](#a-hotfix), built from the last release instead of `upcoming`.
+
 The Android app, the desktop app and the sync server have versions of their own, and one merge can release any of them:
 
 | | Version | Changelog | Tag |
@@ -14,7 +16,7 @@ The Android app, the desktop app and the sync server have versions of their own,
 ## A stable release
 
 1. **Raise the versions** on `upcoming`, for each of the three that has changes: the last number when it only fixes things, the
-   middle one otherwise. For Android, raise `versionCode` by one too, or the app refuses the update.
+   middle one otherwise. Leave `versionCode` as it is: the workflow counts the commits and builds the apps with that number.
 2. **Prepare the notes.** Most lines are already under `## [Unreleased]`, since each change brings its own.
    - With an agent: ask it to prepare the release. It checks the lines against every commit, writes the highlights and updates
      the website.
@@ -55,14 +57,81 @@ Publishing starts the rest by itself:
 
 Screenshots that changed arrive as a pull request against `assets`; merging it deploys the website once more.
 
+## A hotfix
+
+A hotfix is the next patch version of the newest stable release, without anything else `upcoming` has gained since. It can't
+change a database migration, a synced record or the sync protocol, because `upcoming` may already use the next number of these
+for something else. A fix that needs to is a stable release.
+
+With an agent: ask it for a hotfix of the bug. It prepares the branch and starts the release, and you try the draft and publish.
+
+1. **Create the branch** from the newest release, named `hotfix/` and the tag it will get:
+
+   ```shell
+   git switch -c hotfix/v3.17.1 v3.17.0
+   ```
+
+   Commit the fix, or take it over with `git cherry-pick <commit>` when `upcoming` has it already. Raise the version's last number,
+   and add the version's section to the changelog, between `## [Unreleased]` and the release before.
+
+   One branch can release both apps when the bug is in both: raise both versions, and name the branch after either tag. It must
+   contain the newest release of each.
+2. **Push it, and wait for the checks**, which all run for a hotfix: *Actions › Checks*.
+
+   ```shell
+   git push -u origin hotfix/v3.17.1
+   ```
+
+3. **Start the release:** *Actions › Release › Run workflow*, with the branch left at `main` and the tag `v3.17.1` as the hotfix.
+   Or from a terminal:
+
+   ```shell
+   gh workflow run release.yml -f hotfix=v3.17.1
+   ```
+
+   The run stops with the reason when something above is missing.
+4. **Try the draft.** If it still has a bug, commit to the branch and repeat steps 2 and 3. The new build replaces the draft.
+5. **Merge into `main`**, once the draft is no longer called "(incomplete)":
+
+   ```shell
+   git switch main
+   git pull
+   git merge --no-ff hotfix/v3.17.1
+   git push
+   ```
+
+   This starts *Release* again, which finds nothing left to release. The sync server's image is only built from a commit on `main`.
+6. **Publish the draft** as for [a stable release](#a-stable-release). Check first that it is still the build you tried, since
+   anyone with write access can change a draft. Both commands show the same commit:
+
+   ```shell
+   gh release view v3.17.1 --json targetCommitish --jq .targetCommitish
+   git rev-parse hotfix/v3.17.1
+   ```
+
+7. **Bring it to `upcoming`, and delete the branch**, the last also with the bin on GitHub's *Branches* page:
+
+   ```shell
+   git switch upcoming
+   git pull
+   git merge main
+   git push
+   git branch -d hotfix/v3.17.1
+   git push origin --delete hotfix/v3.17.1
+   ```
+
+   If `upcoming` already has a higher version, the merge stops at that line. Keep the higher one.
+
 ## When something goes wrong
 
 - **The run failed.** Start it again with *Re-run failed jobs*. If the code is at fault, fix it on `upcoming` and merge again. A
   draft called "(incomplete)" is filled by the next run.
+- **The run stops because a commit "doesn't contain" the newest release.** A hotfix was published and never merged into `main`.
+  Merge its tag into `main` and push.
 - **A draft has a bug.** Delete the draft first, with the bin on the Releases page or `gh release delete <tag>`: a finished draft
   counts as released, so the next run would skip that version. Then fix the bug on `upcoming` and merge again.
 - **A published release has a bug.** Its files can't be replaced, and its tag can't be used again even after deleting it. Release
-  the next patch version.
+  the next patch version, as [a hotfix](#a-hotfix) when `upcoming` isn't ready.
 - **Published notes are wrong.** Edit them on the Releases page, and the same words in the changelog.
 
 ## The extension SDK
