@@ -23,6 +23,7 @@ import app.katari.entry.interactions.book.document.reader.search.BookDocumentMat
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentMatchClearance
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShownTransitions
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.reader.BookReaderProgress
@@ -128,11 +129,13 @@ internal fun BookDocumentModeViewport(
         }
         val transitionDisplayMode = LocalBookDocumentChapterTransitionMode.current
         val singleTitle = LocalBookDocumentSingleTitleEnd.current != null
+        val shownTransitions = LocalBookDocumentShownTransitions.current
         val pageItems = remember(windowItems, transitionDisplayMode, loadStates, loadedSections, singleTitle) {
             windowItems.withoutResolvedBoundaries(
                 transitionDisplayMode,
                 loadedSections.keys,
                 singleTitle,
+                shownTransitions,
                 loadStates::get,
             )
         }

@@ -10,6 +10,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentChapterLoa
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.ShownEntryChildTransitions
 import app.katari.entry.interactions.viewer.arrival.chapterDownloadAction
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.ui.source.SourceFixer
@@ -34,6 +35,11 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 internal val LocalBookDocumentChapterTransitionMode = staticCompositionLocalOf {
     ChapterTransitionMode.ALWAYS
+}
+
+/** The boundaries whose card has been on screen, provided around the reader surface like the transition mode. */
+internal val LocalBookDocumentShownTransitions = staticCompositionLocalOf<ShownEntryChildTransitions<EntryChapter>> {
+    error("No shown transitions provided")
 }
 
 /** Titles of the reader's chapter groups, provided around the reader surface like the transition mode. */

@@ -15,7 +15,8 @@ enum class ChapterTransitionMode(
     ALWAYS(MR.strings.always),
 
     /**
-     * Chapter card only when the neighbor chapter is unloaded or a chapter gap exists.
+     * Chapter card only when the neighbor chapter is unloaded or a chapter gap exists. A card once on screen stays
+     * when the neighbor loads.
      */
     WHEN_NEEDED(MR.strings.chapter_transition_when_needed),
 

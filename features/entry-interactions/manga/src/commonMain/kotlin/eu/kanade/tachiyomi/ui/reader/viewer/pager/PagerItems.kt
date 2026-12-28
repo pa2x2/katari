@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import app.katari.entry.interactions.viewer.EntryChildTransition
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -27,7 +28,7 @@ internal class PagerItems(private val direction: PagerDirection, private val pai
     private var preprocessed: List<InsertPage> = emptyList()
 
     /**
-     * Groups [chapters] into slots. [forceTransition] keeps the transitions to loaded neighbours; they show anyway
+     * Groups [chapters] into slots. [keepsTransition] says which transitions to loaded neighbours stay; they show anyway
      * when chapters are missing between or the neighbour hasn't loaded. With [showsSpreads], pages pair up and wide
      * pages are not split. A [singleTitle] starts at its first page, as it never has a chapter before that to tell of.
      * Returns the inserted half to move to when the last page of the chapter was split, which the pager would
@@ -35,7 +36,7 @@ internal class PagerItems(private val direction: PagerDirection, private val pai
      */
     fun setChapters(
         chapters: ViewerChapters,
-        forceTransition: Boolean,
+        keepsTransition: (EntryChildTransition<ReaderChapter>) -> Boolean,
         showsSpreads: Boolean,
         singleTitle: Boolean,
     ): InsertPage? {
@@ -45,11 +46,16 @@ internal class PagerItems(private val direction: PagerDirection, private val pai
         val nextHasMissingChapters = calculateChapterGap(chapters.next, chapters.current) > 0
 
         newItems.addChapterPages(chapters.previous?.pages, showsSpreads)
+        val previousTransition = chapters.previousTransition()
         if (
             !singleTitle &&
-            (prevHasMissingChapters || forceTransition || chapters.previous?.state !is ReaderChapter.State.Loaded)
+            (
+                prevHasMissingChapters ||
+                    chapters.previous?.state !is ReaderChapter.State.Loaded ||
+                    keepsTransition(previousTransition)
+                )
         ) {
-            newItems.add(ReaderViewerItem.Transition(chapters.previousTransition()))
+            newItems.add(ReaderViewerItem.Transition(previousTransition))
         }
 
         var insertPageLastPage: InsertPage? = null
@@ -70,7 +76,11 @@ internal class PagerItems(private val direction: PagerDirection, private val pai
         currentChapter = chapters.current
 
         val nextTransition = chapters.nextTransition()
-        if (nextHasMissingChapters || forceTransition || chapters.next?.state !is ReaderChapter.State.Loaded) {
+        if (
+            nextHasMissingChapters ||
+            chapters.next?.state !is ReaderChapter.State.Loaded ||
+            keepsTransition(nextTransition)
+        ) {
             newItems.add(ReaderViewerItem.Transition(nextTransition))
         }
         newItems.addChapterPages(chapters.next?.pages, showsSpreads)

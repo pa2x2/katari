@@ -15,7 +15,6 @@ import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
-import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.viewer.EntryChildDirection
@@ -30,6 +29,7 @@ import eu.kanade.tachiyomi.ui.reader.model.automaticTransitionLoadDestination
 import eu.kanade.tachiyomi.ui.reader.model.pageInPlaceOf
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.keepsTransition
 import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyCommand
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageRequest
 import eu.kanade.tachiyomi.ui.reader.viewer.page.pageWebViewAction
@@ -151,17 +151,12 @@ internal class PagedViewer(
             viewModel.onShowsTwoPagesChanged(spreads)
         }
         val shownBefore = items.getOrNull(currentIndex)
-        val forceTransition = when (settings.chapterTransitionMode) {
-            ChapterTransitionMode.ALWAYS -> true
-            ChapterTransitionMode.WHEN_NEEDED -> shownBefore is ReaderViewerItem.Transition
-            // Hidden mode drops the transition slot as soon as the destination chapter is loaded, so the slot the
-            // reader is parked on turns into pages instead of waiting for another swipe
-            ChapterTransitionMode.HIDDEN -> false
-        }
+        if (shownBefore is ReaderViewerItem.Transition) controller.shownTransitions.add(shownBefore.transition)
+        val transitionMode = settings.chapterTransitionMode
         val insertedLastPage = pagerItems.setChapters(
             chapters,
-            forceTransition,
-            spreads,
+            keepsTransition = { transitionMode.keepsTransition(it, controller.shownTransitions) },
+            showsSpreads = spreads,
             singleTitle = singleTitle.title.value != null,
         )
         items = pagerItems.items
@@ -243,6 +238,7 @@ internal class PagedViewer(
     private fun onTransitionSelected(transition: EntryChildTransition<ReaderChapter>) {
         logcat { "onTransitionSelected: $transition" }
         controller.onMusicPageShown(null)
+        controller.shownTransitions.add(transition)
         controller.onTransitionReached(transition)
         val toChapter = ReaderViewerItem.Transition(transition).automaticTransitionLoadDestination()
         if (toChapter != null) {

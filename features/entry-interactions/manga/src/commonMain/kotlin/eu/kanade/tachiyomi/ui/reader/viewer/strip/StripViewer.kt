@@ -16,7 +16,6 @@ import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.strips.decodeUrgency
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
-import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.viewer.EntryChildDirection
@@ -29,6 +28,7 @@ import eu.kanade.tachiyomi.ui.reader.model.automaticTransitionLoadItemAtAnchor
 import eu.kanade.tachiyomi.ui.reader.model.pageInPlaceOf
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.keepsTransition
 import eu.kanade.tachiyomi.ui.reader.viewer.key
 import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyCommand
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageRequest
@@ -101,15 +101,13 @@ internal class StripViewer(
     internal fun onTextSurfacesChanged() = controller.onPageTextSurfacesChanged()
 
     override fun setChapters(chapters: ViewerChapters) {
-        val forceTransition = when (settings.chapterTransitionMode) {
-            ChapterTransitionMode.ALWAYS -> true
-            ChapterTransitionMode.WHEN_NEEDED -> currentItem is ReaderViewerItem.Transition
-            // Hidden mode drops the transition slot as soon as the destination chapter is loaded, so the slot the
-            // reader is parked on turns into pages instead of waiting for another scroll
-            ChapterTransitionMode.HIDDEN -> false
-        }
+        val transitionMode = settings.chapterTransitionMode
         val shownBefore = items
-        items = stripItems(chapters, forceTransition, singleTitle = singleTitle.title.value != null)
+        items = stripItems(
+            chapters,
+            keepsTransition = { transitionMode.keepsTransition(it, controller.shownTransitions) },
+            singleTitle = singleTitle.title.value != null,
+        )
         val onScreen = listState.layoutInfo.visibleItemsInfo
         // The strip keeps its place by the key of its first slot on screen
         if (onScreen.firstOrNull()?.let { itemWithKey(it.key) } != null) return
@@ -145,6 +143,9 @@ internal class StripViewer(
         // A layout of the slots as they were before they last changed, as when a chapter's pages were just put in
         // front, would read other slots at its positions; the layout of the new slots follows
         if (info.visibleItemsInfo.any { items.getOrNull(it.index)?.key != it.key }) return
+        info.visibleItemsInfo.forEach { slot ->
+            (items[slot.index] as? ReaderViewerItem.Transition)?.let { controller.shownTransitions.add(it.transition) }
+        }
         val top = items.getOrNull(info.visibleItemsInfo.first().index)
         if (top != topItem) {
             topItem = top
