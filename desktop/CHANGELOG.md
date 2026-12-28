@@ -1,5 +1,60 @@
 # Desktop Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Library:** The display mode *Shelf* stands titles on shelves as books, in your library, sources and feeds.
+- **Library:** *Open covers to show what's next*, once you turn it on, opens the cover of a library title you rest the mouse on or reach with the arrow keys.
+- **Entry page:** Films and shows have stills on their page, when their source offers them.
+- **App:** Enter takes what a message offers, such as *Undo*, and retries a chapter or episode that failed to load.
+
+### Changed
+
+- **Updates:** In *Upcoming*, the date stands beside what comes out that day, and stays in view while you scroll through it.
+- **History:** The date stands beside what you read or watched that day, and stays in view while you scroll through it.
+- **Feeds:** Chronological feeds check for new items each time you open *Feeds* or return to the app there, not only the first time.
+- **Entry page:** A chapter or episode with a title of its own shows its number in the line under it.
+- **Entry page:** A series' background art shows clear at the top of its page instead of blurred and faint.
+- **Entry page:** A title without background art has its cover printed in dots at the top of its page instead of blurred.
+- **Entry page:** The title is set in heavy type, smaller the longer it is.
+- **Entry page:** Comics offer a preview of their first pages unless you turned previews off.
+- **Comic reader:** *Progressive image loading*, which shows a page while it downloads, is on unless you turned it off.
+- **Book reader:** A book opens in the reading mode its source suggests until you pick one for it.
+- **Comic & Book readers:** *Click zones* is *Disabled* unless you picked a layout, so a click only shows the menu.
+- **Video player:** An episode counts as watched when its credits start, or shortly before its end when they aren't known, instead of at 90%.
+- **Video player:** *Find intro and credits times online* is on unless you turned it off, and sends series titles to AniList, Wikidata and TVmaze, and episode numbers to AniSkip, TheIntroDB and IntroDB.
+- **Video player:** *Seek preview* is on unless you turned it off.
+- **Statistics:** Recaps stack your top five titles as books in the colours of their covers.
+- **Settings:** *Enable extensions auto-update* is on unless you turned it off.
+- **Settings:** *Also compare descriptions and authors* is on unless you turned it off, so Katari finds more duplicates, and some that aren't.
+- **Appearance:** Tabs and the dock have rounded corners instead of fully round ends.
+- **Appearance:** Cards are lighter than the page in the light *Default* theme.
+- **App:** While something loads, a leaf turns into a book, a play button and a comic panel.
+
+### Improved
+
+- **Library:** A title whose cover is missing or doesn't load gets one drawn from its name.
+- **Updates:** The calendar in *Upcoming* shows the covers of what comes out each day.
+- **Entry page:** *Resume* fills with colour as far as you have read or watched what it opens.
+- **Entry page:** The page of a film or another single title shows its cover beside the title when it has background art.
+- **Entry page:** The chart in *Your activity* shows dates along its whole length.
+- **Statistics:** Recaps fill a wide window as an open book.
+- **Appearance:** Icon tiles, notices and the empty part of progress bars no longer have the colour of selected items.
+- **Appearance:** Errors and delete buttons are a clear red in the dark *Default*, *Strawberry Daiquiri* and *Yotsuba* themes.
+
+### Removed
+
+### Performance
+
+### Fixed
+
+- **Comic & Book readers:** With *Chapter transition* on *When needed*, the card between two chapters no longer disappears while you look at it.
+- **Downloads:** A chapter you retry no longer gets stuck in the queue while another source downloads.
+- **Browse:** Details you remove from a *Local source* title no longer stay on its page.
+- **Appearance:** The drawings of the display modes no longer blend into their background in some themes.
+- **Appearance:** The frame around a link you reach with the keyboard no longer covers its letters.
+
 ## [1.13.0] - 2026-12-27
 
 > Before updating: Syncing needs sync server 1.5.0, so update your server first, or this device stops syncing until you do.

@@ -1,7 +1,7 @@
 # The sync server's notes
 
 The server's audience is the people who run it: they pull its image, set its environment variables, keep its data
-volume, and manage accounts on its web page.
+volume, and manage accounts on its web page. The rules in [lines.md](lines.md) hold.
 
 ## Where its changes are
 

@@ -1,5 +1,21 @@
 # Sync Server Changelog
 
+## [Unreleased]
+
+### Added
+
+- The details of a book on the *Local source* page have a reading mode, as a comic's do.
+
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
 ## [1.6.0] - 2026-12-27
 
 ### Added

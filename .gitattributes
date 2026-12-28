@@ -1,6 +1,9 @@
 * text=auto
 * text eol=lf
 
+# Branches add their lines under the same headings, so a merge keeps the lines of both
+CHANGELOG.md merge=union
+
 # Windows forced line-endings
 /.idea/* text eol=crlf
 
