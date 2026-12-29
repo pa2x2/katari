@@ -66,6 +66,6 @@ class AndroidNetworkConnectivity(private val context: Context) : NetworkConnecti
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED),
         isMetered = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) != true,
-        countsAsWifi = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ?: false,
+        countsAsWifi = capabilities?.countsAsWifi ?: false,
     )
 }

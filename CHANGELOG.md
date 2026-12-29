@@ -31,6 +31,7 @@
 
 ### Fixed
 
+- **App:** Downloads, sync and library updates limited to Wi-Fi also run over a network cable, instead of waiting for Wi-Fi.
 - **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
 - **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
 - **Entry page:** A season no longer shows as new on a date that is still to come.
