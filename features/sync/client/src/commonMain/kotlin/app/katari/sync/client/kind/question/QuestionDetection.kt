@@ -113,6 +113,10 @@ internal class QuestionDetection(private val writes: LocalWrites) {
         if (edited > deletedAt) raiseProfileDeletion(uuid, deletedAt, edited)
     }
 
+    /** The person has this device sync the profile [uuid], which another one deleted at [deletedAt]. */
+    suspend fun profileSwitchedOn(uuid: String, deletedAt: HybridTimestamp) =
+        raiseProfileDeletion(uuid, deletedAt, edited = writes.newEdit())
+
     private suspend fun hasDeletedProfile(): Boolean =
         writes.database.sync_recordsQueries.hasDeleted(ProfileKind.name).awaitAsOne()
 

@@ -2253,6 +2253,7 @@
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
     <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
     <string name="delete_named_title">Delete “%1$s”?</string>
+    <string name="profiles_remove_here">Remove from this device</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads that another profile has too are kept.</string>
     <!-- The same while this device syncs -->
     <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads that another profile has too are kept.</string>

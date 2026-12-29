@@ -67,6 +67,5 @@ class WhatSyncsScreen : SearchableSettings() {
         super.Content()
         val model = metroViewModel<WhatSyncsViewModel>()
         SettingsAgainQuestion(model)
-        ProfileRemovalQuestion(model)
     }
 }

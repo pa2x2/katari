@@ -121,8 +121,8 @@ private fun settingsGroup(choices: ChoiceSet, actions: WhatSyncsActions) = Prefe
 )
 
 /**
- * This device's profiles and the account's that aren't here. The default profile always syncs; an account profile
- * switched off leaves this device, and one made on another device may wait to be added.
+ * This device's profiles and the account's that aren't here. The default profile always syncs, and one made on another
+ * device may wait to be added.
  */
 @Composable
 private fun profilesGroup(
@@ -137,9 +137,11 @@ private fun profilesGroup(
                 profile.isDefault && onlyOneHere -> MR.strings.sync_profile_only_one
                 profile.isDefault -> MR.strings.sync_profile_default
                 profile.state == ProfileSyncState.ASKING -> MR.strings.sync_profile_asking
-                profile.state == ProfileSyncState.OFF && profile.isHere -> MR.strings.only_on_this_device
-                profile.state == ProfileSyncState.OFF -> MR.strings.sync_profile_not_here
-                else -> MR.strings.sync_choice_synced
+                profile.state == ProfileSyncState.ARRIVING -> MR.strings.sync_status_syncing
+                profile.state == ProfileSyncState.SYNCED -> MR.strings.sync_choice_synced
+                profile.isHere && profile.inAccount -> MR.strings.sync_choice_off
+                profile.isHere -> MR.strings.only_on_this_device
+                else -> MR.strings.sync_profile_not_here
             },
         )
         Preference.PreferenceItem.CustomPreference(title = profile.name) {
@@ -147,7 +149,7 @@ private fun profilesGroup(
                 title = profile.name,
                 subtitle = subtitle,
                 leading = { ProfileAvatar(colorSeed = profile.colorSeed, size = AvatarSize.Row) },
-                checked = profile.state == ProfileSyncState.SYNCED,
+                checked = profile.state.syncs,
                 enabled = !profile.isDefault,
                 onCheckedChanged = { actions.syncProfile(profile, it) },
             )

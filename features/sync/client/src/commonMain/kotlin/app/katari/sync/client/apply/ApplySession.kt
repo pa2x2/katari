@@ -10,6 +10,7 @@ import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
+import app.katari.sync.client.kind.profile.accountProfile
 import app.katari.sync.client.kind.question.QuestionDetection
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
@@ -575,25 +576,44 @@ internal class ApplySession(
     }
 
     /**
-     * Removes the account profile [uuid], which this device stopped syncing, from this device as deleting it here
-     * does, but with no deletion to push: the rows go inside this write, whose capture is dropped, and the profile's
-     * records stay, let go of their rows, so [restoreProfile] can write them again.
+     * Removes the profile [uuid], which this device stopped syncing, from this device as deleting it here does, but
+     * with no deletion to push: the rows go inside this write, whose capture is dropped, and the profile's records
+     * stay, let go of their rows, so [takeInProfile] can write them again. One the account doesn't have stays, as it
+     * would be gone for good.
      */
     suspend fun removeProfile(uuid: String) {
         val profileId = database.sync_applyQueries.profileId(uuid).awaitAsOneOrNull() ?: return
+        if (database.accountProfile(uuid) == null) return
         check(profileId != activeProfileId) { "The open profile can't leave this device" }
         forEachRecordOf(uuid) { key, _ -> database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key) }
         database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
         profileDeletion.delete(profileId)
     }
 
-    /** Takes in the records of the profile [uuid] the person said comes here ([OffParts.admit]). */
-    fun admitProfile(uuid: String) = parts.admit(uuid)
+    /**
+     * Takes in what the account has of the profile [uuid], which this device syncs from now on: one that stayed here
+     * merges with it as any records do, and one that was taken off this device ([removeProfile]) is written again from
+     * the records it left, as is any profile when [whole]. One that was deleted on another device meanwhile is asked
+     * about, rather than deleted here by being switched on.
+     */
+    suspend fun takeInProfile(uuid: String, whole: Boolean) {
+        val key = ProfileKind.key(uuid)
+        val isHere = database.sync_applyQueries.profileId(uuid).awaitAsOneOrNull() != null
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+        parts.admit(uuid)
+        if (isHere) heldDeletion(key)?.let { questions.profileSwitchedOn(uuid, it.deletedAt) }
+        followChoices()
+        if (stored != null && (whole || !isHere)) {
+            reapply(key)
+            forEachRecordOf(uuid) { recordKey, deleted -> if (!deleted) reapply(recordKey) }
+        }
+    }
 
-    /** Writes every record of the profile [uuid] here again, once this device syncs the profile. */
-    suspend fun restoreProfile(uuid: String) {
-        reapply(ProfileKind.key(uuid))
-        forEachRecordOf(uuid) { key, deleted -> if (!deleted) reapply(key) }
+    /** The deletion of the record [key] that arrived while this device didn't sync its part of the account. */
+    private suspend fun heldDeletion(key: String): Tombstone? {
+        val held = database.sync_pendingQueries.get(key).awaitAsOneOrNull() ?: return null
+        val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record).record
+        return (RecordState.of(record.deleted, record.payload) as? RecordState.Deleted)?.tombstone
     }
 
     /**

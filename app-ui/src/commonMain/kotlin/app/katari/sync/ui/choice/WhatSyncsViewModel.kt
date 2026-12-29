@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.lang.launchUI
 
 /**
  * What syncs and its area pages: this device's choices as they change, and changing them. A choice made here goes
@@ -54,10 +53,6 @@ class WhatSyncsViewModel(
     /** Settings being turned back on that wait for the person to say whose values they keep. */
     internal val asking: StateFlow<SettingsAgain?>
         field = MutableStateFlow<SettingsAgain?>(null)
-
-    /** The account profile being switched off, which waits for the person to confirm it leaves this device. */
-    val removingProfile: StateFlow<ProfileSync?>
-        field = MutableStateFlow<ProfileSync?>(null)
 
     fun syncData(group: DataGroup, on: Boolean) {
         appScope.launchIO { changes.syncData(group, on) }
@@ -96,32 +91,7 @@ class WhatSyncsViewModel(
         is SettingsAgain.Menu -> changes.syncMenu(again.menu, on, keep)
     }
 
-    /** Turns syncing [profile] on, or off, first asking when that takes it off this device. */
     fun syncProfile(profile: ProfileSync, on: Boolean) {
-        appScope.launchIO {
-            if (!on && profile.isHere && changes.leavesThisDevice(profile.uuid)) {
-                removingProfile.value = profile
-            } else {
-                changes.syncProfile(profile.uuid, on)
-            }
-        }
-    }
-
-    /**
-     * Takes the profile being switched off off this device, once [switchAway] moved to another profile where it is
-     * the open one; nothing changes when the switch didn't happen. The switch may close this screen, so the removal
-     * doesn't depend on it staying open.
-     */
-    fun removeProfile(switchAway: (suspend () -> Boolean)?) {
-        val profile = removingProfile.value ?: return
-        removingProfile.value = null
-        appScope.launchUI {
-            if (switchAway != null && !switchAway()) return@launchUI
-            changes.syncProfile(profile.uuid, on = false)
-        }
-    }
-
-    fun dismissProfileRemoval() {
-        removingProfile.value = null
+        appScope.launchIO { changes.syncProfile(profile.uuid, on) }
     }
 }

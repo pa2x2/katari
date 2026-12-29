@@ -71,6 +71,7 @@ import app.katari.sync.client.message.MessageHandlers
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
 import app.katari.sync.client.part.DeviceChoices
+import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.part.SyncChoiceChanges
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.record.UngroupedRecords
@@ -190,6 +191,7 @@ internal class SyncingTestDevice(
     private val messageOutbox = MessageOutbox(local.handler)
 
     private val messageInbox = MessageInbox(connection, messageHandlers)
+    val profileArrivals = ProfileArrivals(local.handler, preferences, local.writing)
     val runs = SyncRuns(
         SyncPass(
             connection, clients, network, preferences, firstSync, resync,
@@ -221,6 +223,7 @@ internal class SyncingTestDevice(
             changeRule,
             fileRule,
             deviceChoices,
+            profileArrivals,
             directory,
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
@@ -239,6 +242,7 @@ internal class SyncingTestDevice(
         runs,
         local.fileCapture,
         existingRows,
+        profileArrivals,
     )
 
     val folders get() = local.titleFolders

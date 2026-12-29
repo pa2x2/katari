@@ -8,16 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.ChoiceRow
-import app.katari.profiles.core.Profile
-import app.katari.profiles.ui.switcher.profileSwitchAway
 import app.katari.sync.client.firstsync.SettingsWinner
-import app.katari.sync.client.part.ProfileSync
-import app.katari.sync.ui.guide.SyncGuide
-import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -44,30 +38,6 @@ internal fun SettingsAgainDialog(
     }
 }
 
-/**
- * Confirms that [profile] leaves this device, staying in the account; where it is the open profile, Katari moves to
- * [switchTo] first.
- */
-@Composable
-internal fun RemoveProfileDialog(
-    profile: ProfileSync,
-    switchTo: Profile?,
-    onConfirm: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    val text = stringResource(MR.strings.sync_profile_remove_text, profile.name)
-    val openGuide = rememberOpenSyncGuide()
-    ConfirmDialog(
-        title = stringResource(MR.strings.sync_profile_remove_title, profile.name),
-        text = switchTo?.let { "$text ${stringResource(MR.strings.sync_profile_remove_open, it.name)}" } ?: text,
-        confirmLabel = stringResource(MR.strings.action_remove),
-        destructive = true,
-        onConfirm = onConfirm,
-        onDismissRequest = onDismissRequest,
-        learnMore = { openGuide("${SyncGuide.SYNC}#what-syncs") },
-    )
-}
-
 /** Asks whose values settings turned back on keep, while the model waits for the answer. */
 @Composable
 internal fun SettingsAgainQuestion(model: WhatSyncsViewModel) {
@@ -75,21 +45,4 @@ internal fun SettingsAgainQuestion(model: WhatSyncsViewModel) {
     again?.let {
         SettingsAgainDialog(again = it, onAnswer = model::answer, onDismissRequest = model::dismissQuestion)
     }
-}
-
-/**
- * Confirms that a profile switched off leaves this device. Where it is the open profile, Katari switches to the default
- * profile, which every device syncs, before it goes.
- */
-@Composable
-internal fun ProfileRemovalQuestion(model: WhatSyncsViewModel) {
-    val profile by model.removingProfile.collectAsState()
-    val removing = profile ?: return
-    val switchAway = profileSwitchAway(removing.uuid)
-    RemoveProfileDialog(
-        profile = removing,
-        switchTo = switchAway?.to,
-        onConfirm = { model.removeProfile(switchAway?.switch) },
-        onDismissRequest = model::dismissProfileRemoval,
-    )
 }

@@ -19,6 +19,7 @@ import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.DeviceChoices
+import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.record.PendingChanges
@@ -117,6 +118,7 @@ class SyncPass(
     private val changeRule: ChangeTransferRule,
     private val fileRule: FileTransferRule,
     private val deviceChoices: DeviceChoices,
+    private val profileArrivals: ProfileArrivals,
     private val devices: DeviceDirectory,
     // Taken after the first run that synced: a listener may send messages, and sending needs the runs that need this
     private val syncedListeners: Lazy<Set<SyncedListener>>,
@@ -465,12 +467,14 @@ class SyncPass(
     private suspend fun hasChanges(): Boolean = pending.count() > 0 || messageOutbox.count() > 0
 
     /**
-     * Turns the settings and files heard and the outbox into changes ready to send, and takes in what the account holds
-     * of local titles that got rows here ([LocalTitleRows]), which only reads and writes the local database. Only a
+     * Goes on with profiles switched on that aren't all here ([ProfileArrivals]), turns the settings and files heard and
+     * the outbox into changes ready to send, and takes in what the account holds of local titles that got rows here
+     * ([LocalTitleRows]), which only reads and writes the local database. Only a
      * ready device does: one still in its first sync keeps its edits in the outbox until its profiles are paired with
      * the account's, which can change the keys they are recorded under (D066).
      */
     private suspend fun record() {
+        profileArrivals.finish()
         settings.flush()
         fileCapture.flush()
         drainAll()

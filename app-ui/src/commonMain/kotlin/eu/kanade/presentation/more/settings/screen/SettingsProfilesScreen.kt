@@ -19,7 +19,6 @@ import app.katari.profiles.ui.management.ProfileManagementDialog
 import app.katari.profiles.ui.management.ProfileManagementDialogs
 import app.katari.profiles.ui.management.profileListPreferences
 import app.katari.sync.client.status.SyncStatus
-import app.katari.sync.ui.choice.ProfileRemovalQuestion
 import app.katari.sync.ui.choice.WhatSyncsViewModel
 import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.ui.di.LocalAppUiGraph
@@ -113,9 +112,7 @@ class SettingsProfilesScreen : SearchableSettings() {
             dialog = dialog,
             profiles = profiles,
             profileManager = profileManager,
-            syncLinked = syncLinked,
             onDismissRequest = { dialog = null },
         )
-        ProfileRemovalQuestion(syncModel)
     }
 }

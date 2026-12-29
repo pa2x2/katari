@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
+import app.katari.sync.client.part.SyncChoiceChanges
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -17,18 +18,19 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 
 /**
- * Archives and deletes profiles, first leaving the profile through `switchAway` where it is the open one; nothing
+ * Archives and removes profiles, first leaving the profile through `switchAway` where it is the open one; nothing
  * changes when that didn't happen. Leaving a profile can start the screen again, and a large library takes a while to
- * delete, so both run in the app's scope.
+ * remove, so both run in the app's scope.
  */
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class)
 class ProfileLeavingViewModel(
     private val profileManager: ProfileManager,
+    private val syncChoices: SyncChoiceChanges,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
-    val deleting: StateFlow<Boolean>
+    val removing: StateFlow<Boolean>
         field = MutableStateFlow(false)
 
     fun archive(profile: Profile, switchAway: (suspend () -> Boolean)?) {
@@ -39,20 +41,29 @@ class ProfileLeavingViewModel(
     }
 
     /** [onFinished] hears of a failure, which leaves the profile whole. */
-    fun delete(profile: Profile, switchAway: (suspend () -> Boolean)?, onFinished: (failed: Boolean) -> Unit) {
-        if (deleting.value) return
-        deleting.value = true
+    fun delete(profile: Profile, switchAway: (suspend () -> Boolean)?, onFinished: (failed: Boolean) -> Unit) =
+        remove(switchAway, onFinished) { profileManager.permanentlyDeleteProfile(profile.id) }
+
+    /** Takes [profile] off this device, leaving it in the account; [onFinished] as for [delete]. */
+    fun removeHere(profile: Profile, switchAway: (suspend () -> Boolean)?, onFinished: (failed: Boolean) -> Unit) =
+        remove(switchAway, onFinished) { syncChoices.removeProfileHere(profile.uuid) }
+
+    private fun remove(
+        switchAway: (suspend () -> Boolean)?,
+        onFinished: (failed: Boolean) -> Unit,
+        removal: suspend () -> Unit,
+    ) {
+        if (removing.value) return
+        removing.value = true
         appScope.launchUI {
             val failed = try {
-                if (switchAway == null || switchAway()) {
-                    withIOContext { profileManager.permanentlyDeleteProfile(profile.id) }
-                }
+                if (switchAway == null || switchAway()) withIOContext { removal() }
                 false
             } catch (e: Exception) {
-                logcat(LogPriority.ERROR, e) { "Failed to delete a profile" }
+                logcat(LogPriority.ERROR, e) { "Failed to remove a profile" }
                 true
             } finally {
-                deleting.value = false
+                removing.value = false
             }
             onFinished(failed)
         }
