@@ -20,6 +20,13 @@ import Topic from "../../guide/Topic.astro";
       <strong>Library and reading progress</strong> always syncs.
     </p>
 
+    <Topic id="turn-on-again" title="Turn something on again">
+      <p>
+        What you changed here and on your other devices meanwhile is combined. What you removed here comes back, since your account still
+        has it.
+      </p>
+    </Topic>
+
     <Topic id="logins" title="Sign-ins and passwords">
       <p>
         Sign-ins, API keys, cookies and the app lock never sync. A login that an extension keeps in its own settings does. To keep those
@@ -98,7 +105,8 @@ import Topic from "../../guide/Topic.astro";
         <strong>Remove from this device</strong>. The profile stays in your account and on your other devices.
       </p>
       <p>
-        To bring it back, turn it on under <Path>Settings › Sync › What syncs</Path>. Changes made here that hadn't synced come back with it.
+        If the server doesn't have all the changes made here, Katari says so before you confirm. They stay on this device, and come back when
+        you turn the profile on again under <Path>Settings › Sync › What syncs</Path>.
       </p>
     </Topic>
 

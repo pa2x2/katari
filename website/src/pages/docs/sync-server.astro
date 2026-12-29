@@ -331,10 +331,12 @@ docker run --rm -v katari-sync:/data alpine ls /data/backups`}
           />
         </li>
         <li>
-          Put the copy in place, with its name from the list:
+          Remove what the newer version was still writing, then put the copy in place, with its name from the list:
           <Snippet
             lang="shell"
-            code={`docker run --rm --user 1000:1000 -v katari-sync:/data alpine \\
+            code={`docker run --rm -v katari-sync:/data alpine \\
+  rm -f /data/katari-sync.db-wal /data/katari-sync.db-shm
+docker run --rm --user 1000:1000 -v katari-sync:/data alpine \\
   cp /data/backups/katari-sync-schema-6-20261201T120000Z.db /data/katari-sync.db`}
           />
         </li>
@@ -357,8 +359,8 @@ docker run --rm -v katari-sync:/data -v "$PWD":/backup alpine \\
 docker start katari-sync`}
     />
     <p>
-      Devices keep their own full copies, so a lost server costs no one their library. A backup saves the accounts, and the backups
-      devices keep there.
+      Devices keep their own copies, so a lost server costs no one their library. A backup saves the accounts, the backups devices keep
+      there, and files that are on no device any more.
     </p>
 
     <Topic id="restore-server" title="Restore it on a new machine">
