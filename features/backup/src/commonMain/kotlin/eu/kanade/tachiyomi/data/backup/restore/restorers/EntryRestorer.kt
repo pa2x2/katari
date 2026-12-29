@@ -272,6 +272,7 @@ class EntryRestorer(
                     segments = session.segments.map { segment ->
                         HistoryActivitySegmentSnapshot(
                             chapterId = segment.chapterUrl?.let(chapterIdsByUrl::get),
+                            chapterUrl = segment.chapterUrl?.takeIf { chapterIdsByUrl[it] == null },
                             localDate = segment.localDate,
                             timeZoneId = segment.timeZoneId,
                             startedAtEpochMillis = segment.startedAt,
@@ -288,6 +289,7 @@ class EntryRestorer(
                 HistoryCompletionSnapshot(
                     eventId = completion.eventId,
                     chapterId = completion.chapterUrl?.let(chapterIdsByUrl::get),
+                    chapterUrl = completion.chapterUrl?.takeIf { chapterIdsByUrl[it] == null },
                     sessionId = completion.sessionId,
                     occurredAtEpochMillis = completion.occurredAt,
                     localDate = completion.localDate,

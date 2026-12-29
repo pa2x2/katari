@@ -39,9 +39,11 @@ class HistoryActivityBackupRepositoryImpl(
                     startedAt,
                     endedAt,
                     duration,
+                    chapterUrl,
                 ->
                 sessionId to HistoryActivitySegmentSnapshot(
                     chapterId = chapterId,
+                    chapterUrl = chapterUrl,
                     localDate = localDate,
                     timeZoneId = timeZoneId,
                     startedAtEpochMillis = startedAt,
@@ -79,10 +81,12 @@ class HistoryActivityBackupRepositoryImpl(
                     localDate,
                     timeZoneId,
                     cause,
+                    chapterUrl,
                 ->
                 entryId to HistoryCompletionSnapshot(
                     eventId = eventId,
                     chapterId = chapterId,
+                    chapterUrl = chapterUrl,
                     sessionId = sessionId,
                     occurredAtEpochMillis = occurredAt,
                     localDate = localDate,
@@ -129,6 +133,7 @@ class HistoryActivityBackupRepositoryImpl(
                     activityQueries.restoreActivitySegment(
                         sessionId = sessionId,
                         chapterId = segment.chapterId,
+                        chapterUrl = segment.chapterUrl,
                         localDate = segment.localDate,
                         timeZoneId = segment.timeZoneId,
                         startedAt = segment.startedAtEpochMillis,
@@ -138,6 +143,7 @@ class HistoryActivityBackupRepositoryImpl(
                     activityQueries.insertActivitySegmentIfAbsent(
                         sessionId = sessionId,
                         chapterId = segment.chapterId,
+                        chapterUrl = segment.chapterUrl,
                         localDate = segment.localDate,
                         timeZoneId = segment.timeZoneId,
                         startedAt = segment.startedAtEpochMillis,
@@ -153,6 +159,7 @@ class HistoryActivityBackupRepositoryImpl(
                     ),
                     entryId = entryId,
                     chapterId = completion.chapterId,
+                    chapterUrl = completion.chapterUrl,
                     sessionId = completion.sessionId?.let(restoredSessionIds::get),
                     occurredAt = completion.occurredAtEpochMillis,
                     localDate = completion.localDate,

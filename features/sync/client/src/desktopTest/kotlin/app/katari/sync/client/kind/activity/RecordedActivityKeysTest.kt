@@ -55,13 +55,7 @@ class RecordedActivityKeysTest {
                     b.sync() shouldBe SyncOutcome.SYNCED
 
                     // Syncing again starts over with no records, naming the entry the activity moved to
-                    b.account.stopSyncing() shouldBe AccountCall.Done(Unit)
-                    b.account.startSyncing() shouldBe AccountCall.Done(true)
-                    val proposal = b.account.firstSyncProposal()
-                        .shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
-                    b.account.answerFirstSync(
-                        proposal.map { ProfileChoice(it.profileId, it.pairedWith?.uuid, SettingsWinner.ACCOUNT) },
-                    )
+                    b.syncAgain()
                     b.sync() shouldBe SyncOutcome.SYNCED
                     a.sync() shouldBe SyncOutcome.SYNCED
                     b.sync() shouldBe SyncOutcome.SYNCED
@@ -78,6 +72,42 @@ class RecordedActivityKeysTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `syncing again counts the reading of a chapter the source dropped once`(): Unit = runBlocking {
+        TestSyncServer(directory).use { server ->
+            val account = server.account("reader")
+            SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                    a.sql(*READ_ENTRY)
+                    a.join(server, account)
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.join(server, account)
+                    b.sync() shouldBe SyncOutcome.SYNCED
+
+                    b.sql("DELETE FROM chapters")
+                    b.syncAgain()
+                    b.sync() shouldBe SyncOutcome.SYNCED
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.sync() shouldBe SyncOutcome.SYNCED
+
+                    listOf(a, b).forEach { device ->
+                        device.local.rows("SELECT duration FROM activity_segments") shouldBe listOf("300")
+                        device.local.rows("SELECT event_id FROM activity_completion_events").size shouldBe 1
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun SyncingTestDevice.syncAgain() {
+        account.stopSyncing() shouldBe AccountCall.Done(Unit)
+        account.startSyncing() shouldBe AccountCall.Done(true)
+        val proposal = account.firstSyncProposal().shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
+        account.answerFirstSync(
+            proposal.map { ProfileChoice(it.profileId, it.pairedWith?.uuid, SettingsWinner.ACCOUNT) },
+        )
     }
 
     /** [a] reads an entry, then migrates it, which takes the session and the completion to the new entry on both. */
@@ -102,6 +132,12 @@ class RecordedActivityKeysTest {
             """
             INSERT INTO activity_sessions(session_id, entry_id, started_at, ended_at, duration)
             VALUES ('session', 1, 700, 1000, 300)
+            """,
+            """
+            INSERT INTO activity_segments(
+                session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration
+            )
+            VALUES ('session', 10, '2026-12-01', 'Europe/Warsaw', 700, 1000, 300)
             """,
             """
             INSERT INTO activity_completion_events(

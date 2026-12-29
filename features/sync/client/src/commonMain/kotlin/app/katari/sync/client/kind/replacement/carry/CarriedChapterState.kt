@@ -136,6 +136,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             previousPreviewShape = null,
             previousAvailability = null,
             renamedFrom = null,
+            moves = 0,
         )
     }
 

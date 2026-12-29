@@ -30,6 +30,11 @@ data class ActivitySegmentPayload(
     @ProtoNumber(5) val startedAt: Long,
     @ProtoNumber(6) val endedAt: Long,
     @ProtoNumber(7) val duration: Long,
+    /**
+     * The URL of the chapter [chapterKey] names, from a device whose source no longer lists it: the account may hold no
+     * record of the chapter, and the time counts without one.
+     */
+    @ProtoNumber(8) val chapterUrl: String? = null,
 )
 
 /** A chapter finished, by reading to its end or by marking it. */
@@ -44,4 +49,6 @@ data class ActivityCompletionPayload(
     @ProtoNumber(6) val timeZoneId: String,
     /** `consumption` or `manual`. */
     @ProtoNumber(7) val cause: String,
+    /** As [ActivitySegmentPayload.chapterUrl]. */
+    @ProtoNumber(8) val chapterUrl: String? = null,
 )

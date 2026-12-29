@@ -14,6 +14,7 @@ import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.capture.CaptureTrigger.Owner
 import app.katari.sync.client.capture.CaptureTrigger.Rows
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.merge.RowPlace
 import app.katari.sync.client.merge.fieldOfNewer
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.LocalRead
@@ -22,6 +23,8 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.ChapterRow
+import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.RecordKeys
 import app.katari.sync.records.payload.Stamped
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.entry.model.ChapterNumber
@@ -126,9 +129,26 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 previousPreviewShape = before?.previewShape,
                 previousAvailability = before?.availability,
                 renamedFrom = previous?.renamedFrom ?: renamed?.payload?.url,
+                moves = maxOf(previous?.moves ?: 0, renamed?.payload?.moves?.plus(1) ?: 0),
             )
             if (isLocal) payload.ofLocalSource(row, before) else payload
         }
+    }
+
+    /**
+     * A chapter the source dropped and lists again, or whose entry was removed as cache and is back, has a new row
+     * nobody marked, while its record keeps the marks of the one before: the row takes them.
+     */
+    override suspend fun rejoin(reads: LocalReads, ref: LocalRef) {
+        val records = reads.database.sync_recordsQueries
+        val key = key(reads, ref) ?: return
+        val record = records.getByKey(key).awaitAsOneOrNull() ?: return
+        if (record.deleted || record.local_ref == null || record.local_ref == ref.json) return
+        if (records.getByLocalRef(name, ref.json).awaitAsOneOrNull() != null) return
+        val held = decode(record.payload)
+        val queries = reads.database.sync_applyQueries
+        queries.addChapterMarks(read = held.read.value, bookmark = held.bookmark.value, chapterId = ref.long(0))
+        if (held.isMarkedRead) queries.markChapterRead(ref.long(0))
     }
 
     /**
@@ -165,6 +185,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         previousPreviewShape: ChapterPreviewShape?,
         previousAvailability: ChapterAvailability?,
         renamedFrom: String?,
+        moves: Int,
     ) = ChapterPayload(
         entryKey = entryKey,
         url = row.url,
@@ -194,6 +215,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             )
         },
         renamedFrom = renamedFrom,
+        moves = moves,
         hasMusic = if (row.placeholder_details) previousHasMusic else row.has_music,
         scanlators = ChapterScanlators(row.scanlators),
         previewShape = if (row.placeholder_details) {
@@ -245,17 +267,33 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 ?: local.numberText
                 ?: incoming.numberText,
             language = fieldOfNewer(serializer, local, incoming) { it.language } ?: local.language ?: incoming.language,
+            moves = maxOf(local.moves, incoming.moves),
         )
     }
 
     // Marks made at the chapter's old URL by a device that hadn't heard of the move yet are marks at the new one
     override val moveInto: ((ChapterPayload, ChapterPayload) -> ChapterPayload) = { edits, replacement ->
-        edits.copy(entryKey = replacement.entryKey, url = replacement.url, renamedFrom = replacement.renamedFrom)
+        edits.copy(
+            entryKey = replacement.entryKey,
+            url = replacement.url,
+            renamedFrom = replacement.renamedFrom,
+            moves = replacement.moves,
+        )
     }
 
-    // A refresh that moved the chapter back names the URL it moved it from
-    override fun editedBeforeHeardOfMove(payload: ChapterPayload, replacement: ChapterPayload) =
-        payload.renamedFrom != replacement.url
+    override fun editedAt(payload: ChapterPayload, at: HybridTimestamp) = if (payload.read.at > payload.bookmark.at) {
+        payload.copy(
+            read = payload.read.copy(at = at),
+            markedReadAt = at.takeIf { payload.isMarkedRead },
+        )
+    } else {
+        payload.copy(bookmark = payload.bookmark.copy(at = at))
+    }
+
+    override fun placeOf(payload: ChapterPayload) = RowPlace(
+        moves = payload.moves,
+        movedFrom = payload.renamedFrom?.let { RecordKeys.derive(LocalReads.CHAPTER, payload.entryKey, it) },
+    )
 
     /**
      * Creates the row, and its group when this device lists none of that key, from the record's metadata and details

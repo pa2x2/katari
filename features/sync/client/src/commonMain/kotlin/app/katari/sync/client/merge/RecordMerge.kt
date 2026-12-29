@@ -46,7 +46,7 @@ internal fun <P : Any> SyncedKind<P>.merge(local: RecordState, incoming: RecordS
         RecordState.Live(encode(merged, previous = incoming.bytes))
     }
     local is RecordState.Deleted && incoming is RecordState.Deleted ->
-        if (incoming.tombstone.deletedAt > local.tombstone.deletedAt) incoming else local
+        if (laterDeletion.compare(local.tombstone, incoming.tombstone) > 0) local else incoming
     local is RecordState.Live && incoming is RecordState.Deleted -> survivor(local, incoming)
     local is RecordState.Deleted && incoming is RecordState.Live -> survivor(incoming, local)
     else -> error("Unreachable")
@@ -55,6 +55,7 @@ internal fun <P : Any> SyncedKind<P>.merge(local: RecordState, incoming: RecordS
 private fun <P : Any> SyncedKind<P>.survivor(live: RecordState.Live, deletion: RecordState.Deleted): RecordState {
     val payload = decode(live.bytes)
     val tombstone = deletion.tombstone
+    if (movedBackSince(payload, tombstone)) return live
     val kept = keptBy(payload)
     if (kept != null && kept > tombstone.deletedAt) return live
     // A later edit that doesn't keep the record goes with it: told so, a version that keeps it for any edit lets go

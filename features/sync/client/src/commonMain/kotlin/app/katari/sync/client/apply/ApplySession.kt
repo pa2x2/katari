@@ -184,7 +184,7 @@ internal class ApplySession(
 
             val earlier = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
             val earlierState = earlier?.let { RecordState.of(it.deleted, it.payload) }
-            movedEdits.waitsFor(kind, earlierState, incoming)?.let { replacement ->
+            movedEdits.waitsFor(kind, envelope.key, earlierState, incoming)?.let { replacement ->
                 return hold(record, HoldReason.PARENT, waitsFor = replacement)
             }
             questions.detect(kind, envelope.key, earlier, incoming)

@@ -11,6 +11,7 @@ import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.capture.CaptureTrigger.Owner
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.merge.RowPlace
 import app.katari.sync.client.merge.fieldOfNewer
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.LocalRead
@@ -18,6 +19,7 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
 import app.katari.sync.records.payload.Stamped
 
@@ -100,6 +102,7 @@ object ProgressKind : SyncedKind<ProgressPayload>("progress", 1, ProgressPayload
                     reads.device,
                 ),
                 movedFrom = stored?.movedFrom ?: moved?.key,
+                moves = maxOf(stored?.moves ?: 0, moved?.payload?.moves?.plus(1) ?: 0),
             )
         }
     }
@@ -117,6 +120,7 @@ object ProgressKind : SyncedKind<ProgressPayload>("progress", 1, ProgressPayload
         locator = latest(local.locator, incoming.locator),
         completed = latest(local.completed, incoming.completed),
         movedFrom = fieldOfNewer(serializer, local, incoming) { it.movedFrom } ?: local.movedFrom ?: incoming.movedFrom,
+        moves = maxOf(local.moves, incoming.moves),
     )
 
     // A position read at the resource's old key by a device that hadn't heard of the move yet is one at the new key
@@ -127,14 +131,18 @@ object ProgressKind : SyncedKind<ProgressPayload>("progress", 1, ProgressPayload
             resourceKey = replacement.resourceKey,
             chapterKey = replacement.chapterKey,
             movedFrom = replacement.movedFrom,
+            moves = replacement.moves,
         )
     }
 
-    override fun editedBeforeHeardOfMove(payload: ProgressPayload, replacement: ProgressPayload): Boolean {
-        val replacementKey =
-            RecordKeys.derive(name, replacement.entryKey, replacement.contentKey, replacement.resourceKey)
-        return payload.movedFrom != replacementKey
-    }
+    override fun editedAt(payload: ProgressPayload, at: HybridTimestamp) =
+        if (payload.locator.at > payload.completed.at) {
+            payload.copy(locator = payload.locator.copy(at = at))
+        } else {
+            payload.copy(completed = payload.completed.copy(at = at))
+        }
+
+    override fun placeOf(payload: ProgressPayload) = RowPlace(payload.moves, payload.movedFrom)
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: ProgressPayload): ApplyOutcome {
         val entryId = writes.entryId(payload.entryKey).idOr { return it }

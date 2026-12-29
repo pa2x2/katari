@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -24,6 +25,8 @@ value class LocalRef(val json: String) {
     fun longOrNull(index: Int): Long? = values[index].jsonPrimitive.longOrNull
 
     fun text(index: Int): String = values[index].jsonPrimitive.content
+
+    fun textOrNull(index: Int): String? = values[index].jsonPrimitive.contentOrNull
 
     val size: Int get() = values.size
 

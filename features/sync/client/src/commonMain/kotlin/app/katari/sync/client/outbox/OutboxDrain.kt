@@ -4,6 +4,9 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.SyncKinds
+import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.merge.movedTo
+import app.katari.sync.client.merge.returned
 import app.katari.sync.client.part.OffParts
 import app.katari.sync.client.part.ViewerSettingPreferences
 import app.katari.sync.client.preference.SyncPreferences
@@ -20,7 +23,6 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.Tombstone
 import dev.zacsweers.metro.Inject
-import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 
@@ -206,9 +208,16 @@ private suspend fun <P : Any> Database.storePresent(
     replacing: Boolean,
 ) {
     val kind = present.kind
-    val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.takeUnless { it.deleted }
+    val held = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+    val stored = held?.takeUnless { it.deleted }
     val previous = stored?.let { kind.decode(it.payload) }
-    val payload = present.found.build(previous, stamps)
+    val built = present.found.build(previous, stamps)
+    val deletion = held?.let { RecordState.of(it.deleted, it.payload) as? RecordState.Deleted }
+    val payload = if (deletion != null && present.found.replaces != null) {
+        kind.returned(built, deletion.tombstone)
+    } else {
+        built
+    }
     // A row is held by one record at most, so when this one holds it no other is left to let it go
     val holdsRow = stored?.local_ref == present.ref.json
     if (!holdsRow) {
@@ -219,7 +228,7 @@ private suspend fun <P : Any> Database.storePresent(
             // what it was keyed by then
             present.found.replaces?.let { replaced ->
                 val old = sync_recordsQueries.getByKey(replaced).awaitAsOne()
-                storeTombstone(replaced, kind, old.payload, stamps.latest ?: Stamped.UNKNOWN_EDIT, key, parts)
+                storeTombstone(replaced, kind, kind.movedTo(key, last = old.payload), parts)
             }
             sync_recordsQueries.detachLocalRef(kind.name, present.ref.json, key)
         }
@@ -253,7 +262,7 @@ private suspend fun <P : Any> Database.storeAbsent(
     if (stored.deleted) return
     when (kind.absence) {
         SyncedKind.Absence.TOMBSTONE ->
-            storeTombstone(key, kind, stored.payload, stamps.latest ?: Stamped.UNKNOWN_EDIT, replacedBy = null, parts)
+            storeTombstone(key, kind, Tombstone(stamps.latest ?: Stamped.UNKNOWN_EDIT, last = stored.payload), parts)
         SyncedKind.Absence.REMOVED_FLAG, SyncedKind.Absence.KEEP -> {
             val previous = kind.decode(stored.payload)
             // A row that went with its whole profile here says nothing about the record
@@ -275,17 +284,13 @@ private suspend fun <P : Any> Database.storeAbsent(
     }
 }
 
-/** Marks [key], whose payload was [last], deleted at [deletedAt], in favour of [replacedBy] when it names one. */
 private suspend fun <P : Any> Database.storeTombstone(
     key: String,
     kind: SyncedKind<P>,
-    last: ByteArray,
-    deletedAt: HybridTimestamp,
-    replacedBy: String?,
+    deletion: Tombstone,
     parts: OffParts,
 ) {
-    val tombstone =
-        ProtoBuf.encodeToByteArray(Tombstone.serializer(), Tombstone(deletedAt, replacedBy = replacedBy, last = last))
+    val tombstone = RecordState.Deleted(deletion).bytes
     sync_recordsQueries.storeLocalChange(
         recordKey = key,
         kind = kind.name,
@@ -296,5 +301,5 @@ private suspend fun <P : Any> Database.storeTombstone(
         changeId = newChangeId(),
         recordGroup = RecordGroups.of(kind.name, key, deleted = true, tombstone),
     )
-    if (parts.isOff(kind, kind.decode(last))) sync_recordsQueries.holdBack(key)
+    if (parts.isOff(kind, kind.decode(deletion.last))) sync_recordsQueries.holdBack(key)
 }

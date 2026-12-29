@@ -4,6 +4,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
+import app.katari.sync.client.merge.RowPlace
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.part.ViewerSettingPreferences
@@ -98,12 +99,14 @@ abstract class SyncedKind<P : Any>(
      */
     internal open val moveInto: ((edits: P, replacement: P) -> P)? = null
 
+    /** How the row of [payload] came to its key, for a kind that has [moveInto]. */
+    internal open fun placeOf(payload: P): RowPlace? = null
+
     /**
-     * Whether [payload], a live copy of a record deleted in favour of [replacement] as its row moved, holds edits made
-     * where the row was by a device that hadn't heard of the move, rather than the row moved back there. False for a
-     * kind that can't tell them apart: such a copy stays live until the device that made it hears of the move.
+     * [payload] with its newest edit made at [at], for a kind that has [moveInto]
+     * ([app.katari.sync.client.merge.returned]).
      */
-    internal open fun editedBeforeHeardOfMove(payload: P, replacement: P): Boolean = false
+    internal open fun editedAt(payload: P, at: HybridTimestamp): P = payload
 
     /**
      * The live record that holds the row [ref] under a key other than [key], the row's now: the record the row was

@@ -12,7 +12,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
  * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators], [previewShape],
- * [availability], [numberText] and [language] came after the first release with sync, so they are top-level fields, which
+ * [availability], [numberText], [language] and [moves] came after the first release with sync, so they are top-level fields, which
  * an older device keeps as they are when it rewrites the record ([app.katari.sync.records.payload.UnknownFields]).
  */
 @Serializable
@@ -64,6 +64,8 @@ data class ChapterPayload(
     @ProtoNumber(15) val numberText: String? = null,
     /** The language the chapter is in, as a tag; null when unknown or when the writing device didn't know languages. */
     @ProtoNumber(16) val language: String? = null,
+    /** How often refreshes moved the chapter to another URL, by devices that count it. */
+    @ProtoNumber(17) val moves: Int = 0,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at

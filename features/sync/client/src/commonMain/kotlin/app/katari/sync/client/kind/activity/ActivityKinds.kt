@@ -3,6 +3,7 @@ package app.katari.sync.client.kind.activity
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
+import app.katari.sync.client.apply.Resolved
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
@@ -84,8 +85,8 @@ object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
 
 /**
  * Session segments, keyed by session id, chapter key, local date and time zone. Local ref:
- * `[session_id, chapter_id, local_date, time_zone_id]`, with `chapter_id` null for the time read in chapters that were
- * deleted.
+ * `[session_id, chapter_id, local_date, time_zone_id]`, with the chapter's URL for `chapter_id` once the chapter is gone,
+ * and null for the time of chapters that went before their URL was kept.
  */
 object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
     "activity.segment",
@@ -93,7 +94,8 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
     ActivitySegmentPayload.serializer(),
     Absence.KEEP,
 ) {
-    private val ref = listOf("NEW.session_id", "NEW.chapter_id", "NEW.local_date", "NEW.time_zone_id")
+    private val ref =
+        listOf("NEW.session_id", "coalesce(NEW.chapter_id, NEW.chapter_url)", "NEW.local_date", "NEW.time_zone_id")
 
     override val dataGroup = DataGroup.STATISTICS
 
@@ -104,31 +106,37 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
             Event.UPDATE,
             ref,
             fields = listOf(Field(5, "started_at"), Field(6, "ended_at"), Field(7, "duration")),
-            // A segment without a chapter grows by taking in the time of chapters deleted here, whose own records
-            // keep that time everywhere; sent again under this record, it would count twice where they are still there.
+            // A segment whose chapter goes changes only what it is named by here
             condition = "NEW.chapter_id IS NOT NULL",
         ),
     )
 
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<ActivitySegmentPayload> {
         val row = reads.database.sync_local_rowsQueries
-            .activitySegmentRow(ref.text(0), ref.longOrNull(1), ref.text(2), ref.text(3))
+            .activitySegmentRow(
+                sessionId = ref.text(0),
+                chapterId = ref.longOrNull(1),
+                chapterUrl = ref.textOrNull(1).takeIf { ref.longOrNull(1) == null },
+                localDate = ref.text(2),
+                timeZoneId = ref.text(3),
+            )
             .awaitAsOneOrNull()
             ?: return LocalRead.Missing
         val session = reads.database.sync_local_rowsQueries.activitySessionRow(row.session_id).awaitAsOneOrNull()
             ?: return LocalRead.Missing
-        if (reads.entryKey(session.entry_id) == null) return LocalRead.NotSynced
+        val entryKey = reads.entryKey(session.entry_id) ?: return LocalRead.NotSynced
         val recorded = reads.recorded(this, ref)
         val chapterKey = row.chapter_id
             ?.let { reads.chapterKey(it) }
             ?.let { reads.database.recordedChapterKey(it, recorded?.chapterKey) }
+            ?: row.chapter_url?.let { recorded?.chapterKey ?: reads.chapterKey(entryKey, it) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, row.session_id, chapterKey.orEmpty(), row.local_date, row.time_zone_id),
             parents = listOfNotNull(
                 RecordRef(ActivitySessionKind, LocalRef.of(row.session_id)),
                 row.chapter_id?.let { RecordRef(ChapterKind, ChapterKind.ref(it)) },
             ),
-        ) { _, _ ->
+        ) { previous, _ ->
             ActivitySegmentPayload(
                 sessionId = row.session_id,
                 chapterKey = chapterKey,
@@ -137,20 +145,28 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
                 startedAt = row.started_at,
                 endedAt = row.ended_at,
                 duration = row.duration,
+                chapterUrl = row.chapter_url ?: previous?.chapterUrl,
             )
         }
     }
 
-    override fun merge(local: ActivitySegmentPayload, incoming: ActivitySegmentPayload) =
-        maxOf(local, incoming, compareBy<ActivitySegmentPayload>({ it.endedAt }, { it.duration }, { it.startedAt }))
+    override fun merge(local: ActivitySegmentPayload, incoming: ActivitySegmentPayload) = maxOf(
+        local,
+        incoming,
+        compareBy<ActivitySegmentPayload>(
+            { it.endedAt },
+            { it.duration },
+            { it.startedAt },
+            { it.chapterUrl.orEmpty() },
+        ),
+    )
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivitySegmentPayload): ApplyOutcome {
         val _ = writes.activitySession(payload.sessionId).idOr { return it }
-        val chapterId = payload.chapterKey?.let {
-            writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
-        }
+        val chapterId = writes.chapterOfActivity(payload.chapterKey, payload.chapterUrl)?.idOr { return it }
+        val chapterUrl = payload.chapterUrl.takeIf { chapterId == null }
         val queries = writes.database.sync_applyQueries
-        queries.deleteActivitySegment(payload.sessionId, chapterId, payload.localDate, payload.timeZoneId)
+        queries.deleteActivitySegment(payload.sessionId, chapterId, chapterUrl, payload.localDate, payload.timeZoneId)
         queries.insertActivitySegment(
             sessionId = payload.sessionId,
             chapterId = chapterId,
@@ -159,8 +175,11 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
             startedAt = payload.startedAt,
             endedAt = payload.endedAt,
             duration = payload.duration,
+            chapterUrl = chapterUrl,
         )
-        return ApplyOutcome.Applied(LocalRef.of(payload.sessionId, chapterId, payload.localDate, payload.timeZoneId))
+        return ApplyOutcome.Applied(
+            LocalRef.of(payload.sessionId, chapterId ?: chapterUrl, payload.localDate, payload.timeZoneId),
+        )
     }
 
     override fun wholeOf(payload: ActivitySegmentPayload) =
@@ -190,6 +209,7 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
         val chapterKey = row.chapter_id
             ?.let { reads.chapterKey(it) }
             ?.let { reads.database.recordedChapterKey(it, recorded?.chapterKey) }
+            ?: row.chapter_url?.let { recorded?.chapterKey ?: reads.chapterKey(current, it) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, entryKey, chapterKey.orEmpty(), row.occurred_at.toString(), row.cause),
             parents = listOfNotNull(
@@ -197,7 +217,7 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
                 row.chapter_id?.let { RecordRef(ChapterKind, ChapterKind.ref(it)) },
                 row.session_id?.let { RecordRef(ActivitySessionKind, LocalRef.of(it)) },
             ),
-        ) { _, _ ->
+        ) { previous, _ ->
             ActivityCompletionPayload(
                 entryKey = entryKey,
                 chapterKey = chapterKey,
@@ -206,31 +226,34 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
                 localDate = row.local_date,
                 timeZoneId = row.time_zone_id,
                 cause = row.cause,
+                chapterUrl = row.chapter_url ?: previous?.chapterUrl,
             )
         }
     }
 
     /** An event never changes once it happened. */
-    override fun merge(local: ActivityCompletionPayload, incoming: ActivityCompletionPayload) = local
+    override fun merge(local: ActivityCompletionPayload, incoming: ActivityCompletionPayload) =
+        local.copy(chapterUrl = local.chapterUrl ?: incoming.chapterUrl)
 
     /**
      * Stored under its record key, which is the same on every device, as this device's event ID for it. A completion
      * of the same chapter at the same moment is this one already, under another event ID: the one this device recorded
      * it from, or one written for another record of it, as a device that records its rows with no record to keep the
      * replaced entry's key by ([recordedEntryKey]) names the entry that replaced it. That row stays the only one, now
-     * this record's. One whose chapter was deleted can't be told apart from another of the same moment.
+     * this record's.
      */
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivityCompletionPayload): ApplyOutcome {
         val entryId = writes.entryId(writes.database.entryFollowingReplacement(payload.entryKey, payload.occurredAt))
             .idOr { return it }
-        val chapterId = payload.chapterKey?.let {
-            writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
-        }
+        val chapterId = writes.chapterOfActivity(payload.chapterKey, payload.chapterUrl)?.idOr { return it }
+        val chapterUrl = payload.chapterUrl.takeIf { chapterId == null }
         val _ = payload.sessionId?.let { writes.activitySession(it).idOr { outcome -> return outcome } }
-        val here = chapterId?.let {
+        val here = if (chapterId != null || chapterUrl != null) {
             writes.database.sync_applyQueries
-                .activityCompletionAt(entryId, it, payload.occurredAt, payload.cause)
+                .activityCompletionAt(entryId, chapterId, chapterUrl, payload.occurredAt, payload.cause)
                 .awaitAsOneOrNull()
+        } else {
+            null
         }
         if (here != null) return ApplyOutcome.Applied(LocalRef.of(here))
         writes.database.sync_applyQueries.insertActivityCompletion(
@@ -242,9 +265,18 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
             localDate = payload.localDate,
             timeZoneId = payload.timeZoneId,
             cause = payload.cause,
+            chapterUrl = chapterUrl,
         )
         return ApplyOutcome.Applied(LocalRef.of(key))
     }
 
     override fun entryKeyOf(payload: ActivityCompletionPayload) = payload.entryKey
 }
+
+/**
+ * The chapter [key] of activity, null when it names none or, where the device that sent it knew only the chapter's
+ * [url], when the account holds no record of that chapter.
+ */
+private suspend fun LocalWrites.chapterOfActivity(key: String?, url: String?): Resolved? = key
+    ?.let { chapterId(database.chapterFollowingMove(it)) }
+    ?.takeUnless { it is Resolved.Missing && url != null }
