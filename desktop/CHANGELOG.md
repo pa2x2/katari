@@ -14,6 +14,8 @@
 ### Improved
 
 - **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
+- **App:** The update window opens again once the update is ready, if you closed it while it was downloading.
+- **App:** The update window no longer opens over a reader or the video player.
 
 ### Removed
 

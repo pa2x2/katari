@@ -135,7 +135,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
         KatariWindow(graph, laterLaunches = instance.requests) {
             HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
                 graph.windowAnimePlayer.Host(navigator)
-                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController)
+                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController, navigator)
             }
             // They wait in the destinations until the home has started, as a later launch's do
             LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }

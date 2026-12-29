@@ -245,7 +245,10 @@ class AppUpdateController(
         when (result) {
             InstallResult.Installed -> mutableState.update { it.copy(sheetOpen = false) }
             InstallResult.Cancelled -> mutableState.update { it.copy(status = AppUpdateStatus.Available) }
-            InstallResult.RestartToFinish -> mutableState.update { it.copy(status = AppUpdateStatus.ReadyToRestart) }
+            // The user may have closed the prompt to go on using the app meanwhile, and only it says the update is ready
+            InstallResult.RestartToFinish -> mutableState.update {
+                it.copy(status = AppUpdateStatus.ReadyToRestart, sheetOpen = true)
+            }
         }
     }
 
