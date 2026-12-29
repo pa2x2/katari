@@ -5,7 +5,9 @@ name: Baseline profiles
 # behind the code, keeping rules for classes that are gone and missing the code that replaced them.
 on:
   schedule:
-    - cron: '0 3 * * 1'
+    # Every day, since nightly.yml builds with the profiles upcoming has. After the nightly, so the proposal can be merged
+    # during the day, in time for the next one.
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 # Each run replaces the proposal of the one before, so they take turns.
