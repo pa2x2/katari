@@ -108,8 +108,9 @@ and limited to what extensions use:
   view runs on one of the host's hidden pages, which the host provides as `app.katari.core.common.web.ExtensionPages`
   and `app.katari.extension.compat.webkit.WebViewPage` drives. It loads URLs with their headers and documents at a
   base URL, runs scripts and hands back their values, gives its pages the objects of `addJavascriptInterface` and
-  passes their calls on, asks its client to answer requests, and tells its clients of loads, titles, errors, console
-  messages and its renderer's end, on the main looper's thread as Android does. A page whose certificate fails is
+  passes their calls on, asks its client to answer requests and whether it overrides a load the page started or a
+  redirect, and tells its clients of loads, resources, titles, errors, HTTP errors, console messages and its renderer's
+  end, on the main looper's thread as Android does. A page whose certificate fails is
   told of as such (`SslErrorHandler`, `android/net/http/SslError`), but can't be shown: `proceed` throws as the stub
   does. A visual state callback comes once the page has taken the calls before it, as the page is drawn only while a
   dialog shows it. Its settings' user agent, scripts and images reach the page; the rest are kept and read back.

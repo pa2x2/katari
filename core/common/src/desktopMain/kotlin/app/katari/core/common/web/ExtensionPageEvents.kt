@@ -20,6 +20,16 @@ interface ExtensionPageEvents {
      */
     fun onLoadFailed(url: String, isForMainFrame: Boolean, errorCode: Int, description: String)
 
+    /** Any of the page's requests was answered with an error, a status of 400 or more; [response] is without its body. */
+    fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse)
+
+    /**
+     * Whether the page is kept from [request], a load it started itself or was redirected to: the main frame's, or any
+     * frame's of an address that isn't the web's. Called on the thread Chromium asks from, which every page waits for,
+     * so it must not wait long.
+     */
+    fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean
+
     /**
      * What answers [request] instead of the network; null lets it go to the network. Called on the thread Chromium
      * asks from, which waits for the answer before any of the page's requests goes on, so it must not wait long.

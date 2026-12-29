@@ -9,6 +9,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -26,7 +27,10 @@ import app.katari.extension.compat.AndroidCompatEnvironment
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.lang.ref.WeakReference
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
@@ -68,6 +72,10 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     @Volatile
     private var progress = 0
 
+    // Whether a load is overridden, which Chromium waits to know
+    @Volatile
+    private var loadAnswer: CompletableFuture<Boolean>? = null
+
     fun getSettings(): WebSettings = settings
 
     fun getHostPage(): ExtensionPage = page
@@ -86,7 +94,7 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
     fun getUrl(): String? = url
 
-    // Chromium tells of no redirect, so the page's address is the one it was asked for
+    // The page keeps no redirect it followed, so the page's address is the one it was asked for
     fun getOriginalUrl(): String? = url
 
     fun getTitle(): String? = title
@@ -189,6 +197,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
     private fun close() {
         if (!closed.compareAndSet(false, true)) return
+        // Closing waits for Chromium, which would wait for an answer this thread may be the one to give
+        loadAnswer?.complete(false)
         ForgottenPages.untrack(page)
         page.close()
     }
@@ -233,6 +243,34 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         )
     }
 
+    private fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse) {
+        viewClient.onReceivedHttpError(view, PageResourceRequest(request), response.toWebResourceResponse())
+    }
+
+    // On Chromium's thread, which every page waits for, so only a client that overrides loads is asked
+    private fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean {
+        val client = viewClient
+        if (!client.overridesUrlLoading()) return false
+        val answer = CompletableFuture<Boolean>()
+        loadAnswer = answer
+        // Closed before the answer was there to give
+        if (closed.get()) return false
+        onMainLooper(WeakReference(this)) {
+            try {
+                val overridden = PageResourceRequest(request, isRedirect, hasGesture)
+                answer.complete(client.shouldOverrideUrlLoading(view, overridden))
+            } finally {
+                answer.complete(false)
+            }
+        }
+        return try {
+            answer.get(LOAD_ANSWER_SECONDS, TimeUnit.SECONDS)
+        } catch (_: TimeoutException) {
+            logcat(LogPriority.WARN) { "A web view's client didn't say in time whether it overrides ${request.url}" }
+            false
+        }
+    }
+
     private fun onConsoleMessage(level: ConsoleLevel, message: String, sourceId: String, lineNumber: Int) {
         val messageLevel = when (level) {
             ConsoleLevel.DEBUG -> ConsoleMessage.MessageLevel.DEBUG
@@ -259,7 +297,15 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             viewClient.shouldInterceptRequest(view, PageResourceRequest(request))
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "A web view's client failed answering ${request.url}" }
-            null
+            return null
+        }
+        when {
+            response == null -> onMainLooper(WeakReference(this)) { viewClient.onLoadResource(view, request.url) }
+            // Android's web view tells of an answer without data as a load that failed too
+            response.data == null -> onMainLooper(WeakReference(this)) {
+                val error = PageResourceError(WebViewClient.ERROR_UNKNOWN, "There was a network error.")
+                viewClient.onReceivedError(view, PageResourceRequest(request), error)
+            }
         }
         return response?.toPageResponse()
     }
@@ -281,6 +327,12 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             val request = ExtensionPageRequest(url, "GET", emptyMap(), isForMainFrame)
             onMainLooper(owner) { onLoadFailed(request, errorCode, description) }
         }
+
+        override fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse) =
+            onMainLooper(owner) { onHttpError(request, response) }
+
+        override fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean =
+            owner.get()?.refusesLoad(request, isRedirect, hasGesture) == true
 
         override fun interceptRequest(request: ExtensionPageRequest): ExtensionPageResponse? =
             owner.get()?.interceptRequest(request)
@@ -311,6 +363,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         private const val STARTED_PROGRESS = 10
         private const val FINISHED_PROGRESS = 100
 
+        private const val LOAD_ANSWER_SECONDS = 2L
+
         /**
          * The page behind a new [view]. Where the host has no pages, the view fails as the SDK's stub of it does, which
          * the host reports as a source needing Android's `WebView`.
@@ -331,6 +385,12 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         }
     }
 }
+
+private fun WebViewClient.overridesUrlLoading(): Boolean =
+    listOf(WebResourceRequest::class.java, String::class.java).any { address ->
+        val method = javaClass.getMethod("shouldOverrideUrlLoading", WebView::class.java, address)
+        method.declaringClass != WebViewClient::class.java
+    }
 
 private val mainLooper by lazy { Handler(Looper.getMainLooper()) }
 

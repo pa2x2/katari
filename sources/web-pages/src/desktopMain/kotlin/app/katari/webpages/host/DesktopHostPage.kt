@@ -112,6 +112,11 @@ internal class DesktopHostPage(
             if (isForMainFrame) load?.completeExceptionally(WebPageException("$url couldn't be loaded: $description"))
         }
 
+        override fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse) = Unit
+
+        override fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean =
+            false
+
         override fun interceptRequest(request: ExtensionPageRequest): ExtensionPageResponse? = null
 
         override fun onConsoleMessage(
