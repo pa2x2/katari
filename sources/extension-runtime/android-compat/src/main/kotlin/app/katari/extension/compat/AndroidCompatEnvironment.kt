@@ -16,6 +16,8 @@ import java.io.File
  * @property showToast receives the text of every toast an extension shows, on the extension's thread.
  * @property isNightMode whether the configuration `Resources` report is night mode, as Android's follows the system's
  * dark theme; asked on each read.
+ * @property okLabel what the app's own dialogs call Android's `android.R.string.ok` in its language, and [cancelLabel]
+ * its `android.R.string.cancel`.
  */
 class AndroidCompatEnvironment(
     val dataDir: File,
@@ -29,6 +31,8 @@ class AndroidCompatEnvironment(
     val versionCode: Int,
     val showToast: (CharSequence) -> Unit,
     val isNightMode: () -> Boolean,
+    val okLabel: () -> String,
+    val cancelLabel: () -> String,
 ) {
     /** The base context of the emulated app, which `Application.attach` and every `Service` take. */
     val context: CustomContext by lazy { CustomContext(this) }

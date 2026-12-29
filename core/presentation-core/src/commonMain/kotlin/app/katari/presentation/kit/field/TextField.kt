@@ -14,7 +14,10 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import app.katari.presentation.kit.content.Icon
@@ -29,6 +32,7 @@ import app.katari.presentation.kit.shortcut.typingFocus
  * error message when [isError]. In a dialog it spans the dialog. A single-line field's Done key, Enter on a keyboard,
  * runs the dialog's confirm action, or on a screen with main actions the main one, while it is enabled, unless the
  * caller sets its own: `keyboardActions`, or for a field with a [TextFieldState] `onDone`, such as a sheet's button.
+ * The Next key of a field with a [TextFieldState] goes on to what is below it, past a button in [trailingIcon].
  */
 @Composable
 fun TextField(
@@ -195,9 +199,16 @@ private class FieldBehaviour(
     val keyboardOptions: KeyboardOptions,
     callerActions: KeyboardActions,
     submit: (() -> Unit)?,
+    focusManager: FocusManager,
 ) {
     val keyboardActions: KeyboardActions = submit?.let { KeyboardActions(onDone = { it() }) } ?: callerActions
-    val keyboardActionHandler: KeyboardActionHandler? = submit?.let { action -> KeyboardActionHandler { action() } }
+    val keyboardActionHandler: KeyboardActionHandler? = when {
+        submit != null -> KeyboardActionHandler { submit() }
+        keyboardOptions.imeAction == ImeAction.Next -> KeyboardActionHandler { default ->
+            if (!focusManager.moveFocus(FocusDirection.Down)) default()
+        }
+        else -> null
+    }
 }
 
 @Composable
@@ -207,6 +218,7 @@ private fun fieldBehaviour(
     keyboardActions: KeyboardActions,
     onDone: (() -> Unit)? = null,
 ): FieldBehaviour {
+    val focusManager = LocalFocusManager.current
     val inDialog = LocalInDialog.current
     val modifier = (if (inDialog) Modifier.fillMaxWidth() else Modifier).wholeAboveKeyboard()
     val submit: (() -> Unit)? = onDone ?: if (inDialog) {
@@ -217,8 +229,14 @@ private fun fieldBehaviour(
     val ownAction = onDone == null &&
         (keyboardActions != KeyboardActions.Default || keyboardOptions.imeAction != ImeAction.Unspecified)
     return if (submit == null || !singleLine || ownAction) {
-        FieldBehaviour(modifier, keyboardOptions, keyboardActions, submit = null)
+        FieldBehaviour(modifier, keyboardOptions, keyboardActions, submit = null, focusManager)
     } else {
-        FieldBehaviour(modifier, keyboardOptions.copy(imeAction = ImeAction.Done), keyboardActions, submit)
+        FieldBehaviour(
+            modifier,
+            keyboardOptions.copy(imeAction = ImeAction.Done),
+            keyboardActions,
+            submit,
+            focusManager,
+        )
     }
 }

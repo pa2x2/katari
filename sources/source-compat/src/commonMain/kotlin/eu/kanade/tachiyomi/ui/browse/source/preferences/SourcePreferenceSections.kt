@@ -80,7 +80,7 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             enabled = isEnabled,
             dialogTitle = dialogTitle?.toString()?.takeIf { it.isNotBlank() } ?: title,
             dialogMessage = dialogMessage?.toString()?.takeIf { it.isNotBlank() },
-            input = { host.editTextInput(this) },
+            editText = { host.editText(this) },
             enter = { host.enter(this, it) },
         )
         is SeekBarPreference -> SourcePreferenceNode.Slider(

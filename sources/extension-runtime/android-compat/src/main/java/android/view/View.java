@@ -191,6 +191,8 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     public static final int FOCUSABLE_AUTO = 0x00000010;
 
+    private static final int FOCUSABLE_MASK = 0x00000011;
+
     /** @hide */
     @Retention(RetentionPolicy.SOURCE)
     public @interface Visibility {}
@@ -1605,7 +1607,13 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     void handleFocusGainInternal(@FocusRealDirection int direction, Rect previouslyFocusedRect) {
-        throw new RuntimeException("Stub!");
+        if ((mPrivateFlags & PFLAG_FOCUSED) == 0) {
+            mPrivateFlags |= PFLAG_FOCUSED;
+            if (mParent != null) {
+                mParent.requestChildFocus(this, this);
+            }
+            invalidate();
+        }
     }
 
     public final void setRevealOnFocusHint(boolean revealOnFocus) {
@@ -1629,7 +1637,13 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void clearFocus() {
-        throw new RuntimeException("Stub!");
+        if ((mPrivateFlags & PFLAG_FOCUSED) != 0) {
+            View root = this;
+            while (root.mParent instanceof View) {
+                root = (View) root.mParent;
+            }
+            root.unFocus(null);
+        }
     }
 
     public void clearFocusInternal(View focused, boolean propagate, boolean refocus) {
@@ -1645,12 +1659,15 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     void unFocus(View focused) {
-        throw new RuntimeException("Stub!");
+        if ((mPrivateFlags & PFLAG_FOCUSED) != 0) {
+            mPrivateFlags &= ~PFLAG_FOCUSED;
+            invalidate();
+        }
     }
 
     @ViewDebug.ExportedProperty(category = "focus")
     public boolean hasFocus() {
-        throw new RuntimeException("Stub!");
+        return (mPrivateFlags & PFLAG_FOCUSED) != 0;
     }
 
     public boolean hasFocusable() {
@@ -2072,11 +2089,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "focus")
     public boolean isFocused() {
-        throw new RuntimeException("Stub!");
+        return (mPrivateFlags & PFLAG_FOCUSED) != 0;
     }
 
     public View findFocus() {
-        throw new RuntimeException("Stub!");
+        return (mPrivateFlags & PFLAG_FOCUSED) != 0 ? this : null;
     }
 
     public boolean isScrollContainer() {
@@ -2446,11 +2463,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setFocusable(boolean focusable) {
-        throw new RuntimeException("Stub!");
+        setFocusable(focusable ? FOCUSABLE : NOT_FOCUSABLE);
     }
 
     public void setFocusable(@Focusable int focusable) {
-        throw new RuntimeException("Stub!");
+        setFlags(focusable, FOCUSABLE_MASK);
     }
 
     public void setFocusableInTouchMode(boolean focusableInTouchMode) {
@@ -2643,7 +2660,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "focus")
     public final boolean isFocusable() {
-        throw new RuntimeException("Stub!");
+        return (mViewFlags & FOCUSABLE) != 0;
     }
 
     @ViewDebug.ExportedProperty(mapping = {
@@ -2805,11 +2822,15 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public final boolean requestFocus(int direction) {
-        throw new RuntimeException("Stub!");
+        return requestFocus(direction, null);
     }
 
     public boolean requestFocus(int direction, Rect previouslyFocusedRect) {
-        throw new RuntimeException("Stub!");
+        if (!isFocusable() || getVisibility() != VISIBLE || !isEnabled()) {
+            return false;
+        }
+        handleFocusGainInternal(direction, previouslyFocusedRect);
+        return true;
     }
 
     void clearParentsWantFocus() {
@@ -3230,7 +3251,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     void setFlags(int flags, int mask) {
+        final int old = mViewFlags;
         mViewFlags = (mViewFlags & ~mask) | (flags & mask);
+        if (mViewFlags != old) {
+            invalidate();
+        }
     }
 
     public void bringToFront() {
@@ -3543,6 +3568,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     public void setTranslationX(float translationX) {
         mTranslationX = translationX;
+        invalidate();
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
@@ -3552,6 +3578,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     public void setTranslationY(float translationY) {
         mTranslationY = translationY;
+        invalidate();
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
@@ -3703,16 +3730,23 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @Deprecated
     public void invalidate(Rect dirty) {
+        invalidate();
     }
 
     @Deprecated
     public void invalidate(int l, int t, int r, int b) {
+        invalidate();
     }
 
     public void invalidate() {
+        // Nothing is drawn, but a dialog showing the view hears of the change
+        if (mParent != null) {
+            mParent.onDescendantInvalidated(this, this);
+        }
     }
 
     public void invalidate(boolean invalidateCache) {
+        invalidate();
     }
 
     void invalidateInternal(int l, int t, int r, int b, boolean invalidateCache,

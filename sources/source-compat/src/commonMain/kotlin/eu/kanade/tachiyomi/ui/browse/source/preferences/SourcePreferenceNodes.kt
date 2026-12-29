@@ -54,7 +54,7 @@ sealed interface SourcePreferenceNode {
         override val enabled: Boolean,
         val dialogTitle: String,
         val dialogMessage: String?,
-        val input: () -> SourceEditTextInput,
+        val editText: () -> SourceEditText,
         val enter: (String) -> Exception?,
     ) : SourcePreferenceNode
 

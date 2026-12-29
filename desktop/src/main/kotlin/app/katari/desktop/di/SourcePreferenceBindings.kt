@@ -6,6 +6,7 @@ import app.katari.desktop.storage.DesktopDirectories
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.extension.runtime.jvm.application.ExtensionApplication
 import app.katari.extension.runtime.jvm.application.MainLooperThread
+import app.katari.extension.runtime.jvm.application.WindowActivity
 import app.katari.extension.runtime.jvm.preferences.DesktopSourcePreferenceFileStore
 import app.katari.extension.runtime.jvm.preferences.SharedPreferencesDirectory
 import app.katari.profiles.core.ProfileDatabase
@@ -52,11 +53,13 @@ interface SourcePreferenceBindings {
             @AppCoroutineScope appScope: CoroutineScope,
         ): SourcePreferenceFiles = SourcePreferenceFiles(fileStore, profileStore, profileDatabase, identities, appScope)
 
-        // Desktop has no activities; sources build their preferences with the application they were handed.
+        // The activity that stands for the window, as on Android, so a dialog a setting opens finds it
         @Provides
         fun sourcePreferenceHosts(
             settingsFeature: EntrySourceSettingsFeature,
+            windowActivity: WindowActivity,
             application: ExtensionApplication,
-        ): SourcePreferenceHosts = SourcePreferenceHosts(settingsFeature) { application }
+        ): SourcePreferenceHosts =
+            SourcePreferenceHosts(settingsFeature) { windowActivity.activity ?: application }
     }
 }

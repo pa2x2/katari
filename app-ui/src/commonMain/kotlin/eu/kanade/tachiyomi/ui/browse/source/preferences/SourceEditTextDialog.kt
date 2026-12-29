@@ -31,11 +31,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun SourceEditTextDialog(
     title: String,
     message: String?,
-    input: SourceEditTextInput,
+    editText: SourceEditText,
     onDismissRequest: () -> Unit,
     enter: (String) -> Exception?,
 ) {
-    val state = rememberTextFieldState(input.text)
+    val state = rememberTextFieldState(editText.text)
     var failure by remember { mutableStateOf<Exception?>(null) }
     val focusRequester = remember { FocusRequester() }
     Dialog(
@@ -56,9 +56,10 @@ internal fun SourceEditTextDialog(
             }
             SourceTextField(
                 state = state,
-                input = input,
+                input = editText.input,
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                failure = failure,
+                hint = editText.hint,
+                error = sourceFailureMessage(failure),
             )
         }
     }

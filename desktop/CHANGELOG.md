@@ -25,6 +25,7 @@
 - **Browse:** Videos of sources such as *Watchroo* and *HexaWatch* load instead of failing with *makeMeasureSpec*.
 - **Browse:** Some sources no longer stall now and then while loading.
 - **Browse:** A captcha window a source opened closes when the source no longer needs it.
+- **Browse:** Sources that ask for a password or a sign-in, such as *HanabiManga*, show their window instead of failing.
 - **Browse:** Pages a source writes text on, such as translated bubbles and author's notes, load instead of failing.
 - **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.

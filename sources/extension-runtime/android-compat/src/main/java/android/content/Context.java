@@ -32,7 +32,6 @@ import android.view.Display;
 import android.view.DisplayAdjustments;
 import android.view.ViewDebug;
 import android.view.WindowManager;
-import xyz.nulldev.androidcompat.res.RCompat;
 
 import java.io.*;
 import java.lang.annotation.Retention;
@@ -408,8 +407,7 @@ public abstract class Context {
      */
     @NonNull
     public final String getString(@StringRes int resId) {
-        //Defer to custom R.java
-        return RCompat.getString(resId);
+        return getResources().getString(resId);
     }
     /**
      * Returns a localized formatted string from the application's package's
@@ -424,7 +422,6 @@ public abstract class Context {
      */
     @NonNull
     public final String getString(@StringRes int resId, Object... formatArgs) {
-        //Defer to custom R.java and format
         return String.format(getString(resId), formatArgs);
     }
     /**

@@ -19,7 +19,7 @@
 // (app.katari.extension.compat.webkit.WebViewPage, which says how calls and callbacks are threaded); the members the host
 // doesn't offer throw as the SDK's stub does. The view itself is never drawn, so the members it inherits as a view
 // work as on any view in no window, except that the touch events dispatched to it reach its page as a touchscreen's,
-// and a Dialog whose content it is shows its page in the app's window.
+// and a Dialog that has it among its views shows its page in the app's window.
 
 package android.webkit;
 
@@ -153,6 +153,7 @@ public class WebView extends AbsoluteLayout
     public WebView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr,
             int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
+        setFocusable(true);
         if (context == null) {
             throw new IllegalArgumentException("Invalid context argument");
         }
@@ -284,7 +285,7 @@ public class WebView extends AbsoluteLayout
     public void draw(@NonNull Canvas canvas) {
     }
 
-    /** Katari's: the host's page behind the view, which android.app.Dialog shows where the view is its content. */
+    /** Katari's: the host's page behind the view, which android.app.Dialog shows where it has the view. */
     @NonNull
     public ExtensionPage getHostPage() {
         return mPage.getHostPage();

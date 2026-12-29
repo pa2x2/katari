@@ -30,7 +30,7 @@ Most of `src/main/java` is copied from Suwayomi-Server at commit `6b481e8` (2026
 | `libcore` | 3 |
 | `org/json` | 7 |
 | `rx/android/schedulers` (Suwayomi keeps it in a directory named `rx.android.schedulers`) | 1 |
-| `xyz/nulldev/androidcompat`: `replace/`, `res/`, `info/`, `io/AndroidFiles`, `util/SafePath`, `util/UriExtensions`, and what the copied Android classes call: `androidimpl/` (the context and package manager), `db/ScrollableResultSet`, `service/ServiceSupport` | 17 |
+| `xyz/nulldev/androidcompat`: `replace/`, `res/BuildConfigCompat`, `info/`, `io/AndroidFiles`, `util/SafePath`, `util/UriExtensions`, and what the copied Android classes call: `androidimpl/` (the context and package manager), `db/ScrollableResultSet`, `service/ServiceSupport` | 13 |
 
 `android/database/sqlite` is copied without a JDBC driver; none is added until an extension needs a database.
 
@@ -56,10 +56,11 @@ Most of `src/main/java` is copied from Suwayomi-Server at commit `6b481e8` (2026
   listeners, dependencies, attach and detach, and persistence through `SharedPreferences` or a
   `PreferenceDataStore`. They have no views, XML inflation, styled attributes or saved instance state.
 - Suwayomi's `android/widget/EditText`, which only threw. `android/widget/TextView` and `EditText` hold Katari's model
-  of AOSP's (Apache License 2.0): the text, hint, input type with its single-line rule, IME options, lines, horizontal
-  scrolling, error, filters, watchers and selection that a source's text setting configures its editor with, so the
-  settings host can run the source's bind listener and read the result. They have no layout, drawing, resources, spans
-  or input handling.
+  of AOSP's (Apache License 2.0): the text, hint, input type with its single-line rule and hiding of passwords, IME
+  options, lines, horizontal scrolling, error, watchers and selection of an editor. A source's text setting
+  configures one, so the settings host runs the source's bind listener and reads the result, and a dialog's is typed
+  into in the app's own field. They have no drawing, resources, spans or input handling, and take no room in their
+  layout.
 
 ### Added
 
@@ -69,8 +70,8 @@ and limited to what extensions use:
 - `android/content/res/Resources` and `Configuration`, and `android/util/DisplayMetrics`: the configuration and
   display metrics a context's and the system's resources report. The UI mode is normal and light or dark as the
   desktop prefers (`AndroidCompatEnvironment.isNightMode`), the density AOSP's default and the screen the size of a
-  web page's window (`ExtensionPageWindow`). There are no resource tables, so every lookup by id throws
-  `NotFoundException`, and themes resolve no styles.
+  web page's window (`ExtensionPageWindow`). There are no resource tables: Android's own *OK* and *Cancel* are the
+  app's, every other lookup by id throws `NotFoundException`, and themes resolve no styles.
 - `android/text/SpannableString` and `SpannableStringInternal`, `android/text/style/CharacterStyle`,
   `MetricAffectingSpan`, `ClickableSpan` and `URLSpan`, `android/text/util/Linkify` and `android/util/Patterns`: text
   with spans, and the links in it. `Linkify` finds web and email addresses and an extension's own patterns; phone
@@ -80,9 +81,10 @@ and limited to what extensions use:
 - `android/graphics/drawable/Drawable` and `ColorDrawable`: a drawable's bounds, alpha, state and callback, and a colour
   to give a window as its background.
 - `android/graphics/Matrix` and `Path`, over Java's: a matrix scales and moves but has no perspective.
-- `app.katari.extension.compat.graphics.PaintText`: how text looks in a `Paint`, by which `Paint` measures, `StaticLayout`
-  breaks lines and `Canvas` draws, so they agree. Java's text layout sets it in the paint's typeface and, for characters
-  that lacks, the system's fonts; lines break by ICU's rules, as on Android. A tab is as wide as a space.
+- `app.katari.extension.compat.graphics.PaintText`: how text looks in a `Paint`, by which `Paint` measures,
+  `StaticLayout` breaks lines and `Canvas` draws, so they agree. Java's text layout sets it in the paint's typeface
+  and, for characters that lacks, the system's fonts; lines break by ICU's rules, as on Android. A tab is as wide as a
+  space.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, the only filter `Canvas` applies.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
   reads AVIF, HEIF and JPEG XL and `Bitmap.compress` writes WebP. An image larger than WebP holds is written as PNG,
@@ -114,16 +116,25 @@ and limited to what extensions use:
   an extension builds with `obtain` to dispatch to its web view, their pointers, axes, actions and times, kept in Java
   fields where AOSP keeps them in a native event. Nothing on desktop reports motion. Events hold no history, so batches,
   the historical getters, transforms and parcels throw as the stub does.
-- `android/app/Activity`, `ActivityThread` and `Dialog`, `android/view/Window` and `WindowManager`, and
+- `android/app/Activity`, `ActivityThread`, `Dialog` and `AlertDialog`, `android/view/Window` and `WindowManager`, and
   `android/view/ContextThemeWrapper`, which `Activity` extends: the foreground activity extensions look for to show a
   dialog over, and the dialog. The host launches one activity for the app's window as it opens and destroys it as it
-  closes; its lifecycle reaches the application's lifecycle callbacks, and `ActivityThread` (a hidden class) answers the
-  reflection extensions use to find an activity resumed before they registered those callbacks. A dialog over a running activity with a `WebView` among its views opens
-  in the app's window, which the host provides as `app.katari.extension.compat.ExtensionDialogs`, showing that web
-  view's page, or only the part the views around it let through, as extensions show a captcha alone. Nothing else of the
-  views is drawn, and a dialog without a web view throws as it is shown. Its `Window` keeps what extensions set on it;
-  the app only hides a dialog whose window's `alpha` is 0 or whose web view isn't visible as its content is set. The user closing it is a back press, which cancels a
-  cancelable dialog; its listeners run on the thread it was made on.
+  closes; its lifecycle reaches the application's lifecycle callbacks, and `ActivityThread` (a hidden class) answers
+  the reflection extensions use to find an activity resumed before they registered those callbacks. A dialog over a
+  running activity opens in the app's window, which the host provides as
+  `app.katari.extension.compat.ExtensionDialogs`. With a `WebView` among its views it shows that web view's page, or
+  only the part the views around it let through, as extensions show a captcha alone, and nothing else of the views.
+  Without one it is a form: the views' texts and text fields in their order, and an `AlertDialog`'s positive and
+  negative button. What an extension changes of its views while the dialog shows is shown too. A dialog with nothing
+  throws as it is shown, as does one with a picture, a button of its own among its views, a view the form doesn't
+  know, or a web view and an `AlertDialog`'s buttons; one that gets any of these while it shows is cancelled. A
+  picture to press, alone with a password's field, is left out as the button that shows it, which the app's field has.
+  Its `Window` keeps what extensions set on it; the app only hides a dialog whose window's `alpha` is 0 or whose web
+  view isn't visible. The user closing it is a back press, which cancels a cancelable dialog; its listeners run on the
+  thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
+- `android/widget/LinearLayout`, `Button` and `ImageView`, and `android/text/method/PasswordTransformationMethod`:
+  what extensions build a dialog's form from. A `LinearLayout` puts its children one after another, without weights or
+  gravity, and an `ImageView` only keeps its picture.
 - Koin and Suwayomi's config: the copied classes read what the host provides from
   `app.katari.extension.compat.AndroidCompatEnvironment` (`src/main/kotlin`). Installing it also sets the system properties
   Android's runtime sets for an app (`http.agent`, Dalvik's user agent).
@@ -149,12 +160,12 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   with Suwayomi's wrong value of `O` corrected.
 - `xyz/nulldev/androidcompat/androidimpl/CustomContext.java` returns the host's `Resources` instead of null.
 - `android/view/View.java`: `getResources` returns its context's resources, `getParent` the view's parent, and the
-  view keeps what is set on it (id, tag, whether it is enabled, shown or clickable, padding, translation, layout
-  parameters, scroll bars, content description, click listener), is found by its id or tag, and is measured and laid
-  out, as AOSP's does, instead of throwing. What a view posts runs on the main looper at once, where Android waits until
-  the view is attached to a window. Nothing is drawn.
+  view keeps what is set on it (id, tag, whether it is enabled, shown, clickable or focused, padding, translation,
+  layout parameters, scroll bars, content description, click listener), is found by its id or tag, and is measured and
+  laid out, as AOSP's does, instead of throwing. What a view posts runs on the main looper at once, where Android
+  waits until the view is attached to a window. Nothing is drawn.
 - `android/view/ViewGroup.java` and `android/widget/AbsoluteLayout.java` keep their children, measure them and lay them
-  out as AOSP's do, always from left to right and without animations or focus.
+  out as AOSP's do, always from left to right and without animations.
 - `android/graphics/Canvas.java` draws bitmaps, shapes, paths and text as Android does, over Java2D: rotations are in
   degrees, saving keeps the clip too, and a paint's alpha, colour filter, stroke, alignment and bitmap filtering count.
   Shaders, blend modes, shadows and layers are ignored or throw.

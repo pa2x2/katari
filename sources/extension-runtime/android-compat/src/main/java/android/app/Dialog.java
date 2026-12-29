@@ -14,14 +14,15 @@
  * limitations under the License.
  */
 
-// Katari's model of the Android Open Source Project's Dialog, limited to what extensions use to show a web view over
-// the foreground activity: a dialog over an activity with a WebView among its views opens in the app's window
-// (app.katari.extension.compat.ExtensionDialogs, which says how it looks), showing the part of that web view's page the
-// views around it let through; nothing else of them is drawn. A dialog without a web view throws as it is shown, as does
-// one over a context that has no running activity, as Android throws BadTokenException. Its window keeps what extensions
-// set on it, of which only being seen through counts: the app hides a dialog of alpha 0. Lifecycle, listeners and their
-// threads are AOSP's: the user closing the dialog presses back, which cancels a cancelable one, and listeners run on the
-// thread the dialog was made on.
+// Katari's model of the Android Open Source Project's Dialog, limited to what extensions show over the foreground
+// activity: it opens in the app's window (app.katari.extension.compat.ExtensionDialogs, which says how it looks) with
+// what its views hold: the part of a WebView's page the views around it let through and nothing else of them, or
+// without a web view their texts and text fields. What an extension changes of them while it shows is shown too. A
+// dialog over a context that has no running activity throws as it is shown, as Android throws BadTokenException, and so
+// does one whose views hold nothing the app can show. Its window keeps what extensions set on it, of which only being
+// seen through counts: the app hides a dialog of alpha 0. Lifecycle, listeners and their threads are AOSP's: the user
+// closing the dialog presses back, which cancels a cancelable one, and listeners run on the thread the dialog was made
+// on, which for one made on the host's Dispatchers.Main, the window's thread, is the main looper's.
 
 package android.app;
 
@@ -33,25 +34,35 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.FrameLayout;
 
 import app.katari.extension.compat.AndroidCompatEnvironment;
+import app.katari.extension.compat.DialogForm;
 import app.katari.extension.compat.DialogPage;
-import app.katari.extension.compat.ExtensionDialogListener;
+import app.katari.extension.compat.ExtensionDialogContent;
 import app.katari.extension.compat.ExtensionDialogState;
 import app.katari.extension.compat.ShownDialog;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import kotlin.Unit;
 
 public class Dialog implements DialogInterface {
     private final Context mContext;
     private final Window mWindow;
-    private final Handler mHandler = new Handler(Looper.myLooper());
+    private final DecorView mDecor;
+    private final Handler mHandler =
+            new Handler(Looper.myLooper() != null ? Looper.myLooper() : Looper.getMainLooper());
+    private final AtomicBoolean mUpdatePending = new AtomicBoolean();
     private Activity mOwnerActivity;
 
-    private View mContentView;
     private CharSequence mTitle;
     private boolean mCancelable = true;
     private boolean mCanceledOnTouchOutside;
@@ -63,9 +74,11 @@ public class Dialog implements DialogInterface {
     private boolean mCreated;
     private boolean mShowing;
     private boolean mCanceled;
-    // Both while it shows
+    // Set while it shows
+    private volatile ShownDialog mShown;
+    // Dismissed from another thread, until its own gets to it
+    private volatile boolean mDismissing;
     private DialogPage mPage;
-    private ShownDialog mShown;
 
     public Dialog(@NonNull Context context) {
         this(context, 0);
@@ -74,6 +87,7 @@ public class Dialog implements DialogInterface {
     public Dialog(@NonNull Context context, int themeResId) {
         mContext = new ContextThemeWrapper(context, themeResId);
         mWindow = new DialogWindow(mContext);
+        mDecor = new DecorView(mContext);
         if (context instanceof Activity) {
             mOwnerActivity = (Activity) context;
         }
@@ -110,20 +124,17 @@ public class Dialog implements DialogInterface {
 
     public void setContentView(int layoutResID) {
         throw new UnsupportedOperationException(
-                "Desktop shows only a dialog whose content is a web view, not a layout resource");
+                "Desktop has no layout resources to show in a dialog");
     }
 
     public void setContentView(@NonNull View view) {
-        setContentView(view, null);
+        setContentView(view, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    // The window's own size is the screen's, whatever parameters its content has
     public void setContentView(@NonNull View view, @Nullable ViewGroup.LayoutParams params) {
-        mContentView = view;
-        if (mShown != null) {
-            mPage = findPage();
-            updateShown();
-        }
+        mDecor.removeAllViews();
+        mDecor.addView(view, params);
     }
 
     public void setTitle(@Nullable CharSequence title) {
@@ -177,6 +188,11 @@ public class Dialog implements DialogInterface {
     }
 
     public void show() {
+        // The host's Dispatchers.Main is another thread than the dialog's main looper. On Android they are one, which
+        // has dismissed the dialog by now.
+        if (mDismissing) {
+            dismissDialog();
+        }
         if (mShowing) {
             return;
         }
@@ -188,8 +204,12 @@ public class Dialog implements DialogInterface {
             throw new IllegalStateException(
                     "Unable to add window -- token null is not valid; is your activity running?");
         }
-        mPage = findPage();
-        mShown = AndroidCompatEnvironment.current().getDialogs().show(state(), new WindowListener());
+        ExtensionDialogState state = readState();
+        if (mPage == null && state.getHidden()) {
+            throw new UnsupportedOperationException(
+                    "Desktop shows only texts, text fields, buttons and web views in a dialog, and this one has none");
+        }
+        mShown = AndroidCompatEnvironment.current().getDialogs().show(state);
         mShowing = true;
         OnShowListener listener = mOnShowListener;
         if (listener != null) {
@@ -202,7 +222,12 @@ public class Dialog implements DialogInterface {
         if (Looper.myLooper() == mHandler.getLooper()) {
             dismissDialog();
         } else {
-            mHandler.post(this::dismissDialog);
+            mDismissing = true;
+            mHandler.post(() -> {
+                if (mDismissing) {
+                    dismissDialog();
+                }
+            });
         }
     }
 
@@ -222,28 +247,17 @@ public class Dialog implements DialogInterface {
         }
     }
 
-    // Told on the window's thread, so a dialog dismissed since doesn't hear of it
-    private final class WindowListener implements ExtensionDialogListener {
-        @Override
-        public void onCloseRequest() {
-            mHandler.post(() -> {
-                if (mShowing) {
-                    onBackPressed();
-                }
-            });
-        }
-
-        @Override
-        public void onPageLaidOut(int width, int height) {
-            mHandler.post(() -> {
-                if (mShowing && mPage.getArea() == null) {
-                    mPage.getWebView().onLaidOutInDialog(width, height);
-                }
-            });
-        }
+    // What the user does in the window, told on its thread: a dialog dismissed since doesn't hear of it
+    private void onWindowEvent(Runnable action) {
+        mHandler.post(() -> {
+            if (mShowing) {
+                action.run();
+            }
+        });
     }
 
     private void dismissDialog() {
+        mDismissing = false;
         if (!mShowing) {
             return;
         }
@@ -258,26 +272,94 @@ public class Dialog implements DialogInterface {
         }
     }
 
+    // Once for all that an extension changes in a row
     private void updateShown() {
-        if (mShown != null) {
-            mShown.update(state());
+        // getAndSet both ways, so that the update reads every change made before it, whichever thread made it
+        if (mShown == null || mUpdatePending.getAndSet(true)) {
+            return;
         }
+        mHandler.post(() -> {
+            mUpdatePending.getAndSet(false);
+            if (mShown == null) {
+                return;
+            }
+            ExtensionDialogState state;
+            try {
+                state = readState();
+            } catch (RuntimeException | LinkageError e) {
+                // Left open it would no longer follow its extension, which may wait for an answer
+                cancel();
+                throw e;
+            }
+            mShown.update(state);
+        });
     }
 
-    @NonNull
-    private DialogPage findPage() {
-        DialogPage page = DialogPage.of(mContentView);
-        if (page == null) {
-            throw new UnsupportedOperationException("Desktop shows only a dialog with a web view, not "
-                    + (mContentView == null ? "no content" : "a " + mContentView.getClass().getName()));
-        }
-        return page;
+    // The buttons an AlertDialog shows under its content
+    @Nullable
+    Button confirmButton() {
+        return null;
     }
 
-    private ExtensionDialogState state() {
-        boolean hidden = !mPage.isVisible() || mWindow.getAttributes().alpha == 0f;
-        return new ExtensionDialogState(mPage.getWebView().getHostPage(), mPage.getArea(),
-                mTitle == null ? null : mTitle.toString(), mCancelable, mCanceledOnTouchOutside, hidden);
+    @Nullable
+    Button dismissButton() {
+        return null;
+    }
+
+    private ExtensionDialogState readState() {
+        mDecor.layoutIfRequested();
+        mPage = DialogPage.of(mDecor);
+        ExtensionDialogContent content = mPage == null
+                ? DialogForm.of(mDecor, confirmButton(), dismissButton(), this::onWindowEvent) : pageContent(mPage);
+        String title = mTitle == null || mTitle.toString().isBlank() ? null : mTitle.toString();
+        boolean hidden = mWindow.getAttributes().alpha == 0f || !(mPage == null
+                ? title != null || !((ExtensionDialogContent.Form) content).isEmpty() : mPage.isVisible());
+        return new ExtensionDialogState(title, content, mCancelable, mCanceledOnTouchOutside, hidden, () -> {
+            onWindowEvent(this::onBackPressed);
+            return Unit.INSTANCE;
+        });
+    }
+
+    private ExtensionDialogContent pageContent(DialogPage shown) {
+        if (confirmButton() != null || dismissButton() != null) {
+            throw new UnsupportedOperationException("Desktop shows a web view in a dialog without buttons");
+        }
+        return new ExtensionDialogContent.Page(shown.getWebView().getHostPage(), shown.getArea(), (width, height) -> {
+            onWindowEvent(() -> {
+                if (mPage != null && mPage.getWebView() == shown.getWebView() && mPage.getArea() == null) {
+                    shown.getWebView().onLaidOutInDialog(width, height);
+                }
+            });
+            return Unit.INSTANCE;
+        });
+    }
+
+    // The window's content, as large as the screen whatever size the app's dialog has
+    private final class DecorView extends FrameLayout {
+        DecorView(Context context) {
+            super(context);
+        }
+
+        void layoutIfRequested() {
+            if (!isLayoutRequested()) {
+                return;
+            }
+            DisplayMetrics screen = getResources().getDisplayMetrics();
+            measure(MeasureSpec.makeMeasureSpec(screen.widthPixels, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(screen.heightPixels, MeasureSpec.EXACTLY));
+            layout(0, 0, screen.widthPixels, screen.heightPixels);
+        }
+
+        @Override
+        public void requestLayout() {
+            super.requestLayout();
+            updateShown();
+        }
+
+        @Override
+        public void onDescendantInvalidated(@NonNull View child, @NonNull View target) {
+            updateShown();
+        }
     }
 
     private final class DialogWindow extends Window {

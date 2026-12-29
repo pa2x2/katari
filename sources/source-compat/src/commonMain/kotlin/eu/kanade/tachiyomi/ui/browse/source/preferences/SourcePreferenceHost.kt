@@ -112,7 +112,7 @@ class SourcePreferenceHost(
         if (preference.callChangeListener(values)) preference.values = values
     }
 
-    internal fun editTextInput(preference: EditTextPreference): SourceEditTextInput = preference.editTextInput(context)
+    internal fun editText(preference: EditTextPreference): SourceEditText = preference.sourceEditText(context)
 
     internal fun enter(preference: EditTextPreference, text: String): Exception? = taking {
         if (preference.callChangeListener(text)) preference.text = text

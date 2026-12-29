@@ -9,7 +9,6 @@ import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.core.common.web.ExtensionPages
 import app.katari.extension.compat.AndroidCompatEnvironment
-import app.katari.extension.compat.ExtensionDialogListener
 import app.katari.extension.compat.ExtensionDialogState
 import app.katari.extension.compat.ExtensionDialogs
 import app.katari.extension.compat.SharedPreferencesFiles
@@ -72,7 +71,7 @@ class ForgottenPagesTest {
         },
         webPages = pages,
         dialogs = object : ExtensionDialogs {
-            override fun show(dialog: ExtensionDialogState, listener: ExtensionDialogListener): ShownDialog =
+            override fun show(dialog: ExtensionDialogState): ShownDialog =
                 error("No dialogs in this test")
         },
         packageName = "app.katari.test",
@@ -80,6 +79,8 @@ class ForgottenPagesTest {
         versionCode = 1,
         showToast = {},
         isNightMode = { false },
+        okLabel = { "OK" },
+        cancelLabel = { "Cancel" },
     )
 
     // Holds each page's events until it is closed, as the host's pages do

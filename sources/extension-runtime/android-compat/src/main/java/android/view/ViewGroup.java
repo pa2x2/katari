@@ -78,6 +78,7 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     // The last child of this ViewGroup which held focus within the current cluster
     View mFocusedInCluster;
+    private View mFocused;
 
     RectF mInvalidateRegion;
 
@@ -188,12 +189,25 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     void handleFocusGainInternal(int direction, Rect previouslyFocusedRect) {
-        throw new RuntimeException("Stub!");
+        if (mFocused != null) {
+            mFocused.unFocus(this);
+            mFocused = null;
+        }
+        super.handleFocusGainInternal(direction, previouslyFocusedRect);
     }
 
     @Override
     public void requestChildFocus(View child, View focused) {
-        throw new RuntimeException("Stub!");
+        super.unFocus(focused);
+        if (mFocused != child) {
+            if (mFocused != null) {
+                mFocused.unFocus(focused);
+            }
+            mFocused = child;
+        }
+        if (mParent != null) {
+            mParent.requestChildFocus(this, focused);
+        }
     }
 
     void setDefaultFocus(View child) {
@@ -298,16 +312,25 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public void clearFocus() {
-        throw new RuntimeException("Stub!");
+        if (mFocused == null) {
+            super.clearFocus();
+        } else {
+            mFocused.clearFocus();
+        }
     }
 
     @Override
     void unFocus(View focused) {
-        throw new RuntimeException("Stub!");
+        if (mFocused == null) {
+            super.unFocus(focused);
+        } else {
+            mFocused.unFocus(focused);
+            mFocused = null;
+        }
     }
 
     public View getFocusedChild() {
-        throw new RuntimeException("Stub!");
+        return mFocused;
     }
 
     View getDeepestFocusedChild() {
@@ -316,7 +339,7 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public boolean hasFocus() {
-        throw new RuntimeException("Stub!");
+        return super.hasFocus() || mFocused != null;
     }
 
     /*
@@ -326,7 +349,7 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
      */
     @Override
     public View findFocus() {
-        throw new RuntimeException("Stub!");
+        return mFocused != null ? mFocused.findFocus() : super.findFocus();
     }
 
     @Override
@@ -611,13 +634,21 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public boolean requestFocus(int direction, Rect previouslyFocusedRect) {
-        throw new RuntimeException("Stub!");
+        return super.requestFocus(direction, previouslyFocusedRect)
+                || onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }
 
     @SuppressWarnings({"ConstantConditions"})
     protected boolean onRequestFocusInDescendants(int direction,
             Rect previouslyFocusedRect) {
-        throw new RuntimeException("Stub!");
+        final boolean forward = (direction & FOCUS_FORWARD) != 0;
+        for (int i = 0; i < mChildren.size(); i++) {
+            final View child = mChildren.get(forward ? i : mChildren.size() - 1 - i);
+            if (child.requestFocus(direction, previouslyFocusedRect)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -1075,7 +1106,11 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public void removeViewAt(int index) {
-        View view = mChildren.remove(index);
+        View view = mChildren.get(index);
+        if (view == mFocused) {
+            view.clearFocus();
+        }
+        mChildren.remove(index);
         view.mParent = null;
         dispatchViewRemoved(view);
         requestLayout();
@@ -1135,7 +1170,9 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     @Override
     @CallSuper
     public void onDescendantInvalidated(@NonNull View child, @NonNull View target) {
-        throw new RuntimeException("Stub!");
+        if (mParent != null) {
+            mParent.onDescendantInvalidated(this, target);
+        }
     }
 
 

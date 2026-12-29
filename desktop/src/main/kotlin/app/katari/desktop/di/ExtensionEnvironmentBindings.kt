@@ -19,6 +19,10 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.BuildConfig
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_cancel
+import tachiyomi.i18n.action_ok
+import tachiyomi.i18n.localized.stringResource
 
 /**
  * The Android app extensions run in on desktop: the stand-ins' environment, laid out under the app's data and cache
@@ -51,6 +55,8 @@ object ExtensionEnvironmentBindings {
             versionCode = BuildConfig.VERSION_CODE,
             showToast = { text -> messages.show(text.toString()) },
             isNightMode = { colorScheme.value.prefersDark.value },
+            okLabel = { stringResource(MR.strings.action_ok) },
+            cancelLabel = { stringResource(MR.strings.action_cancel) },
         )
     }
 

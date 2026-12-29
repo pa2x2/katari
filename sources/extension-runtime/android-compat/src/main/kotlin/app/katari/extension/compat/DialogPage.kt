@@ -18,27 +18,11 @@ import kotlin.math.roundToInt
 class DialogPage private constructor(val webView: WebView, val area: ExtensionPageArea?, val isVisible: Boolean) {
 
     companion object {
-        /** Lays [content] out over the whole screen, as a dialog's window does, to find it; null without a web view. */
+        /** The web view in [content], a dialog's laid out views; null without one. */
         @JvmStatic
-        fun of(content: View?): DialogPage? {
-            if (content is WebView) {
-                return DialogPage(
-                    content,
-                    area = null,
-                    isVisible =
-                    content.visibility == View.VISIBLE,
-                )
-            }
-            if (content !is ViewGroup) return null
-            val screen = content.resources.displayMetrics
-            content.measure(exactly(screen.widthPixels), exactly(screen.heightPixels))
-            content.layout(0, 0, screen.widthPixels, screen.heightPixels)
-            val visible = Rect(0, 0, screen.widthPixels, screen.heightPixels)
-            return findShown(content, visible, screen.density)
+        fun of(content: ViewGroup): DialogPage? =
+            findShown(content, Rect(0, 0, content.width, content.height), content.resources.displayMetrics.density)
                 ?: findAny(content)?.let { DialogPage(it, area = null, isVisible = false) }
-        }
-
-        private fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
 
         /** The first web view shown in [view], [visible] being the part of [view] that is on screen, in its pixels. */
         private fun findShown(view: View, visible: Rect, density: Float): DialogPage? {

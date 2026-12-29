@@ -98,11 +98,18 @@ public class Resources {
     }
 
     public String getString(int id) throws NotFoundException {
-        throw new NotFoundException("String resource ID #0x" + Integer.toHexString(id));
+        return getText(id).toString();
     }
 
     public CharSequence getText(int id) throws NotFoundException {
-        throw new NotFoundException("String resource ID #0x" + Integer.toHexString(id));
+        switch (id) {
+            case android.R.string.ok:
+                return AndroidCompatEnvironment.current().getOkLabel().invoke();
+            case android.R.string.cancel:
+                return AndroidCompatEnvironment.current().getCancelLabel().invoke();
+            default:
+                throw new NotFoundException("String resource ID #0x" + Integer.toHexString(id));
+        }
     }
 
     public String getResourceName(int resid) throws NotFoundException {

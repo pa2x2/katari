@@ -77,19 +77,19 @@ internal fun SourcePreferenceRow(node: SourcePreferenceNode) {
 @Composable
 private fun SourceTextPreferenceRow(node: SourcePreferenceNode.Text) {
     // The source's bind listener runs on every opening, as it does for androidx's dialog.
-    var input by remember { mutableStateOf<SourceEditTextInput?>(null) }
+    var editText by remember { mutableStateOf<SourceEditText?>(null) }
     TextPreferenceWidget(
         title = node.title,
         subtitle = node.summary,
         enabled = node.enabled,
-        onPreferenceClick = { input = node.input() },
+        onPreferenceClick = { editText = node.editText() },
     )
-    input?.let {
+    editText?.let {
         SourceEditTextDialog(
             title = node.dialogTitle,
             message = node.dialogMessage,
-            input = it,
-            onDismissRequest = { input = null },
+            editText = it,
+            onDismissRequest = { editText = null },
             enter = node.enter,
         )
     }

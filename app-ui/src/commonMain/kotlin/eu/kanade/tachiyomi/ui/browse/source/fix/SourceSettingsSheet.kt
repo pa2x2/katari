@@ -34,13 +34,14 @@ import app.katari.sync.ui.choice.AreaSyncMark
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.tachiyomi.source.visualName
-import eu.kanade.tachiyomi.ui.browse.source.preferences.SourceEditTextInput
+import eu.kanade.tachiyomi.ui.browse.source.preferences.SourceEditText
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceFailureMessages
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHost
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceNode
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceRow
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceSection
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourceTextField
+import eu.kanade.tachiyomi.ui.browse.source.preferences.sourceFailureMessage
 import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -176,7 +177,7 @@ private fun List<SourcePreferenceSection>.withOnly(keys: List<String>): List<Sou
 /** What is typed for one of the source's text settings, until the sheet's button saves it. */
 private class SourceTextDraft(
     val node: SourcePreferenceNode.Text,
-    val input: SourceEditTextInput,
+    val editText: SourceEditText,
     val state: TextFieldState,
     stored: MutableState<String>,
     failure: MutableState<Exception?>,
@@ -194,35 +195,36 @@ private class SourceTextDraft(
         val text = state.text.toString()
         failure = if (text == stored) null else node.enter(text)
         // Not the text itself, as the source may have refused it or stored another
-        if (failure == null) stored = node.input().text
+        if (failure == null) stored = node.editText().text
         return failure == null
     }
 }
 
 @Composable
 private fun rememberTextDraft(node: SourcePreferenceNode.Text): SourceTextDraft {
-    val input = remember { node.input() }
-    val stored = remember { mutableStateOf(input.text) }
+    val editText = remember { node.editText() }
+    val stored = remember { mutableStateOf(editText.text) }
     val failure = remember { mutableStateOf<Exception?>(null) }
-    return SourceTextDraft(node, input, rememberTextFieldState(input.text), stored, failure)
+    return SourceTextDraft(node, editText, rememberTextFieldState(editText.text), stored, failure)
 }
 
 /** [onDone] is set where nothing is left to fill in after this field, so that its Done key does what the button does. */
 @Composable
 private fun TextDraftRow(draft: SourceTextDraft, isLast: Boolean, onDone: (() -> Unit)?) {
-    val (node, input) = draft.node to draft.input
+    val (node, editText) = draft.node to draft.editText
     // Sources often show the stored value as the summary, which the field already says, or hides
     val explanation = node.dialogMessage ?: node.summary?.takeUnless {
-        if (input.secret) draft.stored.isNotEmpty() && draft.stored in it else it == draft.stored
+        if (editText.input.secret) draft.stored.isNotEmpty() && draft.stored in it else it == draft.stored
     }
     ControlRow(supportingText = explanation) {
         SourceTextField(
             state = draft.state,
-            input = input,
+            input = editText.input,
             modifier = Modifier.fillMaxWidth(),
             label = node.title,
+            hint = editText.hint,
             enabled = node.enabled,
-            failure = draft.failure,
+            error = sourceFailureMessage(draft.failure),
             singleLineImeAction = if (isLast) ImeAction.Done else ImeAction.Next,
             onDone = onDone,
         )
