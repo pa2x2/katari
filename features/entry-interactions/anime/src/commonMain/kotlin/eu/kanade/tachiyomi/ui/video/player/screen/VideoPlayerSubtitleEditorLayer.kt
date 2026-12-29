@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.video.engine.spi.player.SubtitleCue
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -30,6 +33,17 @@ internal fun VideoPlayerSubtitleEditorLayer(
 ) {
     if (ui.subtitleEditorVisible && !isInPictureInPictureMode) {
         val playerState by currentPlayer.state.collectAsState()
+        val dismiss = {
+            actions.endSpeedBoost()
+            ui.subtitleEditorVisible = false
+            if (ui.resumePlaybackAfterSubtitleEditor) {
+                currentPlayer.play()
+            }
+        }
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            onBackCompleted = dismiss,
+        )
         val sampleCue = stringResource(MR.strings.anime_playback_subtitle_sample)
         VideoSubtitleEditorOverlay(
             draftAppearance = ui.subtitleEditorDraft,
@@ -44,13 +58,7 @@ internal fun VideoPlayerSubtitleEditorLayer(
             },
             onDraftChange = { ui.subtitleEditorDraft = it.normalized() },
             onKeepInPictureChange = { ui.subtitleEditorKeepsInPicture = it },
-            onDismissRequest = {
-                actions.endSpeedBoost()
-                ui.subtitleEditorVisible = false
-                if (ui.resumePlaybackAfterSubtitleEditor) {
-                    currentPlayer.play()
-                }
-            },
+            onDismissRequest = dismiss,
             onReset = { ui.subtitleEditorDraft = current.playback.subtitleDefault },
             onDone = {
                 actions.endSpeedBoost()
