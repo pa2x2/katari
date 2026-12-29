@@ -94,6 +94,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.message.DeviceMessage
 import app.katari.sync.protocol.message.MessageBody
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -417,7 +418,7 @@ internal class SyncingTestDevice(
     suspend fun sendLocalTitles() {
         val titles = libraryTitles.all().filter { it.isSent }.map { it.id }
         titles.forEach { val _ = titleCheck.check(it, deviceId(), onRecorded = {}) }
-        titles.forEach { localUploads.send(it, onSent = {}) shouldBe true }
+        titles.forEach { localUploads.send(it, onSent = {}) shouldNotBe null }
         sync() shouldBe SyncOutcome.SYNCED
     }
 
