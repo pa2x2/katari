@@ -19,7 +19,9 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryLanguages
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.model.isOpen
+import tachiyomi.domain.entry.model.isUnreadAt
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.MergeKind
@@ -273,7 +275,7 @@ internal fun buildChapterPresentation(
                 latest = memberChapters.filter(
                     EntryChapter::isRecognizedNumber,
                 ).maxByOrNull(EntryChapter::chapterNumber),
-                lastNewAt = memberChapters.lastNewAt(),
+                lastNewAt = memberChapters.lastNewAt(now),
                 reading = memberId == readingMemberId,
                 failure = memberFailures[memberId],
             )
@@ -317,9 +319,9 @@ internal fun buildChapterPresentation(
                         title = row.title,
                         sourceName = memberSourceNameById[row.entryId],
                         childCount = memberChapters.size.takeUnless { entry.isSourceMergedShow(row.entryId) },
-                        unreadCount = memberChapters.count { !it.chapter.read },
+                        unreadCount = memberChapters.count { it.chapter.isUnreadAt(now) },
                         expanded = expanded,
-                        lastNewAt = rawChaptersByMember[row.entryId].orEmpty().lastNewAt(),
+                        lastNewAt = rawChaptersByMember[row.entryId].orEmpty().lastNewAt(now),
                         failure = memberFailures[row.entryId],
                     ),
                 )
@@ -333,7 +335,7 @@ internal fun buildChapterPresentation(
                         group = row.section,
                         title = row.title,
                         childCount = groupChapters.size,
-                        unreadCount = groupChapters.count { !it.chapter.read },
+                        unreadCount = groupChapters.count { it.chapter.isUnreadAt(now) },
                         expanded = expanded,
                         nested = memberIds.size > 1 && reading.kind == MergeKind.PARTS,
                     ).takeUnless { inCollapsedMember },
@@ -384,8 +386,9 @@ internal fun buildChapterPresentation(
     )
 }
 
-/** When the newest of [this] chapters came out; null when none is dated. */
-private fun List<EntryChapter>.lastNewAt(): Long? = maxOfOrNull(EntryChapter::dateUpload)?.takeIf { it > 0 }
+/** When the newest of [this] chapters that aren't locked at [now] came out; null when none is dated. */
+private fun List<EntryChapter>.lastNewAt(now: Long): Long? =
+    filterNot { it.isLockedAt(now) }.maxOfOrNull(EntryChapter::dateUpload)?.takeIf { it > 0 }
 
 private fun List<EntryChapterList.Item>.indexByChapterId(): Map<Long, Int> =
     mapIndexed { index, item -> item.id to index }.toMap()

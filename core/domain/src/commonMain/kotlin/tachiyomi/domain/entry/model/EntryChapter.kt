@@ -120,6 +120,9 @@ data class EntryChapter(
  */
 fun EntryChapter.isLockedAt(now: Long): Boolean = access.isLockedAt(now)
 
+/** Whether the chapter counts as unread at [now]; see [isLockedAt]. */
+fun EntryChapter.isUnreadAt(now: Long): Boolean = !read && !isLockedAt(now)
+
 /**
  * Whether its source last said the chapter is open, a scheduled time aside: until a refresh finds a locked chapter
  * open, it isn't new.
