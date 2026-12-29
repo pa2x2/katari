@@ -94,6 +94,9 @@ and limited to what extensions use:
   where Android's `compress` returns false.
 - `androidx/core/content/ContextCompat`, which Katari's Android app ships, so extensions call it without bundling it:
   `getMainExecutor`.
+- `me/zhanghai/android/libarchive`'s `Archive` and `ArchiveEntry`, which Katari's Android app ships too, over the
+  desktop app's libarchive (`core/archive`): unpacking an archive from a file, its names read in the desktop's
+  encoding, which is UTF-8 nearly everywhere.
 - `android/webkit/CookieManager`: AOSP's class with an implementation after Android's WebView one, over the app's own
   cookie store, which the host provides as `app.katari.extension.compat.WebViewCookies`; so the cookies an extension sets are
   the ones the app's HTTP clients and web view send. URLs are normalised by `WebAddress`, an unparsable URL or cookie
