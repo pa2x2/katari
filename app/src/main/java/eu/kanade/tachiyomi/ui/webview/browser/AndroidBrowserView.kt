@@ -3,12 +3,17 @@ package eu.kanade.tachiyomi.ui.webview.browser
 import android.content.pm.ApplicationInfo
 import android.os.Message
 import android.webkit.WebView
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import app.katari.presentation.kit.gesture.RemotePointerArea
 import com.kevinnzou.web.WebContent
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.setUserAgent
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +39,16 @@ class AndroidBrowserView : BrowserView {
     @Composable
     override fun Page(page: BrowserPage, modifier: Modifier) {
         require(page is AndroidBrowserPage) { "A page this browser didn't open" }
+        if (DeviceUtil.isTv(LocalContext.current)) {
+            val target = remember(page) { WebViewPointerTarget { page.webView } }
+            RemotePointerArea(target, modifier) { Browser(page, Modifier.fillMaxSize()) }
+        } else {
+            Browser(page, modifier)
+        }
+    }
+
+    @Composable
+    private fun Browser(page: AndroidBrowserPage, modifier: Modifier) {
         ComposeWebView(
             state = page.state,
             modifier = modifier,
