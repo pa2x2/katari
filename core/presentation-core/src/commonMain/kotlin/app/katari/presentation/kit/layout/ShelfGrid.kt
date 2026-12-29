@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.entryCoverScale
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.domain.library.model.CoverSize
-import kotlin.math.ceil
 
 /**
  * Entries as books on shelves, seen by their spines, such as the library's shelf display mode. Each line of books stands
@@ -65,14 +64,6 @@ internal data object ShelfCells : GridCells {
     }
 }
 
-/**
- * How many of a [ShelfGrid]'s columns a book [ratio] wide for its height takes when it faces out, at [size]. The grid
- * may have fewer.
- */
-@Composable
-fun facingBookSpan(size: CoverSize, ratio: Float): Int =
-    ceil((size.bookHeight() * ratio + ShelfMetrics.bookGap) / (ShelfMetrics.spine + ShelfMetrics.bookGap)).toInt()
-
 /** How tall the books around here are, which a [ShelfGrid] sets. */
 internal val LocalBookHeight = staticCompositionLocalOf<Dp> { error("Books stand in a ShelfGrid") }
 
@@ -89,9 +80,16 @@ private fun CoverSize.bookHeight(): Dp {
         CoverSize.Large -> 200.dp
         CoverSize.ExtraLarge -> 256.dp
     }
-    val textGrowth = (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f) / 2
-    return height * entryCoverScale() * (1f + textGrowth)
+    return height * entryCoverScale() * textGrowth()
 }
+
+@Composable
+private fun textGrowth(): Float = 1f + (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f) / 2
+
+/** Whether the books around here have room for a count and a button under a title that still reads. */
+@Composable
+internal fun booksHoldFootAndAction(): Boolean =
+    LocalBookHeight.current >= ShelfMetrics.footAndActionHeight * textGrowth()
 
 /**
  * Draws a board under each line of books in [state]'s grid. The room for it is a part of the books' own height
@@ -130,6 +128,9 @@ internal object ShelfMetrics {
 
     /** What a book leaves free below itself: the board and the gap to the next shelf. */
     val underBooks = 15.dp
+
+    /** The shortest books that hold a count and a button and leave about half their height to the title. */
+    val footAndActionHeight = 140.dp
 
     /** How far a picked book stands out above the others, which each book leaves free above itself. */
     val raise = 10.dp
