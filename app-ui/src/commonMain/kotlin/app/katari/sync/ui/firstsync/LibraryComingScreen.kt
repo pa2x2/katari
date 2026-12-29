@@ -14,6 +14,7 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.rememberSyncHeadline
+import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.sync.ui.status.syncHeadlineText
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -24,7 +25,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 fun LibraryComingScreen(preferences: SyncPreferences, onOpenSync: () -> Unit, modifier: Modifier = Modifier) {
-    val headline = rememberSyncHeadline() ?: return
+    // Changes made here would lead the headline of a stopped sync, but the library is missing whether or not they go out
+    val headline = rememberSyncHeadline(rememberSyncStatus()?.copy(unsent = 0)) ?: return
     EmptyScreen(message = syncHeadlineText(headline), modifier = modifier) {
         when (headline) {
             is SyncHeadline.Downloading, is SyncHeadline.CatchingUp, is SyncHeadline.Step, SyncHeadline.Syncing -> Unit
