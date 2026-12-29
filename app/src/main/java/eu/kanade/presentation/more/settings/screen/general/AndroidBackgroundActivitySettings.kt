@@ -18,6 +18,7 @@ class AndroidBackgroundActivitySettings : BackgroundActivitySettings {
     @Composable
     override fun preferences(): List<Preference.PreferenceItem<out Any, out Any>> {
         val context = currentPlatformContext()
+        if (!UnrestrictedBackground.isOffered(context)) return emptyList()
         val messages = rememberScreenMessages()
         val uriHandler = LocalUriHandler.current
         return listOf(

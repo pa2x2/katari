@@ -38,11 +38,16 @@ fun rememberRestoreBackupLauncher(): () -> Unit {
     }
 }
 
+/** Whether the device has a picker to choose a backup file with, which TVs mostly don't. */
+@Composable
+fun canChooseBackupFile(): Boolean = rememberBackupFilePicker(mimeType = "*/*") {} != null
+
 /**
- * Asks for a backup file through the system document picker. [onResult] receives null when nothing was picked.
+ * Asks for a backup file through the system document picker; null on a device without one. [onResult] receives null
+ * when nothing was picked.
  */
 @Composable
-fun rememberBackupFilePicker(mimeType: String, onResult: (DocumentUri?) -> Unit): () -> Unit {
+fun rememberBackupFilePicker(mimeType: String, onResult: (DocumentUri?) -> Unit): (() -> Unit)? {
     val messages = rememberScreenMessages()
     // The restore reads the file later, possibly after the picker's temporary grant is gone. Android providers that
     // can't persist grants throw, and the temporary grant still serves an immediate restore.
@@ -52,6 +57,7 @@ fun rememberBackupFilePicker(mimeType: String, onResult: (DocumentUri?) -> Unit)
         onResult(pick?.uri)
     }
 
+    if (!picker.isAvailable) return null
     return {
         if (!picker.launch()) {
             messages.show(MR.strings.file_picker_error)

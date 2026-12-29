@@ -82,17 +82,19 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                 if (backupSystemWarning.applies) {
                     item { NoticeCard(stringResource(MR.strings.restore_miui_warning), NoticeTone.Warning) }
                 }
-                item {
-                    BackupSection(
-                        rows = listOf {
-                            SettingsRow(
-                                title = stringResource(MR.strings.restore_choose_file),
-                                subtitle = stringResource(MR.strings.restore_choose_file_summary),
-                                icon = MaterialSymbols.Rounded.Description,
-                                onClick = chooseFile,
-                            )
-                        },
-                    )
+                if (chooseFile != null) {
+                    item {
+                        BackupSection(
+                            rows = listOf {
+                                SettingsRow(
+                                    title = stringResource(MR.strings.restore_choose_file),
+                                    subtitle = stringResource(MR.strings.restore_choose_file_summary),
+                                    icon = MaterialSymbols.Rounded.Description,
+                                    onClick = chooseFile,
+                                )
+                            },
+                        )
+                    }
                 }
                 item {
                     BackupSection(

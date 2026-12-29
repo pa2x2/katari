@@ -39,8 +39,11 @@ class UserUpscalerPicker internal constructor(
     internal var graph by graph
     internal var askingWeights by askingWeights
 
-    fun launch() {
-        if (!modelFile.launch()) messages.show(MR.strings.file_picker_error)
+    /** Asks for the files; null on a device without a file picker. */
+    val launch: (() -> Unit)? = if (modelFile.isAvailable) {
+        { if (!modelFile.launch()) messages.show(MR.strings.file_picker_error) }
+    } else {
+        null
     }
 
     internal fun chooseWeights() {

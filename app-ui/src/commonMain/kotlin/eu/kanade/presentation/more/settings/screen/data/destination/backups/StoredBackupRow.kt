@@ -18,7 +18,7 @@ fun StoredBackupRow(
     backup: StoredBackup,
     isFetching: Boolean,
     onRestore: () -> Unit,
-    onSaveCopy: () -> Unit,
+    onSaveCopy: (() -> Unit)?,
     onDelete: () -> Unit,
 ) {
     val details = if (isFetching) {
@@ -48,14 +48,16 @@ fun StoredBackupRow(
 }
 
 @Composable
-private fun StoredBackupMenuItems(close: () -> Unit, onSaveCopy: () -> Unit, onDelete: () -> Unit) {
-    DropdownMenuItem(
-        label = stringResource(MR.strings.restore_save_copy),
-        onClick = {
-            close()
-            onSaveCopy()
-        },
-    )
+private fun StoredBackupMenuItems(close: () -> Unit, onSaveCopy: (() -> Unit)?, onDelete: () -> Unit) {
+    if (onSaveCopy != null) {
+        DropdownMenuItem(
+            label = stringResource(MR.strings.restore_save_copy),
+            onClick = {
+                close()
+                onSaveCopy()
+            },
+        )
+    }
     DropdownMenuItem(
         label = stringResource(MR.strings.action_delete),
         onClick = {

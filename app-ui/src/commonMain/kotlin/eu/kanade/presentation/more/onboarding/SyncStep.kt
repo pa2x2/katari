@@ -18,9 +18,7 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
-import app.katari.sync.ui.link.linkCodeEntryIcon
-import app.katari.sync.ui.link.linkCodeEntryLabel
-import app.katari.sync.ui.link.linkCodeEntryScreen
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.SyncStatusState
 import app.katari.sync.ui.status.icon
@@ -124,12 +122,13 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
             }
             RowGroup {
                 row {
+                    val linkCodeEntry = rememberLinkCodeEntry()
                     SettingsRow(
-                        title = stringResource(linkCodeEntryLabel),
+                        title = stringResource(linkCodeEntry.label),
                         subtitle = stringResource(MR.strings.onboarding_sync_code_summary),
-                        icon = linkCodeEntryIcon,
+                        icon = linkCodeEntry.icon,
                         opensPage = true,
-                        onClick = { navigator.push(linkCodeEntryScreen()) },
+                        onClick = { navigator.push(linkCodeEntry.screen(null)) },
                     )
                 }
                 row {

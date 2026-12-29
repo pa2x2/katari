@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import eu.kanade.tachiyomi.util.system.isTvWithoutAppFor
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.DocumentUri
@@ -31,11 +32,17 @@ actual fun rememberDocumentPicker(
             },
         )
     }
-    return remember(launcher) { ActivityDocumentPicker(launcher) }
+    return remember(launcher, contract) {
+        ActivityDocumentPicker(
+            launcher = launcher,
+            isAvailable = !context.isTvWithoutAppFor(contract.createIntent(context, null)),
+        )
+    }
 }
 
 private class ActivityDocumentPicker(
     private val launcher: ManagedActivityResultLauncher<String?, Uri?>,
+    override val isAvailable: Boolean,
 ) : DocumentPicker {
     override fun launch(suggestedName: String?): Boolean = try {
         launcher.launch(suggestedName)

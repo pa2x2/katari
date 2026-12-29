@@ -35,7 +35,9 @@ class AndroidInstantSyncSetup : InstantSyncSetup {
                 confirmLabel = stringResource(PlatformStrings.sync_instant_turn_on),
                 onConfirm = {
                     onTurnOn()
-                    val _ = UnrestrictedBackground.request(context)
+                    if (UnrestrictedBackground.isOffered(context)) {
+                        val _ = UnrestrictedBackground.request(context)
+                    }
                     if (InstantSyncNotification.isShown(context)) turnedOn = true else onClose()
                 },
                 onDismissRequest = onClose,

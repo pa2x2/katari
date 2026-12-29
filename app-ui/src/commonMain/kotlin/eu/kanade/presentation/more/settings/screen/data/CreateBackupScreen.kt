@@ -75,8 +75,6 @@ class CreateBackupScreen : Screen() {
         val state by model.state.collectAsState()
         val destinations by metroViewModel<BackupDestinationsViewModel>().states.collectAsState()
         val savedId by savedDestination.collectPreferenceAsState()
-        // A destination that can't take backups any more leaves the person to choose a file
-        val destination = destinations.firstOrNull { it.destination.id == savedId && it.isSetUp }
         val scope = rememberCoroutineScope()
 
         val chooseBackupDir = rememberDocumentPicker(
@@ -87,6 +85,11 @@ class CreateBackupScreen : Screen() {
                 navigator.pop()
             }
         }
+
+        val ready = destinations.filter { it.isSetUp }
+        // A destination that can't take backups any more leaves the person to choose a file, where there is a picker
+        val destination = ready.firstOrNull { it.destination.id == savedId }
+            ?: ready.firstOrNull().takeUnless { chooseBackupDir.isAvailable }
 
         Scaffold(
             topBar = {
@@ -113,7 +116,7 @@ class CreateBackupScreen : Screen() {
                             }
                         }
                     },
-                    enabled = state.options.canCreate() &&
+                    enabled = (destination != null || chooseBackupDir.isAvailable) && state.options.canCreate() &&
                         (state.profiles.isEmpty() || state.selectedProfileIds.isNotEmpty()),
                 ),
             ),
@@ -130,6 +133,7 @@ class CreateBackupScreen : Screen() {
                             SaveToRow(
                                 destination = destination,
                                 destinations = destinations,
+                                offersFile = chooseBackupDir.isAvailable,
                                 onPick = { savedDestination.set(it?.destination?.id.orEmpty()) },
                             )
                         },
@@ -150,12 +154,14 @@ class CreateBackupScreen : Screen() {
 
 /**
  * Where the backup goes: a destination, or a file the person chooses (D018). It opens a picker of every destination,
- * which grows with them, and sets up one that isn't yet; [destination] is null for a file.
+ * which grows with them, and sets up one that isn't yet; [destination] is null for a file, or for nowhere yet where the
+ * device can't choose one ([offersFile]).
  */
 @Composable
 private fun SaveToRow(
     destination: BackupDestinationState?,
     destinations: List<BackupDestinationState>,
+    offersFile: Boolean,
     onPick: (BackupDestinationState?) -> Unit,
 ) {
     val anchor = rememberPopoverAnchor()
@@ -172,7 +178,11 @@ private fun SaveToRow(
     }
     SettingsRow(
         title = stringResource(MR.strings.backup_save_to),
-        subtitle = destination?.let { placeText(it) } ?: stringResource(MR.strings.backup_to_file),
+        subtitle =
+        destination?.let { placeText(it) }
+            ?: stringResource(
+                if (offersFile) MR.strings.backup_to_file else MR.strings.backup_destination_not_set_up,
+            ),
         icon = destination?.destination?.icon ?: MaterialSymbols.Rounded.Description,
         trailing = {
             Icon(MaterialSymbols.Rounded.UnfoldMore, contentDescription = null, tone = ContentTone.Secondary)
@@ -214,12 +224,14 @@ private fun SaveToRow(
                         null
                     },
                 )
-            } + PickerChoice(
-                key = FILE_KEY,
-                title = stringResource(MR.strings.backup_to_file),
-                icon = MaterialSymbols.Rounded.Description,
-                onClick = { pick(null) },
-                subtitle = stringResource(MR.strings.backup_to_file_summary),
+            } + listOfNotNull(
+                PickerChoice(
+                    key = FILE_KEY,
+                    title = stringResource(MR.strings.backup_to_file),
+                    icon = MaterialSymbols.Rounded.Description,
+                    onClick = { pick(null) },
+                    subtitle = stringResource(MR.strings.backup_to_file_summary),
+                ).takeIf { offersFile },
             ),
             onDismissRequest = { open = false },
         )

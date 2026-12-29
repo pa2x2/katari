@@ -50,6 +50,7 @@ import eu.kanade.presentation.more.settings.screen.data.automatic.AutomaticBacku
 import eu.kanade.presentation.more.settings.screen.data.automatic.automaticBackupsState
 import eu.kanade.presentation.more.settings.screen.data.automatic.automaticBackupsSummary
 import eu.kanade.presentation.more.settings.screen.data.caches.ClearCachesOnLaunchRow
+import eu.kanade.presentation.more.settings.screen.data.canChooseBackupFile
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
@@ -208,7 +209,7 @@ class SettingsDataScreen : SearchableSettings() {
                     ),
                     opensPage = true,
                     onClick = { navigator.push(BringOverScreen()) },
-                ),
+                ).takeIf { canChooseBackupFile() },
 
                 automaticBackupsRow(backupPreferences).takeIf { backupCreateSchedule.isAutomaticBackupOffered },
             ),
@@ -348,6 +349,7 @@ class SettingsDataScreen : SearchableSettings() {
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.export),
+            visible = saveFileLauncher.isAvailable,
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.library_list),

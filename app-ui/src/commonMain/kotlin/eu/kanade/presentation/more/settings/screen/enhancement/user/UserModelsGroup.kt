@@ -19,42 +19,48 @@ import kotlin.reflect.KClass
 
 /**
  * The upscalers the user added whose presets are of the [work] kind, those being prepared, and the row that adds one of
- * either kind. One this device can't run says why instead of its facts, and still opens to be renamed or removed.
- * Settings search builds it with no models and no actions. Not [enabled], the rows are dimmed.
+ * either kind, unless [onAdd] is null as on a device without a file picker. One this device can't run says why instead
+ * of its facts, and still opens to be renamed or removed. Not [enabled], the rows are dimmed.
  */
 @Composable
 internal fun userModelsGroup(
     catalog: EnhancementCatalog,
     work: KClass<out EnhancementWork>,
-    models: List<UserUpscaler> = emptyList(),
-    adding: List<UserUpscalerAdding> = emptyList(),
-    onOpen: (UserUpscaler) -> Unit = {},
-    onAdd: (() -> Unit)? = null,
+    models: List<UserUpscaler>,
+    adding: List<UserUpscalerAdding>,
+    onOpen: (UserUpscaler) -> Unit,
+    onAdd: (() -> Unit)?,
     enabled: Boolean = true,
 ): Preference.PreferenceGroup {
     val presets = catalog.presets.collectAsState().value.associateBy { it.id }
+    val rows = models.mapNotNull { model ->
+        val preset = presets[model.preset]?.takeIf { work.isInstance(it.work) } ?: return@mapNotNull null
+        Preference.PreferenceItem.TextPreference(
+            title = model.description.name,
+            subtitle = preset.work.limit?.reason() ?: userModelFacts(model),
+            onClick = { onOpen(model) },
+        )
+    } + adding.filter { it.failure == null }.map { file ->
+        Preference.PreferenceItem.TextPreference(
+            title = file.fileName,
+            subtitle = stringResource(MR.strings.model_artifacts_state_preparing),
+            widget = { LoadingIndicator() },
+        )
+    } + listOfNotNull(
+        onAdd?.let {
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(MR.strings.enhancement_add_model),
+                subtitle = stringResource(MR.strings.enhancement_add_model_summary),
+                onClick = it,
+            )
+        },
+    )
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.enhancement_your_upscalers),
+        visible = rows.isNotEmpty(),
         titleSuffix = { DataSyncMark(DataGroup.UPSCALERS) },
         enabled = enabled,
-        preferenceItems = models.mapNotNull { model ->
-            val preset = presets[model.preset]?.takeIf { work.isInstance(it.work) } ?: return@mapNotNull null
-            Preference.PreferenceItem.TextPreference(
-                title = model.description.name,
-                subtitle = preset.work.limit?.reason() ?: userModelFacts(model),
-                onClick = { onOpen(model) },
-            )
-        } + adding.filter { it.failure == null }.map { file ->
-            Preference.PreferenceItem.TextPreference(
-                title = file.fileName,
-                subtitle = stringResource(MR.strings.model_artifacts_state_preparing),
-                widget = { LoadingIndicator() },
-            )
-        } + Preference.PreferenceItem.TextPreference(
-            title = stringResource(MR.strings.enhancement_add_model),
-            subtitle = stringResource(MR.strings.enhancement_add_model_summary),
-            onClick = onAdd,
-        ),
+        preferenceItems = rows,
     )
 }
 

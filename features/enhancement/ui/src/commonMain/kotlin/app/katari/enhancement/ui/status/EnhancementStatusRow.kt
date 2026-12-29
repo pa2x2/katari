@@ -36,7 +36,7 @@ fun EnhancementStatusRow(
     status: EnhancementPresetStatus,
     enhancing: String?,
     onDownload: (List<ModelArtifactDownloadApproval>) -> Unit,
-    onAddModel: () -> Unit,
+    onAddModel: (() -> Unit)?,
     onSetUp: (EnhancementProviderId) -> Unit,
     modifier: Modifier = Modifier,
     hold: ImageEnhancementHold? = null,
@@ -85,7 +85,7 @@ fun EnhancementStatusRow(
         missing is EnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
             stringResource(MR.strings.action_set_up) to { onSetUp(missing.upscaler.provider.id) }
         status is EnhancementPresetStatus.Unavailable ->
-            stringResource(MR.strings.enhancement_add_model) to onAddModel
+            onAddModel?.let { stringResource(MR.strings.enhancement_add_model) to it }
         models == null -> null
         hold is ImageEnhancementHold.Disclosure -> stringResource(MR.strings.action_allow) to onResolve
         hold is ImageEnhancementHold.Unreachable -> stringResource(MR.strings.action_retry) to onResolve

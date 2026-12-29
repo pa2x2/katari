@@ -44,8 +44,7 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.sync.ui.guide.serverFixLabel
 import app.katari.sync.ui.instant.InstantSyncSetup
-import app.katari.sync.ui.link.linkCodeEntryIcon
-import app.katari.sync.ui.link.linkCodeEntryLabel
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.stopsSync
@@ -281,9 +280,10 @@ internal fun attentionRows(
         SyncHeadline.ServerReset -> listOf(
             Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_reset_text)),
             attentionRow(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
-            stringResource(linkCodeEntryLabel).let { title ->
+            rememberLinkCodeEntry().let { entry ->
+                val title = stringResource(entry.label)
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
+                    TextPreferenceWidget(title = title, icon = entry.icon, onPreferenceClick = {
                         actions.enterCode(server.shownAddress)
                     })
                 }

@@ -146,7 +146,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                                                     copying = null
                                                     messages.show(MR.strings.file_picker_error)
                                                 }
-                                            },
+                                            }.takeIf { saveCopy.isAvailable },
                                             onDelete = { deleting = backup },
                                         )
                                     }

@@ -6,10 +6,14 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.core.net.toUri
 import app.katari.core.platform.PlatformContext
+import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.powerManager
 
 /** Asks Android to exempt the app from battery optimisation, which otherwise stops its work in the background. */
 internal object UnrestrictedBackground {
+    /** Whether there is anything to ask for. A TV runs on mains and opens an empty screen when asked. */
+    fun isOffered(context: PlatformContext): Boolean = !DeviceUtil.isTv(context)
+
     fun request(context: PlatformContext): UnrestrictedRequest {
         val packageName: String = context.packageName
         if (context.powerManager.isIgnoringBatteryOptimizations(packageName)) {

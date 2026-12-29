@@ -24,7 +24,7 @@ import app.katari.sync.ui.choice.settingRows
 import app.katari.sync.ui.firstsync.FirstSyncScreen
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.link.LinkDeviceDialog
-import app.katari.sync.ui.link.linkCodeEntryScreen
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.localsource.LocalSourceSyncScreen
 import app.katari.sync.ui.localsource.LocalSourceSyncViewModel
 import app.katari.sync.ui.question.SyncQuestionsScreen
@@ -111,9 +111,10 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
             useModel.acted()
         }
 
+        val linkCodeEntry = rememberLinkCodeEntry()
         val actions = SyncPageActions(
             signIn = { server, account -> navigator.push(SyncSignInScreen(server, account)) },
-            enterCode = { address -> navigator.push(linkCodeEntryScreen(address)) },
+            enterCode = { address -> navigator.push(linkCodeEntry.screen(address)) },
             syncNow = model::syncNow,
             openChoices = { navigator.push(FirstSyncScreen()) },
             openQuestions = { navigator.push(SyncQuestionsScreen()) },
