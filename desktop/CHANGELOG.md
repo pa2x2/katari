@@ -4,7 +4,11 @@
 
 ### Added
 
+- **Library:** With *Continue button* on, every book in *Shelf* that has something to continue shows the button.
+
 ### Changed
+
+- **Library:** *Shelf* shows the title read last as a spine in its sorted place, instead of its cover at the front.
 
 ### Improved
 

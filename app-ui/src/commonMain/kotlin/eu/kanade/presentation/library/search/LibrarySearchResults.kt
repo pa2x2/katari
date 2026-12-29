@@ -259,7 +259,14 @@ private fun LibrarySearchResultsGrid(
                         isContinueReadingAvailable = isContinueReadingAvailable,
                         displaySettings = displaySettings,
                     )
-                    LibraryDisplayMode.Shelf -> LibrarySpine(item, selection, clicks, displaySettings)
+                    LibraryDisplayMode.Shelf -> LibrarySpine(
+                        item = item,
+                        selection = selection,
+                        clicks = clicks,
+                        onClickContinueReading = onClickContinueReading,
+                        isContinueReadingAvailable = isContinueReadingAvailable,
+                        displaySettings = displaySettings,
+                    )
                     LibraryDisplayMode.ComfortableGrid, LibraryDisplayMode.ComfortableList ->
                         LibraryComfortableGridEntry(
                             libraryItem = item,
