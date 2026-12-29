@@ -322,6 +322,12 @@
       groupName: 'pa2x2 forks',
     },
     {
+      // The age guards against someone else's bad release. Matches the forks' repositories, so it has to stay below the
+      // rules that name them.
+      matchPackageNames: ['pa2x2/*'],
+      minimumReleaseAge: null,
+    },
+    {
       // gradle/verification-metadata.xml pins these by the sums each release publishes.
       matchDepNames: ['io.github.pa2x2:*', 'app.katari.libmpv:libmpv-android'],
       postUpgradeTasks: {
