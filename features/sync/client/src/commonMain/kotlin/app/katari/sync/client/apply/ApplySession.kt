@@ -609,14 +609,14 @@ internal class ApplySession(
         val storedState = stored?.let { RecordState.of(it.deleted, it.payload) }
         val merged = storedState?.let { kind.merge(it, restored) } ?: restored
         val changed = storedState == null || !kind.sameRecord(merged, storedState)
-        if (!changed && kind.sameRecord(merged, restored)) return
         val ref = stored?.local_ref ?: localRef
+        // A profile taken off this device let go of its rows, so even a record the restore doesn't change takes its row
+        val takesRow = ref != null && stored?.local_ref == null
+        if (!changed && !takesRow && kind.sameRecord(merged, restored)) return
         if (changed) {
             // A row is held by one record at most: the record it held before, such as a deleted profile's whose id a
             // new profile took, lets it go
-            if (ref != null && stored?.local_ref == null) {
-                database.sync_recordsQueries.detachLocalRef(kind.name, ref, key)
-            }
+            if (takesRow) database.sync_recordsQueries.detachLocalRef(kind.name, checkNotNull(ref), key)
             database.sync_recordsQueries.storeLocalChange(
                 recordKey = key,
                 kind = kind.name,

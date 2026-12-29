@@ -77,6 +77,21 @@ class ProfileChoiceTest {
         }
 
     @Test
+    fun `a profile restored after it was taken off this device is deleted everywhere once deleted`(): Unit =
+        withWorkProfile { a, b ->
+            b.choiceChanges.removeProfileHere("work")
+            val _ = b.restoreStamping.restoreOnThisDevice(backupCreatedAt = 0, bringBackRemoved = false) {
+                b.sql("INSERT INTO profiles(uuid, name, color_seed, position) VALUES ('work', 'Work', 1, 1)")
+            }
+            b.choiceChanges.syncProfile("work", on = true)
+            b.sync() shouldBe SyncOutcome.SYNCED
+            b.sql("DELETE FROM merged_entries", "DELETE FROM profiles WHERE uuid = 'work'")
+            b.sync() shouldBe SyncOutcome.SYNCED
+            a.sync() shouldBe SyncOutcome.SYNCED
+            a.local.rows("SELECT uuid FROM profiles") shouldBe listOf("default")
+        }
+
+    @Test
     fun `an update brings back what an earlier version lost as a profile was switched off and on`(): Unit =
         withWorkProfile { a, b ->
             // As that version left it: gone from here, then on again with nothing taken in but what changed since
