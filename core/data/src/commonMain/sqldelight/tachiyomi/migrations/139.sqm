@@ -89,3 +89,6 @@ END;
 CREATE INDEX idx_activity_completion_chapter_url
 ON activity_completion_events(chapter_url)
 WHERE chapter_url IS NOT NULL;
+
+-- Tells a computer that syncs from one its data was copied to.
+ALTER TABLE sync_state ADD COLUMN machine_id TEXT;

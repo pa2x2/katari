@@ -14,4 +14,10 @@ interface ThisDevice {
 
     /** The app's version as About names it; cheap to read, where the device's name may not be. */
     val appVersion: String
+
+    /**
+     * What tells this machine from another one the app's data was copied to; null where the platform doesn't say, or
+     * lets no app data be copied. It never leaves the device.
+     */
+    val machineId: String?
 }

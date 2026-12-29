@@ -1,8 +1,6 @@
 package app.katari.desktop.dbus
 
 import app.katari.core.common.platform.LinuxApi
-import java.nio.file.Files
-import java.nio.file.Path
 
 /**
  * What every object the app serves on a bus answers besides its own interfaces: `Peer`, which the bus's tools ping,
@@ -70,9 +68,7 @@ internal object DbusStandardInterfaces {
         when (call.member) {
             "Ping" -> bus.reply(call)
             "GetMachineId" -> {
-                val id = MACHINE_ID_FILES.firstNotNullOfOrNull { file ->
-                    runCatching { Files.readString(file).trim() }.getOrNull()?.takeIf(String::isNotEmpty)
-                }
+                val id = linuxMachineId()
                 if (id != null) bus.reply(call, "s", id) else bus.replyError(call, FAILED, "No machine ID")
             }
             else -> bus.replyError(call, UNKNOWN_METHOD, "No method ${call.member}")
@@ -94,6 +90,4 @@ internal object DbusStandardInterfaces {
             else -> bus.replyError(call, UNKNOWN_METHOD, "No method ${call.member}")
         }
     }
-
-    private val MACHINE_ID_FILES = listOf(Path.of("/etc/machine-id"), Path.of("/var/lib/dbus/machine-id"))
 }

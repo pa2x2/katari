@@ -130,7 +130,16 @@ internal class SyncingTestDevice(
     val network = Network()
     val work = RecordedBackgroundWork()
     val clients = SyncServerClients { http }
-    val connection = SyncConnection(local.handler, tokens)
+    private val thisDevice = object : ThisDevice {
+        override fun platformName() = file.nameWithoutExtension
+
+        override val platform = "Linux"
+
+        override val appVersion get() = local.appVersion
+
+        override val machineId = file.nameWithoutExtension
+    }
+    val connection = SyncConnection(local.handler, tokens, thisDevice)
     private val capture = SyncCapture(local.handler, local.settingsCapture, local.fileCapture)
     val directory = DeviceDirectory(local.handler)
     val deviceChoices = DeviceChoices(local.handler, local.writing, local.syncPreferences, directory)
@@ -181,13 +190,6 @@ internal class SyncingTestDevice(
             ),
         ),
     )
-    private val thisDevice = object : ThisDevice {
-        override fun platformName() = file.nameWithoutExtension
-
-        override val platform = "Linux"
-
-        override val appVersion get() = local.appVersion
-    }
     val naming = DeviceNaming(thisDevice, DeviceName(local.preferences.profiles, thisDevice), messageHandlers)
     val steps = SyncSteps()
     private val messageOutbox = MessageOutbox(local.handler)

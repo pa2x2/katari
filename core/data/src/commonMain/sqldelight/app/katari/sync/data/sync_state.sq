@@ -48,7 +48,10 @@ CREATE TABLE sync_state(
     -- (app.katari.sync.client.account.Disconnection.tellServer): its DeviceId and server, while the token for it stays
     -- in the secret store. NULL when the server knows, and once the device registers anew, which replaces the token.
     left_device_id INTEGER,
-    left_server_url TEXT
+    left_server_url TEXT,
+    -- The machine that holds the token of device_id (app.katari.core.common.platform.ThisDevice.machineId); NULL where
+    -- the platform tells none.
+    machine_id TEXT
 );
 
 INSERT OR IGNORE INTO sync_state(id) VALUES (0);
@@ -75,6 +78,7 @@ SET server_url = :serverUrl,
     device_id = :deviceId,
     account_name = :accountName,
     server_instance_id = :serverInstanceId,
+    machine_id = :machineId,
     cursor = 0,
     chain = '',
     stage = :stage,
@@ -113,7 +117,8 @@ WHERE id = 0;
 
 reached:
 UPDATE sync_state
-SET unreachable_since = NULL, last_synced_at = coalesce(:syncedAt, last_synced_at)
+SET unreachable_since = NULL, last_synced_at = coalesce(:syncedAt, last_synced_at),
+    machine_id = coalesce(machine_id, :machineId)
 WHERE id = 0;
 
 unreachable:
@@ -130,6 +135,7 @@ SET enabled = 0,
     left_server_url = :leftServerUrl,
     device_id = NULL,
     server_instance_id = NULL,
+    machine_id = NULL,
     cursor = 0,
     chain = '',
     stage = 'ready',

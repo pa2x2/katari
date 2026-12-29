@@ -104,6 +104,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     /** The app version this device runs, which a test changes to stand for an update. */
     @Volatile
     var appVersion = "test"
+    private val machineId = file.nameWithoutExtension
 
     private val thisDevice = object : ThisDevice {
         override fun platformName() = file.nameWithoutExtension
@@ -111,6 +112,8 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         override val platform = "Linux"
 
         override val appVersion get() = this@SyncTestDevice.appVersion
+
+        override val machineId get() = this@SyncTestDevice.machineId
     }
 
     /** What sync told the app's listeners of chapters it made read here. */

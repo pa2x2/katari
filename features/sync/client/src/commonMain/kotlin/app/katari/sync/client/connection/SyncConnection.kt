@@ -1,6 +1,7 @@
 package app.katari.sync.client.connection
 
 import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.katari.core.common.platform.ThisDevice
 import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.protocol.server.ServerIdentity
 import dev.zacsweers.metro.AppScope
@@ -30,6 +31,7 @@ import kotlin.time.Clock
 class SyncConnection(
     private val handler: DatabaseHandler,
     private val tokens: DeviceTokenStore,
+    private val thisDevice: ThisDevice,
 ) {
     @Volatile
     private var token: Remembered? = null
@@ -72,6 +74,7 @@ class SyncConnection(
                 deviceId = registered.device.value,
                 accountName = registered.accountName,
                 serverInstanceId = registered.server.instanceId,
+                machineId = thisDevice.machineId,
                 stage = stage.stored,
             )
         }
@@ -115,7 +118,7 @@ class SyncConnection(
     /** The server answered; [synced] when a whole sync finished with it. */
     suspend fun reached(synced: Boolean) {
         val now = Clock.System.now().toEpochMilliseconds()
-        handler.await { sync_stateQueries.reached(now.takeIf { synced }) }
+        handler.await { sync_stateQueries.reached(syncedAt = now.takeIf { synced }, machineId = thisDevice.machineId) }
     }
 
     suspend fun messagesHandled(through: Long) {
@@ -157,6 +160,7 @@ class SyncConnection(
                 deviceId = state.device_id,
                 accountName = state.account_name,
                 serverInstanceId = state.server_instance_id,
+                machineId = state.machine_id,
                 stage = SyncStage.JOINING.stored,
             )
             clearBookkeeping()

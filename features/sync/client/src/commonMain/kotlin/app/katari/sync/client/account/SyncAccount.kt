@@ -271,7 +271,8 @@ class SyncAccount(
      * Removes the registration this device had in the account before signing in again, on the same server storage. Left
      * there, it would count as a device that stopped syncing midway, whose position holds back the server's clean-up
      * of deletions and history until it has been silent for months. A server that can't be reached for it leaves it in
-     * the device list, to remove there.
+     * the device list, to remove there. So does another machine, which this app's data was copied from: the registration
+     * is that one's, which may still sync with it.
      */
     private suspend fun retire(
         client: SyncServerClient,
@@ -281,7 +282,7 @@ class SyncAccount(
         val old = previous.device ?: return
         val sameAccount = previous.instanceId == registered.server.instanceId &&
             previous.accountName == registered.accountName
-        if (old == registered.device || !sameAccount) return
+        if (old == registered.device || !sameAccount || previous.machine != connection.state().machine) return
         try {
             val _ = client.revoke(old)
         } catch (e: SyncFailure) {
