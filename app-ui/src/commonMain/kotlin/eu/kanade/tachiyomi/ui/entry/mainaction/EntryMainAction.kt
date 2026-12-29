@@ -57,12 +57,13 @@ fun EntryViewModel.State.Success.mainAction(
     }
     // Shown once progress is known, so it doesn't offer to start what is already being read
     if (!childProgressLoaded || (!isSingleTitle && !hasUnreadChapters)) return null
-    val target = mainActionTarget
-    if (target != null && !target.isDownloaded) {
+    // Unread chapters can all be locked, which leaves none to go on with
+    val target = mainActionTarget ?: return null
+    if (!target.isDownloaded) {
         if (sourceIsMissing && missingSourceAction != null) return missingSourceAction
         refreshFailures[target.chapter.entryId]?.fix?.let { return it.mainAction }
     }
-    if (target?.chapter?.isLockedAt(lockTime) == true) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
+    if (target.chapter.isLockedAt(lockTime)) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
     return when {
         // A video left near its end counts as watched yet keeps its place, which it goes on from
         onlyChapter?.chapter?.let { it.read && it.id !in childProgressLabels } == true -> EntryMainAction.Again
