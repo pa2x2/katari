@@ -23,10 +23,15 @@ dependencies {
     // The pages extensions' web views run on, which the host hands over with the environment
     api(projects.core.common)
 
+    // The app's libarchive, which me.zhanghai.android.libarchive offers extensions
+    implementation(projects.core.archive)
     // The app's decoder and encoder, which app.katari.extension.compat.image offers ImageIO
     implementation(projects.core.image)
+    // Draws the pages of android.graphics.pdf.PdfRenderer
+    implementation(projects.core.pdf)
 
     implementation(libs.icu4j)
+    implementation(libs.jna)
     implementation(libs.jsoup)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.logcat)

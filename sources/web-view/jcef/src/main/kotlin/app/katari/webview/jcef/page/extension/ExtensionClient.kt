@@ -5,13 +5,16 @@ import app.katari.core.common.web.ExtensionPageEvents.ConsoleLevel
 import app.katari.core.common.web.ExtensionPageRequest
 import app.katari.core.common.web.ExtensionPageResponse
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
+import app.katari.webview.engine.page.AddedHeaders
 import app.katari.webview.engine.page.ExtensionBridges
+import app.katari.webview.engine.page.PageMessages
 import app.katari.webview.engine.page.PendingLoads
 import app.katari.webview.jcef.page.HiddenBrowser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import org.cef.CefClient
 import org.cef.CefSettings
 import org.cef.browser.CefBrowser
@@ -28,33 +31,41 @@ import org.cef.handler.CefResourceHandler
 import org.cef.handler.CefResourceRequestHandler
 import org.cef.handler.CefResourceRequestHandlerAdapter
 import org.cef.misc.BoolRef
+import org.cef.misc.StringRef
 import org.cef.network.CefRequest
 import org.cef.network.CefResponse
 import org.cef.network.CefURLRequest
 import tachiyomi.core.common.util.system.logcat
 import java.util.Vector
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * What Chromium tells of an extension page's browser, on threads of its own, passed on to [page]'s events while it is
  * open: the main frame's loads, a finished one once the cookies it set are in the app's store, every frame's failed
- * loads, the console with the bridges' calls taken out ([ExtensionBridges]), and the renderer's end. Nothing is told of
- * the blank page the browser starts on. Cookies a response or another site's frame set are read back as it completes.
+ * loads and responses with an error, the console with the bridges' calls ([ExtensionBridges]) and the listeners'
+ * messages ([PageMessages]) taken out, and the renderer's end. Nothing is told of the blank page the browser starts on.
+ * Cookies a response or another site's frame set are read back as it completes.
  *
  * Every request of the page goes to the extension first ([ExtensionPageEvents.interceptRequest]), after the document a
- * load shows at its base URL and the headers a load sends ([PendingLoads]); images are refused after that where the
- * page blocks them. Nothing of the page opens outside it: new windows and file choosers are refused, as an Android web
- * view refuses windows its page opens without a person's tap.
+ * load shows at its base URL ([PendingLoads]) and with the headers the extension added ([AddedHeaders]); images are
+ * refused after that where the page blocks them. Nothing of the page opens outside it: new windows and file choosers
+ * are refused, as an Android web view refuses windows its page opens without a person's tap. The extension may refuse
+ * the loads a page starts itself ([ExtensionPageEvents.refusesLoad]).
  */
 internal class ExtensionClient(
     private val page: ExtensionBrowser,
     private val events: ExtensionPageEvents,
     private val bridges: ExtensionBridges,
+    private val messages: PageMessages,
     private val loads: PendingLoads,
+    private val headers: AddedHeaders,
     private val cookies: ChromiumCookieMirror,
     private val scope: CoroutineScope,
     private val created: CompletableDeferred<CefBrowser>,
     private val onClosed: () -> Unit,
 ) {
+    private val redirected = ConcurrentHashMap.newKeySet<Long>()
+
     fun attachTo(client: CefClient) {
         client.addLifeSpanHandler(lifeSpan)
         client.addLoadHandler(load)
@@ -130,7 +141,8 @@ internal class ExtensionClient(
             val bridged = bridges.read(message) { call ->
                 if (page.isOpen) events.onBridgeCall(call.name, call.method, call.arguments)
             }
-            if (!bridged && page.isOpen) {
+            val posted = !bridged && messages.read(message) { if (page.isOpen) page.onMessage(it) }
+            if (!bridged && !posted && page.isOpen) {
                 events.onConsoleMessage(level.toConsoleLevel(), message, source.orEmpty(), line)
             }
             return true
@@ -139,9 +151,9 @@ internal class ExtensionClient(
 
     private val resources = object : CefResourceRequestHandlerAdapter() {
         override fun onBeforeResourceLoad(browser: CefBrowser, frame: CefFrame, request: CefRequest): Boolean {
-            if (request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME) {
-                loads.takeHeaders(request.url)?.forEach { (name, value) -> request.setHeaderByName(name, value, true) }
-            }
+            val isMainFrame = request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
+            headers.forRequest(request.identifier, request.url, isMainFrame, request.headers())
+                ?.let(request::setHeaderMap)
             return false
         }
 
@@ -151,17 +163,44 @@ internal class ExtensionClient(
             request: CefRequest,
         ): CefResourceHandler? {
             if (!page.isOpen) return null
+            // Android's web view asks for no icon
+            if (request.resourceType == CefRequest.ResourceType.RT_FAVICON) return RefusedRequest()
             val isMainFrame = request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
             if (isMainFrame) loads.takeContent(request.url)?.let { return InterceptedResponse(it, isDocument = true) }
             val isDocument = isMainFrame || request.resourceType == CefRequest.ResourceType.RT_SUB_FRAME
-            intercept(request, isMainFrame)?.let { return InterceptedResponse(it, isDocument) }
+            // As on Android, the extension hears of a request before its first redirect only
+            if (request.identifier !in redirected) {
+                intercept(request, isMainFrame)?.let { return InterceptedResponse(it, isDocument) }
+            }
             if (page.blocksImages && request.resourceType == CefRequest.ResourceType.RT_IMAGE && request.isNetwork()) {
                 return RefusedRequest()
             }
             return null
         }
 
-        // JBR's out-of-process JCEF asks no cookie access filter, so a response's own header tells it set cookies
+        override fun onResourceRedirect(
+            browser: CefBrowser,
+            frame: CefFrame,
+            request: CefRequest,
+            response: CefResponse,
+            newUrl: StringRef,
+        ) {
+            redirected += request.identifier
+        }
+
+        override fun onResourceResponse(
+            browser: CefBrowser,
+            frame: CefFrame,
+            request: CefRequest,
+            response: CefResponse,
+        ): Boolean {
+            if (response.status >= FIRST_HTTP_ERROR && page.isOpen) {
+                val isMainFrame = request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
+                events.onHttpError(request.toResourceRequest(isMainFrame), response.toPageResponse())
+            }
+            return false
+        }
+
         override fun onResourceLoadComplete(
             browser: CefBrowser,
             frame: CefFrame,
@@ -170,6 +209,9 @@ internal class ExtensionClient(
             status: CefURLRequest.Status,
             receivedContentLength: Long,
         ) {
+            headers.forget(request.identifier)
+            redirected -= request.identifier
+            // JBR's out-of-process JCEF asks no cookie access filter, so a response's own header tells it set cookies
             if (!response.getHeaderByName(SET_COOKIE).isNullOrEmpty()) cookies.readBack()
         }
     }
@@ -184,6 +226,19 @@ internal class ExtensionClient(
             requestInitiator: String?,
             disableDefaultHandling: BoolRef,
         ): CefResourceRequestHandler? = resources.takeIf { request.url != HiddenBrowser.BLANK_PAGE }
+
+        override fun onBeforeBrowse(
+            browser: CefBrowser,
+            frame: CefFrame,
+            request: CefRequest,
+            userGesture: Boolean,
+            isRedirect: Boolean,
+        ): Boolean {
+            // Its extension may have closed it to make the request itself
+            if (!page.isOpen) return true
+            if (!page.tells(request.url) || !isOffered(request, frame.isMain, isRedirect)) return false
+            return events.refusesLoad(request.toPageRequest(frame.isMain), isRedirect, userGesture)
+        }
 
         override fun onOpenURLFromTab(
             browser: CefBrowser,
@@ -221,14 +276,49 @@ internal class ExtensionClient(
     }
 
     private fun intercept(request: CefRequest, isMainFrame: Boolean): ExtensionPageResponse? {
-        val headers = HashMap<String, String>().also(request::getHeaderMap)
-        val pageRequest = ExtensionPageRequest(request.url, request.method ?: "GET", headers, isMainFrame)
         return try {
-            events.interceptRequest(pageRequest)
+            events.interceptRequest(request.toResourceRequest(isMainFrame))
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "An extension failed answering its page's request for ${request.url}" }
             null
         }
+    }
+
+    /** Whether Android's web view asks its client about the load [request] starts, after its `ShouldOverrideUrlLoading`. */
+    private fun isOffered(request: CefRequest, isMainFrame: Boolean, isRedirect: Boolean): Boolean {
+        if (request.method != GET) return false
+        val transition = request.transitionType
+        val isPagesOwn = transition.source != CefRequest.TransitionType.TT_EXPLICIT.source &&
+            transition.source != CefRequest.TransitionType.TT_RELOAD.source &&
+            transition.qualifiers and CefRequest.TransitionFlags.TT_FORWARD_BACK_FLAG.value == 0
+        if (!isPagesOwn && !isRedirect) return false
+        return isMainFrame || !(request.isNetwork() || request.url.startsWith("about:"))
+    }
+
+    private fun CefRequest.toPageRequest(isMainFrame: Boolean): ExtensionPageRequest {
+        return ExtensionPageRequest(url, method ?: GET, headers(), isMainFrame)
+    }
+
+    // Chromium keeps the referrer apart from the headers. Android's web view puts it back among those of a request it
+    // asks its client to answer, though not of a load it asks about
+    private fun CefRequest.toResourceRequest(isMainFrame: Boolean): ExtensionPageRequest {
+        val referrer = referrerURL.orEmpty()
+        val headers = if (referrer.isEmpty()) headers() else headers() + (REFERER to referrer)
+        return ExtensionPageRequest(url, method ?: GET, headers, isMainFrame)
+    }
+
+    private fun CefRequest.headers(): Map<String, String> = HashMap<String, String>().also(::getHeaderMap)
+
+    private fun CefResponse.toPageResponse(): ExtensionPageResponse {
+        val headers = HashMap<String, String>().also(::getHeaderMap)
+        return ExtensionPageResponse(
+            statusCode = status,
+            reasonPhrase = statusText.orEmpty(),
+            mimeType = mimeType,
+            encoding = getHeaderByName("Content-Type")?.toMediaTypeOrNull()?.parameter("charset"),
+            headers = headers,
+            body = null,
+        )
     }
 
     private fun CefRequest.isNetwork(): Boolean = url.startsWith("http://") || url.startsWith("https://")
@@ -243,5 +333,8 @@ internal class ExtensionClient(
 
     private companion object {
         const val SET_COOKIE = "Set-Cookie"
+        const val REFERER = "Referer"
+        const val GET = "GET"
+        const val FIRST_HTTP_ERROR = 400
     }
 }

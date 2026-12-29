@@ -16,6 +16,7 @@
 
 package xyz.nulldev.androidcompat.androidimpl;
 
+import android.app.ActivityManager;
 import android.content.*;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -26,6 +27,7 @@ import android.database.DatabaseErrorHandler;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
+import android.hardware.display.DisplayManager;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.*;
@@ -75,6 +77,8 @@ public class CustomContext extends Context {
     {
         serviceMap.put(Context.CONNECTIVITY_SERVICE, ConnectivityManager.INSTANCE);
         serviceMap.put(Context.POWER_SERVICE, PowerManager.INSTANCE);
+        serviceMap.put(Context.ACTIVITY_SERVICE, ActivityManager.INSTANCE);
+        serviceMap.put(Context.DISPLAY_SERVICE, DisplayManager.INSTANCE);
     }
 
     @Override
@@ -553,6 +557,9 @@ public class CustomContext extends Context {
 
     @Override
     public String getSystemServiceName(Class<?> aClass) {
+        for (Map.Entry<String, Object> service : serviceMap.entrySet()) {
+            if (service.getValue().getClass() == aClass) return service.getKey();
+        }
         return null;
     }
 

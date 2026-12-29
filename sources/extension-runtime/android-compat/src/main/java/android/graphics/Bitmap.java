@@ -3,11 +3,14 @@ package android.graphics;
 import android.annotation.ColorInt;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
-import android.util.Log;
+import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.Iterator;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -21,7 +24,8 @@ public final class Bitmap {
     private final int height;
     private final BufferedImage image;
 
-    public Bitmap(BufferedImage image) {
+    /** The image must be of a type that {@link #createBitmap(int, int, Config)} makes. */
+    Bitmap(BufferedImage image) {
         this.image = image;
         this.width = image.getWidth();
         this.height = image.getHeight();
@@ -60,23 +64,7 @@ public final class Bitmap {
         ARGB_8888(5),
         RGBA_F16(6),
         HARDWARE(7),
-        RGBA_1010102(8),
-
-        _TYPE_3BYTE_BGR(BufferedImage.TYPE_3BYTE_BGR),
-        _TYPE_4BYTE_ABGR(BufferedImage.TYPE_4BYTE_ABGR),
-        _TYPE_4BYTE_ABGR_PRE(BufferedImage.TYPE_4BYTE_ABGR_PRE),
-        _TYPE_BYTE_BINARY(BufferedImage.TYPE_BYTE_BINARY),
-        _TYPE_BYTE_GRAY(BufferedImage.TYPE_BYTE_GRAY),
-        _TYPE_BYTE_INDEXED(BufferedImage.TYPE_BYTE_INDEXED),
-        _TYPE_CUSTOM(BufferedImage.TYPE_CUSTOM),
-        _TYPE_INT_ARGB(BufferedImage.TYPE_INT_ARGB),
-        _TYPE_INT_ARGB_PRE(BufferedImage.TYPE_INT_ARGB_PRE),
-        _TYPE_INT_BGR(BufferedImage.TYPE_INT_BGR),
-        _TYPE_INT_RGB(BufferedImage.TYPE_INT_RGB),
-        _TYPE_USHORT_555_RGB(BufferedImage.TYPE_USHORT_555_RGB),
-        _TYPE_USHORT_565_RGB(BufferedImage.TYPE_USHORT_565_RGB),
-        _TYPE_USHORT_GRAY(BufferedImage.TYPE_USHORT_GRAY),
-        ;
+        RGBA_1010102(8);
 
         final int nativeInt;
 
@@ -101,21 +89,6 @@ public final class Bitmap {
                 return BufferedImage.TYPE_USHORT_565_RGB;
             case ARGB_8888:
                 return BufferedImage.TYPE_INT_ARGB;
-            case _TYPE_3BYTE_BGR:
-            case _TYPE_4BYTE_ABGR:
-            case _TYPE_4BYTE_ABGR_PRE:
-            case _TYPE_BYTE_BINARY:
-            case _TYPE_BYTE_GRAY:
-            case _TYPE_BYTE_INDEXED:
-            case _TYPE_CUSTOM:
-            case _TYPE_INT_ARGB:
-            case _TYPE_INT_ARGB_PRE:
-            case _TYPE_INT_BGR:
-            case _TYPE_INT_RGB:
-            case _TYPE_USHORT_555_RGB:
-            case _TYPE_USHORT_565_RGB:
-            case _TYPE_USHORT_GRAY:
-                return config.ordinal();
             default:
                 throw new UnsupportedOperationException("Bitmap.Config(" + config + ") not supported");
         }
@@ -129,31 +102,8 @@ public final class Bitmap {
                 return Config.RGB_565;
             case BufferedImage.TYPE_INT_ARGB:
                 return Config.ARGB_8888;
-            case BufferedImage.TYPE_3BYTE_BGR:
-                return Config._TYPE_3BYTE_BGR;
-            case BufferedImage.TYPE_4BYTE_ABGR:
-                return Config._TYPE_4BYTE_ABGR;
-            case BufferedImage.TYPE_4BYTE_ABGR_PRE:
-                return Config._TYPE_4BYTE_ABGR_PRE;
-            case BufferedImage.TYPE_BYTE_BINARY:
-                return Config._TYPE_BYTE_BINARY;
-            case BufferedImage.TYPE_BYTE_INDEXED:
-                return Config._TYPE_BYTE_INDEXED;
-            case BufferedImage.TYPE_CUSTOM:
-                return Config._TYPE_CUSTOM;
-            case BufferedImage.TYPE_INT_ARGB_PRE:
-                return Config._TYPE_INT_ARGB_PRE;
-            case BufferedImage.TYPE_INT_BGR:
-                return Config._TYPE_INT_BGR;
-            case BufferedImage.TYPE_INT_RGB:
-                return Config._TYPE_INT_RGB;
-            case BufferedImage.TYPE_USHORT_555_RGB:
-                return Config._TYPE_USHORT_555_RGB;
-            case BufferedImage.TYPE_USHORT_GRAY:
-                return Config._TYPE_USHORT_GRAY;
             default:
-                Log.w("Bitmap", "Encountered unsupported image type " + type);
-                return null;
+                throw new IllegalStateException("A bitmap of image type " + type);
         }
     }
 
@@ -209,6 +159,13 @@ public final class Bitmap {
         newImage.setData(subImage.getData());
 
         return new Bitmap(newImage);
+    }
+
+    public static Bitmap createBitmap(@NonNull @ColorInt int[] colors, int width, int height, Config config) {
+        checkWidthHeight(width, height);
+        Bitmap bitmap = createBitmap(width, height, config);
+        bitmap.setPixels(colors, 0, width, 0, 0, width, height);
+        return bitmap;
     }
 
     public boolean compress(CompressFormat format, int quality, OutputStream stream) {
@@ -397,9 +354,37 @@ public final class Bitmap {
         image.setRGB(x, y, width, height, pixels, offset, stride);
     }
 
+    // As Android keeps them in memory: red, green, blue and alpha, the colours multiplied by the alpha
+    public void copyPixelsFromBuffer(@NonNull Buffer src) {
+        if (!(src instanceof ByteBuffer) || getConfig() != Config.ARGB_8888) {
+            throw new UnsupportedOperationException(src.getClass().getName() + " into " + getConfig());
+        }
+        int[] pixels = new int[width * height];
+        int size = pixels.length * Integer.BYTES;
+        if (src.remaining() < size) {
+            throw new RuntimeException("Buffer not large enough for pixels");
+        }
+        ((ByteBuffer) src).slice().order(ByteOrder.BIG_ENDIAN).asIntBuffer().get(pixels);
+        src.position(src.position() + size);
+        for (int i = 0; i < pixels.length; i++) {
+            int rgba = pixels[i];
+            int alpha = rgba & 0xff;
+            pixels[i] = alpha == 0xff ? alpha << 24 | rgba >>> 8 : alpha << 24
+                    | unmultiplied(rgba >>> 24, alpha) << 16
+                    | unmultiplied(rgba >>> 16 & 0xff, alpha) << 8
+                    | unmultiplied(rgba >>> 8 & 0xff, alpha);
+        }
+        image.setRGB(0, 0, width, height, pixels, 0, width);
+    }
+
+    private static int unmultiplied(int channel, int alpha) {
+        return alpha == 0 ? 0 : Math.min(0xff, (channel * 0xff + alpha / 2) / alpha);
+    }
+
     public void eraseColor(int c) {
         java.awt.Color color = Color.valueOf(c).toJavaColor();
         Graphics2D graphics = image.createGraphics();
+        graphics.setComposite(AlphaComposite.Src);
         graphics.setColor(color);
         graphics.fillRect(0, 0, width, height);
         graphics.dispose();

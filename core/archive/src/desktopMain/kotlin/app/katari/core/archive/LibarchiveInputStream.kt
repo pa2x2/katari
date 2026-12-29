@@ -16,7 +16,7 @@ internal class LibarchiveInputStream(private val library: Libarchive, path: Path
     @Volatile
     private var isClosed = false
 
-    private val archive: Pointer = library.readNew() ?: throw IOException("libarchive couldn't allocate an archive")
+    private val archive: Pointer = library.newArchive()
 
     private val buffer = Memory(BUFFER_SIZE)
 
@@ -41,7 +41,7 @@ internal class LibarchiveInputStream(private val library: Libarchive, path: Path
     override fun read(b: ByteArray, off: Int, len: Int): Int {
         if (len == 0) return 0
         val size = library.readData(archive, buffer, NativeLong(minOf(len.toLong(), BUFFER_SIZE))).toInt()
-        if (size < 0) throw IOException(errorMessage(size))
+        if (size < 0) throw library.failure(archive, size)
         if (size == 0) return -1
         buffer.read(0, b, off, size)
         return size
@@ -69,10 +69,8 @@ internal class LibarchiveInputStream(private val library: Libarchive, path: Path
     }
 
     private fun requireSuccess(result: Int) {
-        if (result < ARCHIVE_WARN) throw IOException(errorMessage(result))
+        if (result < ARCHIVE_WARN) throw library.failure(archive, result)
     }
-
-    private fun errorMessage(result: Number): String = library.errorString(archive) ?: "libarchive error $result"
 }
 
 private const val BUFFER_SIZE = 64 * 1024L

@@ -1,11 +1,11 @@
 /*
- * Copyright 2016 Andy Bao
+ * Copyright (C) 2013 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,15 +14,24 @@
  * limitations under the License.
  */
 
-package xyz.nulldev.androidcompat.res
+// Katari's model of the Android Open Source Project's VirtualDisplay
 
-/**
- * String resource.
- */
-class StringResource(
-    val string: String,
-) : Resource {
-    override fun getValue() = string
+package android.hardware.display;
 
-    override fun getType() = StringResource::class.java
+import android.view.Display;
+
+public final class VirtualDisplay {
+    private final Display mDisplay;
+
+    VirtualDisplay(Display display) {
+        mDisplay = display;
+    }
+
+    public Display getDisplay() {
+        return mDisplay;
+    }
+
+    public void release() {
+        mDisplay.release();
+    }
 }

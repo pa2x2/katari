@@ -9,7 +9,8 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
  * Opens sources' settings for the settings screen.
  *
  * @param extensionContext the Android context a source's preferences are built with for a screen shown in a
- * [PlatformContext]: on Android the screen's own activity, on desktop the extension host's application.
+ * [PlatformContext]: on Android the screen's own activity, on desktop the one that
+ * stands for the app's window.
  */
 class SourcePreferenceHosts(
     private val settingsFeature: EntrySourceSettingsFeature,

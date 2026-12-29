@@ -1,5 +1,7 @@
 package android.graphics;
 
+import java.awt.AlphaComposite;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -484,8 +486,7 @@ public class BitmapFactory {
             }
 
             if (opts == null || !opts.inJustDecodeBounds) {
-                BufferedImage image = imageReader.read(0, imageReader.getDefaultReadParam());
-                bitmap = new Bitmap(image);
+                bitmap = argb(imageReader.read(0, imageReader.getDefaultReadParam()));
             }
 
             imageReader.dispose();
@@ -496,6 +497,51 @@ public class BitmapFactory {
         }
 
         return bitmap;
+    }
+
+    // Android decodes every picture to ARGB_8888; one kept grey or with a palette has no other colours to draw in
+    private static Bitmap argb(BufferedImage image) {
+        if (image.getType() == BufferedImage.TYPE_INT_ARGB) return new Bitmap(image);
+        Bitmap bitmap = Bitmap.createBitmap(image.getWidth(), image.getHeight(), Bitmap.Config.ARGB_8888);
+        if (image.getColorModel().getColorSpace().getType() == java.awt.color.ColorSpace.TYPE_GRAY) {
+            copyGrey(image, bitmap.getImage());
+        } else {
+            Graphics2D graphics = bitmap.getImage().createGraphics();
+            graphics.setComposite(AlphaComposite.Src);
+            graphics.drawImage(image, 0, 0, null);
+            graphics.dispose();
+        }
+        return bitmap;
+    }
+
+    // Java takes grey for linear light and brightens it as it draws some kinds of it
+    private static void copyGrey(BufferedImage from, BufferedImage to) {
+        int width = from.getWidth();
+        int bands = from.getRaster().getNumBands();
+        int excessBits = from.getColorModel().getComponentSize(0) - Byte.SIZE;
+        int[] shades = shades(from.getColorModel().getColorSpace());
+        int[] samples = new int[width * bands];
+        int[] pixels = new int[width];
+        for (int y = 0; y < from.getHeight(); y++) {
+            from.getRaster().getPixels(0, y, width, 1, samples);
+            for (int x = 0; x < width; x++) {
+                int grey = shades[samples[x * bands] >> excessBits];
+                int alpha = bands > 1 ? samples[x * bands + 1] >> excessBits : 0xff;
+                pixels[x] = Color.argb(alpha, grey, grey, grey);
+            }
+            to.setRGB(0, y, width, 1, pixels, 0, width);
+        }
+    }
+
+    // What each sample shows as: itself, unless the picture carries a colour profile of its own
+    private static int[] shades(java.awt.color.ColorSpace space) {
+        java.awt.color.ColorSpace plain = java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_GRAY);
+        int[] shades = new int[256];
+        for (int sample = 0; sample < shades.length; sample++) {
+            shades[sample] = space == plain ? sample
+                    : Math.round(space.toRGB(new float[] {sample / 255f})[0] * 255);
+        }
+        return shades;
     }
 
     public static Bitmap decodeByteArray(byte[] data, int offset, int length) {

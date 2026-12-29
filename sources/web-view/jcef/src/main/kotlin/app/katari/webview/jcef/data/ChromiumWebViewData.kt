@@ -36,7 +36,10 @@ class ChromiumWebViewData(
             // What it holds in memory goes now, and its files once it starts again. One that didn't start or was lost
             // holds nothing in memory, and its files wait too, as its helper processes may still be ending
             try {
-                LoadedSiteData.clear(runtime.start().app, origins.all())
+                val chromium = runtime.start()
+                if (chromium.show { LoadedSiteData.clear(chromium.app, origins.all()) }) {
+                    logcat(LogPriority.WARN) { "Chromium ended as it cleared what it holds" }
+                }
             } catch (e: JcefStartException) {
                 logcat(LogPriority.WARN, e) { "Chromium isn't running to clear what it holds" }
             }

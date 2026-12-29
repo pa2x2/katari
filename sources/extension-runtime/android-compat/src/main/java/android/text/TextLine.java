@@ -20,15 +20,16 @@ import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Paint.FontMetricsInt;
-import android.graphics.Rect;
 import android.graphics.RectF;
 import android.text.Layout.Directions;
 import android.text.Layout.TabStops;
-import java.awt.RenderingHints;
-import java.awt.font.FontRenderContext;
-import java.awt.font.TextMeasurer;
-import java.text.AttributedString;
+import app.katari.extension.compat.graphics.PaintText;
+import app.katari.extension.compat.graphics.StyledRun;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 public class TextLine {
@@ -38,15 +39,6 @@ public class TextLine {
     private int mLen;
     private int mDir;
     private Directions mDirections;
-    private boolean mHasTabs;
-    private TabStops mTabs;
-    private char[] mChars;
-    private boolean mCharsValid;
-    private Spanned mSpanned;
-    private PrecomputedText mComputed;
-    private RectF mTmpRectForMeasure;
-    private RectF mTmpRectForPaintAPI;
-    private Rect mTmpRectForPrecompute;
 
 
     public static final class LineInfo {
@@ -115,24 +107,6 @@ public class TextLine {
         if (mDirections == null) {
             throw new IllegalArgumentException("Directions cannot be null");
         }
-        mHasTabs = hasTabs;
-        mSpanned = null;
-
-        if (text instanceof Spanned) {
-            mSpanned = (Spanned) text;
-        }
-
-        mComputed = null;
-        if (text instanceof PrecomputedText) {
-            // Here, no need to check line break strategy or hyphenation frequency since there is no
-            // line break concept here.
-            mComputed = (PrecomputedText) text;
-            if (!mComputed.getParams().getTextPaint().equalsForTextMeasurement(paint)) {
-                mComputed = null;
-            }
-        }
-
-        mTabs = tabStops;
     }
 
     public void justify(@Layout.JustificationMode int justificationMode, float justifyWidth) {
@@ -148,12 +122,38 @@ public class TextLine {
         throw new RuntimeException("Stub!");
     }
 
+    /** The line's width, negative where it runs from right to left. */
     public float metrics(FontMetricsInt fmi, @Nullable RectF drawBounds, boolean returnDrawWidth,
             @Nullable LineInfo lineInfo) {
-        FontRenderContext frc = new FontRenderContext(null, RenderingHints.VALUE_TEXT_ANTIALIAS_DEFAULT, RenderingHints.VALUE_FRACTIONALMETRICS_DEFAULT);
-        AttributedString text = mPaint.getTypeface().createWithFallback(mText.toString());
-        TextMeasurer tm = new TextMeasurer(text.getIterator(), frc);
-        return (float) tm.getLayout(mStart, mStart + mLen).getBounds().getWidth();
+        float width = eachRun(false, (text, paint, x) -> { });
+        return mDir == Layout.DIR_RIGHT_TO_LEFT ? -width : width;
+    }
+
+    private interface RunConsumer {
+        void accept(String text, TextPaint paint, float x);
+    }
+
+    // Goes over the line's runs from left to right, and returns its width
+    private float eachRun(boolean drawing, RunConsumer consumer) {
+        float x = 0;
+        for (int i = 0; i < mDirections.getRunCount(); i++) {
+            int start = Math.min(mDirections.getRunStart(i), mLen);
+            int end = Math.min(start + mDirections.getRunLength(i), mLen);
+            boolean rtl = mDirections.isRunRtl(i);
+            List<StyledRun> runs =
+                    new ArrayList<>(PaintText.runs(mText, mStart + start, mStart + end, mPaint, drawing));
+            if (rtl) {
+                Collections.reverse(runs);
+            }
+            for (StyledRun run : runs) {
+                String text = TextUtils.substring(mText, run.getStart(), run.getEnd());
+                TextPaint paint = run.getPaint();
+                paint.setBidiFlags(rtl ? Paint.BIDI_RTL : Paint.BIDI_LTR);
+                consumer.accept(text, paint, x);
+                x += PaintText.advance(text, paint);
+            }
+        }
+        return x;
     }
 
     public float measure(@IntRange(from = 0) int offset, boolean trailing,
@@ -176,7 +176,17 @@ public class TextLine {
                 || ch == 0x205F || ch == 0x3000;
     }
 
+    // A line that runs from right to left has x at its right end, as AOSP's does
     void draw(Canvas c, float x, int top, int y, int bottom) {
-        c.drawText(mText, mStart, mStart + mLen, x, y, mPaint);
+        float left = mDir == Layout.DIR_RIGHT_TO_LEFT ? x + metrics(null, null, false, null) : x;
+        eachRun(true, (text, paint, runX) -> {
+            if (paint.bgColor != 0) {
+                Paint background = new Paint();
+                background.setColor(paint.bgColor);
+                float runLeft = left + runX;
+                c.drawRect(runLeft, top, runLeft + PaintText.advance(text, paint), bottom, background);
+            }
+            c.drawText(text, left + runX, y + paint.baselineShift, paint);
+        });
     }
 }

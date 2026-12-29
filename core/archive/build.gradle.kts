@@ -28,7 +28,8 @@ kotlin {
         }
         getByName("desktopMain") {
             dependencies {
-                implementation(libs.jna)
+                // Libarchive's functions take its pointers
+                api(libs.jna)
             }
         }
     }

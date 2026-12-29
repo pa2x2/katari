@@ -184,6 +184,10 @@ internal fun Dialog(
     }
 }
 
+/** The room around a dialog's content, for a dialog as wide as something in it needs. */
+internal val DialogPadding: Dp
+    @Composable get() = KatariTheme.spacing.xl
+
 @Composable
 private fun DialogPanel(
     title: String?,
@@ -199,7 +203,7 @@ private fun DialogPanel(
     val spacing = KatariTheme.spacing
     val onlyContent = onlyContentWhileTyping && typingLeavesLittleRoom()
     Surface(container = SurfaceContainer.High, shape = KatariTheme.shapes.extraLarge) {
-        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else spacing.xl)) {
+        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else DialogPadding)) {
             if (icon != null && !onlyContent) {
                 Icon(
                     imageVector = icon,

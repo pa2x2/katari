@@ -23,7 +23,15 @@ object MainLooperThread : Executor {
             val _ = thread(name = "Android main looper", isDaemon = true) {
                 Looper.prepareEnvironmentMainLooper()
                 prepared.countDown()
-                Looper.loop()
+                while (true) {
+                    try {
+                        return@thread Looper.loop()
+                    } catch (error: Throwable) {
+                        // One the handler lets go on, an extension's own, must not take the looper with it: what others
+                        // post later would never run
+                        Thread.currentThread().let { it.uncaughtExceptionHandler.uncaughtException(it, error) }
+                    }
+                }
             }
             prepared.await()
             handler = Handler(Looper.getMainLooper())

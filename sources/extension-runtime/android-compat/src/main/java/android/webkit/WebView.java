@@ -19,7 +19,7 @@
 // (app.katari.extension.compat.webkit.WebViewPage, which says how calls and callbacks are threaded); the members the host
 // doesn't offer throw as the SDK's stub does. The view itself is never drawn, so the members it inherits as a view
 // work as on any view in no window, except that the touch events dispatched to it reach its page as a touchscreen's,
-// and a Dialog whose content it is shows its page in the app's window.
+// and a Dialog that has it among its views shows its page in the app's window.
 
 package android.webkit;
 
@@ -29,6 +29,7 @@ import android.annotation.SystemApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Picture;
 import android.net.Uri;
 import android.net.http.SslCertificate;
@@ -37,6 +38,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.print.PrintDocumentAdapter;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,6 +49,8 @@ import android.widget.AbsoluteLayout;
 import app.katari.core.common.web.ExtensionPage;
 import app.katari.extension.compat.webkit.WebViewPackageKt;
 import app.katari.extension.compat.webkit.WebViewPage;
+
+import org.chromium.support_lib_glue.SupportLibReflectionUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -151,6 +155,7 @@ public class WebView extends AbsoluteLayout
     public WebView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr,
             int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
+        setFocusable(true);
         if (context == null) {
             throw new IllegalArgumentException("Invalid context argument");
         }
@@ -259,21 +264,58 @@ public class WebView extends AbsoluteLayout
     public void setBackgroundColor(int color) {
     }
 
+    // A size left open is the screen's: the page's own height, which Android takes, isn't known here
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        DisplayMetrics screen = getResources().getDisplayMetrics();
+        setMeasuredDimension(getDefaultSize(screen.widthPixels, widthMeasureSpec),
+                getDefaultSize(screen.heightPixels, heightMeasureSpec));
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        mPage.resize(w, h);
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         return mPage.dispatchTouchEvent(event);
     }
 
-    /** Katari's: the host's page behind the view, which android.app.Dialog shows where the view is its content. */
+    // Extensions draw a web view nowhere to keep its page going, which the host does without; there is no picture of it
+    @Override
+    public void draw(@NonNull Canvas canvas) {
+    }
+
+    /** Katari's: the host's page behind the view, which android.app.Dialog shows where it has the view. */
     @NonNull
     public ExtensionPage getHostPage() {
         return mPage.getHostPage();
     }
 
+    /** Katari's: the page behind the view, which Chromium's support library adds scripts and listeners to. */
+    @NonNull
+    public WebViewPage getWebViewPage() {
+        return mPage;
+    }
+
+    /** Katari's: the dialog showing the page whole laid it out at a size of its own, in CSS pixels. */
+    public void onLaidOutInDialog(int width, int height) {
+        mPage.onLaidOutInDialog(width, height);
+    }
+
     @NonNull
     public static ClassLoader getWebViewClassLoader() {
-        // The host's web view has no implementation of its own for the WebView support library to reach
         return WebView.class.getClassLoader();
+    }
+
+    // Hidden in Android's too: before Android 9 the WebView support library finds the web view's class loader as that of
+    // what this returns, and asks a view whether it is called on its thread
+    private static Object getFactory() {
+        return new SupportLibReflectionUtil();
+    }
+
+    private void checkThread() {
     }
 
     @Deprecated

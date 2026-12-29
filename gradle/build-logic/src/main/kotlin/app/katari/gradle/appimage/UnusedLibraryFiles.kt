@@ -63,14 +63,18 @@ data class UnusedLibraryFiles(
                 unused = """com/sun/jna/(?!linux-x86-64/)[^/]+/(lib)?jnidispatch\..+""",
                 needed = listOf("com/sun/jna/linux-x86-64/libjnidispatch.so"),
             ),
-            // ICU's data for sorting text, for transliteration, and the dictionaries that find the words of languages
-            // written without spaces. The app and extensions use ICU to format and parse dates, numbers and lists,
-            // which reads none of it.
+            // ICU's data for transliteration. Extensions compare and split text with the rest, such as the order of
+            // letters and the dictionaries that find the words of languages written without spaces.
             UnusedLibraryFiles(
                 group = "com.ibm.icu",
                 name = "icu4j",
-                unused = """com/ibm/icu/impl/data/icudata/((coll|translit)/.+|brkitr/.+\.dict)""",
-                needed = emptyList(),
+                unused = "com/ibm/icu/impl/data/icudata/translit/.+",
+                needed = listOf(
+                    "com/ibm/icu/impl/data/icudata/coll/root.res",
+                    "com/ibm/icu/impl/data/icudata/coll/ucadata.icu",
+                    "com/ibm/icu/impl/data/icudata/brkitr/cjdict.dict",
+                    "com/ibm/icu/impl/data/icudata/brkitr/thaidict.dict",
+                ),
             ),
         )
     }

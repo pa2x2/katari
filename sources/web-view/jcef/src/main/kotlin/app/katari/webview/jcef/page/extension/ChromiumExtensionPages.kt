@@ -4,7 +4,9 @@ import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPages
+import app.katari.core.common.web.WebOriginRules
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
+import app.katari.webview.engine.page.OriginHeaders
 import app.katari.webview.jcef.runtime.JcefRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +27,7 @@ class ChromiumExtensionPages(
     private val executor by lazy {
         Executors.newSingleThreadExecutor { task -> Thread(task, "Extension pages").apply { isDaemon = true } }
     }
+    private val headers = OriginHeaders()
     private val scope by lazy { CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher()) }
 
     override val chromiumVersion: String?
@@ -34,5 +37,9 @@ class ChromiumExtensionPages(
         get() = userAgent()
 
     override fun open(settings: ExtensionPageSettings, events: ExtensionPageEvents): ExtensionPage =
-        ExtensionBrowser(settings, events, runtime, cookies, executor, scope)
+        ExtensionBrowser(settings, events, runtime, cookies, headers, executor, scope)
+
+    override fun addHeader(name: String, value: String, origins: WebOriginRules) = headers.add(name, value, origins)
+
+    override fun clearHeader(name: String, value: String) = headers.clear(name, value)
 }

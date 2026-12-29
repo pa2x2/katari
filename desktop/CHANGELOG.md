@@ -36,11 +36,29 @@
 ### Fixed
 
 - **App:** An update that fails because the disk is full says so, instead of telling you to move Katari.
+- **Browse:** Opening a text setting of a source, such as its address, no longer closes Katari with some extensions.
+- **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
+- **Browse:** Videos of sources such as *Watchroo* and *HexaWatch* load instead of failing with *makeMeasureSpec*.
+- **Browse:** Some sources no longer stall now and then while loading.
+- **Browse:** A captcha window a source opened closes when the source no longer needs it.
+- **Browse:** Sources that ask for a password or a sign-in, such as *HanabiManga*, show their window instead of failing.
+- **Browse:** Pages a source writes text on, such as translated bubbles and author's notes, load instead of failing.
+- **Browse:** Chapters that are PDF files, as in *JabraScan*, open instead of failing.
+- **Browse:** Books in RAR and 7z archives on a *Jellyfin* server open instead of failing.
+- **Browse:** Searching *Project Suki* and browsing *Aquellos Que Traducen Scan* work instead of failing.
+- **Browse:** Browsing *Manga Livre* works instead of failing.
+- **Browse:** Chapters of *Mangatek* open instead of failing.
+- **Browse:** Chapters of *ProComic* and videos of *WIT ANIME* open instead of failing.
+- **Browse:** Browsing and reading *Epsilon Scan* work instead of failing.
+- **Browse:** Videos on *Voe* play where a source finds only a file to download there.
+- **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
 - **Updates:** A chapter or episode that was due to open while Katari was closed is checked for at the next start.
 - **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
 - **Entry page:** A season no longer shows as new on a date that is still to come.
+- **WebView:** Pages and the checks of sites no longer get stuck while opening on a busy computer.
+- **WebView:** Katari no longer closes when the browser that shows its web pages crashes.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
 - **Video player:** A single click on the picture-in-picture window no longer returns the video to the main window.

@@ -15,18 +15,27 @@
  */
 
 // Modified for Katari's desktop extension host from the Android Open Source Project's EditText: the editable text
-// and selection a source's settings configure, kept in a plain buffer without spans.
+// and selection a source's settings configure and a dialog's field is typed into, kept in a plain buffer without spans.
 
 package android.widget;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.util.AttributeSet;
 
 import java.lang.reflect.Array;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class EditText extends TextView {
+    private static final AtomicLong sFocusRequests = new AtomicLong();
+
+    // What the user types arrives in onTyped; any other text is one the extension set
+    private String mTyped;
+    private int mTextChanges;
+    private long mFocusRequest;
+
     public EditText(Context context) {
         this(context, null);
     }
@@ -57,6 +66,13 @@ public class EditText extends TextView {
     @Override
     public void setText(CharSequence text, BufferType type) {
         super.setText(text, BufferType.EDITABLE);
+        countTextChange();
+    }
+
+    private void countTextChange() {
+        if (mTyped == null || !mTyped.contentEquals(getText())) {
+            mTextChanges++;
+        }
     }
 
     @Override
@@ -67,6 +83,64 @@ public class EditText extends TextView {
     @Override
     void afterTextChanged() {
         sendAfterTextChanged(getText());
+    }
+
+    /** What the user typed in the app's field that stands for this one in a dialog. */
+    public void onTyped(String text) {
+        String old = getText().toString();
+        if (text.equals(old)) {
+            return;
+        }
+        int start = 0;
+        int end = old.length();
+        int typedEnd = text.length();
+        while (start < end && start < typedEnd && old.charAt(start) == text.charAt(start)) {
+            start++;
+        }
+        while (end > start && typedEnd > start && old.charAt(end - 1) == text.charAt(typedEnd - 1)) {
+            end--;
+            typedEnd--;
+        }
+        mErrorWasChanged = false;
+        mTyped = text;
+        try {
+            setSelection(end);
+            getText().replace(start, end, text, start, typedEnd);
+        } finally {
+            mTyped = null;
+        }
+        // As on Android, an error is gone with the next key unless the extension set it again for that one
+        if (!mErrorWasChanged) {
+            setError(null);
+        }
+    }
+
+    /** How often the extension changed the text itself, counting a typed one it altered. */
+    public int getTextChanges() {
+        return mTextChanges;
+    }
+
+    /** The user started typing in the app's field. */
+    public void onFocusedByUser() {
+        super.requestFocus(FOCUS_DOWN, null);
+    }
+
+    @Override
+    public boolean requestFocus(int direction, Rect previouslyFocusedRect) {
+        boolean focused = super.requestFocus(direction, previouslyFocusedRect);
+        if (focused) {
+            mFocusRequest = sFocusRequests.incrementAndGet();
+            invalidate();
+        }
+        return focused;
+    }
+
+    /**
+     * The extension's last request for the user to type here, also when this already counted as focused: greater than
+     * every earlier one of any field, and 0 without one.
+     */
+    public long getFocusRequest() {
+        return mFocusRequest;
     }
 
     public void setSelection(int start, int stop) {
@@ -102,9 +176,8 @@ public class EditText extends TextView {
     }
 
     /** The text being edited. Spans aren't kept: nothing on desktop draws them. */
-    private static final class TextBuffer implements Editable {
+    private final class TextBuffer implements Editable {
         private final StringBuilder mText;
-        private InputFilter[] mFilters = new InputFilter[0];
 
         TextBuffer(CharSequence text) {
             mText = new StringBuilder(text);
@@ -112,8 +185,32 @@ public class EditText extends TextView {
 
         @Override
         public Editable replace(int st, int en, CharSequence source, int start, int end) {
-            mText.replace(st, en, source.subSequence(start, end).toString());
+            String text = source.subSequence(start, end).toString();
+            if (EditText.super.getText() != this) {
+                // Text the field held before
+                mText.replace(st, en, text);
+                return this;
+            }
+            sendBeforeTextChanged(this, st, en - st, text.length());
+            mText.replace(st, en, text);
+            mSelectionStart = moved(mSelectionStart, st, en, text.length());
+            mSelectionEnd = moved(mSelectionEnd, st, en, text.length());
+            sendOnTextChanged(this, st, en - st, text.length());
+            sendAfterTextChanged(this);
+            countTextChange();
+            invalidate();
             return this;
+        }
+
+        // Where a cursor goes as the text from st to en gives way to one of the length
+        private int moved(int cursor, int st, int en, int length) {
+            if (st == en) {
+                return cursor < st ? cursor : cursor + length;
+            }
+            if (cursor <= st) {
+                return cursor;
+            }
+            return cursor > en ? cursor + length - (en - st) : st + (cursor - st) * length / (en - st);
         }
 
         @Override
@@ -153,7 +250,7 @@ public class EditText extends TextView {
 
         @Override
         public void clear() {
-            mText.setLength(0);
+            replace(0, length(), "", 0, 0);
         }
 
         @Override
@@ -161,15 +258,12 @@ public class EditText extends TextView {
 
         @Override
         public void setFilters(InputFilter[] filters) {
-            if (filters == null) {
-                throw new IllegalArgumentException();
-            }
-            mFilters = filters;
+            throw new RuntimeException("Stub!");
         }
 
         @Override
         public InputFilter[] getFilters() {
-            return mFilters;
+            return new InputFilter[0];
         }
 
         @Override
