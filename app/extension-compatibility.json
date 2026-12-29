@@ -14,7 +14,7 @@
     },
     {
       "id": "aniyomi",
-      "name": "Aniyomi extensions",
+      "name": "Animiru and Aniyomi extensions",
       "library": "extensions-lib",
       "versions": ["14", "16–17"]
     },

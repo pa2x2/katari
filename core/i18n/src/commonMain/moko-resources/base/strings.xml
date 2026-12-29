@@ -1454,7 +1454,7 @@
     <string name="ext_compatibility_other">Extensions built with any other version aren\'t loaded, and stores\' listings of them can\'t be installed.</string>
     <string name="ext_family_katari">Katari extensions</string>
     <string name="ext_family_tachiyomi">Mihon and Tachiyomi extensions</string>
-    <string name="ext_family_aniyomi">Aniyomi extensions</string>
+    <string name="ext_family_aniyomi">Animiru and Aniyomi extensions</string>
     <string name="ext_family_lnreader">LNReader plugins</string>
     <string name="ext_torrent_dialog">Can\'t play torrents</string>
     <string name="ext_unsupported_details">Why it\'s unsupported</string>
@@ -4356,7 +4356,7 @@
     <string name="settings_search_words_storage_location">folder, directory, disk, SD card</string>
     <string name="settings_search_words_automatic_backups">save, copy, schedule</string>
     <string name="settings_search_words_create_backup">save, copy, new phone, transfer</string>
-    <string name="settings_search_words_bring_over">import, switch, transfer, Tachiyomi, Mihon, Aniyomi</string>
+    <string name="settings_search_words_bring_over">import, switch, transfer, Tachiyomi, Mihon, Aniyomi, Animiru</string>
     <string name="settings_search_words_light_or_dark">night, day, black, white, theme</string>
     <string name="settings_search_words_pure_black">night, OLED, AMOLED, battery</string>
     <string name="settings_search_words_interface_size">bigger, smaller, scale, zoom, text size</string>
