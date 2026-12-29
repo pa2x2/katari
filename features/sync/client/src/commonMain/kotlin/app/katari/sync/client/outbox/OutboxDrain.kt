@@ -110,6 +110,9 @@ class OutboxDrain(
         private val records = LinkedHashMap<String, Touched>()
         private val read = HashSet<Pair<String, LocalRef>>()
 
+        /** The records of the rows drained that were deleted, which no longer hold them. */
+        private val deletedRecords = HashMap<Pair<String, LocalRef>, String>()
+
         /** Records an edit of the row [ref] locates and returns the record it holds, when it holds one now. */
         suspend fun <P : Any> touch(
             kind: SyncedKind<P>,
@@ -119,7 +122,10 @@ class OutboxDrain(
             stamp: HybridTimestamp?,
         ): Present<P>? {
             if (deletedRecordKey != null) {
-                if (!kind.wentWithOwner(reads, ref)) record(deletedRecordKey, kind).add(fields, stamp)
+                if (!kind.wentWithOwner(reads, ref)) {
+                    record(deletedRecordKey, kind).add(fields, stamp)
+                    deletedRecords[kind.name to ref] = deletedRecordKey
+                }
                 return null
             }
             if (read.add(kind.name to ref)) kind.rejoin(reads, ref)
@@ -131,9 +137,10 @@ class OutboxDrain(
                     }
                 }
                 LocalRead.Missing -> {
-                    database.sync_recordsQueries.getByLocalRef(kind.name, ref.json)
-                        .awaitAsOneOrNull()
-                        ?.let { record(it.record_key, kind).add(fields, stamp) }
+                    val holder = database.sync_recordsQueries.getByLocalRef(kind.name, ref.json).awaitAsOneOrNull()
+                    // One deleted, made again and deleted again, as a merge undone twice, went when it last did
+                    val key = holder?.record_key ?: deletedRecords[kind.name to ref]
+                    key?.let { record(it, kind).add(fields, stamp) }
                     null
                 }
                 LocalRead.NotSynced -> null
