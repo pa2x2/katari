@@ -4,7 +4,7 @@ import app.katari.gradle.chromium.CheckChromiumLicencesTask
 import app.katari.gradle.chromium.UpdateChromiumLicencesTask
 import app.katari.gradle.configurations.VERIFY_TESTS_TASK_NAME
 import app.katari.gradle.javaruntime.provisionJavaRuntime
-import app.katari.gradle.jetbrainsruntime.JCEF_NATIVE_ACCESS
+import app.katari.gradle.jetbrainsruntime.JCEF_JVM_OPTIONS
 import app.katari.gradle.jetbrainsruntime.jetBrainsRuntime
 import app.katari.gradle.jetbrainsruntime.jetBrainsRuntimeSdk
 import org.gradle.api.GradleException
@@ -109,7 +109,7 @@ fun Project.registerDesktopAppImage(release: Boolean, icon: Provider<RegularFile
         unusedFiles.set(libraries.map(::unusedFilesByJar))
         runtimeHome.set(linkRuntime.flatMap { it.runtime })
         mainClass.set(provider { application.mainClass })
-        jvmArguments.set(provider { (application.jvmArgs + JCEF_NATIVE_ACCESS).distinct() })
+        jvmArguments.set(provider { (application.jvmArgs + JCEF_JVM_OPTIONS).distinct() })
         applicationId.set(identity.applicationId)
         displayName.set(identity.displayName)
         directoryName.set(identity.directoryName)

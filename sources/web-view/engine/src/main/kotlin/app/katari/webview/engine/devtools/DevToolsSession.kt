@@ -5,10 +5,6 @@ import kotlinx.serialization.json.JsonObject
 /**
  * A DevTools protocol session with a page, for what Chromium offers through the protocol alone. What a call sets, such
  * as a user agent, holds while the session is open. Chromium runs a session's methods in the order they were sent.
- *
- * Methods the browser process answers on the spot, such as Page.resetNavigationHistory, are [sent][send]: a session may
- * lose such an answer, and waiting for one would then wait forever. Methods the page's renderer or a background task
- * answers are [called][call].
  */
 interface DevToolsSession {
     /** Sends [method] with [parameters] without waiting for Chromium's answer. */
