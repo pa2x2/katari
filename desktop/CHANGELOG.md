@@ -19,6 +19,8 @@
 
 ### Performance
 
+- **Entry page:** The first title you open no longer waits for your desktop's clock setting.
+
 ### Fixed
 
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
