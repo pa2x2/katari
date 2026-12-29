@@ -17,8 +17,8 @@ import app.katari.sync.records.payload.Tombstone
  * Writes a category record to its row, merging it with a category of the same name in the profile (D018).
  *
  * Two devices that each made a category called "Reading" made two records with random keys. Each device that meets
- * both keeps one row, owned by the record with the smaller key; the other record is deleted as replaced by it, so its
- * links and update rules apply to the kept row everywhere. Every device picks the same record whichever it met
+ * both keeps one row, owned by the record with the smaller key; the other record is deleted as replaced by it, and its
+ * links and update rules move to the kept one ([followMergedCategories]). Every device picks the same record whichever it met
  * first, and the devices that make the deletion make the same one, so it merges without a question.
  */
 internal class CategoryRows(
@@ -42,8 +42,10 @@ internal class CategoryRows(
             )
         val other = records.getByLocalRef(CategoryKind.name, CategoryKind.ref(namesake).json).awaitAsOneOrNull()
             ?.takeUnless { it.deleted }
+        if (other != null) writes.followMergedCategories(cause = key)
         if (other != null && other.record_key < key) {
-            return ApplyOutcome.Superseded(Tombstone(writes.newEdit(), replacedBy = other.record_key))
+            val last = CategoryKind.encode(payload, previous = null)
+            return ApplyOutcome.Superseded(Tombstone(writes.newEdit(), replacedBy = other.record_key, last = last))
         }
         if (other != null) {
             val tombstone =

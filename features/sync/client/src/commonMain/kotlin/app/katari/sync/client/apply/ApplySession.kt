@@ -169,10 +169,9 @@ internal class ApplySession(
             val incoming = RecordState.of(envelope.deleted, envelope.payload)
             // Decoded once for every check and write below, which a first sync does for each of a library's records
             val received = (incoming as? RecordState.Live)?.let { kind.decode(it.bytes) }
-            val off = if (received != null) {
-                parts.isOff(kind, received)
-            } else {
-                parts.isOff(kind, envelope.deleted, envelope.payload)
+            val off = when (incoming) {
+                is RecordState.Live -> parts.isOff(kind, checkNotNull(received))
+                is RecordState.Deleted -> parts.isOff(kind, envelope.key, incoming)
             }
             if (off) return hold(record, HoldReason.TURNED_OFF)
             val edited = if (received != null) newestEdit(kind.serializer, received) else kind.newestEdit(incoming)

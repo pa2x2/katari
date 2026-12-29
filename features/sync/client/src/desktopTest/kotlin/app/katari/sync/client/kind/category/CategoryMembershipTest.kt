@@ -53,6 +53,8 @@ class CategoryMembershipTest {
                         SELECT 1, E._id, C._id FROM entries E, categories C
                         WHERE (E.url = '/two' AND C.name = 'Watching') OR (E.url = '/three' AND C.name = 'Later')
                         """,
+                        // Reordering the categories doesn't bring back the deleted one
+                        "UPDATE categories SET sort = 5 WHERE name = 'Later'",
                         "INSERT INTO categories(name, sort, flags) VALUES ('Done', 3, 0)",
                         """
                         INSERT INTO entries_categories(profile_id, entry_id, category_id)

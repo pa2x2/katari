@@ -65,7 +65,7 @@ class ProfileDeletionQuestionTest {
         }
 
     @Test
-    fun `a profile kept after its deletion elsewhere comes back with its categories and merges on every device`(): Unit =
+    fun `a profile kept after its deletion elsewhere comes back with categories and merges on every device`(): Unit =
         runBlocking {
             val exchange = RecordExchange()
             SyncTestDevice(directory.resolve("a.db")).use { a ->

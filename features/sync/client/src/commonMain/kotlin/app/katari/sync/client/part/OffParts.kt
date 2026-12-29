@@ -63,6 +63,12 @@ internal class OffParts(
         return decodedIsOff(kind, payload)
     }
 
+    /** [isOff] for the deletion of [key] as received, by this device's own copy where it doesn't hold what it deletes. */
+    suspend fun <P : Any> isOff(kind: SyncedKind<P>, key: String, deletion: RecordState.Deleted): Boolean {
+        val payload = lastPayload(deletion)?.let(kind::decode) ?: lastPayloadOf(kind, key) ?: return false
+        return isOff(kind, payload)
+    }
+
     /** The profile a record as stored is in, when it is in one. */
     suspend fun profileOf(kind: SyncedKind<*>, deleted: Boolean, bytes: ByteArray): String? {
         val payload = lastPayload(RecordState.of(deleted, bytes)) ?: return null

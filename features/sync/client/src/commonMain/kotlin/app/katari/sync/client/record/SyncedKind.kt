@@ -10,8 +10,10 @@ import app.katari.sync.client.part.ViewerSettingPreferences
 import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.RecordFormat
+import app.katari.sync.records.payload.newestEdit
 import kotlinx.serialization.KSerializer
 
 /**
@@ -70,6 +72,9 @@ abstract class SyncedKind<P : Any>(
      * fields a key is computed from are equal in both.
      */
     internal abstract fun merge(local: P, incoming: P): P
+
+    /** When the edit was made that keeps a record holding [payload] from a deletion elsewhere before it. */
+    internal open fun keptBy(payload: P): HybridTimestamp? = newestEdit(serializer, payload)
 
     /**
      * Writes [payload], the record [key] as merged with another device's copy, to this device's rows: inserting the

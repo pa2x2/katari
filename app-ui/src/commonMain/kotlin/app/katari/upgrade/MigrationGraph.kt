@@ -5,6 +5,7 @@ import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
+import app.katari.sync.client.kind.category.MergedCategoryRepair
 import app.katari.sync.client.kind.merge.MergeRepair
 import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.preference.SyncPreferences
@@ -54,6 +55,7 @@ interface MigrationGraph {
     val modelArtifactStore: ModelArtifactStore
     val appPrivateDirectories: AppPrivateDirectories
     val mergeRepair: MergeRepair
+    val mergedCategoryRepair: MergedCategoryRepair
     val syncPreferences: SyncPreferences
     val profileArrivals: ProfileArrivals
 }

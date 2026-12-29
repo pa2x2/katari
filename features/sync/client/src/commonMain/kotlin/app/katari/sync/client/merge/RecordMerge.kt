@@ -31,7 +31,8 @@ internal sealed interface RecordState {
 /**
  * The record holding both [local]'s and [incoming]'s changes ([SyncedKind.merge] for two payloads).
  *
- * A deletion wins over a payload last edited before it and loses to one edited after it. The record that loses is
+ * A deletion wins over a payload last edited before it and loses to one edited after it, by an edit that keeps such a
+ * record ([SyncedKind.keptBy]). The record that loses is
  * forgotten whole: a field edited after the deletion brings the record back as the device that edited it held it,
  * every field included, and a payload last edited before the deletion leaves nothing behind, not even its fields'
  * timestamps. That is the same whichever device merges, so they agree on whether the record exists and on its fields.
@@ -52,6 +53,11 @@ internal fun <P : Any> SyncedKind<P>.merge(local: RecordState, incoming: RecordS
 }
 
 private fun <P : Any> SyncedKind<P>.survivor(live: RecordState.Live, deletion: RecordState.Deleted): RecordState {
-    val edited = newestEdit(serializer, decode(live.bytes))
-    return if (edited != null && edited > deletion.tombstone.deletedAt) live else deletion
+    val payload = decode(live.bytes)
+    val tombstone = deletion.tombstone
+    val kept = keptBy(payload)
+    if (kept != null && kept > tombstone.deletedAt) return live
+    // A later edit that doesn't keep the record goes with it: told so, a version that keeps it for any edit lets go
+    val edited = newestEdit(serializer, payload)?.takeIf { it > tombstone.deletedAt } ?: return deletion
+    return RecordState.Deleted(Tombstone(edited, replacedBy = tombstone.replacedBy, last = tombstone.last))
 }
