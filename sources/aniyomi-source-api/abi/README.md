@@ -3,7 +3,7 @@
 These encoded JARs are immutable verification inputs for already-built Aniyomi extensions. Each is the `classes.jar`
 of an extensions-lib stub AAR that extensions in use were compiled against. A new library release or Komikku update adds
 a baseline; an existing one is never replaced, except that of 18, which is a release candidate: replace it with the
-release once there is one.
+release once there is one, and drop its mark in `app/extension-compatibility.json`.
 
 | Baseline | Artifact | Revision | SHA-256 after Base64 decoding |
 | --- | --- | --- | --- |

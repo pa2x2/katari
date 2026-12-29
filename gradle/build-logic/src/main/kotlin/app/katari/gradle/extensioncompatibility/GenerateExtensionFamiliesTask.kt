@@ -35,7 +35,7 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
             |    ${family.id.uppercase()}(
             |        library = "${family.library}",
             |        libVersions = ${listOfStrings(family.versions)},
-            |        libVersionRanges = ${listOfStrings(family.versionRanges)},
+            |        libVersionRanges = ${listOfRanges(family.versionRanges)},
             |    ),
             """.trimMargin()
         }
@@ -46,12 +46,12 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
             |/**
             | * The extension families this build loads and the versions of each family's [library] it runs, `major.minor`, or
             | * `major` for libraries numbered that way. [libVersionRanges] is the same list as it is shown to people, with
-            | * consecutive versions as a range.
+            | * consecutive versions as a range and pre-releases marked.
             | */
             |enum class ExtensionFamily(
             |    val library: String,
             |    val libVersions: List<String>,
-            |    val libVersionRanges: List<String>,
+            |    val libVersionRanges: List<LibVersionRange>,
             |) {
             |$entries
             |}
@@ -66,5 +66,12 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
 
     private fun listOfStrings(values: List<String>): String = values.joinToString(prefix = "listOf(", postfix = ")") {
         "\"$it\""
+    }
+
+    private fun listOfRanges(ranges: List<VersionRange>): String = ranges.joinToString(
+        prefix = "listOf(",
+        postfix = ")",
+    ) {
+        "LibVersionRange(\"${it.untranslatedText}\", isUnnamedPreRelease = ${it.isUnnamedPreRelease})"
     }
 }

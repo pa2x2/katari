@@ -5,7 +5,7 @@
 ### Added
 
 - **Library:** With *Continue button* on, every book in *Shelf* that has something to continue shows the button.
-- **Browse:** Aniyomi extensions built with extensions-lib 18 are supported.
+- **Browse:** Animiru and Aniyomi extensions built with the release candidate of extensions-lib 18 are supported.
 
 ### Changed
 

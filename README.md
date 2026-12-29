@@ -44,8 +44,8 @@ Katari doesn't come with any extensions. It loads extensions built with these li
 | Extensions | Built with | Versions |
 | --- | --- | --- |
 | Katari extensions | Entry SDK | 5.0–5.3 |
-| Mihon and Tachiyomi extensions | extensions-lib | 1.6–1.7 |
-| Animiru and Aniyomi extensions | extensions-lib | 14, 16–18 |
+| Mihon and Tachiyomi extensions | extensions-lib | 1.6, 1.7 (pre-release) |
+| Animiru and Aniyomi extensions | extensions-lib | 14, 16–17, 18-rc1 |
 | LNReader plugins | lnreader-plugins | 3.0 |
 
 <!-- extension-compatibility:end -->
