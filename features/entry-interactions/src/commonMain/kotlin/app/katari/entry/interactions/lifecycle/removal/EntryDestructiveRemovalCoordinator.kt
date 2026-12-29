@@ -24,45 +24,52 @@ internal class EntryDestructiveRemovalCoordinator(
     override val isOffered: Boolean = true
 
     override suspend fun remove(entries: List<Entry>): EntryDestructiveRemovalResult {
-        val requested = entries.distinctBy { it.profileId to it.id }
-        if (requested.isEmpty()) return EntryDestructiveRemovalResult.NoChange
-        return try {
-            val removedDownloads = EntryDownloadRemovalCollector(downloads)
-            val commit = host.remove(requested = requested) { persisted ->
-                persisted.groupBy(Entry::type).values.forEach { typedEntries ->
-                    removedDownloads.prepare(typedEntries)
-                    val result = mergeLibraryLifecycle().entriesRemovedFromLibrary(typedEntries)
-                    check(result.unresolvedGroupCount == 0) {
-                        "Merge membership changed during destructive Entry removal"
-                    }
-                }
-            }
-            when (commit) {
-                is EntryDestructiveRemovalCommit.Applied -> removed(commit.entries, removedDownloads)
-                EntryDestructiveRemovalCommit.NoChange -> EntryDestructiveRemovalResult.NoChange
-                EntryDestructiveRemovalCommit.Conflict -> EntryDestructiveRemovalResult.Failed(
-                    requested,
-                    IllegalStateException("Entries changed before destructive removal"),
-                )
-            }
+        val rows = try {
+            deleteRows(entries) ?: return EntryDestructiveRemovalResult.NoChange
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            EntryDestructiveRemovalResult.Failed(requested, error)
+            return EntryDestructiveRemovalResult.Failed(entries, error)
+        }
+        return EntryDestructiveRemovalResult.Removed(rows.entries, removeFiles(rows))
+    }
+
+    override suspend fun removeRows(entries: List<Entry>): suspend () -> List<EntryLifecycleConsequenceFailure> {
+        val rows = deleteRows(entries) ?: return { emptyList() }
+        return { removeFiles(rows) }
+    }
+
+    /** Null when there was nothing to delete. */
+    private suspend fun deleteRows(entries: List<Entry>): DeletedRows? {
+        val requested = entries.distinctBy { it.profileId to it.id }
+        if (requested.isEmpty()) return null
+        val removedDownloads = EntryDownloadRemovalCollector(downloads)
+        val commit = host.remove(requested = requested) { persisted ->
+            persisted.groupBy(Entry::type).values.forEach { typedEntries ->
+                removedDownloads.prepare(typedEntries)
+                val result = mergeLibraryLifecycle().entriesRemovedFromLibrary(typedEntries)
+                check(result.unresolvedGroupCount == 0) {
+                    "Merge membership changed during destructive Entry removal"
+                }
+            }
+        }
+        return when (commit) {
+            is EntryDestructiveRemovalCommit.Applied -> DeletedRows(commit.entries, removedDownloads)
+            EntryDestructiveRemovalCommit.NoChange -> null
+            EntryDestructiveRemovalCommit.Conflict -> error("Entries changed before destructive removal")
         }
     }
 
-    private suspend fun removed(
-        entries: List<Entry>,
-        removedDownloads: EntryDownloadRemovalCollector,
-    ): EntryDestructiveRemovalResult.Removed {
+    private suspend fun removeFiles(rows: DeletedRows): List<EntryLifecycleConsequenceFailure> {
         val failures = mutableListOf<EntryLifecycleConsequenceFailure>()
-        entries.groupBy(Entry::type).forEach { (type, typedEntries) ->
+        rows.entries.groupBy(Entry::type).forEach { (type, typedEntries) ->
             failures.attempt("entry.custom-cover.destructive-removal") {
                 typedEntries.forEach { entry -> customCoverHost.removeCustomCover(entry) }
             }
-            failures.attempt("entry.download.maintenance.destructive-removal") { removedDownloads.apply(type) }
+            failures.attempt("entry.download.maintenance.destructive-removal") { rows.downloads.apply(type) }
         }
-        return EntryDestructiveRemovalResult.Removed(entries, failures)
+        return failures
     }
+
+    private class DeletedRows(val entries: List<Entry>, val downloads: EntryDownloadRemovalCollector)
 }

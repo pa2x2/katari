@@ -46,8 +46,8 @@ class SyncChoiceChanges(
     private val following: ChoiceFollowing,
 ) {
     /**
-     * Turns syncing [group] on or off. Turned on, the files of a group of files that changed here meanwhile are
-     * recorded as changed now ([FileCapture.rescan]), and what the device recorded of local titles before it could sync
+     * Turns syncing [group] on or off. Turned on, a file changed here meanwhile goes to the account when it is
+     * newer than the one there ([FileCapture.rescan]), and what the device recorded of local titles before it could sync
      * them joins, filling in what the account lacks ([ExistingRows]).
      */
     suspend fun syncData(group: DataGroup, on: Boolean) {

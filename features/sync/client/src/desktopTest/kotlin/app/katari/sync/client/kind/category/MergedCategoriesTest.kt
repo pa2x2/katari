@@ -1,10 +1,17 @@
 package app.katari.sync.client.kind.category
 
+import app.katari.sync.client.RecordExchange
+import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
 import app.katari.sync.client.firstsync.ProfileChoice
+import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.rows
 import app.katari.sync.client.showRows
+import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.record.SequencedRecord
+import app.katari.sync.records.payload.Tombstone
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -50,6 +57,41 @@ class MergedCategoriesTest {
                         }
                     }
                 }
+            }
+        }
+
+    @Test
+    fun `a title put in a category merged twice while the device was away moves to the one that stayed`(): Unit =
+        runBlocking {
+            SyncTestDevice(directory.resolve("away.db")).use { away ->
+                val exchange = RecordExchange()
+                away.startSync(deviceId = 1)
+                away.sql(
+                    *showRows("/show"),
+                    "INSERT INTO categories(profile_id, name, sort, flags) VALUES (1, 'Reading', 1, 0)",
+                )
+                val category = exchange.pushFrom(away).map { it.record }.single { it.kind == CategoryKind.name }
+                away.sql(
+                    """
+                    INSERT INTO entries_categories(profile_id, entry_id, category_id)
+                    SELECT 1, E._id, C._id FROM entries E, categories C WHERE C.name = 'Reading'
+                    """,
+                )
+                val at = HybridTimestamp(System.currentTimeMillis(), 0, DeviceId(2))
+                fun mergedInto(key: String) =
+                    RecordState.Deleted(Tombstone(at, replacedBy = key, last = category.payload)).bytes
+                // The one between comes last, as the server sends each record as it is now
+                val merges = listOf(
+                    category.copy(deleted = true, payload = mergedInto("second")),
+                    category.copy(key = "third"),
+                    category.copy(key = "second", deleted = true, payload = mergedInto("third")),
+                )
+                exchange.deliver(away, merges.mapIndexed { index, record -> SequencedRecord(10L + index, record) })
+
+                exchange.pushFrom(away).map {
+                    it.record
+                }.filter { it.kind == CategoryMembershipKind.name && !it.deleted }
+                    .map { CategoryMembershipKind.decode(it.payload).categoryKey } shouldBe listOf("third")
             }
         }
 

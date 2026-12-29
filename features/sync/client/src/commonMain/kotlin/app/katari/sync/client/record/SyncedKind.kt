@@ -165,6 +165,16 @@ abstract class SyncedKind<P : Any>(
      */
     internal open val files: ((P) -> List<FileReference>)? = null
 
+    /** When the file [payload] names was set, for a kind with a file of its own ([files]). */
+    internal open fun fileSetAt(payload: P): HybridTimestamp? = null
+
+    /**
+     * Whether deleting a row takes something the person had, such as a category, rather than setting a choice back to
+     * none. What this device deletes of such a kind while it doesn't sync it is kept in the account, and comes back
+     * once it syncs the kind again.
+     */
+    internal open val deletionTakesData: Boolean = false
+
     /**
      * [previous] once its row is gone, for a record that isn't deleted with it: marked removed for
      * [Absence.REMOVED_FLAG], and for [Absence.KEEP] with what [stamps] tell of edits the row took with it.

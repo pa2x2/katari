@@ -32,6 +32,8 @@ import app.katari.sync.records.library.LibraryRecords
 object CategoryKind : SyncedKind<CategoryPayload>(LibraryRecords.CATEGORY, Absence.TOMBSTONE) {
     override val dataGroup = DataGroup.CATEGORIES
 
+    override val deletionTakesData = true
+
     override fun profileOf(payload: CategoryPayload) = payload.profileUuid
 
     override val capture = listOf(
@@ -84,22 +86,20 @@ object CategoryKind : SyncedKind<CategoryPayload>(LibraryRecords.CATEGORY, Absen
     override fun keptBy(payload: CategoryPayload) = payload.name.at
 
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
+        val standing = writes.database.standing(key)
+        val keptKey = (standing as? Standing.Live)?.key?.takeIf { it != key }
+        // The one that stayed may have taken over the row already, without knowing this one was merged into it
+        if (keptKey != null) writes.followMergedCategories(cause = key)
         ref ?: return ApplyOutcome.Applied(null)
-        val categoryId = ref.long(0)
-        val keptKey = when (val standing = writes.database.standing(key)) {
-            is Standing.Missing -> return ApplyOutcome.WaitsFor(standing.key)
-            is Standing.Live -> standing.key.takeIf { it != key }
-            Standing.Gone -> null
-        }
+        if (standing is Standing.Missing) return ApplyOutcome.WaitsFor(standing.key)
         if (keptKey != null) {
             // Written first, as it may take over this one's row, with every link in it
             writes.reapply(keptKey)
-            writes.followMergedCategories(cause = key)
             val kept = writes.database.sync_recordsQueries.getByKey(keptKey).awaitAsOne()
             if (kept.local_ref == ref.json) return ApplyOutcome.Applied(null)
         }
         // Its links go with it, so the entries only in it fall back to the Default category, as deleting it here does
-        writes.database.sync_applyQueries.deleteCategory(categoryId)
+        writes.database.sync_applyQueries.deleteCategory(ref.long(0))
         return ApplyOutcome.Applied(null)
     }
 }
@@ -191,6 +191,8 @@ object CategoryUpdateRulesKind : SyncedKind<CategoryUpdateRulesPayload>(
     private val newRef = listOf("NEW.profile_id", "NEW.category_id")
 
     override val dataGroup = DataGroup.CATEGORIES
+
+    override val deletionTakesData = true
 
     override fun profileOf(payload: CategoryUpdateRulesPayload) = payload.profileUuid
 

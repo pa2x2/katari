@@ -37,6 +37,7 @@ class ProfileArrivals(
 
     /** Saves with [save] that this device syncs the profile [uuid], then takes it in. */
     internal suspend fun bring(uuid: String, save: () -> Unit) = taking.withLock {
+        writing.recordEdits()
         preferences.profilesArriving += uuid
         save()
         takeIn(uuid, whole = false)
@@ -72,7 +73,10 @@ class ProfileArrivals(
         val missing = profiles.filterValues { it == null }.keys
         val lackingTitles = sync_recordsQueries.liveWithoutRow(EntryKind.name).awaitAsList().mapNotNull { record ->
             val title = EntryKind.decode(record.payload)
-            title.profileUuid.takeIf { it in profiles && it !in missing && lost(record.record_key, title.source) }
+            title.profileUuid.takeIf {
+                // One outside the Library may have been cleared from the database
+                title.favorite.value && it in profiles && it !in missing && lost(record.record_key, title.source)
+            }
         }
         return missing + lackingTitles - ProfileKind.DEFAULT_UUID
     }

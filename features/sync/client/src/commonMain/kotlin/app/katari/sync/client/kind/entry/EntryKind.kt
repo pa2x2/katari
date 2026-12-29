@@ -249,6 +249,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
     override fun syncsOn(choices: ChoiceSet, payload: EntryPayload) =
         payload.source != LOCAL_SOURCE_REFERENCE || choices.syncs(DataGroup.LOCAL_SOURCE)
 
+    override fun fileSetAt(payload: EntryPayload) = payload.customCover.at
+
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
         listOfNotNull(payload.customCover.value?.reference(FileCategory.COVER))
     }

@@ -89,10 +89,12 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
 
     // What the app's deletion does to the database and preferences; the test devices own no files
     private val profileDeletion = object : LocalProfileDeletion {
-        override suspend fun delete(profileId: Long) {
+        override suspend fun deleteRows(profileId: Long): suspend () -> Unit {
             ProfileDatabase(handler).deleteProfile(profileId)
-            preferences.profiles.deleteProfileState(profileId)
-            preferences.sourceFiles.deleteProfile(profileId)
+            return {
+                preferences.profiles.deleteProfileState(profileId)
+                preferences.sourceFiles.deleteProfile(profileId)
+            }
         }
     }
 

@@ -6,6 +6,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.arrival.ArrivalNotes
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
+import app.katari.sync.client.kind.category.CategoryKind
+import app.katari.sync.client.kind.category.returnTitles
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
@@ -41,6 +43,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.payload.Tombstone
 import app.katari.sync.records.payload.newestEdit
@@ -74,7 +77,7 @@ import tachiyomi.domain.source.identity.SourceIdScheme
 internal class ApplySession(
     override val database: Database,
     override val settings: SettingWrites,
-    override val profileDeletion: LocalProfileDeletion,
+    private val profileDeletion: LocalProfileDeletion,
     override val migrationRules: MigrationCarryRules,
     override val activeProfileId: Long,
     private val parts: OffParts,
@@ -95,6 +98,9 @@ internal class ApplySession(
     private val readHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val markedHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val localTitles = HashMap<Long, LocalTitleId?>()
+
+    /** The profiles deleted here, each with what deletes its files and settings once the transaction has committed. */
+    val deletedProfiles = LinkedHashMap<Long, suspend () -> Unit>()
 
     /** The records whose removal of something here goes ahead. */
     private val removing = HashSet<String>()
@@ -312,6 +318,23 @@ internal class ApplySession(
             newest = listOfNotNull(newest, kind.newestEdit(state)).maxOrNull()
         }
         return newest
+    }
+
+    override suspend fun insertProfile(payload: ProfilePayload) {
+        database.sync_applyQueries.insertProfile(
+            // The settings of a profile deleted in this transaction go by its ID after it
+            above = deletedProfiles.keys.maxOrNull() ?: 0,
+            uuid = payload.uuid,
+            name = payload.name.value,
+            colorSeed = payload.colorSeed.value,
+            position = payload.position.value,
+            isArchived = payload.archived.value,
+        )
+    }
+
+    override suspend fun deleteProfile(profileId: Long) {
+        database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
+        deletedProfiles[profileId] = profileDeletion.deleteRows(profileId)
     }
 
     override suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? = parts.profileOf(kind, payload)
@@ -623,14 +646,20 @@ internal class ApplySession(
     /**
      * Brings the records here in line with what this device chose to sync: the changes of parts it stopped syncing
      * are held back from pushing, those of parts it syncs again are let go, and the records that arrived for those
-     * parts while they were off are taken in, merged by edit time like any others.
+     * parts while they were off are taken in, merged by edit time like any others. What the person had in a part and
+     * deleted here while it was off goes on in the account, so it comes back here ([SyncedKind.deletionTakesData]).
      */
     suspend fun followChoices() {
         holdBackOffChanges()
         val records = database.sync_recordsQueries
+        val undone = ArrayList<Undone>()
         records.heldBack().awaitAsList().forEach { held ->
             val kind = SyncKinds.named(held.kind)
-            if (kind == null || !parts.isOff(kind, held.deleted, held.payload)) records.letGo(held.record_key)
+            if (kind != null && parts.isOff(kind, held.deleted, held.payload)) return@forEach
+            records.letGo(held.record_key)
+            if (kind != null && held.synced) {
+                undoDeletion(kind, held.record_key, held.deleted, held.payload)?.let(undone::add)
+            }
         }
         database.sync_pendingQueries.turnedOff().awaitAsList().forEach { held ->
             val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record)
@@ -639,6 +668,34 @@ internal class ApplySession(
             database.sync_pendingQueries.release(held.record_key)
             receive(record)
         }
+        undone.sortedBy { SyncKinds.rank(it.kind.name) }.forEach { reapply(it.key) }
+        val categories = undone.filter { it.kind === CategoryKind }.associate { it.key to it.deletedAt }
+        if (categories.isNotEmpty()) returnTitles(categories)
+    }
+
+    /**
+     * Makes the record [key] what it was before this device deleted it, for a kind whose deletion takes something the
+     * person had; null for any other, and for a deletion that only moved the row to another record.
+     */
+    private suspend fun <P : Any> undoDeletion(
+        kind: SyncedKind<P>,
+        key: String,
+        deleted: Boolean,
+        bytes: ByteArray,
+    ): Undone? {
+        val tombstone = (RecordState.of(deleted, bytes) as? RecordState.Deleted)?.tombstone ?: return null
+        if (!kind.deletionTakesData || tombstone.replacedBy != null || tombstone.last.isEmpty()) return null
+        database.sync_recordsQueries.storeLocalChange(
+            recordKey = key,
+            kind = kind.name,
+            localRef = null,
+            kindVersion = kind.version.toLong(),
+            payload = tombstone.last,
+            deleted = false,
+            changeId = newChangeId(),
+            recordGroup = RecordGroups.of(kind, key, kind.decode(tombstone.last)),
+        )
+        return Undone(kind, key, tombstone.deletedAt)
     }
 
     /** Holds back the changes waiting to be pushed that belong to parts this device doesn't sync. */
@@ -663,8 +720,7 @@ internal class ApplySession(
         forEachRecordOf(uuid) { _, key, _ ->
             database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key)
         }
-        database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
-        profileDeletion.delete(profileId)
+        deleteProfile(profileId)
     }
 
     /**
@@ -816,6 +872,9 @@ private fun <P : Any> SyncedKind<P>.newestEdit(state: RecordState): HybridTimest
     is RecordState.Live -> newestEdit(serializer, decode(state.bytes))
     is RecordState.Deleted -> state.tombstone.deletedAt
 }
+
+/** The record [key] this device deleted at [deletedAt], live again. */
+private class Undone(val kind: SyncedKind<*>, val key: String, val deletedAt: HybridTimestamp)
 
 /** Which setting a record is: its Settings area, and the preference key for an app preference. */
 private class Setting(val settingsArea: SettingsArea, val key: String?)

@@ -36,6 +36,7 @@ class ChoiceFollowing(
         save: () -> Unit,
     ) = following.withLock {
         preferences.choicesFollowed.set(false)
+        writing.recordEdits()
         save()
         writing.writeHoldingFailures(arriving = false) { session ->
             before(session)

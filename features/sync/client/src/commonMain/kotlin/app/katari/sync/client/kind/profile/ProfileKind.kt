@@ -23,6 +23,8 @@ import app.katari.sync.records.payload.Stamped
 object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.TOMBSTONE) {
     override fun profileOf(payload: ProfilePayload) = payload.uuid
 
+    override val deletionTakesData = true
+
     override val capture = listOf(
         CaptureTrigger("profiles", Event.INSERT, listOf("NEW.uuid")),
         CaptureTrigger(
@@ -67,13 +69,7 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
     override suspend fun apply(writes: LocalWrites, key: String, payload: ProfilePayload): ApplyOutcome {
         val queries = writes.database.sync_applyQueries
         if (queries.profileId(payload.uuid).awaitAsOneOrNull() == null) {
-            queries.insertProfile(
-                uuid = payload.uuid,
-                name = payload.name.value,
-                colorSeed = payload.colorSeed.value,
-                position = payload.position.value,
-                isArchived = payload.archived.value,
-            )
+            writes.insertProfile(payload)
         } else {
             queries.updateProfile(
                 name = payload.name.value,
@@ -98,8 +94,7 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
         val profileId = queries.profileId(uuid).awaitAsOneOrNull() ?: return ApplyOutcome.Applied(null)
         if (profileId == writes.activeProfileId) return ApplyOutcome.Held(HoldReason.PROFILE_OPEN)
         if (writes.database.deletionInQuestion(uuid)) return ApplyOutcome.Applied(ref)
-        writes.database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
-        writes.profileDeletion.delete(profileId)
+        writes.deleteProfile(profileId)
         return ApplyOutcome.Applied(null)
     }
 

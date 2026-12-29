@@ -92,3 +92,14 @@ WHERE chapter_url IS NOT NULL;
 
 -- Tells a computer that syncs from one its data was copied to.
 ALTER TABLE sync_state ADD COLUMN machine_id TEXT;
+
+-- A profile made later can have the ID of one that is gone.
+DELETE FROM sync_arrived_settings
+WHERE profile_id IS NOT NULL AND profile_id NOT IN (SELECT _id FROM profiles);
+
+CREATE TRIGGER sync_arrived_settings_profile_deleted
+AFTER DELETE ON profiles
+FOR EACH ROW
+BEGIN
+    DELETE FROM sync_arrived_settings WHERE profile_id = old._id;
+END;

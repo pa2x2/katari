@@ -31,6 +31,8 @@ import java.util.Date
 object HistoryKind : SyncedKind<HistoryPayload>("history", 1, HistoryPayload.serializer(), Absence.TOMBSTONE) {
     override val dataGroup = DataGroup.HISTORY
 
+    override val deletionTakesData = true
+
     override val capture = listOf(
         CaptureTrigger("history", Event.INSERT, listOf("NEW.chapter_id")),
         CaptureTrigger(

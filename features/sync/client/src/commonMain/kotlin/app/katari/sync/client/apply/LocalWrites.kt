@@ -1,6 +1,5 @@
 package app.katari.sync.client.apply
 
-import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.payload.SourceReference
@@ -8,6 +7,7 @@ import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
@@ -22,7 +22,6 @@ import tachiyomi.data.Database
 internal interface LocalWrites {
     val database: Database
     val settings: SettingWrites
-    val profileDeletion: LocalProfileDeletion
     val migrationRules: MigrationCarryRules
 
     /** What was edited on entries that others replaced, which goes to those. */
@@ -76,6 +75,12 @@ internal interface LocalWrites {
      * ([app.katari.sync.client.kind.entry.EntryKind]).
      */
     suspend fun takeIn(entryKey: String)
+
+    /** Writes the profile [payload] as a new row. */
+    suspend fun insertProfile(payload: ProfilePayload)
+
+    /** Deletes the profile [profileId] from this device, its files and settings once the transaction has committed. */
+    suspend fun deleteProfile(profileId: Long)
 
     /** The title of the local source the entry is; null for an entry of any other source. */
     suspend fun localTitle(entryId: Long): LocalTitleId?

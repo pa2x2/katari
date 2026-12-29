@@ -6,6 +6,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
+import app.katari.sync.client.kind.profile.removeDeletedProfiles
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.restore.RollbackScope
 import tachiyomi.data.Database
@@ -81,20 +82,21 @@ class RollbackRows(
      */
     suspend fun undoLeftOver() {
         if (!isLeftOver()) return
-        handler.await(inTransaction = true) {
-            putBack()
-            sync_stateQueries.endRestore()
+        val added = handler.await(inTransaction = true) {
+            putBack().also { sync_stateQueries.endRestore() }
         }
+        removeDeletedProfiles(added)
         driver.notifyListeners(*KEPT.map(KeptTable::name).toTypedArray())
     }
 
     /**
      * Puts the kept rows back in place of what the rollback left, and removes the profiles it added. Titles and
-     * chapters it added stay as browsing leaves them: outside the library, unread.
+     * chapters it added stay as browsing leaves them: outside the library, unread. Returns what removes the files and
+     * settings of those profiles.
      */
-    private suspend fun putBack() {
-        texts("SELECT _id FROM profiles WHERE _id NOT IN (SELECT _id FROM $PROFILES)")
-            .forEach { profileDeletion.delete(it.toLong()) }
+    private suspend fun putBack(): List<suspend () -> Unit> {
+        val added = texts("SELECT _id FROM profiles WHERE _id NOT IN (SELECT _id FROM $PROFILES)")
+            .map { profileDeletion.deleteRows(it.toLong()) }
         // The other way round than they are put back, as each row goes before the ones it refers to
         KEPT.asReversed().filterNot { it.staysHere }.forEach { run("DELETE FROM ${it.name} WHERE ${it.rows}") }
         KEPT.forEach { table ->
@@ -108,6 +110,7 @@ class RollbackRows(
             """,
         )
         drop()
+        return added
     }
 
     /** Forgets the kept rows, once the rollback is through, inside the caller's transaction. */

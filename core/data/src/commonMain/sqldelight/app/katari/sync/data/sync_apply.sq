@@ -13,8 +13,8 @@ FROM profiles
 WHERE uuid = :uuid;
 
 insertProfile:
-INSERT INTO profiles(uuid, name, color_seed, position, requires_auth, is_archived, created_at, updated_at)
-VALUES (:uuid, :name, :colorSeed, :position, 0, :isArchived, strftime('%s', 'now'), strftime('%s', 'now'));
+INSERT INTO profiles(_id, uuid, name, color_seed, position, requires_auth, is_archived, created_at, updated_at)
+VALUES ((SELECT max(coalesce(max(_id), 0), :above) + 1 FROM profiles), :uuid, :name, :colorSeed, :position, 0, :isArchived, strftime('%s', 'now'), strftime('%s', 'now'));
 
 updateProfile:
 UPDATE profiles
