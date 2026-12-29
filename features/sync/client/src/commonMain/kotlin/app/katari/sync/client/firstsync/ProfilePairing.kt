@@ -9,7 +9,8 @@ data class AccountProfile(val uuid: String, val name: String)
  * One of this device's profiles, and the account profile proposed as the same person's; null to add it as new.
  * [sameProfile] when it already is that account profile (it carries its identity, as the default profile and every
  * profile shared before the server started over do), so it pairs whatever the person picks. [librarySize] is how many
- * titles its library holds on this device, which tells profiles of one name apart.
+ * titles its library holds on this device, which tells profiles of one name apart. [off] when it was switched off, or
+ * kept only on this device, before, which it stays unless the person says otherwise.
  */
 data class ProfilePairing(
     val profileId: Long,
@@ -18,12 +19,16 @@ data class ProfilePairing(
     val pairedWith: AccountProfile?,
     val sameProfile: Boolean,
     val librarySize: Long,
+    val off: Boolean,
 ) {
-    /**
-     * Whether the person may keep it on this device without syncing it: not the default profile, which every device
-     * syncs, nor one the account already has.
-     */
-    val canStayHere: Boolean get() = uuid != ProfileKind.DEFAULT_UUID && !sameProfile
+    /** Whether it may be kept on this device without syncing it, as every profile but the default one may. */
+    val canStayHere: Boolean get() = uuid != ProfileKind.DEFAULT_UUID
+
+    /** Whether it may join as a new profile: every device's default profile is one, and one the account has is that. */
+    val canBeNew: Boolean get() = canStayHere && !sameProfile
+
+    /** The answer where the person isn't asked. */
+    fun asProposed() = ProfileChoice(profileId, pairedWith?.uuid.takeUnless { off }, onlyHere = off)
 }
 
 /** Whose person-level settings a paired profile keeps where both have a value. */
@@ -55,6 +60,7 @@ internal fun proposePairings(
     local: List<LocalProfile>,
     account: List<AccountProfile>,
     librarySizes: Map<Long, Long>,
+    off: Set<String>,
 ): List<ProfilePairing> {
     val byIdentity = account.associateBy { it.uuid }
     val localIdentities = local.mapTo(HashSet()) { it.uuid }
@@ -76,6 +82,7 @@ internal fun proposePairings(
             pairedWith = pairedWith,
             sameProfile = same != null,
             librarySize = librarySizes[profile.id] ?: 0,
+            off = profile.uuid in off,
         )
     }
 }

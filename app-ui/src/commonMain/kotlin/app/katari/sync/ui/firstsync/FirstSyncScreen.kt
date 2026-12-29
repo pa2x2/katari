@@ -127,8 +127,8 @@ private const val WHAT_SYNCS = "what-syncs"
 
 /**
  * One of this device's profiles, in one row: how it joins the account, with its library's size to tell profiles of
- * one name apart, and, once paired, whose settings it keeps. A profile with a choice of how it joins (an account
- * profile matched only by name, a new one, or none, staying here) gets a pill in place of saying how it joins.
+ * one name apart, and, once paired, whose settings it keeps. A profile with a choice of how it joins (as an account
+ * profile, as a new one, or not at all, staying here) gets a pill in place of saying how it joins.
  */
 @Composable
 private fun ProfileRow(
@@ -143,11 +143,9 @@ private fun ProfileRow(
     val size = pairing.librarySize
     val titles = pluralStringResource(MR.plurals.sync_first_sync_titles, size.toInt(), size)
     val joins = buildList {
-        if (accountProfile != null && !pairing.sameProfile) add(FirstSyncViewModel.Join.PAIRED)
-        if (pairing.canStayHere) {
-            add(FirstSyncViewModel.Join.NEW)
-            add(FirstSyncViewModel.Join.ONLY_HERE)
-        }
+        if (accountProfile != null) add(FirstSyncViewModel.Join.PAIRED)
+        if (pairing.canBeNew) add(FirstSyncViewModel.Join.NEW)
+        if (pairing.canStayHere) add(FirstSyncViewModel.Join.ONLY_HERE)
     }
     val paired = join == FirstSyncViewModel.Join.PAIRED
     SettingsRow(

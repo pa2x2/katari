@@ -40,7 +40,7 @@ class FirstSyncSteps(
         val pairings = firstSync.proposal(if (accountIsEmpty) emptyList() else accountProfiles(client))
         if (accountIsEmpty || !firstSync.hasOwnData() || returnsWithNothingToChoose(pairings)) {
             val recording = recordingStage()
-            firstSync.pair(pairings.map { ProfileChoice(it.profileId, it.pairedWith?.uuid, SettingsWinner.ACCOUNT) })
+            firstSync.pair(pairings.map { it.asProposed() })
             connection.setStage(recording, target = snapshot.server.sequence)
         } else {
             connection.setStage(SyncStage.CHOOSING, target = snapshot.server.sequence)

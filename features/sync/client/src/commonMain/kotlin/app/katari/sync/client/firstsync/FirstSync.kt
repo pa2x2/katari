@@ -92,7 +92,7 @@ class FirstSync(
         val librarySizes = handler.await {
             sync_first_syncQueries.librarySizes().awaitAsList().associate { it.profile_id to it.size }
         }
-        return proposePairings(localProfiles(), account, librarySizes)
+        return proposePairings(localProfiles(), account, librarySizes, preferences.profilesOff.get())
     }
 
     /**
@@ -126,6 +126,7 @@ class FirstSync(
                 preferences.profilesOff -= uuid
             }
         }
+        preferences.choicesFollowed.set(false)
         val keeps = keepsRecords()
         // Writing drains the edits not recorded yet first, under the identities they were made under
         writing.write {

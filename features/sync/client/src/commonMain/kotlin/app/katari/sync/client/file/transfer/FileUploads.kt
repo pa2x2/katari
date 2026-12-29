@@ -5,8 +5,10 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.file.local.contentOf
+import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.file.local.fileCategoryOf
 import app.katari.sync.client.file.local.stored
+import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.UploadResult
@@ -43,6 +45,7 @@ class FileUploads(
     private val handler: DatabaseHandler,
     private val files: OwnedFiles,
     private val rule: FileTransferRule,
+    private val preferences: SyncPreferences,
 ) {
     /**
      * Makes sure the server has [references], and returns those it lacks that this device must still upload. A file the
@@ -88,28 +91,50 @@ class FileUploads(
 
     /**
      * Offers every queued file, such as the files a full resync found the server may have lost, reporting how many of
-     * them are settled to [progress]. One refused as too large within the last day waits.
+     * them are settled to [progress]. One refused as too large within the last day waits. One that only parts this
+     * device doesn't sync hold is dropped: it goes with its record once they sync.
      */
     suspend fun offerQueued(client: SyncServerClient, progress: (done: Long, total: Long) -> Unit) {
         val refusedAfter = Clock.System.now().toEpochMilliseconds() - RETRY_REFUSED.inWholeMilliseconds
         val queued = handler.await { sync_filesQueries.uploads(Long.MAX_VALUE, refusedAfter).awaitAsList() }
+            .map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }
+        val (offered, kept) = queued.partition { syncsHere(it) }
+        kept.forEach { uploaded(it) }
         var settled = 0L
-        val _ = ensure(client, queued.map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }) { count ->
+        val _ = ensure(client, offered) { count ->
             settled += count
-            progress(settled, queued.size.toLong())
+            progress(settled, offered.size.toLong())
         }
     }
 
+    private suspend fun syncsHere(reference: FileReference): Boolean {
+        val choices = preferences.choices()
+        if (!choices.syncs(reference.category.dataGroup)) return false
+        return owners(reference).any { owner ->
+            val profile = handler.await {
+                val entryId = when (owner) {
+                    is FileOwner.CustomCover -> owner.entryId
+                    is FileOwner.AddedSubtitle ->
+                        sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull()?.entry_id
+                    is FileOwner.Font ->
+                        return@await sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull()
+                    is FileOwner.Upscaler -> return@await null
+                }
+                entryId?.let { sync_local_rowsQueries.entryRow(it).awaitAsOneOrNull() }?.profile_uuid
+            }
+            profile == null || choices.syncsProfile(profile)
+        }
+    }
+
+    /** The owners here whose file in place was [reference] when sync last looked. */
+    private suspend fun owners(reference: FileReference): List<FileOwner> =
+        handler.await { sync_filesQueries.placedAs(reference.category.stored, reference.sha256).awaitAsList() }
+            .map { FileOwner.of(reference.category, LocalRef(it.owner)) }
+
     /** A file in place here that holds [reference] now, checked by its content. */
     private suspend fun heldHere(reference: FileReference): File? {
-        val owners = handler.await {
-            sync_filesQueries.placedAs(reference.category.stored, reference.sha256).awaitAsList()
-        }
-        return owners.firstNotNullOfOrNull { row ->
-            files.locked {
-                file(FileOwner.of(reference.category, LocalRef(row.owner)))
-                    ?.takeIf { contentOf(it).sha256 == reference.sha256 }
-            }
+        return owners(reference).firstNotNullOfOrNull { owner ->
+            files.locked { file(owner)?.takeIf { contentOf(it).sha256 == reference.sha256 } }
         }
     }
 

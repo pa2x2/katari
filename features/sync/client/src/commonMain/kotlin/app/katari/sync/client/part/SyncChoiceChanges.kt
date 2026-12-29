@@ -29,7 +29,7 @@ import tachiyomi.data.DatabaseHandler
 
 /**
  * Changes what this device syncs. A choice is saved first, so every drain and apply after it follows it; then the
- * records here are brought in line with it ([ApplySession.followChoices]) and a sync run pushes what was let go. A
+ * records here are brought in line with it ([ChoiceFollowing]) and a sync run pushes what was let go. A
  * device that isn't linked only saves the choice, which its first sync follows.
  */
 @Inject
@@ -43,6 +43,7 @@ class SyncChoiceChanges(
     private val fileCapture: FileCapture,
     private val existingRows: ExistingRows,
     private val profileArrivals: ProfileArrivals,
+    private val following: ChoiceFollowing,
 ) {
     /**
      * Turns syncing [group] on or off. Turned on, the files of a group of files that changed here meanwhile are
@@ -190,14 +191,8 @@ class SyncChoiceChanges(
         then: suspend () -> Unit = {},
         save: () -> Unit,
     ) {
-        save()
-        if (!connection.state().syncs) return
-        writing.write { session ->
-            before(session)
-            session.followChoices()
-            after(session)
-        }
-        then()
+        if (!connection.state().syncs) return save()
+        following.change(before, after, then, save)
         runs.request()
     }
 }

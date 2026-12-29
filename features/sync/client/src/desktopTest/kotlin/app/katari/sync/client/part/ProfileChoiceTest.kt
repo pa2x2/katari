@@ -140,6 +140,41 @@ class ProfileChoiceTest {
             }
         }
 
+    @Test
+    fun `a profile kept here stays off a server that started over, and joins it whole once on again`(): Unit =
+        runBlocking {
+            TestSyncServer(directory).use { server ->
+                SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                    SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                        a.addWorkProfile("/one", "/two")
+                        a.join(server, server.account("reader"))
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        a.choiceChanges.syncProfile("work", on = false)
+                        a.read("/one/2")
+                        a.local.setCustomCover("/one", COVER)
+
+                        server.replaceWithEmpty()
+                        a.sync() shouldBe SyncOutcome.IDLE
+                        val account = server.account("reader")
+                        a.join(server, account)
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        a.preferences.profilesOff.get() shouldBe setOf("work")
+                        server.storedFiles() shouldBe emptyList()
+                        b.join(server, account)
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        b.local.rows("SELECT uuid FROM profiles") shouldBe listOf("default")
+
+                        a.choiceChanges.syncProfile("work", on = true)
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        b.library() shouldBe a.library()
+                        b.readChapters() shouldBe listOf("/one/2")
+                        b.local.customCover("/one") shouldBe COVER
+                    }
+                }
+            }
+        }
+
     /** Devices A and B, both with a second profile of four titles, the first two of them merged. */
     private fun withWorkProfile(test: suspend (SyncingTestDevice, SyncingTestDevice) -> Unit) = runBlocking {
         TestSyncServer(directory).use { server ->
@@ -192,4 +227,8 @@ class ProfileChoiceTest {
         GROUP BY M.target_entry_id ORDER BY T.url
         """,
     )
+
+    private companion object {
+        val COVER = byteArrayOf(1, 2, 3)
+    }
 }

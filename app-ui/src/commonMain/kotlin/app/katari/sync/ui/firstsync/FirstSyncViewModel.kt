@@ -24,9 +24,9 @@ import tachiyomi.core.common.util.lang.launchIO
 /**
  * The first-sync choices of a device that has data joining an account that has too (D027, D047): each profile here is
  * proposed as the account profile of the same name, or added as new where none matches, and each paired profile takes
- * the account's settings unless the person says otherwise. The default profiles always pair, as does a profile that
- * already is one of the account's; any other may stay on this device unsynced. What else syncs is this device's
- * choice ([syncChoices]), made on What syncs.
+ * the account's settings unless the person says otherwise. The default profiles always pair; any other may stay on this
+ * device unsynced, as one switched off before does. What else syncs is this device's choice ([syncChoices]), made on
+ * What syncs.
  */
 @Inject
 @ViewModelKey
@@ -34,7 +34,7 @@ import tachiyomi.core.common.util.lang.launchIO
 class FirstSyncViewModel(
     private val account: SyncAccount,
     profileManager: ProfileManager,
-    private val preferences: SyncPreferences,
+    preferences: SyncPreferences,
 ) : ViewModel() {
     val profiles = profileManager.profiles
 
@@ -61,9 +61,8 @@ class FirstSyncViewModel(
         }
     }
 
-    /** Pairs where a profile of the account matches; a profile already switched off on What syncs stays here. */
     private fun proposedJoin(pairing: ProfilePairing): Join = when {
-        pairing.canStayHere && pairing.uuid in preferences.profilesOff.get() -> Join.ONLY_HERE
+        pairing.off -> Join.ONLY_HERE
         pairing.pairedWith != null -> Join.PAIRED
         else -> Join.NEW
     }
@@ -108,8 +107,7 @@ class FirstSyncViewModel(
         data object Loading : State
 
         data class Choosing(val pairings: List<ProfilePairing>, val choices: Map<Long, Choice>) : State {
-            fun joinOf(pairing: ProfilePairing): Join =
-                if (pairing.sameProfile) Join.PAIRED else choices.getValue(pairing.profileId).join
+            fun joinOf(pairing: ProfilePairing): Join = choices.getValue(pairing.profileId).join
 
             fun answer(): List<ProfileChoice> = pairings.map { pairing ->
                 val join = joinOf(pairing)

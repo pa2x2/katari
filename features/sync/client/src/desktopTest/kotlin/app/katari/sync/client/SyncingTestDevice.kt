@@ -70,6 +70,7 @@ import app.katari.sync.client.message.MessageHandler
 import app.katari.sync.client.message.MessageHandlers
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
+import app.katari.sync.client.part.ChoiceFollowing
 import app.katari.sync.client.part.DeviceChoices
 import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.part.SyncChoiceChanges
@@ -151,7 +152,7 @@ internal class SyncingTestDevice(
     private val continuity = ServerContinuity(local.handler, connection)
     private val fileRule = FileTransferRule(network, preferences)
     private val changeRule = ChangeTransferRule(network, preferences)
-    private val uploads = FileUploads(local.handler, local.ownedFiles, fileRule)
+    private val uploads = FileUploads(local.handler, local.ownedFiles, fileRule, preferences)
 
     /** The text of each note another device sent here, as its handler took it. */
     val notes: MutableList<String> = Collections.synchronizedList(mutableListOf())
@@ -192,6 +193,7 @@ internal class SyncingTestDevice(
 
     private val messageInbox = MessageInbox(connection, messageHandlers)
     val profileArrivals = ProfileArrivals(local.handler, preferences, local.writing)
+    private val choiceFollowing = ChoiceFollowing(preferences, local.writing, local.fileCapture)
     val runs = SyncRuns(
         SyncPass(
             connection, clients, network, preferences, firstSync, resync,
@@ -224,6 +226,7 @@ internal class SyncingTestDevice(
             fileRule,
             deviceChoices,
             profileArrivals,
+            choiceFollowing,
             directory,
             local.rollback,
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
@@ -251,6 +254,7 @@ internal class SyncingTestDevice(
         local.fileCapture,
         existingRows,
         profileArrivals,
+        choiceFollowing,
     )
 
     val folders get() = local.titleFolders
