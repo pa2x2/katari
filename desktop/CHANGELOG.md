@@ -16,6 +16,7 @@
 - **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** The update window opens again once the update is ready, if you closed it while it was downloading.
 - **App:** The update window no longer opens over a reader or the video player.
+- **Comic reader:** Long strip pages go blank less often when you quickly scroll back.
 - **Sync:** A new device gets all your titles and their categories first, before chapters and history, from a server that is up to date.
 - **Sync:** A title you open during a long sync gets its chapters and progress at once, instead of after the sync.
 - **Sync:** A server older than the app no longer stops sync: only what the server doesn't support waits, and *Sync* says so.

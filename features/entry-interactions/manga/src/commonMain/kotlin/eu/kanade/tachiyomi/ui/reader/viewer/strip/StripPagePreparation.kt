@@ -236,7 +236,8 @@ private fun StripViewer.shownSlots(): ShownSlots? {
 /**
  * Which way the reader moves through the strip, told by the slots on screen rather than by the last scroll: the strip
  * also scrolls itself, as when it keeps a page growing upward in place, which would read as the reader turning back.
- * Slots are followed by key, so slots put in front, as a previous chapter's pages, don't read as a move.
+ * Slots are followed by key, so slots put in front, as a previous chapter's pages, don't read as a move. A jump, which
+ * leaves none of the slots on screen, tells no direction: the reader goes on toward the end from where it lands.
  */
 private class StripDirection {
     private var firstKey: Any? = null
@@ -248,7 +249,10 @@ private class StripDirection {
         val previousFirst = shown.items.indexOfFirst { it.key == firstKey }
         val previousLast = shown.items.indexOfFirst { it.key == lastKey }
         if (previousFirst != -1 && previousLast != -1) {
-            if (shown.first < previousFirst || shown.last < previousLast) {
+            val jumped = shown.last < previousFirst || shown.first > previousLast
+            if (jumped) {
+                backward = false
+            } else if (shown.first < previousFirst || shown.last < previousLast) {
                 backward = true
             } else if (shown.first > previousFirst || shown.last > previousLast) {
                 backward = false
