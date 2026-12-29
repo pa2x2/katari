@@ -1,6 +1,6 @@
 {
   "uniqueId": "app.katari.pdfium:pdfium",
-  "artifactVersion": "8230",
+  "artifactVersion": "8244",
   "name": "PDFium",
   "description": "Reads PDF books.",
   "website": "https://pdfium.googlesource.com/pdfium",
