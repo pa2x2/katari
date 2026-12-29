@@ -102,12 +102,13 @@ class DesktopAppUpdatePlatform(
 
     override fun canInstall(): Boolean = true
 
-    override suspend fun install(update: AvailableUpdate): InstallResult = withIOContext {
-        val file = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
-        installationUpdate().replace(file)
-        installation.launch()?.let { classData.buildForUpdate(it) }
-        InstallResult.RestartToFinish
-    }
+    override suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult =
+        withIOContext {
+            val file = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
+            installationUpdate().replace(file)
+            installation.launch()?.let { classData.buildForUpdate(it, onProgress) }
+            InstallResult.RestartToFinish
+        }
 
     override fun restart() = restart.request()
 

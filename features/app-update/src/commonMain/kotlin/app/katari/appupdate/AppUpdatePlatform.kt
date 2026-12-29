@@ -53,7 +53,11 @@ interface AppUpdatePlatform {
     /** Whether installing may start now; false waits for the user, such as for Android's install permission. */
     fun canInstall(): Boolean
 
-    suspend fun install(update: AvailableUpdate): InstallResult
+    /**
+     * Installs [update]. [onProgress] gets how far a platform that doesn't [closesToInstall] has come, 0–1, where it
+     * can tell; the system shows its own progress of one that does.
+     */
+    suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult
 
     /** Emits each time the app comes back to the front, where an install waiting for the user may go on. */
     val foregrounds: Flow<Unit> get() = emptyFlow()

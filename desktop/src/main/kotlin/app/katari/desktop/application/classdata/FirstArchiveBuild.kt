@@ -22,15 +22,15 @@ import kotlin.time.Duration.Companion.minutes
  */
 internal object FirstArchiveBuild {
     /** Has the version [launch] starts build its archive, and returns once it has or gave up. */
-    suspend fun runIn(launch: List<String>) {
+    suspend fun runIn(launch: List<String>, onProgress: (Float) -> Unit) {
         val built = withTimeoutOrNull(TIME_LIMIT) {
             runInterruptible(Dispatchers.IO) {
                 try {
-                    ProcessBuilder(launch + LauncherContract.BUILD_CLASS_DATA_ARGUMENT)
-                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                        .redirectError(ProcessBuilder.Redirect.DISCARD)
-                        .start()
-                        .succeedsWithinApp()
+                    ProcessBuilder(launch + LauncherContract.BUILD_CLASS_DATA_ARGUMENT).succeedsWithinApp { line ->
+                        if (line.startsWith(PROGRESS)) {
+                            line.removePrefix(PROGRESS).toIntOrNull()?.let { onProgress(it / 100f) }
+                        }
+                    }
                 } catch (e: IOException) {
                     logcat(LogPriority.WARN, e) { "Can't start the new version to build its class data archive" }
                     false
@@ -47,10 +47,20 @@ internal object FirstArchiveBuild {
         val folder = System.getProperty(LauncherContract.CLASS_DATA_PROPERTY)?.let { ClassDataFolder(Path(it)) }
         val built = folder != null && runBlocking {
             folder.takeOverPreviousBuild(::isOnClassPath)
-            ArchiveBuild.run(folder, folder.collectSessions(::isRunning)) == true
+            var reported = -1
+            ArchiveBuild.run(folder, folder.collectSessions(::isRunning)) { progress ->
+                val percent = (progress * 100).toInt()
+                if (percent != reported) {
+                    reported = percent
+                    println("$PROGRESS$percent")
+                }
+            } == true
         }
         exitProcess(if (built) 0 else 1)
     }
+
+    // The version before this one reads it, so a later version must still print it so, followed by whole percents
+    private const val PROGRESS = "class data archive: "
 
     // Several times what a build takes on a fast computer; the update waits for it
     private val TIME_LIMIT = 1.minutes

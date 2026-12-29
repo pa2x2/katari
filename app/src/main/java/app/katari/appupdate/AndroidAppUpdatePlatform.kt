@@ -116,7 +116,7 @@ class AndroidAppUpdatePlatform internal constructor(
 
     override fun canInstall(): Boolean = installer.canInstall()
 
-    override suspend fun install(update: AvailableUpdate): InstallResult {
+    override suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult {
         val downloaded = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
         if (downloaded.addon != null &&
             mpvAddonController.installVerified(downloaded.addon.apk) == InstallOutcome.Cancelled

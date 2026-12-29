@@ -57,9 +57,9 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
      * Has the version an update installed, which [launch] starts, build its archive. This version's upkeep ends first:
      * its own archive has no more runs to serve, and it would delete the new one as another build's.
      */
-    suspend fun buildForUpdate(launch: List<String>) {
+    suspend fun buildForUpdate(launch: List<String>, onProgress: (Float) -> Unit) {
         upkeep?.cancelAndJoin()
-        FirstArchiveBuild.runIn(launch)
+        FirstArchiveBuild.runIn(launch, onProgress)
     }
 
     private suspend fun keepUp(folder: ClassDataFolder) {

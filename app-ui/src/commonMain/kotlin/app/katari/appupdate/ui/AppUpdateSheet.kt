@@ -64,12 +64,13 @@ fun AppUpdateSheet(
 
 @Composable
 private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {
-    is AppUpdateStatus.Downloading -> UpdateSheetDetail.Progress(progress)
+    is AppUpdateStatus.Downloading -> UpdateSheetDetail.Progress(progress, downloadingText(progress))
     AppUpdateStatus.NeedsPermission -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_permission_note))
-    is AppUpdateStatus.Installing -> UpdateSheetDetail.Note(
-        stringResource(
-            if (closesApp) MR.strings.app_update_installing_note else MR.strings.app_update_installing_running_note,
-        ),
+    AppUpdateStatus.Installing -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_installing_note))
+    is AppUpdateStatus.Preparing -> UpdateSheetDetail.Progress(
+        fraction = progress,
+        text = preparingText(progress),
+        note = stringResource(MR.strings.app_update_preparing_note),
     )
     AppUpdateStatus.ReadyToRestart -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_restart_note))
     is AppUpdateStatus.Failed -> UpdateSheetDetail.Error(error.message())
@@ -93,8 +94,11 @@ private fun Actions(
             confirm = null,
             dismiss = DialogAction(stringResource(MR.strings.action_cancel_download), onCancelDownload),
         )
-        is AppUpdateStatus.Installing -> SheetActions(
+        AppUpdateStatus.Installing -> SheetActions(
             confirm = DialogAction(stringResource(MR.strings.app_update_installing), onClick = {}, enabled = false),
+        )
+        is AppUpdateStatus.Preparing -> SheetActions(
+            confirm = DialogAction(stringResource(MR.strings.action_restart), onClick = {}, enabled = false),
         )
         AppUpdateStatus.NeedsPermission -> SheetActions(
             confirm = DialogAction(stringResource(MR.strings.app_update_allow_installs), onAllowInstalls),

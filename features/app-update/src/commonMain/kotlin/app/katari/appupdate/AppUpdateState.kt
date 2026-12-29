@@ -22,8 +22,14 @@ sealed interface AppUpdateStatus {
     /** Downloaded, waiting for the user to allow installs from Katari, which Android asks for. */
     data object NeedsPermission : AppUpdateStatus
 
-    /** [closesApp] is whether the app closes as the install ends, rather than running on until it restarts. */
-    data class Installing(val closesApp: Boolean) : AppUpdateStatus
+    /** The system is replacing the app, which closes as the install ends. */
+    data object Installing : AppUpdateStatus
+
+    /**
+     * The new version is put in place and made ready while the app runs on, as on desktop. [progress] is 0–1, or null
+     * until it is known.
+     */
+    data class Preparing(val progress: Float?) : AppUpdateStatus
 
     /** Installed; the new version runs once the app starts again, as it does on desktop. */
     data object ReadyToRestart : AppUpdateStatus

@@ -41,9 +41,14 @@ internal fun AvailableUpdate.summary(extra: String?): String = listOfNotNull(
 ).joinToString(" · ")
 
 @Composable
-internal fun downloadingText(progress: Float?): String =
+fun downloadingText(progress: Float?): String =
     progress?.let { stringResource(MR.strings.downloading_with_progress, (it * 100).toInt()) }
         ?: stringResource(MR.strings.download_state_downloading)
+
+@Composable
+internal fun preparingText(progress: Float?): String =
+    progress?.let { stringResource(MR.strings.app_update_preparing_with_progress, (it * 100).toInt()) }
+        ?: stringResource(MR.strings.app_update_preparing)
 
 /** The Check for updates row's subtitle; null when there is nothing to say yet. */
 @Composable
@@ -55,7 +60,8 @@ internal fun AppUpdateStatus.subtitle(update: AvailableUpdate?, lastCheckedAt: L
     }
     is AppUpdateStatus.Downloading -> downloadingText(progress)
     AppUpdateStatus.NeedsPermission -> stringResource(MR.strings.app_update_waiting_permission)
-    is AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
+    AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
+    is AppUpdateStatus.Preparing -> preparingText(progress)
     AppUpdateStatus.ReadyToRestart -> update?.let {
         stringResource(MR.strings.update_restart_needed, shownVersion(it.version))
     }
