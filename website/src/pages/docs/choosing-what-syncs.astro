@@ -79,21 +79,28 @@ import Topic from "../../guide/Topic.astro";
     </p>
   </Task>
 
-  <Task id="profiles" title="Keep a profile off this device">
-    <Callout label="Deletes its downloads here" tone="warning">
-      <p>
-        Katari removes the profile from this device, with its downloads and the settings kept only here. The profile stays in your account
-        and on your other devices.
-      </p>
-    </Callout>
+  <Task id="profiles" title="Stop syncing a profile">
     <ol>
-      <li>Open <Path>Settings › Profiles</Path> and the profile's <strong>⋮</strong> menu.</li>
-      <li>Turn off <strong>Sync this profile</strong>.</li>
+      <li>Open <Path>Settings › Sync › What syncs</Path>.</li>
+      <li>Turn the profile off. It stays on this device as it is, and changes no longer go either way.</li>
     </ol>
     <p>
-      To bring the profile back, turn it on under <Path>Settings › Sync › What syncs</Path>. Those downloads and settings don't come back.
-      The default profile always syncs.
+      Turn it on again to sync it. Changes made meanwhile here and on your other devices are combined, and the newest one wins where they
+      differ. The default profile always syncs.
     </p>
+
+    <Topic id="remove-profile" title="Take a profile off this device only">
+      <Callout label="Deletes its downloads here" tone="warning">
+        <p>The settings this device keeps to itself are deleted too, and neither comes back with the profile.</p>
+      </Callout>
+      <p>
+        Open <Path>Settings › Profiles</Path> and the profile's <strong>⋮</strong> menu, then select
+        <strong>Remove from this device</strong>. The profile stays in your account and on your other devices.
+      </p>
+      <p>
+        To bring it back, turn it on under <Path>Settings › Sync › What syncs</Path>. Changes made here that hadn't synced come back with it.
+      </p>
+    </Topic>
 
     <Topic id="new-profiles" title="Decide on new profiles yourself">
       <p>
