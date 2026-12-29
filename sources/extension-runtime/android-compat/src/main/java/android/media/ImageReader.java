@@ -52,6 +52,8 @@ public class ImageReader implements AutoCloseable {
     private OnImageAvailableListener mListener;
     @Nullable
     private Handler mListenerHandler;
+    // Whether the listener is yet to be called, which takes the image that is the latest then
+    private boolean mListenerPosted;
 
     // Only on the thread that paints
     private final int[] mRow;
@@ -86,6 +88,7 @@ public class ImageReader implements AutoCloseable {
             @Nullable OnImageAvailableListener listener, @Nullable Handler handler) {
         mListener = listener;
         mListenerHandler = listener == null || handler != null ? handler : new Handler();
+        mListenerPosted = false;
     }
 
     @Nullable
@@ -137,22 +140,24 @@ public class ImageReader implements AutoCloseable {
             ByteBuffer replaced = mLatest;
             mLatest = buffer;
             if (replaced != null) {
-                // Its listener hasn't come to it yet, and will take this one
                 mFree.add(replaced);
-            } else if (mListener != null) {
-                mListenerHandler.post(this::onImageAvailable);
+            }
+            if (mListener != null && !mListenerPosted) {
+                OnImageAvailableListener listener = mListener;
+                mListenerPosted = mListenerHandler.post(() -> onImageAvailable(listener));
             }
         }
     }
 
-    private void onImageAvailable() {
-        OnImageAvailableListener listener;
+    private void onImageAvailable(OnImageAvailableListener listener) {
         synchronized (this) {
-            listener = mListener;
+            // Another was set meanwhile
+            if (listener != mListener) {
+                return;
+            }
+            mListenerPosted = false;
         }
-        if (listener != null) {
-            listener.onImageAvailable(this);
-        }
+        listener.onImageAvailable(this);
     }
 
     private void copyAsRgba(ByteBuffer bgra, ByteBuffer rgba) {
