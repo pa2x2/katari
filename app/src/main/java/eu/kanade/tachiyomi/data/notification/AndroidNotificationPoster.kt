@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Shader
+import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
@@ -72,7 +73,7 @@ class AndroidNotificationPoster(
         members: Map<NotificationKey, AppNotification>,
     ) {
         val summaryId = idOf(key)
-        val group = Group("$ID.group.${key.systemName}", summaryId)
+        val group = "$ID.group.${key.systemName}"
         application.notify(summaryId, build(summaryId, summary, group, isSummary = true))
         application.notify(
             members.map { (memberKey, member) ->
@@ -82,11 +83,7 @@ class AndroidNotificationPoster(
         )
     }
 
-    override fun withdraw(key: NotificationKey) {
-        val id = idOf(key)
-        forget(id)
-        NotificationManagerCompat.from(application).cancel(id)
-    }
+    override fun withdraw(key: NotificationKey) = withdraw(idOf(key))
 
     /** What has work of [serviceType] run in the foreground, showing [notification] under [key] while it runs. */
     fun foreground(key: NotificationKey, notification: AppNotification, serviceType: Int): ForegroundInfo {
@@ -97,13 +94,13 @@ class AndroidNotificationPoster(
     private fun build(
         id: Int,
         notification: AppNotification,
-        group: Group? = null,
+        group: String? = null,
         isSummary: Boolean = false,
     ): Notification {
         forget(id)
         notification.onClick?.let { answers[requestCode(id, CLICK)] = it }
         notification.actions.forEachIndexed { index, action -> answers[requestCode(id, index)] = action.response }
-        val answered = Answered(id, group?.summaryId.takeUnless { isSummary }, notification.isOngoing)
+        val answered = Answered(id, notification.isOngoing)
         return application.notificationBuilder(notification.kind.id) {
             setSmallIcon(iconOf(notification.kind))
             setContentTitle(notification.title)
@@ -124,7 +121,7 @@ class AndroidNotificationPoster(
                 )
             }
             group?.let {
-                setGroup(it.key)
+                setGroup(it)
                 setGroupSummary(isSummary)
                 // Only the summary alerts, once for the whole group
                 setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
@@ -234,28 +231,28 @@ class AndroidNotificationPoster(
     private fun Intent.answering(answered: Answered): Intent {
         if (answered.isOngoing) return this
         return putExtra(EXTRA_NOTIFICATION_ID, answered.id)
-            .apply { answered.summaryId?.let { putExtra(EXTRA_GROUP_ID, it) } }
     }
 
-    /**
-     * Takes away the notification [intent] answered, and its group's summary with the last of the group, as the
-     * system does only when the user takes it away.
-     */
+    /** Takes away the notification [intent] answered. */
     fun withdrawAnswered(intent: Intent) {
-        if (!intent.hasExtra(EXTRA_NOTIFICATION_ID)) return
-        val id = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
-        val summaryId = intent.getIntExtra(EXTRA_GROUP_ID, 0).takeIf { it != 0 }
+        if (intent.hasExtra(EXTRA_NOTIFICATION_ID)) withdraw(intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0))
+    }
+
+    /** With the last of a group goes its summary, as the system does only when the user takes the last one away. */
+    private fun withdraw(id: Int) {
         val manager = NotificationManagerCompat.from(application)
-        val groupKey = manager.activeNotifications.find { it.id == id }?.groupKey
-        val group = manager.activeNotifications.filter { groupKey != null && it.groupKey == groupKey }
-        forget(id)
-        if (summaryId != null && group.size == 2) {
-            forget(summaryId)
-            manager.cancel(summaryId)
-        } else {
-            manager.cancel(id)
+        val shown = manager.activeNotifications
+        val groupKey = shown.find { it.id == id && !it.isSummary }?.groupKey
+        val rest = shown.filter { groupKey != null && it.groupKey == groupKey && it.id != id }
+        val summary = rest.singleOrNull()?.takeIf { it.isSummary }
+        listOfNotNull(id, summary?.id).forEach {
+            forget(it)
+            manager.cancel(it)
         }
     }
+
+    private val StatusBarNotification.isSummary: Boolean
+        get() = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
 
     private fun forget(id: Int) {
         (listOf(CLICK) + (0 until MAX_ACTIONS)).forEach { answers.remove(requestCode(id, it)) }
@@ -268,10 +265,8 @@ class AndroidNotificationPoster(
     private val NotificationKey.systemName: String
         get() = tag?.let { "$name-$it" } ?: name
 
-    private class Group(val key: String, val summaryId: Int)
-
-    /** The notification an answer comes from, and the summary of its group when it's a member of one. */
-    private class Answered(val id: Int, val summaryId: Int?, val isOngoing: Boolean)
+    /** The notification an answer comes from. */
+    private class Answered(val id: Int, val isOngoing: Boolean)
 
     private fun iconOf(kind: NotificationKind): Int = when (kind) {
         is LibraryUpdatesNotificationKind -> R.drawable.ic_katari
@@ -306,7 +301,6 @@ class AndroidNotificationPoster(
         private const val EXTRA_REQUEST_CODE = "$ID.notification.REQUEST_CODE"
 
         private const val EXTRA_NOTIFICATION_ID = "$ID.notification.NOTIFICATION_ID"
-        private const val EXTRA_GROUP_ID = "$ID.notification.GROUP_ID"
 
         private const val CLICK = -1
 

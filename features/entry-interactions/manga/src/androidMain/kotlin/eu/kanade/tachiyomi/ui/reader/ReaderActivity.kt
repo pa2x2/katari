@@ -215,8 +215,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
             }
         }
 
-        dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())
-
         viewModel.state
             .map { it.menuVisible }
             .distinctUntilChanged()
