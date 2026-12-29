@@ -106,7 +106,7 @@ class ImageEnhancementCompareScreen : Screen() {
                             modifier = Modifier.fillMaxWidth().padding(horizontal = KatariTheme.spacing.m),
                         )
                     }
-                    comparisonChoices(model, shown, onAddModel = modelPicker::launch)
+                    comparisonChoices(model, shown, onAddModel = modelPicker.launch)
                 }
             }
         }
@@ -133,7 +133,7 @@ private fun ComparedPicture(
 private fun LazyListScope.comparisonChoices(
     model: ImageEnhancementCompareViewModel,
     comparison: ImageComparison,
-    onAddModel: () -> Unit,
+    onAddModel: (() -> Unit)?,
 ) {
     item(key = "upscaling") { UpscalingChoice(model, comparison) }
     item(key = "status") {

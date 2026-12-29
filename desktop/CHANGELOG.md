@@ -62,6 +62,7 @@
 - **WebView:** Katari no longer closes when the browser that shows its web pages crashes.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Video player:** *Play* at the end of an episode starts it over, instead of leaving it paused at the start.
 - **Video player:** A single click on the picture-in-picture window no longer returns the video to the main window.
 - **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.
 - **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.

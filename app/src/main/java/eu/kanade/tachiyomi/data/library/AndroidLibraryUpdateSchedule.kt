@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.workDataOf
+import app.katari.android.network.requireWifi
 import app.katari.library.update.planning.LibraryUpdateSchedulePeriod
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
@@ -136,7 +137,7 @@ class AndroidLibraryUpdateSchedule(
         val networkRequest = NetworkRequest.Builder().apply {
             removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             if (DEVICE_ONLY_ON_WIFI in restrictions) {
-                addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                requireWifi()
             }
             if (DEVICE_NETWORK_NOT_METERED in restrictions) {
                 addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)

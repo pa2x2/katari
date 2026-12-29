@@ -13,6 +13,7 @@
 
 ### Improved
 
+- **Video player:** With a keyboard, the arrow keys reach the timeline, where left and right seek.
 - **App:** Copying text on Android 12 or older shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** An update that can't be downloaded because the storage is full says so.
 - **Sync:** A new device gets all your titles and their categories first, before chapters and history, from a server that is up to date.
@@ -31,12 +32,15 @@
 
 ### Fixed
 
+- **App:** Downloads, sync and library updates limited to Wi-Fi also run over a network cable, instead of waiting for Wi-Fi.
 - **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
 - **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
 - **Entry page:** A season no longer shows as new on a date that is still to come.
 - **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Video player:** *Play* at the end of an episode starts it over, instead of leaving it paused at the start.
+- **Video player:** Going back from *Subtitle settings* closes them, instead of the player.
 - **Comic reader:** Long strip pages no longer go blank for a moment when you quickly scroll back, or read on after jumping to an earlier page.
 - **Browse:** Source languages you chose are no longer reset when you add your first extension store.
 - **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.

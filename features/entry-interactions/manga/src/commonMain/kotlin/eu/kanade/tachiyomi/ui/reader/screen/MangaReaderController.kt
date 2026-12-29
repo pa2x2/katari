@@ -14,6 +14,7 @@ import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.interactions.viewer.ShownEntryChildTransitions
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.ui.source.SourceFixer
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.model.Page
@@ -258,12 +259,12 @@ internal class MangaReaderController(
         viewModel.showMenus(visible)
     }
 
-    /** Whether the keyboard is on the menu's controls. The reader's screen sets it. */
-    var keyboardOnMenu: () -> Boolean = { false }
+    /** The keyboard on the menu's controls. The reader's screen sets it, once it shows pages. */
+    var bars: ViewerBarsFocus? = null
 
     /** Called from viewers when reading goes on under the menu, which then hides unless the keyboard is on it. */
     fun onReadOnUnderMenu() {
-        if (!keyboardOnMenu()) setMenuVisibility(false)
+        if (bars?.held != true) setMenuVisibility(false)
     }
 
     fun toggleMenu() {

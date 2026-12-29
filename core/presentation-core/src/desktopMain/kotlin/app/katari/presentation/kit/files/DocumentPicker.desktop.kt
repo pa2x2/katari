@@ -33,6 +33,8 @@ private class ChooserDocumentPicker(
     private val request: State<DocumentPickerRequest>,
     private val onResult: State<(DocumentPick?) -> Unit>,
 ) : DocumentPicker {
+    override val isAvailable: Boolean = true
+
     override fun launch(suggestedName: String?): Boolean {
         val current = request.value
         scope.launch {

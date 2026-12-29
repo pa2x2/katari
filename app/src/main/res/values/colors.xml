@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash">#18253F</color>
+    <!-- The fill of ic_launcher_background, which the banner carries on beside the mark -->
+    <color name="banner_background">#18253F</color>
 
     <color name="accent_blue">#0058A0</color>
     <color name="icon_background">#FAFAFA</color>

@@ -33,8 +33,8 @@ interface NetworkConnectivity {
  * @property isOnline whether the network reaches the internet, not only a local network or a sign-in page.
  * @property isMetered whether the system says data on it may cost the user, so large transfers nobody waits for
  * should not start on it.
- * @property countsAsWifi whether work the user limited to Wi-Fi may use it: whether it is Wi-Fi where the platform
- * knows the network's transport, otherwise whether the system doesn't call it metered.
+ * @property countsAsWifi whether work the user limited to Wi-Fi may use it: whether it is Wi-Fi or a cable where
+ * the platform knows the network's transport, otherwise whether the system doesn't call it metered.
  */
 data class NetworkState(
     val hasNetwork: Boolean,

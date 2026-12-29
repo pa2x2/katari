@@ -8,11 +8,14 @@ import app.katari.core.common.platform.PlatformFacility
 @Stable
 @PlatformFacility
 interface DocumentPicker {
+    /** Whether the device has this picker, which TVs mostly don't. Leave out what would only open it where it hasn't. */
+    val isAvailable: Boolean
+
     /**
      * Opens the picker, with [suggestedName] as the new document's name for [DocumentPickerRequest.CreateDocument];
      * other requests ignore it.
      *
-     * @return false when no picker could be opened, such as on a device without a document picker app.
+     * @return false when no picker could be opened, such as with the document picker app turned off.
      */
     fun launch(suggestedName: String? = null): Boolean
 }

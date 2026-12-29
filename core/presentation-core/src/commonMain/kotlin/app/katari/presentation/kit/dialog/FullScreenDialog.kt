@@ -26,6 +26,7 @@ fun FullScreenDialog(
         onDismissRequest = onDismissRequest,
         properties = kitDialogProperties(fitsSystemWindows = false),
     ) {
+        DialogWindowTvMargins()
         Box(modifier = Modifier.fillMaxSize()) {
             MediaBackdrop(modifier = Modifier.fillMaxSize())
             // The window covers the floating dock and the screen, so a Scaffold or sheet in it has nothing to clear

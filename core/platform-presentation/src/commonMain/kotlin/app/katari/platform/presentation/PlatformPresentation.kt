@@ -128,11 +128,6 @@ data class PlatformPresentation(
      * apps keep their extensions apart, as on desktop.
      */
     val otherAppExtensionsNote: StringResource?,
-    /**
-     * Under a QR code that opens a sign-in page on a phone, for a computer to show beside its sign-in code; null where
-     * the app runs on the phone itself, which opens the page there. Takes the page's address.
-     */
-    val signInPageQrNote: StringResource?,
     /** Under a sign-in to a subtitle service: where the password is kept so the app can sign in again each day. */
     val subtitleAccountPasswordNote: StringResource,
     /**

@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.filter
 
 internal const val CONTROLS_AUTO_HIDE_DELAY_MS = 3_000L
 
+/** Longer, as going to a control with the arrows takes a look at it first. */
+internal const val REMOTE_CONTROLS_AUTO_HIDE_DELAY_MS = 5_000L
+
 /**
  * Hides the controls once they have been left alone a while, playing or paused, and at once when the mouse leaves the
  * app. Nothing hides them while [controlsPinned], such as by their open menu or the keyboard on them, after a paused start until they are next
@@ -20,7 +23,7 @@ internal const val CONTROLS_AUTO_HIDE_DELAY_MS = 3_000L
  * them to act.
  */
 @Composable
-internal fun VideoPlayerControlsAutoHide(ui: VideoPlayerWatchUiState, controlsPinned: Boolean) {
+internal fun VideoPlayerControlsAutoHide(ui: VideoPlayerWatchUiState, controlsPinned: Boolean, delayMs: Long) {
     val held = controlsPinned ||
         ui.controlsHeldAtInteraction == ui.controllerInteractionSequence ||
         ui.playbackSnapshot.isLoading ||
@@ -29,7 +32,7 @@ internal fun VideoPlayerControlsAutoHide(ui: VideoPlayerWatchUiState, controlsPi
         ui.settingsVisible ||
         ui.episodesDrawerVisible ||
         ui.startupOverlayVisible
-    val timeToAct = timeToAct(CONTROLS_AUTO_HIDE_DELAY_MS)
+    val timeToAct = timeToAct(delayMs)
     LaunchedEffect(timeToAct, held, ui.controlsVisible, ui.controllerInteractionSequence, ui.pointerOverControls) {
         if (held || !ui.controlsVisible || ui.pointerOverControls) return@LaunchedEffect
         delay(timeToAct)

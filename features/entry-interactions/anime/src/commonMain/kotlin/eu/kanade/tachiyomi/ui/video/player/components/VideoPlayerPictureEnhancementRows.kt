@@ -53,7 +53,7 @@ internal fun VideoPlayerPictureEnhancementRows(
                 status = status,
                 enhancing = null,
                 onDownload = enhancement::download,
-                onAddModel = picker::launch,
+                onAddModel = picker.launch,
                 onSetUp = { scope.launch { enhancement.catalog.openServerSetup(it) } },
             )
             val shaders = (status as? EnhancementPresetStatus.Models)?.preset?.work as? PlayerShaders

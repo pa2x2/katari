@@ -23,6 +23,10 @@ internal class VideoPlayerWatchActions(
 
     /** Seeks one step from a key, with the seek feedback over the controls as they are. */
     val seekStep: (VideoPlayerSeekDirection) -> Unit,
+
+    /** Scrubs one step from a key, which goes on for as long as it is held, until [finishScrub]. */
+    val scrubStep: (direction: VideoPlayerSeekDirection, held: Boolean) -> Unit,
+    val finishScrub: () -> Unit,
     val toggleFullScreen: () -> Unit,
     val openEpisodes: () -> Unit,
     val dismissEpisodes: () -> Unit,

@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -53,6 +55,9 @@ import app.katari.presentation.kit.control.MediaTimeline
 import app.katari.presentation.kit.control.MediaVolumeControl
 import app.katari.presentation.kit.gesture.InputGuide
 import app.katari.presentation.kit.gesture.InputGuideHint
+import app.katari.presentation.kit.gesture.RemotePointerArea
+import app.katari.presentation.kit.gesture.RemotePointerTarget
+import app.katari.presentation.kit.gesture.RemotePress
 import app.katari.presentation.kit.gesture.TapZoneOverlay
 import app.katari.presentation.kit.layout.FigureWithText
 import app.katari.presentation.kit.layout.RowList
@@ -317,6 +322,17 @@ internal val MediaStories = listOf(
             ),
             {},
         )
+    },
+    window("remote-pointer", "RemotePointerArea over a page", "RemotePointerArea") {
+        val page = remember {
+            object : RemotePointerTarget {
+                override val isAtTop = true
+                override fun press(step: RemotePress, at: Offset) = Unit
+                override fun drag(at: Offset) = Unit
+                override fun scroll(at: Offset, by: Offset) = Unit
+            }
+        }
+        RemotePointerArea(page, Modifier.fillMaxSize()) { SampleArt(2) }
     },
 )
 

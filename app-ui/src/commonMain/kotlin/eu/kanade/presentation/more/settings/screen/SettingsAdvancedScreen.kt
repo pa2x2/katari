@@ -350,7 +350,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                     title = stringResource(MR.strings.pref_display_profile),
                     subtitle = displayProfileUri,
                     onClick = { if (!chooseDisplayProfile.launch()) messages.show(MR.strings.file_picker_error) },
-                ),
+                ).takeIf { chooseDisplayProfile.isAvailable },
             ),
         )
     }

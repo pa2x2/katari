@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import app.katari.codesignin.SignInCode
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.QrCode
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
@@ -32,7 +31,7 @@ import kotlin.time.Instant
 
 /**
  * The code to enter on Google's page (D007): copied as it appears, with Google's page a press away and the time the
- * code has left. A computer also shows a QR code that opens the page on a phone.
+ * code has left. A computer also shows a QR code that opens the page on a phone, and a TV shows only that.
  */
 @Composable
 internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
@@ -40,7 +39,9 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val codeLabel = stringResource(MR.strings.google_drive_code_title)
     val copy = { clipboard.copy(codeLabel, code.userCode) }
-    LaunchedEffect(code) { copy() }
+    val opening = signInPageOpening()
+    val opensHere = opening != SignInPageOpening.Phone
+    LaunchedEffect(code) { if (opensHere) copy() }
     val now = rememberCurrentTime(
         every = 1.seconds,
         since = Instant.fromEpochMilliseconds(code.expiresAt),
@@ -52,12 +53,11 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
         title = codeLabel,
         confirm = DialogAction(stringResource(MR.strings.action_open_named, page), {
             uriHandler.openUri(code.pageUrl)
-        }),
+        }).takeIf { opensHere },
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
-        neutral = DialogAction(stringResource(MR.strings.google_drive_copy_code), copy),
+        neutral = DialogAction(stringResource(MR.strings.google_drive_copy_code), copy).takeIf { opensHere },
     ) {
-        val qrNote = platformPresentation.signInPageQrNote
-        if (qrNote != null) {
+        if (opening != SignInPageOpening.Here) {
             FigureWithText(
                 figure = {
                     QrCode(
@@ -66,8 +66,15 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
                     )
                 },
             ) {
-                CodeWords(code, now)
-                Text(stringResource(qrNote, page), role = TextRole.Supporting, textAlign = TextAlign.Center)
+                CodeWords(code, now, entersHere = opensHere)
+                Text(
+                    text = stringResource(
+                        if (opensHere) MR.strings.google_drive_qr_note else MR.strings.google_drive_qr_only_note,
+                        page,
+                    ),
+                    role = TextRole.Supporting,
+                    textAlign = TextAlign.Center,
+                )
             }
         } else {
             Column(
@@ -75,22 +82,28 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             ) {
-                CodeWords(code, now)
+                CodeWords(code, now, entersHere = true)
             }
         }
     }
 }
 
-/** The code, that it was copied, what to do with it, and how long it still works. */
+/** The code, how long it still works and, where it is entered on this device, that it was copied and what to do. */
 @Composable
-private fun ColumnScope.CodeWords(code: SignInCode, now: Long) {
+private fun ColumnScope.CodeWords(code: SignInCode, now: Long, entersHere: Boolean) {
     Text(code.userCode, role = TextRole.TypedCode, textAlign = TextAlign.Center)
-    Text(stringResource(MR.strings.google_drive_code_copied), tone = ContentTone.Success, textAlign = TextAlign.Center)
-    Text(
-        stringResource(MR.strings.google_drive_code_instructions),
-        role = TextRole.Supporting,
-        textAlign = TextAlign.Center,
-    )
+    if (entersHere) {
+        Text(
+            stringResource(MR.strings.google_drive_code_copied),
+            tone = ContentTone.Success,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(MR.strings.google_drive_code_instructions),
+            role = TextRole.Supporting,
+            textAlign = TextAlign.Center,
+        )
+    }
     LoadingIndicator()
     Text(
         stringResource(MR.strings.google_drive_waiting, (code.expiresAt - now).milliseconds.toCountdownString()),

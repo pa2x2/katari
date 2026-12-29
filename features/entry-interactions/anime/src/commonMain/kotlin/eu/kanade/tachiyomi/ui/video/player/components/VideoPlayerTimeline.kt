@@ -11,6 +11,7 @@ import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaTimeline
+import app.katari.presentation.kit.control.MediaTimelineKeys
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
@@ -44,6 +45,7 @@ internal fun VideoPlayerTimeline(
     hoverPositionMs: Long? = null,
     /** The name of the part at a position, given with the hovered or scrubbed one's preview. */
     partAt: (Long) -> VideoPlayerChapterName? = { null },
+    keys: MediaTimelineKeys? = null,
     modifier: Modifier = Modifier,
 ) {
     val effectiveDurationMs = durationMs.coerceAtLeast(0L)
@@ -92,6 +94,7 @@ internal fun VideoPlayerTimeline(
             }
         },
         modifier = modifier.mediaControl(),
+        keys = keys,
     )
 }
 

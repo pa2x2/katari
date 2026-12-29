@@ -21,5 +21,5 @@ fun View.hasDisplayCutout(): Boolean {
 }
 
 fun Context.isNavigationBarNeedsScrim(): Boolean {
-    return InternalResourceHelper.getBoolean(this, "config_navBarNeedsScrim", true)
+    return !DeviceUtil.isTv(this) && InternalResourceHelper.getBoolean(this, "config_navBarNeedsScrim", true)
 }

@@ -36,6 +36,7 @@ internal class TestTitleFolders(private val directory: File, scope: CoroutineSco
         storagePreferences = StoragePreferences(NoDefaultFolder, InMemoryPreferenceStore()).apply {
             baseStorageDirectory.set(directory.apply { mkdirs() }.toURI().toString())
         },
+        ownFolder = null,
         scope = scope,
     )
     val fileSystem = LocalSourceFileSystem(storage, mediaScanner = {})
