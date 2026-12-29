@@ -139,6 +139,7 @@ and limited to what extensions use:
   view isn't visible. The user closing it is a back press, which cancels a cancelable dialog; its listeners run on the
   thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
 - `android/os/LocaleList`: the one language the app runs in.
+- `android/app/ActivityManager`: how much memory the computer has, and nothing else.
 - `android/widget/LinearLayout`, `Button` and `ImageView`, and `android/text/method/PasswordTransformationMethod`:
   what extensions build a dialog's form from. A `LinearLayout` puts its children one after another, without weights or
   gravity, and an `ImageView` only keeps its picture.
@@ -167,7 +168,8 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   instead of null, and its ABI lists are empty. Its version is Android 7.0 (API 24), the release the copied `Context`
   comes from, so extensions take the code paths the stand-ins implement; `VERSION_CODES` lists every release up to 36,
   with Suwayomi's wrong value of `O` corrected.
-- `xyz/nulldev/androidcompat/androidimpl/CustomContext.java` returns the host's `Resources` instead of null.
+- `xyz/nulldev/androidcompat/androidimpl/CustomContext.java` returns the host's `Resources` instead of null,
+  and finds a system service by its class too.
 - `android/view/View.java`: `getResources` returns its context's resources, `getParent` the view's parent, and the
   view keeps what is set on it (id, tag, whether it is enabled, shown, clickable or focused, padding, translation,
   layout parameters, scroll bars, content description, click listener), is found by its id or tag, and is measured and

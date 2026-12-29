@@ -31,6 +31,7 @@
 - **Browse:** Books in RAR and 7z archives on a *Jellyfin* server open instead of failing.
 - **Browse:** Searching *Project Suki* and browsing *Aquellos Que Traducen Scan* work instead of failing.
 - **Browse:** Browsing *Manga Livre* works instead of failing.
+- **Browse:** Chapters of *Mangatek* open instead of failing.
 - **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
