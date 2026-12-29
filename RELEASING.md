@@ -22,9 +22,10 @@ The Android app, the desktop app and the sync server have versions of their own,
 2. **Prepare the notes.** Most lines are already under `## [Unreleased]`, since each change brings its own.
    - With an agent: ask it to prepare the release. It checks the lines against every commit, writes the highlights and updates
      the website.
-   - By hand: compare the lines with `git log --no-merges v<last version>..HEAD`, then turn `## [Unreleased]` into the version's
-     section as [the release-notes skill](.agents/skills/release-notes/SKILL.md#the-versions-section) shows. A version without a
-     section in its changelog isn't released.
+   - By hand: compare the lines with `git log --no-merges v<last stable version>..HEAD`, drop fixes of what only
+     nightlies had, then turn `## [Unreleased]` into the version's section as
+     [the release-notes skill](.agents/skills/release-notes/SKILL.md#the-versions-section) shows. A version without a section
+     in its changelog isn't released.
 3. **Push, and wait for the checks** of the newest commit on `upcoming`: *Actions › Checks* on GitHub. `main` has none of its
    own.
 4. **Merge into `main`:**
@@ -132,7 +133,8 @@ stable release is, runs the apps' checks on that commit, and publishes nothing u
 
 - **Version:** the minor version after the one on `main`, then the version code: `v3.17.0-nightly.20100`. Leave the versions
   in the build files alone.
-- **Notes:** the lines under `## [Unreleased]` that the nightly before didn't have.
+- **Notes:** the lines under `## [Unreleased]` that the nightly before didn't have. A fix of what only nightlies had gets no
+  line, since the next stable release takes these lines too. The notes link the commits, which show it.
 - **No nightly** comes out of a product without anything new. For the apps, the website, documentation, tests, tools and
   workflows don't count. For the server, only its own code does.
 - **Who gets it:** apps on the *Nightly* channel offer it, phones are notified, and the server's image is also tagged
