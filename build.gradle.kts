@@ -292,6 +292,12 @@ val verifyAniyomiSourceAbi17 = registerAniyomiSourceAbiCheck(
     baselineLabel = "Aniyomi extensions-lib 17",
     expectedSha256Value = "7b4f6d648f556b337ab7b8a7c0e2ea22b64f693c40a9e395e701f42323c6d86a",
 )
+val verifyAniyomiSourceAbi18 = registerAniyomiSourceAbiCheck(
+    taskName = "verifyAniyomiSourceAbi18",
+    baseline = "aniyomi-extensions-lib-18-rc1",
+    baselineLabel = "Aniyomi extensions-lib 18 before its release (18-rc1)",
+    expectedSha256Value = "2f8206cc879eb4cd620b58f413f617a9b194ad4f44afea08d5511eb75f880ee9",
+)
 val verifyKomikkuAniyomiSourceAbi = registerAniyomiSourceAbiCheck(
     taskName = "verifyKomikkuAniyomiSourceAbi",
     baseline = "komikku-aniyomi-extensions-lib-f5961b5dfb",
@@ -382,12 +388,14 @@ tasks.register("verifyLegacySourceAbi") {
 
 tasks.register("verifyAniyomiSourceAbi") {
     group = "verification"
-    description = "Checks runtime ABI compatibility with Aniyomi extensions built against extensions-lib 14, 16, 17 " +
+    description =
+        "Checks runtime ABI compatibility with Aniyomi extensions built against extensions-lib 14, 16, 17, 18 " +
         "and Komikku's fork"
     dependsOn(
         verifyAniyomiSourceAbi14,
         verifyAniyomiSourceAbi16,
         verifyAniyomiSourceAbi17,
+        verifyAniyomiSourceAbi18,
         verifyKomikkuAniyomiSourceAbi,
     )
 }

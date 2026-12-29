@@ -3,9 +3,7 @@ package eu.kanade.tachiyomi.source.aniyomi.playback
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
-import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
-import eu.kanade.tachiyomi.source.media.copy
 
 /**
  * The loopback server an extension runs for streams its own code produces. It writes [HttpServer.PLACEHOLDER_URL] into
@@ -38,20 +36,12 @@ internal class AniyomiLoopbackServer(private val source: AnimeSource) : AutoClos
 }
 
 internal val VideoStream.usesLoopbackServer: Boolean
-    get() = requestUrls().any(::isPlaceholder)
+    get() = urls.any(::isPlaceholder)
 
 /** [this] with the placeholder in its video, audio and subtitle links pointing at [serverUrl]. */
-internal fun VideoStream.withLoopbackServer(serverUrl: String): VideoStream = copy(
-    request = request?.withServer(serverUrl),
-    subtitles = subtitles.map { it.copy(request = it.request.withServer(serverUrl)) },
-    audioTracks = audioTracks.map { it.copy(request = it.request.withServer(serverUrl)) },
-)
-
-private fun VideoStream.requestUrls(): List<String> =
-    listOfNotNull(request?.url) + subtitles.map { it.request.url } + audioTracks.map { it.request.url }
-
-private fun VideoRequest.withServer(serverUrl: String): VideoRequest =
-    if (isPlaceholder(url)) copy(url = serverUrl + url.removePrefix(HttpServer.PLACEHOLDER_URL)) else this
+internal fun VideoStream.withLoopbackServer(serverUrl: String): VideoStream = mapUrls { url ->
+    if (isPlaceholder(url)) serverUrl + url.removePrefix(HttpServer.PLACEHOLDER_URL) else url
+}
 
 // Port 1 exactly: http://localhost:1234 is some other server
 private fun isPlaceholder(url: String): Boolean =

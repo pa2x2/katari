@@ -40,8 +40,8 @@ internal interface AniyomiSourceHolder {
  * An Aniyomi [AnimeSource] as an Entry SDK source of anime under [id], the key Katari stores it under; the extension's
  * own ID stays inside. This class holds what every source has, and links, of which an extension that opens none
  * recognises none. Katari tells other capabilities apart by type, so those only some sources have come from the bridges
- * in AniyomiCapabilityBridges, combined in AniyomiSourceAdapters. Closing it stops the extension's loopback server and
- * the loads it still runs, for when the extension is unloaded. Calls that run the extension's code go through
+ * in AniyomiCapabilityBridges, combined in AniyomiSourceAdapters. Closing it stops what serves the extension's own
+ * links and the loads it still runs, for when the extension is unloaded. Calls that run the extension's code go through
  * [callExtension] or [runExtensionCode], so an extension whose code can't link fails only those calls.
  */
 internal open class AniyomiSourceAdapter(

@@ -277,7 +277,7 @@ internal class StreamProxy(
             val text = try {
                 response.decoded(response.body.source()).asResponseBody(response.body.contentType()).string()
             } catch (e: IOException) {
-                recordFailure(target.headers, UpstreamFailure.Network(url, e))
+                recordFailure(target.headers, UpstreamFailure.of(url, e))
                 output.writeText(502, "Bad Gateway", "text/plain", "", keepAlive = false)
                 return false
             }
@@ -392,7 +392,7 @@ internal class StreamProxy(
             IOException("The host ended the body early")
         }
         if (closed) return false
-        val rest = response.restRequest(body.received - before) ?: lost(body, UpstreamFailure.Network(url, cut))
+        val rest = response.restRequest(body.received - before) ?: lost(body, UpstreamFailure.of(url, cut))
         logcat(LogPriority.INFO) { "mpv stream proxy: asking for the rest of $body: $cut" }
         return upstreamCalls.answerMpv(
             rest,
@@ -401,7 +401,7 @@ internal class StreamProxy(
             mpvWaitsSinceNanos = body.copiedAtNanos,
         ) { resumed ->
             resumed.use {
-                if (!it.continues(rest)) lost(body, UpstreamFailure.Network(url, cut))
+                if (!it.continues(rest)) lost(body, UpstreamFailure.of(url, cut))
                 relayRest(it, body, url, buffer, mpvWaits)
             }
         } ?: throw IOException("mpv stopped waiting for the rest of $body")

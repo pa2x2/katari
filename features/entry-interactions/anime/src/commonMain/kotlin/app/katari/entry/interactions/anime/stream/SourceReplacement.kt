@@ -44,8 +44,8 @@ internal fun SourceManager.replacements(): Flow<Unit> = flow {
 }
 
 /**
- * Whether one of [this]'s links is served on this device, as an Aniyomi extension's loopback server serves the streams
- * its own code produces. Such a stream plays only while the source instance that listed it runs.
+ * Whether one of [this]'s links is served on this device, as those of the streams an Aniyomi extension's own code
+ * produces are. Such a stream plays only while the source instance that listed it runs.
  */
 internal val VideoStream.servedOnDevice: Boolean
     get() = (listOfNotNull(request?.url) + subtitles.map { it.request.url } + audioTracks.map { it.request.url })

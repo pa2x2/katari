@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.network
 
+import app.katari.core.common.network.InProcessHosts
 import eu.kanade.tachiyomi.network.interceptor.SourcePreferenceProfileForwarding
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
@@ -54,6 +55,7 @@ internal fun sourceClientBuilder(
         .eventListener(SourcePreferenceProfileForwarding)
         .addInterceptor(UncaughtExceptionInterceptor())
         .addInterceptor(SourcePreferenceProfileForwarding)
+        .addInterceptor(InProcessHosts)
         .addInterceptor(UserAgentInterceptor(userAgent))
     networkInterceptors.forEach(builder::addNetworkInterceptor)
 
