@@ -3,7 +3,8 @@ name: Showcase
 # Recaptures every showcase screenshot and clip from a published release of either app, each group of scenes on devices
 # of its own (a freshly wiped emulator, the desktop app on a private display, a browser), the groups side by side, and
 # proposes the ones that visibly changed, and the removal of any no scene captures any more, as a pull request against
-# the `assets` branch, which the website is built from.
+# the `assets` branch, which the website is built from. nightly.yml starts it for each nightly too, only to check that every
+# scene still captures.
 # It runs apart from the release workflow and never holds a release up. It restores no Actions cache: a restore unpacks
 # anywhere the runner's user can write, and the captures it proposes reach the website.
 on:
@@ -26,6 +27,8 @@ permissions: {}
 
 env:
   RUN_NAME: ${{ github.event.release.tag_name || github.ref_name }}
+  # Nearly every run keeps close to a gigabyte of downloads, twice, which adds up when there is one a night.
+  DOWNLOADS_RETENTION_DAYS: ${{ contains(github.ref_name, '-nightly.') && 14 || 90 }}
 
 jobs:
   # Only app releases, tagged v<version> or desktop-v<version>, capture: the sync server and SDK releases change nothing
@@ -527,6 +530,7 @@ jobs:
         with:
           name: showcase-downloads
           path: ${{ env.KATARI_SHOWCASE_CACHE }}/downloads
+          retention-days: ${{ env.DOWNLOADS_RETENTION_DAYS }}
           # Books and videos are compressed already.
           compression-level: 0
           # A rerun of the job replaces what its earlier attempt kept.
@@ -586,6 +590,52 @@ jobs:
           name: showcase-proposal
           path: ${{ runner.temp }}/proposal
           overwrite: true
+
+  # GitHub tells whoever started a run how it went, which for a nightly's is its own bot, so nobody would hear of a failure.
+  report:
+    name: Report how the nightly's scenes went
+    needs: [capture, compare]
+    if: ${{ !cancelled() && contains(github.ref_name, '-nightly.') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # Reads which jobs failed.
+      actions: read
+      issues: write
+
+    steps:
+      - name: Open, continue or close the issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PASSED: ${{ needs.capture.result == 'success' && needs.compare.result == 'success' }}
+          ASSIGNEE: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          title="The showcase fails on nightlies"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # Only the bot's own, since anyone can open an issue by that title.
+          issue="$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" |
+            jq -r --arg title "$title" '[.[] | select(.title == $title and (has("pull_request") | not)) | .number][0] // empty')"
+
+          if [[ "$PASSED" == true ]]; then
+            if [[ -n "$issue" ]]; then
+              gh issue close "$issue" --comment "Every scene captures again on [\`$RUN_NAME\`]($run)."
+            fi
+            exit 0
+          fi
+
+          failed="$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | "- \(.name)"')"
+          body="$(printf '%s\n' "[The showcase of \`$RUN_NAME\`]($run) failed in:" "" "$failed" "" \
+            "The next stable release would fail to update its screenshots. The issue closes itself once a nightly's showcase passes.")"
+          if [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body" --assignee "$ASSIGNEE"
+          fi
 
   propose:
     name: Propose the changed captures
