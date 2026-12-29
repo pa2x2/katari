@@ -7,6 +7,8 @@ import app.katari.showcase.desktop.driver.Desktop
 import app.katari.showcase.desktop.driver.FileDialog
 import app.katari.showcase.desktop.driver.Selector
 import app.katari.showcase.desktop.openSettings
+import tachiyomi.i18n.*
+import tachiyomi.i18n.localized.stringResource
 
 /**
  * The docs' walkthrough of bringing a Mihon backup over (the `mihonBackup` argument), in the window: the file and the
@@ -16,32 +18,32 @@ import app.katari.showcase.desktop.openSettings
 internal class BringOverScenes : DesktopScene {
     override fun run(scene: SceneContext) {
         chooseProfile("Personal")
-        openSettings("Data and storage")
-        Desktop.click(Selector.text("Bring over from another app"))
-        Desktop.click(Selector.text("Choose backup file"))
+        openSettings(MR.strings.label_data_storage)
+        Desktop.click(Selector.text(MR.strings.backup_conversion_title))
+        Desktop.click(Selector.text(MR.strings.backup_conversion_choose_file))
         FileDialog.choose(scene.argument("mihonBackup"))
-        Desktop.find(Selector.text("Detected from the file"))
+        Desktop.find(Selector.text(MR.strings.backup_conversion_detected))
         scene.capture("desktop-bring-over-choose")
 
-        Desktop.click(Selector.text("Convert"))
-        Desktop.find(Selector.text("What comes over"))
+        Desktop.click(Selector.text(MR.strings.backup_conversion_convert))
+        Desktop.find(Selector.text(MR.strings.backup_conversion_what_comes_over))
         scene.capture("desktop-bring-over-report")
 
         Desktop.click(APP_SETTINGS)
-        Desktop.find(Selector.text("Left behind"))
+        Desktop.find(Selector.text(MR.strings.backup_conversion_left_behind))
         // Up to the App settings row, with what it leaves behind below it.
         Desktop.scrollToTop(APP_SETTINGS)
         scene.capture("desktop-bring-over-left")
 
-        Desktop.click(Selector.text("Restore"))
+        Desktop.click(Selector.text(MR.strings.action_restore))
         // The profile in use is the one picked first; the row opens the choice.
         Desktop.click(Selector.text("Personal"))
-        Desktop.click(Selector.text("New profile"))
-        Desktop.find(Selector.text("New profile “Mihon”"))
+        Desktop.click(Selector.text(MR.strings.restore_into_new_profile))
+        Desktop.find(Selector.text(stringResource(MR.strings.restore_into_new_profile_named, "Mihon")))
         scene.capture("desktop-bring-over-restore")
     }
 
     private companion object {
-        val APP_SETTINGS = Selector.text("App settings")
+        val APP_SETTINGS = Selector.text(MR.strings.app_settings)
     }
 }

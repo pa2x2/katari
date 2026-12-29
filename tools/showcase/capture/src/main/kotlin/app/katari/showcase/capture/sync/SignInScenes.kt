@@ -9,10 +9,13 @@ import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.hideKeyboard
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.textField
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * Signs the phone in to the sync group's account (the `syncServer`, `syncUsername` and `syncPassword` arguments), which
@@ -25,18 +28,18 @@ class SignInScenes {
     @Test
     fun signIn() {
         openProfile("Personal")
-        openSettings("Sync")
-        tap(By.text("Sign in with server address"))
-        enterText(textField("Server address"), argument("syncServer"))
-        enterText(textField("Username"), argument("syncUsername"))
-        enterText(textField("Password"), argument("syncPassword"))
+        openSettings(MR.strings.sync_title)
+        tap(byText(MR.strings.sync_action_sign_in_with_address))
+        enterText(textField(MR.strings.sync_server_address), argument("syncServer"))
+        enterText(textField(MR.strings.username), argument("syncUsername"))
+        enterText(textField(MR.strings.password), argument("syncPassword"))
         hideKeyboard()
-        tap(By.text("Sign in"))
+        tap(byText(MR.strings.action_sign_in))
         // An account the phone never synced with asks whether it syncs there or only keeps backups; syncing is picked.
-        find(By.text("Use this server for"))
+        find(byText(MR.strings.sync_use_title))
         capture("sync-server-use")
-        tap(By.text("Continue"))
-        find(By.textStartsWith("Up to date"), SIGN_IN_TIMEOUT_MS)
+        tap(byText(MR.strings.action_continue))
+        find(By.textStartsWith(wording(MR.strings.sync_status_up_to_date)), SIGN_IN_TIMEOUT_MS)
     }
 
     private companion object {

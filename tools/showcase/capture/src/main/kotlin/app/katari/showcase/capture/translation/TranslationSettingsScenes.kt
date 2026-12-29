@@ -8,11 +8,13 @@ import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /** Where translation is set up: the engine, text recognition for each language, and what chapters still need. */
 @RunWith(AndroidJUnit4::class)
@@ -20,7 +22,7 @@ class TranslationSettingsScenes {
     @Test
     fun engines() {
         openProfile("Personal")
-        openSettings("Translation")
+        openSettings(MR.strings.translation_title)
         // The engine in use, named below the playground's languages, opens the list of engines.
         tap(By.text("Offline Translator"))
         find(By.text("LibreTranslate Server"))
@@ -31,8 +33,8 @@ class TranslationSettingsScenes {
     @Test
     fun recognitionLanguages() {
         openProfile("Personal")
-        openSettings("Text recognition")
-        tap(By.text("Languages"))
+        openSettings(MR.strings.text_recognition_title)
+        tap(byText(MR.strings.languages))
         find(By.text("Japanese manga"))
         capture("text-recognition")
     }
@@ -43,9 +45,9 @@ class TranslationSettingsScenes {
         openProfile("Family")
         openEntry("Pepper&Carrot")
         whileRedrawn { find(By.text("The Wish")).longClick() }
-        tap(By.text("More"))
-        tap(By.text("Translate"))
-        find(By.text("Before translating"))
+        tap(byText(MR.strings.label_more))
+        tap(byText(MR.strings.action_translate))
+        find(byText(MR.strings.chapter_translation_setup_title))
         capture("before-translating")
     }
 }

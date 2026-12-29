@@ -1,17 +1,18 @@
 package app.katari.showcase.capture.translation
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.uiautomator.By
 import app.katari.showcase.capture.HomeTab
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.enterText
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.textField
+import app.katari.showcase.capture.byDescription
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /** The Translator tab, which the seed puts in the Personal profile's bar, translating a line typed into it. */
 @RunWith(AndroidJUnit4::class)
@@ -24,9 +25,9 @@ class TranslatorScenes {
         openTab(HomeTab.Translator)
         // Library fades out under the Translator tab as it opens, its own search field with it, so the field is picked
         // by its label.
-        enterText(textField("Text to translate"), RASHOMON_OPENING)
+        enterText(textField(MR.strings.translator_input_label), RASHOMON_OPENING)
         // Its read-aloud button appears with the translation.
-        val _ = find(By.desc("Listen to translation"))
+        val _ = find(byDescription(MR.strings.translation_listen_result))
         capture("translator")
     }
 

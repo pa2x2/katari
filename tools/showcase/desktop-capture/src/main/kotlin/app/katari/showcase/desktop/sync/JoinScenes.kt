@@ -6,7 +6,9 @@ import app.katari.showcase.desktop.chooseStorageFolder
 import app.katari.showcase.desktop.driver.Desktop
 import app.katari.showcase.desktop.driver.Selector
 import app.katari.showcase.desktop.nextGuideStep
+import app.katari.showcase.desktop.nextGuideStepToSync
 import app.katari.showcase.desktop.trustShowcaseExtension
+import tachiyomi.i18n.*
 
 /**
  * Sets the app up as the sync group's desktop scenes expect it: through its first-run guide as a newcomer, keeping
@@ -16,21 +18,21 @@ import app.katari.showcase.desktop.trustShowcaseExtension
 internal class JoinScenes : DesktopScene {
     override fun run(scene: SceneContext) {
         // The guide starts with "I'm new to Katari" picked.
-        nextGuideStep(awaiting = "Appearance")
-        nextGuideStep(awaiting = "Storage")
+        nextGuideStep(awaiting = MR.strings.pref_category_appearance)
+        nextGuideStep(awaiting = MR.strings.pref_storage)
         chooseStorageFolder(scene.argument("storage"))
-        nextGuideStep(awaiting = "Use Katari on more devices?")
-        Desktop.click(Selector.text("Sign in with server address"))
-        Desktop.enterText(Selector.field("Server address"), scene.argument("syncServer"))
-        Desktop.enterText(Selector.field("Username"), scene.argument("syncUsername"))
-        Desktop.enterText(Selector.field("Password"), scene.argument("syncPassword"))
-        Desktop.click(Selector.button("Sign in"))
+        nextGuideStepToSync()
+        Desktop.click(Selector.text(MR.strings.sync_action_sign_in_with_address))
+        Desktop.enterText(Selector.field(MR.strings.sync_server_address), scene.argument("syncServer"))
+        Desktop.enterText(Selector.field(MR.strings.username), scene.argument("syncUsername"))
+        Desktop.enterText(Selector.field(MR.strings.password), scene.argument("syncPassword"))
+        Desktop.click(Selector.button(MR.strings.action_sign_in))
         // An account the desktop never synced with asks whether it syncs there or only keeps backups; syncing is picked.
-        Desktop.find(Selector.text("Use this server for"))
-        Desktop.click(Selector.button("Continue"))
-        Desktop.find(Selector.text("This device is linked"), SIGN_IN_TIMEOUT_MS)
-        nextGuideStep(awaiting = "You're all set")
-        Desktop.click(Selector.text("Get started"))
+        Desktop.find(Selector.text(MR.strings.sync_use_title))
+        Desktop.click(Selector.button(MR.strings.action_continue))
+        Desktop.find(Selector.text(MR.strings.onboarding_sync_linked_heading), SIGN_IN_TIMEOUT_MS)
+        nextGuideStep(awaiting = MR.strings.onboarding_finish_heading)
+        Desktop.click(Selector.text(MR.strings.onboarding_action_finish))
         trustShowcaseExtension()
     }
 

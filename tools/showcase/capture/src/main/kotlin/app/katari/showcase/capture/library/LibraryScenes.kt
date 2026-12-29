@@ -9,12 +9,15 @@ import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.restart
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import app.katari.showcase.capture.tapAction
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 @RunWith(AndroidJUnit4::class)
 class LibraryScenes {
@@ -23,7 +26,7 @@ class LibraryScenes {
         // The picker marks the profile used last, and scenes run in no set order.
         openProfile("Personal")
         restart()
-        find(By.text("Select profile"))
+        find(byText(MR.strings.profiles_choose_profile))
         capture("profiles")
     }
 
@@ -44,7 +47,7 @@ class LibraryScenes {
         openProfile("Personal")
         openEntry("Pepper&Carrot")
         // The merge's editions, and the episodes of the one read last, are listed once the merge has loaded.
-        find(By.text("2 versions"))
+        find(By.text(wording(MR.plurals.merge_versions_count, 2)))
         find(By.text("第8話"))
         capture("merged-entry")
     }
@@ -62,7 +65,7 @@ class LibraryScenes {
     fun upcoming() {
         openProfile("Personal")
         openTab(HomeTab.Updates)
-        tapAction("View Upcoming Updates")
+        tapAction(MR.strings.action_view_upcoming)
         find(By.text("Pepper&Carrot"))
         capture("upcoming")
     }

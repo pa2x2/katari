@@ -1,15 +1,17 @@
 package app.katari.showcase.capture.sync
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.awaitPromptly
 import app.katari.showcase.capture.ShowcaseDevice.captureNow
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byDescription
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * Link a device, with a code and its QR code. The code counts down the two minutes it lives from the showcase moment,
@@ -21,11 +23,11 @@ class LinkCodeScenes {
     @Test
     fun linkCode() {
         openProfile("Personal")
-        openSettings("Sync")
-        tap(By.text("Link a device"))
-        val _ = find(By.desc("QR code for linking a new device"))
-        awaitPromptly(By.text("Expires in $COUNT_BEFORE."), COUNTDOWN_TIMEOUT_MS)
-        awaitPromptly(By.text("Expires in $SHOWN_COUNT."))
+        openSettings(MR.strings.sync_title)
+        tap(byText(MR.strings.sync_link_device))
+        val _ = find(byDescription(MR.strings.sync_link_qr_description))
+        awaitPromptly(byText(MR.strings.sync_link_expires, COUNT_BEFORE), COUNTDOWN_TIMEOUT_MS)
+        awaitPromptly(byText(MR.strings.sync_link_expires, SHOWN_COUNT))
         captureNow("sync-link-code")
     }
 

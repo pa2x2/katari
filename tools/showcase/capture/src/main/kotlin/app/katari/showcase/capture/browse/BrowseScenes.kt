@@ -17,11 +17,13 @@ import app.katari.showcase.capture.ShowcaseDevice.scrollToTop
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.shell
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.cover
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 @RunWith(AndroidJUnit4::class)
 class BrowseScenes {
@@ -32,10 +34,10 @@ class BrowseScenes {
         openTab(HomeTab.Browse)
         // Browse's bar is the field that searches every source. Library fades out under Browse as the tab opens, its
         // own search field with it, so the field is picked by what it searches, and typed in once focused.
-        tap(By.text("Search all sources"))
+        tap(byText(MR.strings.action_search_all_sources))
         enterText(By.clazz("android.widget.EditText").focused(true), "Fantasy")
         pressKeyboardAction()
-        tap(By.text("All"))
+        tap(byText(MR.strings.all))
         // Sources move to the top as their results arrive, so the list settles once the slowest ones are in.
         find(cover("Sintel"))
         scrollTo(By.descStartsWith("The War of the Worlds"))
@@ -53,7 +55,7 @@ class BrowseScenes {
         openProfile("Personal")
         addExtensionStore()
         openTab(HomeTab.Browse)
-        tap(By.text("Extensions"))
+        tap(byText(MR.strings.label_extensions))
         find(By.text("Showcase"))
         find(By.text(STORE_NAME))
         capture("extensions")
@@ -65,7 +67,7 @@ class BrowseScenes {
             "am start -a android.intent.action.VIEW -d katari://extension-store?url=$STORE_INDEX " +
                 "-n $appId/eu.kanade.tachiyomi.ui.main.MainActivity",
         )
-        tap(By.text("Add"))
+        tap(byText(MR.strings.action_add))
         find(By.text(STORE_NAME))
         device.pressBack()
     }
@@ -74,7 +76,7 @@ class BrowseScenes {
     fun migration() {
         openProfile("Personal")
         openTab(HomeTab.Browse)
-        tap(By.text("Migrate"))
+        tap(byText(MR.strings.label_migration))
         find(By.text("Project Gutenberg"))
         capture("migration")
     }
