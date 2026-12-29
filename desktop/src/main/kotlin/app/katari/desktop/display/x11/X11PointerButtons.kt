@@ -2,8 +2,6 @@ package app.katari.desktop.display.x11
 
 import app.katari.core.common.platform.LinuxApi
 import java.awt.AWTEvent
-import java.awt.EventQueue
-import java.awt.Toolkit
 import java.awt.Window
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
@@ -17,27 +15,19 @@ import javax.swing.SwingUtilities
  * the windows as presses of buttons 4 and 5, which Compose takes for back and forward, and back and forward as 6 and 7,
  * which Compose ignores.
  *
- * The queue installed here renumbers them before any window sees them, to what Compose expects from every toolkit:
+ * [asComposeExpects] renumbers them before any window sees them, to what Compose expects from every toolkit:
  * horizontal scrolling becomes a wheel event with Shift held, which Compose scrolls sideways, and back and forward
  * become buttons 4 and 5. It also keeps the toolkit's scrolling from windows that scroll by the display's own, finer
  * account of it ([X11ScrollMotions]).
  */
 @LinuxApi
 internal object X11PointerButtons {
-    /** Starts the toolkit, so it runs only once the window toolkit is chosen. */
-    fun install() {
-        if (isX11Toolkit()) Toolkit.getDefaultToolkit().systemEventQueue.push(RenumberingQueue())
-    }
-
-    private class RenumberingQueue : EventQueue() {
-        override fun dispatchEvent(event: AWTEvent) {
-            when {
-                event is MouseEvent && isScrollReadFromDisplay(event) -> Unit
-                // Subclasses, such as wheel and drag-and-drop events, carry no X11 button numbers to correct
-                event.javaClass != MouseEvent::class.java -> super.dispatchEvent(event)
-                else -> renumbered(event as MouseEvent)?.let { super.dispatchEvent(it) }
-            }
-        }
+    /** [event] of the X11 toolkit with Compose's button numbers, or null for one no window should see. */
+    fun asComposeExpects(event: AWTEvent): AWTEvent? = when {
+        event is MouseEvent && isScrollReadFromDisplay(event) -> null
+        // Subclasses, such as wheel and drag-and-drop events, carry no X11 button numbers to correct
+        event.javaClass != MouseEvent::class.java -> event
+        else -> renumbered(event as MouseEvent)
     }
 
     /**

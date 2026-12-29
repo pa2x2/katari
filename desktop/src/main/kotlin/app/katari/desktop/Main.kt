@@ -139,8 +139,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
             }
             // They wait in the destinations until the home has started, as a later launch's do
             LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }
-            // Once the window is up: the watch posts to the window thread, which would start AWT before the display
-            // backend
+            // Once the window is up, whose first frame always takes long
             LaunchedEffect(Unit) { WindowThreadFreezes.watch() }
         }
     }
