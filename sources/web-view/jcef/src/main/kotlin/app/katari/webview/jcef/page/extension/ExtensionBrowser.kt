@@ -39,6 +39,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import logcat.LogPriority
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.cef.browser.CefBrowser
 import tachiyomi.core.common.util.system.logcat
 import java.util.Base64
@@ -108,20 +109,19 @@ internal class ExtensionBrowser(
         // Chromium takes a request's referrer from its navigation alone, as Android's web view does with this header
         val (referrers, others) = headers.entries.partition { it.key.equals("Referer", ignoreCase = true) }
         val referrer = referrers.firstOrNull()?.value.orEmpty()
+        val address = if (headers.isEmpty()) url else url.withScheme()
         call {
-            loads.expectHeaders(url, others.associate { it.toPair() })
-            if (referrer.isEmpty()) {
-                browser.loadURL(url)
-            } else {
-                devTools.send(
-                    "Page.navigate",
-                    buildJsonObject {
-                        put("url", url)
-                        put("referrer", referrer)
-                    },
-                )
-            }
+            loads.expectHeaders(address, others.associate { it.toPair() })
+            if (referrer.isEmpty()) load(address) else navigate(address, referrer)
         }
+    }
+
+    // Chromium adds the scheme an address lacks as `loadURL` takes it, but knows neither its headers nor its referrer
+    // by the address without one
+    private fun String.withScheme(): String {
+        val host = substringBefore('/')
+        if (host.isEmpty() || host.endsWith(':') || toHttpUrlOrNull() != null) return this
+        return "http://$this".takeIf { it.toHttpUrlOrNull() != null } ?: this
     }
 
     override fun loadContent(baseUrl: String?, content: String, mimeType: String, encoding: String) {
@@ -130,7 +130,7 @@ internal class ExtensionBrowser(
             if (baseUrl == null || (!baseUrl.startsWith("http://") && !baseUrl.startsWith("https://"))) {
                 // A document of no origin, as Android's web view shows one without a base URL of the web
                 val data = Base64.getEncoder().encodeToString(bytes)
-                browser.loadURL("data:$mimeType;charset=$encoding;base64,$data")
+                load("data:$mimeType;charset=$encoding;base64,$data")
             } else {
                 loads.expectContent(baseUrl) {
                     ExtensionPageResponse(
@@ -142,7 +142,7 @@ internal class ExtensionBrowser(
                         body = bytes.inputStream(),
                     )
                 }
-                browser.loadURL(baseUrl)
+                load(baseUrl)
             }
         }
     }
@@ -369,6 +369,30 @@ internal class ExtensionBrowser(
 
         // Chromium runs a page's scripts unless told otherwise
         private var scriptsEnabled = true
+
+        /**
+         * Loads [url] after the calls made before and ahead of later ones. JCEF passes `loadURL` on over one connection
+         * and the page's other calls, from a queue, over another, so either could overtake the other: a call that is
+         * answered is waited for on each.
+         */
+        suspend fun load(url: String) {
+            val _ = devTools.call("Browser.getVersion")
+            browser.loadURL(url)
+            val _ = browser.isLoading
+        }
+
+        /** As [load], as if a link on [referrer] led to [url]; later calls don't wait for the page's answer. */
+        fun navigate(url: String, referrer: String) {
+            pageScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                val _ = devTools.call(
+                    "Page.navigate",
+                    buildJsonObject {
+                        put("url", url)
+                        put("referrer", referrer)
+                    },
+                )
+            }
+        }
 
         /** Takes on the page's latest settings: its user agent, and whether scripts run. */
         fun applySettings() {
