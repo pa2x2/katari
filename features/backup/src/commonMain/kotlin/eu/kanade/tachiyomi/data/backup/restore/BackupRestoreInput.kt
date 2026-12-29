@@ -13,6 +13,7 @@ data class BackupRestoreInput(val uri: DocumentUri, val options: RestoreOptions,
         options.profileUuids?.let { put(KEY_PROFILES, it.joinToString(",")) }
         put(KEY_SYNC, sync.toString())
         put(KEY_ROLL_BACK_ACCOUNT, options.rollBackAccount.toString())
+        put(KEY_BRING_BACK_REMOVED, options.bringBackRemoved.toString())
         options.newProfileId?.let { put(KEY_NEW_PROFILE, it.toString()) }
     }
 
@@ -27,7 +28,7 @@ data class BackupRestoreInput(val uri: DocumentUri, val options: RestoreOptions,
                 profiles,
                 encoded[KEY_ROLL_BACK_ACCOUNT].toBoolean(),
                 encoded[KEY_NEW_PROFILE]?.toLongOrNull(),
-            )
+            ).copy(bringBackRemoved = encoded[KEY_BRING_BACK_REMOVED].toBoolean())
             return BackupRestoreInput(uri, options, encoded[KEY_SYNC].toBoolean())
         }
 
@@ -36,6 +37,7 @@ data class BackupRestoreInput(val uri: DocumentUri, val options: RestoreOptions,
         private const val KEY_PROFILES = "profiles"
         private const val KEY_SYNC = "sync"
         private const val KEY_ROLL_BACK_ACCOUNT = "roll_back_account"
+        private const val KEY_BRING_BACK_REMOVED = "bring_back_removed"
         private const val KEY_NEW_PROFILE = "new_profile"
     }
 }

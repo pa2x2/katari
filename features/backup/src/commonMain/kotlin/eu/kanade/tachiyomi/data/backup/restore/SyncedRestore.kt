@@ -7,9 +7,12 @@ package eu.kanade.tachiyomi.data.backup.restore
 interface SyncedRestore {
     /**
      * Runs [restore] so that what it writes counts as changed at [backupCreatedAt] (epoch milliseconds): an edit made
-     * on any device after the backup survives, and the backup fills in only what is older or missing.
+     * on any device after the backup survives, and the backup fills in only what is older or missing. What was removed
+     * after the backup stays removed, unless [bringBackRemoved] has it come back on every device.
+     *
+     * Returns how many of the backup's titles stay out of the Library for having been removed.
      */
-    suspend fun <T> onThisDevice(backupCreatedAt: Long, restore: suspend () -> T): T
+    suspend fun onThisDevice(backupCreatedAt: Long, bringBackRemoved: Boolean, restore: suspend () -> Unit): Int
 
     /**
      * Empties what [scope] names and runs [restore], both as changes made now, so every device of the account returns

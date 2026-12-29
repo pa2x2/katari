@@ -13,8 +13,11 @@ import eu.kanade.tachiyomi.data.backup.restore.SyncedRestore
 class SyncReachingRestore(
     private val stamping: RestoreStamping,
 ) : SyncedRestore {
-    override suspend fun <T> onThisDevice(backupCreatedAt: Long, restore: suspend () -> T): T =
-        stamping.restoreOnThisDevice(backupCreatedAt, restore)
+    override suspend fun onThisDevice(
+        backupCreatedAt: Long,
+        bringBackRemoved: Boolean,
+        restore: suspend () -> Unit,
+    ): Int = stamping.restoreOnThisDevice(backupCreatedAt, bringBackRemoved, restore)
 
     override suspend fun <T> rollingBackAccount(scope: RollbackScope, restore: suspend () -> T): T =
         stamping.rollBack(scope, restore)

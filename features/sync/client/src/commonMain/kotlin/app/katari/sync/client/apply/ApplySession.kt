@@ -10,9 +10,6 @@ import app.katari.sync.client.kind.category.CategoryKind
 import app.katari.sync.client.kind.category.returnTitles
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
-import app.katari.sync.client.kind.entry.EntryPayload
-import app.katari.sync.client.kind.merge.MergeMemberKind
-import app.katari.sync.client.kind.merge.MergeMemberPayload
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.profile.accountProfile
@@ -135,15 +132,12 @@ internal class ApplySession(
         val stored = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
             ?.takeUnless { it.deleted } ?: return
         kind.newestEdit(RecordState.of(envelope.deleted, envelope.payload))?.let(::see)
-        val at = newEdit()
-        when (kind) {
-            EntryKind -> change(EntryKind, envelope.key, EntryKind.kept(EntryKind.decode(stored.payload), at))
-            MergeMemberKind ->
-                change(MergeMemberKind, envelope.key, MergeMemberKind.kept(MergeMemberKind.decode(stored.payload), at))
-            ProfileKind -> change(ProfileKind, envelope.key, ProfileKind.kept(ProfileKind.decode(stored.payload), at))
-        }
+        keep(kind, envelope.key, stored.payload)
         receive(record)
     }
+
+    private suspend fun <P : Any> keep(kind: SyncedKind<P>, key: String, payload: ByteArray) =
+        change(kind, key, kind.kept(kind.decode(payload), newEdit()))
 
     /**
      * Applies again what waits for a reason that may have passed: an update, the clock, a reference, a profile. A
@@ -250,24 +244,21 @@ internal class ApplySession(
      * Whether [merged], with [received] merged into [local], takes away something here: a title out of the library or
      * out of a merge, or a whole profile.
      */
-    private suspend fun removes(
-        kind: SyncedKind<*>,
-        received: Any?,
+    private suspend fun <P : Any> removes(
+        kind: SyncedKind<P>,
+        received: P?,
         local: RecordState?,
         merged: RecordState,
     ): Boolean = when {
         local !is RecordState.Live -> false
-        received is EntryPayload ->
-            !received.favorite.value && merged is RecordState.Live &&
-                EntryKind.decode(local.bytes).favorite.value && !EntryKind.decode(merged.bytes).favorite.value
-        received is MergeMemberPayload ->
-            received.removed.value && merged is RecordState.Live &&
-                !MergeMemberKind.decode(local.bytes).removed.value && MergeMemberKind.decode(merged.bytes).removed.value
         // One changed here since is asked about by its question, and stays meanwhile
         kind === ProfileKind ->
             merged is RecordState.Deleted &&
                 !database.deletionInQuestion(ProfileKind.decode(local.bytes).uuid)
-        else -> false
+        merged !is RecordState.Live || received == null -> false
+        else ->
+            kind.isRemoved(received) && kind.isRemoved(kind.decode(merged.bytes)) &&
+                !kind.isRemoved(kind.decode(local.bytes))
     }
 
     private suspend fun <P : Any> carry(kind: SyncedKind<P>, key: String, state: RecordState.Live) {

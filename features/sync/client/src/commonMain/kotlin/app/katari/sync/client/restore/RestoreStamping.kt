@@ -38,7 +38,8 @@ import tachiyomi.data.DatabaseHandler
  * [restoreOnThisDevice] counts what the restore writes as changes made when the backup was made: each row and
  * preference it leaves is recorded with the backup's creation time and merged with this device's copy, which holds
  * what other devices changed since, and the row is written back from the result. So an edit made anywhere after the
- * backup survives the restore, and the backup fills in only what is older or missing.
+ * backup survives the restore, and the backup fills in only what is older or missing. That includes removals, unless
+ * the person asks for what was removed back ([RemovedSinceBackup]).
  *
  * [rollBack] returns the whole account to the backup: it empties the person's data in the profiles the backup holds
  * ([RollbackRows]), restores the backup and records both at once as edits made when it ends. Every record the backup
@@ -59,6 +60,8 @@ class RestoreStamping(
     /**
      * Runs [restore], which restores a backup created at [backupCreatedAt] (epoch milliseconds), and records what it
      * wrote as changes made then, whether it completes, fails or is cancelled. Without sync it only runs [restore].
+     * [bringBackRemoved] says whether what was removed since the backup comes back everywhere. Returns how many titles
+     * stay out of the Library for having been removed.
      *
      * No sync run goes on meanwhile: a pull would apply records over rows the restore wrote before they are merged.
      * The restore is kept in `sync_state` while it runs, and no drain takes the outbox rows written meanwhile, as each
@@ -71,22 +74,31 @@ class RestoreStamping(
      * device's copy afterwards instead, since a store's listeners may hear a restore's writes only after it returns
      * and would record them as edits made then.
      */
-    suspend fun <T> restoreOnThisDevice(backupCreatedAt: Long, restore: suspend () -> T): T {
+    suspend fun restoreOnThisDevice(
+        backupCreatedAt: Long,
+        bringBackRemoved: Boolean,
+        restore: suspend () -> Unit,
+    ): Int {
         val state = handler.await { sync_stateQueries.get().awaitAsOne() }
-        if (!state.enabled || state.device_id == null) return restore()
+        if (!state.enabled || state.device_id == null) {
+            restore()
+            return 0
+        }
         return runs.exclusive {
             // One the last process stopped in, if this runs first, as when the platform runs the restore again
             finishLeftOver()
             capture.flush()
             capture.stop()
             handler.await { sync_stateQueries.startRestore(backupCreatedAt) }
+            var leftOut = 0
             try {
                 restore()
             } finally {
                 capture.start()
                 // What a failed or cancelled restore wrote stays, so it is recorded as well
-                withContext(NonCancellable) { stampRestored() }
+                withContext(NonCancellable) { leftOut = stampRestored(bringBackRemoved) }
             }
+            leftOut
         }
     }
 
@@ -115,7 +127,7 @@ class RestoreStamping(
             try {
                 restore().also {
                     capture.flush()
-                    stampRestored()
+                    val _ = stampRestored()
                 }
             } finally {
                 withContext(NonCancellable) { rollback.undoLeftOver() }
@@ -139,7 +151,7 @@ class RestoreStamping(
         rollback.undoLeftOver()
         if (!restoreLeftOver()) return
         try {
-            stampRestored()
+            val _ = stampRestored()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -153,7 +165,8 @@ class RestoreStamping(
      * edits capture heard. A restore that fails to be recorded ends too, logged, so its rows don't keep every edit
      * after them from syncing; they drain as edits made when they were written. A rollback is undone instead.
      */
-    private suspend fun stampRestored() {
+    private suspend fun stampRestored(bringBackRemoved: Boolean = false): Int {
+        var titlesLeftOut = 0
         try {
             writing.write { session ->
                 val state = sync_stateQueries.get().awaitAsOne()
@@ -168,6 +181,7 @@ class RestoreStamping(
                         FieldStamps().apply { add(FieldStamps.EVERY_FIELD, at) }
                     }
                 }
+                val removals = RemovedSinceBackup(this, session.newEdit().takeIf { bringBackRemoved })
                 val reads = LocalReads(this, device, settings)
                 val taken = sync_outboxQueries.after(before).awaitAsList()
                 sync_outboxQueries.deleteAfter(before)
@@ -179,7 +193,7 @@ class RestoreStamping(
                     .sortedBy { SyncKinds.rank(it.kind) }
                     .forEach { row ->
                         val kind = SyncKinds.named(row.kind) ?: return@forEach
-                        stampPresent(session, reads, kind, row.ref, stamps())?.let(present::add)
+                        stampPresent(session, reads, removals, kind, row.ref, stamps())?.let(present::add)
                     }
                 // Last: a deleted row's place can be another's by now, whose record has taken the row over
                 taken.filter { it.record_key != null && it.record_key !in present }
@@ -189,6 +203,7 @@ class RestoreStamping(
                         val kind = SyncKinds.named(row.kind) ?: return@forEach
                         stampAbsent(session, kind, checkNotNull(row.record_key), stamps())
                     }
+                titlesLeftOut = removals.titlesLeftOut
             }
         } catch (e: CancellationException) {
             throw e
@@ -197,6 +212,7 @@ class RestoreStamping(
             if (!rollback.isLeftOver()) handler.await { sync_stateQueries.endRestore() }
             throw e
         }
+        return titlesLeftOut
     }
 
     /** Every preference this device holds that can sync, as the records they are. */
@@ -221,14 +237,15 @@ class RestoreStamping(
     private suspend fun <P : Any> Database.stampPresent(
         session: ApplySession,
         reads: LocalReads,
+        removals: RemovedSinceBackup,
         kind: SyncedKind<P>,
         ref: LocalRef,
         stamps: FieldStamps,
     ): String? {
         val read = kind.read(reads, ref) as? LocalRead.Found ?: return null
         val stored = sync_recordsQueries.getByKey(read.key).awaitAsOneOrNull()
-        val previous = stored?.takeUnless { it.deleted }?.let { kind.decode(it.payload) }
-        val restored = kind.encode(read.build(previous, stamps), stored?.payload)
+        val payload = removals.payload(kind, ref, read, stored?.let { RecordState.of(it.deleted, it.payload) }, stamps)
+        val restored = kind.encode(payload, stored?.payload)
         session.restored(kind, read.key, ref.json, RecordState.Live(restored))
         return read.key
     }

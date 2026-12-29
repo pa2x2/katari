@@ -4,10 +4,13 @@ import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreSession
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreSessionId
+import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileConstants
 import app.katari.profiles.core.ProfileDatabase
+import app.katari.profiles.core.ProfileIdentity
 import app.katari.profiles.core.ProfileScopedBackup
 import app.katari.profiles.core.ProfileStore
+import app.katari.profiles.core.matchProfiles
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -98,7 +101,12 @@ class BackupRestorer(
      */
     private var sourceMapping: Map<Long, String> = emptyMap()
 
-    private val restoredProfileNames = CopyOnWriteArrayList<String>()
+    /** The profile on this device each of the backup's is, by uuid ([matchProfiles]); one that isn't here is made. */
+    private var profilesHere: Map<String, String> = emptyMap()
+
+    private val restoredProfiles = CopyOnWriteArrayList<Profile>()
+
+    private var leftOutTitles = 0
 
     /** Restores the backup in [uri], telling the reporter how it ended, whether it completed, failed or was stopped. */
     suspend fun restore(uri: DocumentUri, options: RestoreOptions): WorkOutcome = try {
@@ -138,6 +146,9 @@ class BackupRestorer(
 
         val logFile = writeErrorLog()
 
+        // One removed after the backup is gone again by now where the device syncs
+        val (present, leftOut) = restoredProfiles.partition { profileDatabase.getProfileById(it.id)?.uuid == it.uuid }
+
         if (!isSync) status.restored(errors.size)
         reporter.onRestoreComplete(
             time,
@@ -145,7 +156,9 @@ class BackupRestorer(
             logFile.parent,
             logFile.name,
             isSync,
-            restoredProfileNames,
+            restoredProfileNames = present.map(Profile::name),
+            leftOutProfileNames = leftOut.map(Profile::name),
+            leftOutTitles = leftOutTitles,
         )
     }
 
@@ -161,12 +174,18 @@ class BackupRestorer(
         // it started, even if another one is switched to meanwhile.
         val targetProfileId = options.newProfileId ?: profileStore.currentProfileId
         val summary = backupDecoder.summarize(uri)
+        profilesHere = matchProfiles(
+            summary.metadata.backupProfiles.map { ProfileIdentity(it.profile.uuid, it.profile.name) },
+            profileDatabase.getProfiles().map { ProfileIdentity(it.uuid, it.name) },
+        )
         if (options.rollBackAccount) {
             syncedRestore.rollingBackAccount(rollbackScope(summary, targetProfileId)) {
                 restoreSummarized(uri, options, summary, targetProfileId)
             }
         } else {
-            syncedRestore.onThisDevice(summary.createdAt) { restoreSummarized(uri, options, summary, targetProfileId) }
+            leftOutTitles = syncedRestore.onThisDevice(summary.createdAt, options.bringBackRemoved) {
+                restoreSummarized(uri, options, summary, targetProfileId)
+            }
         }
     }
 
@@ -177,7 +196,7 @@ class BackupRestorer(
             profileUuids = if (profiles.isEmpty()) {
                 setOfNotNull(profileDatabase.getProfileById(targetProfileId)?.uuid)
             } else {
-                profiles.mapTo(HashSet()) { it.profile.uuid }
+                profiles.mapTo(HashSet()) { profilesHere[it.profile.uuid] ?: it.profile.uuid }
             },
             library = summary.topLevelEntryCount > 0 || summary.profileEntryCounts.any { it > 0 },
             chapters = summary.hasChapters,
@@ -253,7 +272,7 @@ class BackupRestorer(
             } else {
                 null
             }
-            options.newProfileId?.let { profileDatabase.getProfileById(it) }?.let { restoredProfileNames += it.name }
+            options.newProfileId?.let { profileDatabase.getProfileById(it) }?.let(restoredProfiles::add)
             if (options.appSettings) {
                 restoreAppPreferences(
                     targetProfileId,
@@ -332,7 +351,7 @@ class BackupRestorer(
                     categoriesJob = null,
                 ).join()
             }
-            restoredProfileNames += profile.name
+            restoredProfiles += profile
             profile to profileBackup
         }
 
@@ -386,8 +405,8 @@ class BackupRestorer(
         }
     }
 
-    private suspend fun upsertProfile(bundle: ProfileScopedBackup): app.katari.profiles.core.Profile {
-        val existing = profileDatabase.getProfileByUuid(bundle.profile.uuid)
+    private suspend fun upsertProfile(bundle: ProfileScopedBackup): Profile {
+        val existing = profilesHere[bundle.profile.uuid]?.let { profileDatabase.getProfileByUuid(it) }
         if (existing != null) {
             profileDatabase.updateProfile(
                 id = existing.id,

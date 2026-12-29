@@ -98,8 +98,7 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
         return ApplyOutcome.Applied(null)
     }
 
-    /** [payload] edited now in every field, so it outweighs the deletion it was kept from. */
-    internal fun kept(payload: ProfilePayload, at: HybridTimestamp) = payload.copy(
+    override fun kept(payload: ProfilePayload, at: HybridTimestamp) = payload.copy(
         name = Stamped(payload.name.value, at),
         colorSeed = Stamped(payload.colorSeed.value, at),
         position = Stamped(payload.position.value, at),

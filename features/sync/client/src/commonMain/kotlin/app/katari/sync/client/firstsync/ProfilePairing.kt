@@ -1,5 +1,7 @@
 package app.katari.sync.client.firstsync
 
+import app.katari.profiles.core.ProfileIdentity
+import app.katari.profiles.core.matchProfiles
 import app.katari.sync.client.kind.profile.ProfileKind
 
 /** A profile the account already has, from its record. */
@@ -50,12 +52,7 @@ data class ProfileChoice(
     }
 }
 
-/**
- * Pairs [local] profiles with [account] ones, each account profile with one device profile at most. A profile that
- * already carries an account profile's identity is that profile; the rest pair by name, ignoring case and surrounding
- * spaces, among the account profiles no device profile is yet, so two profiles of one name pair with two of the
- * account's. The default profile only ever pairs with the account's default, whatever either is called.
- */
+/** Pairs [local] profiles with [account] ones, each account profile with one device profile at most ([matchProfiles]). */
 internal fun proposePairings(
     local: List<LocalProfile>,
     account: List<AccountProfile>,
@@ -63,24 +60,18 @@ internal fun proposePairings(
     off: Set<String>,
 ): List<ProfilePairing> {
     val byIdentity = account.associateBy { it.uuid }
-    val localIdentities = local.mapTo(HashSet()) { it.uuid }
-    val unpaired = account
-        .filterNot { it.uuid in localIdentities || it.uuid == ProfileKind.DEFAULT_UUID }
-        .toMutableList()
+    val matches = matchProfiles(
+        local.map { ProfileIdentity(it.uuid, it.name) },
+        account.map { ProfileIdentity(it.uuid, it.name) },
+    )
     return local.map { profile ->
-        val same = byIdentity[profile.uuid]
-        val pairedWith = when {
-            same != null -> same
-            profile.uuid == ProfileKind.DEFAULT_UUID -> null
-            else -> unpaired.firstOrNull { it.name.trim().equals(profile.name.trim(), ignoreCase = true) }
-                ?.also { unpaired -= it }
-        }
+        val pairedWith = matches[profile.uuid]?.let(byIdentity::getValue)
         ProfilePairing(
             profileId = profile.id,
             uuid = profile.uuid,
             name = profile.name,
             pairedWith = pairedWith,
-            sameProfile = same != null,
+            sameProfile = pairedWith?.uuid == profile.uuid,
             librarySize = librarySizes[profile.id] ?: 0,
             off = profile.uuid in off,
         )

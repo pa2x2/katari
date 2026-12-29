@@ -81,8 +81,9 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
     override fun withoutRow(previous: MergeMemberPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(4, true, previous.removed))
 
-    /** [payload] with its place in the merge edited now, so it outweighs the removal it was kept from. */
-    internal fun kept(payload: MergeMemberPayload, at: HybridTimestamp) = payload.copy(
+    override fun isRemoved(payload: MergeMemberPayload) = payload.removed.value
+
+    override fun kept(payload: MergeMemberPayload, at: HybridTimestamp) = payload.copy(
         target = Stamped(payload.target.value, at),
         position = Stamped(payload.position.value, at),
         removed = Stamped(payload.removed.value, at),

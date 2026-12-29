@@ -181,6 +181,12 @@ abstract class SyncedKind<P : Any>(
      */
     internal open fun withoutRow(previous: P, stamps: FieldStamps): P = previous
 
+    /** Whether the person took away what [payload] stands for while its record stays, such as a title's place in the Library. */
+    internal open fun isRemoved(payload: P): Boolean = false
+
+    /** [payload], which a removal would take, edited at [at], so it outweighs that removal ([isRemoved]). */
+    internal open fun kept(payload: P, at: HybridTimestamp): P = payload
+
     enum class Absence {
         /** Deleted, as a tombstone envelope. */
         TOMBSTONE,
