@@ -2,18 +2,27 @@ package app.katari.webview.jcef.page.extension
 
 import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
+import app.katari.core.common.web.ExtensionPageFrame
 import app.katari.core.common.web.ExtensionPageKey
+import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageMessage
 import app.katari.core.common.web.ExtensionPageResponse
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
 import app.katari.webview.engine.devtools.DevToolsSession
+import app.katari.webview.engine.devtools.PageTargets
 import app.katari.webview.engine.devtools.PageUserAgent
 import app.katari.webview.engine.devtools.evaluate
 import app.katari.webview.engine.page.ExtensionBridges
+import app.katari.webview.engine.page.OriginHeaders
+import app.katari.webview.engine.page.PageMessages
+import app.katari.webview.engine.page.PageScripts
 import app.katari.webview.engine.page.PendingLoads
 import app.katari.webview.jcef.devtools.JcefDevToolsSession
 import app.katari.webview.jcef.page.HiddenBrowser
+import app.katari.webview.jcef.page.UnpaintedView
 import app.katari.webview.jcef.runtime.JcefRuntime
 import app.katari.webview.jcef.runtime.JcefStartException
 import app.katari.webview.jcef.runtime.RunningChromium
@@ -53,12 +62,14 @@ internal class ExtensionBrowser(
     private val events: ExtensionPageEvents,
     private val runtime: JcefRuntime,
     private val cookies: ChromiumCookieMirror,
+    private val headers: OriginHeaders,
     private val executor: Executor,
     scope: CoroutineScope,
 ) : ExtensionPage {
     private val calls = Channel<Call>(Channel.UNLIMITED)
     private val closed = AtomicBoolean(false)
     private val bridges = ExtensionBridges()
+    private val messages = PageMessages()
 
     // Only on the pages' thread
     private val touchscreen = PageTouchscreen()
@@ -132,21 +143,32 @@ internal class ExtensionBrowser(
     }
 
     override fun addBridge(name: String, methods: Set<String>) {
-        call { bridges.add(name, methods, devTools) }
+        call { bridges.add(name, methods, scripts) }
     }
 
     override fun removeBridge(name: String) {
-        call { bridges.remove(name, devTools) }
+        call { bridges.remove(name, scripts) }
     }
 
-    override fun addStartScript(script: String) {
-        call {
-            val added = devTools.call(
-                "Page.addScriptToEvaluateOnNewDocument",
-                buildJsonObject { put("source", script) },
-            )
-            if (added == null) logcat(LogPriority.WARN) { "An extension page's start script wasn't added" }
-        }
+    override fun addScript(script: ExtensionPageScript) {
+        call { scripts.add(script) }
+    }
+
+    override fun addListener(listener: ExtensionPageListener) {
+        call { messages.listen(listener, scripts) }
+    }
+
+    /** Tells of a message Chromium passed on; on its thread. */
+    fun onMessage(message: PageMessages.PostedMessage) {
+        events.onMessage(
+            ExtensionPageMessage(
+                listener = message.listener,
+                text = message.text,
+                origin = message.origin,
+                isFromMainFrame = message.isFromMainFrame,
+                frame = message.sender?.let { SenderFrame(message.listener, it) },
+            ),
+        )
     }
 
     override fun resize(width: Int, height: Int) {
@@ -225,7 +247,9 @@ internal class ExtensionBrowser(
             page = this,
             events = events,
             bridges = bridges,
+            messages = messages,
             loads = loads,
+            headers = headers,
             cookies = cookies,
             scope = pageScope,
             created = created,
@@ -237,19 +261,19 @@ internal class ExtensionBrowser(
         try {
             browser.createImmediately()
             val session = JcefDevToolsSession(created.await()).also { devTools = it }
+            val targets = PageTargets(session)
             val page =
                 OpenPage(
                     browser,
-                    session,
-                    PageUserAgent(session, settings.userAgent, runtime.chromiumVersion),
+                    targets,
+                    PageUserAgent(targets, settings.userAgent, runtime.chromiumVersion),
+                    PageScripts(targets, UnpaintedView.SIZE.scale),
                     pageScope,
                 )
             withTimeoutOrNull(SETUP_TIMEOUT) {
                 page.userAgent.apply()
-                // The bridges' scripts are added through the Page domain
-                if (session.call("Page.enable") == null) {
-                    logcat(LogPriority.WARN) { "An extension page's bridges won't run" }
-                }
+                page.scripts.enable()
+                targets.watch()
                 page.applySettings()
             } ?: logcat(LogPriority.WARN) { "An extension page wasn't set up in time" }
             pageScope.launch {
@@ -280,13 +304,39 @@ internal class ExtensionBrowser(
 
     private class Call(val opens: Boolean, val block: suspend OpenPage.() -> Unit)
 
+    /** The frame a listener's message came from, found once something is sent back to it. */
+    private inner class SenderFrame(
+        private val listener: ExtensionPageListener,
+        private val sender: PageMessages.Sender,
+    ) : ExtensionPageFrame {
+        override fun post(text: String) = call {
+            find()?.let { context ->
+                pageScope.launch(start = CoroutineStart.UNDISPATCHED) { context.post(listener.name, text) }
+            }
+        }
+
+        override fun evaluate(script: String, result: (String?) -> Unit) = call {
+            val context = find()
+            pageScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                val value = context?.evaluate(script)
+                if (isOpen) result(value)
+            }
+        }
+
+        private suspend fun OpenPage.find() = withTimeoutOrNull(FIND_TIMEOUT) { messages.find(sender, targets) }
+    }
+
     /** The page once its browser is open, which the calls made on it run on. */
     private inner class OpenPage(
         val browser: CefBrowser,
-        val devTools: DevToolsSession,
+        val targets: PageTargets,
         val userAgent: PageUserAgent,
+        val scripts: PageScripts,
         val pageScope: CoroutineScope,
     ) {
+        val devTools: DevToolsSession
+            get() = targets.page
+
         // Chromium runs a page's scripts unless told otherwise
         private var scriptsEnabled = true
 
@@ -307,6 +357,9 @@ internal class ExtensionBrowser(
     private companion object {
         val SETUP_TIMEOUT = 5.seconds
         val COOKIES_TIMEOUT = 2.seconds
+
+        // A renderer that ended answers nothing
+        val FIND_TIMEOUT = 5.seconds
 
         // What Android's web view hands a script's callback when the script has no value
         const val NO_VALUE = "null"

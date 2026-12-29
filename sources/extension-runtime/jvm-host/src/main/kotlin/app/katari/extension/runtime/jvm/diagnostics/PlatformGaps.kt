@@ -72,6 +72,8 @@ object PlatformGaps {
         // What converting an apk makes of android.icu
         "com.ibm.icu.",
         "me.zhanghai.android.libarchive.",
+        // What Android's web view offers the AndroidX library for it
+        "org.chromium.support_lib_boundary.",
     )
     private val PLATFORM_TYPE =
         Regex("(${PLATFORM_PACKAGES.joinToString("|") { Regex.escape(it.replace('.', '/')) }})[\\w/$]+")

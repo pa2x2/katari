@@ -5,9 +5,12 @@ import android.webkit.WebView
 import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageKey
+import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.core.common.web.ExtensionPages
+import app.katari.core.common.web.WebOriginRules
 import app.katari.extension.compat.AndroidCompatEnvironment
 import app.katari.extension.compat.ExtensionDialogState
 import app.katari.extension.compat.ExtensionDialogs
@@ -92,6 +95,10 @@ class ForgottenPagesTest {
 
         override val defaultUserAgent = "Test"
 
+        override fun addHeader(name: String, value: String, origins: WebOriginRules) = Unit
+
+        override fun clearHeader(name: String, value: String) = Unit
+
         override fun open(settings: ExtensionPageSettings, events: ExtensionPageEvents): ExtensionPage {
             this.events += events
             return object : ExtensionPage {
@@ -107,7 +114,9 @@ class ForgottenPagesTest {
 
                 override fun removeBridge(name: String) = Unit
 
-                override fun addStartScript(script: String) = Unit
+                override fun addScript(script: ExtensionPageScript) = Unit
+
+                override fun addListener(listener: ExtensionPageListener) = Unit
 
                 override fun resize(width: Int, height: Int) = Unit
 

@@ -1,6 +1,7 @@
 package app.katari.webview.jcef.surface
 
 import app.katari.webview.engine.devtools.DevToolsSession
+import app.katari.webview.engine.devtools.PageTargets
 import app.katari.webview.engine.devtools.PageUserAgent
 import app.katari.webview.engine.devtools.evaluate
 import app.katari.webview.jcef.devtools.JcefDevToolsSession
@@ -22,7 +23,9 @@ internal class PageDevTools(browser: CefBrowser) {
      * tells it to their scripts ([PageUserAgent]).
      */
     suspend fun setUserAgent(userAgent: String, engineVersion: String?) {
-        PageUserAgent(session, userAgent, engineVersion).apply()
+        val targets = PageTargets(session)
+        PageUserAgent(targets, userAgent, engineVersion).apply()
+        targets.watch()
     }
 
     suspend fun evaluate(script: String): String? = session.evaluate(script)

@@ -2,8 +2,10 @@ package app.katari.webpages.host
 
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageKey
+import app.katari.core.common.web.ExtensionPageMessage
 import app.katari.core.common.web.ExtensionPageRequest
 import app.katari.core.common.web.ExtensionPageResponse
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.core.common.web.ExtensionPages
@@ -44,7 +46,7 @@ internal class DesktopHostPage(
         page.resize(settings.width, settings.height)
         // Before the start script, which the bridge must be there for
         page.addBridge(settings.channel, setOf(POST))
-        page.addStartScript(settings.startScript)
+        page.addScript(ExtensionPageScript(settings.startScript))
     }
 
     override suspend fun load(url: String, headers: Map<String, String>) {
@@ -125,6 +127,8 @@ internal class DesktopHostPage(
                 .getOrNull()
                 ?.let(events::onMessage)
         }
+
+        override fun onMessage(message: ExtensionPageMessage) = Unit
 
         override fun onPageGone(crashed: Boolean) {
             load?.completeExceptionally(WebPageException("The page was closed"))

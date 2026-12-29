@@ -16,13 +16,17 @@ import android.webkit.WebViewClient
 import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageEvents.ConsoleLevel
+import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageMessage
 import app.katari.core.common.web.ExtensionPageRequest
 import app.katari.core.common.web.ExtensionPageResponse
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPages
 import app.katari.extension.compat.AndroidCompatEnvironment
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
@@ -44,6 +48,7 @@ import kotlin.math.roundToInt
 class WebViewPage private constructor(private val view: WebView, pages: ExtensionPages) {
     private val settings = PageWebSettings(pages.defaultUserAgent) { settings -> page.apply(settings) }
     private val bridges = JavascriptBridges()
+    private val listeners = ConcurrentHashMap<ExtensionPageListener, (WebView, ExtensionPageMessage) -> Unit>()
     private val closed = AtomicBoolean(false)
     private val page: ExtensionPage = pages.open(settings.toPageSettings(), Events(WeakReference(this)))
     private val activity = ForgottenPages.track(view, page)
@@ -130,6 +135,17 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         if (!isUsable("removeJavascriptInterface")) return
         bridges.remove(name)
         page.removeBridge(name)
+    }
+
+    fun addScript(script: ExtensionPageScript) {
+        if (isUsable("addScript")) page.addScript(script)
+    }
+
+    /** Has [onMessage] get the messages posted to [listener], on the main looper's thread. */
+    fun addListener(listener: ExtensionPageListener, onMessage: (WebView, ExtensionPageMessage) -> Unit) {
+        if (!isUsable("addWebMessageListener")) return
+        listeners[listener] = onMessage
+        page.addListener(listener)
     }
 
     /** Hands the page the touches [event] makes; false where it makes none, or once the view is destroyed. */
@@ -278,6 +294,10 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             page.bridges.call(name, method, arguments)
         }
 
+        override fun onMessage(message: ExtensionPageMessage) = onMainLooper(owner) {
+            listeners[message.listener]?.invoke(view, message)
+        }
+
         override fun onPageGone(crashed: Boolean) = onMainLooper(owner) { onPageGone(crashed) }
     }
 
@@ -291,8 +311,6 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         private const val STARTED_PROGRESS = 10
         private const val FINISHED_PROGRESS = 100
 
-        private val mainLooper by lazy { Handler(Looper.getMainLooper()) }
-
         /**
          * The page behind a new [view]. Where the host has no pages, the view fails as the SDK's stub of it does, which
          * the host reports as a source needing Android's `WebView`.
@@ -305,11 +323,18 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         }
 
         private fun onMainLooper(owner: WeakReference<WebViewPage>, block: WebViewPage.() -> Unit) {
-            mainLooper.post {
-                val page = owner.get()?.takeUnless { it.closed.get() } ?: return@post
+            onMainLooper {
+                val page = owner.get()?.takeUnless { it.closed.get() } ?: return@onMainLooper
                 page.activity.used()
                 page.block()
             }
         }
     }
+}
+
+private val mainLooper by lazy { Handler(Looper.getMainLooper()) }
+
+/** Runs [block] on the thread Android's web views belong to. */
+internal fun onMainLooper(block: () -> Unit) {
+    val _ = mainLooper.post(block)
 }

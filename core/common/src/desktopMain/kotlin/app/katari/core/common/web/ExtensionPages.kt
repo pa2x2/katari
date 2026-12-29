@@ -22,6 +22,15 @@ interface ExtensionPages {
      * a page that is closed before it loads anything costs nothing. Called only where [isOffered].
      */
     fun open(settings: ExtensionPageSettings, events: ExtensionPageEvents): ExtensionPage
+
+    /**
+     * Sends the header [name] with [value] with every request the pages make to [origins], whatever the request had
+     * under that name, until [clearHeader]. Values added for one name go together, after a comma each.
+     */
+    fun addHeader(name: String, value: String, origins: WebOriginRules)
+
+    /** Stops sending what [addHeader] added for [name] and [value]. */
+    fun clearHeader(name: String, value: String)
 }
 
 /**
@@ -64,8 +73,11 @@ interface ExtensionPage {
 
     fun removeBridge(name: String)
 
-    /** Runs [script] at the start of every document the page's frames load from now on, before their own scripts. */
-    fun addStartScript(script: String)
+    /** Runs [script] in the documents the page's frames load from now on, after the scripts added before it. */
+    fun addScript(script: ExtensionPageScript)
+
+    /** Gives the documents the page's frames load from now on [listener]'s object, for scripts added after it. */
+    fun addListener(listener: ExtensionPageListener)
 
     /**
      * Lays the page out in a window of [width] by [height] CSS pixels, both above 0, instead of

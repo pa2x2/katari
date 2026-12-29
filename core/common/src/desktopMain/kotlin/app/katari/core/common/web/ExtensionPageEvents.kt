@@ -34,6 +34,9 @@ interface ExtensionPageEvents {
      */
     fun onBridgeCall(name: String, method: String, arguments: String)
 
+    /** A script posted [message] to a [listener][ExtensionPage.addListener]. */
+    fun onMessage(message: ExtensionPageMessage)
+
     /** The page's renderer ended, [crashed] or killed, or Chromium did; nothing more comes from the page. */
     fun onPageGone(crashed: Boolean)
 

@@ -50,6 +50,8 @@ import app.katari.core.common.web.ExtensionPage;
 import app.katari.extension.compat.webkit.WebViewPackageKt;
 import app.katari.extension.compat.webkit.WebViewPage;
 
+import org.chromium.support_lib_glue.SupportLibReflectionUtil;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
@@ -291,6 +293,12 @@ public class WebView extends AbsoluteLayout
         return mPage.getHostPage();
     }
 
+    /** Katari's: the page behind the view, which Chromium's support library adds scripts and listeners to. */
+    @NonNull
+    public WebViewPage getWebViewPage() {
+        return mPage;
+    }
+
     /** Katari's: the dialog showing the page whole laid it out at a size of its own, in CSS pixels. */
     public void onLaidOutInDialog(int width, int height) {
         mPage.onLaidOutInDialog(width, height);
@@ -298,8 +306,16 @@ public class WebView extends AbsoluteLayout
 
     @NonNull
     public static ClassLoader getWebViewClassLoader() {
-        // The host's web view has no implementation of its own for the WebView support library to reach
         return WebView.class.getClassLoader();
+    }
+
+    // Hidden in Android's too: before Android 9 the WebView support library finds the web view's class loader as that of
+    // what this returns, and asks a view whether it is called on its thread
+    private static Object getFactory() {
+        return new SupportLibReflectionUtil();
+    }
+
+    private void checkThread() {
     }
 
     @Deprecated

@@ -6,6 +6,8 @@ import app.katari.core.common.web.ExtensionPageRequest
 import app.katari.core.common.web.ExtensionPageResponse
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
 import app.katari.webview.engine.page.ExtensionBridges
+import app.katari.webview.engine.page.OriginHeaders
+import app.katari.webview.engine.page.PageMessages
 import app.katari.webview.engine.page.PendingLoads
 import app.katari.webview.jcef.page.HiddenBrowser
 import kotlinx.coroutines.CompletableDeferred
@@ -37,11 +39,11 @@ import java.util.Vector
 /**
  * What Chromium tells of an extension page's browser, on threads of its own, passed on to [page]'s events while it is
  * open: the main frame's loads, a finished one once the cookies it set are in the app's store, every frame's failed
- * loads, the console with the bridges' calls taken out ([ExtensionBridges]), and the renderer's end. Nothing is told of
- * the blank page the browser starts on. Cookies a response or another site's frame set are read back as it completes.
+ * loads, the console with the bridges' calls ([ExtensionBridges]) and the listeners' messages ([PageMessages]) taken out,
+ * and the renderer's end. Nothing is told of the blank page the browser starts on. Cookies a response or another site's frame set are read back as it completes.
  *
  * Every request of the page goes to the extension first ([ExtensionPageEvents.interceptRequest]), after the document a
- * load shows at its base URL and the headers a load sends ([PendingLoads]); images are refused after that where the
+ * load shows at its base URL and the headers a load sends ([PendingLoads]) or its site is sent ([OriginHeaders]); images are refused after that where the
  * page blocks them. Nothing of the page opens outside it: new windows and file choosers are refused, as an Android web
  * view refuses windows its page opens without a person's tap.
  */
@@ -49,7 +51,9 @@ internal class ExtensionClient(
     private val page: ExtensionBrowser,
     private val events: ExtensionPageEvents,
     private val bridges: ExtensionBridges,
+    private val messages: PageMessages,
     private val loads: PendingLoads,
+    private val headers: OriginHeaders,
     private val cookies: ChromiumCookieMirror,
     private val scope: CoroutineScope,
     private val created: CompletableDeferred<CefBrowser>,
@@ -130,7 +134,8 @@ internal class ExtensionClient(
             val bridged = bridges.read(message) { call ->
                 if (page.isOpen) events.onBridgeCall(call.name, call.method, call.arguments)
             }
-            if (!bridged && page.isOpen) {
+            val posted = !bridged && messages.read(message) { if (page.isOpen) page.onMessage(it) }
+            if (!bridged && !posted && page.isOpen) {
                 events.onConsoleMessage(level.toConsoleLevel(), message, source.orEmpty(), line)
             }
             return true
@@ -139,9 +144,12 @@ internal class ExtensionClient(
 
     private val resources = object : CefResourceRequestHandlerAdapter() {
         override fun onBeforeResourceLoad(browser: CefBrowser, frame: CefFrame, request: CefRequest): Boolean {
-            if (request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME) {
-                loads.takeHeaders(request.url)?.forEach { (name, value) -> request.setHeaderByName(name, value, true) }
+            val own = headers.forRequest(request.url)
+            val loaded = when (request.resourceType) {
+                CefRequest.ResourceType.RT_MAIN_FRAME -> loads.takeHeaders(request.url).orEmpty()
+                else -> emptyMap()
             }
+            (loaded + own).forEach { (name, value) -> request.setHeaderByName(name, value, true) }
             return false
         }
 

@@ -3,6 +3,7 @@ package app.katari.webview.jcef.page.challenge
 import app.katari.core.common.web.ChallengePageEvents
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
 import app.katari.webview.engine.devtools.DevToolsSession
+import app.katari.webview.engine.devtools.PageTargets
 import app.katari.webview.engine.devtools.PageUserAgent
 import app.katari.webview.jcef.devtools.JcefDevToolsSession
 import app.katari.webview.jcef.page.HiddenBrowser
@@ -75,7 +76,9 @@ internal class ChallengeBrowser(
             browser.createImmediately()
             val session = JcefDevToolsSession(created.await()).also { devTools = it }
             withTimeoutOrNull(SETUP_TIMEOUT) {
-                PageUserAgent(session, userAgent, runtime.chromiumVersion).apply()
+                val targets = PageTargets(session)
+                PageUserAgent(targets, userAgent, runtime.chromiumVersion).apply()
+                targets.watch()
                 listener.listen(session)
             } ?: logcat(LogPriority.WARN) { "The challenge page wasn't set up in time" }
             browser.loadURL(url.toString())

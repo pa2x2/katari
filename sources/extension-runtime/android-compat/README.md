@@ -120,6 +120,14 @@ and limited to what extensions use:
   none without the host's pages. The touch events an extension dispatches to a web view reach its page as a
   touchscreen's input, through the DevTools protocol's, so the page takes them for a person's; a stylus or mouse
   reaches it as a finger.
+- `app.katari.extension.compat.webkit.WebViewSupportLibrary` and `org/chromium/support_lib_glue/SupportLibReflectionUtil`:
+  the part of Chromium's support library that extensions reach through AndroidX's WebKit library or their own copy of
+  it. A script runs at its documents' start or end, in the page's own world or an isolated one, in every frame whose
+  site its rules allow; a page's scripts post text to a listener; and a header goes with every web view's requests to
+  the sites it is for. The interfaces in `org/chromium/support_lib_boundary` have only the methods called on an
+  extension's own objects. An added script stays for as long as its view, a message that isn't text fails in the page,
+  a reply to a script outside an isolated world throws as the stub does, and an origin header without a value adds
+  nothing, as it only takes the place of the app's name, which Android's web view sends and the host's pages don't.
 - `android/view/InputEvent` and `MotionEvent`, with `MotionEvent`'s `PointerCoords` and `PointerProperties`: the events
   an extension builds with `obtain` to dispatch to its web view, their pointers, axes, actions and times, kept in Java
   fields where AOSP keeps them in a native event. Nothing on desktop reports motion. Events hold no history, so batches,
