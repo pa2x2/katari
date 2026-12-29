@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -91,6 +92,7 @@ import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.key.readerKeyCommand
+import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -123,6 +125,13 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     override val shownScreenName get() = ViewerScreenNames.MANGA_READER
 
     companion object {
+        private val ARROW_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+        )
+
         private const val EXTRA_MANGA = "manga"
         private const val EXTRA_CHAPTER = "chapter"
         private const val EXTRA_PAGE = "page"
@@ -166,6 +175,11 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     // The View viewer showing the pages (pager, webtoon, ...), which this activity makes and the controller owns
     private val viewer: Viewer? get() = if (::controller.isInitialized) controller.viewer.value as Viewer? else null
     private var appliedRuntimeSettings: ReaderRuntimeSettings? = null
+
+    private val byRemote by lazy { DeviceUtil.isTv(this) }
+
+    /** Whether the arrow held now moved the frame as it went down, so its release turns no page. */
+    private var arrowMovedFrame = false
 
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
@@ -325,14 +339,43 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     // Ahead of the views, so the arrows never move focus instead
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val handled = handleAutoScrollKeyEvent(event) ||
+            handleArrowOnPageButton(event) ||
             (viewer?.handleKeyEvent(event) ?: false) ||
+            handleRemoteOk(event) ||
             handleReaderKeyEvent(event)
         return handled || super.dispatchKeyEvent(event)
     }
 
+    // A remote's arrows go between the buttons a page offers, such as Retry, and past the last of them turn the page
+    private fun handleArrowOnPageButton(event: KeyEvent): Boolean {
+        val pages = viewer?.getView() ?: return false
+        if (!byRemote || event.keyCode !in ARROW_KEYS) return false
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val before = pages.framedArea()
+            controller.bars?.passing = before != null
+            if (before != null) pages.dispatchKeyEvent(event)
+            // Compose takes the arrow at the last button too, so what it moved tells
+            arrowMovedFrame = pages.framedArea() != before
+        }
+        return arrowMovedFrame
+    }
+
+    /** Where the framed button of these pages is, or null without one. */
+    private fun View.framedArea(): Rect? = findFocus()?.let { focused -> Rect().also(focused::getFocusedRect) }
+
+    // A remote's OK, with nothing framed, goes to what a page or message offers, or else to the bars, as Tab does
+    private fun handleRemoteOk(event: KeyEvent): Boolean {
+        val bars = controller.bars ?: return false
+        val pages = viewer?.getView()
+        if (pages?.hasFocus() == true) return false
+        return bars.takeOk(ComposeKeyEvent(event)) {
+            if (pages?.requestFocus(View.FOCUS_FORWARD) != true) bars.goToOfferOrBars()
+        }
+    }
+
     // The reader's shared keys run as the key comes back up, as Android's buttons do
     private fun handleReaderKeyEvent(event: KeyEvent): Boolean {
-        if (viewer == null) return false
+        if (viewer == null || controller.bars?.arrowsLeaveContent == true) return false
         val command = readerKeyCommand(ComposeKeyEvent(event)) ?: return false
         if (event.action == KeyEvent.ACTION_UP) controller.onKeyCommand(command)
         return true

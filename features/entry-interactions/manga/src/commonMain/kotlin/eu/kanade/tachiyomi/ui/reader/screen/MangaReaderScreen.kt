@@ -165,8 +165,8 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         onHide = { controller.setMenuVisibility(false) },
     )
     DisposableEffect(controller, bars) {
-        controller.keyboardOnMenu = bars::held
-        onDispose { controller.keyboardOnMenu = { false } }
+        controller.bars = bars
+        onDispose { controller.bars = null }
     }
     val tools = rememberViewerToolsState(MangaReaderTool.catalogue, viewModel.toolLayout)
 

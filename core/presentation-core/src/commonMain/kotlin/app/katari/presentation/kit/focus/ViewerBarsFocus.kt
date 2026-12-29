@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -47,12 +48,14 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The keyboard on bars that show over something watched or read only now and then, such as the player's controls or a
  * reader's bars. Tab brings them up through a [ViewerBarsTabStop] or [tabLeadsToBars], with the frame on the control
  * marked with [firstKeyLandsHere]. Whoever hides them after a while, or as a page turns, leaves them up while [held];
- * Escape puts them away.
+ * Escape puts them away. With a remote, which has no Tab, OK does what Tab does until something is framed, and then the
+ * arrows go through the bars rather than on through the content ([arrowsLeaveContent]).
  */
 @Stable
 class ViewerBarsFocus internal constructor(
     private val root: FocusRoot?,
     private val inputModes: InputModeManager,
+    private val byRemote: Boolean,
 ) {
     internal var visible by mutableStateOf(false)
     internal var hasFocus by mutableStateOf(false)
@@ -61,6 +64,12 @@ class ViewerBarsFocus internal constructor(
     /** Tab brought the bars up, and the frame goes to them once they are there. */
     internal var arriving by mutableStateOf(false)
 
+    /**
+     * The content went on from a control framed in it, such as Retry as its page turns, until the next arrow. Android puts
+     * the focus on the next thing in the window then, which must not be the [ViewerBarsTabStop].
+     */
+    var passing by mutableStateOf(false)
+
     /** The keyboard brought the bars up or went to them, and it goes back to them or puts them away. */
     internal var taken by mutableStateOf(false)
 
@@ -68,6 +77,34 @@ class ViewerBarsFocus internal constructor(
 
     /** Whether Tab goes from the content to the bars or an offer, rather than on from a control framed in the content. */
     internal val takeTab: Boolean get() = root?.current?.hasFocus != true
+
+    /** Whether the frame is on a control over the content, or a panel or sheet has the keys. */
+    val hasKeys: Boolean get() = !takeTab || root?.isCovered == true
+
+    /**
+     * Whether a remote's arrows are for the bars, as those are [held], or for a panel over the content. A keyboard's go
+     * on through the content, as it has Tab for the bars.
+     */
+    val arrowsLeaveContent: Boolean get() = byRemote && (held || root?.isCovered == true)
+
+    private var okPressed = false
+
+    /**
+     * Whether [event] is the content's OK on a remote, which runs [onOk] as it is let go. Another key's is false, and
+     * OK's while [hasKeys], as it then presses what is framed.
+     */
+    fun takeOk(event: KeyEvent, onOk: () -> Unit = ::goToOfferOrBars): Boolean {
+        if (!byRemote || event.key !in OkKeys) return false
+        if (event.type == KeyEventType.KeyDown) {
+            okPressed = !hasKeys
+            return okPressed
+        }
+        // One pressed elsewhere, such as on the chapter that opened the reader, is let go here
+        if (!okPressed) return false
+        okPressed = false
+        onOk()
+        return true
+    }
 
     /** Puts the frame on an offer over the content ([takesOffer]), or else brings the bars up with it on them. */
     fun goToOfferOrBars() {
@@ -123,7 +160,8 @@ fun rememberViewerBarsFocus(
 ): ViewerBarsFocus {
     val root = LocalFocusRoot.current
     val inputModes = LocalInputModeManager.current
-    val bars = remember(root, inputModes) { ViewerBarsFocus(root, inputModes) }
+    val byRemote = workedByRemote()
+    val bars = remember(root, inputModes, byRemote) { ViewerBarsFocus(root, inputModes, byRemote) }
     val show by rememberUpdatedState(onShow)
     SideEffect { bars.visible = visible }
     LaunchedEffect(bars.held) {
@@ -186,13 +224,13 @@ fun ViewerBarsTabStop(bars: ViewerBarsFocus, enabled: Boolean = true) {
         Modifier
             .requiredSize(0.dp)
             .onFocusChanged { if (it.isFocused) bars.arriving = true }
-            .focusProperties { canFocus = bars.arriving || (enabled && !bars.visible) }
+            .focusProperties { canFocus = bars.arriving || (enabled && !bars.visible && !bars.passing) }
             .focusTarget(),
     )
 }
 
 /**
- * For content that has the keys itself, such as a book's page: Tab goes from it to an offer over the page
+ * For content that has the keys itself, such as a book's page: Tab, or OK on a remote, goes from it to an offer over the page
  * ([takesOffer]) or else to the [bars], and round in those rather than on into the page's text and links, where
  * no frame shows and the page would scroll along.
  */
@@ -200,7 +238,7 @@ fun Modifier.tabLeadsToBars(bars: ViewerBarsFocus): Modifier = this
     .onKeyEvent { event ->
         val leads = event.toKeyPress() == TabPress && bars.takeTab
         if (leads && event.type == KeyEventType.KeyDown) bars.goToOfferOrBars()
-        leads
+        leads || bars.takeOk(event)
     }
     .focusProperties {
         onEnter = {
@@ -252,6 +290,8 @@ private fun ViewerBarsShortcuts(tabLabel: String) {
 }
 
 private val TabPress = KeyPress(Key.Tab)
+
+private val OkKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 // Bars that slide in from the edge are in view only some frames after they are shown
 private const val MOST_FRAMES_TO_BARS = 10
