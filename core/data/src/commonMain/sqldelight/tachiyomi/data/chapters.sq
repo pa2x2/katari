@@ -185,34 +185,42 @@ AND (chapters.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languag
 AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
 ORDER BY entry_id, _id;
 
--- The times the library's chapters scheduled at their source open, a merged series' members' included.
-libraryUnlockTimes:
-SELECT DISTINCT entries.profile_id, chapters.unlock_at
-FROM chapters
-JOIN entries ON entries._id = chapters.entry_id
-WHERE chapters.access = 3
-AND chapters.unlock_at IS NOT NULL
-AND (
-    entries.favorite = 1
-    OR EXISTS (
-        SELECT 1
-        FROM merged_entries
-        JOIN entries AS target ON target._id = merged_entries.target_entry_id
-        WHERE merged_entries.entry_id = entries._id
-        AND target.favorite = 1
-    )
-);
-
--- A profile's series with a scheduled chapter that opened by :now and that nothing checked since it did.
-entriesUnlockedSinceChecked:
-SELECT DISTINCT chapters.entry_id
+-- When the library's chapters scheduled at their source open, with when each one's series was last refreshed, whether that
+-- succeeded or failed. Leaves out a series never updated, which a merged one is by its target's choice. access >= 2 lets
+-- idx_chapters_locked answer it.
+libraryScheduledUnlocks:
+SELECT DISTINCT
+    entries.profile_id,
+    chapters.entry_id,
+    chapters.unlock_at,
+    coalesce(
+        CASE
+            WHEN entry_update_status.outcome = 'failed' THEN entry_update_status.decided_at
+            ELSE entry_update_status.last_checked_at
+        END,
+        0
+    ) AS tried_at
 FROM chapters
 JOIN entries ON entries._id = chapters.entry_id
 LEFT JOIN entry_update_status ON entry_update_status.entry_id = chapters.entry_id
-WHERE entries.profile_id = :profileId
+WHERE chapters.access >= 2
 AND chapters.access = 3
-AND chapters.unlock_at <= :now
-AND (entry_update_status.last_checked_at IS NULL OR entry_update_status.last_checked_at < chapters.unlock_at);
+AND chapters.unlock_at IS NOT NULL
+AND entries.favorite = 1
+AND NOT EXISTS (
+    SELECT 1
+    FROM entry_update_modes
+    WHERE entry_update_modes.mode = 'never'
+    AND entry_update_modes.entry_id = coalesce(
+        (
+            SELECT merged_entries.target_entry_id
+            FROM merged_entries
+            WHERE merged_entries.profile_id = entries.profile_id
+            AND merged_entries.entry_id = entries._id
+        ),
+        entries._id
+    )
+);
 
 shownChaptersInvalidation:
 -- Read only to be told when chapters change, or which of them an entry leaves out

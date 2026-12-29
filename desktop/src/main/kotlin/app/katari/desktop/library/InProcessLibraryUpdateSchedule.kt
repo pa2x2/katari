@@ -68,17 +68,17 @@ class InProcessLibraryUpdateSchedule(
         )
     }
 
-    override suspend fun scheduleUnlockCheck(profileId: Long, unlockAt: Long?) {
+    override suspend fun scheduleUnlockCheck(profileId: Long, checkAt: Long?) {
         synchronized(unlockCheckWaits) {
             val now = Clock.System.now().toEpochMilliseconds()
             // A wait whose time has come is queueing its check, which cancelling would lose.
-            unlockCheckWaits.remove(profileId)?.takeIf { it.unlockAt > now }?.job?.cancel()
-            if (unlockAt == null) return
+            unlockCheckWaits.remove(profileId)?.takeIf { it.checkAt > now }?.job?.cancel()
+            if (checkAt == null) return
             val job = scope.launch {
-                delay((unlockAt - now).coerceAtLeast(0L).milliseconds)
+                delay((checkAt - now).coerceAtLeast(0L).milliseconds)
                 queueUnlockCheck(profileId)
             }
-            unlockCheckWaits[profileId] = UnlockCheckWait(unlockAt, job)
+            unlockCheckWaits[profileId] = UnlockCheckWait(checkAt, job)
         }
     }
 
@@ -93,7 +93,6 @@ class InProcessLibraryUpdateSchedule(
                 requiresNetwork = true,
             ) {
                 queue.startUnlockCheck(profileId)
-                WorkOutcome.Done
             },
         )
     }
@@ -119,7 +118,7 @@ class InProcessLibraryUpdateSchedule(
         if (kind == UNLOCK_CHECK_KIND) queueUnlockCheck(profileId) else schedule(profileId)
     }
 
-    private class UnlockCheckWait(val unlockAt: Long, val job: Job)
+    private class UnlockCheckWait(val checkAt: Long, val job: Job)
 
     private companion object {
         const val KIND = "LibraryUpdate-auto"

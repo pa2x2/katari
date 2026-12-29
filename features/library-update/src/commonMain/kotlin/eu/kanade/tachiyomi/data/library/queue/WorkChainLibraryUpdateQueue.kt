@@ -26,12 +26,14 @@ import tachiyomi.core.common.util.lang.withNonCancellableContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.model.ScheduledUnlock
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
+import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Clock
 
 /**
@@ -84,15 +86,17 @@ class WorkChainLibraryUpdateQueue(
         }
     }
 
-    override suspend fun startUnlockCheck(profileId: Long) {
-        val entryIds = chapterRepository.getEntryIdsUnlockedSinceChecked(
-            profileId = profileId,
-            now = Clock.System.now().toEpochMilliseconds(),
-        )
-        if (entryIds.isEmpty()) return
+    override suspend fun startUnlockCheck(profileId: Long): WorkOutcome {
+        val now = Clock.System.now().toEpochMilliseconds()
+        val entryIds = chapterRepository.subscribeLibraryScheduledUnlocks().first()
+            .filter { it.profileId == profileId && it.checkAt <= now }
+            .mapTo(mutableSetOf(), ScheduledUnlock::entryId)
+        if (entryIds.isEmpty()) return WorkOutcome.Done
         if (enqueueSelection(profileId, entryIds) == LibraryUpdateStart.AlreadyQueued) {
-            logcat(LogPriority.INFO) { "Skipping unlock check of profile $profileId, an update is already queued" }
+            logcat(LogPriority.INFO) { "Putting off unlock check of profile $profileId, an update is already queued" }
+            return WorkOutcome.RetryLater
         }
+        return WorkOutcome.Done
     }
 
     override suspend fun stop() {

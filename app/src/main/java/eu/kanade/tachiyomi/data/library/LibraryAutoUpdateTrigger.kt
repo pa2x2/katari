@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
+import eu.kanade.tachiyomi.util.system.toResult
 
 /**
  * Runs on a profile's [AndroidLibraryUpdateSchedule] and queues that profile's automatic update, or with
@@ -15,11 +16,8 @@ class LibraryAutoUpdateTrigger(private val context: Context, workerParams: Worke
     override suspend fun doWork(): Result {
         val profileId = inputData.getLong(KEY_PROFILE, -1L).takeIf { it >= 0L } ?: return Result.failure()
         val queue = context.appGraph.libraryUpdateQueue
-        if (inputData.getBoolean(KEY_UNLOCK_CHECK, false)) {
-            queue.startUnlockCheck(profileId)
-        } else {
-            queue.startAutomatic(profileId)
-        }
+        if (inputData.getBoolean(KEY_UNLOCK_CHECK, false)) return queue.startUnlockCheck(profileId).toResult()
+        queue.startAutomatic(profileId)
         return Result.success()
     }
 

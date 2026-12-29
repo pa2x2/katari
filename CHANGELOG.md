@@ -30,6 +30,9 @@
 
 ### Fixed
 
+- **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
+- **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
+- **Entry page:** A season no longer shows as new on a date that is still to come.
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
 - **Comic reader:** Long strip pages no longer go blank for a moment when you quickly scroll back, or read on after jumping to an earlier page.

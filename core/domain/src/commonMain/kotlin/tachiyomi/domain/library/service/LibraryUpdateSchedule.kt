@@ -31,10 +31,11 @@ interface LibraryUpdateSchedule {
     suspend fun scheduleAll()
 
     /**
-     * Has [LibraryUpdateQueue.startUnlockCheck] run for [profileId] once [unlockAt] comes, under the profile's device
-     * restrictions, in place of the check scheduled before; null cancels it. A check whose time has come still runs.
+     * Has [LibraryUpdateQueue.startUnlockCheck] run for [profileId] once [checkAt] comes, at once if it has passed, under
+     * the profile's device restrictions, in place of the check scheduled before; null cancels it. A check whose time has
+     * come still runs.
      */
-    suspend fun scheduleUnlockCheck(profileId: Long, unlockAt: Long?)
+    suspend fun scheduleUnlockCheck(profileId: Long, checkAt: Long?)
 
     fun cancel(profileId: Long)
 
