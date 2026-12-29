@@ -2,10 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const STYLESHEET = /\/@fontsource\/murecho\/\d+\.css$/;
-// Each face with the comment Fontsource names it by.
-const FACE = /(?:\/\*[^*]*\*\/\s*)?@font-face\s*\{[^}]*\}/g;
-// Japanese slices are numbered, such as murecho-113-500-normal.woff2; the Latin faces are named.
-const SLICE = /-\d+-\d+-normal\.woff2/;
+const FACE = /@font-face\s*\{[^}]*\}/g;
+// Japanese slices are numbered, such as murecho-japanese-500-normal-113.woff2; the Latin faces are named.
+const SLICE = /-normal-\d+\.woff2/;
 
 /**
  * Murecho's stylesheet for a weight the site sets Japanese in declares about 120 numbered slices of Japanese besides

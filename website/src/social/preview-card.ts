@@ -6,7 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import display from "@fontsource/murecho/files/murecho-latin-800-normal.woff?inline";
+import decompress from "woff2-encoder/decompress";
+import display from "@fontsource/murecho/files/murecho-latin-800-normal.woff2?inline";
 import { offeredPlatforms } from "../download/desktop-release.ts";
 import pon from "../../../assets/mascot/head/hello.svg?raw";
 import logo from "../site/katari.svg?raw";
@@ -115,10 +116,12 @@ export async function renderPreviewCard(): Promise<Uint8Array<ArrayBuffer>> {
       ...shots(),
     ],
   );
+  // satori can't read WOFF2, the only format Fontsource ships.
+  const font = await decompress(Buffer.from(display.split(",")[1]!, "base64"));
   const svg = await satori(card as unknown as Parameters<typeof satori>[0], {
     width: WIDTH,
     height: HEIGHT,
-    fonts: [{ name: "Murecho", data: Buffer.from(display.split(",")[1]!, "base64"), weight: 800, style: "normal" }],
+    fonts: [{ name: "Murecho", data: Buffer.from(font), weight: 800, style: "normal" }],
   });
   return new Uint8Array(new Resvg(svg).render().asPng());
 }

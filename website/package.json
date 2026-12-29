@@ -21,7 +21,8 @@
     "astro": "^7.4.13",
     "pagefind": "^1.6.0",
     "satori": "^0.67.0",
-    "shiki": "^4.6.0"
+    "shiki": "^4.6.0",
+    "woff2-encoder": "^2.0.0"
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
