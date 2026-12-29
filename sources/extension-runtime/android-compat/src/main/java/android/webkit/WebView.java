@@ -284,6 +284,11 @@ public class WebView extends AbsoluteLayout
         return mPage.getHostPage();
     }
 
+    /** Katari's: the dialog showing the page whole laid it out at a size of its own, in CSS pixels. */
+    public void onLaidOutInDialog(int width, int height) {
+        mPage.onLaidOutInDialog(width, height);
+    }
+
     @NonNull
     public static ClassLoader getWebViewClassLoader() {
         // The host's web view has no implementation of its own for the WebView support library to reach

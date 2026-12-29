@@ -16,6 +16,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -358,9 +359,23 @@ internal val OverlayStories = listOf(
     },
     window("web-page-dialog", "WebPageDialog", "WebPageDialog") {
         BehindOverlay()
-        WebPageDialog({}, "Sign in", DialogAction("Cancel", {}), dismissOnClickOutside = true) { modifier ->
+        WebPageDialog({}, "Sign in", null, DialogAction("Cancel", {}), dismissOnClickOutside = true) { modifier ->
             Surface(modifier, container = SurfaceContainer.Highest) {
                 Box(Modifier.fillMaxSize(), Alignment.Center) { Text("The web page") }
+            }
+        }
+    },
+    window("web-page-dialog-part", "WebPageDialog around a captcha", "WebPageDialog") {
+        BehindOverlay()
+        WebPageDialog(
+            {},
+            title = null,
+            pageSize = DpSize(KatariTheme.sizes.readableWidth / 2, KatariTheme.spacing.xl * 3),
+            dismiss = DialogAction("Cancel", {}),
+            dismissOnClickOutside = true,
+        ) { modifier ->
+            Surface(modifier, container = SurfaceContainer.Highest) {
+                Box(Modifier.fillMaxSize(), Alignment.Center) { Text("The captcha") }
             }
         }
     },

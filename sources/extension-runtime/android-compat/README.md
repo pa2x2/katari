@@ -77,6 +77,8 @@ and limited to what extensions use:
   numbers, map addresses and its `TextView` overloads throw as the stub does.
 - `android/widget/FrameLayout`, without a foreground, and `android/view/Gravity`: views laid out inside another.
 - `android/graphics/Rect`, `RectF`, `Point` and `PointF`.
+- `android/graphics/drawable/Drawable` and `ColorDrawable`: a drawable's bounds, alpha, state and callback, and a colour
+  to give a window as its background. Drawing one throws as the stub does.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
   bitmap.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
@@ -99,24 +101,25 @@ and limited to what extensions use:
   messages and its renderer's end, on the main looper's thread as Android does; a visual state callback comes once the
   page has taken the calls before it, as the page is drawn only while a dialog shows it. Its settings' user agent,
   scripts and images reach the page; the rest are kept and read back. Laying the view out gives its page the view's
-  size. A view an extension forgets closes its page once collected. What a page nobody sees can't do, such as history,
-  zoom, find or printing, throws as the stub does, and without the host's pages so does the constructor, which the
-  host reports as Android's `WebView` missing. The current web view package is Chromium at its own version, and there
-  is none without the host's pages. The touch events an extension dispatches to a web view reach its page as a
-  touchscreen's input, through the DevTools protocol's, so the page takes them for a person's; a stylus or mouse
-  reaches it as a finger.
+  size, and a dialog showing the page whole gives the view the page's. A view an extension forgets closes its page once
+  collected. What a page nobody sees can't do, such as history, zoom, find or printing, throws as the stub does, and
+  without the host's pages so does the constructor, which the host reports as Android's `WebView` missing. The current
+  web view package is Chromium at its own version, and there is none without the host's pages. The touch events an
+  extension dispatches to a web view reach its page as a touchscreen's input, through the DevTools protocol's, so the
+  page takes them for a person's; a stylus or mouse reaches it as a finger.
 - `android/view/InputEvent` and `MotionEvent`, with `MotionEvent`'s `PointerCoords` and `PointerProperties`: the events
   an extension builds with `obtain` to dispatch to its web view, their pointers, axes, actions and times, kept in Java
   fields where AOSP keeps them in a native event. Nothing on desktop reports motion. Events hold no history, so batches,
   the historical getters, transforms and parcels throw as the stub does.
-- `android/app/Activity`, `ActivityThread` and `Dialog`, and `android/view/ContextThemeWrapper`, which `Activity`
-  extends: the foreground activity extensions look for to show a dialog over, and the dialog. The host launches one
-  activity for the app's window as it opens and destroys it as it closes; its lifecycle reaches the application's
-  lifecycle callbacks, and `ActivityThread` (a hidden class) answers the reflection extensions use to find an activity
-  resumed before they registered those callbacks. A dialog over a running activity whose content is a `WebView` opens in
-  the app's window, which the host provides as `app.katari.extension.compat.ExtensionDialogs`, showing that web view's page;
-  any other content throws as the dialog is shown. The dialog has no `Window` (`getWindow()` is null, as the SDK
-  allows), so what an extension sets on one is never asked for. The user closing it is a back press, which cancels a
+- `android/app/Activity`, `ActivityThread` and `Dialog`, `android/view/Window` and `WindowManager`, and
+  `android/view/ContextThemeWrapper`, which `Activity` extends: the foreground activity extensions look for to show a
+  dialog over, and the dialog. The host launches one activity for the app's window as it opens and destroys it as it
+  closes; its lifecycle reaches the application's lifecycle callbacks, and `ActivityThread` (a hidden class) answers the
+  reflection extensions use to find an activity resumed before they registered those callbacks. A dialog over a running activity with a `WebView` among its views opens
+  in the app's window, which the host provides as `app.katari.extension.compat.ExtensionDialogs`, showing that web
+  view's page, or only the part the views around it let through, as extensions show a captcha alone. Nothing else of the
+  views is drawn, and a dialog without a web view throws as it is shown. Its `Window` keeps what extensions set on it;
+  the app only hides a dialog whose window's `alpha` is 0 or whose web view isn't visible as its content is set. The user closing it is a back press, which cancels a
   cancelable dialog; its listeners run on the thread it was made on.
 - Koin and Suwayomi's config: the copied classes read what the host provides from
   `app.katari.extension.compat.AndroidCompatEnvironment` (`src/main/kotlin`). Installing it also sets the system properties

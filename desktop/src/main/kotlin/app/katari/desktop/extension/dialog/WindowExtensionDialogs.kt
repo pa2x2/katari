@@ -1,6 +1,7 @@
 package app.katari.desktop.extension.dialog
 
-import app.katari.core.common.web.ExtensionPage
+import app.katari.extension.compat.ExtensionDialogListener
+import app.katari.extension.compat.ExtensionDialogState
 import app.katari.extension.compat.ExtensionDialogs
 import app.katari.extension.compat.ShownDialog
 import dev.zacsweers.metro.AppScope
@@ -13,7 +14,8 @@ import kotlinx.coroutines.flow.update
 
 /**
  * The extensions' dialogs the app's window shows ([ExtensionDialogsHost]), in the order they were shown, the last on
- * top. Extensions show and change them on their main looper's thread; the window reads them on its own.
+ * top, without those an extension keeps hidden. Extensions show and change them on their main looper's thread; the
+ * window reads them on its own.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -22,53 +24,39 @@ class WindowExtensionDialogs : ExtensionDialogs {
 
     val dialogs: StateFlow<List<ExtensionDialog>> = shown.asStateFlow()
 
-    override fun show(
-        page: ExtensionPage,
-        title: CharSequence?,
-        cancelable: Boolean,
-        canceledOnTouchOutside: Boolean,
-        onCloseRequest: Runnable,
-    ): ShownDialog = Shown(page, onCloseRequest).also { it.update(title, cancelable, canceledOnTouchOutside) }
+    override fun show(dialog: ExtensionDialogState, listener: ExtensionDialogListener): ShownDialog =
+        Shown(listener).also { it.update(dialog) }
 
-    private inner class Shown(private val page: ExtensionPage, private val onCloseRequest: Runnable) : ShownDialog {
+    private inner class Shown(private val listener: ExtensionDialogListener) : ShownDialog {
         @Volatile
         private var dismissed = false
 
-        override fun update(title: CharSequence?, cancelable: Boolean, canceledOnTouchOutside: Boolean) {
-            val dialog = ExtensionDialog(
-                key = this,
-                page = page,
-                title = title?.toString(),
-                closable = cancelable,
-                closesOnClickOutside = canceledOnTouchOutside,
-                requestClose = onCloseRequest::run,
-            )
+        override fun update(dialog: ExtensionDialogState) {
+            val next = ExtensionDialog(key = this, state = dialog, listener = listener)
             shown.update { dialogs ->
                 when {
-                    dismissed -> dialogs
-                    dialogs.any { it.key === this } -> dialogs.map { if (it.key === this) dialog else it }
-                    else -> dialogs + dialog
+                    dismissed || dialog.hidden -> dialogs.without(this)
+                    dialogs.any { it.key === this } -> dialogs.map { if (it.key === this) next else it }
+                    else -> dialogs + next
                 }
             }
         }
 
         override fun dismiss() {
             dismissed = true
-            shown.update { dialogs -> dialogs.filterNot { it.key === this } }
+            shown.update { it.without(this) }
         }
     }
+
+    private fun List<ExtensionDialog>.without(key: Any) = filterNot { it.key === key }
 }
 
 /**
- * One extension's dialog showing [page]. The user can close it only where it is [closable], then by clicking outside
- * it too where it [closesOnClickOutside]; closing calls [requestClose], and the dialog stays until its extension
- * dismisses it.
+ * One extension's dialog on screen, whose [listener] hears what the user does with it. The user can close it only where
+ * its [state] is cancelable.
  */
 class ExtensionDialog(
     val key: Any,
-    val page: ExtensionPage,
-    val title: String?,
-    val closable: Boolean,
-    val closesOnClickOutside: Boolean,
-    val requestClose: () -> Unit,
+    val state: ExtensionDialogState,
+    val listener: ExtensionDialogListener,
 )

@@ -2,9 +2,9 @@ package app.katari.core.common.web
 
 /**
  * The pages extensions run on desktop: their own web views, where the Android stand-ins' `android.webkit.WebView`
- * drives one each, and the pages the app keeps for sources. A page is never drawn, as a challenge page isn't. It sends the app's cookies and leaves the ones it sets in
- * the app's cookie jar ([ChallengePage] says how), and it sends [its user agent][ExtensionPageSettings.userAgent] from
- * every frame, other sites' frames among them.
+ * drives one each, and the pages the app keeps for sources. A page is drawn only while a dialog of its extension's shows
+ * it. It sends the app's cookies and leaves the ones it sets in the app's cookie jar ([ChallengePage] says how), and it
+ * sends [its user agent][ExtensionPageSettings.userAgent] from every frame, other sites' frames among them.
  */
 interface ExtensionPages {
     /** The version of the Chromium the pages run on, as "150.0.7871.129"; null where this run has no such pages. */
@@ -69,7 +69,7 @@ interface ExtensionPage {
 
     /**
      * Lays the page out in a window of [width] by [height] CSS pixels, both above 0, instead of
-     * [ExtensionPageWindow]'s.
+     * [ExtensionPageWindow]'s. A dialog that shows the page whole lays it out at its own size meanwhile.
      */
     fun resize(width: Int, height: Int)
 

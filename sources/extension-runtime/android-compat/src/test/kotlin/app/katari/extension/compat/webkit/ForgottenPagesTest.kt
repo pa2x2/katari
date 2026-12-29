@@ -9,6 +9,8 @@ import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.core.common.web.ExtensionPages
 import app.katari.extension.compat.AndroidCompatEnvironment
+import app.katari.extension.compat.ExtensionDialogListener
+import app.katari.extension.compat.ExtensionDialogState
 import app.katari.extension.compat.ExtensionDialogs
 import app.katari.extension.compat.SharedPreferencesFiles
 import app.katari.extension.compat.ShownDialog
@@ -70,13 +72,8 @@ class ForgottenPagesTest {
         },
         webPages = pages,
         dialogs = object : ExtensionDialogs {
-            override fun show(
-                page: ExtensionPage,
-                title: CharSequence?,
-                cancelable: Boolean,
-                canceledOnTouchOutside: Boolean,
-                onCloseRequest: Runnable,
-            ): ShownDialog = error("No dialogs in this test")
+            override fun show(dialog: ExtensionDialogState, listener: ExtensionDialogListener): ShownDialog =
+                error("No dialogs in this test")
         },
         packageName = "app.katari.test",
         versionName = "1",

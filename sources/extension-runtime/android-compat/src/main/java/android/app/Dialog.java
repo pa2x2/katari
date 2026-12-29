@@ -15,12 +15,13 @@
  */
 
 // Katari's model of the Android Open Source Project's Dialog, limited to what extensions use to show a web view over
-// the foreground activity: a dialog over an activity whose content is a WebView opens in the app's window
-// (app.katari.extension.compat.ExtensionDialogs, which says how it looks), showing that web view's page. A dialog with any
-// other content throws as it is shown, as does one over a context that has no running activity, as Android throws
-// BadTokenException. The dialog has no window of its own, so getWindow() is null, which the SDK allows, and what
-// extensions set on a window is never asked for. Lifecycle, listeners and their threads are AOSP's: the user closing
-// the dialog presses back, which cancels a cancelable one, and listeners run on the thread the dialog was made on.
+// the foreground activity: a dialog over an activity with a WebView among its views opens in the app's window
+// (app.katari.extension.compat.ExtensionDialogs, which says how it looks), showing the part of that web view's page the
+// views around it let through; nothing else of them is drawn. A dialog without a web view throws as it is shown, as does
+// one over a context that has no running activity, as Android throws BadTokenException. Its window keeps what extensions
+// set on it, of which only being seen through counts: the app hides a dialog of alpha 0. Lifecycle, listeners and their
+// threads are AOSP's: the user closing the dialog presses back, which cancels a cancelable one, and listeners run on the
+// thread the dialog was made on.
 
 package android.app;
 
@@ -36,13 +37,17 @@ import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.webkit.WebView;
+import android.view.WindowManager;
 
 import app.katari.extension.compat.AndroidCompatEnvironment;
+import app.katari.extension.compat.DialogPage;
+import app.katari.extension.compat.ExtensionDialogListener;
+import app.katari.extension.compat.ExtensionDialogState;
 import app.katari.extension.compat.ShownDialog;
 
 public class Dialog implements DialogInterface {
     private final Context mContext;
+    private final Window mWindow;
     private final Handler mHandler = new Handler(Looper.myLooper());
     private Activity mOwnerActivity;
 
@@ -58,6 +63,8 @@ public class Dialog implements DialogInterface {
     private boolean mCreated;
     private boolean mShowing;
     private boolean mCanceled;
+    // Both while it shows
+    private DialogPage mPage;
     private ShownDialog mShown;
 
     public Dialog(@NonNull Context context) {
@@ -66,6 +73,7 @@ public class Dialog implements DialogInterface {
 
     public Dialog(@NonNull Context context, int themeResId) {
         mContext = new ContextThemeWrapper(context, themeResId);
+        mWindow = new DialogWindow(mContext);
         if (context instanceof Activity) {
             mOwnerActivity = (Activity) context;
         }
@@ -93,7 +101,7 @@ public class Dialog implements DialogInterface {
 
     @Nullable
     public Window getWindow() {
-        return null;
+        return mWindow;
     }
 
     public boolean isShowing() {
@@ -106,11 +114,16 @@ public class Dialog implements DialogInterface {
     }
 
     public void setContentView(@NonNull View view) {
-        mContentView = view;
+        setContentView(view, null);
     }
 
+    // The window's own size is the screen's, whatever parameters its content has
     public void setContentView(@NonNull View view, @Nullable ViewGroup.LayoutParams params) {
         mContentView = view;
+        if (mShown != null) {
+            mPage = findPage();
+            updateShown();
+        }
     }
 
     public void setTitle(@Nullable CharSequence title) {
@@ -175,16 +188,8 @@ public class Dialog implements DialogInterface {
             throw new IllegalStateException(
                     "Unable to add window -- token null is not valid; is your activity running?");
         }
-        if (!(mContentView instanceof WebView)) {
-            throw new UnsupportedOperationException("Desktop shows only a dialog whose content is a web view, not "
-                    + (mContentView == null ? "no content" : "a " + mContentView.getClass().getName()));
-        }
-        mShown = AndroidCompatEnvironment.current().getDialogs().show(
-                ((WebView) mContentView).getHostPage(),
-                mTitle,
-                mCancelable,
-                mCanceledOnTouchOutside,
-                () -> mHandler.post(this::onUserClose));
+        mPage = findPage();
+        mShown = AndroidCompatEnvironment.current().getDialogs().show(state(), new WindowListener());
         mShowing = true;
         OnShowListener listener = mOnShowListener;
         if (listener != null) {
@@ -217,9 +222,24 @@ public class Dialog implements DialogInterface {
         }
     }
 
-    private void onUserClose() {
-        if (mShowing) {
-            onBackPressed();
+    // Told on the window's thread, so a dialog dismissed since doesn't hear of it
+    private final class WindowListener implements ExtensionDialogListener {
+        @Override
+        public void onCloseRequest() {
+            mHandler.post(() -> {
+                if (mShowing) {
+                    onBackPressed();
+                }
+            });
+        }
+
+        @Override
+        public void onPageLaidOut(int width, int height) {
+            mHandler.post(() -> {
+                if (mShowing && mPage.getArea() == null) {
+                    mPage.getWebView().onLaidOutInDialog(width, height);
+                }
+            });
         }
     }
 
@@ -230,6 +250,7 @@ public class Dialog implements DialogInterface {
         mShowing = false;
         mShown.dismiss();
         mShown = null;
+        mPage = null;
         onStop();
         OnDismissListener listener = mOnDismissListener;
         if (listener != null) {
@@ -239,7 +260,34 @@ public class Dialog implements DialogInterface {
 
     private void updateShown() {
         if (mShown != null) {
-            mShown.update(mTitle, mCancelable, mCanceledOnTouchOutside);
+            mShown.update(state());
+        }
+    }
+
+    @NonNull
+    private DialogPage findPage() {
+        DialogPage page = DialogPage.of(mContentView);
+        if (page == null) {
+            throw new UnsupportedOperationException("Desktop shows only a dialog with a web view, not "
+                    + (mContentView == null ? "no content" : "a " + mContentView.getClass().getName()));
+        }
+        return page;
+    }
+
+    private ExtensionDialogState state() {
+        boolean hidden = !mPage.isVisible() || mWindow.getAttributes().alpha == 0f;
+        return new ExtensionDialogState(mPage.getWebView().getHostPage(), mPage.getArea(),
+                mTitle == null ? null : mTitle.toString(), mCancelable, mCanceledOnTouchOutside, hidden);
+    }
+
+    private final class DialogWindow extends Window {
+        DialogWindow(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onAttributesChanged(WindowManager.LayoutParams attributes) {
+            updateShown();
         }
     }
 

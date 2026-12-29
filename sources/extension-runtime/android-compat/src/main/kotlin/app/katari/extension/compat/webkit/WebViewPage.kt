@@ -3,6 +3,7 @@ package app.katari.extension.compat.webkit
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
+import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -142,6 +143,18 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         if (width <= 0 || height <= 0 || !isUsable("layout")) return
         val density = view.resources.displayMetrics.density
         page.resize((width / density).roundToInt(), (height / density).roundToInt())
+    }
+
+    /** The view takes on the size a dialog laid its page out at, in CSS pixels. */
+    fun onLaidOutInDialog(width: Int, height: Int) {
+        val density = view.resources.displayMetrics.density
+        val right = view.left + (width * density).roundToInt()
+        val bottom = view.top + (height * density).roundToInt()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(right - view.left, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(bottom - view.top, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(view.left, view.top, right, bottom)
     }
 
     fun stopLoading() {
