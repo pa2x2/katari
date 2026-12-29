@@ -234,6 +234,8 @@ internal class ExtensionClient(
             userGesture: Boolean,
             isRedirect: Boolean,
         ): Boolean {
+            // Its extension may have closed it to make the request itself
+            if (!page.isOpen) return true
             if (!page.tells(request.url) || !isOffered(request, frame.isMain, isRedirect)) return false
             return events.refusesLoad(request.toPageRequest(frame.isMain), isRedirect, userGesture)
         }

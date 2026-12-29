@@ -43,7 +43,8 @@ import kotlin.math.roundToInt
  * the host's `Dispatchers.Main`, which Android extensions take for the main looper, is the desktop's event thread.
  *
  * Once destroyed, or once its renderer is gone, the view does nothing more and tells nothing more, as Android's;
- * destroy returns once the cookies its page set are in the app's store, where Android's web view keeps them all along.
+ * destroy returns once the cookies its page set are in the app's store, where Android's web view keeps them all along,
+ * or at once where a client destroys a view while it is asked about a load.
  * A view its extension forgets without destroying it closes its page when collected ([ForgottenPages]).
  */
 class WebViewPage private constructor(private val view: WebView, pages: ExtensionPages) {
@@ -242,8 +243,11 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     private fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean {
         val client = viewClient
         if (!client.overridesUrlLoading()) return false
+        // A view its client destroyed loads nothing more, whatever the client answers
         return LoadQuestions.ask {
-            !closed.get() && client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture))
+            closed.get() ||
+                client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture)) ||
+                closed.get()
         }
     }
 
