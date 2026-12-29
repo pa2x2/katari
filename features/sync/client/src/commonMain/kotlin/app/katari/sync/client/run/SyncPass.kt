@@ -24,6 +24,7 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.record.PendingChanges
 import app.katari.sync.client.record.UngroupedRecords
+import app.katari.sync.client.restore.RollbackRows
 import app.katari.sync.client.resync.FullResync
 import app.katari.sync.client.server.Refusal
 import app.katari.sync.client.server.SyncFailure
@@ -120,6 +121,7 @@ class SyncPass(
     private val deviceChoices: DeviceChoices,
     private val profileArrivals: ProfileArrivals,
     private val devices: DeviceDirectory,
+    private val rollback: RollbackRows,
     // Taken after the first run that synced: a listener may send messages, and sending needs the runs that need this
     private val syncedListeners: Lazy<Set<SyncedListener>>,
 ) {
@@ -153,6 +155,7 @@ class SyncPass(
     }
 
     private suspend fun attempt(request: SyncRequest, working: () -> Unit): SyncOutcome {
+        rollback.undoLeftOver()
         val state = connection.state()
         if (!state.isLinked) return SyncOutcome.IDLE
         if (state.syncs && state.stage == SyncStage.READY) record()

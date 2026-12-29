@@ -162,7 +162,7 @@ class BackupRestorer(
         val targetProfileId = options.newProfileId ?: profileStore.currentProfileId
         val summary = backupDecoder.summarize(uri)
         if (options.rollBackAccount) {
-            syncedRestore.rollingBackAccount(rolledBackProfiles(summary.metadata, targetProfileId)) {
+            syncedRestore.rollingBackAccount(rollbackScope(summary, targetProfileId)) {
                 restoreSummarized(uri, options, summary, targetProfileId)
             }
         } else {
@@ -170,13 +170,21 @@ class BackupRestorer(
         }
     }
 
-    /** This device's profiles that [backup] holds, or [targetProfileId] for a backup without profiles. */
-    private suspend fun rolledBackProfiles(backup: Backup, targetProfileId: Long): Set<Long> =
-        if (backup.backupProfiles.isEmpty()) {
-            setOf(targetProfileId)
-        } else {
-            backup.backupProfiles.mapNotNullTo(mutableSetOf()) { profileDatabase.getProfileByUuid(it.profile.uuid)?.id }
-        }
+    private suspend fun rollbackScope(summary: BackupSummary, targetProfileId: Long): RollbackScope {
+        val backup = summary.metadata
+        val profiles = backup.backupProfiles
+        return RollbackScope(
+            profileUuids = if (profiles.isEmpty()) {
+                setOfNotNull(profileDatabase.getProfileById(targetProfileId)?.uuid)
+            } else {
+                profiles.mapTo(HashSet()) { it.profile.uuid }
+            },
+            library = summary.topLevelEntryCount > 0 || summary.profileEntryCounts.any { it > 0 },
+            chapters = summary.hasChapters,
+            history = summary.hasHistory,
+            categories = backup.backupCategories.isNotEmpty() || profiles.any { it.categories.isNotEmpty() },
+        )
+    }
 
     private suspend fun restoreSummarized(
         uri: DocumentUri,
@@ -305,7 +313,7 @@ class BackupRestorer(
             restoreAmount += backupExtensionStores.size
         }
 
-        for (restoredProfile in backupProfiles) {
+        val profiles = backupProfiles.map { restoredProfile ->
             val profileBackup = restoredProfile.backup
             val profile = upsertProfile(profileBackup)
 
@@ -315,6 +323,21 @@ class BackupRestorer(
                 reportProgress("${profile.name}: ${context.stringResource(MR.strings.categories)}", progress)
             }
 
+            if (options.libraryEntries) {
+                restoreEntries(
+                    entryRestore,
+                    profile.id,
+                    restoredProfile.entries(),
+                    if (options.categories) profileBackup.categories else emptyList(),
+                    categoriesJob = null,
+                ).join()
+            }
+            restoredProfileNames += profile.name
+            profile to profileBackup
+        }
+
+        // After every library, as undoing a rollback that stops partway puts back the database but no settings
+        for ((profile, profileBackup) in profiles) {
             if (options.appSettings) {
                 preferenceRestorer.restoreAppForProfile(
                     profileId = profile.id,
@@ -332,17 +355,6 @@ class BackupRestorer(
                 val progress = restoreProgress.incrementAndFetch()
                 reportProgress("${profile.name}: ${context.stringResource(MR.strings.source_settings)}", progress)
             }
-
-            if (options.libraryEntries) {
-                restoreEntries(
-                    entryRestore,
-                    profile.id,
-                    restoredProfile.entries(),
-                    if (options.categories) profileBackup.categories else emptyList(),
-                    categoriesJob = null,
-                ).join()
-            }
-            restoredProfileNames += profile.name
         }
 
         if (options.appSettings && backupPreferences.isNotEmpty()) {

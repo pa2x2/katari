@@ -27,6 +27,7 @@ import app.katari.sync.client.question.Questions
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhere
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhereListener
 import app.katari.sync.client.record.PendingChanges
+import app.katari.sync.client.restore.RollbackRows
 import app.katari.sync.client.setting.capture.SettingsCapture
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
@@ -131,6 +132,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     val pending = PendingChanges(handler)
     val questions = Questions(handler, writing)
     val held = HeldRecords(handler)
+    val rollback = RollbackRows(driver, handler, profileDeletion)
     val firstSync = FirstSync(handler, writing, preferences.reads, preferences.profiles, syncPreferences)
 
     suspend fun startSync(deviceId: Long) {

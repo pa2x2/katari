@@ -37,6 +37,8 @@ class BackupStreamTest {
         read.summary.profileEntryCounts shouldContainExactly listOf(1, 1)
         read.summary.entrySources shouldBe setOf(1L, 2L, 4L)
         read.summary.entrySourceKeys shouldBe setOf(1L, 2L, 4L, 9L)
+        read.summary.hasChapters shouldBe true
+        read.summary.hasHistory shouldBe false
     }
 
     @Test

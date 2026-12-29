@@ -225,12 +225,20 @@ internal class SyncingTestDevice(
             deviceChoices,
             profileArrivals,
             directory,
+            local.rollback,
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
         steps,
     )
-    val restoreStamping =
-        RestoreStamping(local.handler, local.writing, local.settingsCapture, local.preferences.reads, runs)
+    val restoreStamping = RestoreStamping(
+        local.handler,
+        local.writing,
+        local.settingsCapture,
+        local.preferences.reads,
+        runs,
+        local.drain,
+        local.rollback,
+    )
     val messaging = DeviceMessaging(connection, messageOutbox, runs)
     val downloadRequestSending = DownloadRequestSending(messaging, syncedEntries)
     val choiceChanges = SyncChoiceChanges(

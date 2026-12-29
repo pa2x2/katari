@@ -7,13 +7,16 @@ import app.katari.sync.records.payload.Stamped
 /**
  * The timestamps of the edits the outbox holds for one record: per payload field, the newest edit that touched it.
  * A row inserted or deleted touches every field.
+ *
+ * With [rewrittenAt], every value the record's row holds counts as an edit made then, whether or not it changed and
+ * whatever time the row keeps for it, as an account rollback needs to win over every edit before it.
  */
-class FieldStamps internal constructor() {
+class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp? = null) {
     private val byField = HashMap<Int, HybridTimestamp>()
-    private var everyField: HybridTimestamp? = null
+    private var everyField: HybridTimestamp? = rewrittenAt
 
     /** The newest edit of the record, or null when the outbox held none for it. */
-    var latest: HybridTimestamp? = null
+    var latest: HybridTimestamp? = rewrittenAt
         private set
 
     internal fun add(fields: Long, stamp: HybridTimestamp) {
@@ -33,6 +36,7 @@ class FieldStamps internal constructor() {
      * every device rewrites alike, such as a migration's).
      */
     fun <T> field(number: Int, value: T, previous: Stamped<T>?): Stamped<T> {
+        if (rewrittenAt != null) return Stamped(value, rewrittenAt)
         if (previous != null && previous.value == value) return previous
         return Stamped(value, editedAt(number) ?: previous?.at ?: Stamped.UNKNOWN_EDIT)
     }
@@ -63,7 +67,7 @@ class FieldStamps internal constructor() {
     ): Stamped<T> {
         val stamped = field(number, value, previous)
         val captured = editedAt(number)
-        if (captured == null || stamped === previous || editedAtMillis <= 0) return stamped
+        if (rewrittenAt != null || captured == null || stamped === previous || editedAtMillis <= 0) return stamped
         val edited = Stamped(value, HybridTimestamp(editedAtMillis, 0, device))
         return if (previous != null && previous.at > edited.at) previous else edited
     }
