@@ -20,9 +20,12 @@ tidies them and gives them their version.
    desktop app's and the server's may carry a pre-release suffix such as `2.0.0-beta.1`. Stop when a configured version is
    missing or has another form.
 2. For each one covered, find its own range of changes, since another one's last release may have moved `main` without
-   releasing this one. Its last release is its highest tag (`git tag --list '<prefix>*' --sort=-v:refname`, with the
-   prefix `v`, `desktop-v` or `sync-server-v`). Inspect `git log <tag>..HEAD` and `git diff <tag>...HEAD`. The configured
-   version's tag doesn't exist yet: it is for the changelog's links, not for comparing.
+   releasing this one. Its last release is its highest tag that isn't a nightly's
+   (`git tag --list '<prefix>*' --sort=-v:refname | grep -v -- -nightly. | head -n 1`, with the prefix `v`, `desktop-v` or
+   `sync-server-v`). Compared with a nightly, which Git sorts above it, a fix of what only nightlies had would look like a
+   fix people need to hear of, and everything before that nightly would be missed. Inspect `git log <tag>..HEAD`
+   and `git diff <tag>...HEAD`. The configured version's tag doesn't exist yet: it is for the changelog's links, not for
+   comparing.
 3. Check the lines against the changes. Keep a temporary file that lists every commit of the ranges
    (`git log --no-merges`) once, each marked with the line it belongs to, or as left out with the reason. A commit title is a
    lead, not proof: a commit can hold more outcomes than its title names. What to read:
@@ -39,8 +42,9 @@ tidies them and gives them their version.
      altered it, or taken it back.
    - Merge lines that describe one change. Two branches that changed the same line leave both versions, since Git keeps the
      lines of both.
-   - Check at the last tag that what a fix or an improvement touches was already there, and drop it when it wasn't.
-   - Every string added, changed or removed since the last tag
+   - Check at the last release's tag that what a fix or an improvement touches was already there, and drop it when it
+     wasn't, even when a nightly had it.
+   - Every string added, changed or removed since that tag
      (`git diff <tag>...HEAD -- 'core/i18n/src/*/moko-resources/base/*.xml'`) belongs to a line or to something left out for
      a reason.
 5. Give the section its version, as below, then write its highlights.

@@ -23,8 +23,10 @@ merged.
 ## What gets a line
 
 - One line per outcome its readers notice, however many commits it took.
-- What nobody had yet needs no fix: a bug that no release had gets no line. When a change alters, replaces or takes back
-  something that is still unreleased, change or remove that line instead of adding one.
+- What no release had needs no fix: a bug that came after the last release gets no line. When a change alters, replaces or
+  takes back something that is still unreleased, change or remove that line instead of adding one.
+- A nightly is not a release here, so a fix of what only nightlies had gets no line either. The lines become the notes of
+  the next release, whose readers never had the bug.
 - A new feature gets a line for what it does. Its options, settings and smaller screens get lines of their own only when
   someone would look for them without knowing the feature. Another way to get the feature, such as a server instead of the
   device, is such a line.
@@ -36,8 +38,8 @@ merged.
 
 ## Check it first
 
-A commit title or a plan is a lead, not proof. Read the code as it runs, at the app's last release tag and now, and check
-that:
+A commit title or a plan is a lead, not proof. Read the code as it runs, at the app's last release tag, not a nightly's, and
+now, and check that:
 
 - the last release really behaved differently;
 - every word holds now: each number, default, place and name;
