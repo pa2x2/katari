@@ -37,6 +37,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -61,6 +62,9 @@ import java.io.IOException
  * run, on any network too, as nothing in it waits for them: a request they bring that names an entry not here yet
  * waits for it ([app.katari.sync.client.downloadrequest.DownloadRequestInbox]). A server that never answers still fails
  * the run within that small call's time limit, which ends the calls beside it.
+ *
+ * An entry opened while a run downloads or exchanges is fetched beside that ([EntryHandOff.fetchOpened]), as a first
+ * download can take minutes.
  *
  * A device that is ready runs, in this order:
  * 1. Records stored before an update that keeps their groups get them ([UngroupedRecords]), a batch at a time, so the
@@ -310,7 +314,7 @@ class SyncPass(
                 SyncStage.RECORDING_KEPT -> steps.step(SyncStep.Kind.PREPARING) { firstSync.recordKept(it) }
                 SyncStage.DOWNLOADING -> {
                     if (waitsForWifi(state)) return SyncOutcome.WAITING_FOR_WIFI
-                    pull.pullAll(client, device, liveOnly = true)
+                    takingOpened(client, device) { pull.pullAll(client, device, liveOnly = true) }
                     resync.finishDownload(state.downloadRestartedAs)
                 }
                 SyncStage.SETTINGS -> firstSync.recordSettings()
@@ -319,7 +323,9 @@ class SyncPass(
                         takeOnAnyNetwork(client, device, request)
                         return SyncOutcome.WAITING_FOR_WIFI
                     }
-                    pull.pullAll(client, device, liveOnly = state.stage == SyncStage.RESYNC_WITHOUT_DELETIONS)
+                    takingOpened(client, device) {
+                        pull.pullAll(client, device, liveOnly = state.stage == SyncStage.RESYNC_WITHOUT_DELETIONS)
+                    }
                     resync.finish(state.stage)
                 }
                 SyncStage.READY -> return exchange(client, device, request)
@@ -349,6 +355,10 @@ class SyncPass(
     private suspend fun exchange(client: SyncServerClient, device: DeviceId, request: SyncRequest): SyncOutcome {
         takeOnAnyNetwork(client, device, request)
         if (!changeRule.allowsNow()) return SyncOutcome.WAITING_FOR_WIFI
+        return takingOpened(client, device) { exchangeAll(client, device) }
+    }
+
+    private suspend fun exchangeAll(client: SyncServerClient, device: DeviceId): SyncOutcome {
         steps.step(SyncStep.Kind.DOWNLOADING_CHANGES) { progress ->
             val from = connection.state().position
             pull.pullAll(client, device, liveOnly = false) { position, sequence ->
@@ -383,6 +393,23 @@ class SyncPass(
         val changesLeft = (left.stale && pending.count() > 0) || (left.waitsForFiles && fileRule.allowsNow())
         return if (filesMoved && !changesLeft) SyncOutcome.SYNCED else SyncOutcome.UNFINISHED
     }
+
+    /** Runs [block], which may take minutes, with the entries opened meanwhile fetched beside it. */
+    private suspend fun <T> takingOpened(client: SyncServerClient, device: DeviceId, block: suspend () -> T): T =
+        coroutineScope {
+            val opened = launch {
+                handOff.fetchOpened(client, device) {
+                    // A download from the start learns only of deletions made after its first page was asked for, so
+                    // a record taken before then could stay here though it was deleted in between
+                    connection.states().first { it.stage == SyncStage.READY || it.position > 0 }.position
+                }
+            }
+            try {
+                block()
+            } finally {
+                opened.cancel()
+            }
+        }
 
     /** Step 1 of a device that is ready, which a resync waiting for Wi-Fi takes too. */
     private suspend fun takeOnAnyNetwork(client: SyncServerClient, device: DeviceId, request: SyncRequest) {

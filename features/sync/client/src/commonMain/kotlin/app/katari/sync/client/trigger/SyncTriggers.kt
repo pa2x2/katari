@@ -243,7 +243,7 @@ class SyncTriggers(
     fun entryOpened(entryId: Long) {
         scope.launch {
             if (!connection.state().syncs) return@launch
-            // Checking from now, while a run already going finishes before the one that fetches it
+            // A run already going fetches it if it can take entries, and otherwise the one asked for here
             handOff.checking(setOf(entryId))
             runs.request(SyncRequest(entriesFirst = setOf(entryId)))
         }
