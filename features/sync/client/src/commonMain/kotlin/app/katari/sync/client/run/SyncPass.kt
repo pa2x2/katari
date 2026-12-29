@@ -28,11 +28,11 @@ import app.katari.sync.client.server.Refusal
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.SyncServerClients
+import app.katari.sync.client.server.compatibility
 import app.katari.sync.client.setting.capture.SettingsCapture
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.server.ServerInfo
 import app.katari.sync.protocol.version.ProtocolCompatibility
-import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -273,11 +273,11 @@ class SyncPass(
     private fun SyncStop?.isVersionStop(): Boolean = this == SyncStop.APP_TOO_OLD || this == SyncStop.SERVER_TOO_OLD
 
     /**
-     * Whether the server speaks this app's protocol version again, after the app or the server was updated, or the
+     * Whether the server and this app have a protocol version in common again, after the app or the server was updated, or the
      * server went back to an older version; ends the stop when it does.
      */
     private suspend fun speaksThisApp(info: ServerInfo): Boolean {
-        val compatibility = info.protocolVersions.compatibilityOf(SyncProtocolVersion.CURRENT)
+        val compatibility = info.protocolVersions.compatibility()
         if (compatibility == ProtocolCompatibility.SUPPORTED) connection.stop(null)
         return compatibility == ProtocolCompatibility.SUPPORTED
     }

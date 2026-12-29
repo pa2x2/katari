@@ -101,6 +101,6 @@ class SyncNotices(
     }
 
     private companion object {
-        val TOLD_STOPS = setOf(SyncStop.SIGN_IN_AGAIN, SyncStop.SERVER_RESET, SyncStop.ACCOUNT_DISABLED)
+        val TOLD_STOPS = SyncStop.entries - SyncStop.REMOVED
     }
 }

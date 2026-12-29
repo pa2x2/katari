@@ -16,13 +16,13 @@ import app.katari.sync.client.server.ServerAddress
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.SyncServerClients
+import app.katari.sync.client.server.compatibility
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.OneTimeCodeKind
 import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.protocol.version.ProtocolCompatibility
-import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -86,7 +86,7 @@ class SyncAccount(
         } catch (_: SyncFailure) {
             return ServerCheck.NotASyncServer
         }
-        val compatibility = info.protocolVersions.compatibilityOf(SyncProtocolVersion.CURRENT)
+        val compatibility = info.protocolVersions.compatibility()
         return when {
             compatibility != ProtocolCompatibility.SUPPORTED -> ServerCheck.Incompatible(compatibility)
             info.needsSetup -> ServerCheck.NeedsSetup(url)

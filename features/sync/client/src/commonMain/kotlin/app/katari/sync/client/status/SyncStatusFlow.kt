@@ -18,6 +18,7 @@ import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.client.run.SyncStep
 import app.katari.sync.client.run.SyncSteps
+import app.katari.sync.client.server.SyncServerClients
 import app.katari.sync.client.trigger.LiveUpdates
 import app.katari.sync.client.trigger.LiveUpdatesState
 import dev.zacsweers.metro.Inject
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.transformLatest
@@ -43,6 +46,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Inject
 class SyncStatusFlow(
     private val connection: SyncConnection,
+    private val clients: SyncServerClients,
     private val runs: SyncRuns,
     private val network: NetworkConnectivity,
     private val pending: PendingChanges,
@@ -55,6 +59,7 @@ class SyncStatusFlow(
     private val live: LiveUpdates,
     private val backupPreferences: BackupPreferences,
 ) {
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun status(): Flow<SyncStatus> {
         val connectionState = combine(
             connection.states(),
@@ -72,13 +77,15 @@ class SyncStatusFlow(
             Inputs(link.state, link.paused, link.backsUp, running, outcome, network, progress)
         }
         val waiting = combine(held.unreadableKinds(), held.failedCount(), held.aheadCount(), ::Held)
-        val filesAndLive = combine(files(), live.states, ::Pair)
+        val behind = connection.states().map { it.server }.distinctUntilChanged()
+            .flatMapLatest { server -> server?.let(clients::isBehind) ?: flowOf(false) }
+        val filesAndLive = combine(files(), live.states, behind, ::Triple)
         return combine(activity, pending.counts(), questions.open(), waiting, filesAndLive) {
                 inputs,
                 unsent,
                 open,
                 waiting,
-                (files, liveState),
+                (files, liveState, serverIsBehind),
             ->
             val state = inputs.state
             val activityNow = activityOf(inputs)
@@ -96,6 +103,7 @@ class SyncStatusFlow(
                     it == LiveUpdatesState.NOT_WORKING &&
                         (activityNow is SyncStatus.Activity.Unreachable || activityNow == SyncStatus.Activity.Offline)
                 } ?: LiveUpdatesState.CLOSED,
+                serverIsBehind = state.syncs && serverIsBehind,
             )
         }.distinctUntilChanged()
     }

@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.withoutSourceHandling
+import kotlinx.coroutines.flow.Flow
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -27,6 +28,8 @@ import kotlin.time.toJavaDuration
 class SyncServerClients internal constructor(base: () -> OkHttpClient) {
     @Inject
     constructor(network: NetworkHelper) : this({ network.client.withoutSourceHandling() })
+
+    private val versions = SpokenVersions()
 
     private val transports: SyncTransports by lazy {
         val base = base()
@@ -51,7 +54,11 @@ class SyncServerClients internal constructor(base: () -> OkHttpClient) {
         .addInterceptor { chain -> chain.proceed(resolve(chain.request())) }
         .build()
 
-    fun of(server: HttpUrl, token: String? = null): SyncServerClient = SyncServerClient(transports, server, token)
+    fun of(server: HttpUrl, token: String? = null): SyncServerClient =
+        SyncServerClient(transports, versions, server, token)
+
+    /** Whether [server] is too old for some of what this app syncs, which waits here until it is updated. */
+    fun isBehind(server: HttpUrl): Flow<Boolean> = versions.isBehind(server)
 
     private companion object {
         val CONNECT_TIMEOUT = 10.seconds

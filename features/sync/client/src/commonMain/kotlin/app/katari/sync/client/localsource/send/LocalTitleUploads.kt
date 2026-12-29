@@ -41,7 +41,7 @@ class LocalTitleUploads(
     suspend fun put(file: FileReference, source: UploadSource): Boolean {
         if (!rule.allowsLocalTitlesNow()) return false
         return try {
-            val client = server.client() ?: return false
+            val client = server.client()?.takeIf { it.takes(FileCategory.LOCAL_TITLE) } ?: return false
             client.claimFiles(listOf(file)).missing.isEmpty() || client.uploadFile(file, source) == UploadResult.STORED
         } catch (e: SyncFailure) {
             logcat(LogPriority.INFO, e) { "The cover of a local title waits for the server" }
@@ -58,6 +58,8 @@ class LocalTitleUploads(
     suspend fun send(title: LocalTitleId, onSent: () -> Unit): Set<UnsentFile>? {
         // Tried again as with a server that can't be reached: a token that can't be read now can be a moment later
         val client = server.client() ?: throw SyncFailure.Unreachable(IOException("No token to call the server with"))
+        // Tried again as well: whoever runs the server may update it any time
+        if (!client.takes(FileCategory.LOCAL_TITLE)) throw SyncFailure.Unreachable(IOException("The server is too old"))
         val unsent = unsent(title)
         val here = title.entryType?.let { folders.value.readFolder(it, title.folder) }?.files.orEmpty()
             .associateBy { it.path }

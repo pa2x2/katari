@@ -4267,6 +4267,7 @@
     <string name="sync_action_sign_in_again">Sign in again</string>
     <string name="sync_server_reset_text">Your account is gone from it. Sign in with the account or invite its admin gives you, and this device fills the server in again.</string>
     <string name="sync_server_too_old_text">Whoever runs it updates it, and syncing resumes by itself. Until then, everything stays on this device.</string>
+    <string name="sync_server_behind_text">Until whoever runs it updates it, some things, such as local titles, stay on this device. Everything else syncs.</string>
     <string name="sync_action_continue_choosing">Continue setting up</string>
     <string name="sync_action_answer_questions">Review and answer</string>
 

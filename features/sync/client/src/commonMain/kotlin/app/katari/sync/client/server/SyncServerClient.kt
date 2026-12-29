@@ -36,7 +36,6 @@ import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.push.PushResponse
 import app.katari.sync.protocol.server.ServerInfo
 import app.katari.sync.protocol.snapshot.SnapshotInfo
-import app.katari.sync.protocol.version.SyncProtocolVersion
 import eu.kanade.tachiyomi.network.await
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -67,13 +66,14 @@ import java.io.IOException
 /**
  * Every call of the protocol to the server at [server], as the device whose [token] it is (null before
  * the device has one). Bodies are protobuf, request bodies larger than [COMPRESS_FROM] go gzipped, and OkHttp asks
- * for and unpacks gzipped answers itself. Every call but [info] carries the protocol version. Files and backups travel
- * as raw bytes. Each kind of call has its own time limits ([SyncTransports]).
+ * for and unpacks gzipped answers itself. Every call but [info] carries the protocol version, the newest the server
+ * is known to speak ([SpokenVersions]). Files and backups travel as raw bytes. Each kind of call has its own time limits ([SyncTransports]).
  *
  * Each call returns the server's answer or throws a [SyncFailure].
  */
 class SyncServerClient internal constructor(
     private val transports: SyncTransports,
+    private val versions: SpokenVersions,
     val server: HttpUrl,
     private val token: String?,
 ) {
@@ -93,7 +93,11 @@ class SyncServerClient internal constructor(
     /** Returns once the sync server has answered a call made through this client, as [answered] counts answers. */
     suspend fun awaitAnswer() = firstAnswer.await()
 
-    suspend fun info(): ServerInfo = call(get(SyncHttp.INFO, versioned = false))
+    /** Whether the server knows files of [category]; one that doesn't can't read a call that names any. */
+    fun takes(category: FileCategory): Boolean = category.since <= versions.of(server)
+
+    suspend fun info(): ServerInfo = call<ServerInfo>(get(SyncHttp.INFO, versioned = false))
+        .also { versions.heard(server, it.protocolVersions) }
 
     suspend fun signIn(device: DeviceDescription, username: String, password: String): RegisterDeviceResponse =
         call(post(SyncHttp.REGISTER, RegisterDeviceRequest(device, password = PasswordSignIn(username, password))))
@@ -170,6 +174,7 @@ class SyncServerClient internal constructor(
         source: UploadSource,
         onReceived: (Long) -> Unit = {},
     ): UploadResult {
+        if (versions.of(server) < PARTS_SINCE) return uploadWhole(file, source)
         var received = 0L
         // One of several parts may be there in part already, which an empty part asks
         var length = if (file.size > partBytes) 0 else file.size
@@ -197,6 +202,29 @@ class SyncServerClient internal constructor(
                 }
             }
             length = minOf(partBytes, file.size - received)
+        }
+    }
+
+    private suspend fun uploadWhole(file: FileReference, source: UploadSource): UploadResult {
+        if (source.length() != file.size) return UploadResult.CHANGED
+        val request = authorized(
+            Request.Builder().url(
+                url(SyncHttp.filePath(file.category, file.sha256)),
+            ).put(FilePart(source, 0, file.size)),
+        ).build()
+        return try {
+            execute(request, transports.files) { response ->
+                when {
+                    response.isSuccessful -> UploadResult.STORED
+                    isSyncBody(response) -> throw failureOf(response)
+                    response.code == HTTP_BAD_REQUEST -> UploadResult.CHANGED
+                    response.code == HTTP_TOO_LARGE -> UploadResult.TOO_LARGE
+                    else -> throw SyncFailure.NotASyncServer(response.code)
+                }
+            }
+        } catch (e: UnreadableUploadException) {
+            logcat(LogPriority.WARN, e) { "A file can't be read for its upload" }
+            UploadResult.UNREADABLE
         }
     }
 
@@ -354,7 +382,7 @@ class SyncServerClient internal constructor(
         authorized(Request.Builder().url(url(path)).get(), versioned).build()
 
     private fun authorized(builder: Request.Builder, versioned: Boolean = true): Request.Builder = builder.apply {
-        if (versioned) header(SyncHttp.PROTOCOL_VERSION_HEADER, SyncProtocolVersion.CURRENT.toString())
+        if (versioned) header(SyncHttp.PROTOCOL_VERSION_HEADER, versions.of(server).toString())
         token?.let { header(AUTHORIZATION, "Bearer $it") }
     }
 
@@ -369,11 +397,27 @@ class SyncServerClient internal constructor(
         decode(serializer<T>(), response) ?: throw SyncFailure.NotASyncServer(response.code)
     }
 
+    /** Makes the call, and once more in the server's own version when it refuses this app's as newer than it speaks. */
     private suspend fun <T> execute(
         request: Request,
         client: OkHttpClient = transports.calls,
         read: (Response) -> T,
     ): T {
+        val version = request.header(SyncHttp.PROTOCOL_VERSION_HEADER)?.toInt() ?: return send(request, client, read)
+        try {
+            return send(request, client, read).also { versions.taken(server, version) }
+        } catch (e: SyncFailure.Refused) {
+            val supported = e.error.supportedVersions
+            if (e.reason !is Refusal.Incompatible || supported == null) throw e
+            versions.heard(server, supported)
+            val spoken = versions.of(server)
+            if (spoken == version) throw e
+            val again = request.newBuilder().header(SyncHttp.PROTOCOL_VERSION_HEADER, spoken.toString()).build()
+            return send(again, client, read)
+        }
+    }
+
+    private suspend fun <T> send(request: Request, client: OkHttpClient, read: (Response) -> T): T {
         val call = client.newCall(request)
         val response = try {
             call.await()
@@ -470,6 +514,9 @@ class SyncServerClient internal constructor(
         const val HTTP_BAD_REQUEST = 400
         const val HTTP_NOT_FOUND = 404
         const val HTTP_TOO_LARGE = 413
+
+        // The protocol version whose servers take files in parts
+        const val PARTS_SINCE = 6
 
         // A proxy that takes no request this small would take few of an app's requests at all
         const val MIN_PART_BYTES = 256L * 1024

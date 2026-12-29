@@ -89,7 +89,8 @@ class PushChanges(
                         onFiles(settled, files.size.toLong())
                     }
                     val ready = naming.filter { it.files.none(waiting::contains) }
-                    if (ready.size < naming.size) waitsForFiles = true
+                    // Not a file the server is too old for, which no later run could send either
+                    if (waiting.any { client.takes(it.category) }) waitsForFiles = true
                     push(ready)
                 }
                 last = page[chunk.lastIndex]

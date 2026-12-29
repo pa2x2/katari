@@ -3,7 +3,6 @@ package app.katari.sync.client.server
 import app.katari.sync.protocol.error.SyncError
 import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.version.ProtocolCompatibility
-import app.katari.sync.protocol.version.SyncProtocolVersion
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -95,6 +94,6 @@ private fun refusalOf(error: SyncError): Refusal = when (error.code) {
     SyncErrorCode.STORAGE_FULL -> Refusal.StorageFull
     // A server that sends no range refuses every version this app speaks, so it is the one behind.
     SyncErrorCode.PROTOCOL_VERSION_UNSUPPORTED -> Refusal.Incompatible(
-        error.supportedVersions?.compatibilityOf(SyncProtocolVersion.CURRENT) ?: ProtocolCompatibility.SERVER_TOO_OLD,
+        error.supportedVersions?.compatibility() ?: ProtocolCompatibility.SERVER_TOO_OLD,
     )
 }

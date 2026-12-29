@@ -126,7 +126,7 @@ internal class SyncingTestDevice(
     val local = SyncTestDevice(file)
     val network = Network()
     val work = RecordedBackgroundWork()
-    private val clients = SyncServerClients { http }
+    val clients = SyncServerClients { http }
     val connection = SyncConnection(local.handler, tokens)
     private val capture = SyncCapture(local.handler, local.settingsCapture, local.fileCapture)
     val directory = DeviceDirectory(local.handler)
@@ -392,6 +392,7 @@ internal class SyncingTestDevice(
     )
     val status = SyncStatusFlow(
         connection,
+        clients,
         runs,
         network,
         local.pending,
