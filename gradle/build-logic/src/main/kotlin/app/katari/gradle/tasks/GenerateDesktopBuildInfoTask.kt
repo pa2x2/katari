@@ -103,6 +103,7 @@ abstract class GenerateDesktopBuildInfoTask : DefaultTask() {
 
         val launcherConstants = listOf(
             "START_IN_TRAY_ARGUMENT" to LauncherContract.START_IN_TRAY_ARGUMENT,
+            "BUILD_CLASS_DATA_ARGUMENT" to LauncherContract.BUILD_CLASS_DATA_ARGUMENT,
             "INSTANCE_SOCKET_FILE_NAME" to LauncherContract.INSTANCE_SOCKET_FILE_NAME,
             "CLASS_DATA_PROPERTY" to LauncherContract.CLASS_DATA_PROPERTY,
         )

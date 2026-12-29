@@ -227,7 +227,7 @@ class AppUpdateController(
             return
         }
         waitingToInstall = false
-        mutableState.update { it.copy(status = AppUpdateStatus.Installing) }
+        mutableState.update { it.copy(status = AppUpdateStatus.Installing(platform.closesToInstall)) }
         when (platform.install(update)) {
             InstallResult.Installed -> mutableState.update { it.copy(sheetOpen = false) }
             InstallResult.Cancelled -> mutableState.update { it.copy(status = AppUpdateStatus.Available) }
@@ -247,5 +247,5 @@ class AppUpdateController(
 private val AppUpdateStatus.isBusy: Boolean
     get() = this is AppUpdateStatus.Downloading ||
         this == AppUpdateStatus.NeedsPermission ||
-        this == AppUpdateStatus.Installing ||
+        this is AppUpdateStatus.Installing ||
         this == AppUpdateStatus.ReadyToRestart

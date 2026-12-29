@@ -56,6 +56,8 @@ class AndroidAppUpdatePlatform internal constructor(
 
     override val updatesItself: Boolean get() = AppUpdateBuild.isSupported
 
+    override val closesToInstall: Boolean = true
+
     /** The add-on the last found update brings along, by that update's version. */
     @Volatile
     private var addon: Pair<String, MpvAddonRelease>? = null

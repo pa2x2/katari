@@ -3293,6 +3293,7 @@
     <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
     <string name="app_update_installing">Installing…</string>
     <string name="app_update_installing_note">Katari closes to finish the update. Open it again to use the new version.</string>
+    <string name="app_update_installing_running_note">You can keep using Katari while it prepares the new version.</string>
     <string name="checking">Checking…</string>
     <string name="app_update_just_now">just now</string>
     <string name="app_update_up_to_date">Up to date · checked %1$s</string>

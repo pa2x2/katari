@@ -55,7 +55,7 @@ internal fun AppUpdateStatus.subtitle(update: AvailableUpdate?, lastCheckedAt: L
     }
     is AppUpdateStatus.Downloading -> downloadingText(progress)
     AppUpdateStatus.NeedsPermission -> stringResource(MR.strings.app_update_waiting_permission)
-    AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
+    is AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
     AppUpdateStatus.ReadyToRestart -> update?.let {
         stringResource(MR.strings.update_restart_needed, shownVersion(it.version))
     }

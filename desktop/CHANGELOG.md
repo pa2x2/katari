@@ -19,6 +19,7 @@
 
 ### Performance
 
+- **App:** From the next update on, screens you open for the first time after an update no longer freeze the window for as long.
 - **Entry page:** The first title you open no longer waits for your desktop's clock setting.
 
 ### Fixed

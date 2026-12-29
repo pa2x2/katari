@@ -23,6 +23,9 @@ interface AppUpdatePlatform {
     /** Whether this build can update itself; one that can't makes no automatic checks. */
     val updatesItself: Boolean
 
+    /** Whether installing ends this process, rather than replacing the app while it keeps running. */
+    val closesToInstall: Boolean
+
     /** The file of a release that installs over this build, or null when the release has none for it. */
     fun selectAsset(assets: List<GithubAsset>): GithubAsset?
 

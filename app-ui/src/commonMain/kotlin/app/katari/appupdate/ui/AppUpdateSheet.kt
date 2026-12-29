@@ -66,7 +66,11 @@ fun AppUpdateSheet(
 private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {
     is AppUpdateStatus.Downloading -> UpdateSheetDetail.Progress(progress)
     AppUpdateStatus.NeedsPermission -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_permission_note))
-    AppUpdateStatus.Installing -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_installing_note))
+    is AppUpdateStatus.Installing -> UpdateSheetDetail.Note(
+        stringResource(
+            if (closesApp) MR.strings.app_update_installing_note else MR.strings.app_update_installing_running_note,
+        ),
+    )
     AppUpdateStatus.ReadyToRestart -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_restart_note))
     is AppUpdateStatus.Failed -> UpdateSheetDetail.Error(error.message())
     else -> null
@@ -89,7 +93,7 @@ private fun Actions(
             confirm = null,
             dismiss = DialogAction(stringResource(MR.strings.action_cancel_download), onCancelDownload),
         )
-        AppUpdateStatus.Installing -> SheetActions(
+        is AppUpdateStatus.Installing -> SheetActions(
             confirm = DialogAction(stringResource(MR.strings.app_update_installing), onClick = {}, enabled = false),
         )
         AppUpdateStatus.NeedsPermission -> SheetActions(

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import java.io.IOException
 import java.nio.file.Path
+import kotlin.io.path.deleteIfExists
 
 /**
  * Builds class data archives in a process of their own: the JVM the app runs on, with the options the app was started
@@ -20,10 +21,16 @@ import java.nio.file.Path
 internal object ArchiveBuild {
 
     /**
-     * Builds [archive] from [classList] and tells whether it was built whole, or null where the app wasn't started by
-     * a Java command it can rerun. Cancelling it kills the build.
+     * Builds [folder]'s archive from [collection], what it has collected, and tells whether it was built whole, or null
+     * where the app wasn't started by a Java command it can rerun. Cancelling it kills the build.
      */
-    suspend fun run(classList: Path, archive: Path): Boolean? = runInterruptible(Dispatchers.IO) {
+    suspend fun run(folder: ClassDataFolder, collection: ClassList): Boolean? {
+        val built = run(folder.collected, folder.building) ?: return null
+        if (built) folder.keepBuilt(collection) else folder.building.deleteIfExists()
+        return built
+    }
+
+    private suspend fun run(classList: Path, archive: Path): Boolean? = runInterruptible(Dispatchers.IO) {
         val command = command(classList, archive) ?: return@runInterruptible null
         val process = ProcessBuilder(command)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
@@ -33,18 +40,26 @@ internal object ArchiveBuild {
                 environment().remove("JDK_JAVA_OPTIONS")
             }
             .start()
-        val stopOnExit = Thread({ process.destroyForcibly() }, "Class data archive build stop")
+        process.succeedsWithinApp()
+    }
+
+    /**
+     * Waits for this build process and tells whether it succeeded. The process is killed when the wait is interrupted
+     * and when the app exits.
+     */
+    fun Process.succeedsWithinApp(): Boolean {
+        val stopOnExit = Thread({ destroyForcibly() }, "Class data archive build stop")
         try {
             Runtime.getRuntime().addShutdownHook(stopOnExit)
         } catch (_: IllegalStateException) {
             // The app began exiting as the build started
-            process.destroyForcibly()
-            return@runInterruptible false
+            destroyForcibly()
+            return false
         }
-        try {
-            process.waitFor() == 0
+        return try {
+            waitFor() == 0
         } finally {
-            process.destroyForcibly()
+            destroyForcibly()
             try {
                 Runtime.getRuntime().removeShutdownHook(stopOnExit)
             } catch (_: IllegalStateException) {
