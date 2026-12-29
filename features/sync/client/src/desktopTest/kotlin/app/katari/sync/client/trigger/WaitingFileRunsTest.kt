@@ -30,6 +30,8 @@ class WaitingFileRunsTest {
                 a.sync() shouldBe SyncOutcome.SYNCED
                 a.network.onWifi(false)
                 a.triggers.start()
+                // Only changes made once it listens start a run
+                delay(1.seconds)
 
                 var runs = 0
                 val counting = launch { a.runs.ends.collect { runs++ } }
