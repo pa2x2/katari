@@ -243,12 +243,11 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     private fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean {
         val client = viewClient
         if (!client.overridesUrlLoading()) return false
-        // A view its client destroyed loads nothing more, whatever the client answers
-        return LoadQuestions.ask {
-            closed.get() ||
-                client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture)) ||
-                closed.get()
+        val refuses = LoadQuestions.ask {
+            !closed.get() && client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture))
         }
+        // A view its client destroyed loads nothing more, whatever the client answers
+        return refuses || closed.get()
     }
 
     private fun onConsoleMessage(level: ConsoleLevel, message: String, sourceId: String, lineNumber: Int) {
