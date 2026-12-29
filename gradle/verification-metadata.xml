@@ -37,14 +37,14 @@
             <sha256 value="0056dc186b60ca474672039ae3ff6229ba73910d485a225a5ff7b46d0c3d2d7a" origin="image-decoder-1.4.0-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="io.github.pa2x2" name="quickjs-kt-android" version="1.1.4-fork.1">
-         <artifact name="quickjs-kt-android-1.1.4-fork.1.aar">
-            <sha256 value="1dea770dba5b7766220fd652cf485815fa0599c8d55656ebec066662efa358f0" origin="quickjs-kt-1.1.4-fork.1-SHA256SUMS.txt"/>
+      <component group="io.github.pa2x2" name="quickjs-kt-android" version="1.1.5-fork.1">
+         <artifact name="quickjs-kt-android-1.1.5-fork.1.aar">
+            <sha256 value="bf5e376af462c986df0383c39de28ce13363526cd16b2d0cf399fabe815d697b" origin="quickjs-kt-1.1.5-fork.1-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="io.github.pa2x2" name="quickjs-kt-jvm" version="1.1.4-fork.1">
-         <artifact name="quickjs-kt-jvm-1.1.4-fork.1.jar">
-            <sha256 value="c4ac4661d71a1428dd6427823dad183f32681d49d8acbbec3fa90d93c19c9f9a" origin="quickjs-kt-1.1.4-fork.1-SHA256SUMS.txt"/>
+      <component group="io.github.pa2x2" name="quickjs-kt-jvm" version="1.1.5-fork.1">
+         <artifact name="quickjs-kt-jvm-1.1.5-fork.1.jar">
+            <sha256 value="aab67bbd5fc8020fade7e8e92967a3195441f26e98b09b0a215864120089c0ba" origin="quickjs-kt-1.1.5-fork.1-SHA256SUMS.txt"/>
          </artifact>
       </component>
       <component group="app.katari.libmpv" name="libmpv-android" version="2026-12-29-1">
