@@ -2200,7 +2200,7 @@
     <string name="pref_clear_database_summary">Delete history for entries that are not saved in your library</string>
     <string name="clear_database_source_item_count">%1$d non-library entries in database</string>
     <string name="clear_database_text">You’re about to remove entries from the database</string>
-    <string name="clear_database_history_warning">History and progress of non-library entries will be lost</string>
+    <string name="clear_database_history_warning">History and progress of non-library entries are deleted from this device</string>
     <string name="clear_db_exclude_read">Keep entries with saved progress</string>
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Nothing to clear</string>
@@ -3183,6 +3183,7 @@
     <string name="clear_history_completed">History deleted</string>
     <string name="clear_history_title">Clear History?</string>
     <string name="clear_history_text">Every title leaves the list. Your progress stays.</string>
+    <string name="happens_on_linked_devices">This also happens on every linked device.</string>
     <string name="clear_history_statistics">Clear Statistics and recaps too</string>
     <string name="clear_history_statistics_summary">They start again from today</string>
     <string name="history_remove_title">Remove from History?</string>
