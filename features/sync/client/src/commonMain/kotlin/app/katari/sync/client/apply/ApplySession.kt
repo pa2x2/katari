@@ -30,6 +30,7 @@ import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhere
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordFiles
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.record.newChangeId
@@ -40,6 +41,7 @@ import app.katari.sync.data.Sync_pending
 import app.katari.sync.protocol.clock.HybridLogicalClock
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.records.RecordKeys
@@ -723,6 +725,20 @@ internal class ApplySession(
         deleteProfile(profileId)
     }
 
+    /** What was changed in the profile [uuid] here that the server doesn't have. */
+    suspend fun unsentOf(uuid: String): UnsentOfProfile {
+        var changes = 0
+        val files = LinkedHashSet<FileReference>()
+        database.sync_recordsQueries.unsentChanges().awaitAsList().forEach { change ->
+            val kind = SyncKinds.named(change.kind) ?: return@forEach
+            if (parts.profileOf(kind, change.deleted, change.payload) != uuid) return@forEach
+            changes++
+            val sent = change.base_payload?.let { RecordFiles.of(change.kind, deleted = false, it) }.orEmpty()
+            files += RecordFiles.of(change.kind, change.deleted, change.payload) - sent.toSet()
+        }
+        return UnsentOfProfile(changes, files)
+    }
+
     /**
      * Takes in what the account has of the profile [uuid], which this device syncs from now on: one that stayed here
      * merges with it as any records do, and one that was taken off this device ([removeProfile]) is written again from
@@ -872,6 +888,9 @@ private fun <P : Any> SyncedKind<P>.newestEdit(state: RecordState): HybridTimest
     is RecordState.Live -> newestEdit(serializer, decode(state.bytes))
     is RecordState.Deleted -> state.tombstone.deletedAt
 }
+
+/** How many [changes] made in a profile the server doesn't have, and the [files] they name that it may lack. */
+internal class UnsentOfProfile(val changes: Int, val files: Set<FileReference>)
 
 /** The record [key] this device deleted at [deletedAt], live again. */
 private class Undone(val kind: SyncedKind<*>, val key: String, val deletedAt: HybridTimestamp)

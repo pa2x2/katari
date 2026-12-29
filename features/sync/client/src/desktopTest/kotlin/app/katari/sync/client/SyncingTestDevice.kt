@@ -26,6 +26,7 @@ import app.katari.sync.client.downloadrequest.DownloadRequestRetry
 import app.katari.sync.client.downloadrequest.DownloadRequestSending
 import app.katari.sync.client.downloadrequest.ReceivedDownloadRequest
 import app.katari.sync.client.extension.OtherDeviceExtensions
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.transfer.FileDownloads
 import app.katari.sync.client.file.transfer.FilePlacement
 import app.katari.sync.client.file.transfer.FileTransferRule
@@ -144,7 +145,8 @@ internal class SyncingTestDevice(
     val directory = DeviceDirectory(local.handler)
     val deviceChoices = DeviceChoices(local.handler, local.writing, local.syncPreferences, directory)
     val handOff = EntryHandOff(local.handler, local.incoming, local.preferences.reads, local.syncPreferences, directory)
-    private val disconnection = Disconnection(capture, connection, handOff, directory, clients)
+    private val heldFiles = HeldFiles(local.handler, local.ownedFiles, local.files.directories)
+    private val disconnection = Disconnection(capture, connection, handOff, directory, clients, heldFiles)
     val lastReadDevices = LastReadDevices(local.handler, connection, directory)
     val otherDeviceLibraryUpdates = OtherDeviceLibraryUpdates(local.handler, connection, directory)
     private val resync = FullResync(local.handler, local.writing)
@@ -162,7 +164,7 @@ internal class SyncingTestDevice(
     private val continuity = ServerContinuity(local.handler, connection)
     private val fileRule = FileTransferRule(network, preferences)
     private val changeRule = ChangeTransferRule(network, preferences)
-    private val uploads = FileUploads(local.handler, local.ownedFiles, fileRule, preferences)
+    private val uploads = FileUploads(local.handler, local.ownedFiles, heldFiles, fileRule, preferences)
 
     /** The text of each note another device sent here, as its handler took it. */
     val notes: MutableList<String> = Collections.synchronizedList(mutableListOf())
@@ -215,6 +217,7 @@ internal class SyncingTestDevice(
             FilePlacement(
                 local.handler,
                 local.ownedFiles,
+                heldFiles,
                 fileRule,
                 FileDownloads(local.files.directories),
                 preferences,
@@ -257,6 +260,7 @@ internal class SyncingTestDevice(
         connection,
         runs,
         local.fileCapture,
+        heldFiles,
         existingRows,
         profileArrivals,
         choiceFollowing,

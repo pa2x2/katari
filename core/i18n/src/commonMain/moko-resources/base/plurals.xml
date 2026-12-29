@@ -896,7 +896,7 @@
         <item quantity="other">%d changes not sent yet</item>
     </plurals>
     <!-- %1$d is how many changes, %2$s the server's address -->
-    <plurals name="sync_disconnect_unsent">
+    <plurals name="sync_unsent_warning">
         <item quantity="one">%1$d change made here hasn\'t reached %2$s yet. Your other devices won\'t get it.</item>
         <item quantity="other">%1$d changes made here haven\'t reached %2$s yet. Your other devices won\'t get them.</item>
     </plurals>

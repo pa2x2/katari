@@ -55,6 +55,7 @@ class ProfileChoiceTest {
             val library = a.library()
             b.choiceChanges.syncProfile("work", on = false)
             b.read("/one/2")
+            b.local.setCustomCover("/one", "only here".toByteArray())
             b.choiceChanges.removeProfileHere("work")
             b.local.rows("SELECT uuid FROM profiles") shouldBe listOf("default")
             b.sync() shouldBe SyncOutcome.SYNCED
@@ -72,6 +73,7 @@ class ProfileChoiceTest {
             b.readChapters() shouldBe listOf("/one/2", "/two/2")
             b.library() shouldBe a.library()
             b.merges() shouldBe listOf("/one: /one /two")
+            listOf(a, b).forEach { it.local.customCover("/one")?.decodeToString() shouldBe "only here" }
         }
 
     @Test

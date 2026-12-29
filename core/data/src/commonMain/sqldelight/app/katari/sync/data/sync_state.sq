@@ -51,7 +51,9 @@ CREATE TABLE sync_state(
     left_server_url TEXT,
     -- The machine that holds the token of device_id (app.katari.core.common.platform.ThisDevice.machineId); NULL where
     -- the platform tells none.
-    machine_id TEXT
+    machine_id TEXT,
+    -- Epoch milliseconds when the server was last asked about every file in place here; NULL before that.
+    files_offered_at INTEGER
 );
 
 INSERT OR IGNORE INTO sync_state(id) VALUES (0);
@@ -79,6 +81,7 @@ SET server_url = :serverUrl,
     account_name = :accountName,
     server_instance_id = :serverInstanceId,
     machine_id = :machineId,
+    files_offered_at = NULL,
     cursor = 0,
     chain = '',
     stage = :stage,
@@ -165,6 +168,11 @@ WHERE id = 0 AND enabled = 0;
 -- A pulled page is applied: the device's position on the server it came from. A first download or full resync
 -- (:downloadingStages) runs to the account's sequence as each page reports it, since devices that push meanwhile
 -- move it on.
+filesOffered:
+UPDATE sync_state
+SET files_offered_at = :at
+WHERE id = 0;
+
 setPosition:
 UPDATE sync_state
 SET server_instance_id = :serverInstanceId, cursor = :cursor, chain = :chain,

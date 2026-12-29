@@ -56,7 +56,7 @@ internal fun DisconnectDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
             if (unsent > 0) {
-                val warning = pluralStringResource(MR.plurals.sync_disconnect_unsent, unsent, unsent, server)
+                val warning = pluralStringResource(MR.plurals.sync_unsent_warning, unsent, unsent, server)
                 Text(
                     held?.let { "$warning ${stringResource(it)}" } ?: warning,
                     tone = ContentTone.Warning,

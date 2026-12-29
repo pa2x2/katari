@@ -5,6 +5,7 @@ import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.file.capture.FileCapture
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.firstsync.ExistingRows
 import app.katari.sync.client.firstsync.SettingsWinner
@@ -22,10 +23,12 @@ import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.protocol.file.FileCategory
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.withTimeoutOrNull
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.minusAssign
 import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.data.DatabaseHandler
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Changes what this device syncs. A choice is saved first, so every drain and apply after it follows it; then the
@@ -41,6 +44,7 @@ class SyncChoiceChanges(
     private val connection: SyncConnection,
     private val runs: SyncRuns,
     private val fileCapture: FileCapture,
+    private val heldFiles: HeldFiles,
     private val existingRows: ExistingRows,
     private val profileArrivals: ProfileArrivals,
     private val following: ChoiceFollowing,
@@ -83,9 +87,27 @@ class SyncChoiceChanges(
 
     /**
      * Takes the profile [uuid], which must not be the open one, off this device, where it no longer syncs. It stays in
-     * the account, and [syncProfile] brings it back.
+     * the account, and [syncProfile] brings it back, with what couldn't be sent before ([changesNotSent]).
      */
-    suspend fun removeProfileHere(uuid: String) = stopSyncingProfile(uuid) { it.removeProfile(uuid) }
+    suspend fun removeProfileHere(uuid: String) {
+        if (connection.state().syncs) {
+            val _ = withTimeoutOrNull(SENDING_TAKES_AT_MOST) { sendChanges(uuid) }
+            fileCapture.flush()
+            heldFiles.keep(writing.write { it.unsentOf(uuid) }.files)
+        }
+        stopSyncingProfile(uuid) { it.removeProfile(uuid) }
+    }
+
+    /** How many changes made in the profile [uuid] here the server doesn't have, once those that can be are sent. */
+    suspend fun changesNotSent(uuid: String): Int {
+        sendChanges(uuid)
+        return writing.write { it.unsentOf(uuid) }.changes
+    }
+
+    private suspend fun sendChanges(uuid: String) {
+        if (!preferences.choices().syncsProfile(uuid)) return
+        val _ = runs.runAndWait()
+    }
 
     private suspend fun stopSyncingProfile(uuid: String, before: suspend (ApplySession) -> Unit = {}) =
         change(before = before) { saveProfile(uuid, on = false) }
@@ -194,6 +216,10 @@ class SyncChoiceChanges(
         if (!connection.state().syncs) return save()
         following.change(before, after, then, save)
         runs.request()
+    }
+
+    private companion object {
+        val SENDING_TAKES_AT_MOST = 30.seconds
     }
 }
 
