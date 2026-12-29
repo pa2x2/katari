@@ -1,10 +1,12 @@
 package app.katari.extension.compat.webkit
 
+import android.net.http.SslError
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceResponse
@@ -201,6 +203,13 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     }
 
     private fun onLoadFailed(request: ExtensionPageRequest, errorCode: Int, description: String) {
+        val certificateProblem = certificateProblem(errorCode)
+        if (certificateProblem != null) {
+            // Once its client cancels, Android's web view tells only that the load finished
+            val handler = SslErrorHandler(Looper.getMainLooper())
+            viewClient.onReceivedSslError(view, handler, SslError(certificateProblem, request.url))
+            return
+        }
         viewClient.onReceivedError(
             view,
             PageResourceRequest(request),

@@ -1,5 +1,6 @@
 package app.katari.extension.compat.webkit
 
+import android.net.http.SslError
 import android.webkit.WebViewClient
 
 /**
@@ -15,7 +16,7 @@ internal fun webViewErrorCode(netError: Int): Int = when (netError) {
     in CONNECT_ERRORS -> WebViewClient.ERROR_CONNECT
     in HOST_LOOKUP_ERRORS -> WebViewClient.ERROR_HOST_LOOKUP
     in PROXY_ERRORS -> WebViewClient.ERROR_PROXY_AUTHENTICATION
-    in SSL_ERRORS, in CERTIFICATE_ERRORS -> WebViewClient.ERROR_FAILED_SSL_HANDSHAKE
+    in SSL_ERRORS -> WebViewClient.ERROR_FAILED_SSL_HANDSHAKE
     INVALID_URL -> WebViewClient.ERROR_BAD_URL
     DISALLOWED_URL_SCHEME, UNKNOWN_URL_SCHEME -> WebViewClient.ERROR_UNSUPPORTED_SCHEME
     TOO_MANY_REDIRECTS -> WebViewClient.ERROR_REDIRECT_LOOP
@@ -25,6 +26,18 @@ internal fun webViewErrorCode(netError: Int): Int = when (netError) {
     else -> WebViewClient.ERROR_UNKNOWN
 }
 
+/**
+ * The `SslError.SSL_*` problem of the certificate Chromium's network error [netError] is about, after the mapping of
+ * Android's web view (Chromium's `SslUtil`), or null for an error about none.
+ */
+internal fun certificateProblem(netError: Int): Int? = when (netError) {
+    CERT_COMMON_NAME_INVALID -> SslError.SSL_IDMISMATCH
+    CERT_DATE_INVALID -> SslError.SSL_DATE_INVALID
+    CERT_AUTHORITY_INVALID, CERT_KNOWN_INTERCEPTION_BLOCKED -> SslError.SSL_UNTRUSTED
+    in CERTIFICATE_ERRORS -> SslError.SSL_INVALID
+    else -> null
+}
+
 private const val IO_PENDING = -1
 private const val TIMED_OUT = -7
 private const val FILE_TOO_BIG = -8
@@ -32,6 +45,10 @@ private const val INSUFFICIENT_RESOURCES = -12
 private const val OUT_OF_MEMORY = -13
 private const val UPLOAD_FILE_CHANGED = -14
 private const val CONNECTION_TIMED_OUT = -118
+private const val CERT_COMMON_NAME_INVALID = -200
+private const val CERT_DATE_INVALID = -201
+private const val CERT_AUTHORITY_INVALID = -202
+private const val CERT_KNOWN_INTERCEPTION_BLOCKED = -217
 private const val INVALID_URL = -300
 private const val DISALLOWED_URL_SCHEME = -301
 private const val UNKNOWN_URL_SCHEME = -302

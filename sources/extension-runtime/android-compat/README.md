@@ -109,15 +109,17 @@ and limited to what extensions use:
   and `app.katari.extension.compat.webkit.WebViewPage` drives. It loads URLs with their headers and documents at a
   base URL, runs scripts and hands back their values, gives its pages the objects of `addJavascriptInterface` and
   passes their calls on, asks its client to answer requests, and tells its clients of loads, titles, errors, console
-  messages and its renderer's end, on the main looper's thread as Android does; a visual state callback comes once the
-  page has taken the calls before it, as the page is drawn only while a dialog shows it. Its settings' user agent,
-  scripts and images reach the page; the rest are kept and read back. Laying the view out gives its page the view's
-  size, and a dialog showing the page whole gives the view the page's. A view an extension forgets closes its page once
-  collected. What a page nobody sees can't do, such as history, zoom, find or printing, throws as the stub does, and
-  without the host's pages so does the constructor, which the host reports as Android's `WebView` missing. The current
-  web view package is Chromium at its own version, and there is none without the host's pages. The touch events an
-  extension dispatches to a web view reach its page as a touchscreen's input, through the DevTools protocol's, so the
-  page takes them for a person's; a stylus or mouse reaches it as a finger.
+  messages and its renderer's end, on the main looper's thread as Android does. A page whose certificate fails is
+  told of as such (`SslErrorHandler`, `android/net/http/SslError`), but can't be shown: `proceed` throws as the stub
+  does. A visual state callback comes once the page has taken the calls before it, as the page is drawn only while a
+  dialog shows it. Its settings' user agent, scripts and images reach the page; the rest are kept and read back.
+  Laying the view out gives its page the view's size, and a dialog showing the page whole gives the view the page's. A
+  view an extension forgets closes its page once collected. What a page nobody sees can't do, such as history, zoom,
+  find or printing, throws as the stub does, and without the host's pages so does the constructor, which the host
+  reports as Android's `WebView` missing. The current web view package is Chromium at its own version, and there is
+  none without the host's pages. The touch events an extension dispatches to a web view reach its page as a
+  touchscreen's input, through the DevTools protocol's, so the page takes them for a person's; a stylus or mouse
+  reaches it as a finger.
 - `android/view/InputEvent` and `MotionEvent`, with `MotionEvent`'s `PointerCoords` and `PointerProperties`: the events
   an extension builds with `obtain` to dispatch to its web view, their pointers, axes, actions and times, kept in Java
   fields where AOSP keeps them in a native event. Nothing on desktop reports motion. Events hold no history, so batches,
