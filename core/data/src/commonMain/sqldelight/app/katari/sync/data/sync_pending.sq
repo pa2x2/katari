@@ -56,6 +56,14 @@ AND reason NOT IN ('turned-off', 'removal', 'removal-asked')
 AND (reason NOT IN ('unreadable', 'failed') OR held_on IS NOT :appVersion)
 ORDER BY received_at, record_key;
 
+-- What waits for a record that isn't here, of the records in :recordGroup.
+waitingInGroup:
+SELECT P.record_key
+FROM sync_pending AS P
+JOIN sync_records AS R ON R.record_key = P.record_key
+WHERE R.record_group IS :recordGroup AND P.waits_for IS NOT NULL
+ORDER BY P.received_at, P.record_key;
+
 turnedOff:
 SELECT record_key, record, reason, waits_for, received_at, kind, held_on, pulled_since_resync
 FROM sync_pending

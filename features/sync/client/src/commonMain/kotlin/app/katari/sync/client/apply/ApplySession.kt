@@ -89,6 +89,7 @@ internal class ApplySession(
     override val isArriving get() = arrivals != null
     private val resolving = HashSet<String>()
     private val questions = QuestionDetection(this)
+    override val replacedEntries = ReplacedEntryEdits(this, parts)
     private val movedEdits = MovedRecordEdits(this, parts)
     private val afterRecords = LinkedHashMap<String, AfterRecords>()
     private val readHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
@@ -228,7 +229,8 @@ internal class ApplySession(
             }
             settle(kind, envelope.key, outcome, stored?.local_ref, record)
             if (outcome is ApplyOutcome.Applied && mergedPayload != null) {
-                ReplacedEntryEdits(this).carry(kind, envelope.key, mergedPayload)
+                val before = (local as? RecordState.Live)?.let { kind.decode(it.bytes) }
+                replacedEntries.carry(kind, envelope.key, mergedPayload, before)
             }
             movedEdits.carry(kind, local, incoming, merged)
         } catch (e: Exception) {
@@ -261,7 +263,7 @@ internal class ApplySession(
     }
 
     private suspend fun <P : Any> carry(kind: SyncedKind<P>, key: String, state: RecordState.Live) {
-        ReplacedEntryEdits(this).carry(kind, key, kind.decode(state.bytes))
+        replacedEntries.carry(kind, key, kind.decode(state.bytes))
     }
 
     override suspend fun reapply(key: String) {
@@ -449,7 +451,7 @@ internal class ApplySession(
             is RecordState.Live -> writeLive(kind, key, kind.decode(state.bytes))
             is RecordState.Deleted -> {
                 val last = state.tombstone.last.takeIf { it.isNotEmpty() }?.let(kind::decode)
-                if (last != null && ReplacedEntryEdits(this).movedAway(kind, last)) {
+                if (last != null && replacedEntries.movedAway(kind, last)) {
                     ApplyOutcome.Applied(null)
                 } else {
                     kind.applyDeletion(this, key, storedRef?.let(::LocalRef))
@@ -459,10 +461,7 @@ internal class ApplySession(
     }
 
     private suspend fun <P : Any> writeLive(kind: SyncedKind<P>, key: String, payload: P): ApplyOutcome =
-        if (ReplacedEntryEdits(
-                this,
-            ).movedAway(kind, payload)
-        ) {
+        if (replacedEntries.movedAway(kind, payload)) {
             ApplyOutcome.Applied(null)
         } else {
             kind.apply(this, key, payload)

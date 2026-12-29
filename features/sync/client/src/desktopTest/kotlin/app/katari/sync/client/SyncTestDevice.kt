@@ -19,6 +19,7 @@ import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.firstsync.FirstSync
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
+import app.katari.sync.client.kind.replacement.carry.ProfileMoveCarrying
 import app.katari.sync.client.localsource.row.LocalRowTriggers
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.ViewerSettingPreferences
@@ -132,6 +133,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     val incoming = IncomingRecords(writing)
     val pending = PendingChanges(handler)
     val removals = ArrivedRemovals(handler, writing)
+    val moves = ProfileMoveCarrying(handler, writing)
     val questions = Questions(handler, writing, removals)
     val held = HeldRecords(handler)
     val rollback = RollbackRows(driver, handler, profileDeletion)
@@ -164,6 +166,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         do {
             val drained = drain.drain()
         } while (drained > 0)
+        moves.carryMovesMadeHere()
     }
 
     override fun close() {

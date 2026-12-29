@@ -227,6 +227,7 @@ internal class SyncingTestDevice(
             deviceChoices,
             profileArrivals,
             choiceFollowing,
+            local.moves,
             directory,
             local.rollback,
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),

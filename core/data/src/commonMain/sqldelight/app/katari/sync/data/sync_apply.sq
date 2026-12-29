@@ -825,6 +825,37 @@ SET entry_id = :toEntryId,
     )
 WHERE entry_id = :fromEntryId;
 
+-- The activity of the chapters that stay behind, as the new entry has its own at their URLs (moveChapters).
+moveClashingChapterActivity {
+    UPDATE OR IGNORE activity_segments
+    SET chapter_id = (
+        SELECT NEW_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER._id = activity_segments.chapter_id
+    )
+    WHERE chapter_id IN (
+        SELECT OLD_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER.entry_id = :fromEntryId
+    );
+
+    UPDATE activity_completion_events
+    SET chapter_id = (
+        SELECT NEW_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER._id = activity_completion_events.chapter_id
+    )
+    WHERE chapter_id IN (
+        SELECT OLD_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER.entry_id = :fromEntryId
+    );
+}
+
 moveProgress:
 UPDATE OR IGNORE entry_progress_state
 SET entry_id = :toEntryId

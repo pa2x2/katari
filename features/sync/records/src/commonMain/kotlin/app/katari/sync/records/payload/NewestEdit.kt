@@ -16,19 +16,25 @@ import kotlinx.serialization.modules.SerializersModule
  * Every payload stores its timestamps as [HybridTimestamp]s, so walking the payload through its serializer finds them
  * all, however deeply they are nested, without each kind listing its fields again.
  */
-fun <P> newestEdit(serializer: KSerializer<P>, payload: P): HybridTimestamp? =
-    TimestampCollector().apply { encodeSerializableValue(serializer, payload) }.newest
-
-private class TimestampCollector : AbstractEncoder() {
+fun <P> newestEdit(serializer: KSerializer<P>, payload: P): HybridTimestamp? {
     var newest: HybridTimestamp? = null
-        private set
+    TimestampReader { if (newest.let { found -> found == null || it > found }) newest = it }
+        .encodeSerializableValue(serializer, payload)
+    return newest
+}
+
+/** When each edit [payload] holds was made, which tells one edit from any other; those never seen edited are left out. */
+fun <P> editsOf(serializer: KSerializer<P>, payload: P): Set<HybridTimestamp> = buildSet {
+    TimestampReader { if (it != Stamped.UNKNOWN_EDIT) add(it) }.encodeSerializableValue(serializer, payload)
+}
+
+private class TimestampReader(private val onTimestamp: (HybridTimestamp) -> Unit) : AbstractEncoder() {
 
     override val serializersModule: SerializersModule = EmptySerializersModule()
 
     override fun <T> encodeSerializableValue(serializer: SerializationStrategy<T>, value: T) {
         if (serializer.descriptor == TIMESTAMP) {
-            val timestamp = value as HybridTimestamp
-            if (newest.let { it == null || timestamp > it }) newest = timestamp
+            onTimestamp(value as HybridTimestamp)
         } else {
             super.encodeSerializableValue(serializer, value)
         }

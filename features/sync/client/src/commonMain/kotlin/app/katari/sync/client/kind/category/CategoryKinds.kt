@@ -144,7 +144,7 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
 
     private fun key(entryKey: String, categoryKey: String) = RecordKeys.derive(name, entryKey, categoryKey)
 
-    override fun removed(previous: CategoryMembershipPayload, stamps: FieldStamps) =
+    override fun withoutRow(previous: CategoryMembershipPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(3, true, previous.removed))
 
     override fun merge(local: CategoryMembershipPayload, incoming: CategoryMembershipPayload) =

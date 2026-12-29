@@ -245,7 +245,7 @@ class RestoreStamping(
             SyncedKind.Absence.TOMBSTONE ->
                 RecordState.Deleted(Tombstone(checkNotNull(stamps.latest), last = stored.payload))
             SyncedKind.Absence.REMOVED_FLAG ->
-                RecordState.Live(kind.encode(kind.removed(kind.decode(stored.payload), stamps), stored.payload))
+                RecordState.Live(kind.encode(kind.withoutRow(kind.decode(stored.payload), stamps), stored.payload))
             SyncedKind.Absence.KEEP -> return
         }
         session.restored(kind, key, localRef = null, removed)

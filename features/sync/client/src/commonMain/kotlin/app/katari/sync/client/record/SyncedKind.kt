@@ -125,6 +125,12 @@ abstract class SyncedKind<P : Any>(
      */
     internal open fun wholeOf(payload: P): RecordOfKind<*>? = null
 
+    /**
+     * Another record [payload] is as much a part of as of [wholeOf], such as where a replacement leads: it syncs only
+     * where both do, as one of them without the other leaves the entry in neither place.
+     */
+    internal open fun alsoPartOf(payload: P): RecordOfKind<*>? = null
+
     /** The data group whose switch this kind follows; null for one that always syncs, or follows something else. */
     internal open val dataGroup: DataGroup? = null
 
@@ -156,9 +162,11 @@ abstract class SyncedKind<P : Any>(
      */
     internal open val files: ((P) -> List<FileReference>)? = null
 
-    /** For [Absence.REMOVED_FLAG]: [previous] marked removed. */
-    internal open fun removed(previous: P, stamps: FieldStamps): P =
-        throw UnsupportedOperationException("$name records are not memberships")
+    /**
+     * [previous] once its row is gone, for a record that isn't deleted with it: marked removed for
+     * [Absence.REMOVED_FLAG], and for [Absence.KEEP] with what [stamps] tell of edits the row took with it.
+     */
+    internal open fun withoutRow(previous: P, stamps: FieldStamps): P = previous
 
     enum class Absence {
         /** Deleted, as a tombstone envelope. */

@@ -14,6 +14,7 @@ import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.file.transfer.FileUploads
 import app.katari.sync.client.firstsync.FirstSyncSteps
 import app.katari.sync.client.handoff.EntryHandOff
+import app.katari.sync.client.kind.replacement.carry.ProfileMoveCarrying
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
@@ -125,6 +126,7 @@ class SyncPass(
     private val deviceChoices: DeviceChoices,
     private val profileArrivals: ProfileArrivals,
     private val choices: ChoiceFollowing,
+    private val moves: ProfileMoveCarrying,
     private val devices: DeviceDirectory,
     private val rollback: RollbackRows,
     // Taken after the first run that synced: a listener may send messages, and sending needs the runs that need this
@@ -479,7 +481,8 @@ class SyncPass(
     /**
      * Goes on with profiles switched on that aren't all here ([ProfileArrivals]) and choices the records here don't
      * follow yet ([ChoiceFollowing]), turns the settings and files heard and
-     * the outbox into changes ready to send, and takes in what the account holds of local titles that got rows here
+     * the outbox into changes ready to send, with everything the titles moved to another profile had
+     * ([ProfileMoveCarrying]), and takes in what the account holds of local titles that got rows here
      * ([LocalTitleRows]), which only reads and writes the local database. Only a
      * ready device does: one still in its first sync keeps its edits in the outbox until its profiles are paired with
      * the account's, which can change the keys they are recorded under (D066).
@@ -490,6 +493,7 @@ class SyncPass(
         settings.flush()
         fileCapture.flush()
         drainAll()
+        moves.carryMovesMadeHere()
         localRows.settle()
     }
 

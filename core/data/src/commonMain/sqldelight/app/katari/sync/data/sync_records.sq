@@ -255,6 +255,19 @@ FROM sync_records
 WHERE record_group IS :recordGroup AND kind = :kind AND deleted = 0
 ORDER BY record_key;
 
+-- The live records in :recordGroup changed here since the server last had them, with its copy.
+unsentInGroup:
+SELECT kind, payload, base_payload
+FROM sync_records
+WHERE record_group IS :recordGroup AND deleted = 0 AND change_id IS NOT NULL;
+
+-- The moves of titles to another profile that hold the row they were read from, as a local ref, and sync.
+movesMadeHere:
+SELECT record_key, payload
+FROM sync_records
+WHERE kind = 'entry.replacement' AND deleted = 0 AND held_back = 0 AND local_ref LIKE '["move"%'
+ORDER BY rowid;
+
 -- Records stored before groups were kept here, a batch at a time for their groups to be filled in.
 ungrouped:
 SELECT record_key, kind, deleted, payload

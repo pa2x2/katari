@@ -78,7 +78,7 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
 
     override fun entryKeyOf(payload: MergeMemberPayload) = payload.memberKey
 
-    override fun removed(previous: MergeMemberPayload, stamps: FieldStamps) =
+    override fun withoutRow(previous: MergeMemberPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(4, true, previous.removed))
 
     /** [payload] with its place in the merge edited now, so it outweighs the removal it was kept from. */

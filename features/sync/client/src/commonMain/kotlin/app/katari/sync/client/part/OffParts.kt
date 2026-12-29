@@ -53,8 +53,10 @@ internal class OffParts(
             return true
         }
         if (choices.profilesOff.isEmpty() && !choices.askBeforeNewProfiles) return false
-        val profile = profileOf(kind, payload) ?: return false
-        return !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)
+        val other = kind.alsoPartOf(payload)?.let { entryKeyOf(it) }?.let { entry(it) }
+        return listOfNotNull(profileOf(kind, payload), other?.profileUuid).any { profile ->
+            !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)
+        }
     }
 
     /** [isOff] for a record as stored or received; a deletion by the payload it last had, which tells its parts. */

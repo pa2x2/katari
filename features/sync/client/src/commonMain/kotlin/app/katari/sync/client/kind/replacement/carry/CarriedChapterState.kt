@@ -47,7 +47,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
         val pairs = pairs(sources)
         if (carry.isMove) {
             pairs.matches.forEach { match ->
-                val source = match.source ?: return@forEach
+                val source = match.source?.takeIf { it.isRecorded } ?: return@forEach
                 write(
                     match.target,
                     carry.pick(source.read, match.target.read),
@@ -144,9 +144,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
      * position in the entry as a whole always moves, as migration copies it.
      */
     suspend fun progress(from: ProgressPayload) {
-        val locator = carry.after(from.locator)
-        val completed = carry.after(from.completed)
-        if (locator == null && completed == null) return
+        if (carry.after(from.locator) == null && carry.after(from.completed) == null) return
         val targets = if (from.chapterKey != null) {
             if (!carry.carries(EntryMigrationOption.CHILD_STATE)) return
             val sources = chapters(carry.from)
@@ -169,15 +167,15 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
                     contentKey = from.contentKey,
                     resourceKey = resourceKey,
                     chapterKey = chapterKey,
-                    locator = locator ?: base?.locator ?: from.locator.copy(at = Stamped.UNKNOWN_EDIT),
-                    completed = completed ?: base?.completed ?: from.completed.copy(at = Stamped.UNKNOWN_EDIT),
+                    locator = carry.pick(from.locator, base?.locator),
+                    completed = carry.pick(from.completed, base?.completed),
                 ),
             )
         }
     }
 
     /**
-     * Later history follows a move only. Every share of time read on the old chapter is carried as read on it
+     * History follows a move only. Every share of time read on the old chapter is carried as read on it
      * ([HistoryKind]), so it adds to the time read on the new chapter, a later share from the same device replaces the
      * one carried before, and carrying it again changes nothing. A migration moves history on the device that migrates
      * as its own time read, which already holds every other device's share as last merged, so carrying them again would
@@ -185,20 +183,19 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
      */
     suspend fun history(from: HistoryPayload) {
         if (!carry.isMove) return
-        val lastRead = carry.after(from.lastRead)
-        if (lastRead == null && from.timeRead.none { it.at > carry.at }) return
         val shares = from.timeRead.map { it.copy(from = it.from ?: from.chapterKey) }
         val sources = chapters(carry.from)
         val source = sources.firstOrNull { it.key == from.chapterKey } ?: return
         pairedTargets(sources, source).forEach { target ->
             record(target)
+            val key = RecordKeys.derive(HistoryKind.name, target.key)
             carry.writes.change(
                 HistoryKind,
-                RecordKeys.derive(HistoryKind.name, target.key),
+                key,
                 HistoryPayload(
                     entryKey = carry.to,
                     chapterKey = target.key,
-                    lastRead = lastRead ?: Stamped(null, Stamped.UNKNOWN_EDIT),
+                    lastRead = carry.pick(from.lastRead, carry.stored(HistoryKind, key)?.lastRead),
                     timeRead = shares,
                 ),
             )
@@ -211,14 +208,15 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
      */
     suspend fun subtitleTiming(from: SubtitleTimingPayload) {
         if (!carry.isMove) return
-        val timing = carry.after(from.timing) ?: return
         val sources = chapters(carry.from)
         val source = sources.firstOrNull { it.key == from.chapterKey } ?: return
         pairedTargets(sources, source).forEach { target ->
             record(target)
+            val key = RecordKeys.derive(SubtitleTimingKind.name, target.key)
+            val timing = carry.pick(from.timing, carry.stored(SubtitleTimingKind, key)?.timing)
             carry.writes.change(
                 SubtitleTimingKind,
-                RecordKeys.derive(SubtitleTimingKind.name, target.key),
+                key,
                 SubtitleTimingPayload(entryKey = carry.to, chapterKey = target.key, timing = timing),
             )
         }
@@ -269,6 +267,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             Chapter(
                 key = key,
                 row = row,
+                isRecorded = stored != null,
                 read = stored?.read ?: Stamped(false, Stamped.UNKNOWN_EDIT),
                 bookmark = stored?.bookmark ?: Stamped(false, Stamped.UNKNOWN_EDIT),
             )
@@ -280,6 +279,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
     private class Chapter(
         val key: String,
         row: ChaptersOfEntry,
+        val isRecorded: Boolean,
         val read: Stamped<Boolean>,
         val bookmark: Stamped<Boolean>,
     ) {

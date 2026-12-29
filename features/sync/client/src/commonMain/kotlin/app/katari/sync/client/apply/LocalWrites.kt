@@ -2,6 +2,7 @@ package app.katari.sync.client.apply
 
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
+import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
@@ -23,6 +24,9 @@ internal interface LocalWrites {
     val settings: SettingWrites
     val profileDeletion: LocalProfileDeletion
     val migrationRules: MigrationCarryRules
+
+    /** What was edited on entries that others replaced, which goes to those. */
+    val replacedEntries: ReplacedEntryEdits
 
     /** This device, as its account knows it. */
     val device: DeviceId

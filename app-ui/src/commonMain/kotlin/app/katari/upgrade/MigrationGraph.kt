@@ -7,6 +7,7 @@ import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.client.kind.category.MergedCategoryRepair
 import app.katari.sync.client.kind.merge.MergeRepair
+import app.katari.sync.client.kind.replacement.carry.ProfileMoveCarrying
 import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.preference.SyncPreferences
 import eu.kanade.domain.base.InstallationPreferences
@@ -56,6 +57,7 @@ interface MigrationGraph {
     val appPrivateDirectories: AppPrivateDirectories
     val mergeRepair: MergeRepair
     val mergedCategoryRepair: MergedCategoryRepair
+    val profileMoveCarrying: ProfileMoveCarrying
     val syncPreferences: SyncPreferences
     val profileArrivals: ProfileArrivals
 }

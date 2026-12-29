@@ -6,6 +6,7 @@ import app.katari.sync.client.kind.chapter.ChapterGroup
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.library
 import app.katari.sync.client.rows
+import app.katari.sync.protocol.record.SequencedRecord
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
@@ -302,7 +303,7 @@ class EntryReplacementTest {
         }
 
     @Test
-    fun `a profile move takes the entry's reading positions along to the entry in the other profile`(): Unit =
+    fun `a profile move takes the entry's past along, also for a device that joins later`(): Unit =
         runBlocking {
             val exchange = RecordExchange()
             SyncTestDevice(directory.resolve("a.db")).use { a ->
@@ -312,7 +313,7 @@ class EntryReplacementTest {
                     a.sql(
                         "INSERT INTO profiles(_id, uuid, name, color_seed, position) VALUES (2, 'work', 'Work', 1, 1)",
                         "INSERT INTO source_identities(local_key, id_scheme, external_id) VALUES (-2, 'aniyomi', 777)",
-                        "INSERT INTO entries(_id, source, url, title, favorite, type) VALUES (1, -2, '/show', 'Show', 1, 'anime')",
+                        "INSERT INTO entries(_id, profile_id, source, url, title, favorite, type) VALUES (1, 2, -2, '/show', 'Show', 1, 'anime')",
                         """
                         INSERT INTO chapters(_id, entry_id, url, name, chapter_number, read)
                         VALUES (10, 1, '/show/1', 'Episode 1', 1, 1), (11, 1, '/show/2', 'Episode 2', 2, 0)
@@ -321,17 +322,25 @@ class EntryReplacementTest {
                         INSERT INTO entry_progress_state(entry_id, chapter_id, resource_key, locator_kind, position)
                         VALUES (1, 10, '/show/1', 'time', 1300), (1, 11, '/show/2', 'time', 600)
                         """,
+                        "INSERT INTO history(entry_id, chapter_id, last_read, time_read) VALUES (1, 10, 5000, 60)",
+                        """
+                        INSERT INTO viewer_setting_overrides(entry_id, provider_id, setting_key, encoded_value, updated_at)
+                        VALUES (1, 'player', 'speed', '1.5', 0)
+                        """,
                     )
-                    exchange.settle(listOf(a, b))
+                    val sent = mutableListOf<SequencedRecord>()
+                    exchange.settle(listOf(a, b)) { records -> records.also { sent += it } }
 
-                    a.sql("UPDATE entries SET profile_id = 2 WHERE _id = 1")
-                    exchange.settle(listOf(a, b))
+                    a.sql("UPDATE entries SET profile_id = 1 WHERE _id = 1")
+                    exchange.settle(listOf(a, b)) { records -> records.also { sent += it } }
 
                     a.library() shouldBe b.library()
                     b.library() shouldContainAll listOf(
-                        """["entry","work","aniyomi",777,"/show","anime",1,0,null,"",0,0,0]""",
+                        """["entry","default","aniyomi",777,"/show","anime",1,0,null,"",0,0,0]""",
                         """["progress","/show","","/show/1",1300,0]""",
                         """["progress","/show","","/show/2",600,0]""",
+                        """["history","/show/1",5000,60]""",
+                        """["viewer setting","/show","player","speed","1.5"]""",
                     )
                     b.rows(
                         """
@@ -341,6 +350,14 @@ class EntryReplacementTest {
                         ORDER BY R.resource_key
                         """,
                     ) shouldBe listOf("""["/show","/show/1"]""", """["/show","/show/2"]""")
+
+                    a.sql("DELETE FROM profiles WHERE uuid = 'work'")
+                    exchange.settle(listOf(a, b)) { records -> records.also { sent += it } }
+                    SyncTestDevice(directory.resolve("c.db")).use { c ->
+                        c.startSync(deviceId = 3)
+                        exchange.deliver(c, sent.associateBy { it.record.key }.values.sortedBy { it.sequence })
+                        c.library() shouldBe a.library()
+                    }
                 }
             }
         }

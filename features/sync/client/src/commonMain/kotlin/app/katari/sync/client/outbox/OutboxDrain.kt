@@ -254,10 +254,12 @@ private suspend fun <P : Any> Database.storeAbsent(
     when (kind.absence) {
         SyncedKind.Absence.TOMBSTONE ->
             storeTombstone(key, kind, stored.payload, stamps.latest ?: Stamped.UNKNOWN_EDIT, replacedBy = null, parts)
-        SyncedKind.Absence.REMOVED_FLAG -> {
+        SyncedKind.Absence.REMOVED_FLAG, SyncedKind.Absence.KEEP -> {
             val previous = kind.decode(stored.payload)
-            val removed = kind.removed(previous, stamps)
-            if (removed == previous && stored.local_ref == null) return
+            // A row that went with its whole profile here says nothing about the record
+            kind.profileOf(previous)?.let { profilesQueries.getProfileByUuid(it).awaitAsOneOrNull() ?: return }
+            val removed = kind.withoutRow(previous, stamps)
+            if (removed == previous && (stored.local_ref == null || kind.absence == SyncedKind.Absence.KEEP)) return
             sync_recordsQueries.storeLocalChange(
                 recordKey = key,
                 kind = kind.name,
@@ -270,7 +272,6 @@ private suspend fun <P : Any> Database.storeAbsent(
             )
             if (parts.isOff(kind, removed)) sync_recordsQueries.holdBack(key)
         }
-        SyncedKind.Absence.KEEP -> Unit
     }
 }
 

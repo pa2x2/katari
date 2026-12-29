@@ -34,4 +34,5 @@ val migrations: List<Migration>
         SyncMenuChoicesMigration(),
         SwitchedProfilesMigration(),
         MergedCategoriesMigration(),
+        ProfileMovesMigration(),
     )
