@@ -57,7 +57,7 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
     override fun put(owner: FileOwner, source: File) {
         when (owner) {
             is FileOwner.CustomCover -> source.inputStream().use {
-                coverCache.replaceCustomCover(owner.entryId, it, temporarySuffix = "test")
+                coverCache.setCustomCoverToCache(owner.entryId, it)
             }
             is FileOwner.Font -> place(owner, fontFile(owner), source)
             is FileOwner.AddedSubtitle -> place(owner, subtitleFile(owner), source)
