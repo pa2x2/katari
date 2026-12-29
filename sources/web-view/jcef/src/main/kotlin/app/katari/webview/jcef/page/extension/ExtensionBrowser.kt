@@ -40,7 +40,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import logcat.LogPriority
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.cef.browser.CefBrowser
 import tachiyomi.core.common.util.system.logcat
 import java.util.Base64
@@ -120,9 +119,8 @@ internal class ExtensionBrowser(
     // Chromium adds the scheme an address lacks as `loadURL` takes it, but knows neither its headers nor its referrer
     // by the address without one
     private fun String.withScheme(): String {
-        val host = substringBefore('/')
-        if (host.isEmpty() || host.endsWith(':') || toHttpUrlOrNull() != null) return this
-        return "http://$this".takeIf { it.toHttpUrlOrNull() != null } ?: this
+        val address = trim()
+        return if (address.startsWith('/') || SCHEME.containsMatchIn(address)) this else "http://$address"
     }
 
     override fun loadContent(baseUrl: String?, content: String, mimeType: String, encoding: String) {
@@ -414,6 +412,9 @@ internal class ExtensionBrowser(
     private companion object {
         val SETUP_TIMEOUT = 5.seconds
         val COOKIES_TIMEOUT = 2.seconds
+
+        // Digits after the colon are a port, as in `localhost:8080`
+        val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(?!\\d)")
 
         // What Android's web view hands a script's callback when the script has no value
         const val NO_VALUE = "null"
