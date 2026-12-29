@@ -299,8 +299,8 @@ internal class ExtensionClient(
         return ExtensionPageRequest(url, method ?: GET, headers(), isMainFrame)
     }
 
-    // Chromium keeps the referrer apart from the headers. Android's web view puts it back among those of a request it asks
-    // its client to answer, though not of a load it asks about
+    // Chromium keeps the referrer apart from the headers. Android's web view puts it back among those of a request it
+    // asks its client to answer, though not of a load it asks about
     private fun CefRequest.toResourceRequest(isMainFrame: Boolean): ExtensionPageRequest {
         val referrer = referrerURL.orEmpty()
         val headers = if (referrer.isEmpty()) headers() else headers() + (REFERER to referrer)

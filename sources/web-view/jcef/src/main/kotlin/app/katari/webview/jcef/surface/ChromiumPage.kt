@@ -7,14 +7,17 @@ import app.katari.webview.engine.cookie.ChromiumCookieMirror
 import app.katari.webview.engine.data.SiteOrigins
 import app.katari.webview.jcef.runtime.JcefRuntime
 import app.katari.webview.jcef.runtime.JcefStartException
+import app.katari.webview.jcef.runtime.whileServerRuns
 import eu.kanade.tachiyomi.ui.webview.browser.BrowserEvents
 import eu.kanade.tachiyomi.ui.webview.browser.BrowserLoading
 import eu.kanade.tachiyomi.ui.webview.browser.BrowserPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
+import org.cef.CefApp
 import org.cef.CefBrowserSettings
 import org.cef.CefClient
 import org.cef.browser.CefBrowser
@@ -107,7 +110,8 @@ internal class ChromiumPage(
     /** Loads [url] in place of the page shown, or of the first page where the browser hasn't loaded that yet. */
     fun load(url: String) {
         firstUrl = url
-        if (loadedFirstUrl) browser?.loadURL(url)
+        if (!loadedFirstUrl) return
+        val _ = whileServerRuns { browser?.loadURL(url) }
     }
 
     /** A page this one opened in a new window, with the same site headers and user agent. */
@@ -173,7 +177,14 @@ internal class ChromiumPage(
             events.onRenderProcessGone(crashed = true)
             return
         }
-        val client = chromium.app.createClient().also { PageClient(this).attachTo(it) }
+        if (chromium.show { show(chromium.app) }) {
+            logcat(LogPriority.ERROR) { "The web view's page ended with Chromium" }
+            events.onRenderProcessGone(crashed = true)
+        }
+    }
+
+    private suspend fun show(app: CefApp) {
+        val client = app.createClient().also { PageClient(this).attachTo(it) }
         // A blank page first, which gives the browser a page for the user agent to be set on before the first load
         val browser = client.createBrowser(
             BLANK_PAGE,
@@ -187,16 +198,14 @@ internal class ChromiumPage(
         this.client = client
         this.browser = browser
         browser.createImmediately()
-        // The browser goes with Chromium's server, which then tells JCEF nothing of it
-        chromium.awaitLost()
-        logcat(LogPriority.ERROR) { "The web view's page ended with Chromium" }
-        events.onRenderProcessGone(crashed = true)
+        awaitCancellation()
     }
 
     /** Chromium has created the browser. */
     suspend fun onCreated(browser: CefBrowser) {
         if (browser !== this.browser) return
-        val devTools = PageDevTools(browser).also { devTools = it }
+        val devTools = whileServerRuns { PageDevTools(browser) } ?: return
+        this.devTools = devTools
         withTimeoutOrNull(SETUP_TIMEOUT) { devTools.setUserAgent(userAgent, runtime.chromiumVersion) }
             ?: logcat(LogPriority.WARN) { "The page's user agent wasn't set in time" }
         if (withTimeoutOrNull(SETUP_TIMEOUT) { devTools.addDocumentScript(windows.documentScript) } != true) {
@@ -205,7 +214,7 @@ internal class ChromiumPage(
         if (this.browser !== browser) return
         browser.setFocus(focused)
         browser.wasResized(frame.size.width, frame.size.height)
-        browser.loadURL(firstUrl)
+        val _ = whileServerRuns { browser.loadURL(firstUrl) }
         loadedFirstUrl = true
     }
 

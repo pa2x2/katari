@@ -1,6 +1,7 @@
 package app.katari.webview.jcef.devtools
 
 import app.katari.webview.engine.devtools.DevToolsSession
+import app.katari.webview.jcef.runtime.whileServerRuns
 import com.jetbrains.cef.remote.browser.RemoteBrowser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
@@ -77,7 +78,7 @@ internal class JcefDevToolsSession(browser: CefBrowser) : DevToolsSession {
         isClosed = true
         listeners.clear()
         // JCEF gives none for a browser that is closing
-        registration?.dispose()
+        val _ = whileServerRuns { registration?.dispose() }
         calls.forEach(::endUnanswered)
     }
 

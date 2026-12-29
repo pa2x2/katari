@@ -28,12 +28,10 @@ import app.katari.webview.jcef.page.UnpaintedView
 import app.katari.webview.jcef.runtime.JcefRuntime
 import app.katari.webview.jcef.runtime.JcefStartException
 import app.katari.webview.jcef.runtime.RunningChromium
-import app.katari.webview.jcef.runtime.whileServerRuns
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -252,7 +250,11 @@ internal class ExtensionBrowser(
         logcat(LogPriority.INFO) { "Opening an extension page" }
         val clock = TimeSource.Monotonic.markNow()
         try {
-            coroutineScope { show(chromium, first, pageScope = this) }
+            if (chromium.show { show(chromium, first, pageScope = this) }) {
+                logcat(LogPriority.ERROR) { "An extension page ended with Chromium" }
+                if (isOpen) events.onPageGone(crashed = true)
+                close()
+            }
         } finally {
             logcat(LogPriority.INFO) { "Closed an extension page after ${clock.elapsedNow().inWholeMilliseconds} ms" }
         }
@@ -298,13 +300,6 @@ internal class ExtensionBrowser(
                 targets.watch()
                 page.applySettings()
             } ?: logcat(LogPriority.WARN) { "An extension page wasn't set up in time" }
-            pageScope.launch {
-                // The browser goes with Chromium's server, which then tells JCEF nothing of it
-                chromium.awaitLost()
-                logcat(LogPriority.ERROR) { "An extension page ended with Chromium" }
-                if (isOpen) events.onPageGone(crashed = true)
-                close()
-            }
             pageScope.launch {
                 // Its own `window.close()`, which JCEF lets no app refuse; Android's web view leaves it to the app
                 ended.await()
@@ -376,10 +371,8 @@ internal class ExtensionBrowser(
          */
         suspend fun load(url: String) {
             val _ = devTools.call("Browser.getVersion")
-            val _ = whileServerRuns {
-                browser.loadURL(url)
-                browser.isLoading
-            }
+            browser.loadURL(url)
+            val _ = browser.isLoading
         }
 
         /** As [load], as if a link on [referrer] led to [url]; later calls don't wait for the page's answer. */
@@ -413,8 +406,8 @@ internal class ExtensionBrowser(
         val SETUP_TIMEOUT = 5.seconds
         val COOKIES_TIMEOUT = 2.seconds
 
-        // Digits after the colon are a port, as in `localhost:8080`
-        val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(?!\\d)")
+        // Digits after the colon are a port, as in `localhost:8080`, but in `http:127.0.0.1`
+        val SCHEME = Regex("^(https?:|[a-z][a-z0-9+.-]*:(?!\\d))", RegexOption.IGNORE_CASE)
 
         // What Android's web view hands a script's callback when the script has no value
         const val NO_VALUE = "null"
