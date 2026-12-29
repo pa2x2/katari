@@ -13,7 +13,7 @@ val HttpUrl.isPrivateInTransit: Boolean
 
 /** Whether the server runs on this device, so it answers without any network. */
 val HttpUrl.isOnThisDevice: Boolean
-    get() = host == "localhost" || literalAddress(host)?.isLoopbackAddress == true
+    get() = host == "localhost" || host.endsWith(".localhost") || literalAddress(host)?.isLoopbackAddress == true
 
 /**
  * Hosts a home network names or addresses: private, loopback, link-local and unique local addresses, and the names

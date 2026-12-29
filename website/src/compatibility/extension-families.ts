@@ -8,7 +8,10 @@ export interface ExtensionFamily {
   id: string;
   name: string;
   library: string;
-  /** `major.minor`, or `major` for libraries numbered that way, with consecutive ones as a range (`5.0–5.2`). */
+  /**
+   * `major.minor`, or `major` for libraries numbered that way, with consecutive ones as a range (`5.0–5.2`). One that is
+   * only out as a pre-release says so (`18-rc1`, `1.7 (pre-release)`).
+   */
   versions: string[];
 }
 
@@ -26,7 +29,7 @@ export function versionList(family: ExtensionFamily): string {
   return versions.length > 1 ? `${versions.slice(0, -1).join(", ")} or ${versions.at(-1)}` : versions[0]!;
 }
 
-/** One version, even when the family's last entry is a range. */
+/** One version's number, even when the family's last entry is a range or a pre-release. */
 export function newestVersion(family: ExtensionFamily): string {
-  return family.versions.at(-1)!.split("–").at(-1)!;
+  return family.versions.at(-1)!.split("–").at(-1)!.match(/^[\d.]+/)![0];
 }

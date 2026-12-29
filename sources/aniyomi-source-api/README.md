@@ -10,8 +10,8 @@ same for Mihon and Tachiyomi manga extensions.
 
 ## One surface for every library version
 
-Aniyomi extensions are built against Aniyomi's extensions-lib 14, 16 or 17, or against Komikku's fork of it, which
-Yūzōnō's catalogue uses. The library version an extension declares doesn't say which classes it calls: Yūzōnō's
+Aniyomi extensions are built against Aniyomi's extensions-lib 14, 16, 17 or 18, or against Komikku's fork of it, which
+Yūzōnō's catalogue used before it got stubs of its own. The library version an extension declares doesn't say which classes it calls: Yūzōnō's
 "lib 14" extensions call lib 16 classes such as `Hoster`. So this module holds the union of all of them:
 
 - members a newer library dropped or replaced stay, with a default where the older library had none;

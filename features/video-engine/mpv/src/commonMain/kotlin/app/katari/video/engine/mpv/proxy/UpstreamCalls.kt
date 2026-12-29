@@ -53,8 +53,8 @@ internal class UpstreamCalls(private val client: OkHttpClient) : Closeable {
     /**
      * Runs [use] on the response to [request] for mpv, asking again after network failures and [asksAgainLater]
      * statuses for as long as [mpvWaits] says mpv still waits for it, which it has since [mpvWaitsSinceNanos]. Once
-     * there is no time left to answer mpv, [unanswered] gets the last failure instead. Returns null without calling
-     * either once mpv stopped waiting or the proxy closed.
+     * there is no time left to answer mpv, or to ask an extension that keeps failing, [unanswered] gets the last failure
+     * instead. Returns null without calling either once mpv stopped waiting or the proxy closed.
      */
     fun <T : Any> answerMpv(
         request: Request,
@@ -75,7 +75,11 @@ internal class UpstreamCalls(private val client: OkHttpClient) : Closeable {
             if (closed || !mpvWaits()) return null
             retries++
             val delayNanos = minOf(retries * RETRY_DELAY_STEP_NANOS, MAX_RETRY_DELAY_NANOS)
-            if (System.nanoTime() + delayNanos >= deadlineNanos) return unanswered(failure)
+            val retriesUntilNanos = when (failure) {
+                is UpstreamFailure.Extension -> mpvWaitsSinceNanos + EXTENSION_RETRIES_NANOS
+                else -> deadlineNanos
+            }
+            if (System.nanoTime() + delayNanos >= retriesUntilNanos) return unanswered(failure)
             logcat(LogPriority.INFO) {
                 "mpv stream proxy: asking again in ${TimeUnit.NANOSECONDS.toSeconds(delayNanos)} s: $failure"
             }
@@ -142,7 +146,7 @@ internal class UpstreamCalls(private val client: OkHttpClient) : Closeable {
     private fun noAnswerInTime() = SocketTimeoutException("The host didn't answer in time for mpv")
 
     private fun networkFailure(call: Call, cause: IOException) =
-        NoAnswer(UpstreamFailure.Network(call.request().url.toString(), cause))
+        NoAnswer(UpstreamFailure.of(call.request().url.toString(), cause))
 
     // Statuses a host answers when it can't serve the request now but may in a moment: a timeout, a rate limit, and
     // its own or its origin's failure, which CDNs report as 5xx (Cloudflare's 520–526). 501 says it never will.
@@ -164,6 +168,10 @@ internal class UpstreamCalls(private val client: OkHttpClient) : Closeable {
     private companion object {
         // Time left for the answer to reach mpv.
         val ANSWER_DEADLINE_NANOS = TimeUnit.SECONDS.toNanos(MPV_NETWORK_TIMEOUT_SECONDS - 10L)
+
+        // Such a failure is as likely the host's refusal of an expired link, which asking again doesn't change, so the
+        // player gets to ask the extension for a new link before what is buffered runs out.
+        val EXTENSION_RETRIES_NANOS = TimeUnit.SECONDS.toNanos(10)
 
         // The first retry waits long enough for OkHttp to have given up on an HTTP/2 connection that no longer
         // answers its ping, which it otherwise hands the retry again.

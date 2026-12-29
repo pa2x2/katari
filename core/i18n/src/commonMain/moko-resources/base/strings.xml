@@ -1447,6 +1447,7 @@
     <string name="ext_unsupported_sdk_message">%1$s was built with %2$s %3$s. This version of Katari loads %4$s built with %5$s.</string>
     <string name="ext_unsupported_sdk_update_extension">Update the extension from its store.</string>
     <string name="ext_unsupported_sdk_update_app">A newer version of Katari may load it.</string>
+    <string name="ext_library_pre_release">pre-release</string>
     <string name="ext_compatibility">Extension compatibility</string>
     <string name="ext_compatibility_action">Compatibility</string>
     <string name="ext_compatibility_built_with">Built with</string>

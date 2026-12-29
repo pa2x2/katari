@@ -27,6 +27,7 @@ sealed interface VideoPlayerRole {
 
 /** [client] as a player in this role sends its stream's requests through. */
 fun VideoPlayerRole.client(client: OkHttpClient): OkHttpClient = when (this) {
-    is VideoPlayerRole.Watched -> client.newBuilder().addInterceptor(requests).build()
+    // First, as an interceptor of the client may answer a request itself
+    is VideoPlayerRole.Watched -> client.newBuilder().apply { interceptors().add(0, requests) }.build()
     VideoPlayerRole.SeekPreview, VideoPlayerRole.Feed, VideoPlayerRole.Music -> client
 }
