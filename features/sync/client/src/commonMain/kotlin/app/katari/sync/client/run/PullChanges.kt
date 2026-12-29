@@ -6,6 +6,7 @@ import app.katari.sync.client.connection.DeviceNaming
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.handoff.EntryHandOff
+import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.server.Refusal
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
@@ -70,6 +71,9 @@ class PullChanges(
                 next =
                     pages.fetch(this, after = page.nextCursor, afterChain = page.nextChain, syncedUpTo = applied)
             }
+            if (state.stage == SyncStage.DOWNLOADING && page.handsOutKinds && page.hasMore && applied == 0L) {
+                takeLibrary(client)
+            }
             // Before applying, so the records name their devices as soon as they show
             devices.learn(page.records, device, client)
             val _ = handOff.watching(client, device, page.records) { val _ = incoming.apply(page) }
@@ -78,6 +82,19 @@ class PullChanges(
             if (!page.hasMore) return@coroutineScope
             if (!early) next = pages.fetch(this, after = page.nextCursor, afterChain = page.nextChain)
         }
+    }
+
+    /**
+     * Takes the account's titles and their categories ahead of the rest of a first download, which goes through every
+     * chapter in the order they were last changed: minutes in which the library would fill one title at a time.
+     */
+    private suspend fun takeLibrary(client: SyncServerClient) {
+        var after = 0L
+        do {
+            val page = client.kinds(SyncKinds.library, after)
+            incoming.applyAhead(page.records)
+            after = page.records.lastOrNull()?.sequence ?: after
+        } while (page.hasMore)
     }
 
     private class Pages(private val client: SyncServerClient, private val request: PullRequest) {

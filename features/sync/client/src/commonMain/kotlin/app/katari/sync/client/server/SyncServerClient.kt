@@ -30,6 +30,8 @@ import app.katari.sync.protocol.message.SendMessageRequest
 import app.katari.sync.protocol.message.SendMessageResponse
 import app.katari.sync.protocol.pull.GroupRecords
 import app.katari.sync.protocol.pull.GroupRequest
+import app.katari.sync.protocol.pull.KindsPage
+import app.katari.sync.protocol.pull.KindsRequest
 import app.katari.sync.protocol.pull.PullPage
 import app.katari.sync.protocol.pull.PullRequest
 import app.katari.sync.protocol.push.PushRequest
@@ -154,6 +156,9 @@ class SyncServerClient internal constructor(
 
     suspend fun group(group: String, after: Long = 0): GroupRecords =
         call(post(SyncHttp.GROUP, GroupRequest(group, after)), transports.pages)
+
+    suspend fun kinds(kinds: List<String>, after: Long): KindsPage =
+        call(post(SyncHttp.KINDS, KindsRequest(kinds, after)), transports.pages)
 
     suspend fun snapshot(): SnapshotInfo = call(get(SyncHttp.SNAPSHOT))
 

@@ -51,11 +51,23 @@ import app.katari.sync.client.kind.subtitletiming.SubtitleTimingKind
 import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.record.SyncedKind
 
-/** Every kind of record this app version syncs, each after the kinds its records refer to. */
 object SyncKinds {
+    /**
+     * Every kind of record this app version syncs, each after the kinds its records refer to. A device's first upload
+     * goes in this order, and so do the first downloads of the devices after it: what a title needs before its chapters
+     * comes before them, as chapters are nearly all there is.
+     */
     val all: List<SyncedKind<*>> = listOf(
         ProfileKind,
         EntryKind,
+        CategoryKind,
+        CategoryMembershipKind,
+        CategoryUpdateRulesKind,
+        EntryUpdateModeKind,
+        EntryNewChapterModeKind,
+        ExcludedScanlatorKind,
+        EntryLanguageChoiceKind,
+        ViewerSettingKind,
         ChapterKind,
         ProgressKind,
         SubtitleTimingKind,
@@ -67,14 +79,6 @@ object SyncKinds {
         StatisticsEpochKind,
         YearRecapOpenedKind,
         LibraryUpdateKind,
-        CategoryKind,
-        CategoryMembershipKind,
-        CategoryUpdateRulesKind,
-        EntryUpdateModeKind,
-        EntryNewChapterModeKind,
-        ExcludedScanlatorKind,
-        EntryLanguageChoiceKind,
-        ViewerSettingKind,
         DownloadPreferencesKind,
         TranslationLanguagesKind,
         IntroTimesPickKind,
@@ -104,6 +108,10 @@ object SyncKinds {
         LocalHoldingKind,
         LocalLibraryRequestKind,
     )
+
+    /** The kinds that make up the library as it is listed, which a first download takes before the rest. */
+    val library: List<String> =
+        listOf(ProfileKind, EntryKind, CategoryKind, CategoryMembershipKind, MergeMemberKind).map { it.name }
 
     private val byName = all.associateBy { it.name }
     private val ranks = all.withIndex().associate { (rank, kind) -> kind.name to rank }

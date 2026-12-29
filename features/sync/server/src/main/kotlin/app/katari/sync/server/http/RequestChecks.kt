@@ -10,6 +10,7 @@ import app.katari.sync.protocol.message.FetchMessagesRequest
 import app.katari.sync.protocol.message.MessageLimits
 import app.katari.sync.protocol.message.SendMessageRequest
 import app.katari.sync.protocol.pull.GroupRequest
+import app.katari.sync.protocol.pull.KindsRequest
 import app.katari.sync.protocol.pull.PullRequest
 import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.record.RecordEnvelope
@@ -22,6 +23,7 @@ import io.ktor.server.plugins.BadRequestException
 internal object RequestChecks {
     private const val MAX_KEY_LENGTH = 512
     private const val MAX_KIND_LENGTH = 128
+    private const val MAX_KINDS = 100
     private const val MAX_CHANGE_ID_LENGTH = 128
     private const val MAX_CODE_LENGTH = 64
     private val sha256Hex = Regex("[0-9a-f]{64}")
@@ -59,6 +61,12 @@ internal object RequestChecks {
 
     fun check(request: GroupRequest) {
         require(request.group.length in 1..MAX_KEY_LENGTH) { "Group length" }
+        require(request.after >= 0) { "Negative position" }
+    }
+
+    fun check(request: KindsRequest) {
+        require(request.kinds.size in 1..MAX_KINDS) { "Number of kinds" }
+        request.kinds.forEach { require(it.length in 1..MAX_KIND_LENGTH) { "Kind length" } }
         require(request.after >= 0) { "Negative position" }
     }
 
