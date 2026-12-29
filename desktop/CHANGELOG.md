@@ -37,6 +37,7 @@
 
 - **App:** An update that fails because the disk is full says so, instead of telling you to move Katari.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
+- **Browse:** Source languages you chose are no longer reset when you add your first extension store.
 - **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
 - **Updates:** A chapter or episode that was due to open while Katari was closed is checked for at the next start.
 - **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
