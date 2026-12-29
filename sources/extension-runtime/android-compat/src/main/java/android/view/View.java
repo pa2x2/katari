@@ -1182,6 +1182,10 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     private int mImportantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_DEFAULT;
 
+    private int mMinWidth;
+
+    private int mMinHeight;
+
     private float mTranslationX;
 
     private float mTranslationY;
@@ -1508,17 +1512,6 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setOnCreateContextMenuListener(OnCreateContextMenuListener l) {
-        throw new RuntimeException("Stub!");
-    }
-
-    public void addFrameMetricsListener(Window window,
-            Window.OnFrameMetricsAvailableListener listener,
-            Handler handler) {
-        throw new RuntimeException("Stub!");
-    }
-
-    public void removeFrameMetricsListener(
-            Window.OnFrameMetricsAvailableListener listener) {
         throw new RuntimeException("Stub!");
     }
 
@@ -2436,7 +2429,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setVisibility(@Visibility int visibility) {
+        int previous = getVisibility();
         setFlags(visibility, VISIBILITY_MASK);
+        if (previous != visibility && (previous == GONE || visibility == GONE)) {
+            requestLayout();
+        }
     }
 
     @ViewDebug.ExportedProperty
@@ -2508,7 +2505,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     })
     @ResolvedLayoutDir
     public int getLayoutDirection() {
-        throw new RuntimeException("Stub!");
+        return LAYOUT_DIRECTION_LTR;
     }
 
     @ViewDebug.ExportedProperty(category = "layout")
@@ -3286,12 +3283,12 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "layout")
     public final int getWidth() {
-        throw new RuntimeException("Stub!");
+        return mRight - mLeft;
     }
 
     @ViewDebug.ExportedProperty(category = "layout")
     public final int getHeight() {
-        throw new RuntimeException("Stub!");
+        return mBottom - mTop;
     }
 
     public void getDrawingRect(Rect outRect) {
@@ -3299,23 +3296,25 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public final int getMeasuredWidth() {
-        throw new RuntimeException("Stub!");
+        return mMeasuredWidth & MEASURED_SIZE_MASK;
     }
 
     public final int getMeasuredWidthAndState() {
-        throw new RuntimeException("Stub!");
+        return mMeasuredWidth;
     }
 
     public final int getMeasuredHeight() {
-        throw new RuntimeException("Stub!");
+        return mMeasuredHeight & MEASURED_SIZE_MASK;
     }
 
     public final int getMeasuredHeightAndState() {
-        throw new RuntimeException("Stub!");
+        return mMeasuredHeight;
     }
 
     public final int getMeasuredState() {
-        throw new RuntimeException("Stub!");
+        return (mMeasuredWidth & MEASURED_STATE_MASK)
+                | ((mMeasuredHeight >> MEASURED_HEIGHT_STATE_SHIFT)
+                        & (MEASURED_STATE_MASK >> MEASURED_HEIGHT_STATE_SHIFT));
     }
 
     public Matrix getMatrix() {
@@ -3463,7 +3462,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.CapturedViewProperty
     public final int getTop() {
-        throw new RuntimeException("Stub!");
+        return mTop;
     }
 
     public final void setTop(int top) {
@@ -3472,7 +3471,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.CapturedViewProperty
     public final int getBottom() {
-        throw new RuntimeException("Stub!");
+        return mBottom;
     }
 
     public boolean isDirty() {
@@ -3485,7 +3484,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.CapturedViewProperty
     public final int getLeft() {
-        throw new RuntimeException("Stub!");
+        return mLeft;
     }
 
     public final void setLeft(int left) {
@@ -3494,7 +3493,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.CapturedViewProperty
     public final int getRight() {
-        throw new RuntimeException("Stub!");
+        return mRight;
     }
 
     public final void setRight(int right) {
@@ -3503,20 +3502,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "drawing")
     public float getX() {
-        throw new RuntimeException("Stub!");
+        return mLeft + getTranslationX();
     }
 
     public void setX(float x) {
-        throw new RuntimeException("Stub!");
+        setTranslationX(x - mLeft);
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
     public float getY() {
-        throw new RuntimeException("Stub!");
+        return mTop + getTranslationY();
     }
 
     public void setY(float y) {
-        throw new RuntimeException("Stub!");
+        setTranslationY(y - mTop);
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
@@ -3704,20 +3703,16 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @Deprecated
     public void invalidate(Rect dirty) {
-        throw new RuntimeException("Stub!");
     }
 
     @Deprecated
     public void invalidate(int l, int t, int r, int b) {
-        throw new RuntimeException("Stub!");
     }
 
     public void invalidate() {
-        throw new RuntimeException("Stub!");
     }
 
     public void invalidate(boolean invalidateCache) {
-        throw new RuntimeException("Stub!");
     }
 
     void invalidateInternal(int l, int t, int r, int b, boolean invalidateCache,
@@ -4363,14 +4358,29 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @SuppressWarnings({"unchecked"})
     public void layout(int l, int t, int r, int b) {
-        throw new RuntimeException("Stub!");
+        // AOSP skips children whose frame and layout request are unchanged only to save time
+        boolean changed = setFrame(l, t, r, b);
+        onLayout(changed, l, t, r, b);
+        mPrivateFlags &= ~PFLAG_FORCE_LAYOUT;
     }
 
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
     }
 
     protected boolean setFrame(int left, int top, int right, int bottom) {
-        throw new RuntimeException("Stub!");
+        if (mLeft == left && mTop == top && mRight == right && mBottom == bottom) {
+            return false;
+        }
+        int oldWidth = getWidth();
+        int oldHeight = getHeight();
+        mLeft = left;
+        mTop = top;
+        mRight = right;
+        mBottom = bottom;
+        if (getWidth() != oldWidth || getHeight() != oldHeight) {
+            onSizeChanged(getWidth(), getHeight(), oldWidth, oldHeight);
+        }
+        return true;
     }
 
     public final void setLeftTopRightBottom(int left, int top, int right, int bottom) {
@@ -4854,55 +4864,79 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public final void measure(int widthMeasureSpec, int heightMeasureSpec) {
-        throw new RuntimeException("Stub!");
+        mPrivateFlags &= ~PFLAG_MEASURED_DIMENSION_SET;
+        onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if ((mPrivateFlags & PFLAG_MEASURED_DIMENSION_SET) == 0) {
+            throw new IllegalStateException("View with id " + getId() + ": " + getClass().getName()
+                    + "#onMeasure() did not set the measured dimension by calling setMeasuredDimension()");
+        }
     }
 
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        throw new RuntimeException("Stub!");
+        setMeasuredDimension(getDefaultSize(getSuggestedMinimumWidth(), widthMeasureSpec),
+                getDefaultSize(getSuggestedMinimumHeight(), heightMeasureSpec));
     }
 
     protected final void setMeasuredDimension(int measuredWidth, int measuredHeight) {
-        throw new RuntimeException("Stub!");
+        mMeasuredWidth = measuredWidth;
+        mMeasuredHeight = measuredHeight;
+        mPrivateFlags |= PFLAG_MEASURED_DIMENSION_SET;
     }
 
     public static int combineMeasuredStates(int curState, int newState) {
-        throw new RuntimeException("Stub!");
+        return curState | newState;
     }
 
     public static int resolveSize(int size, int measureSpec) {
-        throw new RuntimeException("Stub!");
+        return resolveSizeAndState(size, measureSpec, 0) & MEASURED_SIZE_MASK;
     }
 
     public static int resolveSizeAndState(int size, int measureSpec, int childMeasuredState) {
-        throw new RuntimeException("Stub!");
+        final int specMode = MeasureSpec.getMode(measureSpec);
+        final int specSize = MeasureSpec.getSize(measureSpec);
+        final int result;
+        switch (specMode) {
+            case MeasureSpec.AT_MOST:
+                result = specSize < size ? specSize | MEASURED_STATE_TOO_SMALL : size;
+                break;
+            case MeasureSpec.EXACTLY:
+                result = specSize;
+                break;
+            case MeasureSpec.UNSPECIFIED:
+            default:
+                result = size;
+        }
+        return result | (childMeasuredState & MEASURED_STATE_MASK);
     }
 
     public static int getDefaultSize(int size, int measureSpec) {
-        throw new RuntimeException("Stub!");
+        return MeasureSpec.getMode(measureSpec) == MeasureSpec.UNSPECIFIED ? size : MeasureSpec.getSize(measureSpec);
     }
 
     protected int getSuggestedMinimumHeight() {
-        throw new RuntimeException("Stub!");
+        return mMinHeight;
     }
 
     protected int getSuggestedMinimumWidth() {
-        throw new RuntimeException("Stub!");
+        return mMinWidth;
     }
 
     public int getMinimumHeight() {
-        throw new RuntimeException("Stub!");
+        return mMinHeight;
     }
 
     public void setMinimumHeight(int minHeight) {
-        throw new RuntimeException("Stub!");
+        mMinHeight = minHeight;
+        requestLayout();
     }
 
     public int getMinimumWidth() {
-        throw new RuntimeException("Stub!");
+        return mMinWidth;
     }
 
     public void setMinimumWidth(int minWidth) {
-        throw new RuntimeException("Stub!");
+        mMinWidth = minWidth;
+        requestLayout();
     }
 
     public Animation getAnimation() {
@@ -5321,6 +5355,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     public static class MeasureSpec {
         private static final int MODE_SHIFT = 30;
+        private static final int MODE_MASK = 0x3 << MODE_SHIFT;
 
         /** @hide */
         @Retention(RetentionPolicy.SOURCE)
@@ -5334,7 +5369,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
         public static int makeMeasureSpec(@IntRange(from = 0, to = (1 << MeasureSpec.MODE_SHIFT) - 1) int size,
                                           @MeasureSpecMode int mode) {
-            throw new RuntimeException("Stub!");
+            return (size & ~MODE_MASK) | (mode & MODE_MASK);
         }
 
         public static int makeSafeMeasureSpec(int size, int mode) {
@@ -5343,11 +5378,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
         @MeasureSpecMode
         public static int getMode(int measureSpec) {
-            throw new RuntimeException("Stub!");
+            return measureSpec & MODE_MASK;
         }
 
         public static int getSize(int measureSpec) {
-            throw new RuntimeException("Stub!");
+            return measureSpec & ~MODE_MASK;
         }
 
         static int adjust(int measureSpec, int delta) {
@@ -5355,7 +5390,21 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
         }
 
         public static String toString(int measureSpec) {
-            throw new RuntimeException("Stub!");
+            String mode;
+            switch (getMode(measureSpec)) {
+                case UNSPECIFIED:
+                    mode = "UNSPECIFIED ";
+                    break;
+                case EXACTLY:
+                    mode = "EXACTLY ";
+                    break;
+                case AT_MOST:
+                    mode = "AT_MOST ";
+                    break;
+                default:
+                    mode = getMode(measureSpec) + " ";
+            }
+            return "MeasureSpec: " + mode + getSize(measureSpec);
         }
     }
 

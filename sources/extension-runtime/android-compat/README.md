@@ -66,14 +66,17 @@ Most of `src/main/java` is copied from Suwayomi-Server at commit `6b481e8` (2026
 Katari's models of classes Suwayomi leaves to the stub, each derived from AOSP's or AndroidX's (Apache License 2.0)
 and limited to what extensions use:
 
-- `android/content/res/Resources` and `Configuration`, and `android/util/DisplayMetrics`: the configuration and display
-  metrics a context's and the system's resources report. The UI mode is normal and light or dark as the desktop
-  prefers (`AndroidCompatEnvironment.isNightMode`), the density AOSP's default. There are no resource tables, so every
-  lookup by id throws `NotFoundException`, and themes resolve no styles.
+- `android/content/res/Resources` and `Configuration`, and `android/util/DisplayMetrics`: the configuration and
+  display metrics a context's and the system's resources report. The UI mode is normal and light or dark as the
+  desktop prefers (`AndroidCompatEnvironment.isNightMode`), the density AOSP's default and the screen the size of a
+  web page's window (`ExtensionPageWindow`). There are no resource tables, so every lookup by id throws
+  `NotFoundException`, and themes resolve no styles.
 - `android/text/SpannableString` and `SpannableStringInternal`, `android/text/style/CharacterStyle`,
   `MetricAffectingSpan`, `ClickableSpan` and `URLSpan`, `android/text/util/Linkify` and `android/util/Patterns`: text
   with spans, and the links in it. `Linkify` finds web and email addresses and an extension's own patterns; phone
   numbers, map addresses and its `TextView` overloads throw as the stub does.
+- `android/widget/FrameLayout`, without a foreground, and `android/view/Gravity`: views laid out inside another.
+- `android/graphics/Rect`, `RectF`, `Point` and `PointF`.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
   bitmap.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
@@ -89,18 +92,19 @@ and limited to what extensions use:
   cookies are never kept.
 - `android/webkit/WebView`, `WebSettings`, `WebViewClient`, `WebChromeClient`, `WebResourceResponse`,
   `WebResourceError`, `ConsoleMessage` and `RenderProcessGoneDetail`, from AOSP's (each file says what changed): a web
-  view runs on one of the host's hidden pages, which the host provides as `app.katari.core.common.web.ExtensionPages` and
-  `app.katari.extension.compat.webkit.WebViewPage` drives. It loads URLs with their headers and documents at a base URL,
-  runs scripts and hands back their values, gives its pages the objects of `addJavascriptInterface` and passes their
-  calls on, asks its client to answer requests, and tells its clients of loads, titles, errors, console messages and its
-  renderer's end, on the main looper's thread as Android does; a visual state callback comes once the page has taken
-  the calls before it, as the page is drawn only while a dialog shows it. Its settings' user agent, scripts and images
-  reach the page; the rest are kept and read back. A view an extension forgets closes its page once collected. What a
-  page nobody sees can't do, such as history, zoom, find or printing, throws as the stub does, and without the host's
-  pages so does the constructor, which the host reports as Android's `WebView` missing. The current web view package is
-  Chromium at its own version, and there is none without the host's pages. The touch events an extension
-  dispatches to a web view reach its page as a touchscreen's input, through the DevTools protocol's, so the page takes
-  them for a person's; a stylus or mouse reaches it as a finger.
+  view runs on one of the host's hidden pages, which the host provides as `app.katari.core.common.web.ExtensionPages`
+  and `app.katari.extension.compat.webkit.WebViewPage` drives. It loads URLs with their headers and documents at a
+  base URL, runs scripts and hands back their values, gives its pages the objects of `addJavascriptInterface` and
+  passes their calls on, asks its client to answer requests, and tells its clients of loads, titles, errors, console
+  messages and its renderer's end, on the main looper's thread as Android does; a visual state callback comes once the
+  page has taken the calls before it, as the page is drawn only while a dialog shows it. Its settings' user agent,
+  scripts and images reach the page; the rest are kept and read back. Laying the view out gives its page the view's
+  size. A view an extension forgets closes its page once collected. What a page nobody sees can't do, such as history,
+  zoom, find or printing, throws as the stub does, and without the host's pages so does the constructor, which the
+  host reports as Android's `WebView` missing. The current web view package is Chromium at its own version, and there
+  is none without the host's pages. The touch events an extension dispatches to a web view reach its page as a
+  touchscreen's input, through the DevTools protocol's, so the page takes them for a person's; a stylus or mouse
+  reaches it as a finger.
 - `android/view/InputEvent` and `MotionEvent`, with `MotionEvent`'s `PointerCoords` and `PointerProperties`: the events
   an extension builds with `obtain` to dispatch to its web view, their pointers, axes, actions and times, kept in Java
   fields where AOSP keeps them in a native event. Nothing on desktop reports motion. Events hold no history, so batches,
@@ -140,9 +144,11 @@ Katari changed these copied files; everything else is as Suwayomi has it.
 - `xyz/nulldev/androidcompat/androidimpl/CustomContext.java` returns the host's `Resources` instead of null.
 - `android/view/View.java`: `getResources` returns its context's resources, `getParent` the view's parent, and the
   view keeps what is set on it (id, tag, whether it is enabled, shown or clickable, padding, translation, layout
-  parameters, scroll bars, content description, click listener) and is found by its id or tag, as AOSP's does, instead
-  of throwing; no view is ever added to another here, so the parent is null. What a view posts runs on the main looper
-  at once, where Android waits until the view is attached to a window. Nothing is drawn.
+  parameters, scroll bars, content description, click listener), is found by its id or tag, and is measured and laid
+  out, as AOSP's does, instead of throwing. What a view posts runs on the main looper at once, where Android waits until
+  the view is attached to a window. Nothing is drawn.
+- `android/view/ViewGroup.java` and `android/widget/AbsoluteLayout.java` keep their children, measure them and lay them
+  out as AOSP's do, always from left to right and without animations or focus.
 - `android/graphics/Canvas.java` applies a paint's `ColorMatrixColorFilter` to the bitmaps it draws.
 - `dalvik/system/BaseDexClassLoader.java` loads jars only; the host converts extension APKs to jars itself.
 - `android/widget/Toast.java` hands its text to the host.

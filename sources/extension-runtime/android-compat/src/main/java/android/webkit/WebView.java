@@ -37,6 +37,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.print.PrintDocumentAdapter;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -257,6 +258,19 @@ public class WebView extends AbsoluteLayout
     // Where a dialog shows the page, it is drawn on the web's canvas as every page the app shows, whatever the colour
     @Override
     public void setBackgroundColor(int color) {
+    }
+
+    // A size left open is the screen's: the page's own height, which Android takes, isn't known here
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        DisplayMetrics screen = getResources().getDisplayMetrics();
+        setMeasuredDimension(getDefaultSize(screen.widthPixels, widthMeasureSpec),
+                getDefaultSize(screen.heightPixels, heightMeasureSpec));
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        mPage.resize(w, h);
     }
 
     @Override

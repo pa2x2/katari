@@ -22,6 +22,7 @@
 
 - **Browse:** Opening a text setting of a source, such as its address, no longer closes Katari with some extensions.
 - **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
+- **Browse:** Videos of sources such as *Watchroo* and *HexaWatch* load instead of failing with *makeMeasureSpec*.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 

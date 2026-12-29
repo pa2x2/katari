@@ -21,6 +21,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
 
 /**
  * What an extension's [WebView] is on desktop: one of the host's hidden pages ([AndroidCompatEnvironment.webPages]),
@@ -134,6 +135,13 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         val touches = pageTouches(event, view.resources.displayMetrics.density)
         touches.forEach(page::touch)
         return touches.isNotEmpty()
+    }
+
+    /** Lays the page out at the view's new size, in its pixels; without one, the page keeps the size it had. */
+    fun resize(width: Int, height: Int) {
+        if (width <= 0 || height <= 0 || !isUsable("layout")) return
+        val density = view.resources.displayMetrics.density
+        page.resize((width / density).roundToInt(), (height / density).roundToInt())
     }
 
     fun stopLoading() {

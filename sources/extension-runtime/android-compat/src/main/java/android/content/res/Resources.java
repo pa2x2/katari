@@ -24,6 +24,7 @@ package android.content.res;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
+import app.katari.core.common.web.ExtensionPageWindow;
 import app.katari.extension.compat.AndroidCompatEnvironment;
 
 public class Resources {
@@ -55,6 +56,9 @@ public class Resources {
     private Resources() {
         mAssets = null;
         mMetrics.setToDefaults();
+        // At the default density a pixel is a CSS pixel
+        mMetrics.widthPixels = ExtensionPageWindow.WIDTH;
+        mMetrics.heightPixels = ExtensionPageWindow.HEIGHT;
         mConfiguration = null;
     }
 
@@ -74,6 +78,11 @@ public class Resources {
         Configuration configuration = new Configuration();
         configuration.setToDefaults();
         configuration.densityDpi = mMetrics.densityDpi;
+        configuration.screenWidthDp = (int) (mMetrics.widthPixels / mMetrics.density);
+        configuration.screenHeightDp = (int) (mMetrics.heightPixels / mMetrics.density);
+        configuration.smallestScreenWidthDp = Math.min(configuration.screenWidthDp, configuration.screenHeightDp);
+        configuration.orientation = configuration.screenWidthDp > configuration.screenHeightDp
+                ? Configuration.ORIENTATION_LANDSCAPE : Configuration.ORIENTATION_PORTRAIT;
         boolean night = AndroidCompatEnvironment.current().isNightMode().invoke();
         configuration.uiMode = Configuration.UI_MODE_TYPE_NORMAL
                 | (night ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);

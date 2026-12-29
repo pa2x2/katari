@@ -1,5 +1,6 @@
 package app.katari.webview.jcef.page
 
+import app.katari.core.common.web.ExtensionPageWindow
 import org.cef.browser.CefBrowser
 import org.cef.handler.CefNativeRenderHandler
 import org.cef.handler.CefRenderHandlerAdapter
@@ -18,7 +19,7 @@ internal class UnpaintedView :
     CefNativeRenderHandler {
     /** In CSS pixels. A browser that is open learns of a change through `wasResized`. */
     @Volatile
-    var size: Dimension = Dimension(WIDTH, HEIGHT)
+    var size: Dimension = Dimension(ExtensionPageWindow.WIDTH, ExtensionPageWindow.HEIGHT)
 
     override fun getViewRect(browser: CefBrowser): Rectangle = Rectangle(size)
 
@@ -45,8 +46,6 @@ internal class UnpaintedView :
     override fun disposeNativeResources() = Unit
 
     private companion object {
-        const val WIDTH = 1280
-        const val HEIGHT = 800
         const val SCALE = 1.0
         const val COLOR_DEPTH = 32
         const val COLOR_DEPTH_PER_COMPONENT = 8

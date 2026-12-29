@@ -25,6 +25,15 @@ interface ExtensionPages {
 }
 
 /**
+ * The window a page is laid out in until [ExtensionPage.resize] gives it another, in CSS pixels. The Android stand-ins
+ * report it as the screen's size, by which extensions lay their web views out.
+ */
+object ExtensionPageWindow {
+    const val WIDTH = 1280
+    const val HEIGHT = 800
+}
+
+/**
  * One page, to be called from any thread: calls take effect in the order they were made, after the page has opened,
  * and none but [close] waits for it. Once closed, calls do nothing.
  */
@@ -58,7 +67,10 @@ interface ExtensionPage {
     /** Runs [script] at the start of every document the page's frames load from now on, before their own scripts. */
     fun addStartScript(script: String)
 
-    /** Lays the page out in a window of [width] by [height] CSS pixels instead of a desktop window's. */
+    /**
+     * Lays the page out in a window of [width] by [height] CSS pixels, both above 0, instead of
+     * [ExtensionPageWindow]'s.
+     */
     fun resize(width: Int, height: Int)
 
     /**

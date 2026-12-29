@@ -70,6 +70,8 @@ import java.util.function.Predicate;
 
 @UiThread
 public abstract class ViewGroup extends View implements ViewParent, ViewManager {
+    private final ArrayList<View> mChildren = new ArrayList<>();
+
     protected ArrayList<View> mDisappearingChildren;
 
     protected OnHierarchyChangeListener mOnHierarchyChangeListener;
@@ -443,7 +445,10 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public void bringChildToFront(View child) {
-        throw new RuntimeException("Stub!");
+        if (mChildren.remove(child)) {
+            mChildren.add(child);
+            requestLayout();
+        }
     }
 
     @Override
@@ -881,12 +886,30 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     protected <T extends View> T findViewTraversal(@IdRes int id) {
-        throw new RuntimeException("Stub!");
+        if (id == mID) {
+            return (T) this;
+        }
+        for (View child : mChildren) {
+            T found = child.findViewById(id);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     @Override
     protected <T extends View> T findViewWithTagTraversal(Object tag) {
-        throw new RuntimeException("Stub!");
+        if (tag != null && tag.equals(mTag)) {
+            return (T) this;
+        }
+        for (View child : mChildren) {
+            T found = child.findViewWithTag(tag);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -916,33 +939,60 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public void addView(View child) {
-        throw new RuntimeException("Stub!");
+        addView(child, -1);
     }
 
     public void addView(View child, int index) {
-        throw new RuntimeException("Stub!");
+        if (child == null) {
+            throw new IllegalArgumentException("Cannot add a null child view to a ViewGroup");
+        }
+        LayoutParams params = child.getLayoutParams();
+        if (params == null) {
+            params = generateDefaultLayoutParams();
+        }
+        addView(child, index, params);
     }
 
     public void addView(View child, int width, int height) {
-        throw new RuntimeException("Stub!");
+        final LayoutParams params = generateDefaultLayoutParams();
+        params.width = width;
+        params.height = height;
+        addView(child, -1, params);
     }
 
     @Override
     public void addView(View child, LayoutParams params) {
-        throw new RuntimeException("Stub!");
+        addView(child, -1, params);
     }
 
     public void addView(View child, int index, LayoutParams params) {
-        throw new RuntimeException("Stub!");
+        if (child == null) {
+            throw new IllegalArgumentException("Cannot add a null child view to a ViewGroup");
+        }
+        requestLayout();
+        if (child.getParent() != null) {
+            throw new IllegalStateException("The specified child already has a parent. "
+                    + "You must call removeView() on the child's parent first.");
+        }
+        child.setLayoutParams(checkLayoutParams(params) ? params : generateLayoutParams(params));
+        mChildren.add(index < 0 ? mChildren.size() : index, child);
+        child.mParent = this;
+        dispatchViewAdded(child);
     }
 
     @Override
     public void updateViewLayout(View view, ViewGroup.LayoutParams params) {
-        throw new RuntimeException("Stub!");
+        if (!checkLayoutParams(params)) {
+            throw new IllegalArgumentException("Invalid LayoutParams supplied to " + this);
+        }
+        if (view.mParent != this) {
+            throw new IllegalArgumentException("Given view not a child of " + this);
+        }
+        view.setLayoutParams(params);
     }
 
     protected boolean checkLayoutParams(ViewGroup.LayoutParams p) {
-        throw new RuntimeException("Stub!");
+        return p != null;
     }
 
     public interface OnHierarchyChangeListener {
@@ -952,18 +1002,24 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public void setOnHierarchyChangeListener(OnHierarchyChangeListener listener) {
-        throw new RuntimeException("Stub!");
+        mOnHierarchyChangeListener = listener;
     }
 
     void dispatchViewAdded(View child) {
-        throw new RuntimeException("Stub!");
+        onViewAdded(child);
+        if (mOnHierarchyChangeListener != null) {
+            mOnHierarchyChangeListener.onChildViewAdded(this, child);
+        }
     }
 
     public void onViewAdded(View child) {
     }
 
     void dispatchViewRemoved(View child) {
-        throw new RuntimeException("Stub!");
+        onViewRemoved(child);
+        if (mOnHierarchyChangeListener != null) {
+            mOnHierarchyChangeListener.onChildViewRemoved(this, child);
+        }
     }
 
     public void onViewRemoved(View child) {
@@ -1005,7 +1061,9 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public void removeView(View view) {
-        throw new RuntimeException("Stub!");
+        if (view != null && view.mParent == this) {
+            removeViewAt(indexOfChild(view));
+        }
     }
 
     public void removeViewInLayout(View view) {
@@ -1017,11 +1075,19 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public void removeViewAt(int index) {
-        throw new RuntimeException("Stub!");
+        View view = mChildren.remove(index);
+        view.mParent = null;
+        dispatchViewRemoved(view);
+        requestLayout();
     }
 
     public void removeViews(int start, int count) {
-        throw new RuntimeException("Stub!");
+        if (start < 0 || count < 0 || start + count > mChildren.size()) {
+            throw new IndexOutOfBoundsException();
+        }
+        for (int i = 0; i < count; i++) {
+            removeViewAt(start);
+        }
     }
 
     public void setLayoutTransition(LayoutTransition transition) {
@@ -1033,7 +1099,9 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public void removeAllViews() {
-        throw new RuntimeException("Stub!");
+        while (!mChildren.isEmpty()) {
+            removeViewAt(mChildren.size() - 1);
+        }
     }
 
     public void removeAllViewsInLayout() {
@@ -1112,7 +1180,7 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
     @Override
     public final void layout(int l, int t, int r, int b) {
-        throw new RuntimeException("Stub!");
+        super.layout(l, t, r, b);
     }
 
     @Override
@@ -1212,11 +1280,11 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     protected LayoutParams generateLayoutParams(ViewGroup.LayoutParams p) {
-        throw new RuntimeException("Stub!");
+        return p;
     }
 
     protected LayoutParams generateDefaultLayoutParams() {
-        throw new RuntimeException("Stub!");
+        return new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
     }
 
     @Override
@@ -1225,34 +1293,60 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     }
 
     public int indexOfChild(View child) {
-        throw new RuntimeException("Stub!");
+        return mChildren.indexOf(child);
     }
 
     public int getChildCount() {
-        throw new RuntimeException("Stub!");
+        return mChildren.size();
     }
 
     public View getChildAt(int index) {
-        throw new RuntimeException("Stub!");
+        return index < 0 || index >= mChildren.size() ? null : mChildren.get(index);
     }
 
     protected void measureChildren(int widthMeasureSpec, int heightMeasureSpec) {
-        throw new RuntimeException("Stub!");
+        for (View child : mChildren) {
+            if (child.getVisibility() != GONE) {
+                measureChild(child, widthMeasureSpec, heightMeasureSpec);
+            }
+        }
     }
 
     protected void measureChild(View child, int parentWidthMeasureSpec,
             int parentHeightMeasureSpec) {
-        throw new RuntimeException("Stub!");
+        final LayoutParams lp = child.getLayoutParams();
+
+        child.measure(
+                getChildMeasureSpec(parentWidthMeasureSpec, mPaddingLeft + mPaddingRight, lp.width),
+                getChildMeasureSpec(parentHeightMeasureSpec, mPaddingTop + mPaddingBottom, lp.height));
     }
 
     protected void measureChildWithMargins(View child,
             int parentWidthMeasureSpec, int widthUsed,
             int parentHeightMeasureSpec, int heightUsed) {
-        throw new RuntimeException("Stub!");
+        final MarginLayoutParams lp = (MarginLayoutParams) child.getLayoutParams();
+
+        child.measure(
+                getChildMeasureSpec(parentWidthMeasureSpec,
+                        mPaddingLeft + mPaddingRight + lp.leftMargin + lp.rightMargin + widthUsed, lp.width),
+                getChildMeasureSpec(parentHeightMeasureSpec,
+                        mPaddingTop + mPaddingBottom + lp.topMargin + lp.bottomMargin + heightUsed, lp.height));
     }
 
     public static int getChildMeasureSpec(int spec, int padding, int childDimension) {
-        throw new RuntimeException("Stub!");
+        int specMode = MeasureSpec.getMode(spec);
+        int size = Math.max(0, MeasureSpec.getSize(spec) - padding);
+        if (childDimension >= 0) {
+            return MeasureSpec.makeMeasureSpec(childDimension, MeasureSpec.EXACTLY);
+        }
+        if (childDimension != LayoutParams.MATCH_PARENT && childDimension != LayoutParams.WRAP_CONTENT) {
+            return MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        }
+        // Only an exact parent has a size to match; within a limit, both kinds of child get the limit
+        int mode = specMode == MeasureSpec.EXACTLY && childDimension == LayoutParams.WRAP_CONTENT
+                ? MeasureSpec.AT_MOST
+                : specMode;
+        return MeasureSpec.makeMeasureSpec(size, mode);
     }
 
 
@@ -1626,44 +1720,46 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
 
         public MarginLayoutParams(int width, int height) {
             super(width, height);
-            throw new RuntimeException("Stub!");
         }
 
         public MarginLayoutParams(MarginLayoutParams source) {
-            throw new RuntimeException("Stub!");
+            super(source);
+            copyMarginsFrom(source);
         }
 
         public MarginLayoutParams(LayoutParams source) {
             super(source);
-            throw new RuntimeException("Stub!");
         }
 
         public final void copyMarginsFrom(MarginLayoutParams source) {
-            throw new RuntimeException("Stub!");
+            setMargins(source.leftMargin, source.topMargin, source.rightMargin, source.bottomMargin);
         }
 
         public void setMargins(int left, int top, int right, int bottom) {
-            throw new RuntimeException("Stub!");
+            leftMargin = left;
+            topMargin = top;
+            rightMargin = right;
+            bottomMargin = bottom;
         }
 
         public void setMarginsRelative(int start, int top, int end, int bottom) {
-            throw new RuntimeException("Stub!");
+            setMargins(start, top, end, bottom);
         }
 
         public void setMarginStart(int start) {
-            throw new RuntimeException("Stub!");
+            leftMargin = start;
         }
 
         public int getMarginStart() {
-            throw new RuntimeException("Stub!");
+            return leftMargin;
         }
 
         public void setMarginEnd(int end) {
-            throw new RuntimeException("Stub!");
+            rightMargin = end;
         }
 
         public int getMarginEnd() {
-            throw new RuntimeException("Stub!");
+            return rightMargin;
         }
 
         public boolean isMarginRelative() {

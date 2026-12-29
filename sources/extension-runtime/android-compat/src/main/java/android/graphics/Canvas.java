@@ -33,8 +33,8 @@ public final class Canvas {
 
     public void drawBitmap(Bitmap sourceBitmap, Rect src, Rect dst, Paint paint) {
         BufferedImage sourceImage = sourceBitmap.getImage();
-        BufferedImage sourceImageCropped = sourceImage.getSubimage(src.left, src.top, src.getWidth(), src.getHeight());
-        canvas.drawImage(filtered(sourceImageCropped, paint), dst.left, dst.top, dst.getWidth(), dst.getHeight(), null);
+        BufferedImage sourceImageCropped = sourceImage.getSubimage(src.left, src.top, src.width(), src.height());
+        canvas.drawImage(filtered(sourceImageCropped, paint), dst.left, dst.top, dst.width(), dst.height(), null);
     }
 
     public void drawBitmap(Bitmap sourceBitmap, float left, float top, Paint paint) {
