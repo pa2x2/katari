@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Write Katari's changelogs for the Android app, the desktop app, the sync server and the extension SDK. Use when a change people notice needs its changelog lines, and when asked to run or prepare a Katari release or its notes, for any of them.
+description: Write Katari's changelogs for the Android app, the desktop app, the sync server and the extension SDK, and set the versions of a release. Use when a change people notice needs its changelog lines, and when asked to run or prepare a Katari release or its notes, for any of them.
 ---
 
 **Adding the lines of a change:** read [lines.md](lines.md) and nothing else here.
@@ -9,22 +9,36 @@ description: Write Katari's changelogs for the Android app, the desktop app, the
 tag is and what happens after the notes; [lines.md](lines.md) says what gets a line and how it is written. The extension SDK is
 tagged on its own and has its own steps in [sdk.md](sdk.md).
 
-The lines are mostly there, written with each change under `## [Unreleased]`. A release checks them against what changed,
-tidies them and gives them their version.
+The lines are mostly there, written with each change under `## [Unreleased]`. A release asks which versions to
+make of them, checks them against what changed, tidies them and gives them their version.
 
 ## Steps
 
-1. Decide what the release covers. Read the three configured versions and changelogs. Each is in the release when the
-   user names it, or, when they name none, when its configured version has no section in its changelog yet and its last
-   tag doesn't hold it. Ask when it stays unclear which the user means. The Android version is a stable `X.Y.Z`; the
-   desktop app's and the server's may carry a pre-release suffix such as `2.0.0-beta.1`. Stop when a configured version is
-   missing or has another form.
-2. For each one covered, find its own range of changes, since another one's last release may have moved `main` without
+1. Ask which versions to release, before checking anything else:
+   - Run `git fetch --tags origin`, since publishing a release makes its tag on GitHub. Then read the four changelogs'
+     `## [Unreleased]` and the Android app's, the desktop app's and the server's last release, as step 2 finds it.
+   - Ask one question for each of these three with lines under `## [Unreleased]`, all in one dialog where a question tool is
+     available. The choices are the next version its lines call for, first and marked as recommended, the other of the next
+     patch and minor version, and not releasing it. RELEASING.md says which number goes up. After a pre-release such as
+     `2.0.0-beta.1`, the choices are the next pre-release and the version without its suffix. A new major version is the
+     user's own idea, never a recommendation.
+   - Someone who sees only the question has to be able to answer it: give the last release, how many lines wait under each
+     heading, and the lines that decide the number. When one product's line needs what another has not released yet, such as
+     an app's line that needs a newer server, say so in both questions.
+   - Leave out what the user has already said. A product or a version they named is chosen, whatever its lines call for.
+   - Say which of the three have no lines. When the SDK has some, say that too: its tag is its version and comes first, as
+     [sdk.md](sdk.md) describes, so it isn't one of the questions.
+   - A version in a build file that has no tag yet was raised for this release: recommend it. When its changelog has a section
+     for it as well, that release is prepared but not published: ask whether the waiting lines join that section or wait for
+     the next version.
+
+   Wait for the answers. What isn't released keeps its version and its `## [Unreleased]` as they are.
+2. For each one chosen, find its own range of changes, since another one's last release may have moved `main` without
    releasing this one. Its last release is its highest tag that isn't a nightly's
    (`git tag --list '<prefix>*' --sort=-v:refname | grep -v -- -nightly. | head -n 1`, with the prefix `v`, `desktop-v` or
    `sync-server-v`). Compared with a nightly, which Git sorts above it, a fix of what only nightlies had would look like a
    fix people need to hear of, and everything before that nightly would be missed. Inspect `git log <tag>..HEAD`
-   and `git diff <tag>...HEAD`. The configured version's tag doesn't exist yet: it is for the changelog's links, not for
+   and `git diff <tag>...HEAD`. The chosen version's tag doesn't exist yet: it is for the changelog's links, not for
    comparing.
 3. Check the lines against the changes. Keep a temporary file that lists every commit of the ranges
    (`git log --no-merges`) once, each marked with the line it belongs to, or as left out with the reason. A commit title is a
@@ -47,13 +61,18 @@ tidies them and gives them their version.
    - Every string added, changed or removed since that tag
      (`git diff <tag>...HEAD -- 'core/i18n/src/*/moko-resources/base/*.xml'`) belongs to a line or to something left out for
      a reason.
-5. Give the section its version, as below, then write its highlights.
+
+   When the corrected lines call for another number than the chosen version has, such as a new feature in a patch version, ask
+   again before going on, unless the user chose that number against the recommendation.
+5. Set each chosen version: write it into the build file RELEASING.md names, leaving `versionCode` alone, and give the
+   changelog's section the same version, as below. Then write the highlights.
 6. Review SDK changes as [sdk.md](sdk.md) describes, whatever the release covers.
 7. Run the `website-update` skill with every line of the new sections, the server's and the SDK's included, as the list
-   to check. Report its result together with the changelog changes: the lines added, changed and dropped, and the outcomes
-   people would notice that you left out, each with the reason.
+   to check. Report its result together with the versions set and the changelog changes: the lines added, changed and
+   dropped, and the outcomes people would notice that you left out, each with the reason.
 
-When a changelog has nothing under `## [Unreleased]` after step 4, leave it unchanged and report that it was reviewed.
+When a changelog has nothing under `## [Unreleased]` after step 4, leave it and its version unchanged and report that it was
+reviewed.
 
 ## The version's section
 
