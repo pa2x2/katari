@@ -23,7 +23,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The first-run guide: how the person starts (new, from a Katari backup, from another app's, or already on another
  * device), that start's own page, then appearance, storage, permissions, linking to a sync account, and the last page.
- * Someone already on another device skips appearance, which arrives with sync, and is asked to link this device.
+ * Someone already on another device skips appearance, which arrives with sync, and is asked to link this device. A
+ * device without a folder picker, such as a TV, skips storage.
  */
 @Composable
 fun OnboardingScreen(onComplete: () -> Unit) {
@@ -40,7 +41,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 OnboardingStart.OtherApp -> OtherAppStep()
             },
             ThemeStep(graph.uiPreferences).takeIf { start != OnboardingStart.OtherDevice },
-            StorageStep(graph.storagePreferences),
+            StorageStep(graph.storagePreferences).takeIf { graph.storageManager.canPickLocation },
             PermissionStep(
                 permissions = graph.onboardingPermissions,
                 privacyPreferences = graph.privacyPreferences,

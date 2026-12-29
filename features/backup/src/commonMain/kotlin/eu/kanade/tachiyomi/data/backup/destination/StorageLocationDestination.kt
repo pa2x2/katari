@@ -46,7 +46,11 @@ class StorageLocationDestination(
     private fun placeIn(state: StorageLocationState): BackupDestinationPlace {
         val folder = if (state == StorageLocationState.Ready) storageManager.getAutomaticBackupsDirectory() else null
         return if (folder != null) {
-            BackupDestinationPlace.Ready(folder.displayablePath, link = folder.uri)
+            // A device without a folder picker has no file manager to open the folder in either
+            BackupDestinationPlace.Ready(
+                folder.displayablePath,
+                link = folder.uri.takeIf { storageManager.canPickLocation },
+            )
         } else {
             BackupDestinationPlace.NeedsSetup(
                 reason = problemOf(state),

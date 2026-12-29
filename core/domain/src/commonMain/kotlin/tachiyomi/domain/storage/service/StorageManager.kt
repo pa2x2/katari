@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 import tachiyomi.core.common.storage.MediaScanner
+import tachiyomi.core.common.storage.OwnFolder
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
 import kotlin.concurrent.Volatile
@@ -29,17 +31,22 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The [StorageFolders] in the storage location the user picked. Each is made when the location lacks it; every one is
- * null until a location is picked, while it is no folder, or when it can't be made there.
+ * null until a location is picked, while it is no folder, or when it can't be made there. Where the device has no
+ * folder picker, the location is a folder the app makes for itself.
  */
 class StorageManager(
     private val files: StorageFileResolver,
     private val mediaScanner: MediaScanner,
     private val storagePreferences: StoragePreferences,
+    private val ownFolder: OwnFolder?,
     scope: CoroutineScope,
 ) {
 
     @Volatile
     private var location: PickedLocation? = null
+
+    /** False where the device has no folder picker, so the storage location is the app's to make and stays as it is. */
+    val canPickLocation: Boolean = ownFolder == null
 
     private val _changes: Channel<Unit> = Channel(Channel.UNLIMITED)
 
@@ -53,14 +60,18 @@ class StorageManager(
             .distinctUntilChanged()
             .onEach {
                 storagePreferences.downloadsSize.delete()
-                baseDir()?.let { parent ->
-                    parent.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
-                    EntryType.entries.forEach { parent.createDirectory(it.titlesFolder) }
-                    parent.createDirectory(StorageFolders.DOWNLOADS)?.let(mediaScanner::exclude)
-                }
+                makeFolders()
                 _changes.send(Unit)
             }
             .launchIn(scope)
+        if (ownFolder != null) scope.launch(Dispatchers.IO) { settleIn(ownFolder) }
+    }
+
+    private fun makeFolders() {
+        val parent = baseDir() ?: return
+        parent.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
+        EntryType.entries.forEach { parent.createDirectory(it.titlesFolder) }
+        parent.createDirectory(StorageFolders.DOWNLOADS)?.let(mediaScanner::exclude)
     }
 
     fun getAutomaticBackupsDirectory(): StorageFile? = baseDir()?.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
@@ -72,11 +83,22 @@ class StorageManager(
 
     /**
      * Asks the storage about the location the user picked, so it is current also after the folder was removed or made
-     * read-only while the app runs.
+     * read-only while the app runs. The app's own folder is made here, also again once it was removed.
      */
     fun locationState(): StorageLocationState {
-        val uri = storagePreferences.pickedStorageDirectory() ?: return StorageLocationState.NotPicked
-        return stateOf(uri)
+        ownFolder?.let(::settleIn)
+        return pickedLocationState()
+    }
+
+    private fun pickedLocationState(): StorageLocationState =
+        storagePreferences.pickedStorageDirectory()?.let(::stateOf) ?: StorageLocationState.NotPicked
+
+    private fun settleIn(folder: OwnFolder) {
+        val state = pickedLocationState()
+        if (state != StorageLocationState.NotPicked && state != StorageLocationState.Gone) return
+        storagePreferences.baseStorageDirectory.set(folder.make() ?: return)
+        // One made again at its old address is no change of location
+        makeFolders()
     }
 
     /** Whether the app could keep its files in the folder at [uri], which the user is about to pick. */

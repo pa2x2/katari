@@ -147,6 +147,7 @@ class SettingsDataScreen : SearchableSettings() {
         val title = stringResource(MR.strings.pref_storage_location)
         // Outside the row, which leaves the list while it is scrolled away
         val pickStorageLocation = rememberStorageLocationPicker()
+        val canPick = LocalAppUiGraph.current.storageManager.canPickLocation
         return Preference.PreferenceItem.CustomPreference(title = title) {
             val pickedLocation = collectPickedStorageDirectory(storagePreferences)
             val problem = rememberStorageLocationProblem()
@@ -159,7 +160,7 @@ class SettingsDataScreen : SearchableSettings() {
                     storageLocationDisplayPath(pickedLocation)
                 },
                 below = problem?.let { { Text(it, role = TextRole.Supporting, tone = ContentTone.Error) } },
-                onClick = pickStorageLocation,
+                onClick = pickStorageLocation.takeIf { canPick },
             )
         }
     }

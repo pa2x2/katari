@@ -32,7 +32,8 @@ class StorageManagerTest {
             },
             preferenceStore = InMemoryPreferenceStore(),
         )
-        val storage = StorageManager(PathStorageFileResolver(), NoMediaScanner, preferences, TestScope())
+        val storage =
+            StorageManager(PathStorageFileResolver(), NoMediaScanner, preferences, ownFolder = null, TestScope())
 
         storage.getAutomaticBackupsDirectory().shouldBeNull()
         storage.getLocalSourceDirectory(EntryType.MANGA).shouldBeNull()

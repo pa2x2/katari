@@ -22,9 +22,10 @@ class StoragePreferences(
         preferenceStore.getLong(Preference.appStateKey("downloads_size"), NOT_COUNTED)
 
     /**
-     * The storage location the user picked, the only folder the app may write into; null until they pick one. Work that
-     * runs before onboarding's storage step, such as the first automatic backup, would otherwise fill the default
-     * folder wherever it happens to exist, although the user goes on to pick another.
+     * The storage location the user picked, or the app's own folder where the device has no folder picker: the only
+     * folder the app may write into, null until there is one. Work that runs before onboarding's storage step, such as
+     * the first automatic backup, would otherwise fill the default folder wherever it happens to exist, although the
+     * user goes on to pick another.
      */
     fun pickedStorageDirectory(): String? = baseStorageDirectory.takeIf { it.isSet() }?.get()
 

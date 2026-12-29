@@ -196,8 +196,10 @@ interface AppBindings {
             storageFiles: StorageFileResolver,
             mediaScanner: MediaScanner,
             storagePreferences: StoragePreferences,
+            folderProvider: AndroidStorageFolderProvider,
             @AppCoroutineScope scope: CoroutineScope,
-        ): StorageManager = StorageManager(storageFiles, mediaScanner, storagePreferences, scope)
+        ): StorageManager =
+            StorageManager(storageFiles, mediaScanner, storagePreferences, folderProvider.ownFolder, scope)
 
         @Provides
         @SingleIn(AppScope::class)
