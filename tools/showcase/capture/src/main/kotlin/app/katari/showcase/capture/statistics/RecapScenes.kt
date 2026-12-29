@@ -18,9 +18,11 @@ import app.katari.showcase.capture.ShowcaseDevice.tapAt
 import app.katari.showcase.capture.ShowcaseDevice.touch
 import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
 import app.katari.showcase.capture.ShowcaseDevice.withAnimatorScale
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.tapAction
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 import java.util.regex.Pattern
 
 /**
@@ -56,11 +58,11 @@ class RecapScenes {
     fun pages() {
         withAnimatorScale(0f) {
             openRecap()
-            onPage(By.text(Pattern.compile("your #1", Pattern.CASE_INSENSITIVE))) { capture("recap-top") }
+            onPage(byText(MR.strings.statistics_recap_top_kicker)) { capture("recap-top") }
             // The summary is shown as the picture it shares rather than as a screenshot.
-            onPage(By.text("Watch again")) {}
+            onPage(byText(MR.strings.action_watch_again)) {}
 
-            tap(By.text("Share"))
+            tap(byText(MR.strings.action_share))
             // The image is written before the share sheet opens, and the test ending earlier would leave it half
             // written.
             find(By.pkg(SHARE_SHEET))
@@ -71,9 +73,9 @@ class RecapScenes {
     private fun openRecap() {
         openStatistics()
         // The dashboard offers a recap only until it has been watched once.
-        tapAction("Recaps")
-        tap(By.text("2026 so far"))
-        find(By.text("Tap to start"))
+        tapAction(MR.strings.statistics_recaps)
+        tap(byText(MR.strings.statistics_recap_year_so_far, "2026"))
+        find(byText(PlatformStrings.statistics_recap_tap_to_start))
     }
 
     /**

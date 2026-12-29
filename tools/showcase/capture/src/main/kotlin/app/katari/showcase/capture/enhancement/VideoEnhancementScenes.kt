@@ -10,11 +10,14 @@ import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byDescription
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
 import app.katari.showcase.capture.reader.onSintelShot
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /** Upscaling videos with Anime4K, which setup picked for every series and downloaded, in mpv, which setup installed. */
 @RunWith(AndroidJUnit4::class)
@@ -22,8 +25,8 @@ class VideoEnhancementScenes {
     @Test
     fun settings() {
         openProfile("Personal")
-        openSettings("Video enhancement")
-        find(By.text("Strength"))
+        openSettings(MR.strings.video_enhancement_title)
+        find(byText(MR.strings.anime4k_strength))
         capture("video-enhancement-settings")
     }
 
@@ -34,13 +37,13 @@ class VideoEnhancementScenes {
      */
     @Test
     fun player() = onSintelShot {
-        tap(By.desc("Settings"))
-        tap(By.text("Picture"))
-        val panel = boundsOf(By.scrollable(true).hasDescendant(By.text("Upscaling")))
-        val upscaling = boundsOf(By.text("Upscaling"))
+        tap(byDescription(MR.strings.label_settings))
+        tap(byText(MR.strings.anime_playback_picture))
+        val panel = boundsOf(By.scrollable(true).hasDescendant(byText(MR.strings.pref_image_upscaling)))
+        val upscaling = boundsOf(byText(MR.strings.pref_image_upscaling))
         // On the panel, since a drag over the video beside it changes the volume or the brightness.
         dragUp((upscaling.top - panel.top).toFloat() / device.displayHeight, x = upscaling.centerX())
-        find(By.text("Strength"))
+        find(byText(MR.strings.anime4k_strength))
         capture("player-upscaling")
     }
 }

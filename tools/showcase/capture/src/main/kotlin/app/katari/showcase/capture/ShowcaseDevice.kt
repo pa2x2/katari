@@ -17,6 +17,7 @@ import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import dev.icerock.moko.resources.StringResource
 import java.io.File
 import java.util.regex.Pattern
 import kotlin.math.abs
@@ -246,7 +247,8 @@ internal object ShowcaseDevice {
     }
 
     /** A text field by the label it shows, which Compose lays out inside the field. */
-    fun textField(label: String): BySelector = By.clazz("android.widget.EditText").hasDescendant(By.text(label))
+    fun textField(label: StringResource): BySelector =
+        By.clazz("android.widget.EditText").hasDescendant(byText(label))
 
     /**
      * Types [text] into the field [selector] finds once it holds still. A field is redrawn while its screen slides in,

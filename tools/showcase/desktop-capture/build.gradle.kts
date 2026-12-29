@@ -14,6 +14,8 @@ tasks.jar {
 }
 
 dependencies {
-    // The app loads the agent onto its own class path, which brings its Compose and Kotlin.
+    // The app loads the agent onto its own class path, which brings its Compose and Kotlin, and its strings, by which
+    // scenes find its controls.
     compileOnly(libs.compose.multiplatform.ui)
+    compileOnly(projects.core.i18n)
 }

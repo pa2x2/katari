@@ -8,9 +8,12 @@ import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapAt
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 import java.util.regex.Pattern
 
 /** The Japanese episode translated on the page, read on-device by text recognition and Offline Translator. */
@@ -43,8 +46,8 @@ class TranslationScenes {
         openProfile("Personal")
         openJapaneseEpisode()
         translatePage()
-        tap(By.text("Japanese → English"))
-        val _ = find(By.text("Languages for this series"))
+        tap(byText(MR.strings.from_to, "Japanese", "English"))
+        val _ = find(byText(MR.strings.reader_text_languages))
         capture("series-languages")
     }
 
@@ -56,14 +59,16 @@ class TranslationScenes {
     private fun translatePage() {
         openTranslationBar()
         hideReaderBars()
+        val steps = listOf(
+            MR.strings.reader_text_waiting,
+            MR.strings.recognizing_text,
+            MR.strings.reader_text_translating,
+        )
+        val working = By.text(Pattern.compile(steps.joinToString("|") { Pattern.quote(wording(it)) }))
         // The controls may not have started on the page yet when first looked at.
         repeat(2) {
-            awaitGone(By.text(WORKING), PAGE_TRANSLATION_TIMEOUT_MS)
+            awaitGone(working, PAGE_TRANSLATION_TIMEOUT_MS)
             settle(extraMs = 3_000)
         }
-    }
-
-    private companion object {
-        val WORKING: Pattern = Pattern.compile("Waiting for the page to load|Recognizing text…|Translating…")
     }
 }

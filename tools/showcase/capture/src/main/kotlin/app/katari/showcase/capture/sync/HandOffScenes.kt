@@ -7,8 +7,10 @@ import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.signalReady
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.reader.openComicEpisode
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * The reader on the first page of Pepper&Carrot's English episode 6 as word comes that the desktop read on: it offers
@@ -21,7 +23,7 @@ class HandOffScenes {
         openProfile("Personal")
         openComicEpisode()
         signalReady()
-        val _ = find(By.textStartsWith("Desktop is further"), OFFER_TIMEOUT_MS)
+        val _ = find(By.textStartsWith(wording(MR.strings.sync_handoff_further, "Desktop")), OFFER_TIMEOUT_MS)
         capture("sync-handoff")
     }
 

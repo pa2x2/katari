@@ -7,17 +7,19 @@ import androidx.test.uiautomator.Until
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.fail
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import dev.icerock.moko.resources.StringResource
 
 /**
  * Taps the app bar action [title], which a screen shows either as an icon described by its title or as an item of the
  * bar's overflow menu, and may move from one to the other. The icon is looked for first: a screen that is still loading
  * can show its overflow before its other actions.
  */
-internal fun tapAction(title: String) {
+internal fun tapAction(title: StringResource) {
+    val icon = byDescription(title)
     val deadline = SystemClock.uptimeMillis() + ACTION_TIMEOUT_MS
     while (SystemClock.uptimeMillis() < deadline) {
-        if (device.wait(Until.hasObject(By.desc(title)), ICON_WAIT_MS)) {
-            tap(By.desc(title))
+        if (device.wait(Until.hasObject(icon), ICON_WAIT_MS)) {
+            tap(icon)
             return
         }
         if (device.hasObject(By.res(OVERFLOW))) {
@@ -27,14 +29,14 @@ internal fun tapAction(title: String) {
             if (device.hasObject(By.res(MENU))) device.pressBack()
         }
     }
-    fail("No app bar action is called $title")
+    fail("No app bar action is called ${wording(title)}")
 }
 
 /** Taps [title] within the open menu, apart from the screen behind it, which may show the same text. */
-private fun tapMenuItem(title: String): Boolean {
+private fun tapMenuItem(title: StringResource): Boolean {
     val menu = device.wait(Until.findObject(By.res(MENU)), MENU_WAIT_MS) ?: return false
     return try {
-        val item = menu.wait(Until.findObject(By.text(title)), MENU_WAIT_MS) ?: return false
+        val item = menu.wait(Until.findObject(byText(title)), MENU_WAIT_MS) ?: return false
         tap(item)
         true
     } catch (_: StaleObjectException) {

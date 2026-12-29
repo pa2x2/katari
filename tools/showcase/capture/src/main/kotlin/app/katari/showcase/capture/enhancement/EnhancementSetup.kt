@@ -11,10 +11,13 @@ import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.signalReady
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapLast
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * Picks waifu2x for the Personal profile's pages and Anime4K for its videos, the upscaling the enhancement scenes show,
@@ -26,25 +29,25 @@ class EnhancementSetup {
     @Test
     fun prepare() {
         openProfile("Personal")
-        openSettings("Image enhancement")
+        openSettings(MR.strings.image_enhancement_title)
         pickUpscaling("waifu2x")
         device.pressBack()
-        scrollTo(By.text("Video enhancement"))
-        tap(By.text("Video enhancement"))
+        scrollTo(byText(MR.strings.video_enhancement_title))
+        tap(byText(MR.strings.video_enhancement_title))
         pickUpscaling("Anime4K")
         signalReady()
         awaitInstalled("Anime4K")
         device.pressBack()
-        tap(By.text("Image enhancement"))
+        tap(byText(MR.strings.image_enhancement_title))
         awaitInstalled("waifu2x")
     }
 
     private fun pickUpscaling(name: String) {
-        tap(By.text("Upscaling"))
+        tap(byText(MR.strings.pref_image_upscaling))
         tap(By.text(name))
-        find(By.text("Download models?"))
-        tapLast(By.text("Download"))
-        find(By.text("$name · Waiting for a non-metered network"))
+        find(byText(MR.strings.model_artifacts_approval_title))
+        tapLast(byText(MR.strings.action_download))
+        find(By.text("$name · ${wording(MR.strings.model_artifacts_state_waiting_unmetered)}"))
     }
 
     /** The row reads the upscaling's name alone once its files are ready, and adds how far they are until then. */
