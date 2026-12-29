@@ -70,6 +70,7 @@ import app.katari.sync.client.message.MessageHandler
 import app.katari.sync.client.message.MessageHandlers
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
+import app.katari.sync.client.outbox.ClockCorrection
 import app.katari.sync.client.part.ChoiceFollowing
 import app.katari.sync.client.part.DeviceChoices
 import app.katari.sync.client.part.ProfileArrivals
@@ -230,6 +231,7 @@ internal class SyncingTestDevice(
             local.moves,
             directory,
             local.rollback,
+            ClockCorrection(local.handler, local.writing),
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
         steps,

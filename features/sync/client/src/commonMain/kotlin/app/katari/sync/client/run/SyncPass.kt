@@ -18,6 +18,7 @@ import app.katari.sync.client.kind.replacement.carry.ProfileMoveCarrying
 import app.katari.sync.client.localsource.row.LocalTitleRows
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
+import app.katari.sync.client.outbox.ClockCorrection
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.ChoiceFollowing
 import app.katari.sync.client.part.DeviceChoices
@@ -76,7 +77,8 @@ import java.io.IOException
  *    first migration applied after it doesn't read every record while every other write waits. Then the entries it
  *    was asked about first ([EntryHandOff]), so their progress is here before anything else. Where changes wait for
  *    Wi-Fi ([ChangeTransferRule]), the run ends here.
- * 2. Every page after its position, then the records held for later, which those pages may have made applicable, and
+ * 2. Edits a clock that ran ahead dated ahead, once it is right again ([ClockCorrection]). Then every page after its
+ *    position, then the records held for later, which those pages may have made applicable, and
  *    the removals among them, few or once the person agrees ([ArrivedRemovals]).
  * 3. The settings and files heard but not recorded yet ([SettingsCapture.flush], [FileCapture.flush]), the outbox
  *    drained, and every change pushed.
@@ -129,6 +131,7 @@ class SyncPass(
     private val moves: ProfileMoveCarrying,
     private val devices: DeviceDirectory,
     private val rollback: RollbackRows,
+    private val clock: ClockCorrection,
     // Taken after the first run that synced: a listener may send messages, and sending needs the runs that need this
     private val syncedListeners: Lazy<Set<SyncedListener>>,
 ) {
@@ -371,6 +374,7 @@ class SyncPass(
     }
 
     private suspend fun exchangeAll(client: SyncServerClient, device: DeviceId): SyncOutcome {
+        if (clock.isNeeded()) clock.correct(client.info().time)
         steps.step(SyncStep.Kind.DOWNLOADING_CHANGES) { progress ->
             val from = connection.state().position
             pull.pullAll(client, device, liveOnly = false) { position, sequence ->

@@ -45,8 +45,6 @@ private class TimestampReader(private val onTimestamp: (HybridTimestamp) -> Unit
     override fun encodeValue(value: Any) = Unit
 
     override fun encodeNull() = Unit
-
-    private companion object {
-        val TIMESTAMP = HybridTimestamp.serializer().descriptor
-    }
 }
+
+internal val TIMESTAMP: SerialDescriptor = HybridTimestamp.serializer().descriptor

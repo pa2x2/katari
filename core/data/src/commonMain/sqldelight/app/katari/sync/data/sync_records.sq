@@ -199,6 +199,12 @@ FROM sync_records
 WHERE record_group IS :recordGroup
 ORDER BY record_key;
 
+-- The same record with its edits dated anew, a change to push.
+setPayload:
+UPDATE sync_records
+SET payload = :payload, change_id = :changeId
+WHERE record_key = :recordKey;
+
 holdBack:
 UPDATE sync_records
 SET held_back = 1

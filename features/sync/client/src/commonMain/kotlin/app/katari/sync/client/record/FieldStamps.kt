@@ -3,6 +3,7 @@ package app.katari.sync.client.record
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.payload.Stamped
+import kotlin.time.Clock
 
 /**
  * The timestamps of the edits the outbox holds for one record: per payload field, the newest edit that touched it.
@@ -68,7 +69,7 @@ class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp?
         val stamped = field(number, value, previous)
         val captured = editedAt(number)
         if (rewrittenAt != null || captured == null || stamped === previous || editedAtMillis <= 0) return stamped
-        val edited = Stamped(value, HybridTimestamp(editedAtMillis, 0, device))
+        val edited = Stamped(value, datedByRow(editedAtMillis, device))
         return if (previous != null && previous.at > edited.at) previous else edited
     }
 
@@ -87,8 +88,12 @@ class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp?
     ): Stamped<T> {
         val stamped = fieldEditedAt(number, value, previous, editedAtMillis, device)
         if (stamped === previous || stamped.at != Stamped.UNKNOWN_EDIT || editedAtMillis <= 0) return stamped
-        return Stamped(value, HybridTimestamp(editedAtMillis, 0, device))
+        return Stamped(value, datedByRow(editedAtMillis, device))
     }
+
+    // A time to come, as of reading done while the clock ran ahead, would keep other devices from taking the edit
+    private fun datedByRow(editedAtMillis: Long, device: DeviceId) =
+        HybridTimestamp(minOf(editedAtMillis, Clock.System.now().toEpochMilliseconds()), 0, device)
 
     private fun newer(a: HybridTimestamp?, b: HybridTimestamp?): HybridTimestamp? = when {
         a == null -> b
