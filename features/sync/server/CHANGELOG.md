@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- Dialogs on the web page fit the screen of a phone, instead of running under the browser's bars with their buttons cut off.
+
 ## [1.6.1] - 2026-12-29
 
 ### Added

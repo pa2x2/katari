@@ -260,7 +260,7 @@ code {
 .dialog {
   box-sizing: border-box;
   width: min(440px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   margin: auto;
   padding: 24px;
