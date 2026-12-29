@@ -1,0 +1,2 @@
+-- When the server found that no record lists a file any more, so the file is kept for a day after that.
+ALTER TABLE stored_files ADD COLUMN unlisted_since INTEGER;

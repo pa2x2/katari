@@ -3,6 +3,7 @@ package app.katari.sync.server.backup
 import app.katari.sync.protocol.backup.AccountBackup
 import app.katari.sync.protocol.backup.BackupKind
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.server.file.AccountRoom
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.receiveUpload
 import app.katari.sync.server.storage.ServerStorage
@@ -22,6 +23,7 @@ import kotlin.time.Clock
 class BackupTransfers(
     private val storage: ServerStorage,
     private val content: FileContentStore,
+    private val room: AccountRoom,
     private val clock: Clock,
     private val maxBackupBytes: Long,
 ) {
@@ -52,7 +54,9 @@ class BackupTransfers(
                     } else {
                         emptyList()
                     }
-                    if (hasRoomWithout(accountId, past)) {
+                    // The new one counts already, so what is left is below zero when it doesn't fit
+                    val freed = storage.backups.ofAccount(accountId).filter { it.id in past }.sumOf { it.size }
+                    if (room.make(accountId, bytes = -freed)) {
                         past.forEach { storage.backups.remove(accountId, it) }
                         Added(id, past)
                     } else {
@@ -68,13 +72,6 @@ class BackupTransfers(
         } finally {
             upload.deleteIfExists()
         }
-    }
-
-    /** Whether what the account holds fits in what it can store once the [removed] backups are gone. */
-    private fun hasRoomWithout(accountId: Long, removed: List<Long>): Boolean {
-        val left = storage.accounts.storageLeft(accountId) ?: return true
-        if (left >= 0) return true
-        return left + storage.backups.ofAccount(accountId).filter { it.id in removed }.sumOf { it.size } >= 0
     }
 
     private class Added(val id: Long, val past: List<Long>)
