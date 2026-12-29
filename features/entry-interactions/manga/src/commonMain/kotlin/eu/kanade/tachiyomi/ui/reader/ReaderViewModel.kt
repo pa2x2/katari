@@ -57,6 +57,7 @@ import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.arrival.ChapterAhead
 import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
@@ -250,6 +251,7 @@ internal class ReaderViewModel(
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
 
     val chapterFiles = ReaderChapterFiles(downloadManager, chapterArrivals)
+    private val chapterAhead = ChapterAhead(viewModelScope, chapterArrivals)
 
     /** Asked before a chapter the person opens downloads on a network that costs them. */
     val downloadQuestion = ChapterDownloadQuestion()
@@ -935,6 +937,7 @@ internal class ReaderViewModel(
         recordChapterProgress(selectedChapter, page, lastShown, jumped)
 
         if (selectedChapter == getCurrentChapter()) {
+            bringNextChapter()
             prepareNextChapterIfNeeded((lastShown.index + 1).toDouble() / pages.size)
         } else {
             logcat { "Setting ${selectedChapter.chapter.url} as active" }
@@ -950,6 +953,12 @@ internal class ReaderViewModel(
         } else {
             0.0
         }
+    }
+
+    private fun bringNextChapter() {
+        val next = state.value.viewerChapters?.next ?: return
+        val chapter = next.chapter.toDomainChapter()?.toEntryChapter() ?: return
+        chapterAhead.bring(chapter) { next.manga ?: manga }
     }
 
     private fun prepareNextChapterIfNeeded(progression: Double) {
