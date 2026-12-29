@@ -105,9 +105,22 @@ internal class ExtensionBrowser(
     }
 
     override fun load(url: String, headers: Map<String, String>) {
+        // Chromium takes a request's referrer from its navigation alone, as Android's web view does with this header
+        val (referrers, others) = headers.entries.partition { it.key.equals("Referer", ignoreCase = true) }
+        val referrer = referrers.firstOrNull()?.value.orEmpty()
         call {
-            loads.expectHeaders(url, headers)
-            browser.loadURL(url)
+            loads.expectHeaders(url, others.associate { it.toPair() })
+            if (referrer.isEmpty()) {
+                browser.loadURL(url)
+            } else {
+                devTools.send(
+                    "Page.navigate",
+                    buildJsonObject {
+                        put("url", url)
+                        put("referrer", referrer)
+                    },
+                )
+            }
         }
     }
 
