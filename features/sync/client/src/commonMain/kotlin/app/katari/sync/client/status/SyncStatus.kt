@@ -43,6 +43,11 @@ data class SyncStatus(
      * server is updated; the rest syncs.
      */
     val serverIsBehind: Boolean,
+    /**
+     * Whether the account holds data this device hasn't taken all of yet, in its first sync or a full resync, so an
+     * empty library here isn't one with nothing in it.
+     */
+    val libraryIsComing: Boolean,
 ) {
     sealed interface Link {
         /**

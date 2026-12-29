@@ -104,6 +104,8 @@ class SyncStatusFlow(
                         (activityNow is SyncStatus.Activity.Unreachable || activityNow == SyncStatus.Activity.Offline)
                 } ?: LiveUpdatesState.CLOSED,
                 serverIsBehind = state.syncs && serverIsBehind,
+                libraryIsComing = state.syncs && state.stageTarget > 0 &&
+                    (state.stage.movesLibrary || state.stage == SyncStage.CHOOSING),
             )
         }.distinctUntilChanged()
     }
