@@ -4,9 +4,6 @@
 
 ### Added
 
-- The details of a book on the *Local source* page have a reading mode, as a comic's do.
-- The image tag `nightly` follows the newest version, including the nightlies that come out ahead of a release.
-
 ### Changed
 
 ### Improved
@@ -16,6 +13,13 @@
 ### Performance
 
 ### Fixed
+
+## [1.6.1] - 2026-12-29
+
+### Added
+
+- The details of a book on the *Local source* page have a reading mode, as a comic's do.
+- The image tag `nightly` follows the newest version, including the nightlies that come out ahead of a release.
 
 ## [1.6.0] - 2026-12-27
 
@@ -187,7 +191,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.6.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.6.1...HEAD
+[1.6.1]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.6.1
 [1.6.0]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.5.0
 [1.4.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.4.0

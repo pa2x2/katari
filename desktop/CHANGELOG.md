@@ -4,6 +4,26 @@
 
 ### Added
 
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
+## [1.14.0] - 2026-12-29
+
+### Highlights
+
+- **Library:** Your titles can stand on shelves as books, and a missing cover is drawn from the title's name.
+- **Entry page:** A title's own artwork, or its cover printed in dots, opens its page, and *Resume* shows how far you are.
+- **Video player:** Katari looks up when intros and credits play, and an episode counts as watched once its credits start.
+
+### Added
+
 - **Library:** The display mode *Shelf* stands titles on shelves as books, in your library, sources and feeds.
 - **Library:** *Open covers to show what's next*, once you turn it on, opens the cover of a library title you rest the mouse on or reach with the arrow keys.
 - **Entry page:** Films and shows have stills on their page, when their source offers them.
@@ -33,7 +53,7 @@
 - **Appearance:** Cards are lighter than the page in the light *Default* theme.
 - **App:** While something loads, a leaf turns into a book, a play button and a comic panel.
 - **App:** When a newer version has changed your library, Katari says so and offers the download instead of opening it.
-- **App:** The update channel *Pre-release* is called *Nightly*, and Katari asks before switching to it.
+- **App:** The update channel *Pre-release* is called *Nightly*, and a new version comes out on it every night something changed.
 
 ### Improved
 
@@ -45,10 +65,6 @@
 - **Statistics:** Recaps fill a wide window as an open book.
 - **Appearance:** Icon tiles, notices and the empty part of progress bars no longer have the colour of selected items.
 - **Appearance:** Errors and delete buttons are a clear red in the dark *Default*, *Strawberry Daiquiri* and *Yotsuba* themes.
-
-### Removed
-
-### Performance
 
 ### Fixed
 
@@ -1243,7 +1259,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.13.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.14.0...HEAD
+[1.14.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.14.0
 [1.13.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.13.0
 [1.12.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.2
 [1.12.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.1

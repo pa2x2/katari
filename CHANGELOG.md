@@ -4,6 +4,26 @@
 
 ### Added
 
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
+## [3.17.0] - 2026-12-29
+
+### Highlights
+
+- **Library:** Your titles can stand on shelves as books, and a missing cover is drawn from the title's name.
+- **Entry page:** A title's own artwork, or its cover printed in dots, opens its page, and *Resume* shows how far you are.
+- **Video player:** Katari's look up of intros and credits is enabled by default, and an episode counts as watched once its credits start.
+
+### Added
+
 - **Library:** The display mode *Shelf* stands titles on shelves as books, in your library, sources and feeds.
 - **Library:** *Open covers to show what's next*, once you turn it on, opens the cover of a library title you rest on with a mouse or keyboard.
 - **App:** A nightly has an icon of its own, with a moon around the logo.
@@ -17,7 +37,7 @@
 - **Entry page:** A series' background art shows clear at the top of its page instead of blurred and faint.
 - **Entry page:** A title without background art has its cover printed in dots at the top of its page instead of blurred.
 - **Entry page:** The title is set in heavy type, smaller the longer it is.
-- **Entry page:** Comics offer a preview of their first pages, and videos stills, unless you turned previews off.
+- **Entry page:** Comics offer a preview of their first pages, and videos stills when their source has them, unless you turned previews off.
 - **Comic reader:** *Progressive image loading*, which shows a page while it downloads, is on unless you turned it off.
 - **Book reader:** A book opens in the reading mode its source suggests until you pick one for it.
 - **Comic & Book readers:** *Tap zones* is *Disabled* unless you picked a layout, so a tap only shows the menu.
@@ -31,7 +51,7 @@
 - **Appearance:** Tabs and the dock have rounded corners instead of fully round ends.
 - **Appearance:** Cards are lighter than the page in the light *Default* theme.
 - **App:** While something loads, a leaf turns into a book, a play button and a comic panel.
-- **App:** The update channel *Pre-release* is called *Nightly*, and Katari asks before switching to it.
+- **App:** The update channel *Pre-release* is called *Nightly*, and a new version comes out on it every night something changed.
 
 ### Improved
 
@@ -43,10 +63,6 @@
 - **Statistics:** Recaps fill a wide window as an open book.
 - **Appearance:** Icon tiles, notices and the empty part of progress bars no longer have the colour of selected items.
 - **Appearance:** Errors and delete buttons are a clear red in the dark *Default*, *Strawberry Daiquiri* and *Yotsuba* themes.
-
-### Removed
-
-### Performance
 
 ### Fixed
 
@@ -2156,7 +2172,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.16.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.17.0...HEAD
+[3.17.0]: https://github.com/pa2x2/katari/releases/tag/v3.17.0
 [3.16.0]: https://github.com/pa2x2/katari/releases/tag/v3.16.0
 [3.15.2]: https://github.com/pa2x2/katari/releases/tag/v3.15.2
 [3.15.1]: https://github.com/pa2x2/katari/releases/tag/v3.15.1
