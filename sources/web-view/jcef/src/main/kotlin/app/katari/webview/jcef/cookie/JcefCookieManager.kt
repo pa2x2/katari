@@ -71,14 +71,14 @@ internal class JcefCookieManager(private val manager: CefCookieManager) : Chromi
         val marker = MARKER.copy(value = markerValues.incrementAndGet().toString())
         set(marker)
         var cookies = visitAll()
-        while (cookies == null || cookies.none { it.key == marker.key && it.value == marker.value }) {
+        while (cookies != null && cookies.none { it.key == marker.key && it.value == marker.value }) {
             delay(RETRY_INTERVAL)
             cookies = visitAll()
         }
-        cookies.filterNot { it.key == marker.key }
+        cookies?.filterNot { it.key == marker.key }
     }
 
-    /** Every cookie of one visit, or null where it found none, as one that comes before the marker may. */
+    /** Every cookie of one visit, none where it comes before the marker; null once Chromium's server has ended. */
     private suspend fun visitAll(): List<ChromiumCookie>? {
         val visited = ConcurrentHashMap<Int, ChromiumCookie>()
         val complete = CompletableDeferred<List<ChromiumCookie>>()
@@ -90,14 +90,15 @@ internal class JcefCookieManager(private val manager: CefCookieManager) : Chromi
                 true
             }
         }
-        if (visiting != true) return null
+        if (visiting == null) return null
+        if (!visiting) return emptyList()
         // A visit of no cookies never ends, so one is given up once its cookies stop arriving
         var arrived = -1
         while (visited.size != arrived) {
             arrived = visited.size
             withTimeoutOrNull(VISIT_IDLE_TIMEOUT) { complete.await() }?.let { return it }
         }
-        return null
+        return emptyList()
     }
 
     private val ChromiumCookie.url: String
