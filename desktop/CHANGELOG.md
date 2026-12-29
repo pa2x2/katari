@@ -21,6 +21,7 @@
 ### Fixed
 
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
+- **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 
 ## [1.14.0] - 2026-12-29
 

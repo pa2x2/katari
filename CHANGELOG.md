@@ -20,6 +20,8 @@
 
 ### Fixed
 
+- **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
+
 ## [3.17.0] - 2026-12-29
 
 ### Highlights
