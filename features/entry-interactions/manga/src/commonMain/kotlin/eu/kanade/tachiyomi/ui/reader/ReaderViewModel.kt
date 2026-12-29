@@ -259,6 +259,14 @@ internal class ReaderViewModel(
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
 
+    private val mutableCurrentPage = MutableStateFlow(-1)
+
+    /**
+     * The number of the page being read, or -1 before one shows. It is apart from [state] because it changes while the
+     * pages scroll, where recomposing everything that shows the rest of the state drops frames.
+     */
+    val currentPage = mutableCurrentPage.asStateFlow()
+
     private val mutableSettingsBindings = MutableStateFlow<MangaReaderSettingsBindings?>(null)
     val settingsBindings = mutableSettingsBindings.asStateFlow()
 
@@ -946,10 +954,10 @@ internal class ReaderViewModel(
     }
 
     private fun currentChapterProgression(): Double {
-        val currentPage = state.value.currentPage
+        val page = currentPage.value
         val totalPages = state.value.totalPages
-        return if (currentPage > 0 && totalPages > 0) {
-            currentPage.toDouble() / totalPages
+        return if (page > 0 && totalPages > 0) {
+            page.toDouble() / totalPages
         } else {
             0.0
         }
@@ -1001,7 +1009,7 @@ internal class ReaderViewModel(
     private fun showChapterPage(readerChapter: ReaderChapter, page: Page) {
         val pageIndex = page.index
 
-        mutableState.update { it.copy(currentPage = pageIndex + 1) }
+        mutableCurrentPage.value = pageIndex + 1
         readerChapter.requestedPage = pageIndex
         chapterPageIndex = pageIndex
     }
@@ -1245,8 +1253,8 @@ internal class ReaderViewModel(
         viewModelScope.launch {
             progressOffers.offers(entryIds).collect { offer ->
                 // One that arrives before the first page shows is compared with that page
-                state.first { it.currentPage > 0 }
-                val shown = readerProgressOffer(offer, chapterList, getCurrentChapter(), state.value.currentPage - 1)
+                val page = currentPage.first { it > 0 }
+                val shown = readerProgressOffer(offer, chapterList, getCurrentChapter(), page - 1)
                     ?: return@collect
                 mutableState.update { it.copy(progressOffer = shown) }
             }
@@ -1666,7 +1674,6 @@ internal class ReaderViewModel(
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,
-        val currentPage: Int = -1,
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,

@@ -287,8 +287,9 @@ private fun PageNumber(
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
+            val currentPage by controller.viewModel.currentPage.collectAsState()
             ReaderPageIndicator(
-                state.currentPage,
+                currentPage,
                 state.totalPages,
                 Modifier.align(Alignment.Center),
                 upscales = upscales,
@@ -344,6 +345,7 @@ private fun AppBars(
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
     val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
 
+    val currentPage = viewModel.currentPage.collectAsState()
     val singleTitle by viewModel.singleTitle.title.collectAsState()
     val isSeries = singleTitle == null
     val toolItems = mangaReaderToolItems(
@@ -408,7 +410,7 @@ private fun AppBars(
         enabledNext = state.viewerChapters?.next != null,
         onPreviousChapter = controller::loadPreviousChapter.takeIf { isSeries },
         enabledPrevious = state.viewerChapters?.previous != null,
-        currentPage = state.currentPage,
+        currentPage = { currentPage.value },
         totalPages = state.totalPages,
         onPageIndexChange = controller::seekToPage,
         onPageIndexChangeFinished = controller::finishSeek,
