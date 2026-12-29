@@ -38,6 +38,7 @@
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
 - **Comic reader:** Long strip pages no longer go blank for a moment when you quickly scroll back, or read on after jumping to an earlier page.
+- **Browse:** Source languages you chose are no longer reset when you add your first extension store.
 - **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.
 - **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.
 - **Sync:** Local titles of more than 100 files are uploaded in full.
