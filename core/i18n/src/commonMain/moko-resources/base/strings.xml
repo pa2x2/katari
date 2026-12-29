@@ -1889,6 +1889,10 @@
     <string name="google_drive_expired">The code ran out before it was entered. Sign in again for a new one.</string>
     <string name="google_drive_sign_in_failed">Signing in failed: %1$s</string>
     <string name="google_drive_no_secret_store">Katari has nowhere safe on this device to keep the sign-in.</string>
+    <!-- Under a QR code on the Google sign-in code dialog; takes the address of Google's page, such as google.com/device -->
+    <string name="google_drive_qr_note">Or scan this on a phone to open %1$s there, then type the code.</string>
+    <!-- Under a QR code on a TV, which has no browser; takes the address of Google's page, such as google.com/device -->
+    <string name="google_drive_qr_only_note">On a phone, scan this or open %1$s, enter the code, pick your account and allow Katari to keep backups in your Drive.</string>
     <string name="google_drive_qr_description">QR code that opens Google\'s sign-in page</string>
     <string name="google_drive_account">Google account</string>
     <string name="action_sign_in">Sign in</string>
