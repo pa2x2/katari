@@ -44,7 +44,7 @@ Most of `src/main/java` is copied from Suwayomi-Server at commit `6b481e8` (2026
 - Suwayomi's server glue: `AndroidCompat`, `AndroidCompatModule`, `AndroidCompatInitializer`, `util/KoinGlobalHelper`,
   `pm/` (`PackageController`, `InstalledPackage`, `PackageUtil`), `config/` and `io/sharedprefs/`. Katari's host
   replaces them.
-- The Noto fonts in Suwayomi's resources. `Typeface` falls back to the JDK's fonts without them.
+- The Noto fonts in Suwayomi's resources. `Typeface` uses the system's fonts.
 
 ### Replaced
 
@@ -78,9 +78,12 @@ and limited to what extensions use:
 - `android/widget/FrameLayout`, without a foreground, and `android/view/Gravity`: views laid out inside another.
 - `android/graphics/Rect`, `RectF`, `Point` and `PointF`.
 - `android/graphics/drawable/Drawable` and `ColorDrawable`: a drawable's bounds, alpha, state and callback, and a colour
-  to give a window as its background. Drawing one throws as the stub does.
-- `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
-  bitmap.
+  to give a window as its background.
+- `android/graphics/Matrix` and `Path`, over Java's: a matrix scales and moves but has no perspective.
+- `app.katari.extension.compat.graphics.PaintText`: how text looks in a `Paint`, by which `Paint` measures, `StaticLayout`
+  breaks lines and `Canvas` draws, so they agree. Java's text layout sets it in the paint's typeface and, for characters
+  that lacks, the system's fonts; lines break by ICU's rules, as on Android. A tab is as wide as a space.
+- `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, the only filter `Canvas` applies.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
   reads AVIF, HEIF and JPEG XL and `Bitmap.compress` writes WebP. An image larger than WebP holds is written as PNG,
   where Android's `compress` returns false.
@@ -152,15 +155,26 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   the view is attached to a window. Nothing is drawn.
 - `android/view/ViewGroup.java` and `android/widget/AbsoluteLayout.java` keep their children, measure them and lay them
   out as AOSP's do, always from left to right and without animations or focus.
-- `android/graphics/Canvas.java` applies a paint's `ColorMatrixColorFilter` to the bitmaps it draws.
+- `android/graphics/Canvas.java` draws bitmaps, shapes, paths and text as Android does, over Java2D: rotations are in
+  degrees, saving keeps the clip too, and a paint's alpha, colour filter, stroke, alignment and bitmap filtering count.
+  Shaders, blend modes, shadows and layers are ignored or throw.
+- `android/graphics/Paint.java` keeps what is set on it and measures text through `PaintText`. A font's `top` and
+  `bottom` are its ascent and descent, as Java doesn't tell how far its tallest glyphs reach.
+- `android/graphics/Typeface.java` is a font at a weight and slant, which Java imitates where the font has none.
+- `android/text/StaticLayout.java` and `TextLine.java` lay out paragraphs, spans, line spacing and text from right to
+  left as AOSP's do. A paragraph takes its direction from its first letter, and the break strategy, hyphenation,
+  justification, tab stops and leading margins don't change where lines break. An ellipsis throws.
+- `android/text/Html.java`: `fromHtml` gives the text with its paragraphs and line breaks, without styles.
 - `dalvik/system/BaseDexClassLoader.java` loads jars only; the host converts extension APKs to jars itself.
 - `android/widget/Toast.java` hands its text to the host.
 - `android/os/Looper.java`: `prepareMainLooper`, which Android deprecates because the environment creates the main
   looper, delegates to `prepareEnvironmentMainLooper`, which the host, being that environment, calls.
 - Logging through `android.util.Log` instead of SLF4J or kotlin-logging: `android/util/Log.java`,
   `android/support/multidex/MultiDex.java`, `dalvik/system/CloseGuard.java`, `service/ServiceSupport.kt`.
-- `android/graphics/Bitmap.java`: `compress` passes its quality on for WebP too.
-- `android/graphics/BitmapFactory.java` returns null for data it can't decode, as Android does, instead of throwing.
+- `android/graphics/Bitmap.java`: `compress` passes its quality on for WebP too, `eraseColor` replaces what was there
+  instead of drawing over it, and a bitmap is made from colours or filled from a buffer of ARGB_8888 pixels.
+- `android/graphics/BitmapFactory.java` returns null for data it can't decode, as Android does, instead of throwing,
+  and decodes every picture to ARGB_8888 pixels, keeping a grey one's shades as they are stored or its profile says.
 - Java 21 constructs the build's Java 17 target lacks: `android/util/LruCache.java`, `android/graphics/Canvas.java`.
 - `@Deprecated` on members whose Javadoc deprecates them (`android/content/Intent.java`,
   `android/content/pm/PackageManager.java`, `android/net/ConnectivityManager.java`, `android/net/NetworkInfo.java`)

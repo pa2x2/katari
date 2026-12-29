@@ -29,6 +29,7 @@ import android.annotation.SystemApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Picture;
 import android.net.Uri;
 import android.net.http.SslCertificate;
@@ -276,6 +277,11 @@ public class WebView extends AbsoluteLayout
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         return mPage.dispatchTouchEvent(event);
+    }
+
+    // Extensions draw a web view nowhere to keep its page going, which the host does without; there is no picture of it
+    @Override
+    public void draw(@NonNull Canvas canvas) {
     }
 
     /** Katari's: the host's page behind the view, which android.app.Dialog shows where the view is its content. */

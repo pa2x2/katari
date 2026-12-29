@@ -21,6 +21,7 @@ package android.graphics.drawable;
 import android.annotation.Nullable;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
 
 public class ColorDrawable extends Drawable {
@@ -48,7 +49,10 @@ public class ColorDrawable extends Drawable {
 
     @Override
     public void draw(Canvas canvas) {
-        throw new RuntimeException("Stub!");
+        Paint paint = new Paint();
+        paint.setColor(mUseColor);
+        paint.setColorFilter(mColorFilter);
+        canvas.drawRect(getBounds(), paint);
     }
 
     @Override

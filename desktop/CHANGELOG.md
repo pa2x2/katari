@@ -24,6 +24,8 @@
 - **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
 - **Browse:** Videos of sources such as *Watchroo* and *HexaWatch* load instead of failing with *makeMeasureSpec*.
 - **Browse:** A captcha window a source opened closes when the source no longer needs it.
+- **Browse:** Pages a source writes text on, such as translated bubbles and author's notes, load instead of failing.
+- **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 
