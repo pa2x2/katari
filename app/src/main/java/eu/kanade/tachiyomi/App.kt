@@ -19,6 +19,7 @@ import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
 import app.katari.android.tv.TvScreenMargins
 import app.katari.android.work.RetiredWorkerFactory
+import app.katari.core.common.device.isTv
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
 import app.katari.extension.runtime.injekt.MetroInjektRegistrar
@@ -34,7 +35,6 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.crash.ActivityCrashPresenter
 import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.GLUtil
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.cancelNotification
@@ -122,7 +122,7 @@ class App :
         registerActivityLifecycleCallbacks(presence)
         scope.launch { graph.activeProfileLock.holdAfterAbsence(presence.isAway) }
         graph.appLockPrompt.install(this, scope)
-        if (DeviceUtil.isTv(this)) registerActivityLifecycleCallbacks(TvScreenMargins)
+        if (isTv) registerActivityLifecycleCallbacks(TvScreenMargins)
         scope.launch(Dispatchers.Main) {
             graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }
         }

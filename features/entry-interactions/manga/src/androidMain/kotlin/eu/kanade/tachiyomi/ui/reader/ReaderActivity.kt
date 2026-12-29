@@ -37,6 +37,7 @@ import androidx.core.transition.doOnEnd
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.manga.R
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
@@ -92,7 +93,6 @@ import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.key.readerKeyCommand
-import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -176,7 +176,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private val viewer: Viewer? get() = if (::controller.isInitialized) controller.viewer.value as Viewer? else null
     private var appliedRuntimeSettings: ReaderRuntimeSettings? = null
 
-    private val byRemote by lazy { DeviceUtil.isTv(this) }
+    private val byRemote by lazy { isTv }
 
     /** Whether the arrow held now moved the frame as it went down, so its release turns no page. */
     private var arrowMovedFrame = false
