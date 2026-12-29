@@ -59,6 +59,12 @@ abstract class SyncedKind<P : Any>(
     internal open suspend fun rejoin(reads: LocalReads, ref: LocalRef) = Unit
 
     /**
+     * Whether the deleted row [ref] went as part of deleting its owner although the app deleted it first, while the
+     * owner was still there for the capture to see ([CaptureTrigger.owners]). Its record then stays as it is.
+     */
+    internal open suspend fun wentWithOwner(reads: LocalReads, ref: LocalRef): Boolean = false
+
+    /**
      * The payload holding both [local]'s and [incoming]'s edits of one record (D017). Every device must reach the same
      * payload from the same edits whatever order they come in, so it is commutative, associative and idempotent. The
      * fields a key is computed from are equal in both.

@@ -73,6 +73,9 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
         }
     }
 
+    /** The app dissolves the merges of titles it is about to delete, which would otherwise be captured as undone. */
+    override suspend fun wentWithOwner(reads: LocalReads, ref: LocalRef) = reads.entryKey(ref.long(1)) == null
+
     override fun entryKeyOf(payload: MergeMemberPayload) = payload.memberKey
 
     override fun removed(previous: MergeMemberPayload, stamps: FieldStamps) =

@@ -74,7 +74,7 @@ internal class OffParts(
     private suspend fun <P : Any> decodedProfileOf(kind: SyncedKind<P>, bytes: ByteArray) =
         profileOf(kind, kind.decode(bytes))
 
-    private suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? =
+    suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? =
         kind.profileOf(payload) ?: entryOf(kind, payload)?.profileUuid
 
     /** The entry the record belongs to; null for a record of none, or of one that isn't here. */

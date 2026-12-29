@@ -85,6 +85,15 @@ internal interface LocalWrites {
     /** Writes the record [key] to the rows again as this device stores it, such as after its profile came back. */
     suspend fun reapply(key: String)
 
+    /** [reapply] for every live record of the profile [uuid], those that others refer to first. */
+    suspend fun reapplyProfile(uuid: String)
+
+    /** The last edit of anything in the profile [uuid], the profile's own record aside; null when it holds nothing. */
+    suspend fun newestEditIn(uuid: String): HybridTimestamp?
+
+    /** The profile the record of [kind] holding [payload] is in, by its entry when it names none; null when in none. */
+    suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String?
+
     /**
      * Runs [action] once the records written together with this one are, once for each [id] however many of them
      * ask, for work decided from many records at once. Its failure is the failure of the record [cause], the first

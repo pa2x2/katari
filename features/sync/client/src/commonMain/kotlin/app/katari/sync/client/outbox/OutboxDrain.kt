@@ -116,7 +116,7 @@ class OutboxDrain(
             stamp: HybridTimestamp?,
         ): Present<P>? {
             if (deletedRecordKey != null) {
-                record(deletedRecordKey, kind).add(fields, stamp)
+                if (!kind.wentWithOwner(reads, ref)) record(deletedRecordKey, kind).add(fields, stamp)
                 return null
             }
             if (read.add(kind.name to ref)) kind.rejoin(reads, ref)

@@ -15,6 +15,7 @@ import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.profile.accountProfile
 import app.katari.sync.client.kind.question.QuestionDetection
+import app.katari.sync.client.kind.question.QuestionKind
 import app.katari.sync.client.kind.question.deletionInQuestion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
@@ -294,6 +295,26 @@ internal class ApplySession(
         }
     }
 
+    override suspend fun reapplyProfile(uuid: String) {
+        val live = ArrayList<Pair<Int, String>>()
+        forEachRecordOf(uuid) { kind, key, state ->
+            if (state is RecordState.Live) live += SyncKinds.rank(kind.name) to key
+        }
+        live.sortBy { (rank, _) -> rank }
+        live.forEach { (_, key) -> reapply(key) }
+    }
+
+    override suspend fun newestEditIn(uuid: String): HybridTimestamp? {
+        var newest: HybridTimestamp? = null
+        forEachRecordOf(uuid) { kind, _, state ->
+            if (kind === ProfileKind || state !is RecordState.Live) return@forEachRecordOf
+            newest = listOfNotNull(newest, kind.newestEdit(state)).maxOrNull()
+        }
+        return newest
+    }
+
+    override suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? = parts.profileOf(kind, payload)
+
     override fun afterRecords(id: String, cause: String, action: suspend () -> Unit) {
         afterRecords.putIfAbsent(id, AfterRecords(cause, action))
     }
@@ -384,11 +405,7 @@ internal class ApplySession(
             }
             is ApplyOutcome.Held -> {
                 link(kind, key, previousRef)
-                if (outcome.reason == HoldReason.FAILED) {
-                    hold(record ?: storedCopy(key), HoldReason.FAILED)
-                } else {
-                    record?.let { hold(it, outcome.reason) }
-                }
+                hold(record ?: storedCopy(key), outcome.reason)
             }
         }
     }
@@ -403,7 +420,7 @@ internal class ApplySession(
     }
 
     /**
-     * The record [key] as this device stores it, for holding aside one that failed when written for another record:
+     * The record [key] as this device stores it, for holding aside one that couldn't be written for another record:
      * as stored, at the server copy it is based on, so trying it again writes it from the store.
      */
     private suspend fun storedCopy(key: String): SequencedRecord {
@@ -645,7 +662,9 @@ internal class ApplySession(
         val profileId = database.sync_applyQueries.profileId(uuid).awaitAsOneOrNull() ?: return
         if (database.accountProfile(uuid) == null) return
         check(profileId != activeProfileId) { "The open profile can't leave this device" }
-        forEachRecordOf(uuid) { key, _ -> database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key) }
+        forEachRecordOf(uuid) { _, key, _ ->
+            database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key)
+        }
         database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
         profileDeletion.delete(profileId)
     }
@@ -665,7 +684,7 @@ internal class ApplySession(
         followChoices()
         if (stored != null && (whole || !isHere)) {
             reapply(key)
-            forEachRecordOf(uuid) { recordKey, deleted -> if (!deleted) reapply(recordKey) }
+            reapplyProfile(uuid)
         }
     }
 
@@ -677,15 +696,18 @@ internal class ApplySession(
     }
 
     /**
-     * Calls [action] with every record of the profile [uuid]: those it holds outside its titles, then each of its
+     * Calls [action] with every record of the profile [uuid], questions about it aside: those it holds outside its titles, then each of its
      * titles followed by the records in the title's group. Titles' groups hold most of an account's records, so reading
      * only this profile's spares decoding every other profile's chapters and progress.
      */
-    private suspend fun forEachRecordOf(uuid: String, action: suspend (key: String, deleted: Boolean) -> Unit) {
+    private suspend fun forEachRecordOf(
+        uuid: String,
+        action: suspend (kind: SyncedKind<*>, key: String, state: RecordState) -> Unit,
+    ) {
         val records = database.sync_recordsQueries
         suspend fun visit(key: String, kindName: String, deleted: Boolean, payload: ByteArray) {
-            val kind = SyncKinds.named(kindName) ?: return
-            if (parts.profileOf(kind, deleted, payload) == uuid) action(key, deleted)
+            val kind = SyncKinds.named(kindName)?.takeUnless { it is QuestionKind } ?: return
+            if (parts.profileOf(kind, deleted, payload) == uuid) action(kind, key, RecordState.of(deleted, payload))
         }
         var after = ""
         while (true) {
@@ -698,7 +720,7 @@ internal class ApplySession(
             val page = records.kindPageAfter(EntryKind.name, afterRow, PAGE).awaitAsList()
             page.forEach { title ->
                 if (parts.profileOf(EntryKind, title.deleted, title.payload) != uuid) return@forEach
-                action(title.record_key, title.deleted)
+                action(EntryKind, title.record_key, RecordState.of(title.deleted, title.payload))
                 records.inGroup(RecordGroups.entry(title.record_key)).awaitAsList()
                     .filter { it.record_key != title.record_key }
                     .forEach { visit(it.record_key, it.kind, it.deleted, it.payload) }

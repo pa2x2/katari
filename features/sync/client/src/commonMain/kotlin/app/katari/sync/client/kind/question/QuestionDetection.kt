@@ -7,8 +7,6 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
 import app.katari.sync.client.kind.profile.ProfileKind
-import app.katari.sync.client.kind.profile.profileOf
-import app.katari.sync.client.kind.profile.profileRecords
 import app.katari.sync.client.kind.profile.restoreDeletedProfile
 import app.katari.sync.client.kind.replacement.EntryReplacementKind
 import app.katari.sync.client.kind.replacement.EntryReplacementPayload
@@ -110,7 +108,7 @@ internal class QuestionDetection(private val writes: LocalWrites) {
     /** A deletion arriving for a profile this device has changed things in since. */
     private suspend fun profileDeletedHere(uuid: String?, deletedAt: HybridTimestamp) {
         uuid ?: return
-        val edited = profileRecords(writes.database, uuid).mapNotNull { it.edited }.maxOrNull() ?: return
+        val edited = writes.newestEditIn(uuid) ?: return
         if (edited > deletedAt) raiseProfileDeletion(uuid, deletedAt, edited)
     }
 
@@ -127,11 +125,7 @@ internal class QuestionDetection(private val writes: LocalWrites) {
      */
     private suspend fun <P : Any> changeInDeletedProfile(kind: SyncedKind<P>, payload: P) {
         val profilePayload = payload as? ProfilePayload
-        val uuid = profilePayload?.uuid ?: profileOf(payload) ?: kind.entryKeyOf(payload)?.let { entryKey ->
-            writes.database.sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()
-                ?.takeUnless { it.deleted }
-                ?.let { EntryKind.decode(it.payload).profileUuid }
-        } ?: return
+        val uuid = writes.profileOf(kind, payload) ?: return
         val profile = writes.database.sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull() ?: return
         val deletion = RecordState.of(profile.deleted, profile.payload) as? RecordState.Deleted ?: return
         val edited = newestEdit(kind.serializer, payload) ?: return
