@@ -4314,6 +4314,11 @@
     <string name="sync_action_keep_profile">Keep profile</string>
     <!-- %1$s is the profile's name; shown with Undo before the deletion is made -->
     <string name="sync_question_profile_deleted">%1$s deleted</string>
+    <!-- %1$s is the device that removed titles from the library -->
+    <string name="sync_question_removal_text">Removed from the library on %1$s. They stay here until you answer. Keeping them brings them back on every device.</string>
+    <string name="sync_action_keep_titles">Keep titles</string>
+    <!-- Lets titles that another device removed go from this device too -->
+    <string name="sync_action_remove_here_too">Remove here too</string>
     <!-- %1$s is the entry's title -->
     <string name="sync_question_notes_title">Notes on %1$s</string>
     <string name="sync_question_notes_text">Edited on two devices before they synced. Showing the later notes for now.</string>

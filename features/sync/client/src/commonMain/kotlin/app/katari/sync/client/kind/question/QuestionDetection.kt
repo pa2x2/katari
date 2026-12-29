@@ -16,6 +16,7 @@ import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.Sync_records
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.newestEdit
 
@@ -120,9 +121,13 @@ internal class QuestionDetection(private val writes: LocalWrites) {
     private suspend fun hasDeletedProfile(): Boolean =
         writes.database.sync_recordsQueries.hasDeleted(ProfileKind.name).awaitAsOne()
 
-    /** A change arriving for something in a profile already deleted, made after the deletion. */
+    /**
+     * A change arriving for something in a profile already deleted, or for the profile itself, made after the deletion:
+     * the profile is back with all it held, and is asked about unless the change was the person keeping it.
+     */
     private suspend fun <P : Any> changeInDeletedProfile(kind: SyncedKind<P>, payload: P) {
-        val uuid = profileOf(payload) ?: kind.entryKeyOf(payload)?.let { entryKey ->
+        val profilePayload = payload as? ProfilePayload
+        val uuid = profilePayload?.uuid ?: profileOf(payload) ?: kind.entryKeyOf(payload)?.let { entryKey ->
             writes.database.sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()
                 ?.takeUnless { it.deleted }
                 ?.let { EntryKind.decode(it.payload).profileUuid }
@@ -131,7 +136,8 @@ internal class QuestionDetection(private val writes: LocalWrites) {
         val deletion = RecordState.of(profile.deleted, profile.payload) as? RecordState.Deleted ?: return
         val edited = newestEdit(kind.serializer, payload) ?: return
         if (edited > deletion.tombstone.deletedAt) {
-            raiseProfileDeletion(uuid, deletion.tombstone.deletedAt, edited)
+            val keptThere = profilePayload != null && ProfileKind.isKept(profilePayload)
+            if (!keptThere) raiseProfileDeletion(uuid, deletion.tombstone.deletedAt, edited)
             restoreDeletedProfile(writes, uuid)
         }
     }

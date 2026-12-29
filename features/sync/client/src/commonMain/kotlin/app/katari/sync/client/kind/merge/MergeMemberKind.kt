@@ -17,7 +17,9 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * Members of merges the person made, and titles the person added to merges a source made, keyed by the member entry's
@@ -75,6 +77,14 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
 
     override fun removed(previous: MergeMemberPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(4, true, previous.removed))
+
+    /** [payload] with its place in the merge edited now, so it outweighs the removal it was kept from. */
+    internal fun kept(payload: MergeMemberPayload, at: HybridTimestamp) = payload.copy(
+        target = Stamped(payload.target.value, at),
+        position = Stamped(payload.position.value, at),
+        removed = Stamped(payload.removed.value, at),
+    )
+
     override fun merge(local: MergeMemberPayload, incoming: MergeMemberPayload) = local.copy(
         target = latest(local.target, incoming.target),
         position = latest(local.position, incoming.position),

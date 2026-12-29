@@ -8,10 +8,14 @@ import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
+import app.katari.sync.client.kind.entry.EntryPayload
+import app.katari.sync.client.kind.merge.MergeMemberKind
+import app.katari.sync.client.kind.merge.MergeMemberPayload
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.profile.accountProfile
 import app.katari.sync.client.kind.question.QuestionDetection
+import app.katari.sync.client.kind.question.deletionInQuestion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.RecordState
@@ -90,6 +94,9 @@ internal class ApplySession(
     private val markedHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val localTitles = HashMap<Long, LocalTitleId?>()
 
+    /** The records whose removal of something here goes ahead. */
+    private val removing = HashSet<String>()
+
     /** The newest edit taken in, which this device's later edits must be stamped after. */
     var newestSeen: HybridTimestamp? = null
         private set
@@ -100,6 +107,32 @@ internal class ApplySession(
         val kind = SyncKinds.named(envelope.kind)
         if (kind == null || !kind.reads(envelope.kindVersion)) return hold(record, HoldReason.UNREADABLE)
         receive(kind, record)
+    }
+
+    /** Takes in [record], held because it removes something here ([HoldReason.REMOVAL]), which now goes. */
+    suspend fun receiveRemoval(record: SequencedRecord) {
+        removing += record.record.key
+        receive(record)
+    }
+
+    /**
+     * Keeps what [record], held as [receiveRemoval]'s is, would remove here, and brings it back on every device: this
+     * device's copy counts as edited now, after the removal, which is then merged under it.
+     */
+    suspend fun keepRemoved(record: SequencedRecord) {
+        val envelope = record.record
+        val kind = SyncKinds.named(envelope.kind) ?: return
+        val stored = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
+            ?.takeUnless { it.deleted } ?: return
+        kind.newestEdit(RecordState.of(envelope.deleted, envelope.payload))?.let(::see)
+        val at = newEdit()
+        when (kind) {
+            EntryKind -> change(EntryKind, envelope.key, EntryKind.kept(EntryKind.decode(stored.payload), at))
+            MergeMemberKind ->
+                change(MergeMemberKind, envelope.key, MergeMemberKind.kept(MergeMemberKind.decode(stored.payload), at))
+            ProfileKind -> change(ProfileKind, envelope.key, ProfileKind.kept(ProfileKind.decode(stored.payload), at))
+        }
+        receive(record)
     }
 
     /**
@@ -157,6 +190,9 @@ internal class ApplySession(
             val stored = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
             val local = stored?.let { RecordState.of(it.deleted, it.payload) }
             val merged = movedEdits.settled(kind, local, incoming, local?.let { kind.merge(it, incoming) } ?: incoming)
+            if (stored?.local_ref != null && envelope.key !in removing && removes(kind, received, local, merged)) {
+                return hold(record, HoldReason.REMOVAL)
+            }
             // A record new here is the incoming copy itself
             val holdsLocalEdits = merged !== incoming && !kind.sameRecord(merged, incoming)
             val payload = if (holdsLocalEdits) merged.bytes else envelope.payload
@@ -198,6 +234,30 @@ internal class ApplySession(
         } catch (e: Exception) {
             throw failure(envelope.key, stage, e)
         }
+    }
+
+    /**
+     * Whether [merged], with [received] merged into [local], takes away something here: a title out of the library or
+     * out of a merge, or a whole profile.
+     */
+    private suspend fun removes(
+        kind: SyncedKind<*>,
+        received: Any?,
+        local: RecordState?,
+        merged: RecordState,
+    ): Boolean = when {
+        local !is RecordState.Live -> false
+        received is EntryPayload ->
+            !received.favorite.value && merged is RecordState.Live &&
+                EntryKind.decode(local.bytes).favorite.value && !EntryKind.decode(merged.bytes).favorite.value
+        received is MergeMemberPayload ->
+            received.removed.value && merged is RecordState.Live &&
+                !MergeMemberKind.decode(local.bytes).removed.value && MergeMemberKind.decode(merged.bytes).removed.value
+        // One changed here since is asked about by its question, and stays meanwhile
+        kind === ProfileKind ->
+            merged is RecordState.Deleted &&
+                !database.deletionInQuestion(ProfileKind.decode(local.bytes).uuid)
+        else -> false
     }
 
     private suspend fun <P : Any> carry(kind: SyncedKind<P>, key: String, state: RecordState.Live) {

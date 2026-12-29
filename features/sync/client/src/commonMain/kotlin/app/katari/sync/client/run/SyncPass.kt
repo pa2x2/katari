@@ -25,6 +25,7 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.record.PendingChanges
 import app.katari.sync.client.record.UngroupedRecords
+import app.katari.sync.client.removal.ArrivedRemovals
 import app.katari.sync.client.restore.RollbackRows
 import app.katari.sync.client.resync.FullResync
 import app.katari.sync.client.server.Refusal
@@ -74,7 +75,8 @@ import java.io.IOException
  *    first migration applied after it doesn't read every record while every other write waits. Then the entries it
  *    was asked about first ([EntryHandOff]), so their progress is here before anything else. Where changes wait for
  *    Wi-Fi ([ChangeTransferRule]), the run ends here.
- * 2. Every page after its position, then the records held for later, which those pages may have made applicable.
+ * 2. Every page after its position, then the records held for later, which those pages may have made applicable, and
+ *    the removals among them, few or once the person agrees ([ArrivedRemovals]).
  * 3. The settings and files heard but not recorded yet ([SettingsCapture.flush], [FileCapture.flush]), the outbox
  *    drained, and every change pushed.
  *    Pulling first (D021) means the push is based on the newest copies, so it is rarely refused as stale; one that is
@@ -104,6 +106,7 @@ class SyncPass(
     private val pull: PullChanges,
     private val push: PushChanges,
     private val incoming: IncomingRecords,
+    private val removals: ArrivedRemovals,
     private val pending: PendingChanges,
     private val settings: SettingsCapture,
     private val fileCapture: FileCapture,
@@ -373,6 +376,7 @@ class SyncPass(
             }
         }
         incoming.retryHeld()
+        removals.settle()
         deviceChoices.publish()
         var left = PushChanges.Left(stale = false, waitsForFiles = false)
         steps.step(SyncStep.Kind.UPLOADING_RECORDS) { progress ->
@@ -390,6 +394,7 @@ class SyncPass(
                     }
                     if (!left.stale) return@rounds
                     pull.pullAll(client, device, liveOnly = false)
+                    removals.settle()
                 }
             }
         }

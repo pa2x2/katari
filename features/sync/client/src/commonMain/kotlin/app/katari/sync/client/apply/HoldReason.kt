@@ -27,6 +27,15 @@ internal enum class HoldReason(val stored: String, val waitsForUpdate: Boolean =
     TURNED_OFF("turned-off"),
 
     /**
+     * It takes a title out of the library here, one out of a merge, or deletes a profile; applied once its run counted
+     * how much goes ([app.katari.sync.client.removal.ArrivedRemovals]), unless that is a lot.
+     */
+    REMOVAL("removal"),
+
+    /** Part of a removal large enough that it waits for the person to say whether it goes ahead here. */
+    REMOVAL_ASKED("removal-asked"),
+
+    /**
      * Applying it threw, as a bug in this app version or data it can't take does (D067); tried again once the app is
      * updated, and meanwhile neither pushed nor stopping the records around it.
      */

@@ -7,7 +7,7 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
-import app.katari.sync.client.kind.question.ProfileDeletionQuestionKind
+import app.katari.sync.client.kind.question.deletionInQuestion
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
@@ -97,7 +97,7 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
         val queries = writes.database.sync_applyQueries
         val profileId = queries.profileId(uuid).awaitAsOneOrNull() ?: return ApplyOutcome.Applied(null)
         if (profileId == writes.activeProfileId) return ApplyOutcome.Held(HoldReason.PROFILE_OPEN)
-        if (deletionInQuestion(writes, uuid)) return ApplyOutcome.Applied(ref)
+        if (writes.database.deletionInQuestion(uuid)) return ApplyOutcome.Applied(ref)
         writes.database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
         writes.profileDeletion.delete(profileId)
         return ApplyOutcome.Applied(null)
@@ -111,11 +111,9 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
         archived = Stamped(payload.archived.value, at),
     )
 
-    private suspend fun deletionInQuestion(writes: LocalWrites, uuid: String): Boolean {
-        val key = ProfileDeletionQuestionKind.key(uuid)
-        val stored = writes.database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return false
-        return ProfileDeletionQuestionKind.isOpen(ProfileDeletionQuestionKind.decode(stored.payload))
-    }
+    /** Whether [payload] is a profile someone chose to keep ([kept]), rather than one with a change made in it. */
+    internal fun isKept(payload: ProfilePayload): Boolean =
+        listOf(payload.colorSeed.at, payload.position.at, payload.archived.at).all { it == payload.name.at }
 
     const val DEFAULT_UUID = "default"
 }

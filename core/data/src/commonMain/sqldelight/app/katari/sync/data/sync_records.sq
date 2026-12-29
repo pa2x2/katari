@@ -114,7 +114,7 @@ WHERE change_id IS NOT NULL AND held_back = 0;
 
 -- A record whose newest server copy this app can't read is not pushed: the server would take this app's older
 -- format over the newer one. It waits in sync_pending until an update can read it. So does one that failed to apply,
--- whose copy here may lack what the server's holds. Changes of :kind come a page at a time in the order they were
+-- whose copy here may lack what the server's holds, and one whose removal elsewhere waits to go ahead here. Changes of :kind come a page at a time in the order they were
 -- stored, after the row :afterRow, so a push reaches every one even when the first are refused. The index is named:
 -- SQLite can't tell it from idx_sync_records_kind, over which a page reads every held-back record of the kind first.
 pendingOfKindAfter:
@@ -125,7 +125,7 @@ WHERE change_id IS NOT NULL
 AND kind = :kind
 AND held_back = 0
 AND rowid > :afterRow
-AND record_key NOT IN (SELECT record_key FROM sync_pending WHERE reason IN ('unreadable', 'failed'))
+AND record_key NOT IN (SELECT record_key FROM sync_pending WHERE reason IN ('unreadable', 'failed', 'removal', 'removal-asked'))
 ORDER BY rowid
 LIMIT :limit;
 
@@ -135,7 +135,7 @@ pendingCount:
 SELECT count(*) - (
     SELECT count(*)
     FROM sync_pending P
-    WHERE P.reason IN ('unreadable', 'failed')
+    WHERE P.reason IN ('unreadable', 'failed', 'removal', 'removal-asked')
     AND EXISTS (
         SELECT 1 FROM sync_records R WHERE R.record_key = P.record_key AND R.change_id IS NOT NULL AND R.held_back = 0
     )

@@ -205,7 +205,7 @@ internal class SyncingTestDevice(
                 uploads,
                 local.incoming,
             ),
-            local.incoming, local.pending, local.settingsCapture,
+            local.incoming, local.removals, local.pending, local.settingsCapture,
             local.fileCapture, local.drain,
             LocalTitleRows(local.handler, local.writing, connection, preferences, local.preferences.reads),
             uploads,

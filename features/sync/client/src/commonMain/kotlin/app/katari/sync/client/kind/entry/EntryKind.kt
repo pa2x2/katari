@@ -232,6 +232,13 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             .ifEmpty { local.links.ifEmpty { incoming.links } },
     )
 
+    /** [payload] with its place in the library edited now, so it outweighs the removal it was kept from. */
+    internal fun kept(payload: EntryPayload, at: HybridTimestamp) = payload.copy(
+        favorite = Stamped(payload.favorite.value, at),
+        dateAdded = Stamped(payload.dateAdded.value, at),
+        libraryPinned = Stamped(payload.libraryPinned.value, at),
+    )
+
     override fun syncsOn(choices: ChoiceSet, payload: EntryPayload) =
         payload.source != LOCAL_SOURCE_REFERENCE || choices.syncs(DataGroup.LOCAL_SOURCE)
 

@@ -123,7 +123,11 @@ class FullResync(
             deletion(kind, record.record_key, record.payload)
         }
         if (deletions.isEmpty()) return
-        writing.write { session -> deletions.forEach { session.receive(it) } }
+        writing.writeHoldingFailures(arriving = false) { session ->
+            deletions.forEach { session.receive(it) }
+            // One held to ask about first was heard of, so it isn't taken for lost and pushed again
+            deletions.forEach { sync_pendingQueries.markPulled(it.record.key) }
+        }
     }
 
     // A deletion after every edit the device's copy holds, so merging it deletes the record, and the merged copy is

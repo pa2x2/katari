@@ -17,32 +17,54 @@ import app.katari.sync.client.kind.replacement.answered
 import app.katari.sync.client.kind.replacement.withMigrationKept
 import app.katari.sync.client.kind.replacement.withoutMigration
 import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.removal.ArrivedRemovals
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.RecordKeys
 import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.entry.model.Entry
 
-/** A conflict sync leaves to the person (D018), the same on every device until answered on any. */
+/**
+ * What sync leaves to the person: a conflict (D018), the same on every device until answered on any, or
+ * [LargeRemoval], which each device that would lose something asks for itself.
+ */
 sealed interface Question {
+    /** What it asks about: it stays the same one while devices add to it, such as another migration target. */
+    val subject: Any
+
     /**
      * The entry [from] migrated to different entries on two devices. Until answered, every device follows
      * [provisional], the later migration.
      */
-    data class Migration(val from: String, val targets: List<Made<String>>, val provisional: String) : Question
+    data class Migration(val from: String, val targets: List<Made<String>>, val provisional: String) : Question {
+        override val subject = this::class to from
+    }
 
     /** Notes on [entryKey] written on two devices at once; until answered the later of [versions] is shown. */
-    data class Notes(val entryKey: String, val versions: List<Made<String>>) : Question
+    data class Notes(val entryKey: String, val versions: List<Made<String>>) : Question {
+        override val subject = this::class to entryKey
+    }
 
     /**
      * A profile deleted on one device while another device changed things in it; it stays until answered. [deleted]
      * and [changed] say where and when each happened.
      */
-    data class ProfileDeletion(val profileUuid: String, val deleted: Made<Unit>, val changed: Made<Unit>) : Question
+    data class ProfileDeletion(val profileUuid: String, val deleted: Made<Unit>, val changed: Made<Unit>) : Question {
+        override val subject = this::class to profileUuid
+    }
+
+    /**
+     * Another device took [titles] titles out of the library, or deleted the profile [profileUuid] with that many in
+     * it, more than goes without asking ([ArrivedRemovals]); they stay here until answered. [removed] is the last of it.
+     */
+    data class LargeRemoval(val profileUuid: String?, val titles: Int, val removed: Made<Unit>) : Question {
+        override val subject = this::class to profileUuid
+    }
 
     /** [value] as one device made it, at [atMillis] (epoch milliseconds). */
     data class Made<T>(val value: T, val device: DeviceId, val atMillis: Long)
@@ -57,10 +79,20 @@ sealed interface Question {
 class Questions(
     private val handler: DatabaseHandler,
     private val writing: SyncWriting,
+    private val removals: ArrivedRemovals,
 ) {
-    fun open(): Flow<List<Question>> = handler
-        .subscribeToList { sync_recordsQueries.byKinds(kinds.map { it.name }) }
-        .map { records -> records.mapNotNull { record -> question(record.kind, record.payload) } }
+    fun open(): Flow<List<Question>> = combine(
+        handler.subscribeToList { sync_recordsQueries.byKinds(kinds.map { it.name }) },
+        removals.asked(),
+    ) { records, removals ->
+        removals.map { Question.LargeRemoval(it.profileUuid, it.titles, it.removedAt.made(Unit)) } +
+            records.mapNotNull { record -> question(record.kind, record.payload) }
+    }
+
+    /** Settles [removal]: undone on every device to [keep] what it takes away, or else going ahead here too. */
+    suspend fun answerRemoval(removal: Question.LargeRemoval, keep: Boolean) {
+        if (keep) removals.keep(removal.profileUuid) else removals.removeHere(removal.profileUuid)
+    }
 
     /**
      * Keeps the migration of [from] to [target], one of the question's targets. Each other target is left in the
