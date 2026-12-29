@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
 
 /**
  * What an extension's [WebView] is on desktop: one of the host's hidden pages ([AndroidCompatEnvironment.webPages]),
- * drawn only while a dialog shows it ([AndroidCompatEnvironment.dialogs]), sending the view's settings' user agent from
+ * drawn only while a dialog ([AndroidCompatEnvironment.dialogs]) or a virtual display shows it, sending the view's settings' user agent from
  * all its frames and sharing the app's cookies.
  *
  * Threads are Android's: every [WebViewClient] and [WebChromeClient] callback and every script's value comes on the
@@ -126,8 +126,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     }
 
     /**
-     * The page is drawn only while a dialog shows it, so the state the page's calls so far made is taken for drawn
-     * once the page has taken them: [callback] comes after a script queued behind them has run.
+     * The page is drawn only while a dialog or a virtual display shows it, so the state the page's calls so far made is
+     * taken for drawn once the page has taken them: [callback] comes after a script queued behind them has run.
      */
     fun postVisualStateCallback(requestId: Long, callback: WebView.VisualStateCallback) {
         if (!isUsable("postVisualStateCallback")) return

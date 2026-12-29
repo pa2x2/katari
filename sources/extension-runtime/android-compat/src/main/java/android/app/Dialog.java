@@ -31,6 +31,7 @@ import android.annotation.Nullable;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
+import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -199,17 +200,12 @@ public class Dialog implements DialogInterface {
         mCanceled = false;
         create();
         onStart();
-        Activity activity = runningActivity();
-        if (activity == null) {
-            throw new IllegalStateException(
-                    "Unable to add window -- token null is not valid; is your activity running?");
-        }
         ExtensionDialogState state = readState();
         if (mPage == null && state.getHidden()) {
             throw new UnsupportedOperationException(
                     "Desktop shows only texts, text fields, buttons and web views in a dialog, and this one has none");
         }
-        mShown = AndroidCompatEnvironment.current().getDialogs().show(state);
+        mShown = showWindow(state);
         mShowing = true;
         OnShowListener listener = mOnShowListener;
         if (listener != null) {
@@ -245,6 +241,21 @@ public class Dialog implements DialogInterface {
         if (mCancelable) {
             cancel();
         }
+    }
+
+    /** Where the dialog's window opens: over its running activity, in the app's own. */
+    ShownDialog showWindow(ExtensionDialogState state) {
+        if (runningActivity() == null) {
+            throw new IllegalStateException(
+                    "Unable to add window -- token null is not valid; is your activity running?");
+        }
+        return AndroidCompatEnvironment.current().getDialogs().show(state);
+    }
+
+    /** The size its content is laid out at: the screen's, whatever size the app's dialog has. */
+    Point windowSize() {
+        DisplayMetrics screen = mContext.getResources().getDisplayMetrics();
+        return new Point(screen.widthPixels, screen.heightPixels);
     }
 
     // What the user does in the window, told on its thread: a dialog dismissed since doesn't hear of it
@@ -334,7 +345,7 @@ public class Dialog implements DialogInterface {
         });
     }
 
-    // The window's content, as large as the screen whatever size the app's dialog has
+    // The window's content
     private final class DecorView extends FrameLayout {
         DecorView(Context context) {
             super(context);
@@ -344,10 +355,10 @@ public class Dialog implements DialogInterface {
             if (!isLayoutRequested()) {
                 return;
             }
-            DisplayMetrics screen = getResources().getDisplayMetrics();
-            measure(MeasureSpec.makeMeasureSpec(screen.widthPixels, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(screen.heightPixels, MeasureSpec.EXACTLY));
-            layout(0, 0, screen.widthPixels, screen.heightPixels);
+            Point size = windowSize();
+            measure(MeasureSpec.makeMeasureSpec(size.x, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(size.y, MeasureSpec.EXACTLY));
+            layout(0, 0, size.x, size.y);
         }
 
         @Override

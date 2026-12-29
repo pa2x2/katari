@@ -3,7 +3,7 @@ package app.katari.core.common.web
 /**
  * The pages extensions run on desktop: their own web views, where the Android stand-ins' `android.webkit.WebView`
  * drives one each, and the pages the app keeps for sources. A page is drawn only while a dialog of its extension's shows
- * it. It sends the app's cookies and leaves the ones it sets in the app's cookie jar ([ChallengePage] says how), and it
+ * it or the extension [has it drawn][ExtensionPage.draw]. It sends the app's cookies and leaves the ones it sets in the app's cookie jar ([ChallengePage] says how), and it
  * sends [its user agent][ExtensionPageSettings.userAgent] from every frame, other sites' frames among them.
  */
 interface ExtensionPages {
@@ -84,6 +84,15 @@ interface ExtensionPage {
      * [ExtensionPageWindow]'s. A dialog that shows the page whole lays it out at its own size meanwhile.
      */
     fun resize(width: Int, height: Int)
+
+    /**
+     * Has [screen] shown the page as it is now and whenever it looks different, at one pixel for each CSS pixel, until
+     * [stopDrawing]. Called again it is shown the page anew; another screen takes its place.
+     */
+    fun draw(screen: ExtensionPageScreen)
+
+    /** The page is no longer drawn on [screen]; does nothing where another has taken its place. */
+    fun stopDrawing(screen: ExtensionPageScreen)
 
     /**
      * Hands the page [touch] as a touchscreen's input, which its documents can't tell from a person's own. Whatever

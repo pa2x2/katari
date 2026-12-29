@@ -1,9 +1,11 @@
 package app.katari.webview.jcef.page.extension
 
+import app.katari.core.common.web.ExtensionPageScreen
 import app.katari.webview.jcef.page.UnpaintedView
 import app.katari.webview.jcef.surface.PageFrame
 import app.katari.webview.jcef.surface.PagePointerTarget
 import app.katari.webview.jcef.surface.PageSurface
+import app.katari.webview.jcef.surface.PaintMemory
 import app.katari.webview.jcef.surface.ViewSize
 import org.cef.browser.CefBrowser
 import org.cef.callback.CefDragData
@@ -21,7 +23,8 @@ import javax.swing.SwingUtilities
  * Where an extension page's browser paints and what it asks of the screen: while the page is hidden, nowhere, at a
  * desktop window's size or the one it was [given][resizeHidden]; while a dialog of the app's shows it, the dialog's
  * [frame], with the dialog's mouse and keys going to the browser. Shown whole, the page is laid out at the dialog's
- * size; shown in part, it keeps the size it has hidden. It keeps its document, scripts and bridges either way. Shown,
+ * size; shown in part, it keeps the size it has hidden. Its extension may read what it paints as well, from a
+ * [screen][draw] of its own. It keeps its document, scripts and bridges either way. Shown,
  * hidden and given input on the main thread; Chromium calls in on threads of its own.
  */
 internal class ExtensionPageDisplay :
@@ -35,6 +38,12 @@ internal class ExtensionPageDisplay :
     @Volatile
     var frame: PageFrame? = null
         private set
+
+    /** What the page's extension reads it from as it is painted; null unless it does. */
+    @Volatile
+    private var screen: ExtensionPageScreen? = null
+
+    private val memory = PaintMemory()
 
     private val sizing = PageSizing { frame?.size ?: hiddenSize }
 
@@ -70,6 +79,16 @@ internal class ExtensionPageDisplay :
         hiddenSize = hiddenSize.copy(width = width, height = height)
         sizing.update()
         SwingUtilities.invokeLater { surface?.let { layout(frame ?: return@let, it) } }
+    }
+
+    /** Has the page painted for [screen], as it is now and again as it changes. */
+    fun draw(screen: ExtensionPageScreen) {
+        this.screen = screen
+        sizing.repaint()
+    }
+
+    fun stopDrawing(screen: ExtensionPageScreen) {
+        if (this.screen === screen) this.screen = null
     }
 
     /** The dialog drawing [shown] is gone; another may show the page by now. */
@@ -152,7 +171,13 @@ internal class ExtensionPageDisplay :
             width,
             height,
         )
-        if (!popup) sizing.onPaint(width, height)
+        if (popup) return
+        screen?.let { screen ->
+            memory.read(sharedMemName, sharedMemHandle, width, height, dirtyRectsCount) { pixels, _ ->
+                screen.onPainted(pixels, width, height)
+            }
+        }
+        sizing.onPaint(width, height)
     }
 
     override fun onCursorChange(browser: CefBrowser, cursorType: Int): Boolean =

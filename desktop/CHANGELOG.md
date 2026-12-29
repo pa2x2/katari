@@ -33,6 +33,7 @@
 - **Browse:** Browsing *Manga Livre* works instead of failing.
 - **Browse:** Chapters of *Mangatek* open instead of failing.
 - **Browse:** Chapters of *ProComic* and videos of *WIT ANIME* open instead of failing.
+- **Browse:** Browsing and reading *Epsilon Scan* work instead of failing.
 - **Browse:** Videos on *Voe* play where a source finds only a file to download there.
 - **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.

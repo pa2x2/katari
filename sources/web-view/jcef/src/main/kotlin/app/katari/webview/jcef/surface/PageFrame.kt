@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
-import com.jetbrains.cef.SharedMemoryCache
 import org.cef.browser.CefBrowser
 import org.cef.callback.CefDragData
 import org.cef.handler.CefNativeRenderHandler
@@ -14,7 +13,6 @@ import org.cef.misc.CefRange
 import java.awt.Cursor
 import java.awt.Point
 import java.awt.Rectangle
-import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.swing.SwingUtilities
 import kotlin.math.ceil
@@ -34,7 +32,7 @@ internal class PageFrame(
     CefNativeRenderHandler {
     private val view = FramePixels()
     private val popup = FramePixels()
-    private val sharedMemory = SharedMemoryCache()
+    private val memory = PaintMemory()
 
     /** The page as Chromium last painted it, at its size in device pixels; null before the first paint. */
     var viewImage by mutableStateOf<ImageBitmap?>(null)
@@ -96,7 +94,6 @@ internal class PageFrame(
         onMainThread { popupBounds = bounds }
     }
 
-    // Chromium's server paints into memory it shares with the app, under a lock the app takes too, and names the memory
     override fun onPaintWithSharedMem(
         browser: CefBrowser,
         popup: Boolean,
@@ -106,18 +103,9 @@ internal class PageFrame(
         width: Int,
         height: Int,
     ) {
-        val memory = sharedMemory.get(sharedMemName, sharedMemHandle).apply {
-            setWidth(width)
-            setHeight(height)
-            setDirtyRectsCount(dirtyRectsCount)
-        }
-        memory.lock()
-        try {
-            val dirty = memory.wrapRects().order(ByteOrder.nativeOrder()).asIntBuffer()
-            val dirtyRects = Array(dirtyRectsCount) { Rectangle(dirty.get(), dirty.get(), dirty.get(), dirty.get()) }
-            (if (popup) this.popup else view).write(memory.wrapRaster(), width, height, dirtyRects)
-        } finally {
-            memory.unlock()
+        val painted = if (popup) this.popup else view
+        memory.read(sharedMemName, sharedMemHandle, width, height, dirtyRectsCount) { pixels, dirty ->
+            painted.write(pixels, width, height, dirty)
         }
         // Chromium may paint again before the main thread takes the last paint; it then takes both at once
         if (paintPending.compareAndSet(false, true)) {
@@ -139,7 +127,6 @@ internal class PageFrame(
         popup.releaseImage()
     }
 
-    // The shared memory is closed as JCEF lets go of it
     override fun disposeNativeResources() = Unit
 
     override fun onCursorChange(browser: CefBrowser, cursorType: Int): Boolean {

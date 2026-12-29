@@ -6,6 +6,7 @@ import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageKey
 import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageScreen
 import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
@@ -119,6 +120,10 @@ class ForgottenPagesTest {
                 override fun addListener(listener: ExtensionPageListener) = Unit
 
                 override fun resize(width: Int, height: Int) = Unit
+
+                override fun draw(screen: ExtensionPageScreen) = Unit
+
+                override fun stopDrawing(screen: ExtensionPageScreen) = Unit
 
                 override fun touch(touch: ExtensionPageTouch) = Unit
 

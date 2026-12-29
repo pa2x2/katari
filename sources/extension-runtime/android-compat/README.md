@@ -113,7 +113,8 @@ and limited to what extensions use:
   end, on the main looper's thread as Android does. A page whose certificate fails is
   told of as such (`SslErrorHandler`, `android/net/http/SslError`), but can't be shown: `proceed` throws as the stub
   does. A visual state callback comes once the page has taken the calls before it, as the page is drawn only while a
-  dialog shows it. Its settings' user agent, scripts and images reach the page; the rest are kept and read back.
+  dialog or a virtual display shows it. Its settings' user agent, scripts and images reach the page; the rest are kept
+  and read back.
   Laying the view out gives its page the view's size, and a dialog showing the page whole gives the view the page's. A
   view an extension forgets closes its page once collected. What a page nobody sees can't do, such as history, zoom,
   find or printing, throws as the stub does, and without the host's pages so does the constructor, which the host
@@ -149,6 +150,12 @@ and limited to what extensions use:
   Its `Window` keeps what extensions set on it; the app only hides a dialog whose window's `alpha` is 0 or whose web
   view isn't visible. The user closing it is a back press, which cancels a cancelable dialog; its listeners run on the
   thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
+- `android/hardware/display/DisplayManager` and `VirtualDisplay`, `android/view/Display` and `Surface`,
+  `android/app/Presentation`, and `android/media/ImageReader` and `Image`: a virtual display that only its extension
+  sees, a dialog drawn on it, and what it shows read back as RGBA pixels. Only a web view that fills the display is drawn,
+  at one pixel for each of the page's, and only the last image is kept until it is read; other content, formats and
+  kinds of display throw.
+- `android/os/HandlerThread`, from AOSP's.
 - `android/os/LocaleList`: the one language the app runs in.
 - `android/app/ActivityManager`: how much memory the computer has, and nothing else.
 - `android/media/MediaMetadataRetriever`: the size of the video in an MP4 file on a web server, read from the file's

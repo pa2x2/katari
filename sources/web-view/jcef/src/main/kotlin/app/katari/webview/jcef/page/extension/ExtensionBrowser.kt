@@ -7,6 +7,7 @@ import app.katari.core.common.web.ExtensionPageKey
 import app.katari.core.common.web.ExtensionPageListener
 import app.katari.core.common.web.ExtensionPageMessage
 import app.katari.core.common.web.ExtensionPageResponse
+import app.katari.core.common.web.ExtensionPageScreen
 import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
@@ -175,6 +176,12 @@ internal class ExtensionBrowser(
         // The size alone opens no page; one that opens later is laid out at it from the start
         display.resizeHidden(width, height)
     }
+
+    // As the size, the screen alone opens no page
+
+    override fun draw(screen: ExtensionPageScreen) = display.draw(screen)
+
+    override fun stopDrawing(screen: ExtensionPageScreen) = display.stopDrawing(screen)
 
     // Input methods are sent, not called: the browser process answers them, and JCEF loses such answers
 
