@@ -108,8 +108,9 @@ abstract class SyncedKind<P : Any>(
     internal open fun entryKeyOf(payload: P): String? = null
 
     /**
-     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to; null for any
-     * other. Without it such a record would sync whatever this device chose for its entry's part of the account.
+     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to, or the entry
+     * itself, for a kind whose records stay with it when another entry replaces it; null for any other. Without it such
+     * a record would sync whatever this device chose for its entry's part of the account.
      */
     internal open fun wholeOf(payload: P): RecordOfKind<*>? = null
 

@@ -12,6 +12,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The website's sync pages, as paths under [Constants.URL_DOCS]. Their sections' ids are kept once published. */
 object SyncGuide {
     const val SYNC = "sync/"
+    const val CHOOSING_WHAT_SYNCS = "choosing-what-syncs/"
     const val SERVER = "sync-server/"
     const val LOCAL_SOURCE = "syncing-your-files/"
 }

@@ -59,14 +59,17 @@ class SyncWriting(
      * it was; the transaction then runs again with that record held aside as far as it got, until one completes. Each
      * attempt holds one more record aside, or holds one held after storing it before storing it instead, so it ends.
      *
-     * It applies records that arrived, so once the device syncs as usual ([SyncStage.READY]) the settings they change
-     * from other devices are noted ([ArrivalNotes]) and told once committed ([ArrivedBatches]).
+     * Where it applies records that arrived ([arriving]), once the device syncs as usual ([SyncStage.READY]) the settings
+     * they change from other devices are noted ([ArrivalNotes]) and told once committed ([ArrivedBatches]).
      */
-    internal suspend fun <T> writeHoldingFailures(block: suspend Database.(ApplySession) -> T): T {
+    internal suspend fun <T> writeHoldingFailures(
+        arriving: Boolean = true,
+        block: suspend Database.(ApplySession) -> T,
+    ): T {
         val failing = HashMap<String, FailedStage>()
         while (true) {
             try {
-                return write(failing, arriving = true, block)
+                return write(failing, arriving, block)
             } catch (e: RecordApplyFailure) {
                 val before = failing[e.key]
                 if (before == FailedStage.STORING || before == e.stage) throw e

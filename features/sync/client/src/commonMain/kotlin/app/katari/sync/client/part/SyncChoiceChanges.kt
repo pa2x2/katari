@@ -1,7 +1,6 @@
 package app.katari.sync.client.part
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
-import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncConnection
@@ -43,6 +42,7 @@ class SyncChoiceChanges(
     private val runs: SyncRuns,
     private val fileCapture: FileCapture,
     private val existingRows: ExistingRows,
+    private val profileArrivals: ProfileArrivals,
 ) {
     /**
      * Turns syncing [group] on or off. Turned on, the files of a group of files that changed here meanwhile are
@@ -66,42 +66,34 @@ class SyncChoiceChanges(
     }
 
     /**
-     * Whether the profile [uuid] left this device with its records stored, which switching it on writes here again. A
-     * profile only this device had is here already, and the records of one it never had wait to be taken in.
-     */
-    private suspend fun leftThisDevice(uuid: String): Boolean = handler.await {
-        sync_applyQueries.profileId(uuid).awaitAsOneOrNull() == null &&
-            sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull() != null
-    }
-
-    /**
-     * Whether switching the profile [uuid] off takes it off this device: it is the account's, where it stays, rather
-     * than one only this device has, which stays here unsynced.
-     */
-    suspend fun leavesThisDevice(uuid: String): Boolean = handler.await {
-        sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull()?.synced == true
-    }
-
-    /**
      * Turns syncing the profile [uuid] on or off, which also answers whether a profile made on another device comes
-     * here. An account profile switched off leaves this device ([leavesThisDevice]), so it must not be the open one;
-     * switched on again, it comes back as the account has it. Every device syncs its default profile.
+     * here. Switched off, a profile that is here stays as it is and each side keeps its changes; switched on, the two
+     * merge. Every device syncs its default profile.
      */
     suspend fun syncProfile(uuid: String, on: Boolean) {
-        require(uuid != ProfileKind.DEFAULT_UUID) { "Every device syncs its default profile" }
-        val leaves = !on && leavesThisDevice(uuid)
-        // Asked before the choice is followed, which may bring the profile's own record in first
-        val comesBack = on && leftThisDevice(uuid)
-        change(
-            before = { session ->
-                if (leaves) session.removeProfile(uuid)
-                if (on) session.admitProfile(uuid)
-            },
-            after = { if (comesBack) it.restoreProfile(uuid) },
-        ) {
-            preferences.profilesAsking -= uuid
-            preferences.profilesOff.include(uuid, !on)
+        if (!on) return stopSyncingProfile(uuid)
+        if (connection.state().syncs) {
+            profileArrivals.bring(uuid) { saveProfile(uuid, on = true) }
+            runs.request()
+        } else {
+            saveProfile(uuid, on = true)
         }
+    }
+
+    /**
+     * Takes the profile [uuid], which must not be the open one, off this device, where it no longer syncs. It stays in
+     * the account, and [syncProfile] brings it back.
+     */
+    suspend fun removeProfileHere(uuid: String) = stopSyncingProfile(uuid) { it.removeProfile(uuid) }
+
+    private suspend fun stopSyncingProfile(uuid: String, before: suspend (ApplySession) -> Unit = {}) =
+        change(before = before) { saveProfile(uuid, on = false) }
+
+    private fun saveProfile(uuid: String, on: Boolean) {
+        require(uuid != ProfileKind.DEFAULT_UUID) { "Every device syncs its default profile" }
+        preferences.profilesOff.include(uuid, !on)
+        preferences.profilesAsking -= uuid
+        if (!on) preferences.profilesArriving -= uuid
     }
 
     /**

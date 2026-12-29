@@ -20,6 +20,7 @@ import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordOfKind
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.records.RecordKeys
@@ -56,6 +57,8 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
     }
 
     fun key(from: String): String = RecordKeys.derive(name, from)
+
+    override fun wholeOf(payload: EntryReplacementPayload) = RecordOfKind(EntryKind, payload.from)
 
     override val capture = listOf(
         // The target's library state as the migration found it: the app records the operation before changing entries
