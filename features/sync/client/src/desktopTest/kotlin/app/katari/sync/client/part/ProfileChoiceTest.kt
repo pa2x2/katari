@@ -3,6 +3,7 @@ package app.katari.sync.client.part
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
 import app.katari.sync.client.kind.merge.MergeRepair
+import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.question.Question
 import app.katari.sync.client.rows
 import app.katari.sync.client.run.SyncOutcome
@@ -89,6 +90,41 @@ class ProfileChoiceTest {
             b.sync() shouldBe SyncOutcome.SYNCED
             a.sync() shouldBe SyncOutcome.SYNCED
             a.local.rows("SELECT uuid FROM profiles") shouldBe listOf("default")
+        }
+
+    @Test
+    fun `a profile back on this device takes in what changed meanwhile, and its categories once they sync again`():
+        Unit = withWorkProfile { a, b ->
+        a.sql("INSERT INTO categories(profile_id, name, sort, flags) VALUES (2, 'Later', 1, 0)")
+        a.sync() shouldBe SyncOutcome.SYNCED
+        b.sync() shouldBe SyncOutcome.SYNCED
+        b.choiceChanges.syncData(DataGroup.CATEGORIES, on = false)
+        b.choiceChanges.removeProfileHere("work")
+        // The chapter comes first, and brings its title back before the title's own change is taken in
+        a.read("/three/1")
+        a.sync() shouldBe SyncOutcome.SYNCED
+        b.sync() shouldBe SyncOutcome.SYNCED
+        a.sql("UPDATE entries SET favorite = 0 WHERE url = '/three'")
+        a.sync() shouldBe SyncOutcome.SYNCED
+        b.sync() shouldBe SyncOutcome.SYNCED
+
+        b.choiceChanges.syncProfile("work", on = true)
+        b.local.rows("SELECT favorite FROM entries WHERE url = '/three'") shouldBe listOf("0")
+        b.choiceChanges.syncData(DataGroup.CATEGORIES, on = true)
+        b.local.rows("SELECT name FROM categories WHERE profile_id != 1 AND _id != 0") shouldBe listOf("Later")
+        b.library() shouldBe a.library()
+    }
+
+    @Test
+    fun `a profile switched on during a sync comes back whole, though the sync brings some of it first`(): Unit =
+        withWorkProfile { a, b ->
+            b.choiceChanges.removeProfileHere("work")
+            b.profileArrivals.bring("work") {
+                b.preferences.profilesOff.set(emptySet())
+                runBlocking { b.local.writing.write { it.reapply(ProfileKind.key("work")) } }
+            }
+            b.library() shouldBe a.library()
+            b.merges() shouldBe listOf("/one: /one /two")
         }
 
     @Test

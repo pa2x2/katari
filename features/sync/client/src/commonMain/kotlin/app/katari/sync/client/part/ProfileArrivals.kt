@@ -35,12 +35,16 @@ class ProfileArrivals(
     /** Keeps a run that starts meanwhile from taking the profile in a second time. */
     private val taking = Mutex()
 
-    /** Saves with [save] that this device syncs the profile [uuid], then takes it in. */
+    /**
+     * Saves with [save] that this device syncs the profile [uuid], then takes it in. Whether it is here is asked before:
+     * a run under way takes in what comes for it as soon as that is saved, which brings back the profile with that alone.
+     */
     internal suspend fun bring(uuid: String, save: () -> Unit) = taking.withLock {
         writing.recordEdits()
+        val isHere = handler.await { sync_applyQueries.profileId(uuid).awaitAsOneOrNull() } != null
         preferences.profilesArriving += uuid
         save()
-        takeIn(uuid, whole = false)
+        takeIn(uuid, whole = !isHere)
     }
 
     /**

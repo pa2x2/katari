@@ -10,7 +10,6 @@ import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.firstsync.ExistingRows
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.kind.profile.ProfileKind
-import app.katari.sync.client.outbox.recordEditsMadeNow
 import app.katari.sync.client.outbox.recordUnstamped
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
@@ -141,21 +140,11 @@ class SyncChoiceChanges(
 
     /**
      * Turns syncing [area] on or off. Turned on, the settings the device changed meanwhile give way to the account's,
-     * or, when [keep] is [SettingsWinner.DEVICE], are recorded as changed now, so they win over the account's here
-     * and on every other device.
+     * or, when [keep] is [SettingsWinner.DEVICE], count as changed now, so they win over the account's here and on
+     * every other device.
      */
-    suspend fun syncArea(area: SettingsArea, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
-        if (on && keep == SettingsWinner.DEVICE) {
-            handler.recordEditsMadeNow(
-                settingRecords(withSources = area == SettingsArea.EXTENSION_SETTINGS) {
-                    PreferenceScopes.markOf(it)?.area == area
-                },
-            )
-        }
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(area) }) {
-            preferences.areasOff.include(area.name, !on)
-        }
-    }
+    suspend fun syncArea(area: SettingsArea, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) =
+        change(before = { if (on) it.keepSettings(keep, area) }) { preferences.areasOff.include(area.name, !on) }
 
     /**
      * Keeps one setting of an area that syncs out of it, or brings it back; a setting that stays on each device by
@@ -165,9 +154,7 @@ class SyncChoiceChanges(
     suspend fun syncSetting(key: String, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
         val scope = PreferenceScopes.markOf(key)?.scope
         require(scope == PreferenceScope.PERSON || scope == PreferenceScope.DEVICE_BY_DEFAULT) { "$key never syncs" }
-        val keys = setOf(key)
-        if (on) bringIn(keys, keep)
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(keys) }) {
+        syncSettings(setOf(key), on, keep) {
             if (scope == PreferenceScope.PERSON) {
                 preferences.settingsOff.include(key, !on)
             } else {
@@ -178,31 +165,26 @@ class SyncChoiceChanges(
 
     /** [syncSetting] for every setting of [menu], which sync or stay together. */
     suspend fun syncMenu(menu: MenuSettings, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
-        val keys = PreferenceScopes.keysOf(menu)
-        if (on) bringIn(keys, keep)
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(keys) }) {
-            preferences.menusOff.include(menu.name, !on)
-        }
+        syncSettings(PreferenceScopes.keysOf(menu), on, keep) { preferences.menusOff.include(menu.name, !on) }
     }
 
-    /** Records the settings [keys] being brought in, to win over the account's or only to fill in what it lacks. */
-    private suspend fun bringIn(keys: Set<String>, keep: SettingsWinner) {
-        val records = settingRecords(withSources = false) { it in keys }
-        when (keep) {
-            SettingsWinner.DEVICE -> handler.recordEditsMadeNow(records)
-            SettingsWinner.ACCOUNT -> handler.recordUnstamped(records)
-        }
+    /** Saves with [save] whether the settings [keys] sync; brought in, those the account lacks are recorded for it. */
+    private suspend fun syncSettings(keys: Set<String>, on: Boolean, keep: SettingsWinner, save: () -> Unit) {
+        if (on) handler.recordUnstamped(settingRecords(keys))
+        change(before = { if (on) it.keepSettings(keep, keys) }, save = save)
     }
 
-    /** The settings of every profile this device syncs that [including] picks, as [settingRecords] are. */
-    private suspend fun settingRecords(
-        withSources: Boolean,
-        including: (key: String) -> Boolean,
-    ): List<Pair<String, LocalRef>> {
+    /** The records of the settings [keys] in every profile this device syncs. */
+    private suspend fun settingRecords(keys: Set<String>): List<Pair<String, LocalRef>> {
         val choices = preferences.choices()
         val profiles = handler.await { sync_local_rowsQueries.profiles().awaitAsList() }
         return profiles.filter { choices.syncsProfile(it.uuid) }.flatMap { profile ->
-            settings.settingRecords(profile._id, profile.uuid == ProfileKind.DEFAULT_UUID, including, withSources)
+            settings.settingRecords(
+                profile._id,
+                isDefaultProfile = profile.uuid == ProfileKind.DEFAULT_UUID,
+                including = { it in keys },
+                withSources = false,
+            )
         }
     }
 

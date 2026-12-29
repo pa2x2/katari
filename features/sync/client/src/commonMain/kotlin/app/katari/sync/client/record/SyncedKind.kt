@@ -184,7 +184,7 @@ abstract class SyncedKind<P : Any>(
     /** Whether the person took away what [payload] stands for while its record stays, such as a title's place in the Library. */
     internal open fun isRemoved(payload: P): Boolean = false
 
-    /** [payload], which a removal would take, edited at [at], so it outweighs that removal ([isRemoved]). */
+    /** [payload] as an edit made at [at], for one a removal would take ([isRemoved]) or a setting to win over others. */
     internal open fun kept(payload: P, at: HybridTimestamp): P = payload
 
     enum class Absence {

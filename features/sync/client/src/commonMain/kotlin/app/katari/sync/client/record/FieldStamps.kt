@@ -10,9 +10,10 @@ import kotlin.time.Clock
  * A row inserted or deleted touches every field.
  *
  * With [rewrittenAt], every value the record's row holds counts as an edit made then, whether or not it changed and
- * whatever time the row keeps for it, as an account rollback needs to win over every edit before it.
+ * whatever time the row keeps for it, as an account rollback needs to win over every edit before it. An edit of
+ * [EVERY_FIELD_KEPT] sets it too.
  */
-class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp? = null) {
+class FieldStamps internal constructor(private var rewrittenAt: HybridTimestamp? = null) {
     private val byField = HashMap<Int, HybridTimestamp>()
     private var everyField: HybridTimestamp? = rewrittenAt
 
@@ -21,8 +22,9 @@ class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp?
         private set
 
     internal fun add(fields: Long, stamp: HybridTimestamp) {
-        if (fields == EVERY_FIELD) {
+        if (fields == EVERY_FIELD || fields == EVERY_FIELD_KEPT) {
             everyField = newer(everyField, stamp)
+            if (fields == EVERY_FIELD_KEPT) rewrittenAt = newer(rewrittenAt, stamp)
         } else {
             (1 until Long.SIZE_BITS).filter { fields and (1L shl it) != 0L }.forEach { number ->
                 byField[number] = newer(byField[number], stamp)!!
@@ -37,7 +39,7 @@ class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp?
      * every device rewrites alike, such as a migration's).
      */
     fun <T> field(number: Int, value: T, previous: Stamped<T>?): Stamped<T> {
-        if (rewrittenAt != null) return Stamped(value, rewrittenAt)
+        if (rewrittenAt != null) return Stamped(value, checkNotNull(editedAt(number)))
         if (previous != null && previous.value == value) return previous
         return Stamped(value, editedAt(number) ?: previous?.at ?: Stamped.UNKNOWN_EDIT)
     }
@@ -104,5 +106,8 @@ class FieldStamps internal constructor(private val rewrittenAt: HybridTimestamp?
     companion object {
         /** `sync_outbox.fields` for a row inserted or deleted. */
         const val EVERY_FIELD: Long = -1
+
+        /** `sync_outbox.fields` for a row whose every value counts as an edit, those the record holds already too. */
+        const val EVERY_FIELD_KEPT: Long = 1
     }
 }

@@ -18,7 +18,9 @@ import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.value.encodeSetting
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * A profile's preferences of one [scope], one record per key, so edits of different keys on two devices both stay and
@@ -58,6 +60,9 @@ sealed class ProfileSettings(name: String, private val scope: PreferenceScope) :
             )
         }
     }
+
+    override fun kept(payload: ProfileSettingPayload, at: HybridTimestamp) =
+        payload.copy(value = Stamped(payload.value.value, at))
 
     override fun merge(local: ProfileSettingPayload, incoming: ProfileSettingPayload) =
         local.copy(value = latest(local.value, incoming.value))

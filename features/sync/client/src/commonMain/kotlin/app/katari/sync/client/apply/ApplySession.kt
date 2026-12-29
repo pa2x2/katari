@@ -4,6 +4,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.arrival.ArrivalNotes
+import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
 import app.katari.sync.client.kind.category.CategoryKind
@@ -276,8 +277,11 @@ internal class ApplySession(
         try {
             val state = RecordState.of(stored.deleted, stored.payload)
             if (parts.isOff(kind, stored.deleted, stored.payload)) {
-                held?.let {
-                    hold(ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), it.record), HoldReason.TURNED_OFF)
+                if (held != null) {
+                    hold(ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record), HoldReason.TURNED_OFF)
+                } else if (stored.local_ref == null) {
+                    // Of a profile back on this device, whose rows of this part are written once the part syncs
+                    hold(storedCopy(key), HoldReason.TURNED_OFF)
                 }
                 return null
             }
@@ -397,7 +401,7 @@ internal class ApplySession(
             is ApplyOutcome.Applied -> {
                 outcome.ref?.let { movedEdits.takeOver(kind, key, it.json) }
                 link(kind, key, outcome.ref?.json)
-                database.sync_pendingQueries.release(key)
+                releaseStored(key)
                 retryWaitingFor(key)
             }
             is ApplyOutcome.Superseded -> {
@@ -413,7 +417,7 @@ internal class ApplySession(
                     recordGroup = RecordGroups.of(kind.name, key, deleted = true, tombstone),
                 )
                 link(kind, key, null)
-                database.sync_pendingQueries.release(key)
+                releaseStored(key)
                 retryWaitingFor(key)
             }
             is ApplyOutcome.WaitsFor -> {
@@ -425,6 +429,17 @@ internal class ApplySession(
                 hold(record ?: storedCopy(key), outcome.reason)
             }
         }
+    }
+
+    /**
+     * Releases what is held for the record [key] unless it is newer than the copy stored here, which was written
+     * without it: a title the first of its chapters brings, or a setting taken back, still has that one to take in.
+     */
+    private suspend fun releaseStored(key: String) {
+        val held = database.sync_pendingQueries.get(key).awaitAsOneOrNull() ?: return
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+        val sequence = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record).sequence
+        if (stored == null || stored.based_on >= sequence) database.sync_pendingQueries.release(key)
     }
 
     private suspend fun link(kind: SyncedKind<*>, key: String, ref: String?) {
@@ -654,12 +669,12 @@ internal class ApplySession(
                 undoDeletion(kind, held.record_key, held.deleted, held.payload)?.let(undone::add)
             }
         }
-        database.sync_pendingQueries.turnedOff().awaitAsList().forEach { held ->
+        // A title before its chapters, which would bring it back as it was before what is held for it
+        database.sync_pendingQueries.turnedOff().awaitAsList().sortedBy { SyncKinds.rank(it.kind) }.forEach { held ->
             val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record)
             val kind = SyncKinds.named(record.record.kind)
             if (kind != null && parts.isOff(kind, record.record.deleted, record.record.payload)) return@forEach
-            database.sync_pendingQueries.release(held.record_key)
-            receive(record)
+            retry(held)
         }
         undone.sortedBy { SyncKinds.rank(it.kind.name) }.forEach { reapply(it.key) }
         val categories = undone.filter { it.kind === CategoryKind }.associate { it.key to it.deletedAt }
@@ -732,9 +747,9 @@ internal class ApplySession(
 
     /**
      * Takes in what the account has of the profile [uuid], which this device syncs from now on: one that stayed here
-     * merges with it as any records do, and one that was taken off this device ([removeProfile]) is written again from
-     * the records it left, as is any profile when [whole]. One that was deleted on another device meanwhile is asked
-     * about, rather than deleted here by being switched on.
+     * merges with it as any records do, and one that was taken off this device ([removeProfile]) is written again
+     * [whole], from the records it left. One that was deleted on another device meanwhile is asked about, rather than
+     * deleted here by being switched on.
      */
     suspend fun takeInProfile(uuid: String, whole: Boolean) {
         val key = ProfileKind.key(uuid)
@@ -743,7 +758,7 @@ internal class ApplySession(
         parts.admit(uuid)
         if (isHere) heldDeletion(key)?.let { questions.profileSwitchedOn(uuid, it.deletedAt) }
         followChoices()
-        if (stored != null && (whole || !isHere)) {
+        if (stored != null && whole) {
             reapply(key)
             reapplyProfile(uuid)
         }
@@ -791,13 +806,18 @@ internal class ApplySession(
     }
 
     /**
-     * Drops the changes this device made to [area]'s settings while it didn't sync them, for the account's settings,
-     * which the records held for the area bring when [followChoices] takes them in.
+     * Settles, for [area]'s settings this device syncs again, whose win where it changed them meanwhile: [keep]'s. The
+     * account's are those the records held for the area bring when [followChoices] takes them in.
      */
-    suspend fun keepAccountSettings(area: SettingsArea) = keepAccountSettings { it.settingsArea == area }
+    suspend fun keepSettings(keep: SettingsWinner, area: SettingsArea) = keepSettings(keep) { it.settingsArea == area }
 
-    /** [keepAccountSettings] for the preferences [keys], in every profile. */
-    suspend fun keepAccountSettings(keys: Set<String>) = keepAccountSettings { it.key in keys }
+    /** [keepSettings] for the preferences [keys], in every profile. */
+    suspend fun keepSettings(keep: SettingsWinner, keys: Set<String>) = keepSettings(keep) { it.key in keys }
+
+    private suspend fun keepSettings(keep: SettingsWinner, matching: (Setting) -> Boolean) = when (keep) {
+        SettingsWinner.ACCOUNT -> keepAccountSettings(matching)
+        SettingsWinner.DEVICE -> keepDeviceSettings(matching)
+    }
 
     /**
      * Drops the changes held back of the settings [matching] picks that this device syncs now. A setting the account
@@ -817,6 +837,21 @@ internal class ApplySession(
                 database.sync_pendingQueries.get(held.record_key).awaitAsOneOrNull() != null ->
                     records.forget(held.record_key)
             }
+        }
+    }
+
+    /** Counts the changes held back of the settings [matching] picks that this device syncs now as made now. */
+    private suspend fun keepDeviceSettings(matching: (Setting) -> Boolean) {
+        database.sync_recordsQueries.heldBack().awaitAsList().forEach { held ->
+            val kind = SyncKinds.named(held.kind) ?: return@forEach
+            val setting = kind.settingOf(held.deleted, held.payload)
+            if (held.change_id == null || setting == null || !matching(setting)) return@forEach
+            if (parts.isOff(kind, held.deleted, held.payload)) return@forEach
+            database.sync_pendingQueries.get(held.record_key).awaitAsOneOrNull()?.let { pending ->
+                val account = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), pending.record).record
+                kind.newestEdit(RecordState.of(account.deleted, account.payload))?.let(::see)
+            }
+            keep(kind, held.record_key, held.payload)
         }
     }
 
