@@ -145,7 +145,6 @@
     <string name="unknown">ไม่ระบุ</string>
     <string name="licensed">มีลิขสิทธิ์แล้ว</string>
     <string name="remove_from_library">นำออกจากคลัง</string>
-    <string name="copied_to_clipboard">คัดลอกไปยังคลิปบอร์ดแล้ว: \n%1$s</string>
     <string name="source_not_installed">ไม่ได้ติดตั้งแหลงที่มา: %1$s</string>
     <string name="display_mode_chapter">ตอนที่ %1$s</string>
     <string name="error">เกิดข้อผิดพลาด</string>

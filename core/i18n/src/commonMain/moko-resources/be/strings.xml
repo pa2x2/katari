@@ -447,7 +447,6 @@
     <string name="manga_info_expand">Больш</string>
     <string name="manga_info_collapse">Менш</string>
     <string name="copied_to_clipboard_plain">Скапіявана ў буфер абмену</string>
-    <string name="copied_to_clipboard">Скапіявана ў буфер абмену:\n%1$s</string>
     <string name="clipboard_copy_error">Не ўдалося скапіяваць у буфер абмену</string>
     <string name="source_not_installed">Крыніца не ўсталявана: %1$s</string>
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>

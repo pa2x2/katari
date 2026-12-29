@@ -326,7 +326,6 @@
     <string name="restoring_backup_error">שחזור הגיבוי נכשל</string>
     <string name="requires_app_restart">צריך לאתחל את האפליקציה כדי שהשינויים ייכנסו לתוקף</string>
     <string name="add_to_library">הוסף לספרייה</string>
-    <string name="copied_to_clipboard">הועתק ללוח: \n%1$s</string>
     <string name="no_chapters_error">לא נמצאו פרקים</string>
     <string name="whats_new">מה חדש</string>
     <string name="label_downloaded_only">רק מה שירד</string>

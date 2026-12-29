@@ -152,7 +152,6 @@
     <string name="unknown">Desconegut</string>
     <string name="licensed">Llicenciat</string>
     <string name="remove_from_library">Elimina de la biblioteca</string>
-    <string name="copied_to_clipboard">S’ha copiat al porta-retalls:\n%1$s</string>
     <string name="source_not_installed">Font no instal·lada: %1$s</string>
     <string name="display_mode_chapter">Capítol %1$s</string>
     <string name="error">Error</string>

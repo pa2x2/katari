@@ -12,7 +12,6 @@ import android.provider.Settings
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import app.katari.android.launch.startActivityOrToast
-import eu.kanade.tachiyomi.util.lang.truncateCenter
 import logcat.LogPriority
 import rikka.shizuku.ShizukuProvider
 import rikka.sui.Sui
@@ -38,7 +37,7 @@ fun Context.copyToClipboard(label: String, content: String) {
         // Android 13 and higher shows a visual confirmation of copied contents
         // https://developer.android.com/about/versions/13/features/copy-paste
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-            toast(stringResource(MR.strings.copied_to_clipboard, content.truncateCenter(50)))
+            toast(stringResource(MR.strings.copied_to_clipboard_plain))
         }
     } catch (e: Throwable) {
         logcat(LogPriority.ERROR, e)

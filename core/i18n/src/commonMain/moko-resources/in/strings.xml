@@ -167,7 +167,6 @@
     <string name="double_tap_anim_speed_0">Tanpa animasi</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Cepat</string>
-    <string name="copied_to_clipboard">Tersalin ke papan klip: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Pilih data yang ikut dipindah</string>
     <string name="action_copy">Salin</string>
     <string name="pager_viewer">Halaman</string>

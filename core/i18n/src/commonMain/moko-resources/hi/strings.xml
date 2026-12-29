@@ -169,7 +169,6 @@
     <string name="double_tap_anim_speed_0">कोई एनीमेशन नहीं</string>
     <string name="double_tap_anim_speed_normal">साधारण</string>
     <string name="double_tap_anim_speed_fast">तेज</string>
-    <string name="copied_to_clipboard">क्लिपबोर्ड पर नकल: \n%1$s</string>
     <string name="migration_dialog_what_to_include">शामिल करने के लिए डेटा का चयन करें</string>
     <string name="action_copy">नकल</string>
     <string name="pager_viewer">पृष्ठांकित</string>

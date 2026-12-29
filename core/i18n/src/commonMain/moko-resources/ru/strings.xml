@@ -176,7 +176,6 @@
     <string name="double_tap_anim_speed_0">Без анимации</string>
     <string name="double_tap_anim_speed_normal">Нормальная</string>
     <string name="double_tap_anim_speed_fast">Быстрая</string>
-    <string name="copied_to_clipboard">Скопировано в буфер обмена: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Какие данные перенести</string>
     <string name="action_copy">Копировать</string>
     <string name="ext_trust">Надёжное</string>

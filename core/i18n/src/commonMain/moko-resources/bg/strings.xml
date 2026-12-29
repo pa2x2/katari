@@ -169,7 +169,7 @@
     <string name="double_tap_anim_speed_0">Без анимация</string>
     <string name="double_tap_anim_speed_normal">Нормална</string>
     <string name="double_tap_anim_speed_fast">Бързо</string>
-    <string name="copied_to_clipboard">Копирано към клипборда: \n%1$s</string>
+    <string name="copied_to_clipboard_plain">Копирано към клипборда</string>
     <string name="migration_dialog_what_to_include">Изберете кои данни ще мигрирате</string>
     <string name="action_copy">Копирай</string>
     <string name="pager_viewer">Страница</string>

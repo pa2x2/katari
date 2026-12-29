@@ -145,7 +145,6 @@
     <string name="unknown">Ukjent</string>
     <string name="licensed">Lisensiert</string>
     <string name="remove_from_library">Fjern fra bibliotek</string>
-    <string name="copied_to_clipboard">Kopiert til utklippstavle: \n%1$s</string>
     <string name="source_not_installed">Kilde ikke installert: %1$s</string>
     <string name="display_mode_chapter">Kapittel %1$s</string>
     <string name="error">Feil</string>

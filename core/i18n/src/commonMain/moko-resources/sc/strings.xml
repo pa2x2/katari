@@ -144,7 +144,6 @@
     <string name="unknown">Disconnotu</string>
     <string name="licensed">Cuntzessu in litzèntzia</string>
     <string name="remove_from_library">Boga dae sa biblioteca</string>
-    <string name="copied_to_clipboard">Copiadu in punta de billete: \n%1$s</string>
     <string name="source_not_installed">Fonte no installada: %1$s</string>
     <string name="display_mode_chapter">Capìtulu %1$s</string>
     <string name="error">Errore</string>

@@ -144,7 +144,6 @@
     <string name="unknown">Άγνωστο</string>
     <string name="licensed">Αδειοδοτημένο</string>
     <string name="remove_from_library">Κατάργηση από τη βιβλιοθήκη</string>
-    <string name="copied_to_clipboard">Αντιγράφηκε στο πρόχειρο: \n%1$s</string>
     <string name="source_not_installed">Η πηγή δεν είναι εγκατεστημένη: %1$s</string>
     <string name="display_mode_chapter">Κεφάλαιο %1$s</string>
     <string name="error">Σφάλμα</string>

@@ -170,7 +170,6 @@
     <string name="double_tap_anim_speed_0">Geen animatie</string>
     <string name="double_tap_anim_speed_normal">Normaal</string>
     <string name="double_tap_anim_speed_fast">Snel</string>
-    <string name="copied_to_clipboard">Gekopieerd naar het klembord: \n%1$s</string>
     <string name="source_not_installed">Bron niet geïnstalleerd: %1$s</string>
     <string name="transition_finished">Afgerond:</string>
     <string name="transition_current">Huidige:</string>

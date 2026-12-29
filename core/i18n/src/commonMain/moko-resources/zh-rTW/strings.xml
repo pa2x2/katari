@@ -102,7 +102,6 @@
     <string name="pref_clear_database">清除資料庫</string>
     <string name="version">版本</string>
     <string name="password">密碼</string>
-    <string name="copied_to_clipboard">已複製到剪貼簿： \n「%1$s」</string>
     <string name="source_not_installed">來源未安裝：%1$s</string>
     <string name="error">錯誤</string>
     <string name="picture_saved">圖片已儲存</string>

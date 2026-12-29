@@ -239,7 +239,6 @@
     <string name="display_mode_chapter">Kabanata %1$s</string>
     <string name="snack_add_to_library">Idagdag sa Aklatan?</string>
     <string name="source_not_installed">Di naka-install ang source: %1$s</string>
-    <string name="copied_to_clipboard">Kinopya sa clipboard: \n%1$s</string>
     <string name="manga_info_expand">Palawakin</string>
     <string name="manga_info_collapse">Bawasan</string>
     <string name="remove_from_library">Tanggalin sa Aklatan</string>

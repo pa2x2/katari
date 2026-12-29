@@ -12,6 +12,8 @@
 
 ### Improved
 
+- **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
+
 ### Removed
 
 ### Performance

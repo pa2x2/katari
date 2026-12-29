@@ -145,7 +145,6 @@
     <string name="unknown">Непознато</string>
     <string name="licensed">Лиценсирано</string>
     <string name="remove_from_library">Обриши из колекције</string>
-    <string name="copied_to_clipboard">Копирано: \n%1$s</string>
     <string name="source_not_installed">Извор није инсталиран: %1$s</string>
     <string name="display_mode_chapter">Поглавље %1$s</string>
     <string name="error">Грешка</string>

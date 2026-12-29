@@ -12,6 +12,8 @@
 
 ### Improved
 
+- **App:** Copying text on Android 12 or older shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
+
 ### Removed
 
 ### Performance

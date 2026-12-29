@@ -387,7 +387,6 @@
     <string name="local_source_help_guide">Udhëzues burimi lokal</string>
     <string name="add_to_library">Shto në bibliotekë</string>
     <string name="in_library">Në bibliotekë</string>
-    <string name="copied_to_clipboard">Kopjuar në kujtesën e fragmenteve: \n %1$s</string>
     <string name="snack_add_to_library">Të shtohet në bibliotekë?</string>
     <string name="display_mode_chapter">Kapitulli %1$s</string>
     <string name="error">Gabim</string>

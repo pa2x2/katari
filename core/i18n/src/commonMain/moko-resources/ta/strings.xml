@@ -438,7 +438,6 @@
     <string name="in_library">நூலகத்தில்</string>
     <string name="remove_from_library">நூலகத்திலிருந்து அகற்று</string>
     <string name="copied_to_clipboard_plain">இடைநிலைப்பலகைக்கு நகலெடுக்கப்பட்டது</string>
-    <string name="copied_to_clipboard">இடைநிலைப்பலகைக்கு நகலெடுக்கப்பட்டது:\n %1$s</string>
     <string name="clipboard_copy_error">இடைநிலைப்பலகைக்கு நகலெடுப்பதில் தோல்வி</string>
     <string name="source_not_installed">சான்று நிறுவப்படவில்லை: %1$s</string>
     <string name="snack_add_to_library">நூலகத்தில் சேர்க்கவா?</string>

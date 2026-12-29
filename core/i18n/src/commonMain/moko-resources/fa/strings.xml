@@ -36,7 +36,6 @@
     <string name="display_mode_chapter">قسمت %1$s</string>
     <string name="snack_add_to_library">مانگا به کتابخانه اضافه شود؟</string>
     <string name="source_not_installed">منبع نصب نشده است: %1$s</string>
-    <string name="copied_to_clipboard">کپی شد: \n%1$s</string>
     <string name="manga_info_collapse">نمایش اطلاعات کمتر</string>
     <string name="manga_info_expand">نمایش اطلاعات بیشتر</string>
     <string name="remove_from_library">حذف از کتابخانه</string>

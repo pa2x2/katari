@@ -144,7 +144,6 @@
     <string name="unknown">Bilinmeyen</string>
     <string name="licensed">Lisanslı</string>
     <string name="remove_from_library">Kitaplıktan kaldır</string>
-    <string name="copied_to_clipboard">Panoya kopyalandı: \n%1$s</string>
     <string name="source_not_installed">Kaynak yüklenmedi: %1$s</string>
     <string name="display_mode_chapter">Bölüm %1$s</string>
     <string name="error">Hata</string>

@@ -144,7 +144,6 @@
     <string name="unknown">Okänd</string>
     <string name="licensed">Licensierad</string>
     <string name="remove_from_library">Ta bort från biblioteket</string>
-    <string name="copied_to_clipboard">Kopierat till urklipp: \n%1$s</string>
     <string name="source_not_installed">Källa inte installerad: %1$s</string>
     <string name="display_mode_chapter">Kapitel %1$s</string>
     <string name="error">Fel</string>

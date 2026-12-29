@@ -161,7 +161,6 @@
     <string name="action_global_search_hint">Pesquisa global…</string>
     <string name="latest">Mais recente</string>
     <string name="browse">Navegar</string>
-    <string name="copied_to_clipboard">Copiado para área de transferência: \n%1$s</string>
     <string name="source_not_installed">Fonte não instalada: %1$s</string>
     <string name="error_category_exists">Já existe uma categoria com este nome!</string>
     <string name="snack_add_to_library">Adicionar à biblioteca?</string>
