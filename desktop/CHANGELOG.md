@@ -6,10 +6,12 @@
 
 - **Library:** With *Continue button* on, every book in *Shelf* that has something to continue shows the button.
 - **Browse:** Animiru and Aniyomi extensions built with the release candidate of extensions-lib 18 are supported.
+- **Profiles:** *Remove from this device* takes a profile that syncs off one device, and leaves it on the others.
 
 ### Changed
 
 - **Library:** *Shelf* shows the title read last as a spine in its sorted place, instead of its cover at the front.
+- **Sync:** A profile you stop syncing stays on the device as it is, instead of being removed from it.
 
 ### Improved
 
@@ -67,6 +69,7 @@
 - **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.
 - **Sync:** Local titles of more than 100 files are uploaded in full.
 - **Sync:** A change that waits for an unmetered network no longer keeps sync running.
+- **Sync:** Titles and merges that a profile lost when its sync was turned off and on again come back.
 - **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
 
 ## [1.14.0] - 2026-12-29
