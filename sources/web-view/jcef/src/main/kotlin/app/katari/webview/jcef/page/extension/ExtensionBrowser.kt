@@ -28,6 +28,7 @@ import app.katari.webview.jcef.page.UnpaintedView
 import app.katari.webview.jcef.runtime.JcefRuntime
 import app.katari.webview.jcef.runtime.JcefStartException
 import app.katari.webview.jcef.runtime.RunningChromium
+import app.katari.webview.jcef.runtime.whileServerRuns
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -377,8 +378,10 @@ internal class ExtensionBrowser(
          */
         suspend fun load(url: String) {
             val _ = devTools.call("Browser.getVersion")
-            browser.loadURL(url)
-            val _ = browser.isLoading
+            val _ = whileServerRuns {
+                browser.loadURL(url)
+                browser.isLoading
+            }
         }
 
         /** As [load], as if a link on [referrer] led to [url]; later calls don't wait for the page's answer. */

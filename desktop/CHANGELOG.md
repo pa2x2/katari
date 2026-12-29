@@ -38,6 +38,7 @@
 - **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **WebView:** Pages and the checks of sites no longer get stuck while opening on a busy computer.
+- **WebView:** Katari no longer closes when the browser that shows its web pages crashes.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 
 ## [1.14.0] - 2026-12-29

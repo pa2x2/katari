@@ -2,6 +2,7 @@ package app.katari.webview.jcef.cookie
 
 import app.katari.webview.engine.cookie.ChromiumCookie
 import app.katari.webview.engine.cookie.ChromiumCookieManager
+import app.katari.webview.jcef.runtime.whileServerRuns
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -97,19 +98,6 @@ internal class JcefCookieManager(private val manager: CefCookieManager) : Chromi
             withTimeoutOrNull(VISIT_IDLE_TIMEOUT) { complete.await() }?.let { return it }
         }
         return null
-    }
-
-    /**
-     * [call]'s answer, or null where Chromium's server has ended, as after a crash. JCEF fails the first call that
-     * finds the server gone, then answers each call with null, which its own methods unbox. The mirror stops calling
-     * once the runtime learns of it, so only calls made as the server ends get here.
-     */
-    private inline fun <T> whileServerRuns(call: () -> T): T? = try {
-        call()
-    } catch (_: IllegalStateException) {
-        null
-    } catch (_: NullPointerException) {
-        null
     }
 
     private val ChromiumCookie.url: String
