@@ -17,18 +17,20 @@ The Android app, the desktop app and the sync server have versions of their own,
 
 ## A stable release
 
-1. **Raise the versions** on `upcoming`, for each of the three that has changes: the last number when it only fixes things, the
+1. **Merge the baseline profiles**, if the pull request *baseline profiles: regenerate from upcoming* is open. They tell Android
+   which code to compile ahead, and a release built with old ones starts slower. Then `git pull` on `upcoming`.
+2. **Raise the versions** on `upcoming`, for each of the three that has changes: the last number when it only fixes things, the
    middle one otherwise. Leave `versionCode` as it is: the workflow counts the commits and builds the apps with that number.
-2. **Prepare the notes.** Most lines are already under `## [Unreleased]`, since each change brings its own.
+3. **Prepare the notes.** Most lines are already under `## [Unreleased]`, since each change brings its own.
    - With an agent: ask it to prepare the release. It checks the lines against every commit, writes the highlights and updates
      the website.
    - By hand: compare the lines with `git log --no-merges v<last stable version>..HEAD`, drop fixes of what only
      nightlies had, then turn `## [Unreleased]` into the version's section as
      [the release-notes skill](.agents/skills/release-notes/SKILL.md#the-versions-section) shows. A version without a section
      in its changelog isn't released.
-3. **Push, and wait for the checks** of the newest commit on `upcoming`: *Actions › Checks* on GitHub. `main` has none of its
+4. **Push, and wait for the checks** of the newest commit on `upcoming`: *Actions › Checks* on GitHub. `main` has none of its
    own.
-4. **Merge into `main`:**
+5. **Merge into `main`:**
 
    ```shell
    git switch main
@@ -39,8 +41,8 @@ The Android app, the desktop app and the sync server have versions of their own,
 
    *Actions › Release* shows the run. Both apps take about half an hour. Another push to `main` meanwhile cancels the run and
    starts over.
-5. **Try the drafts** on the [Releases](https://github.com/pa2x2/katari/releases) page, installed over the version you use.
-6. **Publish** each draft: *Edit*, then *Publish release*. For the desktop app and the sync server, untick *Set as the latest
+6. **Try the drafts** on the [Releases](https://github.com/pa2x2/katari/releases) page, installed over the version you use.
+7. **Publish** each draft: *Edit*, then *Publish release*. For the desktop app and the sync server, untick *Set as the latest
    release* first, so GitHub keeps showing the Android app there. When an app needs the new sync server, publish the server first
    and wait until *Actions › Sync server image* is done. From a terminal:
 
