@@ -152,8 +152,8 @@ internal fun buildChapterPresentation(
     memberFailures: Map<Long, EntryMergeVersionFailure>,
     chapterGroups: List<EntryChapterGroup>,
     groupExpansion: SectionExpansion<ChapterGroupId>,
-    /** The chapter to continue with, whose group opens expanded. */
-    continueTargetChapterId: Long?,
+    /** The chapter whose group opens expanded. */
+    currentChapterId: Long?,
     childListFeature: EntryChildListFeature,
     scanlatorFilterFeature: EntryScanlatorFilterFeature,
     scanlatorFilterState: EntryScanlatorFilterStateResult,
@@ -203,7 +203,7 @@ internal fun buildChapterPresentation(
         .maxByOrNull { it.value }
         ?.key
     val groupByChapterId = chapters.map(EntryChapterList.Item::chapter).chapterSections()
-    val expandedGroupIds = groupExpansion.shown(groupByChapterId[continueTargetChapterId])
+    val expandedGroupIds = groupExpansion.shown(groupByChapterId[currentChapterId])
     val filteredChapters = unfilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
     val emptiedBy = when {
         chapters.isEmpty() || filteredChapters.isNotEmpty() -> null

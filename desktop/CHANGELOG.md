@@ -23,6 +23,7 @@
 - **Sync:** *Library* shows how far a new device's first download is, and offers *Use this network* when it waits for an unmetered one.
 - **Sync:** Changes sync as soon as the server can be reached again, instead of at the next scheduled try.
 - **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
+- **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
 
 ### Removed
 

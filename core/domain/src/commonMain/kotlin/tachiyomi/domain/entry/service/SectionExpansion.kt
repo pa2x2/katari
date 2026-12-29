@@ -2,7 +2,7 @@ package tachiyomi.domain.entry.service
 
 /**
  * Which sections of a chapter list are open, such as the members of a merge or the groups of chapters: the ones [saved]
- * as open, plus the current one (holding the next chapter to read, or the one playing) so the list opens on it. A
+ * as open, plus the current one (holding the chapter reading stands at, or the one playing) so the list opens on it. A
  * section toggled while the list is open follows only its own choice, so closing the current one works until the list
  * is opened again. A toggle shows at once and holds until [saved] catches up with it, so a second tap before the first
  * is stored still flips it back.
