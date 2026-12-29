@@ -80,9 +80,10 @@ class GoogleDriveDestination(
             DriveProperties.MANUAL to details.isManual.toString(),
         )
         val _ = api.upload(backup.file, fileNames.newFileName(), deviceFolder, properties)
-        // Only once the new one is in, so a failed backup never costs an old one
+        // Only once the new one is in, so a failed backup never costs an old one. By Drive's time: backups made while
+        // this device's clock was ahead would push out every one after them
         api.list(backupsQuery(installation))
-            .sortedByDescending { it.madeAt() }
+            .sortedByDescending { it.createdTime }
             .drop(keep.coerceAtLeast(1))
             .forEach { api.delete(it.id) }
     }
