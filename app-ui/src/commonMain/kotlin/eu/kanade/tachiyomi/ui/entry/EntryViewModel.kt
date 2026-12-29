@@ -119,6 +119,7 @@ import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
+import kotlin.math.ceil
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -427,7 +428,9 @@ class EntryViewModel(
                 .distinctUntilChanged()
                 .collectLatest { unlockAt ->
                     if (unlockAt == null) return@collectLatest
-                    delay((unlockAt - Clock.System.now().toEpochMilliseconds()).milliseconds)
+                    // Continue's query tells the time in whole seconds, so it reads the chapter as locked until the next one
+                    val opensAt = ceil(unlockAt / 1000.0).toLong() * 1000
+                    delay((opensAt - Clock.System.now().toEpochMilliseconds()).milliseconds)
                     updateSuccessState {
                         it.copy(lockTime = Clock.System.now().toEpochMilliseconds()).rebuildChapterPresentation()
                     }
@@ -446,6 +449,8 @@ class EntryViewModel(
                         entry = successState.entry,
                         memberIds = successState.memberIds,
                         downloadedOnly = successState.downloadedOnly,
+                        scanlatorFilterState = successState.scanlatorFilterState,
+                        languages = successState.languages,
                         chapters = successState.chapters.map { item ->
                             ContinueTargetChapter(
                                 id = item.chapter.id,
@@ -911,6 +916,8 @@ class EntryViewModel(
         val entry: Entry,
         val memberIds: List<Long>,
         val downloadedOnly: Boolean,
+        val scanlatorFilterState: EntryScanlatorFilterStateResult,
+        val languages: EntryLanguages,
         val chapters: List<ContinueTargetChapter>,
     )
 
