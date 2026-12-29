@@ -4272,7 +4272,7 @@
     <string name="sync_action_answer_questions">Review and answer</string>
 
     <!-- Sync: first sync of a device with data -->
-    <string name="sync_first_download_metered_hint">Covers, fonts, subtitles and models use it too. You can turn it off on the Sync page.</string>
+    <string name="sync_first_download_metered_hint">Starting now also lets covers, fonts, subtitles and models use this kind of network. You can turn that off on the Sync page.</string>
     <string name="sync_first_sync_title">Before the first sync</string>
     <string name="sync_first_sync_intro">This device\'s libraries, read state, history and progress fill in what your account lacks. Where they differ, the account\'s change wins, removals included.</string>
     <string name="sync_first_sync_profiles">Profiles on this device</string>
