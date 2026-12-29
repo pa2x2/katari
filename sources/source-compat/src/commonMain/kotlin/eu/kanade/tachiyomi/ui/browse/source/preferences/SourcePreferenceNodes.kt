@@ -43,7 +43,10 @@ sealed interface SourcePreferenceNode {
         val choose: (Set<String>) -> Unit,
     ) : SourcePreferenceNode
 
-    /** [input] runs the source's bind listener, so it is called on every opening of the editor, as androidx does. */
+    /**
+     * [input] runs the source's bind listener, so it is called on every opening of the editor, as androidx does.
+     * [enter] returns what the source's code failed on the text with, null when it took it.
+     */
     data class Text(
         override val key: String?,
         override val title: String,
@@ -52,7 +55,7 @@ sealed interface SourcePreferenceNode {
         val dialogTitle: String,
         val dialogMessage: String?,
         val input: () -> SourceEditTextInput,
-        val enter: (String) -> Unit,
+        val enter: (String) -> Exception?,
     ) : SourcePreferenceNode
 
     data class Slider(

@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -21,7 +24,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Edits a source's text preference. Unlike the app's own text settings it accepts an empty value, since sources
- * use one to mean "not set", such as a cleared custom domain.
+ * use one to mean "not set", such as a cleared custom domain. It closes once [enter] took the text; the failure it
+ * returns otherwise is told under the field, which keeps what was typed.
  */
 @Composable
 internal fun SourceEditTextDialog(
@@ -29,16 +33,20 @@ internal fun SourceEditTextDialog(
     message: String?,
     input: SourceEditTextInput,
     onDismissRequest: () -> Unit,
-    onConfirm: (String) -> Unit,
+    enter: (String) -> Exception?,
 ) {
     val state = rememberTextFieldState(input.text)
+    var failure by remember { mutableStateOf<Exception?>(null) }
     val focusRequester = remember { FocusRequester() }
     Dialog(
         onDismissRequest = onDismissRequest,
         title = title,
         confirm = DialogAction(
             label = stringResource(MR.strings.action_save),
-            onClick = { onConfirm(state.text.toString()) },
+            onClick = {
+                failure = enter(state.text.toString())
+                if (failure == null) onDismissRequest()
+            },
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
     ) {
@@ -50,6 +58,7 @@ internal fun SourceEditTextDialog(
                 state = state,
                 input = input,
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                failure = failure,
             )
         }
     }

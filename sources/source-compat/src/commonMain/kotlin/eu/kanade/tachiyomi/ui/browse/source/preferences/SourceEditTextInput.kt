@@ -5,6 +5,9 @@ import android.text.InputType
 import android.widget.EditText
 import androidx.preference.EditTextPreference
 import androidx.preference.getOnBindEditTextListener
+import eu.kanade.tachiyomi.source.failure.runExtensionCode
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 /**
  * How a source's text preference wants to be edited. Sources describe that by configuring the dialog's [EditText]
@@ -45,7 +48,13 @@ internal fun EditTextPreference.editTextInput(context: Context): SourceEditTextI
     val current = text.orEmpty()
     editText.setText(current)
     editText.setSelection(current.length)
-    getOnBindEditTextListener()?.onBindEditText(editText)
+    val listener = getOnBindEditTextListener()
+    try {
+        if (listener != null) runExtensionCode { listener.onBindEditText(editText) }
+    } catch (error: Exception) {
+        // It only dresses the field up, so the setting can still be edited with what it did until then
+        logcat(LogPriority.ERROR, error) { "A source failed to configure the field of $key" }
+    }
     return editText.toInput()
 }
 

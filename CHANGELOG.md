@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
 
 ## [3.17.0] - 2026-12-29

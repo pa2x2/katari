@@ -7,6 +7,9 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.SeekBarPreference
 import androidx.preference.TwoStatePreference
+import eu.kanade.tachiyomi.source.failure.runExtensionCode
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 /**
  * The visible preferences of [root] in order, split into sections at each nested group. Groups below a category
@@ -41,7 +44,7 @@ internal fun sourcePreferenceSections(
 
 private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode {
     val title = title?.toString().orEmpty()
-    val summary = summary?.toString()?.takeIf { it.isNotEmpty() }
+    val summary = summaryText()
     return when (this) {
         is TwoStatePreference -> SourcePreferenceNode.Toggle(
             key = key,
@@ -97,6 +100,14 @@ private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode 
             click = { host.click(this) }.takeIf { isSelectable },
         )
     }
+}
+
+// The source's own code where it set a summary provider, which runs as the settings are drawn
+private fun Preference.summaryText(): String? = try {
+    runExtensionCode { summary?.toString()?.takeIf { it.isNotEmpty() } }
+} catch (error: Exception) {
+    logcat(LogPriority.ERROR, error) { "A source failed to summarise its setting $key" }
+    null
 }
 
 private fun entryMap(values: Array<CharSequence>?, labels: Array<CharSequence>?): Map<String, String> {

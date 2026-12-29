@@ -11,19 +11,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Visibility
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.field.SecureTextField
 import app.katari.presentation.kit.field.TextField
+import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The field of a source's text preference, typed into the way the source set it up ([input]). [label] names it where
- * nothing around it does, such as a dialog's title. [onDone] and [singleLineImeAction] are for a field outside a dialog,
- * whose confirm action a single line's Done key runs otherwise.
+ * nothing around it does, such as a dialog's title. [failure] is what the source's code failed on the text with.
+ * [onDone] and [singleLineImeAction] are for a field outside a dialog, whose confirm action a single line's Done key
+ * runs otherwise.
  */
 @Composable
 internal fun SourceTextField(
@@ -32,16 +35,22 @@ internal fun SourceTextField(
     modifier: Modifier = Modifier,
     label: String? = null,
     enabled: Boolean = true,
+    failure: Exception? = null,
     singleLineImeAction: ImeAction = ImeAction.Unspecified,
     onDone: (() -> Unit)? = null,
 ) {
     val keyboardOptions = remember(input, singleLineImeAction) { input.keyboardOptions(singleLineImeAction) }
+    val context = currentPlatformContext()
+    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
+    val failureMessage = remember(failure) { failure?.let { errorMessages.message(context, it) } }
     if (input.secret) {
         var revealed by remember { mutableStateOf(false) }
         SecureTextField(
             state = state,
             modifier = modifier,
             label = label ?: input.hint,
+            supportingText = failureMessage,
+            isError = failure != null,
             enabled = enabled,
             revealed = revealed,
             trailingIcon = {
@@ -62,6 +71,8 @@ internal fun SourceTextField(
             modifier = modifier,
             label = label,
             placeholder = input.hint,
+            supportingText = failureMessage,
+            isError = failure != null,
             singleLine = input.singleLine,
             enabled = enabled,
             keyboardOptions = keyboardOptions,

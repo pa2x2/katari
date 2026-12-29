@@ -90,10 +90,7 @@ private fun SourceTextPreferenceRow(node: SourcePreferenceNode.Text) {
             message = node.dialogMessage,
             input = it,
             onDismissRequest = { input = null },
-            onConfirm = { text ->
-                input = null
-                node.enter(text)
-            },
+            enter = node.enter,
         )
     }
 }

@@ -13,6 +13,7 @@ import androidx.preference.TwoStatePreference
 import app.katari.entry.interactions.source.EntrySourceSettingsPopulateResult
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import eu.kanade.tachiyomi.data.preference.SharedPreferencesDataStore
+import eu.kanade.tachiyomi.source.failure.runExtensionCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,6 +50,14 @@ class SourcePreferenceHost(
     /** Moves on every change, so readers take fresh [sections] when a listener edits other preferences too. */
     val revision: StateFlow<Int> = changes.asStateFlow()
 
+    private val lastFailure = MutableStateFlow<Throwable?>(null)
+
+    /**
+     * What the source's own code failed with while listing its settings or taking the latest change; null when it didn't.
+     * A failure on a text goes to whoever [entered][SourcePreferenceNode.Text.enter] it instead.
+     */
+    val failure: StateFlow<Throwable?> = lastFailure.asStateFlow()
+
     private val onStoredChange = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         changes.update { it + 1 }
     }
@@ -56,12 +65,20 @@ class SourcePreferenceHost(
     init {
         when (val result = settings.populate(screen)) {
             EntrySourceSettingsPopulateResult.Populated -> Unit
-            is EntrySourceSettingsPopulateResult.Failed ->
+            is EntrySourceSettingsPopulateResult.Failed -> {
                 logcat(LogPriority.ERROR, result.cause) { "Failed to populate source preferences" }
+                lastFailure.value = result.cause
+            }
         }
         // Attaching registers dependencies, which look their targets up through the manager's screen.
         manager.setPreferences(screen)
-        screen.onAttached()
+        try {
+            // Fails on a dependency the source never added, as it may not have when listing its settings failed
+            runExtensionCode { screen.onAttached() }
+        } catch (error: Exception) {
+            logcat(LogPriority.ERROR, error) { "Failed to attach source preferences" }
+            if (lastFailure.value == null) lastFailure.value = error
+        }
         preferences.registerOnSharedPreferenceChangeListener(onStoredChange)
     }
 
@@ -97,7 +114,7 @@ class SourcePreferenceHost(
 
     internal fun editTextInput(preference: EditTextPreference): SourceEditTextInput = preference.editTextInput(context)
 
-    internal fun enter(preference: EditTextPreference, text: String) = change {
+    internal fun enter(preference: EditTextPreference, text: String): Exception? = taking {
         if (preference.callChangeListener(text)) preference.text = text
     }
 
@@ -106,7 +123,19 @@ class SourcePreferenceHost(
     }
 
     private inline fun change(block: () -> Unit) {
-        block()
+        lastFailure.value = taking(block)
+    }
+
+    /** Runs [block], which calls the source's listeners, and returns their failure, which must not end the app. */
+    private inline fun taking(block: () -> Unit): Exception? {
+        val failure = try {
+            runExtensionCode(block)
+            null
+        } catch (error: Exception) {
+            logcat(LogPriority.ERROR, error) { "A source failed to take a settings change" }
+            error
+        }
         changes.update { it + 1 }
+        return failure
     }
 }

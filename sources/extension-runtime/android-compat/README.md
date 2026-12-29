@@ -70,6 +70,10 @@ and limited to what extensions use:
   metrics a context's and the system's resources report. The UI mode is normal and light or dark as the desktop
   prefers (`AndroidCompatEnvironment.isNightMode`), the density AOSP's default. There are no resource tables, so every
   lookup by id throws `NotFoundException`, and themes resolve no styles.
+- `android/text/SpannableString` and `SpannableStringInternal`, `android/text/style/CharacterStyle`,
+  `MetricAffectingSpan`, `ClickableSpan` and `URLSpan`, `android/text/util/Linkify` and `android/util/Patterns`: text
+  with spans, and the links in it. `Linkify` finds web and email addresses and an extension's own patterns; phone
+  numbers, map addresses and its `TextView` overloads throw as the stub does.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
   bitmap.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
@@ -134,8 +138,11 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   comes from, so extensions take the code paths the stand-ins implement; `VERSION_CODES` lists every release up to 36,
   with Suwayomi's wrong value of `O` corrected.
 - `xyz/nulldev/androidcompat/androidimpl/CustomContext.java` returns the host's `Resources` instead of null.
-- `android/view/View.java`: `getResources` returns its context's resources, and `getParent` the view's parent, as
-  AOSP's do, instead of throwing; no view is ever added to another here, so the parent is null.
+- `android/view/View.java`: `getResources` returns its context's resources, `getParent` the view's parent, and the
+  view keeps what is set on it (id, tag, whether it is enabled, shown or clickable, padding, translation, layout
+  parameters, scroll bars, content description, click listener) and is found by its id or tag, as AOSP's does, instead
+  of throwing; no view is ever added to another here, so the parent is null. What a view posts runs on the main looper
+  at once, where Android waits until the view is attached to a window. Nothing is drawn.
 - `android/graphics/Canvas.java` applies a paint's `ColorMatrixColorFilter` to the bitmaps it draws.
 - `dalvik/system/BaseDexClassLoader.java` loads jars only; the host converts extension APKs to jars itself.
 - `android/widget/Toast.java` hands its text to the host.

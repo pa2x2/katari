@@ -75,6 +75,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
 import android.os.Message;
 import android.os.Parcel;
@@ -1175,7 +1176,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
         boolean mHasTintList;
     }
 
-    // ListenerInfo mListenerInfo;
+    private OnClickListener mOnClickListener;
+
+    private CharSequence mContentDescription;
+
+    private int mImportantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_DEFAULT;
+
+    private float mTranslationX;
+
+    private float mTranslationY;
+
+    /** Runs what views post. Android holds it back until a view is attached to a window, which most here never are. */
+    private static final class UiThread {
+        static final Handler HANDLER = new Handler(Looper.getMainLooper());
+    }
 
     // TooltipInfo mTooltipInfo;
 
@@ -1466,11 +1480,14 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setOnClickListener(@Nullable OnClickListener l) {
-        throw new RuntimeException("Stub!");
+        if (!isClickable()) {
+            setClickable(true);
+        }
+        mOnClickListener = l;
     }
 
     public boolean hasOnClickListeners() {
-        throw new RuntimeException("Stub!");
+        return mOnClickListener != null;
     }
 
     public void setOnLongClickListener(@Nullable OnLongClickListener l) {
@@ -1514,11 +1531,15 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     // instead, to guarantee that the autofill manager is notified when necessary (as subclasses
     // could extend this method without calling super.performClick()).
     public boolean performClick() {
-        throw new RuntimeException("Stub!");
+        return callOnClick();
     }
 
     public boolean callOnClick() {
-        throw new RuntimeException("Stub!");
+        if (mOnClickListener == null) {
+            return false;
+        }
+        mOnClickListener.onClick(this);
+        return true;
     }
 
     public boolean performLongClick() {
@@ -2002,7 +2023,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "accessibility")
     public CharSequence getContentDescription() {
-        throw new RuntimeException("Stub!");
+        return mContentDescription;
     }
 
     @ViewDebug.ExportedProperty(category = "accessibility")
@@ -2016,7 +2037,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setContentDescription(CharSequence contentDescription) {
-        throw new RuntimeException("Stub!");
+        mContentDescription = contentDescription;
     }
 
     public void setSupplementalDescription(@Nullable CharSequence supplementalDescription) {
@@ -2411,20 +2432,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     })
     @Visibility
     public int getVisibility() {
-        throw new RuntimeException("Stub!");
+        return mViewFlags & VISIBILITY_MASK;
     }
 
     public void setVisibility(@Visibility int visibility) {
-        throw new RuntimeException("Stub!");
+        setFlags(visibility, VISIBILITY_MASK);
     }
 
     @ViewDebug.ExportedProperty
     public boolean isEnabled() {
-        throw new RuntimeException("Stub!");
+        return (mViewFlags & ENABLED_MASK) == ENABLED;
     }
 
     public void setEnabled(boolean enabled) {
-        throw new RuntimeException("Stub!");
+        setFlags(enabled ? ENABLED : DISABLED, ENABLED_MASK);
     }
 
     public void setFocusable(boolean focusable) {
@@ -2550,11 +2571,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty
     public boolean isClickable() {
-        throw new RuntimeException("Stub!");
+        return (mViewFlags & CLICKABLE) == CLICKABLE;
     }
 
     public void setClickable(boolean clickable) {
-        throw new RuntimeException("Stub!");
+        setFlags(clickable ? CLICKABLE : 0, CLICKABLE);
     }
 
     public void setAllowClickWhenDisabled(boolean clickableWhenDisabled) {
@@ -2803,7 +2824,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public int getImportantForAccessibility() {
-        throw new RuntimeException("Stub!");
+        return mImportantForAccessibility;
     }
 
     public void setAccessibilityLiveRegion(int mode) {
@@ -2815,7 +2836,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setImportantForAccessibility(int mode) {
-        throw new RuntimeException("Stub!");
+        mImportantForAccessibility = mode;
     }
 
     public boolean isImportantForAccessibility() {
@@ -3212,7 +3233,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     void setFlags(int flags, int mask) {
-        throw new RuntimeException("Stub!");
+        mViewFlags = (mViewFlags & ~mask) | (flags & mask);
     }
 
     public void bringToFront() {
@@ -3518,20 +3539,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(category = "drawing")
     public float getTranslationX() {
-        throw new RuntimeException("Stub!");
+        return mTranslationX;
     }
 
     public void setTranslationX(float translationX) {
-        throw new RuntimeException("Stub!");
+        mTranslationX = translationX;
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
     public float getTranslationY() {
-        throw new RuntimeException("Stub!");
+        return mTranslationY;
     }
 
     public void setTranslationY(float translationY) {
-        throw new RuntimeException("Stub!");
+        mTranslationY = translationY;
     }
 
     @ViewDebug.ExportedProperty(category = "drawing")
@@ -3646,11 +3667,15 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty(deepExport = true, prefix = "layout_")
     public ViewGroup.LayoutParams getLayoutParams() {
-        throw new RuntimeException("Stub!");
+        return mLayoutParams;
     }
 
     public void setLayoutParams(ViewGroup.LayoutParams params) {
-        throw new RuntimeException("Stub!");
+        if (params == null) {
+            throw new NullPointerException("Layout parameters cannot be null");
+        }
+        mLayoutParams = params;
+        requestLayout();
     }
 
     public void resolveLayoutParams() {
@@ -3746,11 +3771,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     // }
 
     public boolean post(Runnable action) {
-        throw new RuntimeException("Stub!");
+        return postDelayed(action, 0);
     }
 
     public boolean postDelayed(Runnable action, long delayMillis) {
-        throw new RuntimeException("Stub!");
+        return UiThread.HANDLER.postDelayed(action, delayMillis);
     }
 
     public void postOnAnimation(Runnable action) {
@@ -3762,7 +3787,10 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public boolean removeCallbacks(Runnable action) {
-        throw new RuntimeException("Stub!");
+        if (action != null) {
+            UiThread.HANDLER.removeCallbacks(action);
+        }
+        return true;
     }
 
     public void postInvalidate() {
@@ -3834,19 +3862,19 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public boolean isHorizontalScrollBarEnabled() {
-        throw new RuntimeException("Stub!");
+        return (mViewFlags & SCROLLBARS_HORIZONTAL) == SCROLLBARS_HORIZONTAL;
     }
 
     public void setHorizontalScrollBarEnabled(boolean horizontalScrollBarEnabled) {
-        throw new RuntimeException("Stub!");
+        setFlags(horizontalScrollBarEnabled ? SCROLLBARS_HORIZONTAL : 0, SCROLLBARS_HORIZONTAL);
     }
 
     public boolean isVerticalScrollBarEnabled() {
-        throw new RuntimeException("Stub!");
+        return (mViewFlags & SCROLLBARS_VERTICAL) == SCROLLBARS_VERTICAL;
     }
 
     public void setVerticalScrollBarEnabled(boolean verticalScrollBarEnabled) {
-        throw new RuntimeException("Stub!");
+        setFlags(verticalScrollBarEnabled ? SCROLLBARS_VERTICAL : 0, SCROLLBARS_VERTICAL);
     }
 
     protected void recomputePadding() {
@@ -4318,7 +4346,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public boolean isLayoutRequested() {
-        throw new RuntimeException("Stub!");
+        return (mPrivateFlags & PFLAG_FORCE_LAYOUT) == PFLAG_FORCE_LAYOUT;
     }
 
     public static boolean isLayoutModeOptical(Object o) {
@@ -4538,7 +4566,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setPadding(int left, int top, int right, int bottom) {
-        throw new RuntimeException("Stub!");
+        mPaddingLeft = left;
+        mPaddingTop = top;
+        mPaddingRight = right;
+        mPaddingBottom = bottom;
+        requestLayout();
     }
 
     protected void internalSetPadding(int left, int top, int right, int bottom) {
@@ -4546,7 +4578,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setPaddingRelative(int start, int top, int end, int bottom) {
-        throw new RuntimeException("Stub!");
+        setPadding(start, top, end, bottom);
     }
 
     @LayoutRes
@@ -4555,27 +4587,27 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public int getPaddingTop() {
-        throw new RuntimeException("Stub!");
+        return mPaddingTop;
     }
 
     public int getPaddingBottom() {
-        throw new RuntimeException("Stub!");
+        return mPaddingBottom;
     }
 
     public int getPaddingLeft() {
-        throw new RuntimeException("Stub!");
+        return mPaddingLeft;
     }
 
     public int getPaddingStart() {
-        throw new RuntimeException("Stub!");
+        return mPaddingLeft;
     }
 
     public int getPaddingRight() {
-        throw new RuntimeException("Stub!");
+        return mPaddingRight;
     }
 
     public int getPaddingEnd() {
-        throw new RuntimeException("Stub!");
+        return mPaddingRight;
     }
 
     public boolean isPaddingRelative() {
@@ -4627,7 +4659,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public View getRootView() {
-        throw new RuntimeException("Stub!");
+        View root = this;
+        while (root.mParent instanceof View) {
+            root = (View) root.mParent;
+        }
+        return root;
     }
 
     public boolean toGlobalMotionEvent(MotionEvent ev) {
@@ -4671,12 +4707,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
         throw new RuntimeException("Stub!");
     }
 
+    @SuppressWarnings("unchecked")
     protected <T extends View> T findViewTraversal(@IdRes int id) {
-        throw new RuntimeException("Stub!");
+        if (id == mID) {
+            return (T) this;
+        }
+        return null;
     }
 
+    @SuppressWarnings("unchecked")
     protected <T extends View> T findViewWithTagTraversal(Object tag) {
-        throw new RuntimeException("Stub!");
+        if (tag != null && tag.equals(mTag)) {
+            return (T) this;
+        }
+        return null;
     }
 
     protected <T extends View> T findViewByPredicateTraversal(Predicate<View> predicate,
@@ -4688,12 +4732,19 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     // is deliberately left unspecified as idiomatically correct code can make assumptions either
     // way based on local context, e.g. layout specification.
     public final <T extends View> T findViewById(@IdRes int id) {
-        throw new RuntimeException("Stub!");
+        if (id == NO_ID) {
+            return null;
+        }
+        return findViewTraversal(id);
     }
 
     @NonNull
     public final <T extends View> T requireViewById(@IdRes int id) {
-        throw new RuntimeException("Stub!");
+        T view = findViewById(id);
+        if (view == null) {
+            throw new IllegalArgumentException("ID does not reference a View inside this View");
+        }
+        return view;
     }
 
     public <T extends View> T findViewByAccessibilityIdTraversal(int accessibilityId) {
@@ -4710,7 +4761,10 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public final <T extends View> T findViewWithTag(Object tag) {
-        throw new RuntimeException("Stub!");
+        if (tag == null) {
+            return null;
+        }
+        return findViewWithTagTraversal(tag);
     }
 
     public final <T extends View> T findViewByPredicate(Predicate<View> predicate) {
@@ -4723,7 +4777,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public void setId(@IdRes int id) {
-        throw new RuntimeException("Stub!");
+        mID = id;
     }
 
     @TestApi
@@ -4738,7 +4792,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     @IdRes
     @ViewDebug.CapturedViewProperty
     public int getId() {
-        throw new RuntimeException("Stub!");
+        return mID;
     }
 
     public long getUniqueDrawingId() {
@@ -4747,11 +4801,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @ViewDebug.ExportedProperty
     public Object getTag() {
-        throw new RuntimeException("Stub!");
+        return mTag;
     }
 
     public void setTag(final Object tag) {
-        throw new RuntimeException("Stub!");
+        mTag = tag;
     }
 
     public Object getTag(int key) {
@@ -4789,7 +4843,10 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
 
     @CallSuper
     public void requestLayout() {
-        throw new RuntimeException("Stub!");
+        mPrivateFlags |= PFLAG_FORCE_LAYOUT;
+        if (mParent != null && !mParent.isLayoutRequested()) {
+            mParent.requestLayout();
+        }
     }
 
     public void forceLayout() {
