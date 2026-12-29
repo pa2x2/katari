@@ -34,7 +34,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
@@ -52,7 +56,8 @@ import kotlin.time.Duration.Companion.seconds
  * and announcements that keep coming at most every couple of seconds ([RunPacing]), so another device's change shows
  * here in about the time a run takes; its count of the account's devices goes to [DeviceListChanges]. A channel that
  * ends is opened again after a backoff that grows to [MAX_BACKOFF] and starts over once the channel works; each end
- * also starts a run, which finds out why when the server refused it, as for a removed device. A channel heard from
+ * also starts a run, which finds out why when the server refused it, as for a removed device. While the server couldn't
+ * be reached, a run that does reach it ends the wait. A channel heard from
  * after the server or the network was found missing starts a run too, even with nothing new to pull: only a run that
  * gets through tells the status, and an open entry's note that its progress is this device's own, that the server
  * answers again. The server's first announcement on a new channel carries its current position, so a channel opened
@@ -135,6 +140,7 @@ class LiveUpdates(
     ) {
         var backoff = FIRST_BACKOFF
         var unheard = 0
+        var hurried = false
         while (true) {
             val server = latest.get().server ?: return
             val token = try {
@@ -184,14 +190,28 @@ class LiveUpdates(
                 // it on; one that can't be reached is told by the status as that
                 state.value = LiveUpdatesState.NOT_WORKING
             }
-            val moved = withTimeoutOrNull(backoff) { connection.states().first { it.server != server } } != null
-            if (moved) {
+            val awaited = withTimeoutOrNull(backoff) {
+                merge(
+                    connection.states().filter { it.server != server }.map { Reopening.OTHER_SERVER },
+                    // Not for a channel that fails while runs get through, as something in front of the server can
+                    // have it do: each run asked for at its end would open the next one
+                    if (reached || hurried) {
+                        emptyFlow()
+                    } else {
+                        runs.ends.filter { it.reachedServer }.map { Reopening.REACHED }
+                    },
+                ).first()
+            }
+            hurried = awaited == Reopening.REACHED
+            when (awaited) {
                 // Another address is another server, whose channel opens at once and is judged on its own
-                backoff = FIRST_BACKOFF
-                unheard = 0
-                state.value = LiveUpdatesState.CLOSED
-            } else {
-                backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF)
+                Reopening.OTHER_SERVER -> {
+                    backoff = FIRST_BACKOFF
+                    unheard = 0
+                    state.value = LiveUpdatesState.CLOSED
+                }
+                Reopening.REACHED -> Unit
+                null -> backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF)
             }
         }
     }
@@ -241,6 +261,9 @@ class LiveUpdates(
         server != null && (server.sequence > position || server.instanceId != instanceId)
 
     private fun SyncConnectionState.listens() = syncs && stopped == null && stage == SyncStage.READY
+
+    /** Why a channel that ended is opened again before its backoff is over. */
+    private enum class Reopening { OTHER_SERVER, REACHED }
 
     private companion object {
         val FIRST_BACKOFF: Duration = 2.seconds

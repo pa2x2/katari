@@ -32,12 +32,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import tachiyomi.data.DatabaseHandler
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * When sync runs (D021), on every platform; the platforms call in when the app opens or closes and when it comes to the
@@ -59,6 +61,9 @@ import kotlin.time.Duration.Companion.minutes
  *   run, for what waited.
  * - A network back after a run found none ([SyncOutcome.OFFLINE]): a run, even where changes still wait for Wi-Fi, for
  *   the messages between devices, which go on any network.
+ * - A run that couldn't reach the server or failed, while the app is open: a run after a backoff, or as soon as the
+ *   device moves to another network, as only some reach a server at home. The live channel may be fine all the while,
+ *   and then nothing else would try again.
  * - A long run, moving the whole library in a first sync or a full resync: the platform's work for it, which shows its
  *   progress and goes on when the app leaves the front.
  * - A run that left work, or couldn't read the device's token ([SyncOutcome.leavesWork]): the platform's retry work
@@ -106,6 +111,11 @@ class SyncTriggers(
         val syncing = connection.states().map { it.syncs }.distinctUntilChanged()
         val listening = combine(isOpen, isConnectedInBackground) { open, connected -> open || connected }
         scope.launch { live.wanted(listening).collectLatest { wanted -> if (wanted) live.listen() } }
+        scope.launch {
+            combine(syncing, listening) { syncs, listens -> syncs && listens }
+                .distinctUntilChanged()
+                .collectLatest { triesAgain -> if (triesAgain) tryAgainWhenNotReached() }
+        }
         scope.launch { syncing.collectLatest { syncs -> if (syncs) sendLocalEdits() } }
         scope.launch { syncing.collectLatest { syncs -> if (syncs) deviceList.follow() } }
         scope.launch { movesLocalTitles().collectLatest { moves -> if (moves) moveLocalTitles() } }
@@ -258,6 +268,24 @@ class SyncTriggers(
         scope.launch { if (connection.state().syncs) work.handOff() }
     }
 
+    private suspend fun tryAgainWhenNotReached() = coroutineScope {
+        launch {
+            network.switches().collect {
+                if (runs.lastOutcome.value == SyncOutcome.UNREACHABLE) runs.request(SyncRequest())
+            }
+        }
+        var backoff = FIRST_RETRY
+        runs.ends.filter { it != SyncOutcome.IDLE }.collectLatest { outcome ->
+            if (outcome != SyncOutcome.UNREACHABLE && outcome != SyncOutcome.FAILED) {
+                backoff = FIRST_RETRY
+                return@collectLatest
+            }
+            delay(backoff)
+            backoff = (backoff * 2).coerceAtMost(LONGEST_RETRY)
+            runs.request(SyncRequest())
+        }
+    }
+
     private suspend fun sendLocalEdits(): Nothing = coroutineScope {
         val pacing = RunPacing()
         launch { localChanges.writes().collect { pacing.hear() } }
@@ -271,5 +299,8 @@ class SyncTriggers(
     private companion object {
         /** In bytes; what is left of less is sent before a notification of it could be read. */
         const val LONG_SENDING = 50L * 1024 * 1024
+
+        val FIRST_RETRY = 30.seconds
+        val LONGEST_RETRY = 15.minutes
     }
 }

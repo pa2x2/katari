@@ -54,6 +54,9 @@ class InProcessSyncBackgroundWork(
         work.enqueue(HAND_OFF_WORK_NAME, ExistingWorkPolicy.Replace, request)
     }
 
+    // The app runs on and hears of the network it moves to
+    override fun handOffOnWifi() = Unit
+
     override fun retry() {
         val request = InProcessWorkRequest(resumeAs = RETRY_WORK_NAME, requiresNetwork = true, backoff = BACKOFF) {
             run().retry()

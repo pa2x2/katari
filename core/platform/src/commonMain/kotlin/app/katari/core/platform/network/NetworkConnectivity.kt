@@ -9,6 +9,13 @@ interface NetworkConnectivity {
     /** The network now, then each change, for as long as it is collected. */
     fun state(): Flow<NetworkState>
 
+    /**
+     * Each time the device may have moved to another network, such as from one Wi-Fi to another, which [state] doesn't
+     * tell when the two are alike: a server only one of them reaches can be tried again. One that comes for nothing
+     * is possible.
+     */
+    fun switches(): Flow<Unit>
+
     /** The network now, for a caller that can't wait for [state], such as wording an error while it is shown. */
     fun current(): NetworkState
 

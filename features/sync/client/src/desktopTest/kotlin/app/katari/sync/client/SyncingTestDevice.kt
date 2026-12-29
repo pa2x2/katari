@@ -100,7 +100,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -498,6 +501,8 @@ internal class SyncingTestDevice(
 
         override fun state() = state
 
+        override fun switches(): Flow<Unit> = state.drop(1).map { }
+
         override fun current() = state.value
 
         override val tellsWifiApart = true
@@ -515,6 +520,8 @@ internal class SyncingTestDevice(
         }
 
         override fun handOff() = Unit
+
+        override fun handOffOnWifi() = Unit
 
         override fun retry() = Unit
 

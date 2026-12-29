@@ -59,6 +59,9 @@ enum class SyncOutcome {
     /** Whether the run pulled everything the server had. */
     val pulledAll: Boolean get() = this == SYNCED || this == UNFINISHED
 
+    /** Whether the server answered throughout, so it can be reached now. */
+    val reachedServer: Boolean get() = pulledAll || this == WAITING_FOR_WIFI
+
     /** Whether a later run should try again by itself, with no trigger to start it. */
     val leavesWork: Boolean get() = this == UNFINISHED || this == TOKEN_UNREADABLE
 }
