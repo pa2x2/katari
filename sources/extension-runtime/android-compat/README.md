@@ -85,6 +85,9 @@ and limited to what extensions use:
   `StaticLayout` breaks lines and `Canvas` draws, so they agree. Java's text layout sets it in the paint's typeface
   and, for characters that lacks, the system's fonts; lines break by ICU's rules, as on Android. A tab is as wide as a
   space.
+- `android/graphics/pdf/PdfRenderer`, over the app's own PDF reader (`core/pdf`), and `android/os/ParcelFileDescriptor`: a
+  page is drawn onto the whole of a bitmap and as for a screen; a clip, a transform or the print mode throws. A
+  descriptor is a real one of a file on disk.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, the only filter `Canvas` applies.
 - `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
   reads AVIF, HEIF and JPEG XL and `Bitmap.compress` writes WebP. An image larger than WebP holds is written as PNG,

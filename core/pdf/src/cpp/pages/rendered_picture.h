@@ -5,14 +5,11 @@
 
 #include "pages/open_page.h"
 
-/** The pixels of a picture, turned the way the page shows it, or of a whole page. */
+/** The pixels of a picture, turned the way the page shows it. */
 class RenderedPicture {
 public:
     /** Draws [picture] in its own resolution, or smaller to keep its sides within [maxSide]; null when it can't. */
     static RenderedPicture* render(FPDF_DOCUMENT document, FPDF_PAGE page, const PagePicture& picture, int maxSide);
-
-    /** Draws the whole [page] as large as fits within [maxSide]; null when it can't. */
-    static RenderedPicture* renderPage(FPDF_PAGE page, int maxSide);
 
     ~RenderedPicture();
 

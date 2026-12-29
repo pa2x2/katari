@@ -23,6 +23,7 @@ add_library(katari_pdf SHARED
     bindings/picture_bindings.cpp
     files/descriptor_file.cpp
     pages/open_page.cpp
+    pages/page_drawing.cpp
     pages/rendered_picture.cpp
 )
 target_include_directories(katari_pdf PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
