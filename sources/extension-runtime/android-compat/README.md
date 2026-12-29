@@ -140,6 +140,8 @@ and limited to what extensions use:
   thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
 - `android/os/LocaleList`: the one language the app runs in.
 - `android/app/ActivityManager`: how much memory the computer has, and nothing else.
+- `android/media/MediaMetadataRetriever`: the size of the video in an MP4 file on a web server, read from the file's
+  header; other files fail as unreadable ones do on Android.
 - `android/widget/LinearLayout`, `Button` and `ImageView`, and `android/text/method/PasswordTransformationMethod`:
   what extensions build a dialog's form from. A `LinearLayout` puts its children one after another, without weights or
   gravity, and an `ImageView` only keeps its picture.
