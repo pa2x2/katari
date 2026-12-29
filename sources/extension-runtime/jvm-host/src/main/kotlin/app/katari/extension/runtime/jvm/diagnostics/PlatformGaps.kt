@@ -2,9 +2,9 @@ package app.katari.extension.runtime.jvm.diagnostics
 
 /**
  * Recognises an error an extension raised because desktop provides only part of Android: a stand-in that throws
- * `"Stub!"`, or a class, method or field of Android's or AndroidX's that the stand-ins lack, which the JVM reports as a
- * `NoClassDefFoundError`, `NoSuchMethodError`, `NoSuchFieldError`, `AbstractMethodError` or `VerifyError`. The error
- * may be the cause of the one caught.
+ * `"Stub!"`, or a class, method or field of Android's, AndroidX's or a library Katari's Android app hands extensions
+ * that the stand-ins lack, which the JVM reports as a `NoClassDefFoundError`, `NoSuchMethodError`, `NoSuchFieldError`,
+ * `AbstractMethodError` or `VerifyError`. The error may be the cause of the one caught.
  */
 object PlatformGaps {
 
@@ -64,8 +64,20 @@ object PlatformGaps {
 
     private const val STUB_MESSAGE = "Stub!"
     private const val MAX_CAUSES = 16
-    private val PLATFORM_PACKAGES = listOf("android.", "androidx.", "dalvik.", "com.android.")
-    private val PLATFORM_TYPE = Regex("(android|androidx|dalvik)/[\\w/$]+")
+    private val PLATFORM_PACKAGES = listOf(
+        "android.",
+        "androidx.",
+        "dalvik.",
+        "com.android.",
+        // What converting an apk makes of android.icu
+        "com.ibm.icu.",
+        "me.zhanghai.android.libarchive.",
+    )
+    private val PLATFORM_TYPE =
+        Regex("(${PLATFORM_PACKAGES.joinToString("|") { Regex.escape(it.replace('.', '/')) }})[\\w/$]+")
     private val QUOTED = Regex("'([^']+)'")
-    private val OWNER = Regex("(?:class|interface) ((?:android|androidx|dalvik)\\.[\\w.$]+)", RegexOption.IGNORE_CASE)
+    private val OWNER = Regex(
+        "(?:class|interface) ((?:${PLATFORM_PACKAGES.joinToString("|", transform = Regex::escape)})[\\w.$]+)",
+        RegexOption.IGNORE_CASE,
+    )
 }

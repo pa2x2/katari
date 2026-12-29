@@ -144,6 +144,8 @@ and limited to what extensions use:
 - Koin and Suwayomi's config: the copied classes read what the host provides from
   `app.katari.extension.compat.AndroidCompatEnvironment` (`src/main/kotlin`). Installing it also sets the system properties
   Android's runtime sets for an app (`http.agent`, Dalvik's user agent).
+- `android.icu`, which has no classes here: converting an apk turns its uses into ones of ICU4J's own `com.ibm.icu`
+  (`IcuRedirect` in `jvm-host`), the code Android's are made from.
 - SLF4J and kotlin-logging: `android.util.Log` writes to the host's logcat loggers through
   `app.katari.extension.compat.LogcatLog`, and the other copied classes log through `android.util.Log`.
 

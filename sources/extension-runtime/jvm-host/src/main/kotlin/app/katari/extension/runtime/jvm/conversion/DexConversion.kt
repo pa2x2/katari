@@ -25,7 +25,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Turns an apk into a jar the JVM runs: its dex code converted by dex2jar, as Suwayomi converts it, with the fixes the
- * JVM needs ([RemovedConstructorFix] on the dex code, [InterfaceCallFix], [AndroidDateFormatRedirect] and
+ * JVM needs ([RemovedConstructorFix] on the dex code, [InterfaceCallFix], [IcuRedirect] and
  * [MissingClassFix] on the classes), and the apk's other files beside the classes, since on Android an apk's class
  * loader finds its Java resources in the apk itself.
  *
@@ -83,7 +83,7 @@ internal object DexConversion {
                     .toList()
                 val hierarchy = ClassHierarchy(
                     apkClasses = readers.map { (_, reader) -> reader },
-                    remapper = AndroidDateFormatRedirect.remapper,
+                    remapper = IcuRedirect,
                 )
                 val missingClassFix = MissingClassFix(hierarchy)
                 readers.forEach { (name, reader) ->
@@ -92,7 +92,7 @@ internal object DexConversion {
                     val bytes = try {
                         val node = ClassNode(Opcodes.ASM9)
                         reader.accept(
-                            InterfaceCallFix(ClassRemapper(node, AndroidDateFormatRedirect.remapper), hierarchy),
+                            InterfaceCallFix(ClassRemapper(node, IcuRedirect), hierarchy),
                             0,
                         )
                         missingClassFix.apply(node)
@@ -182,7 +182,7 @@ internal object DexConversion {
     }
 
     /** Bumped whenever a fix changes what a conversion writes. */
-    private const val FIXES_REVISION = 5
+    private const val FIXES_REVISION = 6
 
     private const val CLASS_SUFFIX = ".class"
     private val DEX_FILE = Regex("classes\\d*\\.dex")
