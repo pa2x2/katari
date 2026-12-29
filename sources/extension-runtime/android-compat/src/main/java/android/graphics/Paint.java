@@ -53,7 +53,7 @@ public class Paint {
     private float           mCompatScaling;
     private float           mInvCompatScaling;
 
-    private LocaleList      mLocales;
+    private LocaleList      mLocales = LocaleList.getDefault();
     private String          mFontFeatureSettings;
     private String          mFontVariationSettings;
 

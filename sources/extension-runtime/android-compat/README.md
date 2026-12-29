@@ -138,6 +138,7 @@ and limited to what extensions use:
   Its `Window` keeps what extensions set on it; the app only hides a dialog whose window's `alpha` is 0 or whose web
   view isn't visible. The user closing it is a back press, which cancels a cancelable dialog; its listeners run on the
   thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
+- `android/os/LocaleList`: the one language the app runs in.
 - `android/widget/LinearLayout`, `Button` and `ImageView`, and `android/text/method/PasswordTransformationMethod`:
   what extensions build a dialog's form from. A `LinearLayout` puts its children one after another, without weights or
   gravity, and an `ImageView` only keeps its picture.
