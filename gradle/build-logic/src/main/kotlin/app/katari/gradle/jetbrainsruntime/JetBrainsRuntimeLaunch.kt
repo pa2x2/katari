@@ -7,6 +7,7 @@ import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.compose.desktop.application.dsl.JvmApplication
+import java.lang.module.ModuleFinder
 
 /**
  * Starts [task] on the pinned JetBrains Runtime, made ready first, through the launcher Gradle's `JavaExec` lets a build
@@ -30,7 +31,11 @@ fun Project.launchOnJetBrainsRuntime(task: TaskProvider<out JavaExec>) {
  * which this runtime isn't, so the AppImage is packed without them.
  */
 internal fun Project.runOnJetBrainsRuntime(application: JvmApplication) {
-    if (runsOnSystemJdk) return
+    if (runsOnSystemJdk) {
+        // Gradle may run on a JetBrains Runtime too; other JDKs lack the module the options name
+        if (ModuleFinder.ofSystem().find("jcef").isPresent) application.jvmArgs += JCEF_JVM_OPTIONS
+        return
+    }
     val runtime = jetBrainsRuntime().pinned
     val provision = provisionJavaRuntime(runtime)
     application.javaHome = runtime.home.absolutePath

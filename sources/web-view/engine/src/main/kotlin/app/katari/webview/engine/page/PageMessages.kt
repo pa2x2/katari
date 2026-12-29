@@ -61,16 +61,25 @@ class PageMessages {
      * waited for, and none waits for another. What is sent as this returns arrives in the order of the calls.
      */
     suspend fun find(sender: Sender, targets: PageTargets): Context? {
+        // Documents come and go, so a found one is kept only until another is answered
+        if (sender !in answered) answered.values.removeIf { it.replies == 0 }
         val frame = answered.getOrPut(sender, ::Answered)
-        return frame.finding.withLock {
-            // A renderer that ended answers nothing
-            val context = withTimeoutOrNull(FIND_TIMEOUT) {
-                frame.context?.takeIf { it.isOf(sender) } ?: search(sender, targets)
-            }
-            frame.context = context
-            if (context == null) answered -= sender
-            context
+        frame.replies++
+        return try {
+            frame.finding.withLock { if (frame.isGone) null else frame.locate(sender, targets) }
+        } finally {
+            frame.replies--
+            if (frame.isGone && frame.replies == 0) answered -= sender
         }
+    }
+
+    private suspend fun Answered.locate(sender: Sender, targets: PageTargets): Context? {
+        // A renderer that ended answers nothing
+        context = withTimeoutOrNull(FIND_TIMEOUT) {
+            context?.takeIf { it.isOf(sender) } ?: search(sender, targets)
+        }
+        isGone = context == null
+        return context
     }
 
     private suspend fun search(sender: Sender, targets: PageTargets): Context? = channelFlow {
@@ -152,7 +161,9 @@ class PageMessages {
 
     private class Answered {
         val finding = Mutex()
+        var replies = 0
         var context: Context? = null
+        var isGone = false
     }
 
     /** The world and the document that posted a message. */

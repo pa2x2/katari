@@ -7,7 +7,8 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * The headers a page's requests get besides Chromium's own: those its [loads] were started with and those every page
  * sends to a site ([origins]). A redirect keeps a request's headers, so they are gone over at each address it goes to,
- * as Android's web view does: a site's headers are only for that site, and a load's end with the first other one.
+ * as Android's web view does: a site's headers are only for that site, and a load's end with the first other one, where
+ * those they took the place of, such as the page's user agent, return.
  *
  * Called on Chromium's threads, with the ids it gives requests, which a redirect keeps.
  */
@@ -24,12 +25,16 @@ class AddedHeaders(private val loads: PendingLoads, private val origins: OriginH
             else -> emptyMap()
         }
         val next = headers.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-        before?.run { (ofSite.keys + this.ofLoad.keys).forEach(next::remove) }
+        before?.run {
+            (ofSite.keys + this.ofLoad.keys).forEach(next::remove)
+            next += replaced
+        }
+        val replaced = ofLoad.keys.mapNotNull { name -> next[name]?.let { name to it } }.toMap()
         next += ofLoad
         val ofSite = address?.let(origins::forSite).orEmpty().filterKeys { it !in next }
         next += ofSite
         if (before == null && ofLoad.isEmpty() && ofSite.isEmpty()) return null
-        added[id] = Added(before?.loadedFrom ?: address, ofLoad, ofSite)
+        added[id] = Added(before?.loadedFrom ?: address, ofLoad, replaced, ofSite)
         return next
     }
 
@@ -41,5 +46,11 @@ class AddedHeaders(private val loads: PendingLoads, private val origins: OriginH
     private fun HttpUrl?.isSameOrigin(other: HttpUrl?) =
         this != null && other != null && scheme == other.scheme && host == other.host && port == other.port
 
-    private class Added(val loadedFrom: HttpUrl?, val ofLoad: Map<String, String>, val ofSite: Map<String, String>)
+    private class Added(
+        val loadedFrom: HttpUrl?,
+        val ofLoad: Map<String, String>,
+        /** What the request had under the names of [ofLoad]. */
+        val replaced: Map<String, String>,
+        val ofSite: Map<String, String>,
+    )
 }

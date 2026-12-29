@@ -10,22 +10,33 @@ import java.util.concurrent.TimeoutException
 
 /**
  * What Chromium asks the web views' clients about the loads of their pages. The clients answer on the main looper's
- * thread, and every page waits until they have, so that thread never waits for a page without answering meanwhile.
+ * thread, and every page waits until they have, so that thread never waits for a page without answering meanwhile, nor
+ * while it answers.
  */
 internal object LoadQuestions {
     private const val ANSWER_SECONDS = 2L
 
     private val waiting = LinkedBlockingQueue<() -> Unit>()
 
+    // Both only on the main looper's thread
+    private var isAnswering = false
+    private val afterAnswer = ArrayDeque<() -> Unit>()
+
     /** What [question] answers on the main looper's thread; false where it takes too long to. */
     fun ask(question: () -> Boolean): Boolean {
         val answer = CompletableFuture<Boolean>()
         waiting += {
+            isAnswering = true
             try {
                 answer.complete(question())
-            } finally {
+            } catch (e: Throwable) {
                 answer.complete(false)
+                // The client's own failure, not one of whoever waits for a page meanwhile
+                onMainLooper { throw e }
+            } finally {
+                isAnswering = false
             }
+            while (true) answerDuring(afterAnswer.removeFirstOrNull() ?: break)
         }
         onMainLooper {
             while (true) waiting.poll()?.invoke() ?: break
@@ -38,9 +49,13 @@ internal object LoadQuestions {
         }
     }
 
-    /** Runs [block], which waits for a page. */
+    /** Runs [block], which waits for a page; called by a client that is being asked, only once it has answered. */
     fun answerDuring(block: () -> Unit) {
         if (Looper.myLooper() != Looper.getMainLooper()) return block()
+        if (isAnswering) {
+            afterAnswer += block
+            return
+        }
         val done = CompletableFuture.runAsync(block)
         val _ = done.whenComplete { _, _ -> waiting += {} }
         while (!done.isDone) waiting.take().invoke()

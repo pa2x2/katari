@@ -20,14 +20,20 @@ import java.util.concurrent.CopyOnWriteArrayList
  * A [DevToolsSession] with a JCEF browser, which must have been created.
  *
  * It takes the place of JCEF's own `CefDevToolsClient`, which loses an answer that comes before the number Chromium gave
- * the method does, and leaves whoever waits for it waiting forever. The two come on threads of their own, so any answer
- * may be first. The browser's class is one the runtime's `jcef` module keeps to itself, so the app starts with an option
+ * the method does, as Chromium's server may send the two in either order, and leaves whoever waits for it waiting
+ * forever. The browser's class is one the runtime's `jcef` module keeps to itself, so the app starts with an option
  * that exports it (`JCEF_JVM_OPTIONS` in build-logic).
+ *
+ * A closed browser answers nothing, so its session is to be closed with it, which ends the calls still waiting.
  */
 internal class JcefDevToolsSession(browser: CefBrowser) : DevToolsSession {
     // Chromium only ever runs in a process of its own (`CefApp.setIsRemoteEnabled`)
     private val browser = browser as RemoteBrowser
     private val answers = ConcurrentHashMap<Int, CompletableFuture<String>>()
+    private val calls = ConcurrentHashMap.newKeySet<CompletableFuture<String>>()
+
+    @Volatile
+    private var isClosed = false
     private val listeners = CopyOnWriteArrayList<(method: String, parameters: JsonObject) -> Unit>()
 
     private val registration = this.browser.addDevToolsMessageObserver(
@@ -68,14 +74,25 @@ internal class JcefDevToolsSession(browser: CefBrowser) : DevToolsSession {
     }
 
     override fun close() {
+        isClosed = true
         listeners.clear()
         // JCEF gives none for a browser that is closing
         registration?.dispose()
+        calls.forEach(::endUnanswered)
     }
 
-    private fun execute(method: String, parameters: JsonObject): CompletableFuture<String> =
-        browser.executeDevToolsMethod(method, parameters.toString())
+    private fun execute(method: String, parameters: JsonObject): CompletableFuture<String> {
+        val call = browser.executeDevToolsMethod(method, parameters.toString())
             .thenCompose { id -> answer(id).whenComplete { _, _ -> answers.remove(id) } }
+        calls += call
+        val _ = call.whenComplete { _, _ -> calls -= call }
+        if (isClosed) endUnanswered(call)
+        return call
+    }
+
+    private fun endUnanswered(call: CompletableFuture<String>) {
+        val _ = call.completeExceptionally(DevToolsException("The session is closed", null))
+    }
 
     // Made by whichever comes first, the method's number or its answer
     private fun answer(id: Int): CompletableFuture<String> = answers.computeIfAbsent(id) { CompletableFuture() }

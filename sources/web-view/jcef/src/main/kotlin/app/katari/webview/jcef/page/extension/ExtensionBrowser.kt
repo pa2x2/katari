@@ -248,6 +248,7 @@ internal class ExtensionBrowser(
 
     private suspend fun show(chromium: RunningChromium, first: Call, pageScope: CoroutineScope) {
         val created = CompletableDeferred<CefBrowser>()
+        val ended = CompletableDeferred<Unit>()
         val client = chromium.app.createClient()
         ExtensionClient(
             page = this,
@@ -259,7 +260,10 @@ internal class ExtensionBrowser(
             cookies = cookies,
             scope = pageScope,
             created = created,
-            onClosed = { executor.execute(client::dispose) },
+            onClosed = {
+                ended.complete(Unit)
+                executor.execute(client::dispose)
+            },
         ).attachTo(client)
         val browser = HiddenBrowser.create(client, display)
         display.browser = browser
@@ -288,6 +292,13 @@ internal class ExtensionBrowser(
                 logcat(LogPriority.ERROR) { "An extension page ended with Chromium" }
                 if (isOpen) events.onPageGone(crashed = true)
                 close()
+            }
+            pageScope.launch {
+                // Its own `window.close()`, which JCEF lets no app refuse; Android's web view leaves it to the app
+                ended.await()
+                session.close()
+                logcat(LogPriority.WARN) { "An extension page closed itself" }
+                if (isOpen) events.onPageGone(crashed = false)
             }
             first.block(page)
             for (call in calls) call.block(page)
