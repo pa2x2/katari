@@ -37,6 +37,7 @@
 - **Entry page:** A season no longer shows as new on a date that is still to come.
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
 - **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Video player:** *Play* at the end of an episode starts it over, instead of leaving it paused at the start.
 - **Comic reader:** Long strip pages no longer go blank for a moment when you quickly scroll back, or read on after jumping to an earlier page.
 - **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.
 - **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.

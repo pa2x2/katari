@@ -242,10 +242,12 @@ internal fun VideoPlayerWatchScreen(
     }
     val togglePlayback: (Boolean) -> Unit = { showControls ->
         registerControllerInteraction(showControls)
+        // Before the seek, which has a player that ended mean to play again
+        val pauses = currentPlayer.state.value.meansToPlay
         if (ui.playbackSnapshot.playbackEnded) {
             currentPlayer.seekTo(0L)
         }
-        if (currentPlayer.state.value.meansToPlay) {
+        if (pauses) {
             currentPlayer.pause()
         } else {
             currentPlayer.play()
