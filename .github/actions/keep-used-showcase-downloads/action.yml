@@ -28,6 +28,7 @@ runs:
       with:
         name: showcase-downloads-used-${{ inputs.job }}
         path: ${{ runner.temp }}/used-downloads
+        retention-days: ${{ env.DOWNLOADS_RETENTION_DAYS }}
         if-no-files-found: ignore
         # Books and videos are compressed already.
         compression-level: 0

@@ -356,6 +356,24 @@ jobs:
       topic: android-nightlies
       collapse_key: nightly
 
+  # A run of its own, after everything is out, so the nightly neither waits for the scenes nor fails with them. Started on
+  # the tag, so the app, the scenes and the workflow are the same commit's. It proposes nothing, and reports a failure in an
+  # issue.
+  showcase:
+    name: Start the showcase check
+    needs: [pick, publish]
+    if: "!cancelled() && needs.publish.result == 'success' && needs.pick.outputs.android_version != ''"
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+
+    steps:
+      - name: Start
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.pick.outputs.android_version }}
+        run: gh workflow run showcase.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f propose=false
+
   clean_up:
     name: Delete old nightlies
     needs: publish

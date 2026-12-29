@@ -141,6 +141,10 @@ stable release is, runs the apps' checks on that commit, and publishes nothing u
   workflows don't count. For the server, only its own code does.
 - **Who gets it:** apps on the *Nightly* channel offer it, phones are notified, and the server's image is also tagged
   `nightly`.
+- **Screenshots:** once an Android nightly is out, the *Showcase* workflow checks that every scene on it can still be captured.
+  It proposes no screenshots. When it fails, the issue *The showcase fails on nightlies* says where, and it closes itself once a
+  night passes. After a fix that only changes the scenes, check them yourself, since that makes no nightly:
+  `gh workflow run showcase.yml --ref upcoming -f propose=false`.
 - **Cleaning up:** the newest five of each product stay. Older ones are deleted with their tags.
 
 | To | On GitHub | From a terminal |
