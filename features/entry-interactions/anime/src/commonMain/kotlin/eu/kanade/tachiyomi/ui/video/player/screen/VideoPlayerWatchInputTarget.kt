@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -40,6 +41,10 @@ internal class VideoPlayerWatchInputTarget(
         private set
     override var skipOffered = false
         private set
+    override var skipStandsOut = false
+        private set
+    private lateinit var bars: ViewerBarsFocus
+    private var covered = false
     override var seekStepSeconds = 0
         private set
     override var seekGestureModeActive = false
@@ -56,8 +61,13 @@ internal class VideoPlayerWatchInputTarget(
         controlsPinned: Boolean,
         seekGestureModeActive: Boolean,
         skipOffered: Boolean,
+        skipStandsOut: Boolean,
         seekStepSeconds: Int,
+        bars: ViewerBarsFocus,
+        covered: Boolean,
     ) {
+        this.bars = bars
+        this.covered = covered
         this.seekStepSeconds = seekStepSeconds
         this.current = current
         this.title = title
@@ -66,6 +76,7 @@ internal class VideoPlayerWatchInputTarget(
         this.controlsPinned = controlsPinned
         this.seekGestureModeActive = seekGestureModeActive
         this.skipOffered = skipOffered
+        this.skipStandsOut = skipStandsOut
     }
 
     override val subtitleEditorVisible get() = ui.subtitleEditorVisible
@@ -74,6 +85,7 @@ internal class VideoPlayerWatchInputTarget(
     override val settingsVisible get() = ui.settingsVisible
     override val meansToPlay get() = ui.playbackSnapshot.meansToPlay
     override val panelOpen get() = ui.settingsVisible || ui.episodesDrawerVisible || ui.subtitleEditorVisible
+    override val pictureHasKeys get() = !covered && !panelOpen && !bars.held
     override val speedBoostEligible
         get() = (!ui.controlsVisible || controlsPinned) &&
             !host.visit.controlsLocked &&
@@ -160,6 +172,14 @@ internal class VideoPlayerWatchInputTarget(
     override fun togglePlayback(showControls: Boolean) = actions.togglePlayback(showControls)
 
     override fun seekStep(direction: VideoPlayerSeekDirection) = actions.seekStep(direction)
+
+    override fun scrubStep(direction: VideoPlayerSeekDirection) = actions.scrubStep(direction, true)
+
+    override fun finishScrub() {
+        if (ui.isScrubbing) actions.finishScrub()
+    }
+
+    override fun goToControls() = bars.goToOfferOrBars()
 
     override val hasFullScreen get() = host.fullScreen != null
 
@@ -255,7 +275,11 @@ internal fun rememberVideoPlayerWatchInputTarget(
     controlsPinned: Boolean,
     seekGestureModeActive: Boolean,
     skipOffered: Boolean,
+    skipStandsOut: Boolean,
     seekStepSeconds: Int,
+    bars: ViewerBarsFocus,
+    /** Something other than a panel is over the picture and has the keys, such as the end screen or a problem. */
+    covered: Boolean,
 ): VideoPlayerWatchInputTarget {
     val target = remember(ui) { VideoPlayerWatchInputTarget(ui, host, viewModel, speedBoost) }
     val title = videoPlayerWindowTitle(
@@ -264,6 +288,18 @@ internal fun rememberVideoPlayerWatchInputTarget(
         current.episodeName,
         current.childWindow.current.numberLabel,
     )
-    target.update(current, title, player, actions, controlsPinned, seekGestureModeActive, skipOffered, seekStepSeconds)
+    target.update(
+        current = current,
+        title = title,
+        player = player,
+        actions = actions,
+        controlsPinned = controlsPinned,
+        seekGestureModeActive = seekGestureModeActive,
+        skipOffered = skipOffered,
+        skipStandsOut = skipStandsOut,
+        seekStepSeconds = seekStepSeconds,
+        bars = bars,
+        covered = covered,
+    )
     return target
 }

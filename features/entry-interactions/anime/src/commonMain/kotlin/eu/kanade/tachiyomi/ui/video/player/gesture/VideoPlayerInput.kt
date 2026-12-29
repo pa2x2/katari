@@ -15,6 +15,12 @@ internal interface VideoPlayerInput {
      */
     val hovers: Boolean
 
+    /**
+     * Whether a TV remote works the player, whose OK both plays the video and presses what is framed: what the video
+     * stopped for or offers to skip takes the frame as it shows, and the controls hide from under it when left alone.
+     */
+    val byRemote: Boolean
+
     /** The watched [player]'s picture, framed as [target] shows it, taking the viewer's input for [target]. */
     @Composable
     fun Picture(player: VideoPlayer, target: VideoPlayerInputTarget, modifier: Modifier)

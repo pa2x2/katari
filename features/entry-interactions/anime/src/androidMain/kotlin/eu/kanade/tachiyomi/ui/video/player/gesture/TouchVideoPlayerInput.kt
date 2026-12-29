@@ -30,6 +30,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 internal object TouchVideoPlayerInput : VideoPlayerInput {
     override val hovers = false
+    override val byRemote = false
 
     @Composable
     override fun usesScreenReader(): Boolean {

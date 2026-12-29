@@ -69,8 +69,23 @@ class ViewerBarsFocus internal constructor(
     /** Whether Tab goes from the content to the bars or an offer, rather than on from a control framed in the content. */
     internal val takeTab: Boolean get() = root?.current?.hasFocus != true
 
-    internal fun goToOfferOrBars() {
+    /** Puts the frame on an offer over the content ([takesOffer]), or else brings the bars up with it on them. */
+    fun goToOfferOrBars() {
         if (root?.focusOffer() != true) arriving = true
+    }
+
+    /**
+     * Puts the frame on an offer the content stopped for, such as Play now at an episode's end, once it is in view. For
+     * where one key both works the content and presses, so nobody finds that out by pressing it.
+     */
+    suspend fun goToOffer() {
+        repeat(MOST_FRAMES_TO_BARS) {
+            withFrameNanos {}
+            if (root?.focusOffer() == true) {
+                release()
+                return
+            }
+        }
     }
 
     private val byKeyboard: Boolean get() = !released && inputModes.inputMode == InputMode.Keyboard
@@ -87,6 +102,11 @@ class ViewerBarsFocus internal constructor(
      */
     fun release() {
         released = true
+    }
+
+    /** Takes the frame off a button that took it as it showed, unless the person has gone to a control since. */
+    fun takeBack() {
+        if (hasFocus && !held) root?.leave()
     }
 }
 

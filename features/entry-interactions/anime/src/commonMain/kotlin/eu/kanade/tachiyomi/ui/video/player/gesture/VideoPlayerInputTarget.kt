@@ -22,6 +22,9 @@ internal interface VideoPlayerInputTarget {
     /** The settings panel, the episode list or the subtitle editor is open over the picture, taking the keys. */
     val panelOpen: Boolean
 
+    /** Whether keys act on the picture: nothing is open over it or stopped the video, and no control is framed. */
+    val pictureHasKeys: Boolean
+
     /** True while a seek gesture's feedback is up, when single taps on either side seek again. */
     val seekGestureModeActive: Boolean
     val speedBoostEligible: Boolean
@@ -74,6 +77,15 @@ internal interface VideoPlayerInputTarget {
 
     /** Seeks one seek step, showing the seek chevrons and leaving the controls as they are. */
     fun seekStep(direction: VideoPlayerSeekDirection)
+
+    /** Moves along the timeline while a key is held, seeking there on [finishScrub]. */
+    fun scrubStep(direction: VideoPlayerSeekDirection)
+
+    /** Ends what [scrubStep] began, if it did. */
+    fun finishScrub()
+
+    /** Puts the frame on an offer over the picture, or else on the controls, showing them. */
+    fun goToControls()
 
     /** Whether the window has a full screen, as desktop's has. */
     val hasFullScreen: Boolean
@@ -132,6 +144,9 @@ internal interface VideoPlayerInputTarget {
 
     /** Skip shows for an intro, recap, credits or preview. */
     val skipOffered: Boolean
+
+    /** The skip button shows for its own sake rather than along with the controls, so a remote's OK takes it. */
+    val skipStandsOut: Boolean
 
     fun skip()
 }

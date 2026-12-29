@@ -13,6 +13,7 @@
 
 ### Improved
 
+- **Video player:** With a keyboard, the arrow keys reach the timeline, where left and right seek.
 - **App:** Copying text on Android 12 or older shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** An update that can't be downloaded because the storage is full says so.
 - **Sync:** A new device gets all your titles and their categories first, before chapters and history, from a server that is up to date.

@@ -2,9 +2,9 @@ package app.katari.android.storage
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Environment
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.util.system.DeviceUtil
 import logcat.LogPriority
 import tachiyomi.core.common.storage.OwnFolder
 import tachiyomi.core.common.util.system.logcat
@@ -50,7 +50,7 @@ class DocumentsOwnFolder(private val name: String) : OwnFolder {
  * do this, so asking whether anything opens isn't enough.
  */
 internal fun Context.isTvWithoutFolderPicker(): Boolean {
-    if (!packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return false
+    if (!DeviceUtil.isTv(this)) return false
     val picker = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).resolveActivity(packageManager)
     return picker == null || picker.packageName == TV_STUBS_PACKAGE
 }

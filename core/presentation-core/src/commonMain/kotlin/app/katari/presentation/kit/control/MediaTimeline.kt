@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -22,10 +23,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -41,7 +48,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusPlaceKind
+import app.katari.presentation.kit.focus.focusFramesShown
+import app.katari.presentation.kit.focus.focusPlace
 import app.katari.presentation.kit.navigation.LocalViewerPanelPlacement
+import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -70,6 +81,10 @@ import kotlin.time.TimeSource
  * the bar, over the picture. It takes no room, so the controls around the bar and the shade behind them keep their size
  * while it comes and goes.
  *
+ * With [keys] the arrows can go to the bar, which looks as while scrubbing then: Left and Right move it a step, or on
+ * and on while held, and letting go ends that scrub. A window with shortcuts of its own seeks from anywhere by those, so
+ * its bar takes no keys.
+ *
  * Accessibility services see a slider: [positionDescription] is read as its value, such as "0:29 of 23:46", and
  * setting the value runs one whole scrub to that fraction. While the video plays they get a new value only now and then,
  * as a screen reader resting on the bar says each one.
@@ -92,15 +107,19 @@ fun MediaTimeline(
     onHover: ((Float?) -> Unit)? = null,
     previewAt: Float? = null,
     preview: (@Composable () -> Unit)? = null,
+    keys: MediaTimelineKeys? = null,
 ) {
+    var focused by remember { mutableStateOf(false) }
+    val takesKeys = keys != null && enabled && LocalKeyboardShortcuts.current == null
+    val large = scrubbing || (takesKeys && focused && focusFramesShown())
     val geometry = if (compact) CompactGeometry else FullGeometry
-    val animatedTrack by animateDpAsState(geometry.track(scrubbing), tween(SIZE_ANIMATION_MS), label = "track")
-    val animatedThumb by animateDpAsState(geometry.thumb(scrubbing), tween(SIZE_ANIMATION_MS), label = "thumb")
-    val animatedHalo by animateDpAsState(geometry.halo(scrubbing), tween(HALO_ANIMATION_MS), label = "halo")
+    val animatedTrack by animateDpAsState(geometry.track(large), tween(SIZE_ANIMATION_MS), label = "track")
+    val animatedThumb by animateDpAsState(geometry.thumb(large), tween(SIZE_ANIMATION_MS), label = "thumb")
+    val animatedHalo by animateDpAsState(geometry.halo(large), tween(HALO_ANIMATION_MS), label = "halo")
     // The compact bar has always switched sizes at once; only the full bar eases between them.
-    val track = if (compact) geometry.track(scrubbing) else animatedTrack
-    val thumb = if (compact) geometry.thumb(scrubbing) else animatedThumb
-    val halo = if (compact) geometry.halo(scrubbing) else animatedHalo
+    val track = if (compact) geometry.track(large) else animatedTrack
+    val thumb = if (compact) geometry.thumb(large) else animatedThumb
+    val halo = if (compact) geometry.halo(large) else animatedHalo
     val thumbExtent = maxOf(thumb, halo)
     // The full bar's height is its touch target, so it stays put and stays easy to grab whatever size the thumb is.
     val height = if (compact) CompactHeight else KatariTheme.sizes.touchTarget
@@ -146,6 +165,7 @@ fun MediaTimeline(
                     .fillMaxWidth()
                     .height(height)
                     .graphicsLayer { alpha = waitingAlpha?.value ?: 1f }
+                    .then(if (takesKeys) Modifier.timelineKeys(keys, onScrubEnd) { focused = it } else Modifier)
                     .semantics {
                         contentDescription = label
                         progressBarRangeInfo = ProgressBarRangeInfo(reading.played, 0f..1f)
@@ -294,6 +314,58 @@ fun MediaTimeline(
             }
         }
     }
+}
+
+/**
+ * What the keys do on a [MediaTimeline] they are on: [onStep] scrubs forward or back, starting the scrub where none is
+ * on, by one step for a press and again and again while the key is held, and [onPress] is OK or Enter, such as Pause.
+ */
+class MediaTimelineKeys(
+    val onStep: (forward: Boolean, held: Boolean) -> Unit,
+    val onPress: () -> Unit,
+)
+
+@Composable
+private fun Modifier.timelineKeys(
+    keys: MediaTimelineKeys,
+    onScrubEnd: () -> Unit,
+    onFocusChange: (Boolean) -> Unit,
+): Modifier {
+    val latestOnScrubEnd by rememberUpdatedState(onScrubEnd)
+    var stepping by remember { mutableStateOf<Key?>(null) }
+    fun endSteps() {
+        if (stepping == null) return
+        stepping = null
+        latestOnScrubEnd()
+    }
+    DisposableEffect(Unit) { onDispose(::endSteps) }
+    return this
+        .onFocusChanged {
+            onFocusChange(it.isFocused)
+            if (!it.isFocused) endSteps()
+        }
+        .onKeyEvent { event ->
+            val down = event.type == KeyEventType.KeyDown
+            when (event.key) {
+                Key.DirectionLeft, Key.DirectionRight -> {
+                    if (down) {
+                        val held = stepping == event.key
+                        stepping = event.key
+                        keys.onStep(event.key == Key.DirectionRight, held)
+                    } else {
+                        endSteps()
+                    }
+                    true
+                }
+                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                    if (!down) keys.onPress()
+                    true
+                }
+                else -> false
+            }
+        }
+        .focusPlace(FocusPlaceKind.Control)
+        .focusable()
 }
 
 private data class TimelineReading(val played: Float, val description: String?)

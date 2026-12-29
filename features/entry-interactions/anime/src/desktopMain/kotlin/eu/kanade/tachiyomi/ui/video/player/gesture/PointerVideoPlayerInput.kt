@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurface
  */
 internal object PointerVideoPlayerInput : VideoPlayerInput {
     override val hovers = true
+    override val byRemote = false
 
     @Composable
     override fun usesScreenReader() = false
