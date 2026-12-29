@@ -21,6 +21,7 @@
 - **Sync:** *Library* shows how far a new device's first download is, and offers *Use mobile data* when it waits for Wi-Fi.
 - **Sync:** Changes sync as soon as the server can be reached again, or Wi-Fi is back, instead of at the next scheduled try.
 - **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
+- **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
 
 ### Removed
 
