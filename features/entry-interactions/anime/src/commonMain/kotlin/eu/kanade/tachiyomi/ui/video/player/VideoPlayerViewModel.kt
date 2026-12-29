@@ -908,7 +908,7 @@ internal class VideoPlayerViewModel(
             durationMs = safeDurationMs,
             markers = current.stream.markers + introTimes.markersFor(current.chapterId),
             activeDurationMs = activeDurationMs,
-        )
+        ) ?: return
         mutableState.value = current.copy(
             resumePositionMs = safePositionMs,
             playbackStateByChapterId = current.playbackStateByChapterId + (current.chapterId to snapshot.progressState),
@@ -936,8 +936,7 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun resetPlaybackBaseline(positionMs: Long) {
-        playbackSession?.restore(positionMs)
+    fun followSeek(positionMs: Long) {
         val current = mutableState.value as? State.Ready ?: return
         mutableState.value = current.copy(resumePositionMs = positionMs.coerceAtLeast(0L))
     }
