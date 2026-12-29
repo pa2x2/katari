@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
+
 ## [1.14.0] - 2026-12-29
 
 ### Highlights

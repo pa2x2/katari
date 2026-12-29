@@ -137,16 +137,45 @@ class DexConversionTest {
 
     /** `class RatedError : Exception(), RatingSource` */
     private fun ratingErrorClass(): Pair<String, ByteArray> =
-        RATED_ERROR to classBytes(RATED_ERROR, 0, "java/lang/Exception", listOf(MISSING_INTERFACE)) {}
+        RATED_ERROR to classBytes(RATED_ERROR, 0, EXCEPTION, listOf(MISSING_INTERFACE)) {}
 
     /**
      * `fun describe(library: Library, supported: Boolean): String = if (!supported) "unsupported" else try {
-     * library.rating().name } catch (_: RatingError) { "caught" }` and
-     * `fun fail(error: RatedError): Nothing = throw error`
+     * library.rating().name } catch (_: RatingError) { "caught" }`,
+     * `fun fail(error: RatedError): Nothing = throw error` and
+     * `fun check(library: Library) = try { library.rating() } catch (e: Exception) { throw Exception("unrated", e) }`,
+     * whose deepest stack is in its catch: ASM counts that one short in dex2jar's classes, as they have no frames, so
+     * StreamingCommunity's build of 2026-12 couldn't be converted.
      */
     private fun readerClass(): Pair<String, ByteArray> = READER to classBytes(READER, Opcodes.ACC_FINAL, OBJECT) {
         code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "fail", "(L$RATED_ERROR;)V") {
             visitVarInsn(Opcodes.ALOAD, 0)
+            visitInsn(Opcodes.ATHROW)
+        }
+        code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "check", "(L$LIBRARY;)V") {
+            val tryStart = Label()
+            val tryEnd = Label()
+            val handler = Label()
+            visitTryCatchBlock(tryStart, tryEnd, handler, EXCEPTION)
+            visitLabel(tryStart)
+            visitVarInsn(Opcodes.ALOAD, 0)
+            visitMethodInsn(Opcodes.INVOKEINTERFACE, LIBRARY, "rating", "()L$MISSING_ENUM;", true)
+            visitInsn(Opcodes.POP)
+            visitLabel(tryEnd)
+            visitInsn(Opcodes.RETURN)
+            visitLabel(handler)
+            visitVarInsn(Opcodes.ASTORE, 1)
+            visitTypeInsn(Opcodes.NEW, EXCEPTION)
+            visitInsn(Opcodes.DUP)
+            visitLdcInsn("unrated")
+            visitVarInsn(Opcodes.ALOAD, 1)
+            visitMethodInsn(
+                Opcodes.INVOKESPECIAL,
+                EXCEPTION,
+                "<init>",
+                "(Ljava/lang/String;Ljava/lang/Throwable;)V",
+                false,
+            )
             visitInsn(Opcodes.ATHROW)
         }
         code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "describe", "(L$LIBRARY;Z)Ljava/lang/String;") {
@@ -180,9 +209,9 @@ class DexConversionTest {
         interfaces: List<String> = emptyList(),
         body: ClassWriter.() -> Unit,
     ): ByteArray {
-        // Without frames, which dex doesn't keep
+        // Without frames, which dex doesn't keep. ASM counts the stack right without them only up to Java 6.
         val writer = ClassWriter(ClassWriter.COMPUTE_MAXS)
-        writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC or access, name, null, superName, interfaces.toTypedArray())
+        writer.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC or access, name, null, superName, interfaces.toTypedArray())
         writer.code(Opcodes.ACC_PUBLIC, "<init>", "()V") {
             visitVarInsn(Opcodes.ALOAD, 0)
             visitMethodInsn(Opcodes.INVOKESPECIAL, superName, "<init>", "()V", false)
@@ -215,6 +244,7 @@ class DexConversionTest {
         const val MISSING_EXCEPTION = "RatingError"
         const val MISSING_INTERFACE = "RatingSource"
         const val RATED_ERROR = "RatedError"
+        const val EXCEPTION = "java/lang/Exception"
         const val OBJECT = "java/lang/Object"
         const val INSTANCE = "INSTANCE"
         const val NAME_DESCRIPTOR = "()Ljava/lang/String;"
