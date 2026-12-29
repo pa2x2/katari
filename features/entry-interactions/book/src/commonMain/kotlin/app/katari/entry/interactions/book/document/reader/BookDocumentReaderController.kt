@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import app.katari.core.common.entry.EntryStatus
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
@@ -53,6 +54,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -203,7 +206,8 @@ internal class BookDocumentReaderController(
     private fun watchProgressOffers() {
         scope.launch {
             dependencies.progressOffers.offers(setOf(startupRequest.entryId)).collect { offer ->
-                val state = readerState ?: return@collect
+                // One that arrives while the book opens is compared with where it opened
+                val state = snapshotFlow { readerState }.filterNotNull().first()
                 bookProgressOffer(
                     offer = offer,
                     chapters = state.readingOrder.chapters,

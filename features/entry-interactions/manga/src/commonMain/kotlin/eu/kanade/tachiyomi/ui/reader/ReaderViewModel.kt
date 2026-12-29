@@ -670,7 +670,13 @@ internal class ReaderViewModel(
                         message = "Requested chapter of id $chapterId not found in chapter list",
                         canRetry = false,
                     )
-                val _ = loadChapter(activeLoader, requestedChapter, downloadQuestion, onStep = ::showStartupStep)
+                val _ = loadChapter(
+                    activeLoader,
+                    requestedChapter,
+                    downloadQuestion,
+                    atSavedPlace = true,
+                    onStep = ::showStartupStep,
+                )
                 mutableState.update { it.copy(startupState = ReaderStartupState.Ready) }
             } catch (e: Throwable) {
                 if (e is CancellationException) {
@@ -693,7 +699,8 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Loads the given [chapter] with this [loader] and updates the currently active chapters.
+     * Loads the given [chapter] with this [loader] and updates the currently active chapters. [atSavedPlace] opens it
+     * where it is saved once it has loaded, as progress from another device can arrive while it loads.
      * Callers must handle errors.
      */
     private suspend fun loadChapter(
@@ -701,9 +708,14 @@ internal class ReaderViewModel(
         chapter: ReaderChapter,
         consent: ChapterDownloadConsent,
         pageIndex: Int? = null,
+        atSavedPlace: Boolean = false,
         onStep: (ReaderStartupStep) -> Unit = {},
     ): ViewerChapters {
         loader.loadChapter(chapter, consent, onStep)
+        if (atSavedPlace) {
+            chapter.savedPage = savedPage(chapter)
+            chapter.requestedPage = chapter.savedPage
+        }
 
         if (initialPageIndexPending && chapterPageIndex >= 0) {
             chapter.requestedPage = chapterPageIndex
@@ -1011,7 +1023,6 @@ internal class ReaderViewModel(
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgress?.chapter != readerChapter) saveChapterProgress()
         if (reading == PageReading.LOOKED_BACK || page.status is Page.State.Error) return
-        pendingProgressSave?.cancel()
 
         val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
         if (reading == PageReading.END && page.status == Page.State.Ready) {
@@ -1027,6 +1038,8 @@ internal class ReaderViewModel(
                 }
             }
         }
+        if (!readingTracker.readingMoved) return
+        pendingProgressSave?.cancel()
         readerChapter.savedPage = if (readerChapter.chapter.read) 0 else page.index
         pendingProgress = progress
         pendingProgressSave = viewModelScope.launch {
@@ -1181,11 +1194,13 @@ internal class ReaderViewModel(
         if (chapter == getCurrentChapter()) return null
         // Read afresh, as the table of contents names the stored place, which another device may have moved
         saveChapterProgress()
-        chapter.savedPage = progressWrites.withLock {
-            withIOContext { entryProgressRepository.getByChapterIds(listOf(chapterId)) }
-        }.firstOrNull().savedPage
+        chapter.savedPage = savedPage(chapter)
         return jumpTo(chapter, chapter.savedPage)
     }
+
+    private suspend fun savedPage(chapter: ReaderChapter): Int = progressWrites.withLock {
+        withIOContext { entryProgressRepository.getByChapterIds(listOfNotNull(chapter.chapter.id)) }
+    }.firstOrNull().savedPage
 
     private suspend fun jumpTo(chapter: ReaderChapter, pageIndex: Int): Int? =
         jumpHistory.rememberSuccessfulJump {
@@ -1220,6 +1235,8 @@ internal class ReaderViewModel(
         val entryIds = chapterList.mapNotNullTo(mutableSetOf()) { it.chapter.manga_id }
         viewModelScope.launch {
             progressOffers.offers(entryIds).collect { offer ->
+                // One that arrives before the first page shows is compared with that page
+                state.first { it.currentPage > 0 }
                 val shown = readerProgressOffer(offer, chapterList, getCurrentChapter(), state.value.currentPage - 1)
                     ?: return@collect
                 mutableState.update { it.copy(progressOffer = shown) }

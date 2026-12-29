@@ -35,6 +35,20 @@ class ChapterReadingTrackerTest {
         show(chapter = 1, page = 9, saved = 9, jumped = true) shouldBe PageReading.PLACE_AT_END
     }
 
+    @Test
+    fun `opening a chapter where it is saved does not move reading there again`() {
+        show(chapter = 1, page = 4, saved = 4) shouldBe PageReading.PLACE
+        tracker.readingMoved shouldBe false
+        show(chapter = 1, page = 5, saved = 4) shouldBe PageReading.PLACE
+        tracker.readingMoved shouldBe true
+        // Such as once the window turned
+        show(chapter = 1, page = 5, saved = 5) shouldBe PageReading.PLACE
+        tracker.readingMoved shouldBe false
+
+        show(chapter = 2, page = 0) shouldBe PageReading.PLACE
+        tracker.readingMoved shouldBe true
+    }
+
     private fun show(
         chapter: Long,
         page: Int,
