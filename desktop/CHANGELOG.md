@@ -14,13 +14,19 @@
 ### Improved
 
 - **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
+- **App:** The update window opens again once the update is ready, if you closed it while it was downloading.
+- **App:** The update window no longer opens over a reader or the video player.
 
 ### Removed
 
 ### Performance
 
+- **App:** From the next update on, screens you open for the first time after an update no longer freeze the window for as long.
+- **Entry page:** The first title you open no longer waits for your desktop's clock setting.
+
 ### Fixed
 
+- **App:** An update that fails because the disk is full says so, instead of telling you to move Katari.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 

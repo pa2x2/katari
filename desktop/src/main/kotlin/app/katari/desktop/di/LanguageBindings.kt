@@ -32,6 +32,12 @@ interface LanguageBindings {
             DesktopOperatingSystem.LINUX -> PortalClockFormat(portalSettings.value)
         }
 
+        /** The first screen to show a time would otherwise wait for the desktop's answer on the window thread. */
+        @Provides
+        @IntoSet
+        fun systemClockFormatWarmup(clockFormat: () -> SystemClockFormat): StartupWarmup =
+            StartupWarmup { val _ = clockFormat() }
+
         @Provides
         @IntoSet
         fun localeFormatDataWarmup(): StartupWarmup = StartupWarmup(LocaleFormatData::load)

@@ -56,6 +56,8 @@ class AndroidAppUpdatePlatform internal constructor(
 
     override val updatesItself: Boolean get() = AppUpdateBuild.isSupported
 
+    override val closesToInstall: Boolean = true
+
     /** The add-on the last found update brings along, by that update's version. */
     @Volatile
     private var addon: Pair<String, MpvAddonRelease>? = null
@@ -114,7 +116,7 @@ class AndroidAppUpdatePlatform internal constructor(
 
     override fun canInstall(): Boolean = installer.canInstall()
 
-    override suspend fun install(update: AvailableUpdate): InstallResult {
+    override suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult {
         val downloaded = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
         if (downloaded.addon != null &&
             mpvAddonController.installVerified(downloaded.addon.apk) == InstallOutcome.Cancelled

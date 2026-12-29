@@ -1,5 +1,6 @@
 package app.katari.gradle.appimage
 
+import app.katari.gradle.appimage.LauncherContract.BUILD_CLASS_DATA_ARGUMENT
 import app.katari.gradle.appimage.LauncherContract.CLASS_DATA_PROPERTY
 import app.katari.gradle.appimage.LauncherContract.INSTANCE_SOCKET_FILE_NAME
 import app.katari.gradle.appimage.LauncherContract.START_IN_TRAY_ARGUMENT
@@ -126,7 +127,8 @@ abstract class AssembleAppDirTask : DefaultTask() {
      * first window opens or the process ends. The launcher keeps the option to itself, so the Java commands the app
      * rebuilds from its own JVM's options, such as the class data archive's build, show none. Nor does a launch that
      * opens no window, which would leave the splash up until the window first opens: one that starts the app in the
-     * tray, as the login start does, or one the running app will answer, which ends first. The app keeps its
+     * tray, as the login start does, one that only builds the class data archive, as an update does, or one the running
+     * app will answer, which ends first. The app keeps its
      * `LinuxSingleInstance` socket in its runtime folder while it answers launches. A killed app leaves the socket
      * behind, which costs the next launch its splash and nothing else.
      */
@@ -155,11 +157,11 @@ abstract class AssembleAppDirTask : DefaultTask() {
             |mkdir -p "${'$'}classData/sessions" 2>/dev/null || classData=
             |archive="${'$'}{classData:+${'$'}classData/archive.jsa}"
             |[ -f "${'$'}archive" ] || archive=
-            |# No splash on a launch that opens no window: one that starts in the tray, or one the running app answers,
-            |# whose socket is there while it runs
+            |# No splash on a launch that opens no window: one that starts in the tray, one that only builds the class data
+            |# archive, or one the running app answers, whose socket is there while it runs
             |splash="${'$'}dir/$SPLASH"
             |for argument; do
-            |    [ "${'$'}argument" = $START_IN_TRAY_ARGUMENT ] && splash=
+            |    case "${'$'}argument" in $START_IN_TRAY_ARGUMENT | $BUILD_CLASS_DATA_ARGUMENT) splash= ;; esac
             |done
             |case "${'$'}XDG_RUNTIME_DIR" in
             |    /*) [ -S "${'$'}XDG_RUNTIME_DIR/${directoryName.get()}/$INSTANCE_SOCKET_FILE_NAME" ] && splash= ;;

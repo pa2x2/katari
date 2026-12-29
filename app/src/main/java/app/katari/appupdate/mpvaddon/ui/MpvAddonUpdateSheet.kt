@@ -10,6 +10,7 @@ import app.katari.appupdate.mpvaddon.MpvAddonUpdate
 import app.katari.appupdate.ui.UpdateNotesSection
 import app.katari.appupdate.ui.UpdateSheetDetail
 import app.katari.appupdate.ui.UpdateSheetFrame
+import app.katari.appupdate.ui.downloadingText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.sheet.SheetActions
@@ -44,7 +45,10 @@ internal fun MpvAddonUpdateSheet(
             stringResource(MR.strings.mpv_addon_update_required).takeIf { update.required },
         ).joinToString(" · "),
         detail = when (status) {
-            is MpvAddonInstallStatus.Downloading -> UpdateSheetDetail.Progress(status.progress)
+            is MpvAddonInstallStatus.Downloading -> UpdateSheetDetail.Progress(
+                status.progress,
+                downloadingText(status.progress),
+            )
             MpvAddonInstallStatus.NeedsPermission ->
                 UpdateSheetDetail.Note(stringResource(MR.strings.app_update_permission_note))
             is MpvAddonInstallStatus.Failed -> UpdateSheetDetail.Error(status.error.describe(context))

@@ -5,6 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import java.io.IOException
 import java.nio.file.Path
+import kotlin.concurrent.thread
+import kotlin.io.path.deleteIfExists
 
 /**
  * Builds class data archives in a process of their own: the JVM the app runs on, with the options the app was started
@@ -20,31 +22,72 @@ import java.nio.file.Path
 internal object ArchiveBuild {
 
     /**
-     * Builds [archive] from [classList] and tells whether it was built whole, or null where the app wasn't started by
-     * a Java command it can rerun. Cancelling it kills the build.
+     * Builds [folder]'s archive from [collection], what it has collected, and tells whether it was built whole, or null
+     * where the app wasn't started by a Java command it can rerun. [onProgress] gets how far it has come, 0–1.
+     * Cancelling it kills the build.
      */
-    suspend fun run(classList: Path, archive: Path): Boolean? = runInterruptible(Dispatchers.IO) {
-        val command = command(classList, archive) ?: return@runInterruptible null
-        val process = ProcessBuilder(command)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
+    suspend fun run(
+        folder: ClassDataFolder,
+        collection: ClassList,
+        onProgress: ((Float) -> Unit)? = null,
+    ): Boolean? {
+        val progress = onProgress?.let { ArchiveBuildProgress(collection, it) }
+        val built = run(folder.collected, folder.building, progress) ?: return null
+        if (built) folder.keepBuilt(collection) else folder.building.deleteIfExists()
+        return built
+    }
+
+    private suspend fun run(
+        classList: Path,
+        archive: Path,
+        progress: ArchiveBuildProgress?,
+    ): Boolean? = runInterruptible(Dispatchers.IO) {
+        val logging = listOfNotNull(progress?.let { ArchiveBuildProgress.LOG_OPTION })
+        val command = command(classList, archive, logging) ?: return@runInterruptible null
+        ProcessBuilder(command)
             .apply {
                 // The options it held are among the app's own, which the command passes already
                 environment().remove("JDK_JAVA_OPTIONS")
             }
-            .start()
-        val stopOnExit = Thread({ process.destroyForcibly() }, "Class data archive build stop")
+            .succeedsWithinApp(progress?.let { it::onLogLine })
+    }
+
+    /**
+     * Starts this build process, waits for it and tells whether it succeeded. [onOutputLine] gets what it prints, on a
+     * thread of its own. The process is killed when the wait is interrupted and when the app exits.
+     */
+    fun ProcessBuilder.succeedsWithinApp(onOutputLine: ((String) -> Unit)?): Boolean {
+        if (onOutputLine == null) redirectOutput(ProcessBuilder.Redirect.DISCARD)
+        val process = redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        // A read can't be interrupted as the wait for the process can
+        onOutputLine?.let { onLine ->
+            val _ =
+                thread(name = "Class data archive build output", isDaemon = true) { process.forEachOutputLine(onLine) }
+        }
+        return process.succeedsWithinApp()
+    }
+
+    private fun Process.forEachOutputLine(onLine: (String) -> Unit) {
+        try {
+            inputReader().forEachLine(onLine)
+        } catch (_: IOException) {
+            // Killed while it printed
+        }
+    }
+
+    private fun Process.succeedsWithinApp(): Boolean {
+        val stopOnExit = Thread({ destroyForcibly() }, "Class data archive build stop")
         try {
             Runtime.getRuntime().addShutdownHook(stopOnExit)
         } catch (_: IllegalStateException) {
             // The app began exiting as the build started
-            process.destroyForcibly()
-            return@runInterruptible false
+            destroyForcibly()
+            return false
         }
-        try {
-            process.waitFor() == 0
+        return try {
+            waitFor() == 0
         } finally {
-            process.destroyForcibly()
+            destroyForcibly()
             try {
                 Runtime.getRuntime().removeShutdownHook(stopOnExit)
             } catch (_: IllegalStateException) {
@@ -53,12 +96,12 @@ internal object ArchiveBuild {
         }
     }
 
-    private fun command(classList: Path, archive: Path): List<String>? {
+    private fun command(classList: Path, archive: Path, logging: List<String>): List<String>? {
         val java = thisJavaCommand() ?: return null
         // The app's run records its classes and maps the archive there is; the build does neither
         val options = java.drop(1).filterNot { option -> RUN_ONLY_OPTIONS.any(option::startsWith) }
         // At the lowest priority, so the app's own work, and the user's, comes first
-        return endsWithStarter + listOf("nice", "-n", "19", java.first()) + options + listOf(
+        return endsWithStarter + listOf("nice", "-n", "19", java.first()) + options + logging + listOf(
             "-Xshare:dump",
             "-XX:SharedClassListFile=$classList",
             "-XX:SharedArchiveFile=$archive",

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.runtime
 
+import app.katari.core.metro.StartupWarmup
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveClips
@@ -22,6 +23,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoMap
+import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -50,6 +52,10 @@ object AnimeDesktopPlayerBindings {
         directories: AppPrivateDirectories,
     ): VideoEngine =
         MpvVideoEngine(networkHelper, devicePreferences.hardwareDecoding::get, File(directories.cache, "mpv-shaders"))
+
+    @Provides
+    @IntoSet
+    internal fun videoGpuCheckWarmup(): StartupWarmup = StartupWarmup(MpvVideoEngine::checkGpu)
 
     @Provides
     internal fun player(player: DesktopVideoPlayer): AnimePlayer = player

@@ -6,6 +6,7 @@ import java.nio.file.StandardCopyOption
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
+import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 
@@ -13,7 +14,8 @@ import kotlin.io.path.name
  * The class data the app keeps for one build of itself, in the folder the AppImage's launcher names after that build
  * and lays out as `AssembleAppDirTask` describes: the JVM records the classes of each run in [sessions], named after
  * its process, and maps [archive] once there is one. What the runs recorded is collected in [collected], and the
- * archive is built from [archived], the collection as it stood then.
+ * archive is built from [archived], the collection as it stood then. A new build's collection starts with the previous
+ * build's ([takeOverPreviousBuild]).
  */
 internal class ClassDataFolder(private val folder: Path) {
     val archive: Path = folder.resolve("archive.jsa")
@@ -25,11 +27,31 @@ internal class ClassDataFolder(private val folder: Path) {
     private val archived = folder.resolve("archive.classlist")
     private val sessions = folder.resolve("sessions")
 
+    /**
+     * Starts this build's collection with what the build that ran last before it recorded, so an update keeps the
+     * classes of the screens its user opens. Does nothing once this build has a collection. [isPresent] tells whether
+     * this build has a class.
+     */
+    fun takeOverPreviousBuild(isPresent: (className: String) -> Boolean) {
+        if (collected.exists()) return
+        val previous = otherBuilds()
+            .map(::ClassDataFolder)
+            .filter { it.sessions.exists() }
+            .maxByOrNull { it.sessions.getLastModifiedTime() }
+            ?: return
+        val recorded = previous.records().fold(read(previous.collected)) { list, record ->
+            list + ClassList.read(record)
+        }
+        replace(collected) { recorded.forBuildWith(isPresent).write(it) }
+    }
+
     /** Deletes the class data of the app's other builds, which their launchers alone pass the JVM. */
     @OptIn(kotlin.io.path.ExperimentalPathApi::class)
     fun dropOtherBuilds() {
-        folder.parent.listDirectoryEntries().filter { it.name != folder.name }.forEach { it.deleteRecursively() }
+        otherBuilds().forEach { it.deleteRecursively() }
     }
+
+    private fun otherBuilds() = folder.parent.listDirectoryEntries().filter { it.name != folder.name }
 
     fun dropArchive() {
         archive.deleteIfExists()
@@ -44,7 +66,7 @@ internal class ClassDataFolder(private val folder: Path) {
     fun collectSessions(isRunning: (processId: Long) -> Boolean): ClassList {
         var collection = read(collected)
         val ended = mutableListOf<Path>()
-        sessions.listDirectoryEntries("*$CLASS_LIST").forEach { record ->
+        records().forEach { record ->
             collection += ClassList.read(record)
             val processId = record.name.removePrefix(PROCESS_PREFIX).removeSuffix(CLASS_LIST).toLongOrNull()
             if (processId == null || !isRunning(processId)) ended.add(record)
@@ -76,6 +98,8 @@ internal class ClassDataFolder(private val folder: Path) {
         Files.move(building, archive, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         replace(archived) { collection.write(it) }
     }
+
+    private fun records() = sessions.listDirectoryEntries("*$CLASS_LIST")
 
     private fun read(list: Path): ClassList = if (list.exists()) ClassList.read(list) else ClassList.EMPTY
 

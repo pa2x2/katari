@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.desktop.viewer.ViewerScreen
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.reader.window.BookReaderWindowRequest
 import app.katari.presentation.kit.navigation.FullWindowContent
@@ -22,7 +23,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 internal class BookReaderScreen(
     private val request: BookReaderWindowRequest,
     private val windowReader: WindowBookReader,
-) : Screen(), NamedScreen {
+) : Screen(), NamedScreen, ViewerScreen {
     override val shownScreenName get() = ViewerScreenNames.BOOK_READER
 
     @Composable

@@ -8,6 +8,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -26,8 +27,8 @@ import kotlin.time.TimeSource
  * classes of each run and map the archive once there is one ([ClassDataFolder]). A while into a run, once its start
  * has settled, the app collects what its runs recorded and builds the archive from it ([ArchiveBuild]), and builds it
  * again once later runs have recorded enough it lacks, such as the classes of screens the earlier runs never opened. A
- * build the app's end cuts short starts over in a later run. Outside an AppImage nothing records or maps classes, and
- * this does nothing.
+ * build the app's end cuts short starts over in a later run. An update has the new version build its first archive
+ * before it starts ([FirstArchiveBuild]). Outside an AppImage nothing records or maps classes, and this does nothing.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -52,7 +53,17 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
         upkeep?.cancel()
     }
 
+    /**
+     * Has the version an update installed, which [launch] starts, build its archive. This version's upkeep ends first:
+     * its own archive has no more runs to serve, and it would delete the new one as another build's.
+     */
+    suspend fun buildForUpdate(launch: List<String>, onProgress: (Float) -> Unit) {
+        upkeep?.cancelAndJoin()
+        FirstArchiveBuild.runIn(launch, onProgress)
+    }
+
     private suspend fun keepUp(folder: ClassDataFolder) {
+        folder.takeOverPreviousBuild(::isOnClassPath)
         folder.dropOtherBuilds()
         // What a build an earlier run's end cut short had written
         folder.building.deleteIfExists()
@@ -60,17 +71,13 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
             logcat(LogPriority.WARN) { "The JVM refused the class data archive; building it again" }
             folder.dropArchive()
         }
-        val collection = folder.collectSessions { processId ->
-            ProcessHandle.of(processId).map(ProcessHandle::isAlive).orElse(false)
-        }
+        val collection = folder.collectSessions(::isRunning)
         if (!folder.needsBuild(collection)) return
         val started = TimeSource.Monotonic.markNow()
-        val built = ArchiveBuild.run(folder.collected, folder.building) ?: return
+        val built = ArchiveBuild.run(folder, collection) ?: return
         if (built) {
-            folder.keepBuilt(collection)
             logcat { "Built the class data archive of ${collection.classCount} classes in ${started.elapsedNow()}" }
         } else {
-            folder.building.deleteIfExists()
             logcat(LogPriority.WARN) { "The class data archive's build failed" }
         }
     }
@@ -88,3 +95,9 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
         val START_DELAY = 20.seconds
     }
 }
+
+internal fun isRunning(processId: Long): Boolean =
+    ProcessHandle.of(processId).map(ProcessHandle::isAlive).orElse(false)
+
+/** Whether this build of the app, or the runtime it brings, has the class [name], as a class list names it. */
+internal fun isOnClassPath(name: String): Boolean = ClassLoader.getSystemResource("$name.class") != null

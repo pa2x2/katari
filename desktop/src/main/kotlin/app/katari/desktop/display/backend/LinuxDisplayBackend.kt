@@ -11,6 +11,8 @@ import app.katari.desktop.display.x11.X11PointerButtons
 import app.katari.desktop.display.x11.X11ScrollMotions
 import app.katari.desktop.display.x11.X11TouchpadPinches
 import app.katari.desktop.display.x11.X11WindowClass
+import app.katari.desktop.display.x11.isX11Toolkit
+import app.katari.desktop.window.WindowThreadQueue
 import app.katari.presentation.kit.pointer.TouchpadPinch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +37,7 @@ class LinuxDisplayBackend(
 
     override fun start() {
         X11WindowClass.set(applicationId)
-        X11PointerButtons.install()
+        WindowThreadQueue.install(if (isX11Toolkit()) X11PointerButtons::asComposeExpects else { event -> event })
     }
 
     /**
