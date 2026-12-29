@@ -23,6 +23,13 @@ internal expect fun kitDialogProperties(
 @Composable
 internal expect fun DialogWindowDim(dim: DialogDim)
 
+/**
+ * Keeps what is in a dialog's window that covers the whole screen clear of the edges a TV may cut off, which its insets
+ * then cover; call inside the dialog.
+ */
+@Composable
+internal expect fun DialogWindowTvMargins()
+
 /** How much a dialog or sheet window shades the screen behind it. */
 internal enum class DialogDim {
     /** The platform's dim, setting the window apart from what it covers. */

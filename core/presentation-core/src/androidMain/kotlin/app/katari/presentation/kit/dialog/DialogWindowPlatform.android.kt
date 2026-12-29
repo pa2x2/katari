@@ -2,11 +2,14 @@ package app.katari.presentation.kit.dialog
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import app.katari.presentation.kit.focus.workedByRemote
+import app.katari.presentation.kit.window.addTvScreenMargins
 
 // The window dims behind every dialog whatever its properties say; DialogWindowDim sets how much
 internal actual fun kitDialogProperties(
@@ -39,6 +42,14 @@ internal actual fun DialogWindowDim(dim: DialogDim) {
             },
         )
     }
+}
+
+@Composable
+internal actual fun DialogWindowTvMargins() {
+    if (!workedByRemote()) return
+    val view = LocalView.current
+    // The view joins the dialog's window only once composed, so the window is looked up after composition
+    LaunchedEffect(view) { (view.parent as? DialogWindowProvider)?.window?.addTvScreenMargins() }
 }
 
 /** The dim amount a dialog window had from its theme, before [DialogWindowDim] first changed it. */

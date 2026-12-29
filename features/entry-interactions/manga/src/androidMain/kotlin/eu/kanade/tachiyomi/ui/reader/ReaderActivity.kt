@@ -505,7 +505,8 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
 
         view.applyInsetsPadding(ViewCompat.getRootWindowInsets(view), drawUnderCutout)
         ViewCompat.setOnApplyWindowInsetsListener(view) { view, windowInsets ->
-            view.applyInsetsPadding(windowInsets, drawUnderCutout)
+            // The window's own ones: on a TV the ones passed down add margins, which are for controls and not for pages
+            view.applyInsetsPadding(ViewCompat.getRootWindowInsets(view), drawUnderCutout)
             windowInsets
         }
     }
