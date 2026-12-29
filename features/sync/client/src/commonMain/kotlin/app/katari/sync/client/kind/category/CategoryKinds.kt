@@ -154,10 +154,8 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
     override suspend fun apply(writes: LocalWrites, key: String, payload: CategoryMembershipPayload): ApplyOutcome {
         val entryId = writes.entryId(payload.entryKey).idOr { return it }
         writes.database.categoryMergedInto(payload.categoryKey)?.let { keptKey ->
-            // A title taken out of the one that went may have been put in the other on its own
-            if (!payload.removed.value) {
-                writes.change(this, key(payload.entryKey, keptKey), payload.copy(categoryKey = keptKey))
-            }
+            // Taken out too: a device yet to hear of that would record the title again under the one that stayed
+            writes.change(this, key(payload.entryKey, keptKey), payload.copy(categoryKey = keptKey))
             return recordedAnew(payload)
         }
         val queries = writes.database.sync_applyQueries

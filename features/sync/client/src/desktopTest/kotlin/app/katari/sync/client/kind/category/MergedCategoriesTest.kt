@@ -95,6 +95,48 @@ class MergedCategoriesTest {
             }
         }
 
+    @Test
+    fun `a title taken out of categories on a device that signs in again is out where that was not heard of yet`():
+        Unit = runBlocking {
+        TestSyncServer(directory).use { server ->
+            val account = server.account("reader")
+            SyncingTestDevice(directory.resolve("away.db")).use { away ->
+                SyncingTestDevice(directory.resolve("leaving.db")).use { leaving ->
+                    // Which record of a name stays goes by random keys, so one category would show this half the time
+                    away.sql(
+                        *showRows("/show"),
+                        *(1..6).map {
+                            "INSERT INTO categories(profile_id, name, sort, flags) VALUES (1, 'Category $it', $it, 0)"
+                        }.toTypedArray(),
+                        """
+                        INSERT INTO entries_categories(profile_id, entry_id, category_id)
+                        SELECT 1, E._id, C._id FROM entries E, categories C WHERE C.name LIKE 'Category %'
+                        """,
+                    )
+                    away.join(server, account)
+                    val _ = away.sync()
+                    leaving.join(server, account)
+                    val _ = leaving.sync()
+
+                    leaving.sql("DELETE FROM entries_categories")
+                    val _ = leaving.sync()
+                    leaving.account.disconnect()
+                    leaving.join(server, account)
+                    val _ = leaving.sync()
+                    leaving.account.answerFirstSync(listOf(ProfileChoice(profileId = 1, accountUuid = "default")))
+                    repeat(2) {
+                        val _ = leaving.sync()
+                        val _ = away.sync()
+                    }
+                    listOf(away, leaving).map {
+                        it.local.rows("SELECT count(*) FROM entries_categories").single()
+                    } shouldBe
+                        listOf("0", "0")
+                }
+            }
+        }
+    }
+
     private suspend fun SyncingTestDevice.reading(url: String) = sql(
         *showRows(url),
         "INSERT INTO categories(profile_id, name, sort, flags) VALUES (1, 'Reading', 1, 0)",
