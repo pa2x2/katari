@@ -108,20 +108,20 @@ and limited to what extensions use:
   view runs on one of the host's hidden pages, which the host provides as `app.katari.core.common.web.ExtensionPages`
   and `app.katari.extension.compat.webkit.WebViewPage` drives. It loads URLs with their headers, a `Referer` as the
   load's referrer, and documents at a base URL, runs scripts and hands back their values, gives its pages the objects of
-  `addJavascriptInterface` and passes their calls on, asks its client to answer requests and whether it overrides a load
-  the page started or a redirect, and tells its clients of loads, resources, titles, errors, HTTP errors, console
-  messages and its renderer's end, on the main looper's thread as Android does. A page that closes itself with
-  `window.close()` ends as one whose renderer the system ended, where Android's stays open. A page whose certificate
-  fails is told of as such (`SslErrorHandler`, `android/net/http/SslError`), but can't be shown: `proceed` throws as the
-  stub does. A visual state callback comes once the page has taken the calls before it, as the page is drawn only while
-  a dialog or a virtual display shows it. Its settings' user agent, scripts and images reach the page; the rest are kept
-  and read back. Laying the view out gives its page the view's size, and a dialog showing the page whole gives the view
-  the page's. A view an extension forgets closes its page once collected. What a page nobody sees can't do, such as
-  history, zoom, find or printing, throws as the stub does, and without the host's pages so does the constructor, which
-  the host reports as Android's `WebView` missing. The current web view package is Chromium at its own version, and
-  there is none without the host's pages. The touch events an extension dispatches to a web view reach its page as a
-  touchscreen's input, through the DevTools protocol's, so the page takes them for a person's; a stylus or mouse reaches
-  it as a finger.
+  `addJavascriptInterface` and passes their calls on, asks its client to answer requests, with their `Referer` among the
+  headers, and whether it overrides a load the page started or a redirect, and tells its clients of loads, resources,
+  titles, errors, HTTP errors, console messages and its renderer's end, on the main looper's thread as Android does. A
+  page that closes itself with `window.close()` ends as one whose renderer the system ended, where Android's stays open.
+  A page whose certificate fails is told of as such (`SslErrorHandler`, `android/net/http/SslError`), but can't be
+  shown: `proceed` throws as the stub does. A visual state callback comes once the page has taken the calls before it,
+  as the page is drawn only while a dialog or a virtual display shows it. Its settings' user agent, scripts and images
+  reach the page; the rest are kept and read back. Laying the view out gives its page the view's size, and a dialog
+  showing the page whole gives the view the page's. A view an extension forgets closes its page once collected. What a
+  page nobody sees can't do, such as history, zoom, find or printing, throws as the stub does, and without the host's
+  pages so does the constructor, which the host reports as Android's `WebView` missing. The current web view package is
+  Chromium at its own version, and there is none without the host's pages. The touch events an extension dispatches to a
+  web view reach its page as a touchscreen's input, through the DevTools protocol's, so the page takes them for a
+  person's; a stylus or mouse reaches it as a finger.
 - `app.katari.extension.compat.webkit.WebViewSupportLibrary` and `org/chromium/support_lib_glue/SupportLibReflectionUtil`:
   the part of Chromium's support library that extensions reach through AndroidX's WebKit library or their own copy of
   it. A script runs at its documents' start or end, in the page's own world or an isolated one, in every frame whose

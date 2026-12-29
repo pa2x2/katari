@@ -196,7 +196,7 @@ internal class ExtensionClient(
         ): Boolean {
             if (response.status >= FIRST_HTTP_ERROR && page.isOpen) {
                 val isMainFrame = request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
-                events.onHttpError(request.toPageRequest(isMainFrame), response.toPageResponse())
+                events.onHttpError(request.toResourceRequest(isMainFrame), response.toPageResponse())
             }
             return false
         }
@@ -277,7 +277,7 @@ internal class ExtensionClient(
 
     private fun intercept(request: CefRequest, isMainFrame: Boolean): ExtensionPageResponse? {
         return try {
-            events.interceptRequest(request.toPageRequest(isMainFrame))
+            events.interceptRequest(request.toResourceRequest(isMainFrame))
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "An extension failed answering its page's request for ${request.url}" }
             null
@@ -297,6 +297,14 @@ internal class ExtensionClient(
 
     private fun CefRequest.toPageRequest(isMainFrame: Boolean): ExtensionPageRequest {
         return ExtensionPageRequest(url, method ?: GET, headers(), isMainFrame)
+    }
+
+    // Chromium keeps the referrer apart from the headers. Android's web view puts it back among those of a request it asks
+    // its client to answer, though not of a load it asks about
+    private fun CefRequest.toResourceRequest(isMainFrame: Boolean): ExtensionPageRequest {
+        val referrer = referrerURL.orEmpty()
+        val headers = if (referrer.isEmpty()) headers() else headers() + (REFERER to referrer)
+        return ExtensionPageRequest(url, method ?: GET, headers, isMainFrame)
     }
 
     private fun CefRequest.headers(): Map<String, String> = HashMap<String, String>().also(::getHeaderMap)
@@ -325,6 +333,7 @@ internal class ExtensionClient(
 
     private companion object {
         const val SET_COOKIE = "Set-Cookie"
+        const val REFERER = "Referer"
         const val GET = "GET"
         const val FIRST_HTTP_ERROR = 400
     }
