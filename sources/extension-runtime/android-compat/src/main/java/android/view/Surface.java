@@ -22,10 +22,18 @@ import app.katari.core.common.web.ExtensionPageScreen;
 
 public class Surface {
     private final ExtensionPageScreen mScreen;
+    private final int mWidth;
+    private final int mHeight;
 
-    /** Katari's: a surface that hands what is drawn on it to {@code screen}. */
-    public Surface(ExtensionPageScreen screen) {
+    /** Katari's: a surface {@code width} by {@code height} pixels large; {@code screen} gets what is drawn on it. */
+    public Surface(ExtensionPageScreen screen, int width, int height) {
         mScreen = screen;
+        mWidth = width;
+        mHeight = height;
+    }
+
+    public boolean isSize(int width, int height) {
+        return width == mWidth && height == mHeight;
     }
 
     public ExtensionPageScreen getScreen() {

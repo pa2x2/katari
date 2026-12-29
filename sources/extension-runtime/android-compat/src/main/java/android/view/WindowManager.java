@@ -23,6 +23,15 @@ package android.view;
 import android.os.IBinder;
 
 public interface WindowManager extends ViewManager {
+    class InvalidDisplayException extends RuntimeException {
+        public InvalidDisplayException() {
+        }
+
+        public InvalidDisplayException(String name) {
+            super(name);
+        }
+    }
+
     class BadTokenException extends RuntimeException {
         public BadTokenException() {
         }

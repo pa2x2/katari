@@ -7,7 +7,7 @@ import java.nio.ByteOrder
 
 /**
  * The memory Chromium's server paints a browser into and shares with the app, under a lock the app takes too. Each paint
- * names it anew, and it is closed as JCEF lets go of it.
+ * names the memory it is in, which JCEF opens once and closes when it is out of use.
  */
 internal class PaintMemory {
     private val cache = SharedMemoryCache()

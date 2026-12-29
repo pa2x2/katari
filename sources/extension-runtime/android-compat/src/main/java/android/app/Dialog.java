@@ -294,15 +294,13 @@ public class Dialog implements DialogInterface {
             if (mShown == null) {
                 return;
             }
-            ExtensionDialogState state;
             try {
-                state = readState();
+                mShown.update(readState());
             } catch (RuntimeException | LinkageError e) {
                 // Left open it would no longer follow its extension, which may wait for an answer
                 cancel();
                 throw e;
             }
-            mShown.update(state);
         });
     }
 

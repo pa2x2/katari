@@ -30,8 +30,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Only the last image drawn is kept until it is taken, as only {@link #acquireLatestImage()} takes one. The pixels are
- * kept in as many buffers as images are held at once, and one more for the next image, used again and again.
+ * Only the last image drawn is kept until it is taken, as only {@link #acquireLatestImage()} takes one. Its pixels are
+ * in one of a few buffers used again and again: one for each image held at once, one for the image not taken yet and
+ * one for the next, which is drawn meanwhile.
  */
 public class ImageReader implements AutoCloseable {
     private static final int BYTES_PER_PIXEL = 4;
@@ -39,7 +40,7 @@ public class ImageReader implements AutoCloseable {
     private final int mWidth;
     private final int mHeight;
     private final int mMaxImages;
-    private final Surface mSurface = new Surface(this::onPainted);
+    private final Surface mSurface;
 
     // All guarded by this
     private final ArrayDeque<ByteBuffer> mFree = new ArrayDeque<>();
@@ -73,6 +74,7 @@ public class ImageReader implements AutoCloseable {
         mHeight = height;
         mMaxImages = maxImages;
         mRow = new int[width];
+        mSurface = new Surface(this::onPainted, width, height);
     }
 
     public Surface getSurface() {
@@ -155,11 +157,16 @@ public class ImageReader implements AutoCloseable {
 
     private void copyAsRgba(ByteBuffer bgra, ByteBuffer rgba) {
         IntBuffer from = bgra.duplicate().rewind().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
-        IntBuffer to = rgba.duplicate().rewind().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
+        IntBuffer to = rgba.duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
         for (int y = 0; y < mHeight; y++) {
             from.get(mRow);
             for (int x = 0; x < mWidth; x++) {
                 int pixel = mRow[x];
+                int alpha = pixel & 0xff;
+                if (alpha != 0xff) {
+                    // Chromium leaves a page without a background see-through, which Android's web view shows on white
+                    pixel += (0xff - alpha) * 0x01010101;
+                }
                 mRow[x] = pixel & 0x00ff00ff | pixel >>> 16 & 0xff00 | (pixel & 0xff00) << 16;
             }
             to.put(mRow);
@@ -172,10 +179,13 @@ public class ImageReader implements AutoCloseable {
 
     private final class SurfaceImage extends Image {
         private final ByteBuffer mPixels;
+        // The extension's own, as it moves the position and limit of what it reads
+        private final ByteBuffer mPlane;
         private boolean mImageClosed;
 
         SurfaceImage(ByteBuffer pixels) {
             mPixels = pixels;
+            mPlane = pixels.duplicate().order(ByteOrder.nativeOrder());
         }
 
         @Override
@@ -222,7 +232,7 @@ public class ImageReader implements AutoCloseable {
             @Override
             public ByteBuffer getBuffer() {
                 checkOpen();
-                return mPixels;
+                return mPlane;
             }
 
             @Override

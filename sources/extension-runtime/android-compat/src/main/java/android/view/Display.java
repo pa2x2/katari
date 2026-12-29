@@ -19,10 +19,13 @@
 package android.view;
 
 import java.nio.ByteBuffer;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 public final class Display {
     private final int mWidth;
     private final int mHeight;
+    private final Set<Runnable> mPresentations = new CopyOnWriteArraySet<>();
     private volatile Surface mSurface;
 
     /** Katari's: a virtual display {@code width} by {@code height} pixels large, drawn on {@code surface}. */
@@ -32,7 +35,6 @@ public final class Display {
         mSurface = surface;
     }
 
-    /** Katari's: in pixels, as {@link #getHeight()}. */
     public int getWidth() {
         return mWidth;
     }
@@ -49,8 +51,20 @@ public final class Display {
         }
     }
 
-    /** Katari's: nothing is drawn on its surface any more. */
+    /** Katari's: runs {@code cancel} once the display is released; false where it is already. */
+    public boolean addPresentation(Runnable cancel) {
+        mPresentations.add(cancel);
+        return mSurface != null;
+    }
+
+    /** Katari's: a presentation {@link #addPresentation added} before is gone. */
+    public void removePresentation(Runnable cancel) {
+        mPresentations.remove(cancel);
+    }
+
+    /** Katari's: nothing is drawn on its surface any more, and its presentations are cancelled. */
     public void release() {
         mSurface = null;
+        mPresentations.forEach(Runnable::run);
     }
 }

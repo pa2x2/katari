@@ -22,6 +22,7 @@ package android.app;
 import android.content.Context;
 import android.graphics.Point;
 import android.view.Display;
+import android.view.WindowManager;
 import app.katari.core.common.web.ExtensionPage;
 import app.katari.core.common.web.ExtensionPageScreen;
 import app.katari.extension.compat.ExtensionDialogContent;
@@ -30,6 +31,8 @@ import app.katari.extension.compat.ShownDialog;
 
 public class Presentation extends Dialog {
     private final Display mDisplay;
+    // One object, by which the display tells it from other presentations'
+    private final Runnable mCancel = this::cancel;
 
     public Presentation(Context outerContext, Display display) {
         super(outerContext);
@@ -45,6 +48,11 @@ public class Presentation extends Dialog {
     ShownDialog showWindow(ExtensionDialogState state) {
         PresentedPage shown = new PresentedPage();
         shown.update(state);
+        if (!mDisplay.addPresentation(mCancel)) {
+            shown.dismiss();
+            throw new WindowManager.InvalidDisplayException(
+                    "Unable to add window -- the specified display can not be found");
+        }
         return shown;
     }
 
@@ -68,6 +76,7 @@ public class Presentation extends Dialog {
 
         @Override
         public void dismiss() {
+            mDisplay.removePresentation(mCancel);
             if (mPage != null) {
                 mPage.stopDrawing(mScreen);
             }

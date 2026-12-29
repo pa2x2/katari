@@ -51,7 +51,7 @@ import kotlin.time.TimeSource
  * One extension page: a [hidden browser][HiddenBrowser] that opens with the first call made on the page, starting
  * Chromium if it hasn't, and runs the calls in the order they were made on the pages' thread ([scope]) until the page
  * is closed or Chromium is lost. What Chromium tells of it reaches [events] through [ExtensionClient]. A dialog of the
- * app's can show it meanwhile ([display]).
+ * app's or a screen of its extension's can show it meanwhile ([display]).
  *
  * The page's user agent holds in all its frames ([PageUserAgent]). It sends the cookies the [cookies] mirror handed
  * Chromium, and those it sets are read back into the app's store before a finished load is told and before [close]
@@ -77,7 +77,7 @@ internal class ExtensionBrowser(
     private val touchscreen = PageTouchscreen()
     private val loads = PendingLoads()
 
-    /** Where the browser paints: nowhere, or a dialog of the app's that shows the page. */
+    /** Where the browser paints: nowhere, unless a dialog of the app's or its extension's screen shows the page. */
     val display = ExtensionPageDisplay()
 
     @Volatile

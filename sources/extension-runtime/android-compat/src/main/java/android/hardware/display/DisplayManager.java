@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-// Katari's model of the Android Open Source Project's DisplayManager: the virtual displays an extension draws a web view
-// on out of the user's sight. One shows at the app's own density, whatever density it is made with
+// Katari's model of the Android Open Source Project's DisplayManager: the virtual displays an extension draws a web
+// view on out of the user's sight. One shows at the app's own density, whatever density it is made with
 
 package android.hardware.display;
 
@@ -37,6 +37,9 @@ public final class DisplayManager {
         if ((flags & VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY) == 0
                 || (flags & ~(VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY | VIRTUAL_DISPLAY_FLAG_PRESENTATION)) != 0) {
             throw new RuntimeException("Stub!");
+        }
+        if (!surface.isSize(width, height)) {
+            throw new UnsupportedOperationException("Desktop draws a virtual display only on a surface of its size");
         }
         return new VirtualDisplay(new Display(width, height, surface));
     }

@@ -7,16 +7,19 @@ import app.katari.webview.jcef.surface.PagePointerTarget
 import app.katari.webview.jcef.surface.PageSurface
 import app.katari.webview.jcef.surface.PaintMemory
 import app.katari.webview.jcef.surface.ViewSize
+import logcat.LogPriority
 import org.cef.browser.CefBrowser
 import org.cef.callback.CefDragData
 import org.cef.handler.CefNativeRenderHandler
 import org.cef.handler.CefRenderHandlerAdapter
 import org.cef.handler.CefScreenInfo
+import tachiyomi.core.common.util.system.logcat
 import java.awt.Point
 import java.awt.Rectangle
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
+import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
 
 /**
@@ -24,8 +27,8 @@ import javax.swing.SwingUtilities
  * desktop window's size or the one it was [given][resizeHidden]; while a dialog of the app's shows it, the dialog's
  * [frame], with the dialog's mouse and keys going to the browser. Shown whole, the page is laid out at the dialog's
  * size; shown in part, it keeps the size it has hidden. Its extension may read what it paints as well, from a
- * [screen][draw] of its own. It keeps its document, scripts and bridges either way. Shown,
- * hidden and given input on the main thread; Chromium calls in on threads of its own.
+ * [screen][draw] of its own. It keeps its document, scripts and bridges either way. Shown, hidden and given input on
+ * the main thread; Chromium calls in on threads of its own.
  */
 internal class ExtensionPageDisplay :
     CefRenderHandlerAdapter(),
@@ -40,8 +43,7 @@ internal class ExtensionPageDisplay :
         private set
 
     /** What the page's extension reads it from as it is painted; null unless it does. */
-    @Volatile
-    private var screen: ExtensionPageScreen? = null
+    private val screen = AtomicReference<ExtensionPageScreen?>()
 
     private val memory = PaintMemory()
 
@@ -83,12 +85,12 @@ internal class ExtensionPageDisplay :
 
     /** Has the page painted for [screen], as it is now and again as it changes. */
     fun draw(screen: ExtensionPageScreen) {
-        this.screen = screen
+        this.screen.set(screen)
         sizing.repaint()
     }
 
     fun stopDrawing(screen: ExtensionPageScreen) {
-        if (this.screen === screen) this.screen = null
+        this.screen.compareAndSet(screen, null)
     }
 
     /** The dialog drawing [shown] is gone; another may show the page by now. */
@@ -172,9 +174,15 @@ internal class ExtensionPageDisplay :
             height,
         )
         if (popup) return
-        screen?.let { screen ->
+        screen.get()?.let { screen ->
             memory.read(sharedMemName, sharedMemHandle, width, height, dirtyRectsCount) { pixels, _ ->
-                screen.onPainted(pixels, width, height)
+                try {
+                    screen.onPainted(pixels, width, height)
+                } catch (e: Throwable) {
+                    // Thrown on, it would end JCEF's connection to Chromium, and every page with it
+                    logcat(LogPriority.ERROR, e) { "An extension's screen failed and is drawn on no more" }
+                    stopDrawing(screen)
+                }
             }
         }
         sizing.onPaint(width, height)

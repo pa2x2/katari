@@ -33,8 +33,8 @@ import kotlin.math.roundToInt
 
 /**
  * What an extension's [WebView] is on desktop: one of the host's hidden pages ([AndroidCompatEnvironment.webPages]),
- * drawn only while a dialog ([AndroidCompatEnvironment.dialogs]) or a virtual display shows it, sending the view's settings' user agent from
- * all its frames and sharing the app's cookies.
+ * drawn only while a dialog ([AndroidCompatEnvironment.dialogs]) or a virtual display shows it, sending the view's
+ * settings' user agent from all its frames and sharing the app's cookies.
  *
  * Threads are Android's: every [WebViewClient] and [WebChromeClient] callback and every script's value comes on the
  * main looper's thread, the one Android's web views belong to, except [WebViewClient.shouldInterceptRequest], which

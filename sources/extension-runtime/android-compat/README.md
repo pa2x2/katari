@@ -153,9 +153,9 @@ and limited to what extensions use:
   thread it was made on, or on the main looper's for one made on the host's `Dispatchers.Main`.
 - `android/hardware/display/DisplayManager` and `VirtualDisplay`, `android/view/Display` and `Surface`,
   `android/app/Presentation`, and `android/media/ImageReader` and `Image`: a virtual display that only its extension
-  sees, a dialog drawn on it, and what it shows read back as RGBA pixels. Only a web view that fills the display is drawn,
-  at one pixel for each of the page's, and only the last image is kept until it is read; other content, formats and
-  kinds of display throw.
+  sees, a dialog drawn on it, which ends with the display, and what it shows read back as RGBA pixels. Only a web view
+  that fills the display is drawn, at one pixel for each of the page's and on a surface of the display's size, and only
+  the last image is kept until it is read; other content, formats and kinds of display throw.
 - `android/os/HandlerThread`, from AOSP's.
 - `android/os/LocaleList`: the one language the app runs in.
 - `android/app/ActivityManager`: how much memory the computer has, and nothing else.
