@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.media.session.ViewerScreenNames
@@ -50,7 +51,6 @@ import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerSettingBindings
 import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerVisitState
 import eu.kanade.tachiyomi.ui.video.player.surface.TextureSeekPreviewSurface
 import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
-import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
@@ -89,8 +89,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             )
         }
     }
-    private val isTv by lazy { DeviceUtil.isTv(this) }
-    private val remote by lazy { if (isTv) RemoteVideoPlayerInput() else null }
+    private val byRemote by lazy { isTv }
+    private val remote by lazy { if (byRemote) RemoteVideoPlayerInput() else null }
     private val pictureInPicture by lazy { ActivityPictureInPicture(this) { playback.player } }
     private val background by lazy { VideoPlayerBackgroundPlayback(this) }
     private val brightness by lazy {
@@ -190,8 +190,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             brightness = brightness,
             pictureEnhancement = dependencies.pictureEnhancement,
             extraDimInSettings = false,
-            orientation = if (isTv) null else ActivityOrientationRequests(this),
-            locksControls = !isTv,
+            orientation = if (byRemote) null else ActivityOrientationRequests(this),
+            locksControls = !byRemote,
             clipboard = dependencies.textClipboard,
             webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,

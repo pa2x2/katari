@@ -3,15 +3,12 @@ package eu.kanade.tachiyomi.util.system
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.getSystemService
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
 object DeviceUtil {
-
-    fun isTv(context: Context): Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
 
     val isMiui: Boolean by lazy {
         getSystemProperty("ro.miui.ui.version.name")?.isNotEmpty() ?: false
