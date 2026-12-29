@@ -71,6 +71,8 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
         }
     }
 
+    override fun entryKeyOf(payload: MergeMemberPayload) = payload.memberKey
+
     override fun removed(previous: MergeMemberPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(4, true, previous.removed))
     override fun merge(local: MergeMemberPayload, incoming: MergeMemberPayload) = local.copy(

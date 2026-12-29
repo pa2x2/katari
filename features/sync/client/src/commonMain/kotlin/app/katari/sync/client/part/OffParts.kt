@@ -83,8 +83,12 @@ internal class OffParts(
         return entryKey?.let { entry(it) }
     }
 
-    private suspend fun <P : Any> entryKeyOf(whole: RecordOfKind<P>): String? = entryKeysOfWholes[whole.key]
-        ?: lastPayloadOf(whole.kind, whole.key)?.let(whole.kind::entryKeyOf)?.also { entryKeysOfWholes[whole.key] = it }
+    private suspend fun <P : Any> entryKeyOf(whole: RecordOfKind<P>): String? = when {
+        whole.kind === EntryKind -> whole.key
+        else -> entryKeysOfWholes[whole.key]
+            ?: lastPayloadOf(whole.kind, whole.key)?.let(whole.kind::entryKeyOf)
+                ?.also { entryKeysOfWholes[whole.key] = it }
+    }
 
     private suspend fun asksAbout(profile: String): Boolean {
         if (!choices.askBeforeNewProfiles || profile == ProfileKind.DEFAULT_UUID || profile in known) return false
