@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reader_guide_click">Click to turn pages or show the menu</string>
+    <string name="reader_guide_click">Click to show the menu</string>
     <string name="reader_guide_right_click">Right-click for page actions</string>
     <string name="reader_guide_scroll">Scroll to move through pages</string>
     <string name="reader_guide_scroll_zoomed">A zoomed page scrolls first</string>
@@ -27,6 +27,7 @@
     <string name="download_options_failed">Couldn\'t load the options for this choice. Click it to try again, or pick another.</string>
     <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking %s. Click to learn more.</string>
     <string name="information_empty_category">You have no categories. Click the plus button to create one for organizing your library.</string>
+    <string name="pref_opening_covers_summary">Rest the mouse on a title in your library, or reach it with the arrow keys, to see what comes next in it.</string>
     <string name="pref_double_tap_zoom">Double-click to zoom</string>
     <string name="pref_double_tap_anim_speed">Double-click animation speed</string>
     <string name="pref_page_text_translation_overlay_summary">Translate every recognized text while translate mode is on, instead of only clicked text</string>

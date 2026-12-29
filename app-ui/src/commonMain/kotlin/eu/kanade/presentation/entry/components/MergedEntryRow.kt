@@ -35,7 +35,12 @@ internal fun MergedEntryRow(
         rows = listOf {
             CoverRow(
                 cover = {
-                    EntryCover.Book(modifier = Modifier.fillMaxSize(), data = entry, frame = CoverFrame.Thumbnail)
+                    EntryCover.Book(
+                        data = entry,
+                        title = entry.displayTitle,
+                        modifier = Modifier.fillMaxSize(),
+                        frame = CoverFrame.Thumbnail,
+                    )
                 },
                 onClick = onClick,
             ) {

@@ -6,7 +6,9 @@ import app.katari.appupdate.AppUpdateController
 import app.katari.appupdate.AppUpdatePlatform
 import app.katari.appupdate.AppUpdatePreferences
 import app.katari.appupdate.AppUpdateStatus
+import app.katari.appupdate.check.AppUpdateChannel
 import app.katari.appupdate.check.isReleasedFor
+import app.katari.appupdate.check.shownVersion
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.notification.AppNotificationKind
 import app.katari.ui.notification.AppNotification
@@ -21,6 +23,7 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -32,7 +35,7 @@ import tachiyomi.i18n.context.stringResource
  * Tells of a release a [ReleasePush] heard of. The app checks for the update itself once it comes to the front, so its
  * prompt opens however the app was opened, and the notification goes once the prompt shows or there is nothing newer.
  *
- * The push is registered while automatic update checks are on, once onboarding is over.
+ * The push is registered while automatic update checks are on, once onboarding is over, for nightlies only on Nightly.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -72,7 +75,7 @@ class ReleaseNotification(
             AppNotification(
                 kind = AppNotificationKind.APP_UPDATES,
                 title = context.stringResource(MR.strings.app_update_available),
-                body = context.stringResource(MR.strings.app_update_version_available, version),
+                body = context.stringResource(MR.strings.app_update_version_available, shownVersion(version)),
                 onClick = NotificationResponse.Open(HomeDestination.About),
             ),
         )
@@ -80,16 +83,17 @@ class ReleaseNotification(
 
     private suspend fun followSetting(push: ReleasePush) {
         onboardingPreferences.shownOnboardingFlow.changes().first { it }
-        preferences.checksAutomatically.changes().collectLatest { on ->
-            try {
-                if (on) push.register() else push.unregister()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Such as without Play services or a network; the next start of the app tries again
-                logcat(LogPriority.WARN, e) { "Couldn't ${if (on) "register" else "unregister"} the release push" }
+        combine(preferences.checksAutomatically.changes(), preferences.channel.changes(), ::Pair)
+            .collectLatest { (on, channel) ->
+                try {
+                    if (on) push.register(nightlies = channel == AppUpdateChannel.PRERELEASE) else push.unregister()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Such as without Play services or a network; the next start of the app tries again
+                    logcat(LogPriority.WARN, e) { "Couldn't ${if (on) "register" else "unregister"} the release push" }
+                }
             }
-        }
     }
 
     private suspend fun withdrawOnceSeen() {

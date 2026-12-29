@@ -24,6 +24,7 @@ data class PlatformPresentation(
     val backupLockedProfileLabel: StringResource,
     /** Takes the pending and the failed counts. */
     val retryMergeMaintenanceSummary: StringResource,
+    val openingCoversSummary: StringResource,
     val doubleTapZoomLabel: StringResource,
     val doubleTapAnimationSpeedLabel: StringResource,
     val translateEveryTextSummary: StringResource,

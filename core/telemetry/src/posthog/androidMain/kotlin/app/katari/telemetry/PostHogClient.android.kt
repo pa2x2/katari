@@ -3,6 +3,7 @@ package app.katari.telemetry
 import android.os.Build
 import app.katari.telemetry.crash.withoutMainLoopFrames
 import app.katari.telemetry.freeze.ApplicationNotRespondingReports
+import app.katari.telemetry.freeze.ProcessStart
 import com.posthog.PostHog
 import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
@@ -17,6 +18,7 @@ internal actual object PostHogClient {
         scope: CoroutineScope,
     ) {
         val application = host.application
+        ProcessStart.note(application)
         val resumedActivity = ResumedActivity(onActivityResumed)
         application.registerActivityLifecycleCallbacks(resumedActivity)
 

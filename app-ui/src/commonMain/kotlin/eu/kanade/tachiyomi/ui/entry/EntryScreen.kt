@@ -50,6 +50,7 @@ import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
 import eu.kanade.presentation.entry.components.EntryChapterFilterResets
+import eu.kanade.presentation.entry.components.EntryCoverPage
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
 import eu.kanade.presentation.entry.components.LanguageFilterDialog
 import eu.kanade.presentation.entry.components.OtherNamesSheet
@@ -489,7 +490,8 @@ class EntryScreen(
             onSourceClicked = {
                 scope.launch { entrySearch.showSourceTitles(successState.sourceSearchQuery) }
             },
-            onCoverClicked = viewModel::showCoverDialog,
+            onCoverClicked = { viewModel.showCoverDialog(EntryCoverPage.Cover) },
+            onArtClicked = { viewModel.showCoverDialog(EntryCoverPage.Art) },
             onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
                 availableWebView != null && linkSharing.isAvailable
             },
@@ -655,8 +657,9 @@ class EntryScreen(
                     showLanguagesDialog = true
                 }.takeIf { successState.languages.languages.size > 1 },
             )
-            EntryViewModel.Dialog.FullCover -> EntryCoverViewer(
+            is EntryViewModel.Dialog.FullCover -> EntryCoverViewer(
                 entryId = successState.entry.id,
+                initialPage = dialog.page,
                 onDismissRequest = onDismissRequest,
             )
         }

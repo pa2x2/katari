@@ -1,20 +1,15 @@
 package app.katari.entry.interactions.anime.state
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import tachiyomi.domain.entry.model.EntryProgressKindTotals
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
 
 internal const val ANIME_PROGRESS_LOCATOR_KIND = "time"
 
-/** How much of an episode has to play before it counts as watched. */
-private const val WATCHED_PERCENTAGE = 90L
-
-// An episode played out can stop a few frames before the duration its file names
-private const val PLAYED_OUT_MARGIN_MS = 1_000L
-
-internal fun countsAsWatched(positionMs: Long, durationMs: Long): Boolean =
-    durationMs > 0L && positionMs * 100 >= durationMs * WATCHED_PERCENTAGE
+private const val WATCHED_MARK_KEY = "app.katari.anime.watchedMark"
 
 internal val EntryProgressState.positionMs: Long
     get() = locator.takeIf { it.kind == ANIME_PROGRESS_LOCATOR_KIND }?.position ?: 0L
@@ -29,7 +24,7 @@ internal val EntryProgressState.resumePositionMs: Long
  */
 internal fun EntryProgressState.placeIn(series: Collection<EntryProgressState>): Long = when {
     !completed || isWatchedAgain -> positionMs
-    !countsAsWatched(positionMs, durationMs) || positionMs > durationMs - PLAYED_OUT_MARGIN_MS -> 0L
+    !isPastWatchedMark || positionMs > durationMs - PLAYED_OUT_MARGIN_MS -> 0L
     series.any { it.chapterId != chapterId && it.positionMs > 0L && it.locatorUpdatedAt > locatorUpdatedAt } -> 0L
     else -> positionMs
 }
@@ -39,8 +34,18 @@ internal fun EntryProgressState.placeIn(series: Collection<EntryProgressState>):
  * an episode left halfway and then marked as watched by hand has an older one.
  */
 internal val EntryProgressState.isWatchedAgain: Boolean
-    get() = completed && positionMs > 0L && durationMs > 0L && !countsAsWatched(positionMs, durationMs) &&
+    get() = completed && positionMs > 0L && durationMs > 0L && !isPastWatchedMark &&
         locatorUpdatedAt > completionUpdatedAt
+
+/**
+ * Whether the place is where the episode already counts as watched. The mark saved with the place decides, as the
+ * credits it goes by are known only while the episode plays. Places from before it was saved were marked at [lastPartMs].
+ */
+private val EntryProgressState.isPastWatchedMark: Boolean
+    get() {
+        val markMs = (locator.extensions[WATCHED_MARK_KEY] as? JsonPrimitive)?.longOrNull ?: lastPartMs(durationMs)
+        return durationMs > 0L && positionMs >= markMs
+    }
 
 internal val EntryProgressState.durationMs: Long
     get() = locator.takeIf { it.kind == ANIME_PROGRESS_LOCATOR_KIND }?.extent ?: 0L
@@ -57,6 +62,7 @@ internal val EntryProgressKindTotals.maxPositionMs: Long
 internal val EntryProgressKindTotals.lastWatchedAt: Long
     get() = maxOf(lastLocatorUpdatedAt, lastCompletionUpdatedAt)
 
+/** [watchedMarkMs] is where the episode counts as watched, null when that isn't known. */
 internal fun animeProgressState(
     entryId: Long,
     chapterId: Long,
@@ -66,6 +72,7 @@ internal fun animeProgressState(
     completed: Boolean,
     locatorUpdatedAt: Long,
     completionUpdatedAt: Long,
+    watchedMarkMs: Long? = null,
 ): EntryProgressState {
     val safePosition = positionMs.coerceAtLeast(0L)
     val safeDuration = durationMs.takeIf { it > 0L }
@@ -78,7 +85,9 @@ internal fun animeProgressState(
             position = safePosition,
             extent = safeDuration,
             progression = safeDuration?.let { (safePosition.toDouble() / it.toDouble()).coerceIn(0.0, 1.0) },
-            extensions = JsonObject(emptyMap()),
+            extensions = JsonObject(
+                watchedMarkMs?.let { mapOf(WATCHED_MARK_KEY to JsonPrimitive(it)) }.orEmpty(),
+            ),
         ),
         completed = completed,
         locatorUpdatedAt = locatorUpdatedAt.coerceAtLeast(0L),

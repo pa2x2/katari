@@ -1,7 +1,7 @@
 package app.katari.upgrade.migrations
 
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.preference.Preference
@@ -15,16 +15,17 @@ import tachiyomi.domain.backup.service.BackupPreferences
  * install can't tell from its version whether it has one.
  */
 class BackupDestinationsMigration : Migration {
-    override val version: Float = Migration.ALWAYS
+    override val name = "backup_destinations"
+    override val isAlways = true
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val legacy = migrationContext.preferenceStore.getLong(Preference.appStateKey("last_auto_backup_timestamp"), 0L)
-        if (!legacy.isSet()) return@withIOContext true
-        val preferences = migrationContext.backupPreferences
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val legacy = graph.preferenceStore.getLong(Preference.appStateKey("last_auto_backup_timestamp"), 0L)
+        if (!legacy.isSet()) return@withIOContext
+        val preferences = graph.backupPreferences
         val lastBackupAt = preferences.lastBackupAt(BackupPreferences.STORAGE_LOCATION)
         if (!lastBackupAt.isSet() && legacy.get() > 0) {
             lastBackupAt.set(legacy.get())
-            val storageLocation = migrationContext.backupDestinations[BackupPreferences.STORAGE_LOCATION]
+            val storageLocation = graph.backupDestinations[BackupPreferences.STORAGE_LOCATION]
             val kept = try {
                 storageLocation?.backups()?.count { it.isOwn }
             } catch (e: CancellationException) {
@@ -37,6 +38,5 @@ class BackupDestinationsMigration : Migration {
             kept?.let(preferences.kept(BackupPreferences.STORAGE_LOCATION)::set)
         }
         legacy.delete()
-        true
     }
 }

@@ -3,7 +3,7 @@ name: Sync server image
 # Publishing a sync server release, tagged sync-server-v<version>, builds its image from the tag and pushes it to this
 # repository's packages. Nothing is pushed before, so a draft reaches nobody, as the apps' drafts don't. The website
 # deploys again once the image is there, so it never names a version that can't be pulled; website-release.yml leaves
-# server releases to this workflow for that reason.
+# server releases to this workflow for that reason. A nightly's image is pushed by nightly.yml.
 on:
   release:
     types: [published]
@@ -11,95 +11,67 @@ on:
 permissions: {}
 
 jobs:
-  image:
-    name: Publish the sync server image
+  check:
+    name: Check the release
     if: startsWith(github.event.release.tag_name, 'sync-server-v')
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-      packages: write
-      actions: write
-    env:
-      TAG: ${{ github.event.release.tag_name }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
-      # The build runs before the job signs in to the registry, and must not find the job's token in the clone either.
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      # No cache: a restore unpacks anywhere the runner's user can write, and this job publishes the image.
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      # release.yml tested this commit before it drafted the release.
-      - name: Build the server
-        run: ./gradlew :features:sync:server:installDist
-
-      - name: Name the image and its tags
-        id: names
+      # A draft can be pointed at any commit until it is published, and a hotfix is merged into main before that.
+      - name: Check that the release is on main
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
 
-          version="${TAG#sync-server-v}"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-          # Registry names must be lowercase; owners may not be.
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/katari-sync-server"
-          tags="$image:$version"
-          if [[ "$version" != *-* ]]; then
-            tags+=",$image:${version%.*},$image:latest"
-          # :latest follows pre-releases until the first stable version, so the setup commands work from the start.
-          elif ! grep -qv -- - < <(git ls-remote --tags origin 'refs/tags/sync-server-v*' | sed 's#.*refs/tags/sync-server-v##; s#\^{}$##'); then
-            tags+=",$image:latest"
+          position="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA?per_page=1" --jq .status)"
+          if [[ "$position" != behind && "$position" != identical ]]; then
+            echo "::error::$TAG is $GITHUB_SHA, which isn't on main. Merge it into main, then run this again."
+            exit 1
           fi
-          echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
-      # Emulation runs the Dockerfile's RUN steps for arm64.
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Read the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: echo "version=${TAG#sync-server-v}" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+  # release.yml tested this commit before it drafted the release.
+  build:
+    name: Image
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-sync-server-image.yml
+    with:
+      commit: ${{ github.sha }}
+      version: ${{ needs.check.outputs.version }}
 
-      - name: Sign in to GitHub Packages
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+  push:
+    name: Image
+    needs: [check, build]
+    permissions:
+      packages: write
+    uses: ./.github/workflows/push-sync-server-image.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
 
-      - name: Build and push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: features/sync/server/build/install/katari-sync-server
-          file: features/sync/server/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.names.outputs.tags }}
-          # The source label links the package to this repository on GitHub.
-          labels: |
-            org.opencontainers.image.title=Katari sync server
-            org.opencontainers.image.description=Self-hosted synchronization server for Katari
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.names.outputs.version }}
-            org.opencontainers.image.licenses=Apache-2.0
-          # Without this, the package page lists an extra unknown/unknown platform per architecture.
-          provenance: false
+  website:
+    name: Deploy the website
+    needs: push
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
 
+    steps:
       # The github-pages environment only takes deployments from main, and this run's ref is the tag.
-      - name: Deploy the website
+      - name: Start its workflow
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main

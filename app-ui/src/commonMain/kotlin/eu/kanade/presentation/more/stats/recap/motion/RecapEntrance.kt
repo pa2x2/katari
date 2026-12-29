@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.stats.recap.motion
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -8,76 +9,62 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.more.stats.recap.StoryMetrics
+import app.katari.presentation.kit.content.StoryLetterRole
+import app.katari.presentation.kit.content.StoryLetters
 import kotlin.math.roundToLong
 
+/*
+ * A page enters with one gesture: its words are there at once, and only what carries its fact moves.
+ */
+
 /**
- * How far step [order] of the page's entrance has played, eased from 0 to 1. Steps start [STEP_MILLIS] apart, so a
- * page's parts arrive one after another; a page's last step, the fifth, lands about 2.5 seconds in. The value settles
- * at 1 when the step ends, so what reads it stops being redrawn.
+ * How far a part of the page's gesture has played, eased from 0 to 1, starting [delayMillis] into the entrance. The
+ * value settles at 1, so what reads it stops being redrawn.
  */
 @Composable
 internal fun rememberRecapEntrance(
-    order: Int,
-    durationMillis: Int = RISE_MILLIS,
-    easing: Easing = RiseEasing,
+    durationMillis: Int,
+    delayMillis: Int = 0,
+    easing: Easing = RecapSettle,
 ): State<Float> {
     val clock = LocalRecapClock.current
-    return remember(clock, order, durationMillis, easing) {
+    return remember(clock, durationMillis, delayMillis, easing) {
+        clock.expectEntranceUntil((delayMillis + durationMillis).toLong())
         derivedStateOf {
             if (clock.entranceSkipped) return@derivedStateOf 1f
-            val played = (clock.pageMillis - order * STEP_MILLIS).toFloat() / durationMillis
+            val played = (clock.entranceMillis - delayMillis).toFloat() / durationMillis
             easing.transform(played.coerceIn(0f, 1f))
         }
     }
 }
 
-/** Brings an element in at step [order] of the page's entrance: it rises and fades in. */
+/** How far the page's count-up has gone, 0 to 1, for anything that should move in step with the number. */
 @Composable
-internal fun Modifier.recapReveal(order: Int = 0): Modifier {
-    val progress = rememberRecapEntrance(order)
-    val rise = StoryMetrics.revealRise
-    return graphicsLayer {
-        alpha = progress.value
-        translationY = (1f - progress.value) * rise.toPx()
-    }
-}
+internal fun rememberRecapCount(durationMillis: Int = COUNT_MILLIS, delayMillis: Int = 0): State<Float> =
+    rememberRecapEntrance(durationMillis, delayMillis, EaseOutCubic)
 
-/** How far a count-up at step [order] has gone, 0 to 1, for anything that should move in step with the number. */
-@Composable
-internal fun rememberRecapCount(order: Int): State<Float> = rememberRecapEntrance(order, COUNT_MILLIS, CountEasing)
-
-/**
- * A number that counts up from zero at step [order] of the page's entrance, slowing as it lands on [value].
- *
- * @param shrinkTo keeps the number on one line, shrinking it down to this role's size when it doesn't fit.
- */
+/** A figure that counts up from zero, slowing as it lands on [value]. */
 @Composable
 internal fun RecapCountUp(
     value: Long,
     format: (Long) -> String,
-    role: TextRole,
+    role: StoryLetterRole,
     modifier: Modifier = Modifier,
-    order: Int = 0,
-    shrinkTo: TextRole? = null,
+    count: State<Float> = rememberRecapCount(),
 ) {
-    val progress by rememberRecapCount(order)
-    Text(
+    val progress by count
+    StoryLetters(
         text = format((value * progress).roundToLong()),
         role = role,
-        shrinkTo = shrinkTo,
+        longest = format(value),
         modifier = modifier,
     )
 }
 
-/** How long charts take to grow in: longer than text rises, since the eye follows the shape filling. */
-internal const val RECAP_GROW_MILLIS = 1_200
+/** Decelerates to rest. */
+internal val RecapSettle = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
 
-private const val RISE_MILLIS = 800
-private const val STEP_MILLIS = 350
+/** Overshoots a little before it rests, for what grows. */
+internal val RecapGrow = CubicBezierEasing(0.2f, 1.2f, 0.35f, 1f)
+
 private const val COUNT_MILLIS = 1_500
-private val RiseEasing = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
-private val CountEasing = CubicBezierEasing(0.15f, 0.8f, 0.25f, 1f)

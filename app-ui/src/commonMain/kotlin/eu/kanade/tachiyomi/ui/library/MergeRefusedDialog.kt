@@ -79,7 +79,12 @@ internal fun MergeRefusedDialog(
 private fun RefusedTitleRow(item: LibraryItem, showKind: Boolean) {
     CoverRow(
         cover = {
-            EntryCover.Book(modifier = Modifier.fillMaxSize(), data = item.entry, frame = CoverFrame.Thumbnail)
+            EntryCover.Book(
+                data = item.entry,
+                title = item.entry.displayTitle,
+                modifier = Modifier.fillMaxSize(),
+                frame = CoverFrame.Thumbnail,
+            )
         },
     ) {
         Text(

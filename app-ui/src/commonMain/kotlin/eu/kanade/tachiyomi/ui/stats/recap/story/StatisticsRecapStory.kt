@@ -52,7 +52,7 @@ fun buildStatisticsRecapStory(
         is StatisticsRecapPeriod.Year -> with(index) {
             listOfNotNull(
                 openingPage(),
-                StatisticsRecapPage.TotalTime(totalMillis),
+                StatisticsRecapPage.TotalTime(totalMillis, period.year),
                 bookendPage(isFirst = true),
                 topTitlePage(),
                 topFivePage(),

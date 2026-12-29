@@ -46,7 +46,12 @@ internal fun MigrationQuestionCard(
         CoverRow(
             cover = {
                 if (entry != null) {
-                    EntryCover.Book(entry.asEntryCover(), Modifier.fillMaxSize(), frame = CoverFrame.Thumbnail)
+                    EntryCover.Book(
+                        data = entry.asEntryCover(),
+                        title = entry.displayTitle,
+                        modifier = Modifier.fillMaxSize(),
+                        frame = CoverFrame.Thumbnail,
+                    )
                 } else {
                     Box(Modifier.fillMaxSize().coverFrame(CoverFrame.Thumbnail, CoverBacking.Empty))
                 }

@@ -17,7 +17,6 @@ import androidx.preference.PreferenceManager
 import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
-import app.katari.android.lock.AndroidAppPresence
 import app.katari.android.work.RetiredWorkerFactory
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
@@ -34,7 +33,6 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.crash.ActivityCrashPresenter
 import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.ui.security.BiometricAuthentication
 import eu.kanade.tachiyomi.util.system.GLUtil
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.cancelNotification
@@ -43,7 +41,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -119,12 +116,9 @@ class App :
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
         val scope = graph.appScope
-        // The device's own unlock screen, which the lock's prompt can open, sends the app to the background; that
-        // isn't the user leaving
-        val presence = AndroidAppPresence()
+        val presence = graph.androidAppPresence
         registerActivityLifecycleCallbacks(presence)
-        val isAway = presence.isAway.map { it && !BiometricAuthentication.isAuthenticating.value }
-        scope.launch { graph.activeProfileLock.holdAfterAbsence(isAway) }
+        scope.launch { graph.activeProfileLock.holdAfterAbsence(presence.isAway) }
         graph.appLockPrompt.install(this, scope)
         scope.launch(Dispatchers.Main) {
             graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }

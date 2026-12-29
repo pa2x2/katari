@@ -142,9 +142,9 @@ import { leavesSite } from "../../site/links.ts";
 
     <Topic id="no-skip-button" title="No skip button appears">
       <p>
-        The source doesn't say where the intro is. Turn on <strong>Find intro and credits times online</strong> under
-        <Path>Settings › Players › Anime player › Intro and credits</Path>. Katari then looks the times up on services such as AniSkip. Each
-        has its own switch there.
+        When a source doesn't say where the intro is, Katari looks the times up on services such as AniSkip. Check that
+        <strong>Find intro and credits times online</strong> is on under <Path>Settings › Players › Anime player › Intro and credits</Path>,
+        and the services below it too. If they are, none of them has times for this episode.
       </p>
     </Topic>
 
@@ -181,8 +181,12 @@ import { leavesSite } from "../../site/links.ts";
       <strong>Resume</strong> on a title's page opens the episode you watched last, or the first unwatched one if you finished it.
     </p>
     <p>
-      An episode counts as watched at 90%. If you stop in its last part, or while watching it again, it still goes on from there until you
-      start another episode. As it opens, the player shows <strong>Start over</strong> for a few seconds.
+      An episode counts as watched once its credits start. When Katari doesn't know where they are, that is shortly before the end. Going on
+      to the next episode in the last tenth also counts.
+    </p>
+    <p>
+      If you stop after that point, or while watching an episode again, it still goes on from there until you start another episode. As it
+      opens, the player shows <strong>Start over</strong> for a few seconds.
     </p>
   </Task>
 

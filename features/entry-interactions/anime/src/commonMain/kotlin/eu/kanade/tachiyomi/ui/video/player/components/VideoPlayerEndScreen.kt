@@ -21,6 +21,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
@@ -34,8 +35,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Dims the last frame once an episode finishes and offers the next one. With auto-play on, [countdown] fills the ring
  * around Play and [secondsLeft] counts down to the episode starting on its own; with it off both are null and the
- * screen waits for a tap. [compact] for a picture-in-picture window, which has room for the ring and Cancel but not
- * the episode's name.
+ * screen waits for a tap or Enter. [compact] for a picture-in-picture window, which has room for the ring and Cancel
+ * but not the episode's name.
  */
 @Composable
 internal fun VideoPlayerEndScreen(
@@ -83,6 +84,7 @@ internal fun VideoPlayerEndScreen(
                         onClick = onPlayNext,
                         contentSize = if (compact) KatariTheme.sizes.icon else KatariTheme.sizes.iconLarge,
                         label = playNow,
+                        modifier = Modifier.takesOffer(playNow, onPlayNext),
                         shortcut = VideoPlayerShortcuts.NextEpisode,
                     ) {
                         Icon(

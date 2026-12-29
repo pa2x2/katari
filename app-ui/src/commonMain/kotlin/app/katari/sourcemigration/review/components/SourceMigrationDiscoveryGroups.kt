@@ -186,6 +186,7 @@ private fun SourceMigrationDiscoveryNotSelectedMember(
     ) {
         EntryCover.Book(
             data = member.cover,
+            title = member.title,
             modifier = Modifier.width(KatariTheme.sizes.icon),
             frame = CoverFrame.Thumbnail,
         )

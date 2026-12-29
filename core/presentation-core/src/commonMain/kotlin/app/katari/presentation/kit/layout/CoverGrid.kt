@@ -49,7 +49,7 @@ fun CoverGrid(
     BoxWithConstraints(modifier = resizing, propagateMinConstraints = true) {
         val width = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
         val columnCount = columns.columnCount(width, horizontalArrangement.spacing)
-        if (sizing != null) SideEffect { sizing.columns = columnCount }
+        if (sizing != null) SideEffect { sizing.columns = if (columns == ShelfCells) 0 else columnCount }
         KeepPlace(state, columnCount, width)
         val gridContent: LazyGridScope.() -> Unit = { content(columnCount) }
         SidesApplied {

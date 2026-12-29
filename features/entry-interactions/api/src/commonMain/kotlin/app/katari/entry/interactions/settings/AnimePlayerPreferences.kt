@@ -78,12 +78,12 @@ class AnimePlayerPreferences(
 
     val autoEnterPictureInPicture: Preference<Boolean> = preferenceStore.getBoolean(
         AUTO_ENTER_PICTURE_IN_PICTURE_KEY,
-        false,
+        true,
     )
 
     val enableAnimeSeekPreview: Preference<Boolean> = preferenceStore.getBoolean(
         ENABLE_ANIME_SEEK_PREVIEW_KEY,
-        false,
+        true,
     )
 
     val seekStepSeconds: Preference<Int> = preferenceStore.getInt(SEEK_STEP_SECONDS_KEY, 10)
@@ -99,7 +99,7 @@ class AnimePlayerPreferences(
      * Looking intro and credits times up online sends series titles and episode numbers away, to the services that
      * [introTimesFromAniSkip], [introTimesFromTheIntroDb] and [introTimesFromIntroDb] leave on.
      */
-    val findIntroTimesOnline: Preference<Boolean> = preferenceStore.getBoolean(FIND_INTRO_TIMES_ONLINE_KEY, false)
+    val findIntroTimesOnline: Preference<Boolean> = preferenceStore.getBoolean(FIND_INTRO_TIMES_ONLINE_KEY, true)
 
     val introTimesFromAniSkip: Preference<Boolean> = preferenceStore.getBoolean(INTRO_TIMES_FROM_ANISKIP_KEY, true)
 
@@ -183,7 +183,7 @@ class AnimePlayerPreferences(
     val autoEnterPictureInPictureSetting = ViewerSettingDefinition(
         id = ViewerSettingId(PROVIDER_ID, AUTO_ENTER_PICTURE_IN_PICTURE_KEY),
         scope = ViewerSettingScope.PROFILE_ONLY,
-        processorDefault = false,
+        processorDefault = autoEnterPictureInPicture.defaultValue(),
         profilePreference = autoEnterPictureInPicture,
         codec = ViewerSettingCodecs.Boolean,
     )
@@ -191,7 +191,7 @@ class AnimePlayerPreferences(
     val seekPreviewSetting = ViewerSettingDefinition(
         id = ViewerSettingId(PROVIDER_ID, ENABLE_ANIME_SEEK_PREVIEW_KEY),
         scope = ViewerSettingScope.PROFILE_ONLY,
-        processorDefault = false,
+        processorDefault = enableAnimeSeekPreview.defaultValue(),
         profilePreference = enableAnimeSeekPreview,
         codec = ViewerSettingCodecs.Boolean,
     )
@@ -238,7 +238,7 @@ class AnimePlayerPreferences(
     val findIntroTimesOnlineSetting = ViewerSettingDefinition(
         id = ViewerSettingId(PROVIDER_ID, FIND_INTRO_TIMES_ONLINE_KEY),
         scope = ViewerSettingScope.PROFILE_ONLY,
-        processorDefault = false,
+        processorDefault = findIntroTimesOnline.defaultValue(),
         profilePreference = findIntroTimesOnline,
         codec = ViewerSettingCodecs.Boolean,
     )

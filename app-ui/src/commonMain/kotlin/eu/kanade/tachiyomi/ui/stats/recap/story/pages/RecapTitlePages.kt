@@ -34,7 +34,7 @@ internal fun StatisticsRecapIndex.topTitlePage(): StatisticsRecapPage.TopTitle? 
 internal fun StatisticsRecapIndex.topFivePage(): StatisticsRecapPage.TopFive? {
     val topFive = shownTitles.take(5).takeIf { it.size == 5 } ?: return null
     return StatisticsRecapPage.TopFive(
-        titles = topFive.drop(1),
+        titles = topFive,
         sharePercent = (topFive.sumOf { it.durationMillis } * 100.0 / totalMillis).roundToInt(),
     )
 }

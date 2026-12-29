@@ -19,13 +19,12 @@ fun selectUpdate(
     val installed = ReleaseVersion.parse(installedVersion) ?: return null
     val newer = releases
         .mapNotNull { release ->
-            if (release.draft || !release.tagName.startsWith(tagPrefix)) return@mapNotNull null
-            val versionName = release.tagName.removePrefix(tagPrefix)
-            val version = ReleaseVersion.parse(versionName) ?: return@mapNotNull null
+            if (release.draft) return@mapNotNull null
+            val version = release.versionOf(tagPrefix) ?: return@mapNotNull null
             val prerelease = release.prerelease || version.isPrerelease
             if (!channel.offers(prerelease)) return@mapNotNull null
             if (version <= installed) return@mapNotNull null
-            Candidate(release, versionName, version, prerelease)
+            Candidate(release, release.tagName.removePrefix(tagPrefix), version, prerelease)
         }
         .sortedByDescending { it.version }
 
@@ -45,6 +44,21 @@ fun selectUpdate(
         ),
     )
 }
+
+/**
+ * Whether this release is the installed version of the app or an older one. GitHub lists each app's releases newest
+ * first, so a list that has one of these has everything [selectUpdate] needs.
+ */
+fun GithubRelease.isInstalledOrOlder(tagPrefix: String, installedVersion: String): Boolean {
+    // Nothing is newer than a version that can't be read, so there is nothing to look further for.
+    val installed = ReleaseVersion.parse(installedVersion) ?: return true
+    val version = versionOf(tagPrefix) ?: return false
+    return version <= installed
+}
+
+/** Null for a release of something other than the app. */
+private fun GithubRelease.versionOf(tagPrefix: String): ReleaseVersion? =
+    if (tagName.startsWith(tagPrefix)) ReleaseVersion.parse(tagName.removePrefix(tagPrefix)) else null
 
 private data class Candidate(
     val release: GithubRelease,

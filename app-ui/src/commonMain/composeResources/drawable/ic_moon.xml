@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The crescent around the logo of a nightly, which its launcher icon has too. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="78"
+    android:viewportHeight="78">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M75.44,45.39A37,37 0,1 1,36.92 2.06A33,33 0,1 0,75.44 45.39Z" />
+</vector>

@@ -20,9 +20,12 @@ import eu.kanade.tachiyomi.data.coil.SourceImage
 import eu.kanade.tachiyomi.ui.entry.EntryCoverViewModel
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
-/** The entry's cover and background art full screen, with Share, Save and Edit as the platform offers them. */
+/**
+ * The entry's cover and background art full screen, opened at [initialPage], with Share, Save and Edit as the platform
+ * offers them.
+ */
 @Composable
-fun EntryCoverViewer(entryId: Long, onDismissRequest: () -> Unit) {
+fun EntryCoverViewer(entryId: Long, initialPage: EntryCoverPage, onDismissRequest: () -> Unit) {
     val context = currentPlatformContext()
     val sm = assistedMetroViewModel<EntryCoverViewModel, EntryCoverViewModel.Factory> {
         create(entryId)
@@ -41,6 +44,7 @@ fun EntryCoverViewer(entryId: Long, onDismissRequest: () -> Unit) {
         EntryCoverDialog(
             coverData = entry!!,
             artData = entry!!.backgroundUrl?.let { SourceImage(entry!!.source, it) },
+            initialPage = initialPage,
             snackbarHostState = sm.snackbarHostState,
             isCustomCover = remember(entry) { sm.hasCustomCover(entry!!) },
             isCoverEditable = entry!!.favorite || entry!!.source == LOCAL_SOURCE_ID,

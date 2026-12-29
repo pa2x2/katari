@@ -15,7 +15,9 @@ import java.time.Instant
  * Reports each time Android ended the app because it stopped responding, which PostHog's error tracking doesn't see.
  * Android keeps a record of each, with the stacks of the app's threads, and they are read on the next start. A report's
  * stack is the main thread's; beside it go every thread's state, Java frames and locks, which tell a main thread that
- * was busy from one that waited on another, and why Android decided the app stopped responding where the record says.
+ * was busy from one that waited on another, why Android decided the app stopped responding where the record says, and
+ * what tells the reason where it doesn't, as before Android 13: when and for what the process started, and how
+ * important it was.
  */
 internal class ApplicationNotRespondingReports(private val application: Application) {
     fun reportNew(scope: CoroutineScope) {
@@ -41,6 +43,12 @@ internal class ApplicationNotRespondingReports(private val application: Applicat
             // The event is sent on the next start, so its own time is not when Android ended the app
             put("anr_ended_at", Instant.ofEpochMilli(record.timestamp).toString())
             trace?.reason?.let { put("anr_reason", it) }
+            // One of RunningAppProcessInfo's IMPORTANCE_ values: 100 for the app in front, more the less it matters
+            put("anr_importance", record.importance)
+            ProcessStart.of(record)?.let { start ->
+                put("anr_process_started_at", start.at.toString())
+                start.component?.let { put("anr_process_started_for", it) }
+            }
             // PostHog deobfuscates only the stack, so a release's dump keeps R8's names; each frame names the mapping
             // it needs (r8-map-id-…), which PostHog keeps as the release's symbol set for retrace
             trace?.let { put("anr_threads", it.javaThreads) }

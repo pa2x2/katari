@@ -133,6 +133,7 @@ private fun DuplicateEntryCover(entry: Entry) {
             .data(entry)
             .crossfade(true)
             .build(),
+        title = entry.displayTitle,
         modifier = Modifier.fillMaxSize(),
         frame = CoverFrame.Thumbnail,
     )

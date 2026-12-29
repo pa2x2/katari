@@ -100,6 +100,7 @@ private fun SeriesTranslationLanguagesRow(
         leading = {
             EntryCover.Square(
                 data = item.cover,
+                title = item.title,
                 modifier = Modifier.size(KatariTheme.sizes.artwork),
                 frame = CoverFrame.Thumbnail,
             )

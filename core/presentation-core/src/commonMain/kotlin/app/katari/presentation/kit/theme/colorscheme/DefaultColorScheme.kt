@@ -33,8 +33,8 @@ internal object DefaultColorScheme : BaseColorScheme() {
         surfaceTint = Color(0xFFE8A27C),
         inverseSurface = Color(0xFFF1EEE6),
         inverseOnSurface = Color(0xFF1A2640),
-        error = Color(0xFFFFB4AB),
-        onError = Color(0xFF690005),
+        error = Color(0xFFFF6B6B),
+        onError = Color(0xFF3A0006),
         errorContainer = Color(0xFF93000A),
         onErrorContainer = Color(0xFFFFDAD6),
         outline = Color(0xFF7D879C),
@@ -76,10 +76,10 @@ internal object DefaultColorScheme : BaseColorScheme() {
         outline = Color(0xFF787F90),
         outlineVariant = Color(0xFFCCC6B6),
         surfaceContainerLowest = Color(0xFFEFEBE1),
-        surfaceContainerLow = Color(0xFFF0ECE2),
-        surfaceContainer = Color(0xFFE9E4D7), // Navigation bar background
-        surfaceContainerHigh = Color(0xFFFBF9F4),
+        surfaceContainerLow = Color(0xFFF9F6EF),
+        surfaceContainer = Color(0xFFFCFAF5), // Navigation bar background
+        surfaceContainerHigh = Color(0xFFFFFEFB),
         // Darker than High, so row group cards and search fields stand out on a sheet, which is High
-        surfaceContainerHighest = Color(0xFFE2DCCD),
+        surfaceContainerHighest = Color(0xFFEFEADF),
     )
 }

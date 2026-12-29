@@ -77,7 +77,10 @@ fun StatisticsRhythmBars(
     }
 }
 
-/** Draws each label centred under its slot below [top], kept inside the canvas at both ends. */
+/**
+ * Draws each label centred under its slot below [top], kept inside the canvas at both ends. Labels that would run into
+ * each other are thinned out, so a caller can name every slot.
+ */
 internal fun DrawScope.drawSlotLabels(
     labels: List<String?>,
     slot: Float,
@@ -86,12 +89,17 @@ internal fun DrawScope.drawSlotLabels(
     style: TextStyle,
     color: Color,
 ) {
-    labels.forEachIndexed { index, label ->
-        if (label == null) return@forEachIndexed
-        val layout = textMeasurer.measure(label, style)
-        val x = (slot * index + slot / 2f - layout.size.width / 2f)
+    val named = labels.withIndex().mapNotNull { (index, label) ->
+        label?.let { index to textMeasurer.measure(it, style) }
+    }
+    val lefts = named.map { (index, layout) ->
+        (slot * index + slot / 2f - layout.size.width / 2f)
             .coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f))
-        drawText(layout, color = color, topLeft = Offset(x, top + LABEL_GAP.toPx()))
+    }
+    val widths = named.map { (_, layout) -> layout.size.width.toFloat() }
+    val centers = lefts.zip(widths) { left, width -> left + width / 2f }
+    slotLabelsThatFit(centers, widths, LABEL_GAP.toPx()).forEach { shown ->
+        drawText(named[shown].second, color = color, topLeft = Offset(lefts[shown], top + LABEL_GAP.toPx()))
     }
 }
 

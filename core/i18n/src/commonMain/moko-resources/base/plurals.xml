@@ -265,9 +265,22 @@
         <item quantity="one">You were active on %d day.</item>
         <item quantity="other">You were active on %d days.</item>
     </plurals>
+    <plurals name="statistics_recap_finished_titles">
+        <item quantity="one">title finished</item>
+        <item quantity="other">titles finished</item>
+    </plurals>
     <plurals name="statistics_recap_new_titles">
         <item quantity="one">title you\'d never opened before.</item>
         <item quantity="other">titles you\'d never opened before.</item>
+    </plurals>
+    <plurals name="statistics_recap_types_led_months">
+        <item quantity="one">%1$s led in %2$d month.</item>
+        <item quantity="other">%1$s led in %2$d months.</item>
+    </plurals>
+    <!-- Follows a large number on a line of its own: "43 / times as much time as in 2025." -->
+    <plurals name="statistics_recap_times_time">
+        <item quantity="one">time as much time as in %s.</item>
+        <item quantity="other">times as much time as in %s.</item>
     </plurals>
     <plurals name="statistics_active_day_count">
         <item quantity="one">%d active day</item>
@@ -805,7 +818,7 @@
         <item quantity="other">%d are hidden</item>
     </plurals>
 
-    <plurals name="anime_episode_minutes_left">
+    <plurals name="minutes_left">
         <item quantity="one">%d min left</item>
         <item quantity="other">%d min left</item>
     </plurals>

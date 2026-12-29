@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.appupdate.AppUpdateError
 import app.katari.appupdate.AppUpdateStatus
 import app.katari.appupdate.check.AvailableUpdate
+import app.katari.appupdate.check.shownVersion
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
@@ -28,14 +29,14 @@ internal fun AppUpdateError.message(): String = when (this) {
 }
 
 /**
- * "Version 1.13.0 · 61.6 MB", with "Pre-release" for one and [extra] last, such as the download of what the update
+ * "Version 1.13.0 · 61.6 MB", with "Nightly" for one and [extra] last, such as the download of what the update
  * brings along.
  */
 @Composable
 internal fun AvailableUpdate.summary(extra: String?): String = listOfNotNull(
-    stringResource(MR.strings.app_update_version, version),
+    stringResource(MR.strings.app_update_version, shownVersion(version)),
     shortFileSize(asset.size),
-    stringResource(MR.strings.app_update_channel_prerelease).takeIf { prerelease },
+    stringResource(MR.strings.app_update_channel_nightly).takeIf { prerelease },
     extra,
 ).joinToString(" · ")
 
@@ -49,11 +50,15 @@ internal fun downloadingText(progress: Float?): String =
 internal fun AppUpdateStatus.subtitle(update: AvailableUpdate?, lastCheckedAt: Long): String? = when (this) {
     AppUpdateStatus.Checking -> stringResource(MR.strings.checking)
     AppUpdateStatus.UpToDate -> stringResource(MR.strings.app_update_up_to_date, checkedTime(lastCheckedAt))
-    AppUpdateStatus.Available -> update?.let { stringResource(MR.strings.app_update_version_available, it.version) }
+    AppUpdateStatus.Available -> update?.let {
+        stringResource(MR.strings.app_update_version_available, shownVersion(it.version))
+    }
     is AppUpdateStatus.Downloading -> downloadingText(progress)
     AppUpdateStatus.NeedsPermission -> stringResource(MR.strings.app_update_waiting_permission)
     AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
-    AppUpdateStatus.ReadyToRestart -> update?.let { stringResource(MR.strings.update_restart_needed, it.version) }
+    AppUpdateStatus.ReadyToRestart -> update?.let {
+        stringResource(MR.strings.update_restart_needed, shownVersion(it.version))
+    }
     is AppUpdateStatus.Failed -> error.message()
     AppUpdateStatus.Idle -> lastCheckedAt.takeIf { it > 0 }
         ?.let { stringResource(MR.strings.app_update_last_checked, checkedTime(it)) }

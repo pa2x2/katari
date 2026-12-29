@@ -1,10 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalInputModeManager
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
+import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import tachiyomi.i18n.*
@@ -182,17 +181,11 @@ internal object VideoPlayerShortcuts {
         )
 
     /**
-     * Skip takes focus when it shows, so Enter presses it until Tab moves on to another control, which Enter then
-     * presses. A control focused by a click doesn't keep Enter: Compose focuses whatever the mouse presses, such as
-     * Settings, and counts the mouse as touch input until a key moves focus.
+     * Enter skips through the whole marked part, also once the button went with the controls. What else the player
+     * offers has Enter ahead of it while the button is away.
      */
     val Skip: KeyboardShortcut
-        @Composable get() = shortcut(
-            "player.skip",
-            stringResource(MR.strings.anime_shortcut_skip),
-            ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter)),
-            beforeFocus = LocalInputModeManager.current.inputMode == InputMode.Touch,
-        )
+        @Composable get() = ScreenShortcuts.takeOffer(stringResource(MR.strings.anime_shortcut_skip))
 
     // The zoom keys are the window's interface size keys, which the player takes while it is open
 

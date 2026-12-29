@@ -64,6 +64,7 @@ fun UpdatesBaseUiItem(
                                 EntryCover.Book(
                                     modifier = coverModifier,
                                     data = coverData,
+                                    title = title,
                                     frame = CoverFrame.Thumbnail,
                                 )
                             }
@@ -77,6 +78,7 @@ fun UpdatesBaseUiItem(
                     EntryCover.Book(
                         modifier = Modifier.fillMaxSize(),
                         data = coverData,
+                        title = title,
                         contentDescription = title,
                         frame = CoverFrame.Thumbnail,
                         onClick = onClickCover,

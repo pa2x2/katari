@@ -3,7 +3,7 @@ package app.katari.coverlayout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.presentation.kit.layout.CoverSizing
-import app.katari.presentation.kit.layout.labelRes
+import app.katari.presentation.kit.layout.label
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SliderRow
@@ -12,7 +12,6 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.library.model.CoverSize
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -46,7 +45,7 @@ fun CoverLayoutSettings(
             onModeSelected = onDisplayModeChange,
             setting = displayModeSetting,
         )
-        if (displayMode.isCoverGrid) {
+        if (displayMode.usesCoverSize) {
             RowGroupGap()
             RowGroup {
                 row {
@@ -55,7 +54,7 @@ fun CoverLayoutSettings(
                         value = sizing.size.ordinal,
                         valueRange = CoverSize.entries.indices,
                         onValueChange = { sizing.resize(CoverSize.entries[it]) },
-                        valueText = coverSizeText(sizing),
+                        valueText = sizing.label(),
                         setting = coverSizeSetting,
                     )
                 }
@@ -78,12 +77,4 @@ fun CoverLayoutSettings(
             }
         }
     }
-}
-
-// The size, and how many covers fit per row once the grid has laid them out
-@Composable
-private fun coverSizeText(sizing: CoverSizing): String {
-    val size = stringResource(sizing.size.labelRes)
-    if (sizing.columns == 0) return size
-    return pluralStringResource(MR.plurals.cover_size_per_row, sizing.columns, size, sizing.columns)
 }

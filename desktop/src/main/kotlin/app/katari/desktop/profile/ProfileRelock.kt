@@ -2,8 +2,8 @@ package app.katari.desktop.profile
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.player.WindowAnimePlayer
-import app.katari.desktop.presence.AppPresence
 import app.katari.profiles.lock.ActiveProfileLock
+import app.katari.ui.host.AppPresence
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

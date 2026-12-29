@@ -25,7 +25,7 @@ internal object TakoColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF84531E),
         secondary = Color(0xFFF3B375), // Unread badge
         onSecondary = Color(0xFF38294E), // Unread badge text
-        secondaryContainer = Color(0xFF5C4D4B), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFF5C4D4B), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFFF3B375), // Navigation bar selector icon
         tertiary = Color(0xFF66577E), // Downloaded badge
         onTertiary = Color(0xFFF3B375), // Downloaded badge text
@@ -56,7 +56,7 @@ internal object TakoColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFD6BAFF),
         secondary = Color(0xFF66577E), // Unread badge
         onSecondary = Color(0xFFF3B375), // Unread badge text
-        secondaryContainer = Color(0xFFC8BED0), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFC8BED0), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF66577E), // Navigation bar selector icon
         tertiary = Color(0xFFF3B375), // Downloaded badge
         onTertiary = Color(0xFF574360), // Downloaded badge text

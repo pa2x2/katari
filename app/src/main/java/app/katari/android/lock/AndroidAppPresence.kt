@@ -4,6 +4,11 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import app.katari.ui.host.AppPresence
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.ui.security.BiometricAuthentication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,11 +18,14 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
- * Whether the user has left the app, which starts the clock of a profile's "Lock when idle". A video in
- * picture-in-picture doesn't count as being in the app, as it plays on over other apps; the process lifecycle would
- * count it, because its activity stays started.
+ * The person has left the app once none of its activities is in view. A video in picture-in-picture doesn't count as
+ * being in the app, as it plays on over other apps; the process lifecycle would count it, because its activity stays
+ * started. The device's own unlock screen, which the lock's prompt can open, sends the app to the background too; that
+ * isn't leaving it.
  */
-class AndroidAppPresence : Application.ActivityLifecycleCallbacks {
+@SingleIn(AppScope::class)
+@Inject
+class AndroidAppPresence : AppPresence, Application.ActivityLifecycleCallbacks {
     private val started = mutableSetOf<Activity>()
     private val inView = MutableStateFlow(false)
 
@@ -25,10 +33,10 @@ class AndroidAppPresence : Application.ActivityLifecycleCallbacks {
     @Volatile
     private var leftAt = TimeSource.Monotonic.markNow()
 
-    val isAway: Flow<Boolean> = inView
+    override val isAway: Flow<Boolean> = inView
         .transformLatest { shown ->
             if (!shown) delay(SCREEN_CHANGE - leftAt.elapsedNow())
-            emit(!shown)
+            emit(!shown && !BiometricAuthentication.isAuthenticating.value)
         }
         .distinctUntilChanged()
 

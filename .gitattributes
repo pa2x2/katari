@@ -1,6 +1,9 @@
 * text=auto
 * text eol=lf
 
+# Branches add their lines under the same headings, so a merge keeps the lines of both
+CHANGELOG.md merge=union
+
 # Windows forced line-endings
 /.idea/* text eol=crlf
 
@@ -10,6 +13,9 @@ gradlew.bat -text
 
 # Prebuilt Android libraries
 *.aar binary
+
+# Database schemas the migrations are checked against
+*.db binary
 
 # Images
 *.webp binary

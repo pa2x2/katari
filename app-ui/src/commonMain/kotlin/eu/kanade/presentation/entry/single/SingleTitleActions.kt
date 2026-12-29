@@ -67,6 +67,7 @@ internal fun SingleTitleActions(
                 action = action,
                 onClick = onAction,
                 openLabel = { openLabel(it, entry.type, progress) },
+                resumeProgress = progress?.fraction,
                 expanded = expanded,
                 loading = loading || handOffNote == HandOffNote.Checking,
             )

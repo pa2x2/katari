@@ -243,7 +243,7 @@ private const val HALF_TURN = 180.0
 private const val MIN_HUE_DISTANCE = 60.0
 
 // Below this a colour reads as grey, as the Monochrome theme's primary does.
-private const val MIN_HUED_CHROMA = 8.0
+internal const val MIN_HUED_CHROMA = 8.0
 
 private const val SCRIM_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.12f

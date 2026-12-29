@@ -88,8 +88,6 @@ kotlin {
                 implementation(libs.kotlinx.collections.immutable)
                 implementation(libs.composeMaterialMotion)
                 implementation(libs.reorderable)
-                // The upcoming calendar's month grid.
-                implementation(libs.composeGrid)
                 implementation(libs.coil.compose)
                 // Source images, such as an entry's background art, load through their source's HTTP client.
                 implementation(libs.coil.network.okhttp)

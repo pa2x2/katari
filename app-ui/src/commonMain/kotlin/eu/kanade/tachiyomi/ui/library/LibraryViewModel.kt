@@ -222,6 +222,7 @@ class LibraryViewModel(
     private val pagePersistenceRequests = Channel<PagePersistenceRequest>(Channel.UNLIMITED)
 
     private val displayModeState = libraryPreferences.displayMode.asState(viewModelScope)
+    private val displayMode by displayModeState
     val coverSize by libraryPreferences.coverSize.asState(viewModelScope)
 
     /** This profile's library update, whichever screen or schedule started it. */
@@ -722,7 +723,10 @@ class LibraryViewModel(
     fun toggleRangeSelection(page: LibraryPage, item: LibraryItem) {
         mutableState.update { state ->
             val newSelection = state.selection.mutate { list ->
-                val items = state.getItemsForPageId(page.id).fastMap { it.key }
+                val pageItems = state.getItemsForPageId(page.id)
+                // A range is what lies between two titles on screen
+                val shown = if (displayMode == LibraryDisplayMode.Shelf) pageItems.inShelfOrder() else pageItems
+                val items = shown.fastMap { it.key }
                 // The last item of the selection may belong to another page or have been deselected since
                 val lastItemIndex = lastSelection
                     ?.takeIf { it.pageId == page.id && it.itemKey in list }

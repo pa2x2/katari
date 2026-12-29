@@ -19,7 +19,7 @@ internal object YinYangColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFCECECE),
         secondary = Color(0xFFFFFFFF), // Unread badge
         onSecondary = Color(0xFF5A5A5A), // Unread badge text
-        secondaryContainer = Color(0xFF717171), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFF717171), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFFE4E4E4), // Navigation bar selector icon
         tertiary = Color(0xFF000000), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
@@ -50,7 +50,7 @@ internal object YinYangColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFFA6A6A6),
         secondary = Color(0xFF000000), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFDDDDDD), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFDDDDDD), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF0C0C0C), // Navigation bar selector icon
         tertiary = Color(0xFFFFFFFF), // Downloaded badge
         onTertiary = Color(0xFF000000), // Downloaded badge text

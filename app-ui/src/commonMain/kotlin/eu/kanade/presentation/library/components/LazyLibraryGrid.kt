@@ -40,11 +40,15 @@ internal fun LazyLibraryGrid(
         sizing = sizing,
     ) {
         content()
-        if (end != null) {
-            item(key = LIBRARY_END_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = LIBRARY_END_KEY) {
-                Box(itemMotion().padding(horizontal = KatariTheme.spacing.xs)) { end() }
-            }
-        }
+        libraryEnd(end)
+    }
+}
+
+/** What a page shows across the grid after its last item. */
+internal fun LazyGridScope.libraryEnd(end: (@Composable () -> Unit)?) {
+    if (end == null) return
+    item(key = LIBRARY_END_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = LIBRARY_END_KEY) {
+        Box(itemMotion().padding(horizontal = KatariTheme.spacing.xs)) { end() }
     }
 }
 

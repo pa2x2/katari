@@ -19,7 +19,7 @@ sealed interface StatisticsRecapPage {
         override val featured get() = covers.firstOrNull()
     }
 
-    data class TotalTime(val durationMillis: Long) : StatisticsRecapPage {
+    data class TotalTime(val durationMillis: Long, val year: Int) : StatisticsRecapPage {
         override val featured: StatisticsRecapTitle? get() = null
     }
 
@@ -44,9 +44,10 @@ sealed interface StatisticsRecapPage {
         override val featured get() = title
     }
 
-    /** @param sharePercent of the period's time taken by the whole top five, #1 included. */
+    /** @param sharePercent of the period's time taken by all of [titles]. */
     data class TopFive(val titles: List<StatisticsRecapTitle>, val sharePercent: Int) : StatisticsRecapPage {
-        override val featured get() = titles.firstOrNull()
+        // The #1 has the page before to itself.
+        override val featured get() = titles[1]
     }
 
     /** @param months every month of the period with its top title; null where nothing shown was timed. */
@@ -69,6 +70,7 @@ sealed interface StatisticsRecapPage {
     /**
      * @param title the title with the most time that day; null when every title of the day is hidden.
      * @param isMostlyOneTitle whether [title] took nearly all of the day.
+     * @param sittings when the day's time was spent, in order; never empty.
      */
     data class BiggestDay(
         val date: LocalDate,
@@ -76,10 +78,11 @@ sealed interface StatisticsRecapPage {
         val title: StatisticsRecapTitle?,
         val isMostlyOneTitle: Boolean,
         val items: StatisticsRecapItems?,
-        val from: LocalTime,
-        val to: LocalTime,
+        val sittings: List<RecapSitting>,
     ) : StatisticsRecapPage {
         override val featured get() = title
+        val from: LocalTime get() = sittings.first().from.toLocalTime()
+        val to: LocalTime get() = sittings.last().to.toLocalTime()
     }
 
     /**
@@ -176,6 +179,10 @@ data class TopTitleMoment(
     val finishedOn: LocalDate?,
     val activeDays: Int,
 )
+
+/** One stretch of time spent without a real break, in the zone it was recorded in. */
+@Immutable
+data class RecapSitting(val from: LocalDateTime, val to: LocalDateTime)
 
 /** A run of consecutive months with the same top title. */
 @Immutable

@@ -32,6 +32,22 @@ internal fun Color.readableOn(fill: Color, ratio: Double = TEXT_CONTRAST): Color
     return if (tone == UNREACHABLE_TONE) this else Hct.from(hct.hue, hct.chroma, tone).toColor()
 }
 
+/**
+ * This fill moved toward [content] in its own hue until the two fills are [ratio] apart, for a quiet shape on it, such
+ * as the tile behind a row's icon or the track of a progress bar. Themes set their surface roles too close together for
+ * one of those to show on every card and sheet. On a see-through fill it is a tint of [content] instead.
+ */
+internal fun Color.steppedToward(content: Color, ratio: Double): Color {
+    if (alpha < 1f) return content.copy(alpha = SEE_THROUGH_STEP_ALPHA)
+    val hct = toHct()
+    val tone = if (content.toHct().tone > hct.tone) {
+        Contrast.lighter(hct.tone, ratio)
+    } else {
+        Contrast.darker(hct.tone, ratio)
+    }
+    return if (tone == UNREACHABLE_TONE) this else Hct.from(hct.hue, hct.chroma, tone).toColor()
+}
+
 internal fun Color.contrastWith(other: Color): Float {
     val lighter = maxOf(luminance(), other.luminance())
     val darker = minOf(luminance(), other.luminance())
@@ -40,3 +56,22 @@ internal fun Color.contrastWith(other: Color): Float {
 
 // What Contrast answers when neither white nor black gets there
 private const val UNREACHABLE_TONE = -1.0
+
+private const val SEE_THROUGH_STEP_ALPHA = 0.2f
+
+/**
+ * This colour at [tone] (0 black, 100 white, its own if left out) with its hue still showing: a pale colour, such as a
+ * light theme's containers, turns grey when it is only darkened. A grey stays grey.
+ */
+internal fun Color.vividAt(tone: Double = toHct().tone): Color {
+    val hct = toHct()
+    val chroma = if (hct.chroma < MIN_HUED_CHROMA) {
+        hct.chroma
+    } else {
+        maxOf(hct.chroma, minOf(hct.chroma * CHROMA_GAIN, VIVID_CHROMA))
+    }
+    return Hct.from(hct.hue, chroma, tone).toColor()
+}
+
+private const val VIVID_CHROMA = 30.0
+private const val CHROMA_GAIN = 3.0

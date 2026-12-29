@@ -2,7 +2,7 @@ package app.katari.upgrade.migrations
 
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.preference.PlatformPreferenceFile
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -14,11 +14,12 @@ import tachiyomi.core.common.util.lang.withIOContext
  * Database migration 75 deletes what they kept in the database.
  */
 class TrackerDataCleanupMigration : Migration {
-    override val version: Float = 92f
+    override val name = "tracker_data_cleanup"
+    override val version = 92
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
         profileIds.forEach { profileId ->
@@ -27,9 +28,7 @@ class TrackerDataCleanupMigration : Migration {
             }
         }
         profileStore.basePreferenceStore().deleteKeys { it in BASE_KEYS }
-        migrationContext.preferenceFiles.open(PlatformPreferenceFile.LEGACY_TRACKING_QUEUE).deleteKeys { true }
-
-        return@withIOContext true
+        graph.preferenceFiles.open(PlatformPreferenceFile.LEGACY_TRACKING_QUEUE).deleteKeys { true }
     }
 
     private fun PreferenceStore.deleteKeys(matches: (String) -> Boolean) {

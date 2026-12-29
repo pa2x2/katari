@@ -46,6 +46,9 @@
     <!-- Shared labels -->
     <string name="label_started">Started</string>
     <string name="label_not_started">Not started</string>
+    <!-- A title nothing of which is read or watched, and one all of which is -->
+    <string name="title_not_started">Not started</string>
+    <string name="title_done">Done</string>
     <string name="label_downloaded">Downloaded</string>
 
     <string name="unlock_app_title">Unlock %s</string>
@@ -172,6 +175,7 @@
     <string name="action_display_comfortable_list">Comfortable list</string>
     <string name="action_display_list">List</string>
     <string name="action_display_cover_only_grid">Cover-only grid</string>
+    <string name="action_display_shelf">Shelf</string>
     <string name="action_display_download_badge">Download count</string>
     <string name="language">Language</string>
     <string name="action_display_entry_type_badge">Entry type</string>
@@ -1131,6 +1135,7 @@
     <string name="follow_language">Follow language</string>
     <string name="time_24_hours">24-hour</string>
     <string name="time_12_hours">12-hour</string>
+    <string name="pref_opening_covers">Open covers to show what\'s next</string>
     <string name="pref_display_images_description">Show images in descriptions</string>
 
     <string name="pref_manage_notifications">Manage notifications</string>
@@ -1306,7 +1311,6 @@
     <string name="library_update_reason_not_due">Not due yet</string>
     <string name="library_update_reason_fetch_once">Source checks it only once</string>
     <string name="library_update_reason_has_unread">Has unread items</string>
-    <string name="library_update_reason_not_started">Not started</string>
     <string name="library_update_reason_outside_release">No release expected yet</string>
     <string name="pref_library_update_interval">Automatic updates</string>
     <string name="update_15min">Every 15 minutes</string>
@@ -3193,6 +3197,11 @@
     <string name="crash_screen_report_description">%s ran into an unexpected error. Please share the crash logs in an issue on GitHub.</string>
     <string name="crash_screen_restart_application">Restart the application</string>
 
+    <!-- The desktop app's window in place of the app when a newer version of it has opened the library -->
+    <string name="newer_library_title">Update Katari to open your library</string>
+    <!-- %s is this app's version, such as 1.13.0 -->
+    <string name="newer_library_description">A newer version changed your library, so %s can\'t open it. Nothing is lost.</string>
+
     <!-- Stats screen -->
     <string name="label_overview_section">Overview</string>
     <string name="statistics_range_7_days">7D</string>
@@ -3296,7 +3305,10 @@
     <string name="app_update_check_automatically_summary">Look for a new version on GitHub every 6 hours while Katari is open</string>
     <string name="app_update_channel">Update channel</string>
     <string name="app_update_channel_stable">Stable</string>
-    <string name="app_update_channel_prerelease">Pre-release</string>
+    <string name="app_update_channel_nightly">Nightly</string>
+    <string name="switch_to_nightly_title">Switch to Nightly?</string>
+    <string name="switch_to_nightly_description">Nightly gets changes early, so things may break. If you switch back, you keep your last nightly until a newer stable version is out.</string>
+    <string name="action_back_up_first">Back up first</string>
     <string name="app_update_error_github_unreachable">Couldn\'t reach GitHub. Check your internet connection.</string>
     <string name="app_update_error_github_rate_limited">GitHub is limiting update checks from this network. Try again later.</string>
     <string name="app_update_error_github_status">GitHub answered the update check with HTTP %1$d.</string>
@@ -3639,40 +3651,37 @@
     <string name="statistics_recap_spent_in">In %s you spent</string>
     <string name="statistics_recap_less_than_minute">Less than a minute</string>
     <string name="statistics_recap_days_and_hours">That\'s %1$s and %2$s, end to end.</string>
-    <string name="statistics_recap_first_title">It started with %s.</string>
-    <string name="statistics_recap_last_title">And it ended with %s.</string>
+    <string name="statistics_recap_started_with">It started with</string>
+    <string name="statistics_recap_ended_with">And it ended with</string>
     <string name="statistics_recap_item_at">%1$s, at %2$s.</string>
     <string name="statistics_recap_at">At %s.</string>
     <string name="statistics_recap_top_kicker">Your #1</string>
     <string name="statistics_recap_started_finished">You started it on %1$s and finished it on %2$s.</string>
     <string name="statistics_recap_finished_on">You finished it on %s.</string>
-    <string name="statistics_recap_top_five_kicker">The rest of your top five</string>
-    <string name="statistics_recap_top_five_share">Together with your #1, they took %d%% of your time.</string>
+    <string name="statistics_recap_top_five">Your top five</string>
+    <string name="statistics_recap_top_five_share">Together they took %d%% of your time.</string>
+    <string name="statistics_recap_months_led">What led each month</string>
     <string name="statistics_recap_months_kicker">Month by month</string>
     <string name="statistics_recap_month_hold">%1$s held %2$s to %3$s.</string>
     <string name="statistics_recap_biggest_month">%s was your biggest month.</string>
     <string name="statistics_recap_biggest_month_text">%1$s, most of it %2$s.</string>
-    <string name="statistics_recap_biggest_day_kicker">Your biggest day</string>
+    <string name="statistics_recap_biggest_day">Your biggest day was %s</string>
     <string name="statistics_recap_day_items">%1$s, %2$s, from %3$s to %4$s.</string>
     <string name="statistics_recap_day_title">%1$s, from %2$s to %3$s.</string>
     <string name="statistics_recap_day_mostly">Mostly %1$s, from %2$s to %3$s.</string>
     <string name="statistics_recap_day_hours">From %1$s to %2$s.</string>
-    <string name="statistics_recap_hours_kicker">Time of day</string>
     <string name="statistics_recap_your_hour">%s was your hour.</string>
     <string name="statistics_recap_hour_window">%1$d%% of your time fell between %2$s and %3$s.</string>
     <string name="statistics_recap_busiest_weekday">%s was your busiest day of the week.</string>
     <string name="statistics_recap_run_kicker">Your longest run</string>
-    <string name="statistics_recap_run_dates">in a row, from %1$s to %2$s.</string>
-    <string name="statistics_recap_finished_kicker">Finished</string>
+    <string name="statistics_recap_run_dates">In a row, from %1$s to %2$s.</string>
     <string name="statistics_recap_along_the_way">Along the way: %s.</string>
     <string name="statistics_recap_new_kicker">New to you</string>
     <string name="statistics_recap_new_standout">The biggest: %1$s, with %2$s.</string>
     <string name="statistics_recap_types_kicker">How it split</string>
-    <string name="statistics_recap_type_percent">%1$d%% %2$s</string>
     <string name="statistics_recap_types_led">%1$s led in %2$s.</string>
     <string name="statistics_recap_genres_kicker">What you were into</string>
     <string name="statistics_recap_genre_titles">%1$s was in %2$d of your top %3$d titles.</string>
-    <string name="statistics_recap_compared_kicker">Compared with %s</string>
     <string name="statistics_recap_more_time">more time than in %s.</string>
     <string name="statistics_recap_less_time">less time than in %s.</string>
     <string name="statistics_recap_same_time">the same time as in %s.</string>
@@ -3683,7 +3692,6 @@
     <string name="statistics_recap_month_kicker">Your month</string>
     <string name="statistics_recap_summary_kicker">My %s in Katari</string>
     <string name="statistics_recap_figure_longest_run">longest run</string>
-    <string name="statistics_recap_figure_finished">titles finished</string>
     <string name="statistics_recap_figure_hour">your hour</string>
     <string name="statistics_recap_figure_genre">most of your time</string>
     <string name="statistics_recap_figure_active_days">active days</string>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.focus.takesOffer
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineFailure
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngine
@@ -32,7 +33,8 @@ internal fun VideoPlayerBothEnginesFailedOverlay(
         details = engineFailureDetails(problem.failures),
     ) {
         sourceChoice?.let { SourceChoiceButton(it) }
-        Button(label = stringResource(MR.strings.action_retry), onClick = onRetry)
+        val retry = stringResource(MR.strings.action_retry)
+        Button(label = retry, onClick = onRetry, modifier = Modifier.takesOffer(retry, onRetry))
     }
 }
 
@@ -60,15 +62,13 @@ internal fun VideoPlayerOverrideFailedOverlay(
         heading = heading,
         details = engineFailureDetails(problem.failures),
     ) {
-        Button(
-            label = stringResource(
-                when (problem.other) {
-                    VideoPlayerEngine.Mpv -> MR.strings.anime_player_engine_try_mpv
-                    VideoPlayerEngine.BuiltIn -> MR.strings.anime_player_engine_try_built_in
-                },
-            ),
-            onClick = onTryOther,
+        val tryOther = stringResource(
+            when (problem.other) {
+                VideoPlayerEngine.Mpv -> MR.strings.anime_player_engine_try_mpv
+                VideoPlayerEngine.BuiltIn -> MR.strings.anime_player_engine_try_built_in
+            },
         )
+        Button(label = tryOther, onClick = onTryOther, modifier = Modifier.takesOffer(tryOther, onTryOther))
         sourceChoice?.let { SourceChoiceButton(it) }
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Tonal)
     }

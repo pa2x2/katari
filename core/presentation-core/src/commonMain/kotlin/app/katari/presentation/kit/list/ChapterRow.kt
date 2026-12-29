@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,7 @@ import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import tachiyomi.i18n.*
@@ -67,6 +69,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * A chapter, episode or table-of-contents entry: its title, marked when unread or bookmarked, over one line of details
  * joined by dots, with an optional [trailing] control such as a download button. Read entries are dimmed.
+ *
+ * The [number] leads the details, bold until the chapter is read, for a [title] that doesn't say it itself.
  *
  * A source may describe a chapter further: a [preview] still leads the row, a [kind] tag such as "Filler" leads the
  * details, and two lines of its [summary] follow them. Tapping the still calls [onPreviewClick], such as to open the
@@ -116,6 +120,7 @@ fun ChapterRow(
     bookmark: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    number: String? = null,
     date: String? = null,
     duration: String? = null,
     progress: String? = null,
@@ -203,6 +208,7 @@ fun ChapterRow(
                     }
                     ChapterDetails(
                         read = read == true,
+                        number = number,
                         languageCode = language?.uppercase(),
                         kind = kind,
                         date = date,
@@ -277,7 +283,10 @@ fun ChapterRow(
     }
 }
 
-/** The details line of a chapter: its [lock], [languageCode] and [kind] as tags, then the rest joined by dots. */
+/**
+ * The details line of a chapter: its [number], then its [lock], [languageCode] and [kind] as tags, then the rest joined
+ * by dots.
+ */
 @Composable
 internal fun ChapterDetails(
     read: Boolean,
@@ -286,6 +295,7 @@ internal fun ChapterDetails(
     duration: String?,
     progress: String?,
     scanlator: String?,
+    number: String? = null,
     origin: String? = null,
     workMarks: List<ChapterWorkMark> = emptyList(),
     lock: ChapterLock? = null,
@@ -301,9 +311,21 @@ internal fun ChapterDetails(
         scanlator?.let { it to DetailEmphasis.None },
         origin?.let { it to DetailEmphasis.None },
     )
-    if (parts.isEmpty() && languageCode == null && kind == null && workMarks.isEmpty()) return
+    val hasTags = lock != null || languageCode != null || kind != null
+    if (number == null && parts.isEmpty() && !hasTags && workMarks.isEmpty()) return
     val warning = ContentTone.Warning.color()
+    val numberStyle = if (read) {
+        SpanStyle(fontWeight = FontWeight.Light)
+    } else {
+        // As strong as the title, where the rest of the line is quieter
+        SpanStyle(color = LocalContentColor.current, fontWeight = FontWeight.Bold)
+    }
     val text = buildAnnotatedString {
+        // Tags stand between the number and the rest, so there it is a text of its own
+        if (number != null && !hasTags) {
+            withStyle(numberStyle) { append(number) }
+            if (parts.isNotEmpty()) append(DETAIL_SEPARATOR)
+        }
         parts.forEachIndexed { index, (part, emphasis) ->
             if (index > 0) append(DETAIL_SEPARATOR)
             when (emphasis) {
@@ -316,6 +338,14 @@ internal fun ChapterDetails(
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (number != null && hasTags) {
+            Text(
+                text = buildAnnotatedString { withStyle(numberStyle) { append(number) } },
+                role = TextRole.Supporting,
+                tone = if (read) ContentTone.Done else ContentTone.Inherit,
+                maxLines = 1,
+            )
+        }
         if (lock != null) {
             Icon(
                 imageVector = lock.icon,

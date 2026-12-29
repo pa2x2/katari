@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import app.katari.presentation.kit.resources.Res
 import app.katari.presentation.kit.resources.murecho
 import org.jetbrains.compose.resources.Font
@@ -27,4 +28,8 @@ internal fun rememberTitleFontFamily(): FontFamily {
     return remember(fonts) { FontFamily(fonts) }
 }
 
-private val TITLE_WEIGHTS = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+private val TITLE_WEIGHTS =
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black)
+
+/** For the heaviest weight, whose letters stand too far apart at the font's own spacing. */
+internal val HEAVY_LETTER_SPACING = (-0.03).em

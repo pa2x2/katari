@@ -26,6 +26,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.firstKeyLandsHere
+import app.katari.presentation.kit.focus.takesOffer
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
 import app.katari.presentation.kit.mascot.Pon
@@ -138,7 +139,8 @@ fun ProblemContent(
 
 /**
  * A problem inside content that keeps showing, such as the next chapter failing to open under the one being read. It
- * says the same as [ProblemScreen] in a card that takes its colours from the surrounding theme.
+ * says the same as [ProblemScreen] in a card that takes its colours from the surrounding theme. Enter takes its main
+ * action.
  */
 @Composable
 fun ProblemCard(
@@ -166,7 +168,11 @@ fun ProblemCard(
             if (actions.isNotEmpty()) {
                 SharedButtonRow(Modifier.padding(top = KatariTheme.spacing.xl), mainFirst = true) {
                     actions.forEachIndexed { index, action ->
-                        ProblemActionButton(action, main = index == 0)
+                        ProblemActionButton(
+                            action = action,
+                            main = index == 0,
+                            modifier = if (index == 0) Modifier.takesOffer(action.label, action.onClick) else Modifier,
+                        )
                     }
                 }
             }

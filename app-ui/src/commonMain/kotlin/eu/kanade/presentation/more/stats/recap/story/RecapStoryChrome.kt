@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.ui.draw.drawBehind
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
+import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Share
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -24,6 +26,7 @@ import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
+import app.katari.presentation.kit.theme.StoryTheme
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -69,19 +72,27 @@ internal fun RecapProgressBars(
     }
 }
 
+/** @param title null leaves it out, where the bar lies over the page. */
 @Composable
 internal fun RecapTopBar(
-    title: String,
+    title: String?,
     onMore: () -> Unit,
     onClose: () -> Unit,
     moreMenu: @Composable () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            tone = ContentTone.Secondary,
-            modifier = Modifier.weight(1f).padding(start = KatariTheme.spacing.l),
-        )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().height(StoryMetrics.topBarHeight),
+    ) {
+        if (title != null) {
+            Text(
+                text = title,
+                tone = ContentTone.Secondary,
+                modifier = Modifier.weight(1f).padding(start = KatariTheme.spacing.l),
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
         Box {
             IconButton(
                 icon = MaterialSymbols.Rounded.MoreVert,
@@ -98,10 +109,18 @@ internal fun RecapTopBar(
     }
 }
 
-/** Share for any page, where the platform can share; on the last page also a way to watch the story again. */
+/**
+ * Share for any page, where the platform can share; on the last page also a way to watch the story again.
+ *
+ * @param isShort leaves the buttons their icons only, as a low window has room beside the page but none below it.
+ * @param isBook keeps them to the corner of the right page, clear of the fold.
+ */
 @Composable
 internal fun RecapBottomBar(
+    palette: StoryPalette,
     isLastPage: Boolean,
+    isShort: Boolean,
+    isBook: Boolean,
     canReplay: Boolean,
     onShare: (() -> Unit)?,
     onReplay: () -> Unit,
@@ -109,7 +128,7 @@ internal fun RecapBottomBar(
     Row(
         horizontalArrangement = Arrangement.spacedBy(
             KatariTheme.spacing.m,
-            if (isLastPage) Alignment.CenterHorizontally else Alignment.End,
+            if (isLastPage && !isShort && !isBook) Alignment.CenterHorizontally else Alignment.End,
         ),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -118,7 +137,7 @@ internal fun RecapBottomBar(
             .padding(horizontal = KatariTheme.spacing.s),
     ) {
         if (isLastPage) {
-            if (onShare != null) {
+            if (onShare != null && !isShort) {
                 Button(
                     label = stringResource(MR.strings.action_share),
                     onClick = onShare,
@@ -126,13 +145,25 @@ internal fun RecapBottomBar(
                 )
             }
             if (canReplay) {
-                Button(
-                    label = stringResource(MR.strings.action_watch_again),
-                    onClick = onReplay,
-                    style = ButtonStyle.Tonal,
-                )
+                if (isShort) {
+                    IconButton(
+                        icon = MaterialSymbols.Rounded.RestartAlt,
+                        contentDescription = stringResource(MR.strings.action_watch_again),
+                        onClick = onReplay,
+                    )
+                } else {
+                    // Its fill is a step from the page's colour, which on a book's right page is the shade.
+                    StoryTheme(if (isBook) palette.copy(background = palette.shade) else palette) {
+                        Button(
+                            label = stringResource(MR.strings.action_watch_again),
+                            onClick = onReplay,
+                            style = ButtonStyle.Tonal,
+                        )
+                    }
+                }
             }
-        } else if (onShare != null) {
+        }
+        if (onShare != null && (isShort || !isLastPage)) {
             IconButton(
                 icon = MaterialSymbols.Rounded.Share,
                 contentDescription = stringResource(MR.strings.action_share),

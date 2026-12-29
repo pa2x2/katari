@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +19,9 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.SchematicPart
+import app.katari.presentation.kit.content.StoryLetterRole
+import app.katari.presentation.kit.content.StoryLetters
+import app.katari.presentation.kit.content.StoryWords
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.schematic
 import app.katari.presentation.kit.list.RowGroup
@@ -152,34 +156,88 @@ internal val SurfaceStories = listOf(
                 Box(Modifier.backgroundHalo()) { IconButton(MaterialSymbols.Rounded.KeyboardArrowDown, "Show all", {}) }
             }
         }
-        Specimen("schematic: every part") {
-            SideBySide {
-                SchematicPart.entries.forEach { part ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(KatariTheme.sizes.artworkLarge).schematic(part))
-                        Text(part.name, role = TextRole.Caption)
-                    }
+        Specimen("schematic: every part, on the part it lies on") {
+            Column(
+                Modifier.schematic(SchematicPart.Backdrop).padding(KatariTheme.spacing.s),
+                Arrangement.spacedBy(KatariTheme.spacing.s),
+            ) {
+                SchematicLine(SchematicPart.Accent)
+                Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                    repeat(3) { SampleSchematicItem() }
                 }
+                SchematicLine(SchematicPart.Line)
+                Box(Modifier.schematic(SchematicPart.Panel).padding(KatariTheme.spacing.s)) { SampleSchematicItem() }
             }
         }
     },
-    specimens("story-theme", "StoryTheme, a recap's own colours", "StoryTheme") {
-        listOf(STORY_RED, STORY_GREEN, STORY_BLUE).forEach { seed ->
-            Specimen("From the colour ${seed.toUInt().toString(16)}") {
-                StoryTheme(StoryPalette.fromSeed(seed), page = true) {
-                    Column(
-                        Modifier.fillMaxWidth().background(SurfaceContainer.Background).padding(KatariTheme.spacing.l),
-                    ) {
-                        Text("128 chapters", role = TextRole.ScreenTitle)
-                        Text("Read in December", role = TextRole.Supporting, tone = ContentTone.Secondary)
-                        Button("Next", {})
-                    }
-                }
+    specimens(
+        "story-theme",
+        "StoryTheme, a recap's own colours and letters",
+        "StoryTheme",
+        "StoryLetters",
+        "StoryWords",
+    ) {
+        listOf(STORY_RED to true, STORY_GREEN to false, STORY_BLUE to true).forEach { (seed, deep) ->
+            StoryPage("From the colour ${seed.toUInt().toString(16)}, ${if (deep) "deep" else "pale"}", seed, deep) {
+                Text("128 chapters", role = TextRole.ScreenTitle)
+                Text("Read in December", role = TextRole.Supporting, tone = ContentTone.Secondary)
+                Button("Next", {})
+            }
+        }
+        StoryPage("StoryLetters, each role", STORY_BLUE, deep = true) {
+            StoryLetterRole.entries.filterNot { it in STORY_BOX_ROLES }.forEach { StoryLetters("In 2026", it) }
+        }
+        StoryPage("StoryLetters fitting: a long figure, long names, Japanese", STORY_GREEN, deep = false) {
+            StoryLetters("1,204,512", StoryLetterRole.Hero)
+            StoryLetters(STORY_LONG_NAME, StoryLetterRole.Title)
+            StoryLetters("ジーキル博士とハイド氏の怪事件 2", StoryLetterRole.Title)
+            listOf("Sintel", STORY_LONG_NAME).forEach { name ->
+                StoryLetters(
+                    name,
+                    StoryLetterRole.Boxed,
+                    Modifier.height(KatariTheme.sizes.artworkLarge).fillMaxWidth(),
+                )
+            }
+        }
+        StoryPage("StoryWords: usual shares, long names", STORY_RED, deep = false) {
+            Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xl)) {
+                StoryWords(listOf("Mystery", "Romance", "Gothic"), listOf(0.71f, 0.51f, 0.33f))
+                StoryWords(listOf("Psychological", "Female Protagonist"), listOf(0.96f, 0.88f))
             }
         }
     },
 )
 
+@Composable
+private fun SampleSchematicItem() {
+    Column(
+        Modifier.schematic(SchematicPart.Block).padding(KatariTheme.spacing.xs),
+        Arrangement.spacedBy(KatariTheme.spacing.xs),
+    ) {
+        Box(Modifier.size(KatariTheme.sizes.artworkLarge).schematic(SchematicPart.BlockArt))
+        SchematicLine(SchematicPart.BlockLine)
+    }
+}
+
+@Composable
+private fun SchematicLine(part: SchematicPart) {
+    Box(Modifier.size(KatariTheme.sizes.artworkLarge, KatariTheme.spacing.xs).schematic(part))
+}
+
+@Composable
+private fun StoryPage(title: String, seed: Int, deep: Boolean, content: @Composable () -> Unit) {
+    Specimen(title) {
+        StoryTheme(StoryPalette.fromSeed(seed, deep), page = true) {
+            Column(Modifier.fillMaxWidth().background(SurfaceContainer.Background).padding(KatariTheme.spacing.l)) {
+                content()
+            }
+        }
+    }
+}
+
+private val STORY_BOX_ROLES = setOf(StoryLetterRole.Backdrop, StoryLetterRole.Boxed)
+private const val STORY_LONG_NAME =
+    "The Life and Strange Surprizing Adventures of Robinson Crusoe, of York, Mariner"
 private const val LONG_TEXT =
     "An elf who outlived her party sets out again on the road they once took, to learn what the ten years with them " +
         "meant to her, and picks up an apprentice who walks faster than she remembers people doing."

@@ -53,6 +53,7 @@ internal class BookDocumentReaderSettingsProvider(
                     encoded
             }
         }),
+        suggest = { suggestions, _ -> suggestedReadingMode(suggestions) },
     )
 
     override val pageLayoutSetting = ViewerSettingDefinition(
@@ -69,7 +70,7 @@ internal class BookDocumentReaderSettingsProvider(
     override val tapZonesSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.TAP_ZONES_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
-        processorDefault = 0,
+        processorDefault = preferences.tapZones.defaultValue(),
         profilePreference = preferences.tapZones,
         codec = ViewerSettingCodecs.Int,
         validate = { it in 0..5 },

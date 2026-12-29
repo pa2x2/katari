@@ -2,7 +2,7 @@ package app.katari.upgrade.migrations
 
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import eu.kanade.domain.source.service.LegacySourceDisplayModesConversion
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.serialization.json.Json
@@ -15,11 +15,12 @@ import tachiyomi.domain.library.service.LibraryPreferences
  * library's. A cover size stored as `Auto` is stored again as the Medium it now reads as.
  */
 class CoverLayoutMigration : Migration {
-    override val version: Float = 93f
+    override val name = "cover_layout"
+    override val version = 93
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileDatabase = migrationContext.profileDatabase
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileDatabase = graph.profileDatabase
         val profileIds = profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
@@ -28,8 +29,6 @@ class CoverLayoutMigration : Migration {
             LegacySourceDisplayModesConversion.convert(store)
             seedBrowseCoverSize(store)
         }
-
-        return@withIOContext true
     }
 
     private fun seedBrowseCoverSize(store: PreferenceStore) {

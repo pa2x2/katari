@@ -25,6 +25,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
+import app.katari.entry.interactions.anime.state.lastPartMs
 import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
@@ -32,6 +33,7 @@ import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.presentation.kit.focus.ViewerBarsTabStop
 import app.katari.presentation.kit.focus.rememberViewerBarsFocus
 import app.katari.presentation.kit.focus.viewerBars
+import app.katari.presentation.kit.shortcut.KeyboardShortcutScope
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
@@ -161,8 +163,11 @@ internal fun VideoPlayerWatchScreen(
             viewModel.playPreviousEpisode()
         }
     }
-    val leaveForNextEpisode = { finished: Boolean ->
+    val leaveForNextEpisode = { atCredits: Boolean ->
         if (current.canPlayNext) {
+            val finished = atCredits || with(ui.playbackSnapshot) {
+                durationMs > 0L && positionMs >= lastPartMs(durationMs)
+            }
             temporarySpeedBoostActive = false
             nextEpisode.leaveEpisodeEnd(ui.playbackSnapshot.playbackEnded)
             ui.controlsVisible = !visit.controlsLocked
@@ -293,6 +298,13 @@ internal fun VideoPlayerWatchScreen(
         currentPlayer.seekTo(positionMs)
     }
     val skipCountdown = markerSkip.countdownFor(markerSkipMode, skipOffer)
+    // A marker's first seconds, or its countdown, show the button by itself; after that it comes and goes with the
+    // controls, Unlock included, as the lock guards against stray touches, not against skipping.
+    val skipShown = skipOffer != null &&
+        !ui.startupOverlayVisible &&
+        !endScreenVisible &&
+        !hidePlayerChrome &&
+        (skipOffer.prominent || skipCountdown != null || ui.controlsVisible)
     val takeSkip = { offer: VideoPlayerSkipOffer, leavesEpisode: Boolean ->
         if (leavesEpisode) leaveForNextEpisode(true) else seekToPosition(offer.targetMs)
     }
@@ -627,23 +639,28 @@ internal fun VideoPlayerWatchScreen(
                     },
                 ),
             )
-        } else if (singleTitle != null) {
-            VideoPlayerSingleTitleEndScreen(
-                visible = endScreenVisible,
-                single = viewModel.singleTitle,
-                onWatchAgain = { togglePlayback(false) },
-                onDismiss = { nextEpisode.endScreenDismissed = true },
-                // On a table the bar is on the other half
-                topBarReach = ui.barReach?.top?.takeUnless { controlsPinned } ?: 0,
-                modifier = pictureArea,
-            )
         } else {
-            nextEpisode.EndScreen(
-                visible = endScreenVisible,
-                nextEpisodeName = current.childWindow.next?.name.orEmpty(),
-                autoPlayNext = autoPlayNext,
-                onPlayNext = onNextEpisode,
-            )
+            // The Undo of credits skipped by themselves has Enter first, while it shows over the end screen they led to
+            KeyboardShortcutScope(active = markerSkip.skipped == null) {
+                if (singleTitle != null) {
+                    VideoPlayerSingleTitleEndScreen(
+                        visible = endScreenVisible,
+                        single = viewModel.singleTitle,
+                        onWatchAgain = { togglePlayback(false) },
+                        onDismiss = { nextEpisode.endScreenDismissed = true },
+                        // On a table the bar is on the other half
+                        topBarReach = ui.barReach?.top?.takeUnless { controlsPinned } ?: 0,
+                        modifier = pictureArea,
+                    )
+                } else {
+                    nextEpisode.EndScreen(
+                        visible = endScreenVisible,
+                        nextEpisodeName = current.childWindow.next?.name.orEmpty(),
+                        autoPlayNext = autoPlayNext,
+                        onPlayNext = onNextEpisode,
+                    )
+                }
+            }
         }
 
         VideoPlayerControlsLayer(
@@ -662,47 +679,55 @@ internal fun VideoPlayerWatchScreen(
             markers = markers,
             chapters = chapters,
             skipOffer = skipOffer,
+            skipShown = skipShown,
             skipCountdown = skipCountdown,
             onSkip = skip,
             tools = tools,
             bars = bars,
         )
 
-        VideoPlayerStatusOverlays(
-            current = current,
-            ui = ui,
-            host = host,
-            viewModel = viewModel,
-            actions = actions,
-            engine = engine,
-            heldPlaybackSpeed = heldPlaybackSpeed,
-            isInPictureInPictureMode = isInPictureInPictureMode,
-            endScreenVisible = endScreenVisible,
-            seekStepSeconds = seekStepSeconds,
-            markerSkip = markerSkip,
-            onSeek = seekToPosition,
-            positionMs = { currentPlayer.currentPositionMs },
-        )
-
-        val progressOffer by viewModel.progressOffers.offer.collectAsState()
-        progressOffer?.takeIf { !isInPictureInPictureMode && !inOwnWindow }?.let { offer ->
-            ProgressOfferNote(
-                deviceName = offer.deviceName,
-                place = formatPlaybackTimestamp(offer.positionMs).let { time ->
-                    if (current.listsEpisodes) {
-                        stringResource(MR.strings.list_pair, offer.episodeName, time)
-                    } else {
-                        time
-                    }
-                },
-                onGoThere = { viewModel.goToProgressOffer()?.let(seekToPosition) },
-                onDismiss = viewModel.progressOffers::dismiss,
-                // At the top, clear of the controls and subtitles at the bottom
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .safeDrawingPadding()
-                    .padding(KatariTheme.spacing.l),
+        // A notice that comes up just as the viewer goes to skip doesn't take Enter from the button. A failed episode
+        // change does, as the episode is paused for it.
+        val skipKeepsEnter = skipShown &&
+            !inputTarget.panelOpen &&
+            current.episodeChange !is VideoPlayerViewModel.EpisodeChange.Failed
+        KeyboardShortcutScope(active = !skipKeepsEnter) {
+            VideoPlayerStatusOverlays(
+                current = current,
+                ui = ui,
+                host = host,
+                viewModel = viewModel,
+                actions = actions,
+                engine = engine,
+                heldPlaybackSpeed = heldPlaybackSpeed,
+                isInPictureInPictureMode = isInPictureInPictureMode,
+                endScreenVisible = endScreenVisible,
+                seekStepSeconds = seekStepSeconds,
+                markerSkip = markerSkip,
+                onSeek = seekToPosition,
+                positionMs = { currentPlayer.currentPositionMs },
             )
+
+            val progressOffer by viewModel.progressOffers.offer.collectAsState()
+            progressOffer?.takeIf { !isInPictureInPictureMode && !inOwnWindow }?.let { offer ->
+                ProgressOfferNote(
+                    deviceName = offer.deviceName,
+                    place = formatPlaybackTimestamp(offer.positionMs).let { time ->
+                        if (current.listsEpisodes) {
+                            stringResource(MR.strings.list_pair, offer.episodeName, time)
+                        } else {
+                            time
+                        }
+                    },
+                    onGoThere = { viewModel.goToProgressOffer()?.let(seekToPosition) },
+                    onDismiss = viewModel.progressOffers::dismiss,
+                    // At the top, clear of the controls and subtitles at the bottom
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .safeDrawingPadding()
+                        .padding(KatariTheme.spacing.l),
+                )
+            }
         }
 
         // After the messages, so Tab goes to theirs first

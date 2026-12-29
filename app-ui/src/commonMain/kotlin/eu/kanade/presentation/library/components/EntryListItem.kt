@@ -45,6 +45,7 @@ fun EntryListItem(
                     .fillMaxSize()
                     .alpha(coverAlpha),
                 data = coverData,
+                title = title,
                 frame = CoverFrame.Thumbnail,
             )
         },
@@ -62,7 +63,7 @@ fun EntryListItem(
                 continueReadingContentDescription = continueReadingContentDescription,
                 large = false,
                 onCover = false,
-            )?.invoke(Modifier)
+            )?.content?.invoke(Modifier)
         },
     ) {
         Text(

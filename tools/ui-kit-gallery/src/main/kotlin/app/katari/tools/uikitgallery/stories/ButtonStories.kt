@@ -228,6 +228,27 @@ internal val ButtonStories = listOf(
                 FloatingControl { SampleDownload(DownloadIndicatorState.DOWNLOADING) }
             }
         }
+        Specimen("FloatingActionButton filled: barely begun, part way, nearly done, done, loading, folded") {
+            SideBySide {
+                listOf(0.02f, 0.4f, 0.96f, 1f).forEach {
+                    FloatingActionButton("Resume · Ch. 6", MaterialSymbols.RoundedFilled.PlayArrow, {}, progress = it)
+                }
+                FloatingActionButton(
+                    "Resume · Ch. 1123.5",
+                    MaterialSymbols.RoundedFilled.PlayArrow,
+                    {},
+                    loading = true,
+                    progress = 0.55f,
+                )
+                FloatingActionButton(
+                    "Resume",
+                    MaterialSymbols.RoundedFilled.PlayArrow,
+                    {},
+                    expanded = false,
+                    progress = 0.55f,
+                )
+            }
+        }
         Specimen("ResumeButton: no progress, a third, nearly done") {
             SideBySide {
                 ResumeButtonSize.entries.forEach { size ->

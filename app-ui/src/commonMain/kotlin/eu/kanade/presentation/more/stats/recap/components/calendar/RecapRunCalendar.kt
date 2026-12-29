@@ -16,12 +16,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -39,11 +36,8 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
-import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
-import eu.kanade.presentation.more.stats.recap.motion.RecapClock
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import kotlin.math.min
@@ -51,8 +45,8 @@ import java.time.format.TextStyle as DateTextStyle
 
 /**
  * The longest run on a calendar laid out by [recapRunCalendarLayout]. The run is a pill along each of its weeks that
- * fills day by day at step [order] of the page's entrance; once full, a light runs along it every few seconds. Other
- * active days are dots, and days outside the period are faint. It shrinks to fit the height it's given.
+ * fills day by day as the page enters. Other active days are dots, and days outside the period are faint. It shrinks to
+ * fit the height it's given.
  */
 @Composable
 internal fun RecapRunCalendar(
@@ -60,7 +54,6 @@ internal fun RecapRunCalendar(
     activeDates: Set<LocalDate>,
     periodStart: LocalDate,
     periodEnd: LocalDate,
-    order: Int,
     modifier: Modifier = Modifier,
 ) {
     val formats = rememberRecapFormats()
@@ -72,8 +65,7 @@ internal fun RecapRunCalendar(
         run = run,
         activeDates = activeDates,
         period = periodStart..periodEnd,
-        fill = rememberRecapEntrance(order, FILL_MILLIS, FastOutSlowInEasing),
-        clock = LocalRecapClock.current,
+        fill = rememberRecapEntrance(FILL_MILLIS, easing = FastOutSlowInEasing),
         palette = LocalRecapPalette.current,
         measurer = rememberTextMeasurer(),
         dayStyle = TextRole.ItemTitle.drawingStyle,
@@ -145,7 +137,7 @@ private fun MonthCalendar(
 
 @Composable
 private fun MonthLabel(text: String) {
-    Text(text = text.uppercase(), role = TextRole.Badge, tone = ContentTone.Primary)
+    Text(text = text, role = TextRole.Caption, tone = ContentTone.Primary)
 }
 
 @Composable
@@ -191,7 +183,6 @@ private class RunMarks(
     val activeDates: Set<LocalDate>,
     val period: ClosedRange<LocalDate>,
     val fill: State<Float>,
-    val clock: RecapClock,
     val palette: StoryPalette,
     private val measurer: TextMeasurer,
     private val dayStyle: TextStyle,
@@ -258,26 +249,7 @@ private class RunMarks(
             bottom = size.height,
             cornerRadius = CornerRadius(size.height / 2f),
         )
-        val path = Path().apply { addRoundRect(pill) }
-        drawPath(path, palette.ink)
-        if (fill.value < 1f) return
-        val sweep = (clock.storyMillis % GLINT_PERIOD_MILLIS) / GLINT_SWEEP_MILLIS.toFloat()
-        if (sweep >= 1f) return
-        // The light travels the whole run, so it crosses one week after another.
-        val glintDay = -GLINT_DAYS + (runDays + 2 * GLINT_DAYS) * sweep
-        val x = (column + glintDay - firstDay) * cell
-        val width = GLINT_DAYS * cell
-        clipPath(path) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, palette.glint, Color.Transparent),
-                    startX = x - width,
-                    endX = x + width,
-                ),
-                topLeft = Offset(x - width, 0f),
-                size = Size(width * 2, size.height),
-            )
-        }
+        drawPath(Path().apply { addRoundRect(pill) }, palette.ink)
     }
 }
 
@@ -304,9 +276,6 @@ private fun ShrinkToFit(modifier: Modifier = Modifier, content: @Composable () -
 
 private const val DAYS_IN_WEEK = 7
 private const val FILL_MILLIS = 1_500
-private const val GLINT_PERIOD_MILLIS = 3_200L
-private const val GLINT_SWEEP_MILLIS = 1_800L
-private const val GLINT_DAYS = 1.4f
 
 /** Month calendars set their day numbers smaller than a calendar of weeks, so two months fit side by side. */
 private const val MONTH_NUMBER_SCALE = 10f / 14f

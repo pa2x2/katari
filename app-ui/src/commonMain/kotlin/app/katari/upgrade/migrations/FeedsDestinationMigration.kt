@@ -4,7 +4,7 @@ import app.katari.core.common.CustomPreferences
 import app.katari.core.common.HomeScreenTabs
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.serialization.json.Json
 import tachiyomi.core.common.util.lang.withIOContext
@@ -15,15 +15,16 @@ import tachiyomi.core.common.util.lang.withIOContext
  * full. The "Enable feeds" switch it replaces is dropped.
  */
 class FeedsDestinationMigration : Migration {
-    override val version: Float = 126f
+    override val name = "feeds_destination"
+    override val version = 126
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
         val json = Json { ignoreUnknownKeys = true }
-        val profileIds = migrationContext.profileDatabase.getProfiles(includeArchived = true).map { it.id }
+        val profileIds = graph.profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
         profileIds.forEach { profileId ->
-            val store = migrationContext.profileStore.profileStore(profileId)
+            val store = graph.profileStore.profileStore(profileId)
             val enableFeeds = store.getBoolean(ENABLE_FEEDS_KEY, true)
             val hadFeeds = enableFeeds.get() && SourcePreferences(store, json).savedFeeds.get().isNotEmpty()
             enableFeeds.delete()
@@ -39,8 +40,6 @@ class FeedsDestinationMigration : Migration {
                 )
             }
         }
-
-        return@withIOContext true
     }
 
     private companion object {

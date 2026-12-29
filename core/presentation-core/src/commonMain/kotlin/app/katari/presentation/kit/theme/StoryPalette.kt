@@ -2,88 +2,137 @@ package app.katari.presentation.kit.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.hct.Hct
 
 /**
- * The colours of a shared story page, such as a statistics recap page, built from one seed colour: a cover's most
- * characteristic colour, or the theme's primary. Every role sits at a fixed tone, so text stays readable on the
- * background whatever the seed; only hue and colourfulness follow it. [StoryTheme] derives the kit colour roles from
- * it; drawing on the page reads the properties here.
+ * The colours of a shared story page, such as a statistics recap page, built from one seed colour: a cover's, or the
+ * theme's primary. A page is one flat colour, deep with light text or pale with dark text. Every role sits at a fixed
+ * tone, so text stays readable on the page whatever the seed; only hue and colourfulness follow it. [StoryTheme]
+ * derives the kit colour roles from it; drawing on the page reads the properties here.
  */
 @Immutable
 data class StoryPalette(
+    /** Whether the page is a deep colour with light text, rather than a pale one with dark text. */
+    val isDeep: Boolean,
     val background: Color,
-    /** Where the page's vertical gradient ends, at its foot. */
-    val backgroundEnd: Color,
+    /** A step from [background], for a part of the page set apart from it. */
+    val shade: Color,
     val ink: Color,
     val accent: Color,
     val muted: Color,
-    /** Faint marks on the background, such as empty calendar days and bar tracks. */
-    val faint: Color,
 ) {
     /** Accent marks that step back so a highlighted one beside them stands out. */
-    val accentMuted: Color get() = accent.copy(alpha = ACCENT_MUTED_ALPHA)
+    val accentMuted: Color = lerp(background, accent, ACCENT_MUTED)
 
-    /** Track behind progress drawn in [ink]. */
-    val inkTrack: Color get() = ink.copy(alpha = INK_TRACK_ALPHA)
+    /** Marks in [ink] that step back, such as the hours of a day that weren't among its busiest. */
+    val inkMuted: Color = lerp(shade, ink, INK_MUTED)
 
-    /** Marks for days outside the period a calendar covers. */
-    val inkFaint: Color get() = ink.copy(alpha = INK_FAINT_ALPHA)
+    /** Track behind progress drawn in [ink], and what a figure in [ink] is compared with. */
+    val inkTrack: Color = lerp(background, ink, INK_TRACK)
+
+    /** Faint marks on the background, such as hours not reached yet and days outside a calendar's period. */
+    val inkFaint: Color = lerp(background, ink, INK_FAINT)
 
     /** Labels for days outside the period a calendar covers. */
-    val mutedFaint: Color get() = muted.copy(alpha = MUTED_FAINT_ALPHA)
+    val mutedFaint: Color = lerp(background, muted, MUTED_FAINT)
 
-    /** The light that runs along a finished bar to draw the eye to it. */
-    val glint: Color get() = GLINT
+    /** This page's colours for a part of it filled with [accent]. */
+    val onAccent: StoryPalette get() = part(accent)
 
-    /** Colours of the parts of a split bar, in order, repeating after the last. */
-    val series: List<Color> get() = listOf(
-        accent,
-        ink.copy(alpha = SERIES_INK_ALPHA),
-        muted.copy(alpha = SERIES_MUTED_ALPHA),
-    )
+    /** This page's colours for a part of it filled with [ink]. */
+    val onInk: StoryPalette get() = part(ink)
 
-    /** A soft glow of [color] drifting over the backdrop, at [strength] from invisible at 0 to solid at 1. */
-    fun glow(color: Color, strength: Float): Color = color.copy(alpha = strength.coerceIn(0f, 1f))
+    private fun part(fill: Color) =
+        StoryPalette(
+            !isDeep,
+            background = fill,
+            shade = fill,
+            ink = background,
+            accent = background,
+            muted = background,
+        )
 
     companion object {
-        /** The palette of the app theme's primary colour, for pages without a seed and what points to a story. */
-        val App: StoryPalette
+        /** The app theme's primary colour, for a story without a cover to take one from. */
+        val appSeed: Int
             @Composable
-            get() {
-                val primary = KatariTheme.colors.primary
-                return remember(primary) { fromSeed(primary.toArgb()) }
-            }
+            get() = KatariTheme.colors.primary.toArgb()
 
-        fun fromSeed(seedArgb: Int): StoryPalette {
+        /** @param hueShift how far round the colour circle, in degrees, the page steps from its seed. */
+        fun fromSeed(seedArgb: Int, deep: Boolean, hueShift: Double = 0.0): StoryPalette {
             val seed = Hct.fromInt(seedArgb)
-            val hue = seed.hue
-            val chroma = seed.chroma.coerceIn(MIN_CHROMA, MAX_CHROMA)
-            fun tone(hueShift: Double, chroma: Double, tone: Double) =
-                Color(Hct.from((hue + hueShift + 360.0) % 360.0, chroma, tone).toInt())
-            return StoryPalette(
-                background = tone(0.0, chroma * 0.8, 12.0),
-                backgroundEnd = tone(18.0, chroma, 26.0),
-                ink = tone(0.0, 8.0, 96.0),
-                accent = tone(8.0, maxOf(chroma, ACCENT_CHROMA), 80.0),
-                muted = tone(0.0, 14.0, 78.0),
-                faint = tone(0.0, chroma * 0.6, 32.0),
-            )
+            val hue = (seed.hue + hueShift + 360.0) % 360.0
+            val chroma = (seed.chroma * CHROMA_BOOST).coerceIn(MIN_CHROMA, MAX_CHROMA)
+            fun tone(chroma: Double, tone: Double) = Color(Hct.from(hue, chroma, tone).toInt())
+
+            return if (deep) {
+                // Red and orange turn brown when they're as dark as the other hues.
+                val ground = if (hue in WARM_HUES) WARM_GROUND_TONE else GROUND_TONE
+                StoryPalette(
+                    isDeep = true,
+                    background = tone(chroma, ground),
+                    shade = tone(chroma, ground + SHADE_STEP),
+                    ink = tone(8.0, 97.0),
+                    accent = tone(maxOf(chroma, ACCENT_CHROMA), 82.0),
+                    muted = tone(16.0, 87.0),
+                )
+            } else {
+                val pale = chroma.coerceAtMost(PALE_CHROMA)
+                StoryPalette(
+                    isDeep = false,
+                    background = tone(pale, 84.0),
+                    shade = tone(pale, 77.0),
+                    ink = tone(chroma.coerceAtMost(PALE_TEXT_CHROMA), 13.0),
+                    accent = tone(chroma, 38.0),
+                    muted = tone(chroma.coerceAtMost(PALE_TEXT_CHROMA), 30.0),
+                )
+            }
         }
 
-        private const val MIN_CHROMA = 18.0
-        private const val MAX_CHROMA = 52.0
-        private const val ACCENT_CHROMA = 48.0
+        private const val CHROMA_BOOST = 1.3
+        private const val MIN_CHROMA = 26.0
+        private const val MAX_CHROMA = 64.0
+        private const val ACCENT_CHROMA = 44.0
+        private const val PALE_CHROMA = 40.0
+        private const val PALE_TEXT_CHROMA = 30.0
+        private const val GROUND_TONE = 36.0
+        private const val WARM_GROUND_TONE = 40.0
+        private const val SHADE_STEP = 7.0
+        private val WARM_HUES = 10.0..60.0
     }
 }
 
-private const val ACCENT_MUTED_ALPHA = 0.45f
-private const val INK_TRACK_ALPHA = 0.3f
-private const val INK_FAINT_ALPHA = 0.22f
-private const val MUTED_FAINT_ALPHA = 0.35f
-private const val SERIES_INK_ALPHA = 0.75f
-private const val SERIES_MUTED_ALPHA = 0.5f
-private val GLINT = Color.White.copy(alpha = 0.7f)
+private const val ACCENT_MUTED = 0.45f
+private const val INK_MUTED = 0.48f
+private const val INK_TRACK = 0.3f
+private const val INK_FAINT = 0.16f
+private const val MUTED_FAINT = 0.35f
+
+/** The colours of the closed books a story page piles up, whose covers are their only colour of their own. */
+object StoryBookColors {
+    /** Text on a book's cover colour. */
+    val text: Color = Color.White
+
+    /** The light along the top edge of a book lying down. */
+    val topEdge: Color = Color.White.copy(alpha = 0.25f)
+
+    /** The dark along its bottom edge. */
+    val bottomEdge: Color = Color.Black.copy(alpha = 0.2f)
+
+    /** The shadow a book casts on the one below it. */
+    val shadow: Color = Color.Black.copy(alpha = 0.3f)
+
+    /**
+     * The colour of a closed book whose cover's is [argb]: no lighter than white text on it can stand, and no darker
+     * than its edges still show on.
+     */
+    fun cover(argb: Int): Color {
+        val hct = Hct.fromInt(argb)
+        return Color(Hct.from(hct.hue, hct.chroma, hct.tone.coerceIn(COVER_TONES)).toInt())
+    }
+
+    private val COVER_TONES = 18.0..46.0
+}

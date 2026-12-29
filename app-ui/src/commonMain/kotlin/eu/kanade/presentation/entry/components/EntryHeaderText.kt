@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.LeadTitle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -51,12 +52,14 @@ internal fun EntryHeaderText(
     onSourceClick: () -> Unit,
     onOtherNamesClick: () -> Unit,
     onSearch: (String) -> Unit,
+    /** Whether the title is too long to be shown whole here. */
+    onTitleCut: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     titleCount: Int = 1,
     onTitlesClick: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
-        EntryTitle(entry.displayTitle, onSearch)
+        EntryTitle(entry.displayTitle, onSearch, onTitleCut)
         if (entry.otherNames.isNotEmpty()) {
             OtherNamesLink(names = entry.otherNames, onClick = onOtherNamesClick)
         }
@@ -82,12 +85,12 @@ internal fun EntryHeaderText(
 
 /** The title: a tap searches every source for it, press and hold copies it, and a right-click offers both. */
 @Composable
-private fun EntryTitle(title: String, onSearch: (String) -> Unit) {
+private fun EntryTitle(title: String, onSearch: (String) -> Unit, onCut: (Boolean) -> Unit) {
     if (title.isBlank()) {
-        Text(text = stringResource(MR.strings.unknown_title), role = TextRole.DetailTitle)
+        LeadTitle(stringResource(MR.strings.unknown_title))
     } else {
         SearchedName(title, onSearch) { modifier ->
-            Text(text = title, role = TextRole.DetailTitle, modifier = modifier)
+            LeadTitle(title, modifier, onCut)
         }
     }
 }

@@ -29,7 +29,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 
 /** How large a [ResumeButton] is: [Small] on a cover with a title over it and in a list row, [Large] on a bare cover. */
-enum class ResumeButtonSize(internal val button: Dp, internal val icon: Dp) {
+enum class ResumeButtonSize(val button: Dp, internal val icon: Dp) {
     Small(28.dp, 16.dp),
     Large(36.dp, 22.dp),
 }

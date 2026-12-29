@@ -44,6 +44,11 @@ data class ReleaseVersion(
     }
 }
 
+/** [version] as the app shows it: a nightly's `3.17.0-nightly.20085` as "3.17.0 (20085)", any other unchanged. */
+fun shownVersion(version: String): String = NIGHTLY.replace(version, "$1 ($2)")
+
+private val NIGHTLY = Regex("""^(\d+\.\d+\.\d+)-nightly\.(\d+)$""")
+
 /** Numeric identifiers compare numerically and sort before alphanumeric ones, which compare as ASCII. */
 private fun compareIdentifiers(a: String, b: String): Int {
     val aNumeric = a.all(Char::isDigit)

@@ -225,4 +225,61 @@ class FeedPositionElsewhereTest {
                 viewModels.clear()
             }
         }
+
+    @Test
+    fun `a position a failed page kept from being reached is looked for at the next visit, unless the reader moved`() =
+        feedTest { viewModels ->
+            val feedStates = FakeFeedStateRepository()
+            val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+            val first = FeedItemRef(8L, EntryType.MANGA)
+            feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, first, index = 7)
+            var offline = true
+            val pagingSource = RecordingPagingSource(
+                pages = (0L..15L).associate { key ->
+                    (if (key == 0L) null else key) to
+                        pageResult((key * 3 + 1..key * 3 + 3).map(::manga), nextKey = key + 1)
+                },
+                beforeLoad = { key -> if (offline && key != null) throw RateLimitedException() },
+            )
+            val use = FeedUse(now = { testScheduler.currentTime })
+            val visits = FeedVisits()
+            val viewModel = viewModels.fakeFeedViewModel(
+                feedId = TEST_FEED_ID,
+                browseFeedService = browseFeedService,
+                workerDispatcher = Dispatchers.Main,
+                itemsById = (1L..48L).associateWith(::manga),
+                pagingSourceFactory = { pagingSource },
+                use = use,
+                visits = visits.current,
+            )
+            fun visitAgain() {
+                visits.left()
+                visits.arrived()
+                advanceUntilIdle()
+            }
+
+            try {
+                visits.arrived()
+                advanceUntilIdle()
+                viewModel.state.value.positionRequest shouldBe null
+
+                offline = false
+                visitAgain()
+                viewModel.state.value.positionRequest?.item shouldBe first
+                viewModel.positionShown(viewModel.state.value.positionRequest!!)
+
+                offline = true
+                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(30L, EntryType.MANGA), index = 29)
+                advanceUntilIdle()
+                use.used()
+                viewModel.saveAnchor(FeedItemRef(2L, EntryType.MANGA), scrollOffset = 0)
+                advanceUntilIdle()
+
+                offline = false
+                visitAgain()
+                viewModel.state.value.positionRequest shouldBe null
+            } finally {
+                viewModels.clear()
+            }
+        }
 }

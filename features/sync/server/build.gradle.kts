@@ -12,7 +12,7 @@ plugins {
 }
 
 // The server's own version, shown on its web page and released apart from the apps.
-version = "1.6.0"
+version = "1.6.1"
 
 application {
     applicationName = "katari-sync-server"
@@ -39,6 +39,7 @@ sqldelight {
         create("SyncServerDatabase") {
             packageName.set("app.katari.sync.server.storage.sqlite")
             dialect(libs.sqldelight.sqliteDialect338)
+            schemaOutputDirectory.set(project.file("./src/main/sqldelight"))
         }
     }
 }

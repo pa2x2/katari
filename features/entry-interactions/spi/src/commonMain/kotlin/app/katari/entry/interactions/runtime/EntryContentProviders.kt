@@ -75,7 +75,6 @@ enum class EntryPreviewLoadMode {
     FIRST_READING_CHILD,
 }
 
-@PlatformFacility
 interface EntryPreviewProcessor {
     val loadMode: EntryPreviewLoadMode
     val sourceRequirement: EntryPreviewSourceRequirement
@@ -93,7 +92,6 @@ interface EntryPreviewProcessor {
     fun release(handle: EntryPreviewHandle)
 }
 
-@PlatformFacility
 interface EntryPreviewConfigurationProvider {
     val settings: EntryPreviewSettings
     fun config(): EntryPreviewConfig

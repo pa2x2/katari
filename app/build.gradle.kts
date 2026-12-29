@@ -4,6 +4,7 @@ import app.katari.gradle.getCurrentTime
 import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
+import app.katari.gradle.isNightlyVersion
 import app.katari.gradle.licences.GenerateLibmpvLicencesTask
 import app.katari.gradle.platformparity.exposeAndroidPlatformApiLibraries
 import app.katari.gradle.releasedAbis
@@ -45,24 +46,16 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
+        // Releases replace it with the number of commits up to theirs (release.yml).
         versionCode = 132
-        versionName = "3.16.0"
+        versionName = "3.17.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }
 
     testBuildType = "foss"
 
-    if (System.getenv("KATARI_GITHUB_RELEASE").toBoolean()) {
-        signingConfigs {
-            named("debug") {
-                storeFile = file(System.getenv("storeFile"))
-                storePassword = System.getenv("storePassword")
-                keyAlias = System.getenv("keyAlias")
-                keyPassword = System.getenv("keyPassword")
-            }
-        }
-    } else if (keystorePropertiesFile.exists()) {
+    if (keystorePropertiesFile.exists()) {
         val keystoreProperties = FileInputStream(keystorePropertiesFile).use { Properties().apply { load(it) } }
 
         signingConfigs {
@@ -131,6 +124,10 @@ android {
     sourceSets {
         getByName("preview").res.directories.add("src/debug/res")
         getByName("benchmark").res.directories.add("src/debug/res")
+        if (isNightlyVersion(checkNotNull(defaultConfig.versionName))) {
+            // The nightly launcher icon, in place of the drawables of the same names in main
+            releasedBuildTypes.forEach { getByName(it).res.directories.add("src/nightly/res") }
+        }
     }
 
     splits {
@@ -398,7 +395,6 @@ dependencies {
     implementation(libs.bundles.voyager)
     implementation(libs.composeMaterialMotion)
     implementation(libs.composeWebview)
-    implementation(libs.composeGrid)
     implementation(libs.reorderable)
     implementation(libs.bundles.markdown)
     implementation(libs.materialKolor)

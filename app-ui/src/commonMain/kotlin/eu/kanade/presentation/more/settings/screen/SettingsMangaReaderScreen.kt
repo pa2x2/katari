@@ -12,6 +12,7 @@ import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.settings.titleRes
+import app.katari.entry.viewer.chrome.ui.tap.DISABLED_TAP_ZONES
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.asProfilePreference
@@ -285,7 +286,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     entries = MangaReaderSettings.TappingInvertMode.entries
                         .associateWith { stringResource(it.titleRes) },
                     title = stringResource(platformPresentation.invertPageZonesLabel),
-                    visible = navMode != 5,
+                    visible = navMode != DISABLED_TAP_ZONES,
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = imageScaleTypePref,
@@ -309,7 +310,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.pager.navigateToPan),
                     title = stringResource(MR.strings.pref_navigate_pan),
-                    visible = navMode != 5,
+                    visible = navMode != DISABLED_TAP_ZONES,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = dualPageSplitPref,
@@ -377,7 +378,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     entries = MangaReaderSettings.TappingInvertMode.entries
                         .associateWith { stringResource(it.titleRes) },
                     title = stringResource(platformPresentation.invertPageZonesLabel),
-                    visible = navMode != 5,
+                    visible = navMode != DISABLED_TAP_ZONES,
                 ),
                 Preference.PreferenceItem.SliderPreference(
                     preference = webtoonSidePaddingPref,

@@ -1,5 +1,19 @@
 # SDK Changelog
 
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Improved
+
+### Removed
+
+### Performance
+
+### Fixed
+
 ## [5.3.1] - 2026-12-26
 
 ### Changed
@@ -208,6 +222,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[Unreleased]: https://github.com/pa2x2/katari/compare/sdk-5.3.1...HEAD
 [5.3.1]: https://github.com/pa2x2/katari/tree/sdk-5.3.1
 [5.3.0]: https://github.com/pa2x2/katari/tree/sdk-5.3.0
 [5.2.0]: https://github.com/pa2x2/katari/tree/sdk-5.2.0

@@ -18,5 +18,5 @@ object DatabaseDriverBindings {
         directories: DesktopDirectories,
         databaseRepository: DatabaseRepositoryImpl,
         temporarySchema: TemporarySchema,
-    ): SqlDriver = createSqlDriver(directories.data.resolve("katari.db").toFile(), databaseRepository, temporarySchema)
+    ): SqlDriver = createSqlDriver(directories.database.toFile(), databaseRepository, temporarySchema)
 }

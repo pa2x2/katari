@@ -56,8 +56,8 @@ import app.katari.presentation.kit.navigation.FloatingDockHost
 import app.katari.presentation.kit.navigation.FloatingDockItem
 import app.katari.presentation.kit.navigation.FloatingToolbar
 import app.katari.presentation.kit.navigation.IndexRail
+import app.katari.presentation.kit.navigation.LazyTabRow
 import app.katari.presentation.kit.navigation.PageDots
-import app.katari.presentation.kit.navigation.PillTabRow
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.navigation.SearchAppBar
@@ -138,7 +138,7 @@ internal val NavigationStories = listOf(
             }
         }
     },
-    specimens("tabs", "Tabs and dots", "TabRow", "PillTabRow", "Tab", "PageDots", "IndexRail") {
+    specimens("tabs", "Tabs and dots", "TabRow", "LazyTabRow", "Tab", "PageDots", "IndexRail") {
         Specimen("TabRow, fitting and scrolling", bleeds = true) {
             TabRow { listOf("Sources", "Extensions", "Migrate").forEach { Tab(it, it == "Sources", {}) } }
             TabRow {
@@ -151,9 +151,9 @@ internal val NavigationStories = listOf(
                 }
             }
         }
-        Specimen("PillTabRow with counts", bleeds = true) {
+        Specimen("LazyTabRow with counts", bleeds = true) {
             val categories = listOf("Reading", "Plan to read", "On hold", "Completed", "Dropped")
-            PillTabRow(categories.size, 1) { Tab(categories[it], it == 1, {}, count = (it + 1) * 17) }
+            LazyTabRow(categories.size, 1) { Tab(categories[it], it == 1, {}, count = (it + 1) * 17) }
         }
         listOf(3, 6).forEach { Specimen("PageDots, $it") { PageDots(it, 1, "Page 2 of $it") } }
         Specimen("IndexRail") {
@@ -193,7 +193,7 @@ internal val NavigationStories = listOf(
         "A home tab with the dock",
         "FloatingDockHost",
         "Scaffold",
-        "PillTabRow",
+        "LazyTabRow",
         "CoverGrid",
         "coverGridCells",
     ) {

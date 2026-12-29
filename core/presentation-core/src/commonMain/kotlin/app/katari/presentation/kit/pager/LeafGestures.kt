@@ -11,6 +11,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Velocity
+import app.katari.presentation.kit.gesture.isTakenAway
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 
@@ -48,6 +49,7 @@ private suspend fun AwaitPointerEventScope.holdCorner(
     try {
         while (true) {
             val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return
+            if (change.isTakenAway()) return
             change.consume()
             if (!change.pressed) {
                 val held = drag
@@ -77,7 +79,8 @@ private suspend fun AwaitPointerEventScope.holdCorner(
 
 /**
  * A drag the pages leave alone holds a leaf and turns it; one a page takes, such as a zoomed page panning or text being
- * selected, stays the page's, and one that goes only up or down turns nothing. A second finger lets the leaf fall back.
+ * selected, stays the page's, and one that goes only up or down turns nothing. A second finger lets the leaf fall back,
+ * and so does the system taking the drag over, as Android's Back swipe does.
  */
 internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: CoroutineScope) {
     awaitEachGesture {
@@ -90,7 +93,7 @@ internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: Co
             while (true) {
                 val event = awaitPointerEvent()
                 val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-                if (event.changes.count { it.pressed } > 1) return@awaitEachGesture
+                if (event.changes.count { it.pressed } > 1 || change.isTakenAway()) return@awaitEachGesture
                 if (!change.pressed) {
                     drag?.let { state.release(it, velocity.calculateVelocity(), cancelled = false) }
                     drag = null

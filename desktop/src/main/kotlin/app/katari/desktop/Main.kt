@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.application
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.data.database.isFromNewerVersion
 import app.katari.desktop.application.AppRelaunch
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.installation.systemAppInstallation
@@ -30,6 +31,7 @@ import app.katari.desktop.security.signin.systemSignInCheck
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.systemDesktopDirectories
 import app.katari.desktop.update.DesktopAppUpdatePrompt
+import app.katari.desktop.update.NewerLibraryWindow
 import app.katari.desktop.window.KatariWindow
 import app.katari.desktop.window.WindowThreadFreezes
 import app.katari.telemetry.TelemetryHost
@@ -58,9 +60,15 @@ fun main(arguments: Array<String>) {
         val launch = LaunchArguments.read(arguments.asList(), workingDirectory = Path.of("").toAbsolutePath())
         val instance = claimInstance(systemSingleInstance(operatingSystem, directories), launch)
         createGraph(directories).also { graph ->
-            startApp(graph, instance, launch)
-            // Before a restart's launch, which would otherwise hand its request to this ending process
-            instance.stopAnswering()
+            if (isFromNewerVersion(directories.database.toFile())) {
+                // So the newer version opens while this one still shows the way to it
+                instance.release()
+                startNewerLibrary(graph)
+            } else {
+                startApp(graph, instance, launch)
+                // Before a restart's launch, which would otherwise hand its request to this ending process
+                instance.stopAnswering()
+            }
         }
     } else {
         // Claims nothing: the instance that crashed may not have ended when the crash screen opens, and a restart from
@@ -149,6 +157,13 @@ private fun startCrashReport(graph: DesktopGraph, report: Path) {
     // The debug info lists the extensions that misbehave, which loads them once logs are dumped
     graph.prepareExtensionHost()
     runWindow(graph) { CrashReportWindow(graph, report) }
+}
+
+/** The library is one a newer version of the app has changed: the window only says so, and nothing opens it. */
+private fun startNewerLibrary(graph: DesktopGraph) {
+    AppProcessStart.installLogging(graph)
+    graph.displayBackend.start()
+    runWindow(graph) { NewerLibraryWindow(graph) }
 }
 
 /** Shows [window] until it closes or the app is asked to restart. */

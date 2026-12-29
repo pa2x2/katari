@@ -8,6 +8,7 @@ import app.katari.entry.interactions.book.document.reader.transition.isSeamlessW
 import app.katari.entry.interactions.book.document.reader.transition.rendersCompactHiddenBoundary
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.interactions.viewer.ShownEntryChildTransitions
 import tachiyomi.domain.entry.model.EntryChapter
 
 /** Natural document sections bound measurement without inventing page breaks between arbitrary blocks. */
@@ -44,15 +45,17 @@ internal fun BookDocumentViewerDataset<EntryChapter>.paginationWindow(
 /**
  * Pagination input for the paged viewer. A resolved boundary must not spend a page between the
  * two chapters: hidden mode renders pure spacing once a contiguous destination is prepared, and
- * when-needed mode joins contiguous chapters seamlessly. Boundaries that still need the reader's
- * attention - terminal, failed, preparing, unrequested or gapped destinations - keep their page,
- * because settling on it is what requests the destination chapter. A [singleTitle] opens on its first page, as it never
- * has a chapter before that to tell of.
+ * when-needed mode joins contiguous chapters seamlessly unless the boundary is among
+ * [shownTransitions]. Boundaries that still need the reader's attention - terminal, failed,
+ * preparing, unrequested or gapped destinations - keep their page, because settling on it is what
+ * requests the destination chapter. A [singleTitle] opens on its first page, as it never has a
+ * chapter before that to tell of.
  */
 internal fun List<BookDocumentViewerItem<EntryChapter>>.withoutResolvedBoundaries(
     displayMode: ChapterTransitionMode,
     preparedChapterIds: Set<Long>,
     singleTitle: Boolean,
+    shownTransitions: ShownEntryChildTransitions<EntryChapter>,
     loadStateOf: (Long) -> BookDocumentChapterLoadState?,
 ): List<BookDocumentViewerItem<EntryChapter>> = filterNot { item ->
     if (item !is BookDocumentViewerItem.Transition) return@filterNot false
@@ -62,5 +65,11 @@ internal fun List<BookDocumentViewerItem<EntryChapter>>.withoutResolvedBoundarie
     val loadState = loadStateOf(destination.id)
     val chapterGap = boundaryChapterGap(item.transition)
     rendersCompactHiddenBoundary(displayMode, item.transition, loadState, chapterGap) ||
-        isSeamlessWhenNeededBoundary(displayMode, item.transition, true, loadState)
+        isSeamlessWhenNeededBoundary(
+            displayMode,
+            item.transition,
+            isDestinationPrepared = true,
+            destinationLoadState = loadState,
+            wasShown = item.transition in shownTransitions,
+        )
 }

@@ -7,14 +7,23 @@ name: Release
 # can release any of them. Each release is a draft, to try it before anyone is offered it. Only admins may create tags,
 # so GitHub tags its commit when an admin publishes it. The sync server's draft carries no files: publishing it builds
 # its image (sync-server-image.yml).
+#
+# Started by hand with a hotfix's tag, it releases branch hotfix/<tag> the same way. The run still belongs to main, whose
+# copy of this file is used: the branch's own could leave out any check here, and the environments only accept main.
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      hotfix:
+        description: Tag of the hotfix to release from its hotfix/<tag> branch, such as v3.17.1. Empty releases main.
+        required: false
+        type: string
 
+# A push to main must not cancel a hotfix's run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.hotfix }}
   cancel-in-progress: true
 
 permissions:
@@ -29,9 +38,17 @@ jobs:
     permissions:
       # Only a token that can write sees draft releases.
       contents: write
+      # Reads whether a hotfix passed its checks.
+      actions: read
     outputs:
+      # What every job builds and every draft points to.
+      commit: ${{ steps.commit.outputs.sha }}
+      # How many commits lead to it, so it only grows. The builds write it into app/build.gradle.kts, where the desktop
+      # build reads it too.
+      version_code: ${{ steps.decide.outputs.version_code }}
       # Each app's tag is empty when it has nothing to release, which skips its jobs.
       tag: ${{ steps.decide.outputs.android_tag }}
+      version: ${{ steps.decide.outputs.android_version }}
       notes: ${{ steps.decide.outputs.android_notes }}
       desktop_tag: ${{ steps.decide.outputs.desktop_tag }}
       desktop_version: ${{ steps.decide.outputs.desktop_version }}
@@ -41,9 +58,55 @@ jobs:
       server_notes: ${{ steps.decide.outputs.server_notes }}
 
     steps:
+      - name: Find the commit to release
+        id: commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOTFIX: ${{ inputs.hotfix }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$HOTFIX" ]]; then
+            echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+
+          if [[ ! "$HOTFIX" =~ ^(v|desktop-v|sync-server-v)[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A hotfix is named after its tag, such as v3.17.1, desktop-v1.13.1 or sync-server-v1.6.1."
+            exit 1
+          fi
+          branch="hotfix/$HOTFIX"
+
+          # What the branch holds gets signed, so only admins may put it there.
+          rules="$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/hotfix%2F$HOTFIX" --jq '.[].type')"
+          for rule in creation update; do
+            if ! grep -qx "$rule" <<< "$rules"; then
+              echo "::error::No ruleset restricts the $rule of $branch, so anyone with write access could have put code there."
+              exit 1
+            fi
+          done
+
+          # Looked up by its exact name: git ls-remote would also find evil/refs/heads/hotfix/<tag>.
+          if ! sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha)"; then
+            echo "::error::There is no branch $branch."
+            exit 1
+          fi
+
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$sha&status=success" --jq .total_count)"
+          if (( passed == 0 )); then
+            echo "::error::Checks hasn't passed for $sha, the newest commit of $branch. Wait for it, or open a pull request from the branch to start it."
+            exit 1
+          fi
+
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # The full history counts the commits and has the tags of the releases.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ steps.commit.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Get each app's tag name and release notes
@@ -51,13 +114,28 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.commit.outputs.sha }}
+          HOTFIX: ${{ inputs.hotfix }}
         run: |
           set -euo pipefail
 
           # A draft has no tag until it is published. It counts as released once it is titled after its tag, which the
           # jobs that fill it do last, so a draft a failed or cancelled run left without all its files is filled again.
-          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq '.[] | select(.draft == false or .name == .tag_name) | .tag_name')"
+          # So is a hotfix's draft of an earlier commit, which had a bug when it was tried.
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -r --arg commit "$COMMIT" --arg hotfix "$HOTFIX" '
+            .[] | select(.draft == false or (.name == .tag_name and ($hotfix == "" or .target_commitish == $commit))) | .tag_name')"
+
+          # What a hotfix leaves alone: upcoming may already use the next migration, format version or protocol number for
+          # something else, and once released neither could change. The app's own records are the serializable classes of
+          # the sync client.
+          frozen_since() {
+            local client='features/sync/client/src/*Main/*'
+            git diff --no-renames --name-only "$1" HEAD -- \
+              '*.sqm' 'features/sync/protocol/src/*Main/*' 'features/sync/records/src/*Main/*'
+            comm -12 \
+              <(git diff --no-renames --name-only "$1" HEAD -- "$client" | sort) \
+              <(git grep -l @Serializable "$1" HEAD -- "$client" | sed 's/^[^:]*://' | sort -u)
+          }
 
           # release_of APP VERSION_FILE VERSION_PATTERN TAG_PREFIX CHANGELOG
           release_of() {
@@ -70,9 +148,12 @@ jobs:
               exit 1
             fi
             local tag="$prefix$version"
+            if [[ "${HOTFIX%%[0-9]*}" == "$prefix" && "$tag" != "$HOTFIX" ]]; then
+              echo "::error file=$file::hotfix/$HOTFIX has version $version."
+              exit 1
+            fi
 
-            # The checkout is shallow and has no tags.
-            if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]] || grep -qxF -- "$tag" <<< "$releases"; then
+            if git show-ref --verify --quiet "refs/tags/$tag" || grep -qxF -- "$tag" <<< "$releases"; then
               echo "::notice::$tag is already released."
               return
             fi
@@ -84,8 +165,46 @@ jobs:
               inside && (seen || NF) { seen = 1; print }
             ' "$changelog")"
             if [[ -z "$notes" ]]; then
-              echo "::notice::$changelog has no notes for $version, so this push releases no $tag."
+              if [[ "$tag" == "$HOTFIX" ]]; then
+                echo "::error file=$changelog::There are no notes for $version."
+                exit 1
+              fi
+              echo "::notice::$changelog has no notes for $version, so this run releases no $tag."
               return
+            fi
+
+            # Without the newest release, people would lose its changes. With it, the version code is higher too, so
+            # Android takes the update.
+            local last
+            last="$(git tag --list "$prefix*" --sort=v:refname | grep -xE "${prefix}[0-9]+\.[0-9]+\.[0-9]+" | tail -n 1)"
+            if ! git merge-base --is-ancestor "$last" HEAD; then
+              echo "::error::$COMMIT doesn't contain $last, the newest release before $tag."
+              exit 1
+            fi
+
+            # Whoever has a nightly before this version gets it as an update, and would lose what only the nightly has.
+            local nightly
+            nightly="$(git tag --list "${prefix}[0-9]*-nightly.*" --sort=v:refname | while read -r name; do
+              core="${name#"$prefix"}"
+              if printf '%s\n' "${core%-nightly.*}" "$version" | sort -VC; then echo "$name"; fi
+            done | tail -n 1)"
+            if [[ -n "$nightly" ]] && ! git merge-base --is-ancestor "$nightly" HEAD; then
+              echo "::error::$COMMIT doesn't contain $nightly, the newest nightly before $tag. Merge upcoming."
+              exit 1
+            fi
+
+            if [[ -n "$HOTFIX" ]]; then
+              local next="${last%.*}.$(( ${last##*.} + 1 ))"
+              if [[ "$tag" != "$next" ]]; then
+                echo "::error::$tag can't be a hotfix: the one after $last is $next."
+                exit 1
+              fi
+              local frozen
+              frozen="$(frozen_since "$last")"
+              if [[ -n "$frozen" ]]; then
+                echo "::error::A hotfix can't change a database migration, a synced record or the sync protocol, but since $last this changed: ${frozen//$'\n'/, }"
+                exit 1
+              fi
             fi
 
             {
@@ -101,182 +220,35 @@ jobs:
           release_of desktop desktop/build.gradle.kts '^version = "\(.*\)"$' desktop-v desktop/CHANGELOG.md
           release_of server features/sync/server/build.gradle.kts '^version = "\(.*\)"$' sync-server-v features/sync/server/CHANGELOG.md
 
-  build:
-    name: Build
-    runs-on: ubuntu-26.04
+          echo "version_code=$(git rev-list --count HEAD)" | tee -a "$GITHUB_OUTPUT"
+
+  android:
+    name: Android
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
-    environment: release
     permissions:
       contents: read
-      # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
-      # trusts this repository's pushes to main for error tracking uploads only (`hog ci setup`).
       id-token: write
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      # No cache: a restore unpacks anywhere the runner's user can write, and these jobs sign and publish.
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Decode signing keystore
-        run: echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/katari.keystore"
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-
-      # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports.
-      # The package has no install scripts.
-      - name: Install the PostHog CLI
-        run: npm ci --ignore-scripts --prefix .github/hog
-
-      # The project token is passed here alone, so only a release sends to PostHog. The plugin finds hog on the PATH.
-      # The Firebase values, from the project's google-services.json, let the app hear of releases (release-push.yml).
-      - name: Build
-        run: |
-          PATH="$GITHUB_WORKSPACE/.github/hog/node_modules/.bin:$PATH" \
-            ./gradlew assembleRelease verifyExtensionRuntimeAbi -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN" \
-              -Pfirebase-api-key="$FIREBASE_API_KEY" -Pfirebase-app-id="$FIREBASE_APP_ID" -Pfirebase-project-id="$FIREBASE_PROJECT_ID"
-        env:
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          # Signs with the keystore below; the desktop job has none, so the app's build script must not ask for it.
-          KATARI_GITHUB_RELEASE: true
-          storeFile: ${{ runner.temp }}/katari.keystore
-          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyAlias: ${{ secrets.ALIAS }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-          HOG_HOST: https://eu.posthog.com
-          HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
-
-      - name: Rename APK
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -e
-
-          mv app/build/outputs/apk/release/app-universal-release.apk "katari-$TAG.apk"
-          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "katari-arm64-v8a-$TAG.apk"
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "katari-armeabi-v7a-$TAG.apk"
-
-      # Which mpv add-on this release needs, so the version it updates from can bring the add-on along when the
-      # installed one won't run with it. Read from the APK's copy of the libmpv load order, which the FOSS build shares.
-      - name: Write the mpv add-on requirement
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -eo pipefail
-
-          unzip -p "katari-$TAG.apk" assets/libmpv/load-order.json \
-            | jq 'if .format == 2 and (.glue | type) == "number" and (.versionCode | type) == "number"
-                 then {format: 1, glue: .glue, minVersionCode: .versionCode}
-                 else error("not a format 2 libmpv load order") end' > "katari-$TAG-mpv.json"
-          cat "katari-$TAG-mpv.json"
-
-      # Every ABI split shares the variant's one mapping. PostHog gets its own copy, but a crash log pasted into an issue
-      # is retraced with this one.
-      - name: Zip the R8 mapping
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: zip -j "katari-$TAG-mapping.zip" app/build/outputs/mapping/release/mapping.txt
-
-      - name: Upload APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: katari
-          path: |
-            katari-${{ needs.get_tag.outputs.tag }}.apk
-            katari-arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
-            katari-armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
-            katari-${{ needs.get_tag.outputs.tag }}-mpv.json
-            katari-${{ needs.get_tag.outputs.tag }}-mapping.zip
-
-  build_foss:
-    name: Build (FOSS)
-    runs-on: ubuntu-26.04
-    needs: get_tag
-    if: needs.get_tag.outputs.tag != ''
-    environment: release
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Decode signing keystore
-        run: echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/katari.keystore"
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-
-      - name: Build
-        run: ./gradlew assembleFoss verifyFossExtensionRuntimeAbi
-        env:
-          # Signs with the keystore below; the desktop job has none, so the app's build script must not ask for it.
-          KATARI_GITHUB_RELEASE: true
-          storeFile: ${{ runner.temp }}/katari.keystore
-          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyAlias: ${{ secrets.ALIAS }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Rename APK
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: |
-          set -e
-
-          # Per-ABI FOSS names contain neither "-foss" nor "-<abi>", which earlier app versions match to pick their
-          # update; see ReleaseApkSelection.kt.
-          mv app/build/outputs/apk/foss/app-universal-foss.apk "katari-$TAG-foss.apk"
-          mv app/build/outputs/apk/foss/app-arm64-v8a-foss.apk "katari_foss_arm64-v8a-$TAG.apk"
-          mv app/build/outputs/apk/foss/app-armeabi-v7a-foss.apk "katari_foss_armeabi-v7a-$TAG.apk"
-
-      # The release is the only copy of the FOSS build's mapping: that build sends nothing to PostHog. Every ABI split
-      # shares the variant's one mapping. App versions before 1.11.0 take any file whose name contains "-foss" as the
-      # FOSS update, so the name follows the per-ABI FOSS APKs instead of katari-<tag>-foss.apk.
-      - name: Zip the R8 mapping
-        env:
-          TAG: ${{ needs.get_tag.outputs.tag }}
-        run: zip -j "katari_foss_mapping-$TAG.zip" app/build/outputs/mapping/foss/mapping.txt
-
-      - name: Upload APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: katari-foss
-          path: |
-            katari-${{ needs.get_tag.outputs.tag }}-foss.apk
-            katari_foss_arm64-v8a-${{ needs.get_tag.outputs.tag }}.apk
-            katari_foss_armeabi-v7a-${{ needs.get_tag.outputs.tag }}.apk
-            katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
+    uses: ./.github/workflows/build-android.yml
+    with:
+      commit: ${{ needs.get_tag.outputs.commit }}
+      version: ${{ needs.get_tag.outputs.version }}
+      version_code: ${{ needs.get_tag.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   release:
     name: Create GitHub Release
     runs-on: ubuntu-26.04
-    needs: [get_tag, build, build_foss]
+    needs: [get_tag, android]
     permissions:
       contents: write
 
@@ -284,8 +256,8 @@ jobs:
       - name: Download the build files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          # katari and katari-foss, not the desktop app's
-          pattern: katari*
+          # Neither the APKs before signing nor the desktop app's
+          pattern: katari-*
           merge-multiple: true
 
       - name: Delete all artifacts
@@ -293,17 +265,20 @@ jobs:
         with:
           failOnError: false
           name: |
-            katari
+            katari-standard
             katari-foss
+            katari-signed
+            unsigned-standard
+            unsigned-foss
 
       - name: Create GitHub Release
         id: draft
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.get_tag.outputs.tag }}
           name: ${{ needs.get_tag.outputs.tag }} (incomplete)
           # The commit GitHub tags when the draft is published.
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ needs.get_tag.outputs.commit }}
           body: |
             ${{ needs.get_tag.outputs.notes }}
 
@@ -321,7 +296,7 @@ jobs:
             katari-${{ needs.get_tag.outputs.tag }}-mapping.zip
             katari_foss_mapping-${{ needs.get_tag.outputs.tag }}.zip
           draft: true
-          # A suffixed version (v1.2.0-beta1) is offered in the app only on the Pre-release update channel.
+          # A suffixed version (v1.2.0-beta1) is offered in the app only on the Nightly update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.tag, '-') }}
 
       # A PATCH that leaves out tag_name gives a draft an untagged-<hash> tag, which publishing then creates instead.
@@ -332,118 +307,23 @@ jobs:
           TAG: ${{ needs.get_tag.outputs.tag }}
         run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" -f tag_name="$TAG" > /dev/null
 
-  build_desktop:
-    name: Build (desktop)
-    runs-on: ubuntu-26.04
+  desktop:
+    name: Desktop
     needs: get_tag
     if: needs.get_tag.outputs.desktop_tag != ''
-    environment: release
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version-file: .github/.java-version
-          distribution: temurin
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      # The project token is passed here alone, so only a release sends to PostHog
-      - name: Build
-        run: ./gradlew :desktop:packageAppImage -Pdesktop-release -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
-        env:
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-
-      # Only the release build is named Katari-<version>; a development build, made without -Pdesktop-release,
-      # finds nothing to upload and fails the release.
-      - name: Upload AppImage
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: desktop-appimage
-          path: desktop/build/appimage/Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
-          if-no-files-found: error
-
-  # Apart from build_desktop, so no build code or Gradle plugin ever has the key.
-  sign_desktop:
-    name: Sign (desktop)
-    runs-on: ubuntu-26.04
-    needs: [get_tag, build_desktop]
-    environment: release
-
-    steps:
-      - name: Checkout the keys the app trusts
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt
-          sparse-checkout-cone-mode: false
-          path: source
-
-      - name: Download the packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: desktop-appimage
-          path: packages
-
-      # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.
-      - name: Write the signed manifest
-        env:
-          KEYS: ${{ secrets.DESKTOP_UPDATE_KEY }}
-          VERSION: ${{ needs.get_tag.outputs.desktop_version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          manifest="$RUNNER_TEMP/manifest.json"
-          for file in packages/*; do
-            jq -n --arg name "${file#packages/}" --arg sha256 "$(sha256sum "$file" | cut -d ' ' -f 1)" \
-              '{name: $name, sha256: $sha256}'
-          done | jq -cs --arg version "$VERSION" '{version: $version, files: .}' > "$manifest"
-          cat "$manifest"
-
-          trusted="$(awk '/val updateKeys/,/^    }/' source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt \
-            | sed -n 's/^ *"\([A-Za-z0-9+/=]*\)",$/\1/p')"
-          keys="$RUNNER_TEMP/keys"
-          mkdir -m 700 "$keys"
-          printf '%s\n' "$KEYS" | awk -v dir="$keys" '/^-----BEGIN /{n++} n{print > (dir "/" n ".pem")}'
-          signatures=()
-          shopt -s nullglob
-          for key in "$keys"/*.pem; do
-            public="$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)"
-            if ! grep -qxF "$public" <<< "$trusted"; then
-              echo "::error::DESKTOP_UPDATE_KEY holds a key that isn't in DesktopRelease.updateKeys, so no installed app would trust its signature."
-              exit 1
-            fi
-            signatures+=("$(openssl pkeyutl -sign -rawin -inkey "$key" -in "$manifest" | base64 -w0)")
-          done
-          rm -r "$keys"
-          if (( ${#signatures[@]} == 0 )); then
-            echo "::error::DESKTOP_UPDATE_KEY holds no PEM key."
-            exit 1
-          fi
-
-          jq -cn --arg manifest "$(base64 -w0 "$manifest")" '{manifest: $manifest, signatures: $ARGS.positional}' \
-            --args "${signatures[@]}" > "katari-desktop-$VERSION.update.json"
-
-      - name: Upload the signed manifest
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: desktop-update-manifest
-          path: katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
-          if-no-files-found: error
+    uses: ./.github/workflows/build-desktop.yml
+    with:
+      commit: ${{ needs.get_tag.outputs.commit }}
+      version: ${{ needs.get_tag.outputs.desktop_version }}
+      version_code: ${{ needs.get_tag.outputs.version_code }}
+    secrets:
+      POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+      DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
 
   release_desktop:
     name: Create GitHub Release (desktop)
     runs-on: ubuntu-26.04
-    needs: [get_tag, build_desktop, sign_desktop]
+    needs: [get_tag, desktop]
     permissions:
       contents: write
 
@@ -464,17 +344,17 @@ jobs:
 
       - name: Create GitHub Release
         id: draft
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.get_tag.outputs.desktop_tag }}
           name: ${{ needs.get_tag.outputs.desktop_tag }} (incomplete)
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ needs.get_tag.outputs.commit }}
           body: ${{ needs.get_tag.outputs.desktop_notes }}
           files: |
             Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
             katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
           draft: true
-          # A suffixed version (0.1.0-alpha.1) is offered in the app only on the Pre-release update channel.
+          # A suffixed version (0.1.0-alpha.1) is offered in the app only on the Nightly update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.desktop_version, '-') }}
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false
@@ -498,6 +378,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.get_tag.outputs.commit }}
           persist-credentials: false
 
       - name: Set up JDK
@@ -542,11 +423,11 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ env.TAG }}
           name: ${{ env.TAG }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ needs.get_tag.outputs.commit }}
           body_path: ${{ runner.temp }}/notes.md
           draft: true
           prerelease: ${{ contains(env.VERSION, '-') }}

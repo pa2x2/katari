@@ -1,17 +1,18 @@
 package app.katari.upgrade.migrations
 
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.util.lang.withIOContext
 
 class CategoryPreferencesCleanupMigration : Migration {
-    override val version: Float = 10f
+    override val name = "category_preferences_cleanup"
+    override val version = 10
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val libraryPreferences = migrationContext.libraryPreferences
-        val downloadPreferences = migrationContext.downloadPreferences
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val libraryPreferences = graph.libraryPreferences
+        val downloadPreferences = graph.downloadPreferences
 
-        val getCategories = migrationContext.getCategories
+        val getCategories = graph.getCategories
         val allCategories = getCategories.await().map { it.id.toString() }.toSet()
 
         val defaultCategory = libraryPreferences.defaultCategory.get()
@@ -30,6 +31,5 @@ class CategoryPreferencesCleanupMigration : Migration {
             if (garbageIds.isEmpty()) return@forEach
             preference.set(ids.minus(garbageIds))
         }
-        return@withIOContext true
     }
 }

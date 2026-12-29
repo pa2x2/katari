@@ -3,7 +3,7 @@ package app.katari.upgrade.migrations
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.util.lang.withIOContext
 
 /**
@@ -13,11 +13,12 @@ import tachiyomi.core.common.util.lang.withIOContext
  * matches the new defaults, which hide both bars.
  */
 class MangaReaderSystemBarsMigration : Migration {
-    override val version: Float = 68f
+    override val name = "manga_reader_system_bars"
+    override val version = 68
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileDatabase = migrationContext.profileDatabase
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileDatabase = graph.profileDatabase
         val profileIds = profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
@@ -32,8 +33,6 @@ class MangaReaderSystemBarsMigration : Migration {
                 legacyFullscreen.delete()
             }
         }
-
-        return@withIOContext true
     }
 
     private companion object {

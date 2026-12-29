@@ -26,13 +26,15 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What an entry is about: the person's notes, its description, genres and [preview], then a card for each kind of thing
- * its source says about it, and last what opens something, such as related entries. A part with nothing to say is left
- * out. [onSearch] looks for a genre or a fact where the person came from.
+ * What an entry is about: its whole title where the page's heading cuts it ([titleCut]), the person's notes, its
+ * description, genres and [preview], then a card for each kind of thing its source says about it, and last what opens
+ * something, such as related entries. A part with nothing to say is left out. [onSearch] looks for a genre or a fact
+ * where the person came from.
  */
 @Composable
 internal fun EntryAbout(
     entry: Entry,
+    titleCut: Boolean,
     activity: EntryActivitySummary?,
     onSearch: (String) -> Unit,
     onCopy: (String) -> Unit,
@@ -49,6 +51,13 @@ internal fun EntryAbout(
     val opensSomething = onRelatedEntriesClicked != null || activity != null
     Column(modifier.padding(top = KatariTheme.spacing.s)) {
         val textPadding = Modifier.padding(horizontal = KatariTheme.spacing.contentInset)
+        if (titleCut) {
+            Text(
+                text = entry.displayTitle,
+                role = TextRole.SectionTitle,
+                modifier = textPadding.padding(bottom = KatariTheme.spacing.s),
+            )
+        }
         EntryNotesSection(content = entry.notes, onEditNotes = onEditNotes, modifier = textPadding)
         if (description != null) {
             EntryDescription(description, textPadding)

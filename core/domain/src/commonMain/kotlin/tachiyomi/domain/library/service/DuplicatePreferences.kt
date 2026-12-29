@@ -15,7 +15,7 @@ class DuplicatePreferences(
     /** Whether titles are compared by their descriptions and authors too, not only by their names. */
     val extendedDuplicateDetectionEnabled: Preference<Boolean> = preferenceStore.getBoolean(
         key = EXTENDED_DUPLICATE_DETECTION_ENABLED_KEY,
-        defaultValue = false,
+        defaultValue = true,
     )
 
     val titleExclusionPatterns: Preference<List<String>> = preferenceStore.getObjectFromString(

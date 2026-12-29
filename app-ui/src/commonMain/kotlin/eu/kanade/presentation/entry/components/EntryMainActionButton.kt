@@ -22,13 +22,15 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The floating main button of an entry's page, gone while [action] is null. [openLabel] names what opening the entry
- * does there, for [EntryMainAction.Start], [EntryMainAction.Resume] and [EntryMainAction.Again].
+ * does there, for [EntryMainAction.Start], [EntryMainAction.Resume] and [EntryMainAction.Again]. [resumeProgress] is how
+ * far through the chapter Resume opens is, null where that isn't known.
  */
 @Composable
 fun EntryMainActionButton(
     action: EntryMainAction?,
     onClick: (EntryMainAction) -> Unit,
     openLabel: @Composable (EntryMainAction) -> String,
+    resumeProgress: Float?,
     expanded: Boolean,
     loading: Boolean,
 ) {
@@ -53,6 +55,7 @@ fun EntryMainActionButton(
         expanded = expanded,
         visible = action != null,
         loading = loading,
+        progress = resumeProgress.takeIf { shown == EntryMainAction.Resume },
     )
 }
 

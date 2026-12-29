@@ -4,7 +4,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.profiles.core.ProfileConstants
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.util.lang.withIOContext
 
@@ -18,11 +18,12 @@ import tachiyomi.core.common.util.lang.withIOContext
  * provider default ([ChapterTransitionMode.ALWAYS]).
  */
 class ChapterTransitionMigration : Migration {
-    override val version: Float = 65f
+    override val name = "chapter_transition"
+    override val version = 65
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val profileStore = migrationContext.profileStore
-        val profileDatabase = migrationContext.profileDatabase
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val profileStore = graph.profileStore
+        val profileDatabase = graph.profileDatabase
         val profileIds = profileDatabase.getProfiles(includeArchived = true).map { it.id }
             .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) }
 
@@ -43,8 +44,6 @@ class ChapterTransitionMigration : Migration {
                 oldAlwaysShowTransition.delete()
             }
         }
-
-        return@withIOContext true
     }
 
     private companion object {

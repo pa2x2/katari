@@ -34,6 +34,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
+import eu.kanade.presentation.entry.components.EntryCoverPage
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
@@ -859,7 +860,7 @@ class EntryViewModel(
         data class EditDisplayName(val entry: Entry, val initialValue: String) : Dialog
         data object OtherNames : Dialog
         data object SettingsSheet : Dialog
-        data object FullCover : Dialog
+        data class FullCover(val page: EntryCoverPage) : Dialog
     }
 
     fun dismissDialog() {
@@ -874,8 +875,8 @@ class EntryViewModel(
         updateSuccessState { it.copy(dialog = Dialog.SettingsSheet) }
     }
 
-    fun showCoverDialog() {
-        updateSuccessState { it.copy(dialog = Dialog.FullCover) }
+    fun showCoverDialog(page: EntryCoverPage) {
+        updateSuccessState { it.copy(dialog = Dialog.FullCover(page)) }
     }
 
     fun showOtherNames() {

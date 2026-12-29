@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.ShownEntryChildTransitions
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.ui.source.SourceFixer
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
@@ -84,6 +85,9 @@ internal class MangaReaderController(
     /** The current chapter's web page, once its source has resolved it. */
     var chapterWebView by mutableStateOf<EntryChildWebViewResolution.Available?>(null)
         private set
+
+    /** The chapter transitions seen so far, over every viewer the session goes through. */
+    val shownTransitions = ShownEntryChildTransitions<ReaderChapter> { it.chapter.id }
 
     private var checkpointJob: Job? = null
 

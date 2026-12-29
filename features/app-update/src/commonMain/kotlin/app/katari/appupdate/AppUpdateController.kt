@@ -3,6 +3,7 @@ package app.katari.appupdate
 import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.GithubReleaseSource
 import app.katari.appupdate.check.ReleaseVersion
+import app.katari.appupdate.check.isInstalledOrOlder
 import app.katari.appupdate.check.selectUpdate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -169,7 +170,9 @@ class AppUpdateController(
             mutableState.update { it.copy(status = AppUpdateStatus.Checking) }
             try {
                 val update = selectUpdate(
-                    releases = source.releases(platform.repository),
+                    releases = source.releases(platform.repository) {
+                        it.isInstalledOrOlder(platform.tagPrefix, platform.installedVersion)
+                    },
                     tagPrefix = platform.tagPrefix,
                     channel = preferences.channel.get(),
                     installedVersion = platform.installedVersion,

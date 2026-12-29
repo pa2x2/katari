@@ -17,7 +17,7 @@ enum class TextRole {
     /** Titles of sheets and dialogs. */
     SheetTitle,
 
-    /** The name of what a details page is about, such as an entry's title in its header. */
+    /** The name of what a page is about, such as an extension's. A series, film or book has a `LeadTitle`. */
     DetailTitle,
 
     /** Headings inside cards and sheets. */
@@ -97,7 +97,10 @@ internal fun TextRole.style(typography: Typography): TextStyle = when (this) {
         fontWeight = FontWeight.Medium,
     )
     TextRole.Metric -> typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold)
-    TextRole.LeadMetric -> typography.displaySmall
+    TextRole.LeadMetric -> typography.displaySmall.copy(
+        fontWeight = FontWeight.Black,
+        letterSpacing = HEAVY_LETTER_SPACING,
+    )
     TextRole.Display -> typography.displayMedium
     TextRole.Hero -> typography.displayLarge
     TextRole.Code -> typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)

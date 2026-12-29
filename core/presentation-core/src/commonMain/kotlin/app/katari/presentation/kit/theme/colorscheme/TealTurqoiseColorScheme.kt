@@ -17,7 +17,7 @@ internal object TealTurqoiseColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF008080),
         secondary = Color(0xFF40E0D0), // Unread badge
         onSecondary = Color(0xFF000000), // Unread badge text
-        secondaryContainer = Color(0xFF18544E), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFF18544E), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF40E0D0), // Navigation bar selector icon
         tertiary = Color(0xFFBF1F2F), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
@@ -48,7 +48,7 @@ internal object TealTurqoiseColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF40E0D0),
         secondary = Color(0xFF008080), // Unread badge text
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFCFE5E4), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFCFE5E4), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFF008080), // Navigation bar selector icon
         tertiary = Color(0xFFFF7F7F), // Downloaded badge
         onTertiary = Color(0xFF000000), // Downloaded badge text

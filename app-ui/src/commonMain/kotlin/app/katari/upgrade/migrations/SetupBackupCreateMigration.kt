@@ -1,13 +1,13 @@
 package app.katari.upgrade.migrations
 
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 
 class SetupBackupCreateMigration : Migration {
-    override val version: Float = Migration.ALWAYS
+    override val name = "setup_backup_create"
+    override val isAlways = true
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean {
-        migrationContext.backupCreateSchedule.setupTask()
-        return true
+    override suspend fun invoke(graph: MigrationGraph) {
+        graph.backupCreateSchedule.setupTask()
     }
 }

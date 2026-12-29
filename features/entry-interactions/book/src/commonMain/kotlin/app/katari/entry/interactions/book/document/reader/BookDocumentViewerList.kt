@@ -8,9 +8,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -22,6 +24,7 @@ import app.katari.entry.interactions.book.document.reader.input.detectReaderClic
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShownTransitions
 import app.katari.entry.interactions.book.document.reader.transition.isSeamlessWhenNeededBoundary
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.document.reader.vertical.bookDocumentLineLength
@@ -48,6 +51,16 @@ internal fun BookDocumentViewerList(
     val sections = remember(items.identity) { items.current + items.next + items.previous }
     val transitionMode = LocalBookDocumentChapterTransitionMode.current
     val preparedChapterIds = remember(items.identity) { sections.map { it.owner.id }.toSet() }
+    val shownTransitions = LocalBookDocumentShownTransitions.current
+    LaunchedEffect(state, items, shownTransitions) {
+        snapshotFlow { state.layoutInfo }.collect { info ->
+            // A boundary joined seamlessly has a slot too, of no height
+            info.visibleItemsInfo.filter { it.size > 0 }.forEach { slot ->
+                val item = items.getOrNull(slot.index)?.takeIf { it.key == slot.key }
+                if (item is BookDocumentViewerItem.Transition) shownTransitions.add(item.transition)
+            }
+        }
+    }
     val _ = prefetchBookDocumentFigureHeaders(sections)
     BookDocumentTablePreparation(sections, modifier) {
         ReadingColumn(
@@ -73,6 +86,7 @@ internal fun BookDocumentViewerList(
                         transition,
                         destination.id in preparedChapterIds,
                         chapterLoadState(destination.id),
+                        wasShown = transition in shownTransitions,
                     )
                 val row = @Composable {
                     BookDocumentViewerRow(

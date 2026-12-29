@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +32,83 @@ import tachiyomi.core.common.preference.FakePreferenceStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChronologicalFeedViewModelTest {
+
+    @Test
+    fun `a feed loads what is new at each visit and not while its tab is not visited`() = feedTest { viewModels ->
+        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson))
+        val pagingSource = RecordingPagingSource(pages = mapOf(null to pageResult(listOf(manga(1)), nextKey = null)))
+        val visits = FeedVisits()
+        val _ = viewModels.fakeFeedViewModel(
+            feedId = FEED_ID,
+            browseFeedService = browseFeedService,
+            workerDispatcher = Dispatchers.Main,
+            itemsById = mapOf(1L to manga(1)),
+            pagingSourceFactory = { pagingSource },
+            visits = visits.current,
+        )
+
+        try {
+            // Composed in a tab that fades out, as while a profile switch opens the library
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 0
+
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 1
+
+            // Back from a series opened from the feed
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 1
+
+            visits.left()
+            advanceUntilIdle()
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys.size shouldBe 2
+        } finally {
+            viewModels.clear()
+        }
+    }
+
+    @Test
+    fun `a visit begun while older items load still brings what is new`() = feedTest { viewModels ->
+        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson))
+        val olderItems = CompletableDeferred<Unit>()
+        val pagingSource = RecordingPagingSource(
+            pages = mapOf(
+                null to pageResult(listOf(manga(1)), nextKey = 2L),
+                2L to pageResult(listOf(manga(2)), nextKey = null),
+            ),
+            beforeLoad = { key -> if (key == 2L) olderItems.await() },
+        )
+        val visits = FeedVisits()
+        val viewModel = viewModels.fakeFeedViewModel(
+            feedId = FEED_ID,
+            browseFeedService = browseFeedService,
+            workerDispatcher = Dispatchers.Main,
+            itemsById = listOf(manga(1), manga(2)).associateBy { it.id },
+            pagingSourceFactory = { pagingSource },
+            visits = visits.current,
+        )
+
+        try {
+            visits.arrived()
+            advanceUntilIdle()
+            viewModel.loadMore()
+            advanceUntilIdle()
+            visits.left()
+            visits.arrived()
+            advanceUntilIdle()
+            pagingSource.loadKeys shouldBe listOf(null, 2L)
+
+            olderItems.complete(Unit)
+            advanceUntilIdle()
+            pagingSource.loadKeys shouldBe listOf(null, 2L, null)
+        } finally {
+            viewModels.clear()
+        }
+    }
 
     @Test
     fun `init cleans saved favorites while preserving surviving anchor`() = feedTest { viewModels ->

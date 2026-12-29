@@ -1,7 +1,7 @@
 package app.katari.upgrade.migrations
 
 import app.katari.upgrade.Migration
-import app.katari.upgrade.MigrationContext
+import app.katari.upgrade.MigrationGraph
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 
@@ -11,9 +11,10 @@ import java.io.File
  * starts. The desktop never had this folder.
  */
 class MpvShaderCacheMigration : Migration {
-    override val version: Float = 126f
+    override val name = "mpv_shader_cache"
+    override val version = 126
 
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        File(migrationContext.appPrivateDirectories.noBackupFiles, "mpv").deleteRecursively()
+    override suspend fun invoke(graph: MigrationGraph) = withIOContext {
+        val _ = File(graph.appPrivateDirectories.noBackupFiles, "mpv").deleteRecursively()
     }
 }

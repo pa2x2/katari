@@ -29,6 +29,7 @@ import app.katari.presentation.kit.content.DotBadge
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.IconBadge
 import app.katari.presentation.kit.content.InlineIcon
+import app.katari.presentation.kit.content.LeadTitle
 import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.LogoFrame
 import app.katari.presentation.kit.content.LogoSize
@@ -65,6 +66,11 @@ internal val FoundationStories = listOf(
     specimens("text-roles", "Text roles", "Text") {
         TextRole.entries.forEach { role ->
             Specimen(role.name) { Text("Vinland Saga 12, хроники 物語", role = role) }
+        }
+    },
+    specimens("lead-titles", "Titles of works", "LeadTitle") {
+        LeadTitles.forEach { (what, title) ->
+            Specimen(what) { LeadTitle(title, Modifier.fillMaxWidth(LEAD_TITLE_SHARE)) }
         }
     },
     specimens("text-tones", "Content tones", "TonedText", "LinkText", "Icon", "InlineIcon", "ContentOn") {
@@ -227,3 +233,24 @@ internal val FoundationStories = listOf(
 )
 
 private const val AVATAR_SEEDS = 12
+
+/** How much of a phone's width a title has beside the cover. */
+private const val LEAD_TITLE_SHARE = 0.58f
+
+private val LeadTitles = listOf(
+    "One word" to "Monster",
+    "A few words" to "Vinland Saga",
+    "A sentence" to "Frieren: Beyond Journey's End",
+    "Too long for four lines at the middle sizes" to
+        "That Time I Got Reincarnated as a Slime: The Ways of the Monster Nation",
+    "A word wider than the room" to "Donaudampfschifffahrtsgesellschaftskapitän",
+    "Japanese" to "葬送のフリーレン",
+    "Long Japanese" to "無職転生 〜異世界行ったら本気だす〜 蛇足編と失業編、そして幼年期の物語",
+    "Russian" to "Провожающая в последний путь Фрирен",
+    "Thai" to "คำอธิษฐานในวันที่จากลา",
+    "Arabic" to "فريرن: ما بعد نهاية الرحلة",
+    "Too long to show whole" to
+        "The Reincarnated Swordsman Who Was Thrown Out of the Hero's Party for Being Too Weak Opens a Small Bakery " +
+        "at the Edge of the Demon King's Forest, and Somehow Every Princess, Dragon and Retired General in the " +
+        "Kingdom Keeps Coming Back for the Bread, Although All I Ever Wanted Was to Sleep Until Noon",
+)

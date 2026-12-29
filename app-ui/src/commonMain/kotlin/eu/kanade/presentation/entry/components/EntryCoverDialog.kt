@@ -56,6 +56,7 @@ enum class EntryCoverPage { Cover, Art }
 fun EntryCoverDialog(
     coverData: Any?,
     artData: Any?,
+    initialPage: EntryCoverPage,
     isCustomCover: Boolean,
     /** False while a non-local entry is outside the library, which its cover can't be edited from. */
     isCoverEditable: Boolean,
@@ -66,7 +67,7 @@ fun EntryCoverDialog(
     onDismissRequest: () -> Unit,
 ) {
     val pages = listOfNotNull(EntryCoverPage.Cover, EntryCoverPage.Art.takeIf { artData != null })
-    val pagerState = rememberPagerState { pages.size }
+    val pagerState = rememberPagerState(initialPage = pages.indexOf(initialPage).coerceAtLeast(0)) { pages.size }
     val page = pages[pagerState.currentPage.coerceAtMost(pages.lastIndex)]
     FullScreenDialog(onDismissRequest = onDismissRequest) {
         Scaffold(

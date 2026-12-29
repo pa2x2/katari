@@ -31,8 +31,8 @@ internal object StrawberryColorScheme : BaseColorScheme() {
         onTertiary = Color(0xFF201A1A), // Downloaded badge text
         tertiaryContainer = Color(0xFF775930),
         onTertiaryContainer = Color(0xFFFFF7F1),
-        error = Color(0xFFFFB4AB),
-        onError = Color(0xFF690005),
+        error = Color(0xFFFF6B6B),
+        onError = Color(0xFF3A0006),
         errorContainer = Color(0xFF93000A),
         onErrorContainer = Color(0xFFFFDAD6),
         background = Color(0xFF201A1A),
@@ -63,7 +63,7 @@ internal object StrawberryColorScheme : BaseColorScheme() {
         onPrimaryContainer = Color(0xFFFFFFFF),
         secondary = Color(0xFFA10833), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFD53855), // Navigation bar selector pill & progress indicator (remaining)
+        secondaryContainer = Color(0xFFD53855), // Navigation bar selector pill
         onSecondaryContainer = Color(0xFFF6EAED), // Navigation bar selector icon
         tertiary = Color(0xFF5F441D), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
