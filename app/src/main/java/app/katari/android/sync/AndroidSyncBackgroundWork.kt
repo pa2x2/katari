@@ -17,6 +17,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.workDataOf
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.BACKOFF
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_ON_WIFI_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LOCAL_TITLES_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
@@ -80,6 +81,16 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
             .addTag(HAND_OFF_WORK_NAME)
             .build()
         application.workManager.enqueueUniqueWork(HAND_OFF_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    override fun handOffOnWifi() {
+        val request = OneTimeWorkRequestBuilder<SyncJob>()
+            .setConstraints(onWifi())
+            .setInputData(workDataOf(SyncJob.KIND to SyncJob.HAND_OFF))
+            .setBackoffCriteria(BACKOFF)
+            .addTag(HAND_OFF_ON_WIFI_WORK_NAME)
+            .build()
+        application.workManager.enqueueUniqueWork(HAND_OFF_ON_WIFI_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
     override fun retry() {

@@ -94,12 +94,16 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.message.DeviceMessage
 import app.katari.sync.protocol.message.MessageBody
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -122,7 +126,7 @@ internal class SyncingTestDevice(
     val local = SyncTestDevice(file)
     val network = Network()
     val work = RecordedBackgroundWork()
-    private val clients = SyncServerClients { http }
+    val clients = SyncServerClients { http }
     val connection = SyncConnection(local.handler, tokens)
     private val capture = SyncCapture(local.handler, local.settingsCapture, local.fileCapture)
     val directory = DeviceDirectory(local.handler)
@@ -388,6 +392,7 @@ internal class SyncingTestDevice(
     )
     val status = SyncStatusFlow(
         connection,
+        clients,
         runs,
         network,
         local.pending,
@@ -417,7 +422,7 @@ internal class SyncingTestDevice(
     suspend fun sendLocalTitles() {
         val titles = libraryTitles.all().filter { it.isSent }.map { it.id }
         titles.forEach { val _ = titleCheck.check(it, deviceId(), onRecorded = {}) }
-        titles.forEach { localUploads.send(it, onSent = {}) shouldBe true }
+        titles.forEach { localUploads.send(it, onSent = {}) shouldNotBe null }
         sync() shouldBe SyncOutcome.SYNCED
     }
 
@@ -497,6 +502,8 @@ internal class SyncingTestDevice(
 
         override fun state() = state
 
+        override fun switches(): Flow<Unit> = state.drop(1).map { }
+
         override fun current() = state.value
 
         override val tellsWifiApart = true
@@ -514,6 +521,8 @@ internal class SyncingTestDevice(
         }
 
         override fun handOff() = Unit
+
+        override fun handOffOnWifi() = Unit
 
         override fun retry() = Unit
 

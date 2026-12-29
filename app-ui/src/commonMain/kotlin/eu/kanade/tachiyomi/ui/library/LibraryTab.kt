@@ -39,6 +39,9 @@ import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.profiles.ui.switcher.switchToProfile
 import app.katari.sourcemigration.config.MigrationConfigScreen
+import app.katari.sync.ui.firstsync.LibraryComingScreen
+import app.katari.sync.ui.page.SyncScreen
+import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -284,6 +287,12 @@ data object LibraryTab : Tab {
                                         hiddenBySources,
                                         hiddenBySources,
                                     ),
+                                )
+                            } else if (rememberSyncStatus()?.libraryIsComing == true) {
+                                LibraryComingScreen(
+                                    preferences = graph.syncPreferences,
+                                    onOpenSync = { navigator.push(SyncScreen()) },
+                                    modifier = Modifier.weight(1f),
                                 )
                             } else {
                                 EmptyLibraryScreen(

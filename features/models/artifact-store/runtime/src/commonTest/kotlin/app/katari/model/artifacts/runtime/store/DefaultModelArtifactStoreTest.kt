@@ -15,6 +15,7 @@ import app.katari.model.artifacts.runtime.storage.ModelArtifactStorage
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -115,6 +116,8 @@ class DefaultModelArtifactStoreTest {
         val state = MutableStateFlow(initial)
 
         override fun state() = state
+
+        override fun switches() = emptyFlow<Unit>()
 
         override fun current() = state.value
 

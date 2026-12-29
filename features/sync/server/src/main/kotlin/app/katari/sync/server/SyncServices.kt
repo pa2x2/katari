@@ -36,10 +36,10 @@ import app.katari.sync.server.localtitle.importing.TitleImporting
 import app.katari.sync.server.localtitle.importing.TitleImports
 import app.katari.sync.server.localtitle.lookup.TitleLookUp
 import app.katari.sync.server.message.DeviceMessages
-import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordEdits
 import app.katari.sync.server.record.RecordPull
 import app.katari.sync.server.record.RecordPush
+import app.katari.sync.server.record.RecordsAhead
 import app.katari.sync.server.record.SnapshotSummary
 import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.retention.DeletionMarkerRetention
@@ -88,7 +88,7 @@ class SyncServices(
     private val edits = RecordEdits(storage, changes, clock)
     val localTitles = LocalTitles(storage, edits)
     val pull = RecordPull(storage, config.pullPageSize, activity)
-    val groups = GroupPull(storage)
+    val ahead = RecordsAhead(storage, config.pullPageSize)
     val snapshot = SnapshotSummary(storage)
     private val partialFiles = PartialFiles(content, clock)
     val files = FileTransfers(storage, content, partialFiles, clock, config.maxFileBytes)

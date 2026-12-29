@@ -16,6 +16,12 @@
 - **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** The update window opens again once the update is ready, if you closed it while it was downloading.
 - **App:** The update window no longer opens over a reader or the video player.
+- **Sync:** A new device gets all your titles and their categories first, before chapters and history, from a server that is up to date.
+- **Sync:** A title you open during a long sync gets its chapters and progress at once, instead of after the sync.
+- **Sync:** A server older than the app no longer stops sync: only what the server doesn't support waits, and *Sync* says so.
+- **Sync:** *Library* shows how far a new device's first download is, and offers *Use this network* when it waits for an unmetered one.
+- **Sync:** Changes sync as soon as the server can be reached again, instead of at the next scheduled try.
+- **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
 
 ### Removed
 
@@ -23,12 +29,18 @@
 
 - **App:** From the next update on, screens you open for the first time after an update no longer freeze the window for as long.
 - **Entry page:** The first title you open no longer waits for your desktop's clock setting.
+- **Sync:** Local titles with thousands of files upload several times faster.
 
 ### Fixed
 
 - **App:** An update that fails because the disk is full says so, instead of telling you to move Katari.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
+- **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.
+- **Sync:** Local titles of more than 100 files are uploaded in full.
+- **Sync:** A change that waits for an unmetered network no longer keeps sync running.
+- **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
 
 ## [1.14.0] - 2026-12-29
 

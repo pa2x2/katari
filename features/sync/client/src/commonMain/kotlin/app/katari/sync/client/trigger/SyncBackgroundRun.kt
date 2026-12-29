@@ -1,5 +1,6 @@
 package app.katari.sync.client.trigger
 
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.client.localsource.send.LocalSendingProgress
@@ -29,6 +30,7 @@ class SyncBackgroundRun(
     private val work: SyncBackgroundWork,
     private val preferences: SyncPreferences,
     private val localTitles: LocalSendingProgress,
+    private val network: NetworkConnectivity,
 ) {
     /**
      * A periodic sync, unless the person turned background sync off or the system restricts background work now;
@@ -80,7 +82,11 @@ class SyncBackgroundRun(
     }
 
     /** Sends what changed; retried while the server can't be reached, until it has it. */
-    suspend fun handOff(): WorkOutcome = runs.runAndWait(SyncRequest(onlyIfChanged = true)).toWork()
+    suspend fun handOff(): WorkOutcome {
+        val outcome = runs.runAndWait(SyncRequest(onlyIfChanged = true))
+        if (outcome == SyncOutcome.UNREACHABLE && !network.current().countsAsWifi) work.handOffOnWifi()
+        return outcome.toWork()
+    }
 
     /** A whole run again, after one left work it couldn't finish; retried until one gets through. */
     suspend fun retry(): WorkOutcome = runs.runAndWait(SyncRequest()).toWork()

@@ -7,6 +7,7 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import tachiyomi.domain.entry.model.EntryProgressState
+import kotlin.math.absoluteValue
 
 internal class VideoPlaybackSession(
     private val entryId: Long,
@@ -28,13 +29,18 @@ internal class VideoPlaybackSession(
         savedPositionMs = positionMs.coerceAtLeast(0L)
     }
 
-    /** [markers] are the episode's known so far, whose credits decide where it counts as watched. */
+    /**
+     * What to save now; null when nothing played and the place is the one saved last. A video left paused still asks
+     * every few seconds, and saved each time, its place would pass for the newest watching and win over watching done
+     * on another device since. [markers] are the episode's known so far, whose credits decide where it counts as
+     * watched.
+     */
     fun snapshot(
         positionMs: Long,
         durationMs: Long,
         markers: List<PlaybackMarker>,
         activeDurationMs: Long = 0L,
-    ): Snapshot {
+    ): Snapshot? {
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
         val watchedMarkMs = watchedMarkMs(safeDurationMs, markers)
@@ -42,6 +48,8 @@ internal class VideoPlaybackSession(
         // Leaving the mark's time alone tells its new place from an old one, see isWatchedAgain.
         val completed = savedCompleted || (watchedMarkMs != null && safePositionMs >= watchedMarkMs)
         val completedNow = completed && !savedCompleted
+        val moved = (safePositionMs - savedPositionMs).absoluteValue >= SAME_PLACE_MS
+        if (activeDurationMs <= 0L && !moved && !completedNow) return null
         val timestamp = now()
         // Completion that didn't change here is left to whatever the row holds, which another device may have changed
         val completionUpdatedAt = if (completed != savedCompleted) timestamp else 0L
@@ -71,4 +79,9 @@ internal class VideoPlaybackSession(
         val activity: EntryMediaSessionActivity?,
         val completedNow: Boolean,
     )
+
+    private companion object {
+        /** A player asked where it is after a seek can answer with the frame beside the place it was sent to. */
+        const val SAME_PLACE_MS = 1_000L
+    }
 }

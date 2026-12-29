@@ -53,7 +53,13 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
             SyncStop.SERVER_RESET ->
                 context.stringResource(MR.strings.sync_status_server_reset) to
                     context.stringResource(MR.strings.sync_notification_reset_text)
-            else -> context.stringResource(MR.strings.sync_title) to
+            SyncStop.APP_TOO_OLD ->
+                context.stringResource(MR.strings.sync_status_app_too_old) to
+                    context.stringResource(MR.strings.sync_server_needs_newer_app)
+            SyncStop.SERVER_TOO_OLD ->
+                context.stringResource(MR.strings.sync_status_server_too_old, server?.host.orEmpty()) to
+                    context.stringResource(MR.strings.sync_server_too_old_text)
+            SyncStop.SIGN_IN_AGAIN -> context.stringResource(MR.strings.sync_title) to
                 context.stringResource(MR.strings.sync_status_sign_in_again)
         }
         notifications.post(

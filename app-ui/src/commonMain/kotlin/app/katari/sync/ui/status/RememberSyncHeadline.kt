@@ -15,9 +15,9 @@ fun rememberSyncStatus(graph: SyncUiGraph = LocalAppUiGraph.current): SyncStatus
     return status
 }
 
-/** The headline of the current status, read again as time passes: a server is trouble only once long unreachable. */
+/** The headline of [status], read again as time passes: a server is trouble only once long unreachable. */
 @Composable
-fun rememberSyncHeadline(): SyncHeadline? {
-    val status = rememberSyncStatus() ?: return null
+fun rememberSyncHeadline(status: SyncStatus? = rememberSyncStatus()): SyncHeadline? {
+    if (status == null) return null
     return status.headline(rememberCurrentTime(every = 30.seconds).toEpochMilliseconds())
 }

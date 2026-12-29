@@ -112,7 +112,7 @@ private class WatchedPlayerEvents(
         when (event) {
             is VideoPlayerEvent.PositionJumped -> {
                 if (event.bySeek) {
-                    viewModel.resetPlaybackBaseline(event.positionMs)
+                    viewModel.followSeek(event.positionMs)
                 }
                 ui.scrubPositionMs = event.positionMs.coerceAtLeast(0L)
                 publishSnapshot(player.capturePlaybackSnapshot())

@@ -37,6 +37,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     SyncHeadline.ServerReset -> stringResource(MR.strings.sync_status_server_reset)
     SyncHeadline.AppTooOld -> stringResource(MR.strings.sync_status_app_too_old)
     is SyncHeadline.ServerTooOld -> stringResource(MR.strings.sync_status_server_too_old, headline.server)
+    is SyncHeadline.ServerIsBehind -> stringResource(MR.strings.sync_status_server_too_old, headline.server)
     SyncHeadline.ChoicesWaiting -> stringResource(MR.strings.sync_status_choices)
     SyncHeadline.TokenUnreadable -> stringResource(platformPresentation.syncTokenUnreadableLabel)
     is SyncHeadline.Questions ->
@@ -131,6 +132,7 @@ fun SyncHeadline.tone(): ContentTone = when (this) {
     SyncHeadline.SignInAgain, SyncHeadline.ServerReset, SyncHeadline.AppTooOld, is SyncHeadline.ServerTooOld,
     SyncHeadline.ChoicesWaiting, SyncHeadline.TokenUnreadable, is SyncHeadline.Questions, is SyncHeadline.HeldKinds,
     is SyncHeadline.HeldAside, is SyncHeadline.HeldAhead, is SyncHeadline.Unsent, is SyncHeadline.Unfinished,
+    is SyncHeadline.ServerIsBehind,
     SyncHeadline.FirstDownloadWaitsForWifi, is SyncHeadline.ChangesWaitForWifi,
     -> ContentTone.Warning
     is SyncHeadline.Downloading, is SyncHeadline.CatchingUp, is SyncHeadline.Step, SyncHeadline.Syncing ->
@@ -154,6 +156,7 @@ fun SyncHeadline.icon(): ImageVector = when (this) {
     SyncHeadline.SignInAgain, SyncHeadline.ServerReset, SyncHeadline.AppTooOld, is SyncHeadline.ServerTooOld,
     SyncHeadline.ChoicesWaiting, SyncHeadline.TokenUnreadable, is SyncHeadline.Questions, is SyncHeadline.HeldKinds,
     is SyncHeadline.HeldAside, is SyncHeadline.HeldAhead, is SyncHeadline.Failed,
+    is SyncHeadline.ServerIsBehind,
     -> MaterialSymbols.Rounded.SyncProblem
     is SyncHeadline.UnreachableLong, is SyncHeadline.Unsent, SyncHeadline.Offline, is SyncHeadline.Unreachable ->
         MaterialSymbols.Rounded.CloudOff

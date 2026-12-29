@@ -7,7 +7,6 @@ import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.showRows
 import app.katari.sync.protocol.http.SyncHttp
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -27,16 +26,15 @@ class EntryHandOffCheckTest {
     lateinit var directory: File
 
     @Test
-    fun `an entry opened during a run is checking at once and the next run settles it`(): Unit = runBlocking {
+    fun `an entry opened during a long run is fetched beside it`(): Unit = runBlocking {
         withProgressOnB { a, entryId, gate ->
             a.runs.request()
             gate.reached.await()
             a.triggers.entryOpened(entryId)
-            withTimeout(2.seconds) { a.handOff.checks.first { it[entryId] == HandOffCheck.Checking } }
 
-            gate.open()
             val check = withTimeout(20.seconds) { a.handOff.checks.first { it[entryId] is HandOffCheck.Checked } }
-            check[entryId].shouldBeInstanceOf<HandOffCheck.Checked>()
+            (check[entryId] as HandOffCheck.Checked).arrival?.entryId shouldBe entryId
+            a.runs.running.value shouldBe true
             a.local.rows("SELECT position FROM entry_progress_state") shouldBe listOf("600")
         }
     }
@@ -53,7 +51,7 @@ class EntryHandOffCheckTest {
 
     @Test
     fun `a check behind a server that never answers is told unreachable within its limit`(): Unit = runBlocking {
-        withProgressOnB { a, entryId, gate ->
+        withProgressOnB(CallGate(SyncHttp.PULL, SyncHttp.GROUP)) { a, entryId, gate ->
             a.runs.request()
             gate.reached.await()
             a.triggers.entryOpened(entryId)
@@ -64,11 +62,13 @@ class EntryHandOffCheckTest {
         }
     }
 
-    /** A and B share a show; B has saved progress A hasn't pulled, and A's pulls wait at [PullGate] once it holds. */
-    private suspend fun withProgressOnB(block: suspend (SyncingTestDevice, Long, PullGate) -> Unit) {
+    /** A and B share a show; B has saved progress A hasn't pulled, and A's pulls wait at [gate] once it holds. */
+    private suspend fun withProgressOnB(
+        gate: CallGate = CallGate(SyncHttp.PULL),
+        block: suspend (SyncingTestDevice, Long, CallGate) -> Unit,
+    ) {
         TestSyncServer(directory).use { server ->
             val account = server.account("reader")
-            val gate = PullGate()
             SyncingTestDevice(directory.resolve("a.db"), gate.client).use { a ->
                 SyncingTestDevice(directory.resolve("b.db")).use { b ->
                     // Watched, so the episodes sync and B has them to save progress in
@@ -97,8 +97,8 @@ class EntryHandOffCheckTest {
         }
     }
 
-    /** Holds every pull until [open], as a server that took the connection but never answers. */
-    private class PullGate : Interceptor {
+    /** Holds every call to [paths] until [open], as a server that took the connection but never answers. */
+    private class CallGate(private vararg val paths: String) : Interceptor {
         @Volatile
         private var holding = false
         private val released = CountDownLatch(1)
@@ -118,7 +118,7 @@ class EntryHandOffCheckTest {
         }
 
         override fun intercept(chain: Interceptor.Chain): Response {
-            if (holding && chain.request().url.encodedPath.endsWith(SyncHttp.PULL)) {
+            if (holding && paths.any(chain.request().url.encodedPath::endsWith)) {
                 reached.complete(Unit)
                 released.await()
             }

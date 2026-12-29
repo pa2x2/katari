@@ -28,6 +28,9 @@ sealed interface SyncHeadline {
 
     data class ServerTooOld(val server: String) : SyncHeadline
 
+    /** Everything [server] is new enough for is synced; the rest, such as local titles, waits for its update. */
+    data class ServerIsBehind(val server: String) : SyncHeadline
+
     data object ChoicesWaiting : SyncHeadline
 
     /** The device's sign-in can't be read from the platform's store for secrets now, such as a locked keyring. */
@@ -168,6 +171,7 @@ fun SyncStatus.headline(nowMillis: Long): SyncHeadline {
         // A run that got through leaves changes behind only when they name files waiting for Wi-Fi; any other is a
         // run that ended before it could send them
         is SyncStatus.Activity.UpToDate -> when {
+            serverIsBehind -> SyncHeadline.ServerIsBehind(server)
             unsent > 0 && files.waitingForWifi -> SyncHeadline.ChangesWaitForWifi(unsent)
             unsent > 0 -> SyncHeadline.Unfinished(unsent)
             else -> SyncHeadline.UpToDate(activity.atMillis, filesNote())

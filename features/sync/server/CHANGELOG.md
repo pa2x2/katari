@@ -8,6 +8,8 @@
 
 ### Improved
 
+- A new device gets all titles and their categories first, before chapters and history, once its app is up to date.
+
 ### Removed
 
 ### Performance

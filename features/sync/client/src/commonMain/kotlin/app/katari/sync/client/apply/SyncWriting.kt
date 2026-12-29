@@ -114,7 +114,11 @@ class SyncWriting(
                     (seen.physicalMillis == clock.seen_physical && seen.counter > clock.seen_counter)
                 if (isNewer) sync_clockQueries.setSeen(seen.physicalMillis, seen.counter.toLong())
             }
-            sync_outboxQueries.deleteAfter(capturedBefore)
+            // Deleting no rows still tells the outbox's listeners it changed, and that starts a run: while a change
+            // waits, such as for Wi-Fi to upload its file, each run would start the next one
+            if (sync_outboxQueries.lastSeq().awaitAsOne() > capturedBefore) {
+                sync_outboxQueries.deleteAfter(capturedBefore)
+            }
             read = session.chaptersRead
             written
         }

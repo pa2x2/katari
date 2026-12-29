@@ -15,14 +15,27 @@
 
 - **App:** Copying text on Android 12 or older shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** An update that can't be downloaded because the storage is full says so.
+- **Sync:** A new device gets all your titles and their categories first, before chapters and history, from a server that is up to date.
+- **Sync:** A title you open during a long sync gets its chapters and progress at once, instead of after the sync.
+- **Sync:** A server older than the app no longer stops sync: only what the server doesn't support waits, and *Sync* says so.
+- **Sync:** *Library* shows how far a new device's first download is, and offers *Use mobile data* when it waits for Wi-Fi.
+- **Sync:** Changes sync as soon as the server can be reached again, or Wi-Fi is back, instead of at the next scheduled try.
+- **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
 
 ### Removed
 
 ### Performance
 
+- **Sync:** Local titles with thousands of files upload several times faster.
+
 ### Fixed
 
 - **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
+- **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.
+- **Sync:** Local titles of more than 100 files are uploaded in full.
+- **Sync:** A change that waits for Wi-Fi no longer keeps sync running.
+- **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
 
 ## [3.17.0] - 2026-12-29
 

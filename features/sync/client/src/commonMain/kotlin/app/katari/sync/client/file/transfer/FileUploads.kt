@@ -29,6 +29,9 @@ import kotlin.time.Duration.Companion.days
  * holds it, when files may move ([FileTransferRule]). One that must wait for Wi-Fi stays queued in `sync_file_uploads`,
  * and only the records naming it wait with it. An upload cut off midway carries on from there in the next sync.
  *
+ * A file of a kind the server is too old to know ([SyncServerClient.takes]) stays queued the same way, until the server
+ * is updated.
+ *
  * A file the server, or a proxy in front of it, refuses as too large holds back no record: its records go without it,
  * and other devices find it missing on the server, as they would a file the server lost. It stays queued, reported
  * ([app.katari.sync.client.status.SyncStatus.Files.refusedAsTooLarge]) and offered again only a day later, when the
@@ -51,14 +54,15 @@ class FileUploads(
         references: Collection<FileReference>,
         onSettled: (Int) -> Unit = {},
     ): Set<FileReference> {
-        val asked = references.distinct()
-        if (asked.isEmpty()) return emptySet()
+        val (asked, unknown) = references.distinct().partition { client.takes(it.category) }
+        val waiting = unknown.mapTo(HashSet()) { queue(it) }
+        if (unknown.isNotEmpty()) onSettled(unknown.size)
+        if (asked.isEmpty()) return waiting
         val claim = client.claimFiles(asked)
         val missing = claim.missing.toHashSet()
         var room = claim.storageLeft ?: Long.MAX_VALUE
         asked.filterNot(missing::contains).forEach { uploaded(it) }
         onSettled(asked.size - missing.size)
-        val waiting = HashSet<FileReference>()
         missing.forEach { reference ->
             val source = heldHere(reference)
             when {

@@ -38,6 +38,16 @@ data class SyncStatus(
      * answers runs: one that can't be reached is the problem the status tells instead.
      */
     val live: LiveUpdatesState,
+    /**
+     * Whether the server is too old for some of what this app syncs, such as local titles, which stays here until the
+     * server is updated; the rest syncs.
+     */
+    val serverIsBehind: Boolean,
+    /**
+     * Whether the account holds data this device hasn't taken all of yet, in its first sync or a full resync, so an
+     * empty library here isn't one with nothing in it.
+     */
+    val libraryIsComing: Boolean,
 ) {
     sealed interface Link {
         /**

@@ -45,6 +45,16 @@ class AndroidNetworkConnectivity(private val context: Context) : NetworkConnecti
         awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
     }
 
+    override fun switches(): Flow<Unit> = callbackFlow {
+        val callback = object : NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                trySend(Unit)
+            }
+        }
+        connectivityManager.registerDefaultNetworkCallback(callback)
+        awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
+    }
+
     override fun current(): NetworkState = connectivityManager.run { stateOf(getNetworkCapabilities(activeNetwork)) }
 
     private fun stateOf(capabilities: NetworkCapabilities?) = NetworkState(

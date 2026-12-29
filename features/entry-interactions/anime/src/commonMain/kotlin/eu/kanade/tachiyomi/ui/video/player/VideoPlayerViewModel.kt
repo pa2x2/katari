@@ -41,6 +41,7 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.arrival.ChapterAhead
 import app.katari.entry.interactions.viewer.arrival.ChapterArrival
 import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
@@ -311,6 +312,7 @@ internal class VideoPlayerViewModel(
     private val selectionResultCache = LinkedHashMap<SelectionCacheKey, ResolveVideoStream.Result.Success>()
     private val resolvedStreams = ResolvedStreamCache()
     private var serverFallback = ServerFallback()
+    private val episodeAhead = ChapterAhead(viewModelScope, chapterArrivals)
     private var nextChapterPreloadJob: Job? = null
     private var nextChapterPreload: PreloadedEpisode? = null
     private var loadingState = State.Loading()
@@ -908,7 +910,7 @@ internal class VideoPlayerViewModel(
             durationMs = safeDurationMs,
             markers = current.stream.markers + introTimes.markersFor(current.chapterId),
             activeDurationMs = activeDurationMs,
-        )
+        ) ?: return
         mutableState.value = current.copy(
             resumePositionMs = safePositionMs,
             playbackStateByChapterId = current.playbackStateByChapterId + (current.chapterId to snapshot.progressState),
@@ -936,8 +938,7 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun resetPlaybackBaseline(positionMs: Long) {
-        playbackSession?.restore(positionMs)
+    fun followSeek(positionMs: Long) {
         val current = mutableState.value as? State.Ready ?: return
         mutableState.value = current.copy(resumePositionMs = positionMs.coerceAtLeast(0L))
     }
@@ -1084,6 +1085,12 @@ internal class VideoPlayerViewModel(
         changeEpisode(current.childWindow.adjacent(EntryChildDirection.NEXT)?.id ?: return)
     }
 
+    fun bringNextEpisode() {
+        val current = mutableState.value as? State.Ready ?: return
+        val next = current.childWindow.adjacent(EntryChildDirection.NEXT) ?: return
+        episodeAhead.bring(next) { entryRepository.getEntryById(next.entryId) }
+    }
+
     /** Lists the next episode's streams ahead of time. Its link is resolved only once it plays: resolved links expire. */
     fun preloadNextEpisode() {
         val current = mutableState.value as? State.Ready ?: return
@@ -1179,6 +1186,7 @@ internal class VideoPlayerViewModel(
         val targetVisibleEntryId = changingEpisode?.visibleEntryId ?: visibleEntryId
         val targetOwnerEntryId = changingEpisode?.ownerEntryId ?: ownerEntryId
         val targetEpisodeId = changingEpisode?.episodeId ?: chapterId
+        episodeAhead.giveWayTo(targetEpisodeId)
         val listed = consumeMatchingPreload(
             visibleEntryId = targetVisibleEntryId,
             ownerEntryId = targetOwnerEntryId,
