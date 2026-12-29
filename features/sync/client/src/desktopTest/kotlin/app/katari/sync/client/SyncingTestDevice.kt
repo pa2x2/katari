@@ -158,6 +158,7 @@ internal class SyncingTestDevice(
         ExistingFiles(local.handler, local.ownedFiles, local.syncPreferences),
         ExistingSettings(local.handler, local.preferences.reads, local.drain),
         resync,
+        backupBeforeChange = { true },
     )
     val preferences = local.syncPreferences
     val otherDeviceExtensions = OtherDeviceExtensions(local.handler, connection, directory, preferences)
@@ -264,6 +265,7 @@ internal class SyncingTestDevice(
         existingRows,
         profileArrivals,
         choiceFollowing,
+        backupBeforeChange = { true },
     )
 
     val folders get() = local.titleFolders

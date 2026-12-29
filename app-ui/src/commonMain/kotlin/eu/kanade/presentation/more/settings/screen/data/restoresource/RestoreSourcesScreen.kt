@@ -23,6 +23,7 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestorePath
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
+import eu.kanade.presentation.more.settings.screen.data.destination.backups.BackupListLoad
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.BackupListsPage
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.DestinationBackupsRow
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.DestinationBackupsScreen
@@ -36,7 +37,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Restore backup: a file the person chooses, or a backup one of the destinations holds (D019). Each destination lists
  * its backups on its own, so a slow or unreachable one never holds up the others; one opens its backups on a page of
- * their own. A destination that isn't set up on this device is set up from its row.
+ * their own. A destination that isn't set up on this device is set up from its row. Backups Katari made before a big
+ * change are listed after them, once there are any.
  */
 class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
 
@@ -59,6 +61,8 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                 }
             }
         }
+        val beforeChanges = remember(graph) { graph.backupDestinations.beforeChanges }
+        LaunchedEffect(beforeChanges) { model.load(beforeChanges.id) }
         val setUps = graph.backupDestinationPages.associateBy(BackupDestinationPage::destinationId)
             .mapValues { (_, page) -> page.setUpToRestoreHint to page.rememberOpenPlace() }
 
@@ -115,6 +119,23 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                             }
                         },
                     )
+                }
+                val made = loads[beforeChanges.id]
+                if (made is BackupListLoad.Loaded && made.backups.isNotEmpty()) {
+                    item {
+                        BackupSection(
+                            rows = listOf {
+                                DestinationBackupsRow(
+                                    title = stringResource(beforeChanges.name),
+                                    icon = beforeChanges.icon,
+                                    place = null,
+                                    load = made,
+                                    onOpen = { navigator.push(DestinationBackupsScreen(beforeChanges.id)) },
+                                    onRetry = { model.reload(beforeChanges.id) },
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }

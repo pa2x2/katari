@@ -22,9 +22,6 @@ interface BackupDestinationPage {
     /** What the destination's page says about how it keeps backups; null when nothing needs saying. */
     val note: StringResource?
 
-    /** What Restore says under the destination's backups; null when nothing needs saying. */
-    val backupsNote: StringResource?
-
     /**
      * What Restore says of the destination while it was never set up on this device, where that helps the person find
      * their backups; null leaves it to why it isn't set up.

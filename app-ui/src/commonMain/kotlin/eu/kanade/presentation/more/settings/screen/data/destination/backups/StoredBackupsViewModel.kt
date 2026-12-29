@@ -23,7 +23,7 @@ import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.DocumentUri
 
-/** How listing one destination's backups went. */
+/** How listing one holder's backups went. */
 @Immutable
 sealed interface BackupListLoad {
     data object Loading : BackupListLoad
@@ -34,8 +34,7 @@ sealed interface BackupListLoad {
 }
 
 /**
- * The backups each destination holds, for Restore backup and each destination's page ([BackupListsPage]). Each
- * destination is listed on its own (D019), so a slow or unreachable one never holds up the others.
+ * The backups each holder has, for Restore backup and each destination's page ([BackupListsPage]). Each holder is listed on its own (D019), so a slow or unreachable one never holds up the others.
  */
 @Inject
 @ViewModelKey
@@ -52,47 +51,47 @@ class StoredBackupsViewModel(
     val fetching: StateFlow<String?>
         field = MutableStateFlow<String?>(null)
 
-    /** Lists [destinationId]'s backups unless they are listed or being listed. */
-    fun load(destinationId: String) {
-        if (loads.value[destinationId].let { it is BackupListLoad.Loaded || it == BackupListLoad.Loading }) return
-        reload(destinationId)
+    /** Lists [holderId]'s backups unless they are listed or being listed. */
+    fun load(holderId: String) {
+        if (loads.value[holderId].let { it is BackupListLoad.Loaded || it == BackupListLoad.Loading }) return
+        reload(holderId)
     }
 
     /** Drops what was listed of a destination that is no longer set up, so it is listed again once it is. */
-    fun forget(destinationId: String) {
-        loads.update { it - destinationId }
+    fun forget(holderId: String) {
+        loads.update { it - holderId }
     }
 
-    fun reload(destinationId: String) {
-        val destination = destinations[destinationId] ?: return
-        loads.update { it + (destinationId to BackupListLoad.Loading) }
+    fun reload(holderId: String) {
+        val holder = destinations.holder(holderId) ?: return
+        loads.update { it + (holderId to BackupListLoad.Loading) }
         viewModelScope.launch {
             val load = try {
-                BackupListLoad.Loaded(destination.backups())
+                BackupListLoad.Loaded(holder.backups())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logcat(LogPriority.WARN, e) { "Couldn't list the backups of $destinationId" }
+                logcat(LogPriority.WARN, e) { "Couldn't list the backups of $holderId" }
                 BackupListLoad.Failed(e.message ?: e::class.simpleName.orEmpty())
             }
-            loads.update { it + (destinationId to load) }
+            loads.update { it + (holderId to load) }
         }
     }
 
     /** A document restoring can read [backup] from; throws when the destination can't give it. */
-    suspend fun fetch(destinationId: String, backup: StoredBackup): DocumentUri {
-        val destination = checkNotNull(destinations[destinationId])
+    suspend fun fetch(holderId: String, backup: StoredBackup): DocumentUri {
+        val holder = checkNotNull(destinations.holder(holderId))
         fetching.value = backup.id
         return try {
-            destination.fetch(backup)
+            holder.fetch(backup)
         } finally {
             fetching.value = null
         }
     }
 
     /** Copies [backup] into the [target] document the person picked. */
-    suspend fun saveCopy(destinationId: String, backup: StoredBackup, target: DocumentUri) {
-        val source = fetch(destinationId, backup)
+    suspend fun saveCopy(holderId: String, backup: StoredBackup, target: DocumentUri) {
+        val source = fetch(holderId, backup)
         withContext(Dispatchers.IO) {
             val from = checkNotNull(files.fromUri(source.value)) { "Can't open the backup" }
             val to = checkNotNull(files.fromUri(target.value)) { "Can't open the file" }
@@ -100,8 +99,8 @@ class StoredBackupsViewModel(
         }
     }
 
-    suspend fun delete(destinationId: String, backup: StoredBackup) {
-        deliveries.delete(destinationId, backup)
-        reload(destinationId)
+    suspend fun delete(holderId: String, backup: StoredBackup) {
+        deliveries.delete(holderId, backup)
+        reload(holderId)
     }
 }

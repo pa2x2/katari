@@ -23,6 +23,7 @@ import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.protocol.file.FileCategory
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
 import kotlinx.coroutines.withTimeoutOrNull
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.minusAssign
@@ -48,6 +49,7 @@ class SyncChoiceChanges(
     private val existingRows: ExistingRows,
     private val profileArrivals: ProfileArrivals,
     private val following: ChoiceFollowing,
+    private val backupBeforeChange: BackupBeforeChange,
 ) {
     /**
      * Turns syncing [group] on or off. Turned on, a file changed here meanwhile goes to the account when it is
@@ -95,6 +97,7 @@ class SyncChoiceChanges(
             fileCapture.flush()
             heldFiles.keep(writing.write { it.unsentOf(uuid) }.files)
         }
+        val _ = backupBeforeChange.make(uuid)
         stopSyncingProfile(uuid) { it.removeProfile(uuid) }
     }
 

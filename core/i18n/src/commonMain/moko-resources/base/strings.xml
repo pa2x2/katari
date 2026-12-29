@@ -1948,6 +1948,9 @@
     <string name="restore_storage_location_hint">The folder Katari used before</string>
     <string name="restore_destinations">Destinations</string>
     <string name="restore_list_failed">Couldn\'t list the backups: %1$s</string>
+    <!-- A group of backups in Restore backup, made without being asked for -->
+    <string name="backups_before_changes">Made before big changes</string>
+    <string name="backups_before_changes_note">Katari makes one before a restore, a profile\'s deletion, a first sync and large removals. This device keeps the 10 newest.</string>
     <string name="restore_no_backups">No backups</string>
     <string name="restore_newest">newest %1$s</string>
     <string name="restore_fetch_failed">Couldn\'t get the backup</string>
@@ -2262,9 +2265,9 @@
     <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
     <string name="delete_named_title">Delete “%1$s”?</string>
     <string name="profiles_remove_here">Remove from this device</string>
-    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads that another profile has too are kept.</string>
+    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted. Downloads another profile has and a last backup stay here.</string>
     <!-- The same while this device syncs -->
-    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads that another profile has too are kept.</string>
+    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted, here and on every linked device. Downloads another profile has and a last backup stay here.</string>
     <string name="profiles_archive_instead">Archive instead</string>
     <!-- Why the default profile's menu greys out Archive and Delete -->
     <string name="profiles_not_for_default">Not for the default profile</string>
@@ -4352,6 +4355,7 @@
     <string name="sync_rollback_confirm_text">Every device in your account returns to this backup. Libraries, progress, history and settings changed anywhere after %1$s are lost.</string>
     <!-- %1$s lists what this device doesn't sync, such as "History, Work profile" -->
     <string name="sync_rollback_confirm_kept">This device doesn\'t sync %1$s, so that stays as it is on your other devices.</string>
+    <string name="sync_rollback_no_backup">This device couldn\'t be backed up first, so nothing was rolled back. Free up some space and try again.</string>
     <string name="sync_action_roll_back">Roll back</string>
     <string name="sync_rollback_needs_everything">Rolling back restores everything in the backup.</string>
     <!-- Stands in for the backup's date in the restore texts when an old backup doesn\'t say when it was made -->

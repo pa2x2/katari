@@ -16,7 +16,6 @@ import tachiyomi.i18n.*
 class StorageLocationPage(private val storageManager: StorageManager) : BackupDestinationPage {
     override val destinationId: String = BackupPreferences.STORAGE_LOCATION
     override val note = null
-    override val backupsNote = null
     override val setUpToRestoreHint = MR.strings.restore_storage_location_hint
 
     @Composable

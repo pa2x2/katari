@@ -7,6 +7,7 @@ import app.katari.sync.client.resync.FullResync
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.protocol.server.ServerIdentity
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
 
 /**
  * Runs a device's first sync in [FirstSync]'s order, one stage of [SyncStage] at a time, each stage stored once done,
@@ -33,6 +34,7 @@ class FirstSyncSteps(
     private val existingFiles: ExistingFiles,
     private val existingSettings: ExistingSettings,
     private val resync: FullResync,
+    private val backupBeforeChange: BackupBeforeChange,
 ) {
     suspend fun join(client: SyncServerClient) {
         val snapshot = client.snapshot()
@@ -63,6 +65,7 @@ class FirstSyncSteps(
         val state = connection.state()
         check(state.stage == SyncStage.CHOOSING) { "Not waiting for first-sync choices" }
         val recording = recordingStage()
+        val _ = backupBeforeChange.make(profileUuid = null)
         firstSync.pair(choices)
         connection.setStage(recording, target = state.stageTarget)
     }

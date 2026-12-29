@@ -28,6 +28,7 @@ import tachiyomi.i18n.action_sign_in
 import tachiyomi.i18n.backup_destination_google_drive
 import tachiyomi.i18n.backup_destination_not_set_up
 import tachiyomi.i18n.google_drive_access_removed
+import tachiyomi.i18n.google_drive_backups_note
 import java.io.IOException
 import java.time.Instant
 
@@ -46,6 +47,7 @@ class GoogleDriveDestination(
     override val id: String = ID
     override val name = MR.strings.backup_destination_google_drive
     override val icon = MaterialSymbols.Rounded.AddToDrive
+    override val backupsNote = MR.strings.google_drive_backups_note
     override val needsNetwork: Boolean = true
 
     override fun place(): Flow<BackupDestinationPlace> = account.state.map { state ->

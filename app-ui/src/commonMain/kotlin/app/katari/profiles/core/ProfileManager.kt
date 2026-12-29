@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ class ProfileManager(
     private val legacyPreferenceKeys: LegacyProfilePreferenceKeys,
     private val extensions: ProfileExtensions,
     private val deletion: ProfileDeletion,
+    private val backupBeforeChange: BackupBeforeChange,
     private val bookReaderFonts: BookDocumentReaderFontLibrary,
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val libraryUpdateSchedule: LibraryUpdateSchedule,
@@ -179,7 +181,8 @@ class ProfileManager(
         // Switching away from the open profile here would open the next one without its unlock, so it is deleted only
         // once another profile is open.
         if (profileId == activeProfileId) return
-        if (profileDatabase.getProfileById(profileId) == null) return
+        val profile = profileDatabase.getProfileById(profileId) ?: return
+        val _ = backupBeforeChange.make(profile.uuid)
         deletion.delete(profileId)
     }
 

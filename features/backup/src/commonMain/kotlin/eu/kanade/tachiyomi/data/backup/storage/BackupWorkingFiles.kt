@@ -15,6 +15,9 @@ interface BackupWorkingFiles {
     /** The app's own folder for a backup downloaded from a destination, kept until the restore reading it is done. */
     val fetchedDirectory: File
 
+    /** The app's own folder for the backups made before a change that replaces or deletes a lot. */
+    val beforeChangesDirectory: File
+
     /** A new, empty file to list what a restore could not restore in, replacing the previous restore's. */
     fun newRestoreErrorLog(): File
 }

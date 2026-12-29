@@ -19,7 +19,6 @@ import tachiyomi.i18n.*
 class SyncServerBackupPage : BackupDestinationPage {
     override val destinationId: String = SyncServerDestination.ID
     override val note = MR.strings.backup_sync_server_note
-    override val backupsNote = null
 
     @Composable
     override fun placeItems(place: BackupDestinationPlace?) = listOf(

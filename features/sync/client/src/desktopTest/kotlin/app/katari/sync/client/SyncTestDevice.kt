@@ -139,7 +139,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     val pending = PendingChanges(handler)
     val removals = ArrivedRemovals(handler, writing)
     val moves = ProfileMoveCarrying(handler, writing)
-    val questions = Questions(handler, writing, removals)
+    val questions = Questions(handler, writing, removals, backupBeforeChange = { true })
     val held = HeldRecords(handler)
     val rollback = RollbackRows(driver, handler, profileDeletion)
     val firstSync = FirstSync(handler, preferences.reads, preferences.profiles, syncPreferences)

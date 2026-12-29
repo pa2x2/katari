@@ -23,6 +23,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.RecordKeys
 import app.katari.sync.records.payload.Stamped
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -80,6 +81,7 @@ class Questions(
     private val handler: DatabaseHandler,
     private val writing: SyncWriting,
     private val removals: ArrivedRemovals,
+    private val backupBeforeChange: BackupBeforeChange,
 ) {
     fun open(): Flow<List<Question>> = combine(
         handler.subscribeToList { sync_recordsQueries.byKinds(kinds.map { it.name }) },
@@ -91,7 +93,12 @@ class Questions(
 
     /** Settles [removal]: undone on every device to [keep] what it takes away, or else going ahead here too. */
     suspend fun answerRemoval(removal: Question.LargeRemoval, keep: Boolean) {
-        if (keep) removals.keep(removal.profileUuid) else removals.removeHere(removal.profileUuid)
+        if (keep) {
+            removals.keep(removal.profileUuid)
+        } else {
+            val _ = backupBeforeChange.make(removal.profileUuid)
+            removals.removeHere(removal.profileUuid)
+        }
     }
 
     /**
@@ -148,25 +155,32 @@ class Questions(
         session.change(NotesQuestionKind, questionKey, question.copy(answer = Stamped(notes, session.newEdit())))
     }
 
-    suspend fun answerProfileDeletion(profileUuid: String, answer: ProfileDeletionAnswer) = writing.write { session ->
+    suspend fun answerProfileDeletion(profileUuid: String, answer: ProfileDeletionAnswer) {
+        if (answer == ProfileDeletionAnswer.DELETE) {
+            val _ = backupBeforeChange.make(profileUuid)
+        }
+        writing.write { it.answerProfileDeletion(profileUuid, answer) }
+    }
+
+    private suspend fun ApplySession.answerProfileDeletion(profileUuid: String, answer: ProfileDeletionAnswer) {
         val questionKey = ProfileDeletionQuestionKind.key(profileUuid)
-        val question = session.stored(ProfileDeletionQuestionKind, questionKey) ?: return@write
+        val question = stored(ProfileDeletionQuestionKind, questionKey) ?: return
         if (answer == ProfileDeletionAnswer.KEEP) {
             val key = ProfileKind.key(profileUuid)
-            val profile = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.let {
+            val profile = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.let {
                 when (val state = RecordState.of(it.deleted, it.payload)) {
                     is RecordState.Live -> state.bytes
                     is RecordState.Deleted -> state.tombstone.last.takeIf { last -> last.isNotEmpty() }
                 }
             }
             profile?.let {
-                session.change(ProfileKind, key, ProfileKind.kept(ProfileKind.decode(it), session.newEdit()))
+                change(ProfileKind, key, ProfileKind.kept(ProfileKind.decode(it), newEdit()))
             }
         }
-        session.change(
+        change(
             ProfileDeletionQuestionKind,
             questionKey,
-            question.copy(answer = Stamped(answer, session.newEdit())),
+            question.copy(answer = Stamped(answer, newEdit())),
         )
     }
 

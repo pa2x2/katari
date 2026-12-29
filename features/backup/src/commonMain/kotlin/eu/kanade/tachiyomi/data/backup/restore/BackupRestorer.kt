@@ -16,6 +16,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.BackupDecoder
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
 import eu.kanade.tachiyomi.data.backup.extensions.BackedUpFileExtensions
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
@@ -86,6 +87,7 @@ class BackupRestorer(
     private val libraryUpdateSchedule: LibraryUpdateSchedule,
     private val backupCreateSchedule: BackupCreateSchedule,
     private val syncedRestore: SyncedRestore,
+    private val backupBeforeChange: BackupBeforeChange,
 ) {
     @AssistedFactory
     fun interface Factory {
@@ -178,6 +180,11 @@ class BackupRestorer(
             summary.metadata.backupProfiles.map { ProfileIdentity(it.profile.uuid, it.profile.name) },
             profileDatabase.getProfiles().map { ProfileIdentity(it.uuid, it.name) },
         )
+        if (!isSync) {
+            reportProgress(context.stringResource(MR.strings.creating_backup), progress = 0)
+            val backedUp = backupBeforeChange.make(profileUuid = null)
+            check(backedUp || !options.rollBackAccount) { context.stringResource(MR.strings.sync_rollback_no_backup) }
+        }
         if (options.rollBackAccount) {
             syncedRestore.rollingBackAccount(rollbackScope(summary, targetProfileId)) {
                 restoreSummarized(uri, options, summary, targetProfileId)
