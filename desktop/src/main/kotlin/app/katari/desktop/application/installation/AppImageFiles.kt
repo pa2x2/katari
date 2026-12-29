@@ -43,7 +43,10 @@ internal object AppImageFiles {
             Files.move(next.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
         } catch (_: IOException) {
             next.delete()
-            throw AppUpdateException(AppUpdateError.NotReplaceable(target.absolutePath))
+            val fits = next.parentFile.usableSpace >= update.length()
+            throw AppUpdateException(
+                if (fits) AppUpdateError.NotReplaceable(target.absolutePath) else AppUpdateError.InsufficientStorage,
+            )
         }
     }
 

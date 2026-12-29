@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- **App:** An update that fails because the disk is full says so, instead of telling you to move Katari.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Video player:** Videos that some sites disguise as pictures no longer fail to start.
 

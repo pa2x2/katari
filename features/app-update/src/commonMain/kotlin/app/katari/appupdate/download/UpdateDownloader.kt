@@ -53,7 +53,10 @@ class UpdateDownloader(
             throw e
         } catch (e: IOException) {
             part.delete()
-            throw AppUpdateException(AppUpdateError.DownloadFailed(e.message))
+            val fits = directory.usableSpace >= asset.size
+            throw AppUpdateException(
+                if (fits) AppUpdateError.DownloadFailed(e.message) else AppUpdateError.InsufficientStorage,
+            )
         }
         if (!part.renameTo(file)) {
             part.delete()
