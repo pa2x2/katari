@@ -5,6 +5,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryChapterSummary
 import tachiyomi.domain.entry.model.RenamedChapter
+import tachiyomi.domain.entry.model.ScheduledUnlock
 
 interface EntryChapterRepository {
 
@@ -103,11 +104,8 @@ interface EntryChapterRepository {
     suspend fun removeRenamedChapters(ids: Collection<Long>)
 
     /**
-     * When the library's chapters that are scheduled at their source open, in milliseconds since the epoch, by profile;
-     * emitted again as chapters and the library change.
+     * The chapters of every profile's library that are scheduled at their source, one for each series and time, emitted
+     * again as the library changes and its series are refreshed. Leaves out series that are never updated.
      */
-    fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>>
-
-    /** [profileId]'s series with a scheduled chapter that opened by [now] and that weren't checked since it did. */
-    suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long>
+    fun subscribeLibraryScheduledUnlocks(): Flow<List<ScheduledUnlock>>
 }

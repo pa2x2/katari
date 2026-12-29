@@ -21,7 +21,7 @@ sealed class EntryChapterList {
         val childCount: Int?,
         val unreadCount: Int,
         val expanded: Boolean,
-        /** When the title's newest chapter came out, in a merge of parts; null when it has no dated chapter. */
+        /** When the title's newest chapter that isn't locked came out, in a merge of parts; null when none is dated. */
         val lastNewAt: Long?,
         /** Why the title's last refresh failed, until one succeeds. */
         val failure: EntryMergeVersionFailure?,
@@ -90,7 +90,7 @@ data class EntryMergeVersion(
     val name: String,
     /** Its chapter with the highest number, which says how far it reaches; null without numbered chapters. */
     val latest: EntryChapter?,
-    /** When its newest chapter came out; null when none is dated. */
+    /** When its newest chapter that isn't locked came out; null when none is dated. */
     val lastNewAt: Long?,
     /** The title last read from, whose copies the list shows first. */
     val reading: Boolean,
