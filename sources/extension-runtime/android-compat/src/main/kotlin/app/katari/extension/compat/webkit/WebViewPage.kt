@@ -27,10 +27,7 @@ import app.katari.extension.compat.AndroidCompatEnvironment
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.lang.ref.WeakReference
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
@@ -71,10 +68,6 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
     @Volatile
     private var progress = 0
-
-    // Whether a load is overridden, which Chromium waits to know
-    @Volatile
-    private var loadAnswer: CompletableFuture<Boolean>? = null
 
     fun getSettings(): WebSettings = settings
 
@@ -197,10 +190,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
     private fun close() {
         if (!closed.compareAndSet(false, true)) return
-        // Closing waits for Chromium, which would wait for an answer this thread may be the one to give
-        loadAnswer?.complete(false)
         ForgottenPages.untrack(page)
-        page.close()
+        LoadQuestions.answerDuring(page::close)
     }
 
     private fun isUsable(call: String): Boolean {
@@ -251,23 +242,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     private fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean {
         val client = viewClient
         if (!client.overridesUrlLoading()) return false
-        val answer = CompletableFuture<Boolean>()
-        loadAnswer = answer
-        // Closed before the answer was there to give
-        if (closed.get()) return false
-        onMainLooper(WeakReference(this)) {
-            try {
-                val overridden = PageResourceRequest(request, isRedirect, hasGesture)
-                answer.complete(client.shouldOverrideUrlLoading(view, overridden))
-            } finally {
-                answer.complete(false)
-            }
-        }
-        return try {
-            answer.get(LOAD_ANSWER_SECONDS, TimeUnit.SECONDS)
-        } catch (_: TimeoutException) {
-            logcat(LogPriority.WARN) { "A web view's client didn't say in time whether it overrides ${request.url}" }
-            false
+        return LoadQuestions.ask {
+            !closed.get() && client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture))
         }
     }
 
@@ -362,8 +338,6 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         // Chromium tells JCEF no progress between a load's start and its end
         private const val STARTED_PROGRESS = 10
         private const val FINISHED_PROGRESS = 100
-
-        private const val LOAD_ANSWER_SECONDS = 2L
 
         /**
          * The page behind a new [view]. Where the host has no pages, the view fails as the SDK's stub of it does, which

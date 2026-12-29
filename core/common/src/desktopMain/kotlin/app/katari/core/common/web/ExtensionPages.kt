@@ -24,8 +24,8 @@ interface ExtensionPages {
     fun open(settings: ExtensionPageSettings, events: ExtensionPageEvents): ExtensionPage
 
     /**
-     * Sends the header [name] with [value] with every request the pages make to [origins], whatever the request had
-     * under that name, until [clearHeader]. Values added for one name go together, after a comma each.
+     * Sends the header [name] with [value] with every request the pages make to [origins], unless the page gave the
+     * request one of that name, until [clearHeader]. Values added for one name go together, after a comma each.
      */
     fun addHeader(name: String, value: String, origins: WebOriginRules)
 
@@ -49,7 +49,7 @@ object ExtensionPageWindow {
 interface ExtensionPage {
     fun apply(settings: ExtensionPageSettings)
 
-    /** Loads [url], sending [headers] with this load's request only. */
+    /** Loads [url], sending [headers] with this load's request only, and not to another site it is redirected to. */
     fun load(url: String, headers: Map<String, String>)
 
     /**

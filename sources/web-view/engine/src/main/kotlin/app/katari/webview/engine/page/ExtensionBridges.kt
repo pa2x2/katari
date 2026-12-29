@@ -3,10 +3,6 @@ package app.katari.webview.engine.page
 import app.katari.core.common.web.ExtensionPageScript
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
-import logcat.LogPriority
-import tachiyomi.core.common.util.system.logcat
 
 /**
  * The objects an extension's web view gives its pages' scripts (`addJavascriptInterface`), whose calls reach the
@@ -34,34 +30,34 @@ class ExtensionBridges {
      */
     fun read(message: String, onCall: (BridgeCall) -> Unit): Boolean {
         val call = console.read(message) ?: return false
-        val name = call.getOrNull(0)?.jsonPrimitive?.contentOrNull
-        val method = call.getOrNull(1)?.jsonPrimitive?.contentOrNull
-        val arguments = call.getOrNull(2) as? JsonArray
-        if (name != null && method != null && arguments != null) {
-            onCall(BridgeCall(name, method, arguments.toString()))
-        } else {
-            logcat(LogPriority.WARN) { "An extension page's bridge call couldn't be read" }
-        }
+        val (name, method, arguments) = call.split('\n', limit = 3)
+        onCall(BridgeCall(name, method, arguments))
         return true
     }
 
     private fun bridgeScript(name: String, methods: Set<String>) = """
-        ${console.script}
-        const map = Array.prototype.map;
-        const bridge = {};
-        const name = ${JsonPrimitive(name)};
-        for (const method of ${JsonArray(methods.map(::JsonPrimitive))}) {
-            bridge[method] = function (...values) {
-                const passed = map.call(values, (value) => value === undefined ? null : value);
+        {
+            ${console.script}
+            const stringify = JSON.stringify;
+            const json = (value) => {
                 try {
-                    ${ScriptConsole.POST}([name, method, passed]);
+                    return stringify(value) ?? 'null';
                 } catch (e) {
                     // Such as an object that refers to itself
-                    ${ScriptConsole.POST}([name, method, map.call(passed, () => null)]);
+                    return 'null';
                 }
             };
+            const bridge = {};
+            for (const method of ${JsonArray(methods.map(::JsonPrimitive))}) {
+                const call = ${JsonPrimitive("$name\n")} + method + '\n[';
+                bridge[method] = function (...values) {
+                    let text = call;
+                    for (let i = 0; i < values.length; i++) text += (i > 0 ? ',' : '') + json(values[i]);
+                    ${ScriptConsole.POST}(text + ']');
+                };
+            }
+            window[${JsonPrimitive(name)}] = bridge;
         }
-        window[name] = bridge;
     """.trimIndent()
 
     /** A call of [method] of the bridge [name] with [arguments], a JSON array. */

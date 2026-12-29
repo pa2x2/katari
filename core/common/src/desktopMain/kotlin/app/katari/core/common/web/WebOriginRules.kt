@@ -6,10 +6,8 @@ import okhttp3.HttpUrl
  * The sites whose documents or requests something goes to, as the `allowedOriginRules` of Android's web view name them:
  * `*` for every document, one of no origin among them, or `https://host` and `https://host:port`, whose host may start
  * with `*.` for a site's subdomains.
- *
- * @throws IllegalArgumentException for a rule that is none of these, as Android's web view does.
  */
-class WebOriginRules(rules: Collection<String>) {
+class WebOriginRules private constructor(rules: Collection<String>) {
     /**
      * The regular expression that an origin these rules name matches whole, written so that Kotlin and a page's scripts
      * read it alike.
@@ -26,6 +24,17 @@ class WebOriginRules(rules: Collection<String>) {
 
     companion object {
         val EVERY_SITE = WebOriginRules(listOf("*"))
+
+        /** @throws IllegalArgumentException for a rule that is none of the kinds above, as Android's web view does. */
+        fun of(rules: Collection<String>): WebOriginRules = WebOriginRules(rules).let {
+            if ("*" in
+                rules
+            ) {
+                EVERY_SITE
+            } else {
+                it
+            }
+        }
 
         private val RULE = Regex("""(https?)://(\*\.)?([^/?#@:*\[\]\s]+|\[[0-9a-f:.]+])(?::(\d{1,5}))?""")
 

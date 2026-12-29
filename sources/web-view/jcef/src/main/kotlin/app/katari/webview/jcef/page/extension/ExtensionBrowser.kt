@@ -16,6 +16,7 @@ import app.katari.webview.engine.devtools.DevToolsSession
 import app.katari.webview.engine.devtools.PageTargets
 import app.katari.webview.engine.devtools.PageUserAgent
 import app.katari.webview.engine.devtools.evaluate
+import app.katari.webview.engine.page.AddedHeaders
 import app.katari.webview.engine.page.ExtensionBridges
 import app.katari.webview.engine.page.OriginHeaders
 import app.katari.webview.engine.page.PageMessages
@@ -183,8 +184,6 @@ internal class ExtensionBrowser(
 
     override fun stopDrawing(screen: ExtensionPageScreen) = display.stopDrawing(screen)
 
-    // Input methods are sent, not called: the browser process answers them, and JCEF loses such answers
-
     override fun touch(touch: ExtensionPageTouch) {
         call { devTools.send("Input.dispatchTouchEvent", touchscreen.event(touch)) }
     }
@@ -256,7 +255,7 @@ internal class ExtensionBrowser(
             bridges = bridges,
             messages = messages,
             loads = loads,
-            headers = headers,
+            headers = AddedHeaders(loads, headers),
             cookies = cookies,
             scope = pageScope,
             created = created,
@@ -317,20 +316,20 @@ internal class ExtensionBrowser(
         private val sender: PageMessages.Sender,
     ) : ExtensionPageFrame {
         override fun post(text: String) = call {
-            find()?.let { context ->
-                pageScope.launch(start = CoroutineStart.UNDISPATCHED) { context.post(listener.name, text) }
-            }
+            reach { context -> context?.post(listener.name, text) }
         }
 
         override fun evaluate(script: String, result: (String?) -> Unit) = call {
-            val context = find()
-            pageScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            reach { context ->
                 val value = context?.evaluate(script)
                 if (isOpen) result(value)
             }
         }
 
-        private suspend fun OpenPage.find() = withTimeoutOrNull(FIND_TIMEOUT) { messages.find(sender, targets) }
+        // Later calls don't wait for it, as the frame may be busy
+        private fun OpenPage.reach(block: suspend (PageMessages.Context?) -> Unit) {
+            pageScope.launch(start = CoroutineStart.UNDISPATCHED) { block(messages.find(sender, targets)) }
+        }
     }
 
     /** The page once its browser is open, which the calls made on it run on. */
@@ -364,9 +363,6 @@ internal class ExtensionBrowser(
     private companion object {
         val SETUP_TIMEOUT = 5.seconds
         val COOKIES_TIMEOUT = 2.seconds
-
-        // A renderer that ended answers nothing
-        val FIND_TIMEOUT = 5.seconds
 
         // What Android's web view hands a script's callback when the script has no value
         const val NO_VALUE = "null"

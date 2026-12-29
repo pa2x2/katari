@@ -60,8 +60,10 @@ class PageScripts(private val targets: PageTargets, private val scale: Double) {
         }
     }
 
-    // In braces rather than a function, so what the script declares with `var` stays the world's
+    // As it is wherever it can be, as what it declares is the world's then. In braces, only what it declares with `var`
+    // or as a function still is, and nothing at a document's end.
     private fun ExtensionPageScript.wrapped(): String {
+        if (origins === WebOriginRules.EVERY_SITE && moment == Moment.DOCUMENT_START) return source
         val body = when (moment) {
             Moment.DOCUMENT_START -> source
             Moment.DOCUMENT_END ->

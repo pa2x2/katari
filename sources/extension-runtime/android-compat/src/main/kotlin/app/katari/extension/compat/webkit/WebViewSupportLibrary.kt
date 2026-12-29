@@ -50,7 +50,7 @@ private class Provider(private val page: WebViewPage) {
     fun getJavaScriptWorld(name: String): Int = 0
 
     fun addDocumentStartJavaScript(script: String, allowedOriginRules: Array<String>): InvocationHandler =
-        addScript(ExtensionPageScript(script, WebOriginRules(allowedOriginRules.asList())))
+        addScript(ExtensionPageScript(script, WebOriginRules.of(allowedOriginRules.asList())))
 
     fun addJavaScriptOnEvent(
         script: String,
@@ -60,7 +60,7 @@ private class Provider(private val page: WebViewPage) {
     ): InvocationHandler = addScript(
         ExtensionPageScript(
             source = script,
-            origins = WebOriginRules(allowedOriginRules.asList()),
+            origins = WebOriginRules.of(allowedOriginRules.asList()),
             world = worldName.ifEmpty { null },
             moment = ExtensionPageScript.Moment.entries[event],
         ),
@@ -81,7 +81,7 @@ private class Provider(private val page: WebViewPage) {
         worldName: String,
     ) {
         val listening = listener.proxied<WebMessageListenerBoundaryInterface>()
-        val origins = WebOriginRules(allowedOriginRules.asList())
+        val origins = WebOriginRules.of(allowedOriginRules.asList())
         page.addListener(ExtensionPageListener(name, origins, worldName.ifEmpty { null })) { view, message ->
             listening.onPostMessage(
                 view,
@@ -143,7 +143,7 @@ private class Profile(private val pages: ExtensionPages) {
     // With no value, a header only takes the place of the app's name, which Android's web view sends as
     // X-Requested-With and the host's pages don't
     fun addOriginMatchedHeader(name: String, value: String, originRules: Set<String>) {
-        val origins = WebOriginRules(originRules)
+        val origins = WebOriginRules.of(originRules)
         if (value.isNotEmpty()) pages.addHeader(name, value, origins)
     }
 

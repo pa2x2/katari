@@ -7,8 +7,8 @@ import kotlinx.serialization.json.put
 
 /**
  * Runs [script] in the main frame as the page's own scripts run, or in the JavaScript context [contextId] names, and
- * returns its value as JSON; null where it threw or the page couldn't run it. A value JSON has no form for, such as `undefined`, is `null`, and an object is the
- * JSON of its own properties, as a promise's `{}`.
+ * returns its value as JSON; null where it threw or the page couldn't run it. A value JSON has no form for, such as
+ * `undefined`, is `null`, and an object is the JSON of its own properties, as a promise's `{}`.
  *
  * `Runtime.evaluate` needs no `Runtime.enable`, which a page's scripts could tell.
  */
