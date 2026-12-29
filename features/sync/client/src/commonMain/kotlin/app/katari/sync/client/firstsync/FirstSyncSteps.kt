@@ -80,7 +80,7 @@ class FirstSyncSteps(
     /** Records this device's rows over the records it kept, reporting to [progress] how many of them are recorded. */
     suspend fun recordKept(progress: (done: Long, total: Long) -> Unit) {
         existingFiles.record()
-        rows.recordKept(progress)
+        rows.record(progress)
         val state = connection.state()
         resync.start(SyncStage.RESYNC, ServerIdentity(checkNotNull(state.instanceId), state.stageTarget))
     }

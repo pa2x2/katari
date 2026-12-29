@@ -32,7 +32,7 @@ class RecordedActivityKeysTest {
                 migratedWithActivity(exchange, a, b)
 
                 // Signing in again to the same account keeps the records and records every row over them
-                ExistingRows(b.driver, b.handler, b.drain).recordKept { _, _ -> }
+                ExistingRows(b.driver, b.handler, b.drain).record { _, _ -> }
 
                 exchange.pushFrom(b).shouldBeEmpty()
             }

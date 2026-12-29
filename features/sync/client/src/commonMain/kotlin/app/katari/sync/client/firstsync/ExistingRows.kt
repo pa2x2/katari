@@ -22,8 +22,9 @@ import tachiyomi.data.DatabaseHandler
  * from this device; replayed on another device they would migrate entries the person kept there.
  *
  * Recording twice is harmless, as the drain finds the second time unchanged, so an interrupted step runs again whole.
- * A device returning to its account with the records of its earlier connection ([recordKept]) finds most rows
- * unchanged that way, keeping what it synced, such as each device's share of the time read (D066).
+ * A device returning to its account with the records of its earlier connection finds most rows unchanged that way,
+ * keeping what it synced, such as each device's share of the time read (D066). Records whose row now has another key,
+ * as every row of a profile paired by name with another identity does, are replaced ([OutboxDrain.drain]).
  */
 @Inject
 class ExistingRows(
@@ -33,17 +34,14 @@ class ExistingRows(
 ) {
     /** Records every row, reporting to [progress] how many of them are recorded. */
     suspend fun record(progress: (done: Long, total: Long) -> Unit) {
-        insert()
-        drainAll(replacing = false, progress)
-    }
-
-    /**
-     * As [record], for a device that kept its records: those whose row now has another key, as every row of a profile
-     * paired by name with another identity does, are removed, so the row is recorded as new ([OutboxDrain.drain]).
-     */
-    suspend fun recordKept(progress: (done: Long, total: Long) -> Unit) {
-        insert()
-        drainAll(replacing = true, progress)
+        statements.forEach { driver.execute(null, it, 0).await() }
+        val total = handler.awaitOne { sync_outboxQueries.count() }
+        var done = 0L
+        do {
+            val drained = drain.drain(replacing = true)
+            done += drained
+            progress(done, total)
+        } while (drained > 0)
     }
 
     /**
@@ -52,20 +50,6 @@ class ExistingRows(
      */
     suspend fun queueUnrecorded() {
         unrecordedStatements.forEach { driver.execute(null, it, 0).await() }
-    }
-
-    private suspend fun insert() {
-        statements.forEach { driver.execute(null, it, 0).await() }
-    }
-
-    private suspend fun drainAll(replacing: Boolean, progress: (done: Long, total: Long) -> Unit) {
-        val total = handler.awaitOne { sync_outboxQueries.count() }
-        var done = 0L
-        do {
-            val drained = drain.drain(replacing = replacing)
-            done += drained
-            progress(done, total)
-        } while (drained > 0)
     }
 
     private companion object {

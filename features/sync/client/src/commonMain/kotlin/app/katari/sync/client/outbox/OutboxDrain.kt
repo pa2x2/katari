@@ -55,9 +55,10 @@ class OutboxDrain(
      * Drains up to [limit] outbox rows in one transaction and returns how many it drained; 0 once it is empty.
      *
      * A record that holds a drained row under a key the row no longer has lets go of the row, or, when [replacing],
-     * is removed without being marked deleted. A device returning to its account with its records replaces them so:
+     * is removed without being marked deleted. A device recording its rows for its first sync replaces them so:
      * a profile paired by name with an account profile of another identity changes every key under it, and the
-     * device must neither push its records under the old keys nor carry their contents over to the new ones (D066).
+     * device must neither push its records under the old keys nor carry what it synced in them over to the new ones
+     * (D066). A record never synced, as of a restore while the pairing waited to be confirmed, hands its edit times on.
      * Pairing never gives a profile an identity another of the device's profiles had, so no row takes a key another
      * row's record still holds.
      */
@@ -210,7 +211,14 @@ private suspend fun <P : Any> Database.storePresent(
     val kind = present.kind
     val held = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
     val stored = held?.takeUnless { it.deleted }
-    val previous = stored?.let { kind.decode(it.payload) }
+    val neverSynced = if (stored == null && replacing) {
+        sync_recordsQueries.getByLocalRef(kind.name, present.ref.json)
+            .awaitAsOneOrNull()
+            ?.takeUnless { it.synced }
+    } else {
+        null
+    }
+    val previous = (stored?.payload ?: neverSynced?.payload)?.let(kind::decode)
     val built = present.found.build(previous, stamps)
     val deletion = held?.let { RecordState.of(it.deleted, it.payload) as? RecordState.Deleted }
     val payload = if (deletion != null && present.found.replaces != null) {

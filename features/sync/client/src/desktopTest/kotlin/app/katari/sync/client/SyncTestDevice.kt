@@ -137,7 +137,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     val questions = Questions(handler, writing, removals)
     val held = HeldRecords(handler)
     val rollback = RollbackRows(driver, handler, profileDeletion)
-    val firstSync = FirstSync(handler, writing, preferences.reads, preferences.profiles, syncPreferences)
+    val firstSync = FirstSync(handler, preferences.reads, preferences.profiles, syncPreferences)
 
     suspend fun startSync(deviceId: Long) {
         handler.await { sync_stateQueries.setServer(serverUrl = "https://sync.test", deviceId = deviceId) }
