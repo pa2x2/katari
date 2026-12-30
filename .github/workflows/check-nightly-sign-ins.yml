@@ -1,0 +1,98 @@
+name: Check nightly sign-ins
+
+# Temporary: shows that a run on upcoming may use the environments nightlies use, and that PostHog and Google accept its
+# sign-ins. It builds, signs, uploads and publishes nothing, and no phone is notified.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    name: build and PostHog
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: build
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check that the environment has its values
+        env:
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        shell: bash
+        run: |
+          for name in POSTHOG_PROJECT_ID POSTHOG_PROJECT_TOKEN FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_PROJECT_ID; do
+            if [[ -z "${!name}" ]]; then echo "::error::build has no $name."; exit 1; fi
+          done
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install hog
+        run: npm ci --ignore-scripts --prefix .github/hog
+
+      - name: Sign in to PostHog
+        env:
+          HOG_HOST: https://eu.posthog.com
+          HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+        run: .github/hog/node_modules/.bin/hog auth status
+
+  release:
+    name: release
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: release
+
+    steps:
+      - name: Check that the environment has its keys
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+        shell: bash
+        run: |
+          for name in SIGNING_KEY ALIAS KEY_STORE_PASSWORD KEY_PASSWORD DESKTOP_UPDATE_KEY; do
+            if [[ -z "${!name}" ]]; then echo "::error::release has no $name."; exit 1; fi
+          done
+
+  push:
+    name: nightly-push and Google
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: nightly-push
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+
+      # validate_only has Firebase check the permission and the message without sending it. No app follows the topic either.
+      - name: Check that a message would be accepted
+        env:
+          ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PROJECT_ID: ${{ steps.google.outputs.project_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -n '{validate_only: true, message: {topic: "sign-in-check", data: {check: "true"}}}' \
+            | curl --silent --show-error --fail-with-body --json @- \
+                --header "Authorization: Bearer $ACCESS_TOKEN" \
+                "https://fcm.googleapis.com/v1/projects/$PROJECT_ID/messages:send"
