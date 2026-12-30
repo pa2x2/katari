@@ -7,7 +7,7 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
 import app.katari.sync.client.capture.CaptureTrigger.Field
-import app.katari.sync.client.kind.question.ProfileDeletionQuestionKind
+import app.katari.sync.client.kind.question.deletionInQuestion
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
@@ -22,6 +22,8 @@ import app.katari.sync.records.payload.Stamped
 /** Profiles, keyed by their uuid, which is random for every profile but `default`. Local ref: `[uuid]`. */
 object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.TOMBSTONE) {
     override fun profileOf(payload: ProfilePayload) = payload.uuid
+
+    override val deletionTakesData = true
 
     override val capture = listOf(
         CaptureTrigger("profiles", Event.INSERT, listOf("NEW.uuid")),
@@ -67,13 +69,7 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
     override suspend fun apply(writes: LocalWrites, key: String, payload: ProfilePayload): ApplyOutcome {
         val queries = writes.database.sync_applyQueries
         if (queries.profileId(payload.uuid).awaitAsOneOrNull() == null) {
-            queries.insertProfile(
-                uuid = payload.uuid,
-                name = payload.name.value,
-                colorSeed = payload.colorSeed.value,
-                position = payload.position.value,
-                isArchived = payload.archived.value,
-            )
+            writes.insertProfile(payload)
         } else {
             queries.updateProfile(
                 name = payload.name.value,
@@ -97,25 +93,21 @@ object ProfileKind : SyncedKind<ProfilePayload>(LibraryRecords.PROFILE, Absence.
         val queries = writes.database.sync_applyQueries
         val profileId = queries.profileId(uuid).awaitAsOneOrNull() ?: return ApplyOutcome.Applied(null)
         if (profileId == writes.activeProfileId) return ApplyOutcome.Held(HoldReason.PROFILE_OPEN)
-        if (deletionInQuestion(writes, uuid)) return ApplyOutcome.Applied(ref)
-        writes.database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
-        writes.profileDeletion.delete(profileId)
+        if (writes.database.deletionInQuestion(uuid)) return ApplyOutcome.Applied(ref)
+        writes.deleteProfile(profileId)
         return ApplyOutcome.Applied(null)
     }
 
-    /** [payload] edited now in every field, so it outweighs the deletion it was kept from. */
-    internal fun kept(payload: ProfilePayload, at: HybridTimestamp) = payload.copy(
+    override fun kept(payload: ProfilePayload, at: HybridTimestamp) = payload.copy(
         name = Stamped(payload.name.value, at),
         colorSeed = Stamped(payload.colorSeed.value, at),
         position = Stamped(payload.position.value, at),
         archived = Stamped(payload.archived.value, at),
     )
 
-    private suspend fun deletionInQuestion(writes: LocalWrites, uuid: String): Boolean {
-        val key = ProfileDeletionQuestionKind.key(uuid)
-        val stored = writes.database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return false
-        return ProfileDeletionQuestionKind.isOpen(ProfileDeletionQuestionKind.decode(stored.payload))
-    }
+    /** Whether [payload] is a profile someone chose to keep ([kept]), rather than one with a change made in it. */
+    internal fun isKept(payload: ProfilePayload): Boolean =
+        listOf(payload.colorSeed.at, payload.position.at, payload.archived.at).all { it == payload.name.at }
 
     const val DEFAULT_UUID = "default"
 }

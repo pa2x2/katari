@@ -16,6 +16,8 @@ data class HistoryActivitySessionSnapshot(
 
 data class HistoryActivitySegmentSnapshot(
     val chapterId: Long?,
+    /** Of a chapter that is gone; null while [chapterId] names it. */
+    val chapterUrl: String?,
     val localDate: String,
     val timeZoneId: String,
     val startedAtEpochMillis: Long,
@@ -26,6 +28,8 @@ data class HistoryActivitySegmentSnapshot(
 data class HistoryCompletionSnapshot(
     val eventId: String,
     val chapterId: Long?,
+    /** As [HistoryActivitySegmentSnapshot.chapterUrl]. */
+    val chapterUrl: String?,
     val sessionId: String?,
     val occurredAtEpochMillis: Long,
     val localDate: String,

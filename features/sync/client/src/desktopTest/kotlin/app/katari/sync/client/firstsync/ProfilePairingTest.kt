@@ -25,7 +25,7 @@ class ProfilePairingTest {
             AccountProfile("x1", "Second"),
         )
 
-        val pairings = proposePairings(local, account, librarySizes = emptyMap())
+        val pairings = proposePairings(local, account, librarySizes = emptyMap(), off = emptySet())
         pairings.map { Triple(it.profileId, it.pairedWith?.uuid, it.sameProfile) } shouldBe
             listOf(
                 Triple(1L, ProfileKind.DEFAULT_UUID, true),

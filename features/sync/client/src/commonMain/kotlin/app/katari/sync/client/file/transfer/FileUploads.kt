@@ -1,13 +1,15 @@
 package app.katari.sync.client.file.transfer
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.file.local.FileOwner
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.local.OwnedFiles
-import app.katari.sync.client.file.local.contentOf
+import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.file.local.fileCategoryOf
 import app.katari.sync.client.file.local.stored
-import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.UploadResult
 import app.katari.sync.client.server.asUploadSource
@@ -16,7 +18,6 @@ import dev.zacsweers.metro.Inject
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
-import java.io.File
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
@@ -42,7 +43,9 @@ import kotlin.time.Duration.Companion.days
 class FileUploads(
     private val handler: DatabaseHandler,
     private val files: OwnedFiles,
+    private val held: HeldFiles,
     private val rule: FileTransferRule,
+    private val preferences: SyncPreferences,
 ) {
     /**
      * Makes sure the server has [references], and returns those it lacks that this device must still upload. A file the
@@ -64,7 +67,7 @@ class FileUploads(
         asked.filterNot(missing::contains).forEach { uploaded(it) }
         onSettled(asked.size - missing.size)
         missing.forEach { reference ->
-            val source = heldHere(reference)
+            val source = files.locked { with(held) { find(reference) } }
             when {
                 source == null -> uploaded(reference)
                 refusedLately(reference) -> Unit
@@ -87,29 +90,47 @@ class FileUploads(
     }
 
     /**
-     * Offers every queued file, such as the files a full resync found the server may have lost, reporting how many of
-     * them are settled to [progress]. One refused as too large within the last day waits.
+     * Offers every queued file, reporting how many of them are settled to [progress]. Once a day those are all the files
+     * in place here, as the server may have lost some without this device or the server noticing. One refused as too large within the last day waits. One that only parts this
+     * device doesn't sync hold is dropped: it goes with its record once they sync.
      */
     suspend fun offerQueued(client: SyncServerClient, progress: (done: Long, total: Long) -> Unit) {
-        val refusedAfter = Clock.System.now().toEpochMilliseconds() - RETRY_REFUSED.inWholeMilliseconds
+        val now = Clock.System.now().toEpochMilliseconds()
+        handler.await(inTransaction = true) {
+            val offeredAt = sync_stateQueries.get().awaitAsOne().files_offered_at
+            if (offeredAt == null || now - offeredAt !in 0..<OFFER_ALL_EVERY.inWholeMilliseconds) {
+                sync_filesQueries.queuePlaced()
+                sync_stateQueries.filesOffered(now)
+            }
+        }
+        val refusedAfter = now - RETRY_REFUSED.inWholeMilliseconds
         val queued = handler.await { sync_filesQueries.uploads(Long.MAX_VALUE, refusedAfter).awaitAsList() }
+            .map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }
+        val (offered, kept) = queued.partition { syncsHere(it) }
+        kept.forEach { uploaded(it) }
         var settled = 0L
-        val _ = ensure(client, queued.map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }) { count ->
+        val _ = ensure(client, offered) { count ->
             settled += count
-            progress(settled, queued.size.toLong())
+            progress(settled, offered.size.toLong())
         }
     }
 
-    /** A file in place here that holds [reference] now, checked by its content. */
-    private suspend fun heldHere(reference: FileReference): File? {
-        val owners = handler.await {
-            sync_filesQueries.placedAs(reference.category.stored, reference.sha256).awaitAsList()
-        }
-        return owners.firstNotNullOfOrNull { row ->
-            files.locked {
-                file(FileOwner.of(reference.category, LocalRef(row.owner)))
-                    ?.takeIf { contentOf(it).sha256 == reference.sha256 }
+    private suspend fun syncsHere(reference: FileReference): Boolean {
+        val choices = preferences.choices()
+        if (!choices.syncs(reference.category.dataGroup)) return false
+        return held.owners(reference).any { owner ->
+            val profile = handler.await {
+                val entryId = when (owner) {
+                    is FileOwner.CustomCover -> owner.entryId
+                    is FileOwner.AddedSubtitle ->
+                        sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull()?.entry_id
+                    is FileOwner.Font ->
+                        return@await sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull()
+                    is FileOwner.Upscaler -> return@await null
+                }
+                entryId?.let { sync_local_rowsQueries.entryRow(it).awaitAsOneOrNull() }?.profile_uuid
             }
+            profile == null || choices.syncsProfile(profile)
         }
     }
 
@@ -143,5 +164,6 @@ class FileUploads(
 
     private companion object {
         val RETRY_REFUSED = 1.days
+        val OFFER_ALL_EVERY = 1.days
     }
 }

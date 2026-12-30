@@ -20,6 +20,11 @@ data class RestoreOptions(
      */
     val rollBackAccount: Boolean = false,
     /**
+     * Whether titles, profiles and the like removed after the backup was made come back on every device of the sync
+     * account; only offered while the device syncs, without [rollBackAccount], which brings them back anyway.
+     */
+    val bringBackRemoved: Boolean = false,
+    /**
      * A profile made for restoring a backup without profiles into. The settings all profiles share stay as they are
      * on this device, so restoring into it changes no other profile.
      */

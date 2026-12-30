@@ -56,6 +56,10 @@ object ImportedFontKind : SyncedKind<ImportedFontPayload>(
     override fun merge(local: ImportedFontPayload, incoming: ImportedFontPayload) =
         local.copy(file = latest(local.file, incoming.file))
 
+    override val deletionTakesData = true
+
+    override fun fileSetAt(payload: ImportedFontPayload) = payload.file.at
+
     override val files: (ImportedFontPayload) -> List<FileReference> = { payload ->
         listOf(payload.file.value.reference(FileCategory.FONT))
     }

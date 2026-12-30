@@ -37,6 +37,13 @@ sealed interface NamedQuestion {
         val deletedOn: MadeOn,
         val changedOn: MadeOn,
     ) : NamedQuestion
+
+    /** [profileName] only for a deleted profile, rather than titles taken out of the library. */
+    data class LargeRemoval(
+        override val question: Question.LargeRemoval,
+        val profileName: String?,
+        val removedOn: MadeOn,
+    ) : NamedQuestion
 }
 
 /** The profile a question's entry is in, and whether it is the one in use, where the entry can be opened. */

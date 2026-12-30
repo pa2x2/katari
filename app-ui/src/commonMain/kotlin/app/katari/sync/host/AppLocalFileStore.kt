@@ -34,7 +34,7 @@ class AppLocalFileStore(
     override fun put(owner: FileOwner, source: File) {
         when (owner) {
             is FileOwner.CustomCover -> source.inputStream().use { input ->
-                coverCache.replaceCustomCover(owner.entryId, input, temporarySuffix = "sync")
+                coverCache.setCustomCoverToCache(owner.entryId, input)
             }
             is FileOwner.Font -> fonts.place(owner.profileId, owner.font, source)
             is FileOwner.AddedSubtitle -> subtitles.put(owner.subtitleId, source)

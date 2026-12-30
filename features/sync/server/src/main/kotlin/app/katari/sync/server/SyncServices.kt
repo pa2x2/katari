@@ -16,6 +16,7 @@ import app.katari.sync.server.device.DeviceAuthentication
 import app.katari.sync.server.device.DeviceDescriptions
 import app.katari.sync.server.device.DeviceRegistration
 import app.katari.sync.server.device.VersionRefusals
+import app.katari.sync.server.file.AccountRoom
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.FileTransfers
 import app.katari.sync.server.file.PartialFiles
@@ -91,7 +92,8 @@ class SyncServices(
     val ahead = RecordsAhead(storage, config.pullPageSize)
     val snapshot = SnapshotSummary(storage)
     private val partialFiles = PartialFiles(content, clock)
-    val files = FileTransfers(storage, content, partialFiles, clock, config.maxFileBytes)
+    private val room = AccountRoom(storage, content, clock)
+    val files = FileTransfers(storage, content, partialFiles, room, clock, config.maxFileBytes)
     val unnamedUploads = UnnamedUploads(content, partialFiles, files, config.maxFileBytes)
     private val storedChapters = StoredChapters(files)
     val titleArranging = TitleArranging(localTitles, storedChapters)
@@ -108,7 +110,7 @@ class SyncServices(
         reading = folderReading,
         importing = TitleImporting(localTitles, files, titleArranging, titleSaving),
     )
-    val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
+    val backups = BackupTransfers(storage, content, room, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
         localTitles = localTitles,
         markers = DeletionMarkerRetention(storage, clock),

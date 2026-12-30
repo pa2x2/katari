@@ -32,8 +32,8 @@ import tachiyomi.data.ActiveProfileProvider
  * like any edit that settles the question on every device once synced. Devices are named from the account's list,
  * read once as the screen opens; without the server they are named generically.
  *
- * Deleting a profile waits out an undo window first: the question is hidden meanwhile, and nothing is written,
- * so nothing reaches the server, until the window passes.
+ * Letting a profile or titles go waits out an undo window first: the question is hidden meanwhile, and nothing is
+ * written, so nothing reaches the server, until the window passes.
  */
 @Inject
 @ViewModelKey
@@ -47,8 +47,8 @@ class SyncQuestionsViewModel(
 ) : ViewModel() {
     private val devices = MutableStateFlow<Map<DeviceId, String>>(emptyMap())
 
-    /** The profiles, by uuid, whose deletion waits out its undo window. */
-    private val deleting = MutableStateFlow<Set<String>>(emptySet())
+    /** The subjects of the questions whose removal waits out its undo window. */
+    private val removing = MutableStateFlow<Set<Any>>(emptySet())
 
     private val finished = Channel<Unit>(Channel.CONFLATED)
 
@@ -57,9 +57,9 @@ class SyncQuestionsViewModel(
         questions.open(),
         devices,
         activeProfile.activeProfileIdFlow,
-        deleting,
-    ) { open, devices, activeProfileId, deleting ->
-        val shown = open.filterNot { it is Question.ProfileDeletion && it.profileUuid in deleting }
+        removing,
+    ) { open, devices, activeProfileId, removing ->
+        val shown = open.filterNot { it.subject in removing }
         names.name(shown, devices, account.thisDevice(), activeProfileId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -95,25 +95,36 @@ class SyncQuestionsViewModel(
         }
     }
 
-    /** Hides [question] while its deletion can be undone; [undoDeletion] or [deleteProfile] then settles it. */
-    fun startDeletion(question: NamedQuestion.ProfileDeletion) {
-        deleting.update { it + question.question.profileUuid }
+    fun keepRemoved(question: NamedQuestion.LargeRemoval) {
+        viewModelScope.launchIO {
+            questions.answerRemoval(question.question, keep = true)
+            answered()
+        }
     }
 
-    fun undoDeletion(question: NamedQuestion.ProfileDeletion) {
-        deleting.update { it - question.question.profileUuid }
+    /** Hides [question] while its removal can be undone; [undoRemoval] or [remove] then settles it. */
+    fun startRemoval(question: NamedQuestion) {
+        removing.update { it + question.question.subject }
+    }
+
+    fun undoRemoval(question: NamedQuestion) {
+        removing.update { it - question.question.subject }
     }
 
     /**
-     * Deletes the profile once its undo window passed, also when the screen closes first: leaving without undoing
-     * accepts it, so the answer is written beyond this screen's life.
+     * Removes what [question] asks about once its undo window passed, also when the screen closes first: leaving
+     * without undoing accepts it, so the answer is written beyond this screen's life.
      */
-    fun deleteProfile(question: NamedQuestion.ProfileDeletion) {
-        val uuid = question.question.profileUuid
+    fun remove(question: NamedQuestion) {
         appScope.launchIO {
-            questions.answerProfileDeletion(uuid, ProfileDeletionAnswer.DELETE)
+            when (val asked = question.question) {
+                is Question.ProfileDeletion ->
+                    questions.answerProfileDeletion(asked.profileUuid, ProfileDeletionAnswer.DELETE)
+                is Question.LargeRemoval -> questions.answerRemoval(asked, keep = false)
+                is Question.Migration, is Question.Notes -> Unit
+            }
             // Hidden until answered, so the card doesn't show again meanwhile
-            deleting.update { it - uuid }
+            removing.update { it - question.question.subject }
             answered()
         }
     }

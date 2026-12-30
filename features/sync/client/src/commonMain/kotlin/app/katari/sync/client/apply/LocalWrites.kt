@@ -1,12 +1,13 @@
 package app.katari.sync.client.apply
 
-import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
+import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.apply.SettingWrites
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import tachiyomi.data.Database
 
@@ -21,8 +22,10 @@ import tachiyomi.data.Database
 internal interface LocalWrites {
     val database: Database
     val settings: SettingWrites
-    val profileDeletion: LocalProfileDeletion
     val migrationRules: MigrationCarryRules
+
+    /** What was edited on entries that others replaced, which goes to those. */
+    val replacedEntries: ReplacedEntryEdits
 
     /** This device, as its account knows it. */
     val device: DeviceId
@@ -73,6 +76,12 @@ internal interface LocalWrites {
      */
     suspend fun takeIn(entryKey: String)
 
+    /** Writes the profile [payload] as a new row. */
+    suspend fun insertProfile(payload: ProfilePayload)
+
+    /** Deletes the profile [profileId] from this device, its files and settings once the transaction has committed. */
+    suspend fun deleteProfile(profileId: Long)
+
     /** The title of the local source the entry is; null for an entry of any other source. */
     suspend fun localTitle(entryId: Long): LocalTitleId?
 
@@ -84,6 +93,15 @@ internal interface LocalWrites {
 
     /** Writes the record [key] to the rows again as this device stores it, such as after its profile came back. */
     suspend fun reapply(key: String)
+
+    /** [reapply] for every live record of the profile [uuid], those that others refer to first. */
+    suspend fun reapplyProfile(uuid: String)
+
+    /** The last edit of anything in the profile [uuid], the profile's own record aside; null when it holds nothing. */
+    suspend fun newestEditIn(uuid: String): HybridTimestamp?
+
+    /** The profile the record of [kind] holding [payload] is in, by its entry when it names none; null when in none. */
+    suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String?
 
     /**
      * Runs [action] once the records written together with this one are, once for each [id] however many of them

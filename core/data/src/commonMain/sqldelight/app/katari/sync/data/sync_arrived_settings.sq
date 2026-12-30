@@ -22,6 +22,14 @@ CREATE TABLE sync_arrived_settings(
     seen INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
+-- A profile made later can have the ID of one that is gone, which Keep mine would then give its settings.
+CREATE TRIGGER sync_arrived_settings_profile_deleted
+AFTER DELETE ON profiles
+FOR EACH ROW
+BEGIN
+    DELETE FROM sync_arrived_settings WHERE profile_id = old._id;
+END;
+
 insert:
 INSERT INTO sync_arrived_settings(profile_id, setting_key, from_device_id, previous, arrived, batch)
 VALUES (:profileId, :settingKey, :fromDeviceId, :previous, :arrived, :batch);

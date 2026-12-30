@@ -65,7 +65,7 @@ class ProfileDeletionQuestionTest {
         }
 
     @Test
-    fun `a profile kept after its deletion elsewhere comes back with its categories on every device`(): Unit =
+    fun `a profile kept after its deletion elsewhere comes back with categories and merges on every device`(): Unit =
         runBlocking {
             val exchange = RecordExchange()
             SyncTestDevice(directory.resolve("a.db")).use { a ->
@@ -77,19 +77,26 @@ class ProfileDeletionQuestionTest {
                         "INSERT INTO source_identities(local_key, id_scheme, external_id) VALUES (-2, 'aniyomi', 777)",
                         """
                         INSERT INTO entries(_id, profile_id, source, url, title, favorite, type)
-                        VALUES (1, 2, -2, '/show', 'Show', 1, 'anime')
+                        VALUES (1, 2, -2, '/show', 'Show', 1, 'anime'), (2, 2, -2, '/part', 'Part', 1, 'anime')
                         """,
                         "INSERT INTO categories(_id, profile_id, name, sort, flags) VALUES (5, 2, 'Later', 1, 0)",
                         "INSERT INTO entries_categories(profile_id, entry_id, category_id) VALUES (2, 1, 5)",
+                        """
+                        INSERT INTO merged_entries(profile_id, target_entry_id, entry_id, position)
+                        VALUES (2, 1, 1, 0), (2, 1, 2, 1)
+                        """,
                         "INSERT INTO category_update_rules(profile_id, category_id, auto_update) VALUES (2, 5, 0)",
                     )
                     exchange.settle(listOf(a, b))
 
-                    // As the app deletes a profile: its entries first, then the profile with the rest of its rows
-                    a.sql("DELETE FROM entries WHERE profile_id = 2", "DELETE FROM profiles WHERE uuid = 'work'")
+                    // As the app deletes a profile: its entries first, out of their merges, then the rest of its rows
+                    a.handler.await(inTransaction = true) {
+                        a.sql("DELETE FROM merged_entries", "DELETE FROM entries WHERE profile_id = 2")
+                    }
+                    a.sql("DELETE FROM profiles WHERE uuid = 'work'")
                     a.drainAll()
                     delay(5)
-                    b.sql("UPDATE entries SET notes = 'Kept for later'")
+                    b.sql("UPDATE entries SET notes = 'Kept for later' WHERE url = '/show'")
                     exchange.settle(listOf(a, b))
                     // Answered on the device that deleted it
                     a.questions.answerProfileDeletion("work", ProfileDeletionAnswer.KEEP)
@@ -107,6 +114,12 @@ class ProfileDeletionQuestionTest {
                     """
                     a.rows(rules) shouldBe listOf("""["work","Later",0]""")
                     b.rows(rules) shouldBe a.rows(rules)
+                    val merge = """
+                        SELECT M.url FROM merged_entries JOIN entries M ON M._id = entry_id
+                        JOIN entries T ON T._id = target_entry_id WHERE T.url = '/show' ORDER BY position
+                    """
+                    a.rows(merge) shouldBe listOf("/show", "/part")
+                    b.rows(merge) shouldBe a.rows(merge)
                 }
             }
         }

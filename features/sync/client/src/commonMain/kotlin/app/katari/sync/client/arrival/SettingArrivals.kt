@@ -74,8 +74,9 @@ class SettingArrivals(
     /**
      * Keeps [rows]' settings here unless [everywhere], then puts back their values, which reach the other devices only
      * for the settings this device syncs. The choices' writes take in this device's edits first, and a setting changed
-     * here since it arrived keeps that value ([app.katari.sync.client.outbox.OutboxDrain]). The rows are marked kept
-     * before the values are written back, so that writing isn't taken for such an edit.
+     * here since it arrived keeps that value ([app.katari.sync.client.outbox.OutboxDrain]). The rows are marked kept in
+     * one transaction with writing the values back, so no drain in between takes that for such an edit, and one cut
+     * off is offered again.
      */
     private suspend fun keep(rows: List<Sync_arrived_settings>, everywhere: Boolean) {
         if (rows.isEmpty()) return
@@ -91,15 +92,17 @@ class SettingArrivals(
         // A setting whose sync was turned off since it arrived holds back the value written back, so it stays here
         val syncing = preferences.choices()
         val (sent, held) = waiting.partition { everywhere && syncing.syncsSetting(it.setting_key) }
-        if (sent.isNotEmpty()) handler.await { sync_arrived_settingsQueries.markKept(true, sent.map { it._id }) }
-        if (held.isNotEmpty()) handler.await { sync_arrived_settingsQueries.markKept(false, held.map { it._id }) }
-        waiting.forEach { row ->
-            val previous = decode(row.previous)
-            val profileId = row.profile_id
-            if (profileId == null) {
-                settings.writeSharedValue(row.setting_key, previous)
-            } else {
-                settings.writeProfileValue(profileId, row.setting_key, previous)
+        handler.await(inTransaction = true) {
+            if (sent.isNotEmpty()) sync_arrived_settingsQueries.markKept(true, sent.map { it._id })
+            if (held.isNotEmpty()) sync_arrived_settingsQueries.markKept(false, held.map { it._id })
+            waiting.forEach { row ->
+                val previous = decode(row.previous)
+                val profileId = row.profile_id
+                if (profileId == null) {
+                    settings.writeSharedValue(row.setting_key, previous)
+                } else {
+                    settings.writeProfileValue(profileId, row.setting_key, previous)
+                }
             }
         }
     }

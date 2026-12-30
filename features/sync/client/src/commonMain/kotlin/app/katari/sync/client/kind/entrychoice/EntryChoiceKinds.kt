@@ -140,7 +140,7 @@ object ExcludedScanlatorKind : SyncedKind<ExcludedScanlatorPayload>(
         }
     }
 
-    override fun removed(previous: ExcludedScanlatorPayload, stamps: FieldStamps) =
+    override fun withoutRow(previous: ExcludedScanlatorPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(3, true, previous.removed))
 
     override fun merge(local: ExcludedScanlatorPayload, incoming: ExcludedScanlatorPayload) = local.copy(

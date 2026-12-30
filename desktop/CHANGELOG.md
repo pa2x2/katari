@@ -7,11 +7,15 @@
 - **Library:** With *Continue button* on, every book in *Shelf* that has something to continue shows the button.
 - **Browse:** Animiru and Aniyomi extensions built with the release candidate of extensions-lib 18 are supported.
 - **Profiles:** *Remove from this device* takes a profile that syncs off one device, and leaves it on the others.
+- **Backups:** Katari makes a backup before a restore, a profile's deletion, a first sync and large removals, under *Made before big changes*.
+- **Backups:** On a device that syncs, *Bring back what was removed since* makes a restore return titles and profiles removed after the backup.
+- **Sync:** Katari asks before many titles, or a profile with many, go from this device because another one removed them.
 
 ### Changed
 
 - **Library:** *Shelf* shows the title read last as a spine in its sorted place, instead of its cover at the front.
 - **Sync:** A profile you stop syncing stays on the device as it is, instead of being removed from it.
+- **Sync:** What you delete in a part this device keeps to itself, such as *History*, comes back once that part syncs again, instead of being deleted everywhere.
 
 ### Improved
 
@@ -25,6 +29,7 @@
 - **Sync:** *Library* shows how far a new device's first download is, and offers *Use this network* when it waits for an unmetered one.
 - **Sync:** Changes sync as soon as the server can be reached again, instead of at the next scheduled try.
 - **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
+- **Sync:** Clearing history or per-series reader settings says when it happens on every linked device too.
 - **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
 
 ### Removed
@@ -67,10 +72,26 @@
 - **Video player:** *Play* at the end of an episode starts it over, instead of leaving it paused at the start.
 - **Video player:** A single click on the picture-in-picture window no longer returns the video to the main window.
 - **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.
+- **Entry page:** A custom cover stays as it was when a new one can't be saved whole, such as on a full disk.
 - **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer replaced by the older page.
 - **Sync:** Local titles of more than 100 files are uploaded in full.
 - **Sync:** A change that waits for an unmetered network no longer keeps sync running.
 - **Sync:** Titles and merges that a profile lost when its sync was turned off and on again come back.
+- **Sync:** A profile whose sync you turn on while another sync runs comes back whole, instead of with some of its titles.
+- **Sync:** *Roll back the whole account* no longer empties what the backup doesn't hold, or your devices when it fails.
+- **Sync:** Categories of the same name from two devices keep all their titles on every device.
+- **Sync:** A title moved to another profile keeps its history and choices on your other devices.
+- **Sync:** Progress made offline reaches a title's new place when another device moved or migrated it meanwhile.
+- **Sync:** Progress is no longer lost when a source changes the addresses of its chapters and back, or lists one again.
+- **Sync:** *Keep profile* brings a profile back with its merged titles and all its reading time.
+- **Sync:** A profile you keep to one device stays off the account when you sign in again or the server starts over.
+- **Sync:** A setting two devices changed takes the side you pick when it syncs again, at that side's latest value.
+- **Sync:** Covers you sync again no longer replace newer ones, or remove those whose file is missing here.
+- **Sync:** Reading or watching while *Before the first sync* waits for your answers no longer makes a second profile of the same name.
+- **Sync:** Changes made while a device's clock was ahead reach your other devices once it is right, with a server that is up to date.
+- **Sync:** Signing in on a computer you copied Katari's data to no longer signs out the first one.
+- **Backups:** A backup from before a profile was joined with one of your account restores into it, instead of making a second one.
+- **Backups:** *Backups to keep* no longer deletes the newest backup when the clock was wrong before.
 - **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
 
 ## [1.14.0] - 2026-12-29

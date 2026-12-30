@@ -86,18 +86,16 @@ class CoverCache(
         return synchronized(customCoverNames) { file.name in customCoverNames }
     }
 
-    /**
-     * Saves the given stream as the entry's custom cover to cache.
-     *
-     * @param entryId the entry id.
-     * @param inputStream the stream to copy.
-     * @throws IOException if there's any error.
-     */
+    /** Saves [inputStream] as the entry's custom cover in one rename, so a failed copy leaves the one before in place. */
     @Throws(IOException::class)
     fun setCustomCoverToCache(entryId: Long, inputStream: InputStream) {
         val file = getCustomCoverFile(entryId)
-        file.outputStream().use {
-            inputStream.copyTo(it)
+        val temporary = File.createTempFile("${file.name}.", ".tmp", file.parentFile)
+        try {
+            temporary.outputStream().use(inputStream::copyTo)
+            val _ = Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        } finally {
+            val _ = temporary.delete()
         }
         onCustomCoverWritten(entryId, file)
     }
@@ -109,24 +107,6 @@ class CoverCache(
 
     override fun write(entryId: Long, inputStream: InputStream) {
         setCustomCoverToCache(entryId, inputStream)
-    }
-
-    /**
-     * Replaces the entry's custom cover in one rename, so a failed copy leaves the previous cover in place.
-     *
-     * @param temporarySuffix makes the temporary file unique among concurrent replacements of the same cover.
-     */
-    @Throws(IOException::class)
-    fun replaceCustomCover(entryId: Long, inputStream: InputStream, temporarySuffix: String) {
-        val file = getCustomCoverFile(entryId)
-        val temporary = File(file.parentFile, "${file.name}.$temporarySuffix.tmp")
-        try {
-            temporary.outputStream().use(inputStream::copyTo)
-            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
-        } finally {
-            temporary.delete()
-        }
-        onCustomCoverWritten(entryId, file)
     }
 
     /**

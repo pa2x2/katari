@@ -196,7 +196,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     </p>
     <Options>
       <Option name="Restore on this device">
-        Fills in what is missing or older, here and on your other devices. Anything you changed or removed after the backup stays that way.
+        Fills in what is missing or older, here and on your other devices. What you changed after the backup stays as it is.
       </Option>
       <Option name="Roll back the whole account">
         Returns every device to the backup. Profiles it doesn't have, downloads and reading statistics stay.
@@ -207,6 +207,20 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         Libraries, progress, history and settings changed on any device after the backup are lost.
       </p>
     </Callout>
+
+    <Topic id="bring-back" title="Get back something you removed">
+      <p>
+        With <strong>Restore on this device</strong>, titles and profiles you removed after the backup stay removed, and Katari says how many
+        it left out. To have them back on every device, tick <strong>Bring back what was removed since</strong> before you start.
+      </p>
+    </Topic>
+
+    <Topic id="rollback-reach" title="A rollback left something as it was">
+      <p>
+        What the device you started it on <a href="/docs/choosing-what-syncs/">doesn't sync</a> stays as it is on the others. Katari names it
+        before you confirm.
+      </p>
+    </Topic>
   </Task>
 
   <Task id="remove" title="Remove or disconnect a device">

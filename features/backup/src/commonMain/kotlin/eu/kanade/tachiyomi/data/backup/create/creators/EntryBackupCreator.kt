@@ -196,7 +196,7 @@ class EntryBackupCreator(
                     lastSequence = session.lastSequence,
                     segments = session.segments.map { segment ->
                         BackupActivitySegment(
-                            chapterUrl = chapterUrl(segment.chapterId),
+                            chapterUrl = chapterUrl(segment.chapterId) ?: segment.chapterUrl,
                             localDate = segment.localDate,
                             timeZoneId = segment.timeZoneId,
                             startedAt = segment.startedAtEpochMillis,
@@ -209,7 +209,7 @@ class EntryBackupCreator(
             entryObject.activityCompletions = activity?.completions.orEmpty().map { completion ->
                 BackupActivityCompletion(
                     eventId = completion.eventId,
-                    chapterUrl = chapterUrl(completion.chapterId),
+                    chapterUrl = chapterUrl(completion.chapterId) ?: completion.chapterUrl,
                     sessionId = completion.sessionId,
                     occurredAt = completion.occurredAtEpochMillis,
                     localDate = completion.localDate,

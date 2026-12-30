@@ -16,5 +16,8 @@ class AndroidBackupWorkingFiles(private val context: Context) : BackupWorkingFil
     override val fetchedDirectory: File
         get() = File(context.filesDir, "backup-fetched")
 
+    override val beforeChangesDirectory: File
+        get() = File(context.filesDir, "backups-before-changes")
+
     override fun newRestoreErrorLog(): File = context.createFileInCacheDir("katari_restore_error.txt")
 }

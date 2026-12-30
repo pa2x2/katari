@@ -14,12 +14,16 @@ import app.katari.sync.records.payload.Stamped
 import tachiyomi.domain.entry.migration.EntryMigrationOption
 
 /** One replacement of the entry [from], and how its later edits carry over to the entry that replaced it. */
-internal class ReplacementCarry(val writes: LocalWrites, payload: EntryReplacementPayload) {
+internal class ReplacementCarry(
+    val writes: LocalWrites,
+    payload: EntryReplacementPayload,
+    /** The edits made before a migration that the device that migrated hadn't heard of, so didn't take along. */
+    private val unseen: Set<HybridTimestamp>,
+) {
     val from: String = payload.from
     private val replacement: Replacement = payload.replacement.value
 
-    /** When the replacement was made; only edits after it carry over. */
-    val at: HybridTimestamp = payload.replacement.at
+    private val at: HybridTimestamp = payload.replacement.at
     val to: String = replacement.to
     val isMove: Boolean = replacement.cause == Replacement.Cause.PROFILE_MOVE
     private val options: Set<EntryMigrationOption> =
@@ -42,11 +46,20 @@ internal class ReplacementCarry(val writes: LocalWrites, payload: EntryReplaceme
     /** Whether the old entry joined one that was in the library already, which keeps its own look. */
     val joins: Boolean = sameSeries && replacement.targetBefore?.favorite == true
 
-    fun <T> after(field: Stamped<T>): Stamped<T>? = field.takeIf { it.at > at }
+    /** [field] where the replacement didn't take its last edit along; any of a moved entry's, whose records stay. */
+    fun <T> after(field: Stamped<T>): Stamped<T>? = field.takeIf { isMove || it.at > at || it.at in unseen }
 
-    /** [source] where it was edited after the replacement, else [target], or [source] as never edited without one. */
-    fun <T> pick(source: Stamped<T>, target: Stamped<T>?): Stamped<T> =
-        after(source) ?: target ?: source.copy(at = Stamped.UNKNOWN_EDIT)
+    /**
+     * What the new entry has for a field that is [source] on the old one and [target] on it: for a migration [source]
+     * where it carries ([after]), else [target], or [source] as never edited without one. For a move the later edit,
+     * except that what the new entry had before it, as a copy the person replaced did, gives way to what moved there.
+     */
+    fun <T> pick(source: Stamped<T>, target: Stamped<T>?): Stamped<T> = when {
+        !isMove -> after(source) ?: target ?: source.copy(at = Stamped.UNKNOWN_EDIT)
+        target == null || source.at > target.at -> source
+        source.value == target.value || target.at >= at -> target
+        else -> Stamped(source.value, at)
+    }
 
     /**
      * [value], which a migration rule derived from [source], where it changes [target] and [source] was edited after

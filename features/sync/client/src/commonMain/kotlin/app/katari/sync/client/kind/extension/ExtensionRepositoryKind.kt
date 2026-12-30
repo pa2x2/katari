@@ -30,6 +30,8 @@ object ExtensionRepositoryKind : SyncedKind<ExtensionRepositoryPayload>(
 ) {
     override val dataGroup = DataGroup.EXTENSION_REPOSITORIES
 
+    override val deletionTakesData = true
+
     override val capture = listOf(
         CaptureTrigger("extension_store", Event.INSERT, listOf("NEW.index_url")),
         CaptureTrigger("extension_store", Event.DELETE, listOf("OLD.index_url")),

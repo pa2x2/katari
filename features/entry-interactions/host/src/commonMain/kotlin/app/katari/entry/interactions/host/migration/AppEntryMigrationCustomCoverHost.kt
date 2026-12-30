@@ -37,7 +37,7 @@ internal class AppEntryMigrationCustomCoverHost(
         val staged = stagedFile(payload.stageId.requireSafeStageId())
         check(staged.exists()) { "Staged Migration cover is missing" }
         staged.inputStream().use { input ->
-            coverCache.replaceCustomCover(payload.targetEntryId, input, temporarySuffix = payload.stageId)
+            coverCache.setCustomCoverToCache(payload.targetEntryId, input)
         }
     }
 

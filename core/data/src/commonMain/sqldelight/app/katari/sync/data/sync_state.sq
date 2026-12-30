@@ -40,14 +40,20 @@ CREATE TABLE sync_state(
     download_restarted_as TEXT,
     -- A restore under way (app.katari.sync.client.restore.RestoreStamping): the last outbox row written before it,
     -- and its backup's creation time in epoch milliseconds. No drain takes the rows after it, which the restore records
-    -- as made when the backup was, after a process that stopped meanwhile starts again too. NULL when none is.
+    -- as made when the backup was, after a process that stopped meanwhile starts again too. NULL when none is; an
+    -- account rollback has no creation time, as its rows count as changed when it ends.
     restore_outbox_seq INTEGER,
     restore_backup_created_at INTEGER,
     -- A registration this device left its account by, which its server hasn't heard of yet
     -- (app.katari.sync.client.account.Disconnection.tellServer): its DeviceId and server, while the token for it stays
     -- in the secret store. NULL when the server knows, and once the device registers anew, which replaces the token.
     left_device_id INTEGER,
-    left_server_url TEXT
+    left_server_url TEXT,
+    -- The machine that holds the token of device_id (app.katari.core.common.platform.ThisDevice.machineId); NULL where
+    -- the platform tells none.
+    machine_id TEXT,
+    -- Epoch milliseconds when the server was last asked about every file in place here; NULL before that.
+    files_offered_at INTEGER
 );
 
 INSERT OR IGNORE INTO sync_state(id) VALUES (0);
@@ -74,6 +80,8 @@ SET server_url = :serverUrl,
     device_id = :deviceId,
     account_name = :accountName,
     server_instance_id = :serverInstanceId,
+    machine_id = :machineId,
+    files_offered_at = NULL,
     cursor = 0,
     chain = '',
     stage = :stage,
@@ -112,7 +120,8 @@ WHERE id = 0;
 
 reached:
 UPDATE sync_state
-SET unreachable_since = NULL, last_synced_at = coalesce(:syncedAt, last_synced_at)
+SET unreachable_since = NULL, last_synced_at = coalesce(:syncedAt, last_synced_at),
+    machine_id = coalesce(machine_id, :machineId)
 WHERE id = 0;
 
 unreachable:
@@ -129,6 +138,7 @@ SET enabled = 0,
     left_server_url = :leftServerUrl,
     device_id = NULL,
     server_instance_id = NULL,
+    machine_id = NULL,
     cursor = 0,
     chain = '',
     stage = 'ready',
@@ -158,6 +168,11 @@ WHERE id = 0 AND enabled = 0;
 -- A pulled page is applied: the device's position on the server it came from. A first download or full resync
 -- (:downloadingStages) runs to the account's sequence as each page reports it, since devices that push meanwhile
 -- move it on.
+filesOffered:
+UPDATE sync_state
+SET files_offered_at = :at
+WHERE id = 0;
+
 setPosition:
 UPDATE sync_state
 SET server_instance_id = :serverInstanceId, cursor = :cursor, chain = :chain,
@@ -175,7 +190,7 @@ UPDATE sync_state
 SET messages_handled = :number
 WHERE id = 0 AND messages_handled < :number;
 
--- A restore of a backup created at :backupCreatedAt starts: the rows written from now are its.
+-- A restore of a backup created at :backupCreatedAt starts, or an account rollback when it is NULL: the rows written from now are its.
 startRestore:
 UPDATE sync_state
 SET restore_outbox_seq = (SELECT coalesce(max(seq), 0) FROM sync_outbox), restore_backup_created_at = :backupCreatedAt

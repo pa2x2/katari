@@ -15,6 +15,8 @@ import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.files.DocumentAccess
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.rememberOpenProfileSyncs
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -270,6 +272,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
             question = MR.strings.pref_reset_viewer_flags_confirm_title,
             loss = MR.strings.pref_reset_viewer_flags_confirm_text,
             confirmLabel = MR.strings.action_reset,
+            onLinkedDevices = rememberOpenProfileSyncs()(DataGroup.TITLE_CHOICES),
         ) {
             scope.launchNonCancellable {
                 val success = runCatching {

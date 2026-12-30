@@ -30,4 +30,6 @@ class AndroidThisDevice(
     override val platform: String get() = "Android"
 
     override val appVersion: String get() = build.versionText()
+
+    override val machineId: String? get() = null
 }

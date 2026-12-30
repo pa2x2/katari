@@ -7,8 +7,6 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
 import app.katari.sync.client.kind.profile.ProfileKind
-import app.katari.sync.client.kind.profile.profileOf
-import app.katari.sync.client.kind.profile.profileRecords
 import app.katari.sync.client.kind.profile.restoreDeletedProfile
 import app.katari.sync.client.kind.replacement.EntryReplacementKind
 import app.katari.sync.client.kind.replacement.EntryReplacementPayload
@@ -16,6 +14,7 @@ import app.katari.sync.client.merge.RecordState
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.Sync_records
 import app.katari.sync.protocol.clock.HybridTimestamp
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.newestEdit
 
@@ -109,7 +108,7 @@ internal class QuestionDetection(private val writes: LocalWrites) {
     /** A deletion arriving for a profile this device has changed things in since. */
     private suspend fun profileDeletedHere(uuid: String?, deletedAt: HybridTimestamp) {
         uuid ?: return
-        val edited = profileRecords(writes.database, uuid).mapNotNull { it.edited }.maxOrNull() ?: return
+        val edited = writes.newestEditIn(uuid) ?: return
         if (edited > deletedAt) raiseProfileDeletion(uuid, deletedAt, edited)
     }
 
@@ -120,18 +119,19 @@ internal class QuestionDetection(private val writes: LocalWrites) {
     private suspend fun hasDeletedProfile(): Boolean =
         writes.database.sync_recordsQueries.hasDeleted(ProfileKind.name).awaitAsOne()
 
-    /** A change arriving for something in a profile already deleted, made after the deletion. */
+    /**
+     * A change arriving for something in a profile already deleted, or for the profile itself, made after the deletion:
+     * the profile is back with all it held, and is asked about unless the change was the person keeping it.
+     */
     private suspend fun <P : Any> changeInDeletedProfile(kind: SyncedKind<P>, payload: P) {
-        val uuid = profileOf(payload) ?: kind.entryKeyOf(payload)?.let { entryKey ->
-            writes.database.sync_recordsQueries.getByKey(entryKey).awaitAsOneOrNull()
-                ?.takeUnless { it.deleted }
-                ?.let { EntryKind.decode(it.payload).profileUuid }
-        } ?: return
+        val profilePayload = payload as? ProfilePayload
+        val uuid = writes.profileOf(kind, payload) ?: return
         val profile = writes.database.sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull() ?: return
         val deletion = RecordState.of(profile.deleted, profile.payload) as? RecordState.Deleted ?: return
         val edited = newestEdit(kind.serializer, payload) ?: return
         if (edited > deletion.tombstone.deletedAt) {
-            raiseProfileDeletion(uuid, deletion.tombstone.deletedAt, edited)
+            val keptThere = profilePayload != null && ProfileKind.isKept(profilePayload)
+            if (!keptThere) raiseProfileDeletion(uuid, deletion.tombstone.deletedAt, edited)
             restoreDeletedProfile(writes, uuid)
         }
     }

@@ -234,14 +234,29 @@ class SyncAccount(
         registered: RegisterDeviceResponse,
         previous: SyncConnectionState,
     ): Boolean {
-        // Signing in again to the account and server storage the device synced with resumes it in full. Another
-        // account, or a server that lost its storage and started over, is one the device never synced with: it joins
-        // as a device with data of its own, so its profiles pair with the account's by name (D065).
+        // Signing in again to the account and server storage the device synced with resumes it in full, or goes on
+        // with its first sync. Another account, or a server that lost its storage and started over, is one the device
+        // never synced with: it joins as a device with data of its own, so its profiles pair with the account's by
+        // name (D065).
         val returning = previous.syncs && previous.stopped == SyncStop.SIGN_IN_AGAIN && previous.server == server &&
             previous.instanceId == registered.server.instanceId && previous.accountName == registered.accountName
         if (returning) {
-            connection.connect(server, registered, SyncStage.RESYNC)
-            resync.start(SyncStage.RESYNC, registered.server)
+            // Going straight to a resync would skip what is left of a first sync, such as recording the device's rows
+            when (val stage = previous.stage) {
+                SyncStage.JOINING, SyncStage.CHOOSING -> connection.connect(server, registered, SyncStage.JOINING)
+                SyncStage.RECORDING, SyncStage.RECORDING_KEPT -> {
+                    connection.connect(server, registered, stage)
+                    connection.setStage(stage, target = registered.server.sequence)
+                }
+                SyncStage.DOWNLOADING, SyncStage.SETTINGS -> {
+                    connection.connect(server, registered, SyncStage.DOWNLOADING)
+                    resync.restartDownload(SyncStage.RESYNC, registered.server)
+                }
+                SyncStage.RESYNC, SyncStage.RESYNC_WITHOUT_DELETIONS, SyncStage.READY -> {
+                    connection.connect(server, registered, SyncStage.RESYNC)
+                    resync.start(SyncStage.RESYNC, registered.server)
+                }
+            }
             return true
         }
         // The same account keeps what this device synced with it, and capture goes on with the edits made meanwhile
@@ -256,7 +271,8 @@ class SyncAccount(
      * Removes the registration this device had in the account before signing in again, on the same server storage. Left
      * there, it would count as a device that stopped syncing midway, whose position holds back the server's clean-up
      * of deletions and history until it has been silent for months. A server that can't be reached for it leaves it in
-     * the device list, to remove there.
+     * the device list, to remove there. So does another machine, which this app's data was copied from: the registration
+     * is that one's, which may still sync with it.
      */
     private suspend fun retire(
         client: SyncServerClient,
@@ -266,7 +282,7 @@ class SyncAccount(
         val old = previous.device ?: return
         val sameAccount = previous.instanceId == registered.server.instanceId &&
             previous.accountName == registered.accountName
-        if (old == registered.device || !sameAccount) return
+        if (old == registered.device || !sameAccount || previous.machine != connection.state().machine) return
         try {
             val _ = client.revoke(old)
         } catch (e: SyncFailure) {

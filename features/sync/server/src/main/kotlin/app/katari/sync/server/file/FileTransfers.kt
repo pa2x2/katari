@@ -26,6 +26,7 @@ class FileTransfers(
     private val storage: ServerStorage,
     private val content: FileContentStore,
     private val partials: PartialFiles,
+    private val room: AccountRoom,
     private val clock: Clock,
     private val maxFileBytes: Long,
 ) {
@@ -33,7 +34,7 @@ class FileTransfers(
         val missing = storage.transaction {
             request.files.filterNot { has(StoredFile(accountId, it.category, it.sha256)) }
         }
-        val left = storage.read { storage.accounts.storageLeft(accountId) } ?: Long.MAX_VALUE
+        val left = storage.read { room.left(accountId) } ?: Long.MAX_VALUE
         return FileClaimResponse(missing, storageLeft = left.coerceIn(0, freeSpace()))
     }
 
@@ -83,7 +84,7 @@ class FileTransfers(
         size: Long,
     ): UploadOutcome {
         if (storage.transaction { has(file) }) return UploadOutcome.Received(size)
-        if (!storage.read { hasRoom(file, size) } || size - partial.length > freeSpace()) {
+        if (!storage.read { counts(file) || hasRoomFor(file.accountId, size) } || size - partial.length > freeSpace()) {
             return UploadOutcome.StorageFull
         }
         partial.take(part, offset, size)
@@ -140,7 +141,7 @@ class FileTransfers(
     /** Takes [arrived], which hashes to its name, as the account's [file] unless it doesn't fit in what it can store. */
     internal fun store(file: StoredFile, arrived: Path, size: Long): UploadOutcome {
         val fits = storage.transaction {
-            hasRoom(file, size).also { fits ->
+            (counts(file) || room.make(file.accountId, size)).also { fits ->
                 if (fits) storage.files.record(file, size, clock.now().toEpochMilliseconds())
             }
         }
@@ -152,15 +153,12 @@ class FileTransfers(
     /** How many bytes more of files the server's disk takes, whatever the account can store. */
     internal fun freeSpace(): Long = content.freeSpace()
 
+    /** Whether what the account stores counts [file] already: the server lost it, and it only comes back. */
+    private fun counts(file: StoredFile): Boolean = storage.files.contains(file)
+
     /** Whether [size] bytes more fit in what the account can store. */
     internal fun hasRoomFor(accountId: Long, size: Long): Boolean =
-        storage.read { storage.accounts.storageLeft(accountId) }.let { left -> left == null || size <= left }
-
-    private fun hasRoom(file: StoredFile, size: Long): Boolean {
-        val left = storage.accounts.storageLeft(file.accountId) ?: return true
-        // One the index has counts already: the server lost it, and it only comes back
-        return size <= left || storage.files.contains(file)
-    }
+        storage.read { room.left(accountId) }.let { left -> left == null || size <= left }
 
     /** Null when the account has no such file. */
     fun download(accountId: Long, category: FileCategory, sha256: String): Path? =

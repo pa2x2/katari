@@ -17,6 +17,8 @@
 ### Fixed
 
 - Dialogs on the web page fit the screen of a phone, instead of running under the browser's bars with their buttons cut off.
+- A file stays on the server for a day after nothing uses it, instead of an hour, so a restored title finds its cover again.
+- Clean-up of backups kept on the server goes by when each arrived, so a device whose clock is wrong no longer loses its newest one.
 
 ## [1.6.1] - 2026-12-29
 

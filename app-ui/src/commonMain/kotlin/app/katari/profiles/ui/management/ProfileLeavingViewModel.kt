@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
+import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.part.SyncChoiceChanges
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -28,6 +29,7 @@ import tachiyomi.core.common.util.system.logcat
 class ProfileLeavingViewModel(
     private val profileManager: ProfileManager,
     private val syncChoices: SyncChoiceChanges,
+    private val connection: SyncConnection,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
     val removing: StateFlow<Boolean>
@@ -47,6 +49,15 @@ class ProfileLeavingViewModel(
     /** Takes [profile] off this device, leaving it in the account; [onFinished] as for [delete]. */
     fun removeHere(profile: Profile, switchAway: (suspend () -> Boolean)?, onFinished: (failed: Boolean) -> Unit) =
         remove(switchAway, onFinished) { syncChoices.removeProfileHere(profile.uuid) }
+
+    /** What [removeHere] would keep from the other devices, once what can be is sent; null when it is nothing. */
+    suspend fun unsentOf(profile: Profile): UnsentChanges? = withIOContext {
+        val count = syncChoices.changesNotSent(profile.uuid).takeIf { it > 0 } ?: return@withIOContext null
+        UnsentChanges(count, server = connection.state().server?.host.orEmpty())
+    }
+
+    /** How many changes the [server] doesn't have. */
+    data class UnsentChanges(val count: Int, val server: String)
 
     private fun remove(
         switchAway: (suspend () -> Boolean)?,

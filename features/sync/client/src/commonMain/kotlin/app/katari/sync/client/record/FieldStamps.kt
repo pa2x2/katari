@@ -3,22 +3,28 @@ package app.katari.sync.client.record
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.payload.Stamped
+import kotlin.time.Clock
 
 /**
  * The timestamps of the edits the outbox holds for one record: per payload field, the newest edit that touched it.
  * A row inserted or deleted touches every field.
+ *
+ * With [rewrittenAt], every value the record's row holds counts as an edit made then, whether or not it changed and
+ * whatever time the row keeps for it, as an account rollback needs to win over every edit before it. An edit of
+ * [EVERY_FIELD_KEPT] sets it too.
  */
-class FieldStamps internal constructor() {
+class FieldStamps internal constructor(private var rewrittenAt: HybridTimestamp? = null) {
     private val byField = HashMap<Int, HybridTimestamp>()
-    private var everyField: HybridTimestamp? = null
+    private var everyField: HybridTimestamp? = rewrittenAt
 
     /** The newest edit of the record, or null when the outbox held none for it. */
-    var latest: HybridTimestamp? = null
+    var latest: HybridTimestamp? = rewrittenAt
         private set
 
     internal fun add(fields: Long, stamp: HybridTimestamp) {
-        if (fields == EVERY_FIELD) {
+        if (fields == EVERY_FIELD || fields == EVERY_FIELD_KEPT) {
             everyField = newer(everyField, stamp)
+            if (fields == EVERY_FIELD_KEPT) rewrittenAt = newer(rewrittenAt, stamp)
         } else {
             (1 until Long.SIZE_BITS).filter { fields and (1L shl it) != 0L }.forEach { number ->
                 byField[number] = newer(byField[number], stamp)!!
@@ -33,6 +39,7 @@ class FieldStamps internal constructor() {
      * every device rewrites alike, such as a migration's).
      */
     fun <T> field(number: Int, value: T, previous: Stamped<T>?): Stamped<T> {
+        if (rewrittenAt != null) return Stamped(value, checkNotNull(editedAt(number)))
         if (previous != null && previous.value == value) return previous
         return Stamped(value, editedAt(number) ?: previous?.at ?: Stamped.UNKNOWN_EDIT)
     }
@@ -63,8 +70,8 @@ class FieldStamps internal constructor() {
     ): Stamped<T> {
         val stamped = field(number, value, previous)
         val captured = editedAt(number)
-        if (captured == null || stamped === previous || editedAtMillis <= 0) return stamped
-        val edited = Stamped(value, HybridTimestamp(editedAtMillis, 0, device))
+        if (rewrittenAt != null || captured == null || stamped === previous || editedAtMillis <= 0) return stamped
+        val edited = Stamped(value, datedByRow(editedAtMillis, device))
         return if (previous != null && previous.at > edited.at) previous else edited
     }
 
@@ -83,8 +90,12 @@ class FieldStamps internal constructor() {
     ): Stamped<T> {
         val stamped = fieldEditedAt(number, value, previous, editedAtMillis, device)
         if (stamped === previous || stamped.at != Stamped.UNKNOWN_EDIT || editedAtMillis <= 0) return stamped
-        return Stamped(value, HybridTimestamp(editedAtMillis, 0, device))
+        return Stamped(value, datedByRow(editedAtMillis, device))
     }
+
+    // A time to come, as of reading done while the clock ran ahead, would keep other devices from taking the edit
+    private fun datedByRow(editedAtMillis: Long, device: DeviceId) =
+        HybridTimestamp(minOf(editedAtMillis, Clock.System.now().toEpochMilliseconds()), 0, device)
 
     private fun newer(a: HybridTimestamp?, b: HybridTimestamp?): HybridTimestamp? = when {
         a == null -> b
@@ -95,5 +106,8 @@ class FieldStamps internal constructor() {
     companion object {
         /** `sync_outbox.fields` for a row inserted or deleted. */
         const val EVERY_FIELD: Long = -1
+
+        /** `sync_outbox.fields` for a row whose every value counts as an edit, those the record holds already too. */
+        const val EVERY_FIELD_KEPT: Long = 1
     }
 }

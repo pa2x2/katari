@@ -114,15 +114,16 @@ FROM activity_sessions
 WHERE session_id = :sessionId;
 
 activitySegmentRow:
-SELECT session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration
+SELECT session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration, chapter_url
 FROM activity_segments
 WHERE session_id = :sessionId
 AND chapter_id IS :chapterId
+AND chapter_url IS :chapterUrl
 AND local_date = :localDate
 AND time_zone_id = :timeZoneId;
 
 activityCompletionRow:
-SELECT event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause
+SELECT event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause, chapter_url
 FROM activity_completion_events
 WHERE event_id = :eventId;
 

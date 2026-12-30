@@ -13,8 +13,8 @@ FROM profiles
 WHERE uuid = :uuid;
 
 insertProfile:
-INSERT INTO profiles(uuid, name, color_seed, position, requires_auth, is_archived, created_at, updated_at)
-VALUES (:uuid, :name, :colorSeed, :position, 0, :isArchived, strftime('%s', 'now'), strftime('%s', 'now'));
+INSERT INTO profiles(_id, uuid, name, color_seed, position, requires_auth, is_archived, created_at, updated_at)
+VALUES ((SELECT max(coalesce(max(_id), 0), :above) + 1 FROM profiles), :uuid, :name, :colorSeed, :position, 0, :isArchived, strftime('%s', 'now'), strftime('%s', 'now'));
 
 updateProfile:
 UPDATE profiles
@@ -286,6 +286,13 @@ SET read = :read,
     date_fetch = CASE WHEN :dateFetch > 0 THEN :dateFetch ELSE date_fetch END
 WHERE _id = :chapterId;
 
+-- A chapter's row made again without the marks the row deleted before it had.
+addChapterMarks:
+UPDATE chapters
+SET read = read OR :read,
+    bookmark = bookmark OR :bookmark
+WHERE _id = :chapterId;
+
 markChapterRead:
 INSERT OR IGNORE INTO chapters_marked_read(chapter_id)
 VALUES (:chapterId);
@@ -387,24 +394,30 @@ deleteActivitySegment:
 DELETE FROM activity_segments
 WHERE session_id = :sessionId
 AND chapter_id IS :chapterId
+AND chapter_url IS :chapterUrl
 AND local_date = :localDate
 AND time_zone_id = :timeZoneId;
 
 insertActivitySegment:
-INSERT INTO activity_segments(session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration)
-VALUES (:sessionId, :chapterId, :localDate, :timeZoneId, :startedAt, :endedAt, :duration);
+INSERT INTO activity_segments(
+    session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration, chapter_url
+)
+VALUES (:sessionId, :chapterId, :localDate, :timeZoneId, :startedAt, :endedAt, :duration, :chapterUrl);
 
 activityCompletionAt:
 SELECT event_id
 FROM activity_completion_events
-WHERE entry_id = :entryId AND chapter_id = :chapterId AND occurred_at = :occurredAt AND cause = :cause
+WHERE entry_id = :entryId AND chapter_id IS :chapterId AND chapter_url IS :chapterUrl
+AND occurred_at = :occurredAt AND cause = :cause
 LIMIT 1;
 
 insertActivityCompletion:
 INSERT OR IGNORE INTO activity_completion_events(
-    event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause
+    event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause, chapter_url
 )
-VALUES (:eventId, :entryId, :chapterId, :sessionId, :occurredAt, :localDate, :timeZoneId, :cause);
+VALUES (
+    :eventId, :entryId, :chapterId, :sessionId, :occurredAt, :localDate, :timeZoneId, :cause, :chapterUrl
+);
 
 upsertStatisticsEpoch:
 INSERT INTO statistics_epochs(profile_id, started_at, cleared_at)
@@ -824,6 +837,37 @@ SET entry_id = :toEntryId,
         group_position
     )
 WHERE entry_id = :fromEntryId;
+
+-- The activity of the chapters that stay behind, as the new entry has its own at their URLs (moveChapters).
+moveClashingChapterActivity {
+    UPDATE OR IGNORE activity_segments
+    SET chapter_id = (
+        SELECT NEW_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER._id = activity_segments.chapter_id
+    )
+    WHERE chapter_id IN (
+        SELECT OLD_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER.entry_id = :fromEntryId
+    );
+
+    UPDATE activity_completion_events
+    SET chapter_id = (
+        SELECT NEW_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER._id = activity_completion_events.chapter_id
+    )
+    WHERE chapter_id IN (
+        SELECT OLD_CHAPTER._id
+        FROM chapters AS OLD_CHAPTER
+        JOIN chapters AS NEW_CHAPTER ON NEW_CHAPTER.url = OLD_CHAPTER.url AND NEW_CHAPTER.entry_id = :toEntryId
+        WHERE OLD_CHAPTER.entry_id = :fromEntryId
+    );
+}
 
 moveProgress:
 UPDATE OR IGNORE entry_progress_state

@@ -7,6 +7,7 @@ import app.katari.sync.client.arrival.ArrivalNotes
 import app.katari.sync.client.arrival.ArrivedBatches
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
+import app.katari.sync.client.kind.profile.removeDeletedProfiles
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.OffParts
@@ -50,6 +51,9 @@ class SyncWriting(
     private val arrivedBatches: ArrivedBatches,
     private val readElsewhereListeners: () -> Set<ChaptersReadElsewhereListener>,
 ) {
+    /** Records the edits made until now by what the device chose to sync until now, before it chooses otherwise. */
+    internal suspend fun recordEdits() = write { }
+
     internal suspend fun <T> write(block: suspend Database.(ApplySession) -> T): T =
         write(failing = emptyMap(), arriving = false, block)
 
@@ -85,6 +89,7 @@ class SyncWriting(
         block: suspend Database.(ApplySession) -> T,
     ): T {
         var read = emptyList<ChaptersReadElsewhere>()
+        var deletedProfiles = emptyList<suspend () -> Unit>()
         var arrivals: ArrivalNotes? = null
         val result = handler.await(inTransaction = true) {
             do {
@@ -123,8 +128,10 @@ class SyncWriting(
                 sync_outboxQueries.deleteAfter(capturedBefore)
             }
             read = session.chaptersRead
+            deletedProfiles = session.deletedProfiles.values.toList()
             written
         }
+        removeDeletedProfiles(deletedProfiles)
         // Told only once committed, so listeners act on rows that stay
         if (read.isNotEmpty()) tellReadElsewhere(read)
         arrivals?.takeIf { it.noted }?.let { arrivedBatches.tell(it.batch) }

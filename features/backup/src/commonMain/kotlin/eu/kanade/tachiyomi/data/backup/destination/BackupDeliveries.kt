@@ -218,11 +218,10 @@ class BackupDeliveries(
         return checkNotNull(outbox.newest(destinationId)) { "The backup made for $destinationId is gone" }
     }
 
-    /** Deletes [backup] from where [destinationId] keeps it, which then may keep one fewer of this device's. */
-    suspend fun delete(destinationId: String, backup: StoredBackup) {
-        val destination = checkNotNull(destinations[destinationId]) { "No backup destination $destinationId" }
-        destination.delete(backup)
-        countKept(destination)
+    /** Deletes [backup] from the holder [holderId]; a destination then may keep one fewer of this device's. */
+    suspend fun delete(holderId: String, backup: StoredBackup) {
+        checkNotNull(destinations.holder(holderId)) { "Nothing called $holderId holds backups" }.delete(backup)
+        destinations[holderId]?.let { countKept(it) }
     }
 
     private suspend fun countKept(destination: BackupDestination) {

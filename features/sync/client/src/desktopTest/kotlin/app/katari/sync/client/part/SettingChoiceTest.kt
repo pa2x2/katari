@@ -95,6 +95,37 @@ class SettingChoiceTest {
         }
     }
 
+    @Test
+    fun `a setting the account changed twice after this device did is the chosen side's latest`(): Unit = runBlocking {
+        TestSyncServer(directory).use { server ->
+            val account = server.account("reader")
+            SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                    a.join(server, account)
+                    a.animationSpeed().set(100)
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.join(server, account)
+                    b.sync() shouldBe SyncOutcome.SYNCED
+                    listOf(SettingsWinner.ACCOUNT to 250, SettingsWinner.DEVICE to 1).forEach { (keep, expected) ->
+                        b.choiceChanges.syncSetting(ANIMATION_SPEED, on = false)
+                        b.animationSpeed().set(1)
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        listOf(300, 250).forEach { speed ->
+                            a.animationSpeed().set(speed)
+                            a.sync() shouldBe SyncOutcome.SYNCED
+                            b.sync() shouldBe SyncOutcome.SYNCED
+                        }
+
+                        b.choiceChanges.syncSetting(ANIMATION_SPEED, on = true, keep = keep)
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        listOf(a, b).map { it.animationSpeed().get() } shouldBe listOf(expected, expected)
+                    }
+                }
+            }
+        }
+    }
+
     private fun SyncingTestDevice.animationSpeed() =
         local.preferences.profiles.profileStore(1).getInt(ANIMATION_SPEED, 500)
 

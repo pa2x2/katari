@@ -110,10 +110,10 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="delete" title="Delete a profile">
     <p>To keep what is in it, choose <strong>Archive</strong> instead.</p>
-    <Callout label="Can't be undone" tone="warning">
+    <Callout label="Deletes everything in it" tone="warning">
       <p>
-        The profile's library, history, statistics and settings are deleted for good, and on your other devices too if it syncs. Downloads
-        that another profile also has stay.
+        The profile's library, history, statistics and settings are deleted, and on your other devices too if it syncs. Downloads that
+        another profile also has stay.
       </p>
     </Callout>
     <ol>
@@ -121,6 +121,13 @@ import Topic from "../../guide/Topic.astro";
       <li>Select <strong>Delete</strong> and confirm.</li>
     </ol>
     <p>The default profile can't be archived or deleted.</p>
+
+    <Topic id="undelete" title="Get a deleted profile back">
+      <p>
+        Katari backs the profile up on the device you delete it on. <a href="/docs/backups-and-storage/#before-changes">Restore that
+        backup</a>, and if you sync, tick <strong>Bring back what was removed since</strong>.
+      </p>
+    </Topic>
 
     <Topic id="delete-here" title="Your other devices should keep it">
       <p>

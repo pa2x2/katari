@@ -12,7 +12,9 @@ import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.preference.SyncPreferences
+import app.katari.sync.client.record.FieldStamps
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.records.payload.SyncedFile
 import dev.zacsweers.metro.AppScope
@@ -98,9 +100,10 @@ class FileCapture(
     }
 
     /**
-     * Records what changed in [category]'s files while this device didn't sync them, as changes made now: every owner
-     * with a file here, and every owner sync knew the file of. A file still as sync last placed it is no change, and
-     * takes what its record names now.
+     * Records what changed in [category]'s files while this device didn't sync them, of every owner with a file here and
+     * every owner sync knew the file of. A file still as sync last placed it takes what its record names now, as does
+     * one last written before that was set elsewhere. One that is gone was removed while the device kept its files to
+     * itself, or is only out of reach, so it is fetched again rather than removed from the account.
      */
     suspend fun rescan(category: FileCategory) {
         val known = handler.await { sync_filesQueries.ownersOf(category.stored).awaitAsList() }
@@ -117,7 +120,7 @@ class FileCapture(
         }
         val queued = synchronized(this) {
             val heard = running?.heard ?: return@synchronized false
-            (known + present).distinct().all { heard.trySend(Change(it)).isSuccess }
+            (known + present).distinct().all { heard.trySend(Change(it, rescanned = true)).isSuccess }
         }
         if (queued) flush()
     }
@@ -140,11 +143,16 @@ class FileCapture(
     private suspend fun record(change: Change) {
         files.locked {
             val now = content(change.owner)
-            handler.await(inTransaction = true) { record(change, now) }
+            val changedAt = if (change.rescanned) {
+                minOf(file(change.owner)?.lastModified() ?: 0, change.heardAt)
+            } else {
+                change.heardAt
+            }
+            handler.await(inTransaction = true) { record(change, now, changedAt) }
         }
     }
 
-    private suspend fun Database.record(change: Change, now: SyncedFile?) {
+    private suspend fun Database.record(change: Change, now: SyncedFile?, changedAt: Long) {
         if (!sync_stateQueries.get().awaitAsOne().enabled) return
         val owner = change.owner
         val category = owner.category.stored
@@ -164,17 +172,38 @@ class FileCapture(
                 sync_filesQueries.setPlaced(sha256 = now?.sha256, category = category, owner = ref)
                 return
             }
+            row != null && change.rescanned && (now == null || changedAt < setAt(owner)) -> {
+                sync_filesQueries.setPlaced(sha256 = now?.sha256, category = category, owner = ref)
+                return
+            }
         }
         sync_filesQueries.holds(category = category, owner = ref, sha256 = now?.sha256, size = now?.size ?: 0)
         if (now != null) sync_filesQueries.queueUpload(category, now.sha256, now.size)
-        val (kind, fields) = when (owner) {
-            is FileOwner.CustomCover -> EntryKind.name to EntryKind.CUSTOM_COVER_FIELDS
-            is FileOwner.Font -> ImportedFontKind.name to EVERY_FIELD
-            is FileOwner.AddedSubtitle -> AddedSubtitleKind.name to AddedSubtitleKind.FILE_FIELDS
-            is FileOwner.Upscaler -> UpscalerModelKind.name to EVERY_FIELD
+        val fields = when (owner) {
+            is FileOwner.CustomCover -> EntryKind.CUSTOM_COVER_FIELDS
+            is FileOwner.AddedSubtitle -> AddedSubtitleKind.FILE_FIELDS
+            is FileOwner.Font, is FileOwner.Upscaler -> FieldStamps.EVERY_FIELD
         }
-        sync_outboxQueries.recordFieldEdit(kind = kind, localRef = ref, fields = fields, changedAt = change.heardAt)
+        sync_outboxQueries.recordFieldEdit(owner.kind.name, localRef = ref, fields = fields, changedAt = changedAt)
     }
+
+    /** When the file [owner]'s record names was set, in epoch milliseconds; 0 where that isn't known. */
+    private suspend fun Database.setAt(owner: FileOwner): Long {
+        val kind = owner.kind
+        val record = sync_recordsQueries.getByLocalRef(kind.name, owner.ref.json).awaitAsOneOrNull() ?: return 0
+        return kind.fileSetAt(record.payload)
+    }
+
+    private fun <P : Any> SyncedKind<P>.fileSetAt(payload: ByteArray): Long =
+        fileSetAt(decode(payload))?.physicalMillis ?: 0
+
+    private val FileOwner.kind: SyncedKind<*>
+        get() = when (this) {
+            is FileOwner.CustomCover -> EntryKind
+            is FileOwner.Font -> ImportedFontKind
+            is FileOwner.AddedSubtitle -> AddedSubtitleKind
+            is FileOwner.Upscaler -> UpscalerModelKind
+        }
 
     private suspend fun Database.ownerSyncs(owner: FileOwner): Boolean = when (owner) {
         is FileOwner.CustomCover -> sync_local_rowsQueries.entryRow(owner.entryId).awaitAsOneOrNull()
@@ -187,7 +216,7 @@ class FileCapture(
 
     private sealed interface Heard
 
-    private class Change(val owner: FileOwner) : Heard {
+    private class Change(val owner: FileOwner, val rescanned: Boolean = false) : Heard {
         val heardAt: Long = Clock.System.now().toEpochMilliseconds()
     }
 
@@ -196,8 +225,4 @@ class FileCapture(
     }
 
     private class Running(val watch: AutoCloseable, val heard: Channel<Heard>, val recording: Job)
-
-    private companion object {
-        const val EVERY_FIELD = -1L
-    }
 }

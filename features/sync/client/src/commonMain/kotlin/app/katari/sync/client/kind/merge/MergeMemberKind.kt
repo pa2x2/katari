@@ -17,7 +17,9 @@ import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * Members of merges the person made, and titles the person added to merges a source made, keyed by the member entry's
@@ -71,10 +73,22 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
         }
     }
 
+    /** The app dissolves the merges of titles it is about to delete, which would otherwise be captured as undone. */
+    override suspend fun wentWithOwner(reads: LocalReads, ref: LocalRef) = reads.entryKey(ref.long(1)) == null
+
     override fun entryKeyOf(payload: MergeMemberPayload) = payload.memberKey
 
-    override fun removed(previous: MergeMemberPayload, stamps: FieldStamps) =
+    override fun withoutRow(previous: MergeMemberPayload, stamps: FieldStamps) =
         previous.copy(removed = stamps.field(4, true, previous.removed))
+
+    override fun isRemoved(payload: MergeMemberPayload) = payload.removed.value
+
+    override fun kept(payload: MergeMemberPayload, at: HybridTimestamp) = payload.copy(
+        target = Stamped(payload.target.value, at),
+        position = Stamped(payload.position.value, at),
+        removed = Stamped(payload.removed.value, at),
+    )
+
     override fun merge(local: MergeMemberPayload, incoming: MergeMemberPayload) = local.copy(
         target = latest(local.target, incoming.target),
         position = latest(local.position, incoming.position),

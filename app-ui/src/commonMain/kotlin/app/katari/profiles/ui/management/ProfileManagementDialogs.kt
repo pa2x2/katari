@@ -1,8 +1,11 @@
 package app.katari.profiles.ui.management
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PersonRemove
@@ -11,6 +14,8 @@ import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.feedback.LocalAppMessages
+import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
 import app.katari.profiles.ui.components.ProfileNameDialog
@@ -21,6 +26,7 @@ import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 sealed interface ProfileManagementDialog {
@@ -149,6 +155,9 @@ private fun RemoveProfileHereDialog(
     val switchAway = profileSwitchAway(profile.uuid)
     val removing by leaving.removing.collectAsState()
     val onFinished = closingWhenFinished(onDismissRequest)
+    val unsent by produceState<ProfileLeavingViewModel.UnsentChanges?>(null, profile.uuid) {
+        value = leaving.unsentOf(profile)
+    }
     val openGuide = rememberOpenSyncGuide()
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -163,7 +172,15 @@ private fun RemoveProfileHereDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
         learnMore = { openGuide("${SyncGuide.CHOOSING_WHAT_SYNCS}#remove-profile") },
     ) {
-        Text(stringResource(MR.strings.sync_profile_remove_text, profile.name).withSwitch(switchAway))
+        Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
+            unsent?.let {
+                Text(
+                    pluralStringResource(MR.plurals.sync_unsent_warning, it.count, it.count, it.server),
+                    tone = ContentTone.Warning,
+                )
+            }
+            Text(stringResource(MR.strings.sync_profile_remove_text, profile.name).withSwitch(switchAway))
+        }
     }
 }
 

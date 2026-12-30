@@ -11,6 +11,13 @@ interface EntryDestructiveRemovalFeature {
     val isOffered: Boolean
 
     suspend fun remove(entries: List<Entry>): EntryDestructiveRemovalResult
+
+    /**
+     * [remove] for a caller whose own transaction can still be rolled back: deletes only the rows, and returns what
+     * removes the entries' covers and downloads, for the caller to run once its transaction has committed. Throws when
+     * the rows can't go.
+     */
+    suspend fun removeRows(entries: List<Entry>): suspend () -> List<EntryLifecycleConsequenceFailure>
 }
 
 sealed interface EntryDestructiveRemovalResult {

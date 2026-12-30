@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.data.backup.destination
 
-import androidx.compose.ui.graphics.vector.ImageVector
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.Flow
-import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_set_up
 
@@ -14,12 +12,7 @@ import tachiyomi.i18n.action_set_up
  *
  * Every destination keeps only this device's newest backups, as many as its keep setting says.
  */
-interface BackupDestination {
-    /** Never changes: settings and status are kept under it. */
-    val id: String
-    val name: StringResource
-    val icon: ImageVector
-
+interface BackupDestination : BackupHolder {
     /** Whether saving here needs the network, which the platform's delivery work then waits for. */
     val needsNetwork: Boolean
 
@@ -38,14 +31,6 @@ interface BackupDestination {
      * @throws BackupDestinationUnreachable when the destination can't be reached now and a later try may work.
      */
     suspend fun save(backup: OutgoingBackup, keep: Int)
-
-    /** Its backups, newest first. */
-    suspend fun backups(): List<StoredBackup>
-
-    /** A document restoring can read [backup] from, downloading it first where it isn't on this device. */
-    suspend fun fetch(backup: StoredBackup): DocumentUri
-
-    suspend fun delete(backup: StoredBackup)
 }
 
 sealed interface BackupDestinationPlace {

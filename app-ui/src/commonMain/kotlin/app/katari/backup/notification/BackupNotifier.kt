@@ -200,6 +200,8 @@ class BackupNotifier(
         file: String?,
         sync: Boolean,
         restoredProfileNames: List<String>,
+        leftOutProfileNames: List<String>,
+        leftOutTitles: Int,
     ) {
         withdrawRestoreProgress()
         val duration = time.milliseconds
@@ -216,6 +218,13 @@ class BackupNotifier(
         )
         val profiles = restoredProfileNames.takeIf { it.isNotEmpty() }
             ?.let { context.stringResource(MR.strings.restore_completed_profiles, it.joinToString()) }
+        val leftOut = buildList {
+            addAll(leftOutProfileNames)
+            if (leftOutTitles > 0) {
+                add(context.pluralStringResource(MR.plurals.missing_extensions_titles, leftOutTitles, leftOutTitles))
+            }
+        }.takeIf { it.isNotEmpty() }
+            ?.let { context.stringResource(MR.strings.restore_completed_left_out, it.joinToString()) }
         val errorLog = if (errorCount > 0 && !path.isNullOrEmpty() && !file.isNullOrEmpty()) {
             NotificationResponse.OpenFile(File(path, file).path, ERROR_LOG_MIME_TYPE)
         } else {
@@ -228,7 +237,7 @@ class BackupNotifier(
                 title = context.stringResource(
                     if (sync) MR.strings.library_sync_complete else MR.strings.restore_completed,
                 ),
-                body = listOfNotNull(message, profiles).joinToString("\n"),
+                body = listOfNotNull(message, profiles, leftOut).joinToString("\n"),
                 onClick = errorLog,
                 actions = listOfNotNull(
                     errorLog?.let {
