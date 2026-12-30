@@ -25,7 +25,7 @@ import java.io.ByteArrayOutputStream
 /** Upscales each tile on the server with its [upscaler], sending and receiving it as PNG. */
 internal class SdWebUiUpscalerStep(
     override val catalogEntry: KnownImageEnhancementStep,
-    private val upscaler: String,
+    val upscaler: String,
     private val connection: SdWebUiConnection,
 ) : ImageEnhancementStep {
     override val models: List<ModelArtifactDescriptor> = emptyList()

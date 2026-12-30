@@ -15,17 +15,19 @@ import app.katari.enhancement.provider.sdwebui.protocol.SdWebUiUpscaler
 import app.katari.enhancement.provider.sdwebui.upscaler.SdWebUiUpscalerStep
 import app.katari.enhancement.spi.contribution.EnhancementProviderContribution
 import app.katari.enhancement.spi.server.ImageEnhancementServerSetup
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
+import tachiyomi.i18n.*
 import kotlin.math.roundToInt
 
 /** Each upscaler the server lists is a step and a preset of its own, listed after the user's own models. */
 internal object SdWebUiCatalog {
     val provider = KnownEnhancementProvider(
         id = EnhancementProviderId("sd-webui"),
-        name = "Stable Diffusion WebUI",
-        description = "The upscalers of a computer running Stable Diffusion WebUI or Forge.",
-        processingLocation = "On your server; pages are sent to it.",
+        name = StringDesc.Raw(NAME),
         buildAvailability = EnhancementBuildAvailability.Included,
         usesNetwork = true,
     )
@@ -33,9 +35,8 @@ internal object SdWebUiCatalog {
     /** What the user accepts before pages go to the server at [host]. */
     fun disclosure(host: String) = EnhancementDisclosure(
         provider = provider.id,
-        title = "Send pages to Stable Diffusion WebUI?",
-        message = "Katari sends each page it upscales to $host. Whoever runs that server can see them.",
-        confirmationLabel = "Allow",
+        title = StringDesc.ResourceFormatted(MR.strings.image_enhancement_server_consent_title, NAME),
+        message = StringDesc.ResourceFormatted(MR.strings.image_enhancement_server_consent, host),
     )
 
     fun contribution(
@@ -43,15 +44,13 @@ internal object SdWebUiCatalog {
         connection: SdWebUiConnection,
         server: ImageEnhancementServerSetup,
     ): EnhancementProviderContribution {
-        val steps = upscalers.distinctBy { it.name }.map { upscaler ->
+        val upscalerSteps = upscalers.distinctBy { it.name }.map { upscaler ->
             // As with added models, ×4 at most; the server resizes a larger upscaler's result to it
             val scale = upscaler.scale?.roundToInt()?.coerceIn(1, LARGEST_SCALE) ?: LARGEST_SCALE
             SdWebUiUpscalerStep(
                 catalogEntry = KnownImageEnhancementStep(
                     id = ImageEnhancementStepId(id(upscaler.name)),
                     provider = provider.id,
-                    displayName = upscaler.name,
-                    description = "×$scale",
                     scale = scale,
                 ),
                 upscaler = upscaler.name,
@@ -60,13 +59,17 @@ internal object SdWebUiCatalog {
         }
         return EnhancementProviderContribution(
             provider = provider,
-            steps = steps.map { it.catalogEntry },
-            implementations = steps,
-            presets = steps.map { it.catalogEntry }.map { step ->
+            steps = upscalerSteps.map { it.catalogEntry },
+            implementations = upscalerSteps,
+            presets = upscalerSteps.map { upscalerStep ->
+                val step = upscalerStep.catalogEntry
                 EnhancementPreset(
                     id = EnhancementPresetId(step.id.value),
                     provider = provider.id,
-                    naming = EnhancementPresetName(step.displayName, step.description),
+                    naming = EnhancementPresetName(
+                        displayName = StringDesc.Raw(upscalerStep.upscaler),
+                        description = StringDesc.Raw("×${step.scale}"),
+                    ),
                     work = ImageSteps(grey = listOf(step.id), colour = listOf(step.id)),
                 )
             },
@@ -87,6 +90,7 @@ internal object SdWebUiCatalog {
 
     private val idPrefix = "${provider.id.value}."
 
+    private const val NAME = "Stable Diffusion WebUI"
     private const val LARGEST_SCALE = 4
 
     // After the on-device models and the user's own

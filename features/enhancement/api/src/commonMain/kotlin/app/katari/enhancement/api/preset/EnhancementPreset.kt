@@ -1,6 +1,7 @@
 package app.katari.enhancement.api.preset
 
 import app.katari.enhancement.api.provider.EnhancementProviderId
+import dev.icerock.moko.resources.desc.StringDesc
 
 @JvmInline
 value class EnhancementPresetId(
@@ -32,11 +33,6 @@ sealed interface EnhancementPresetNaming
 
 /** A preset offered on its own, under a name of its provider's, which may name what the user added. */
 data class EnhancementPresetName(
-    val displayName: String,
-    val description: String,
-) : EnhancementPresetNaming {
-    init {
-        require(displayName.isNotBlank())
-        require(description.isNotBlank())
-    }
-}
+    val displayName: StringDesc,
+    val description: StringDesc,
+) : EnhancementPresetNaming

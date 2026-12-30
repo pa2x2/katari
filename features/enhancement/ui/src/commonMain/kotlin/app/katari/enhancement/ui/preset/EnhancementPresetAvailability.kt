@@ -12,7 +12,7 @@ import app.katari.enhancement.api.provider.unavailableReason as providerUnavaila
 /** Why [preset] can't run in this build or on this device, or null when it runs. */
 @Composable
 fun EnhancementCatalog.unavailableReason(preset: EnhancementPreset): String? =
-    providerUnavailableReason(preset.provider) ?: preset.work.limit?.let { it.reason() }
+    providerUnavailableReason(preset.provider)?.let { stringResource(it) } ?: preset.work.limit?.let { it.reason() }
 
 /**
  * Why [preset], listed among upscalers, can't be picked, or null when it can. A grouped preset answers for its
@@ -20,7 +20,11 @@ fun EnhancementCatalog.unavailableReason(preset: EnhancementPreset): String? =
  */
 @Composable
 fun EnhancementCatalog.listedUnavailableReason(preset: EnhancementPreset): String? =
-    if (preset.choice != null) providerUnavailableReason(preset.provider) else unavailableReason(preset)
+    if (preset.choice != null) {
+        providerUnavailableReason(preset.provider)?.let { stringResource(it) }
+    } else {
+        unavailableReason(preset)
+    }
 
 /** Why this device's player can't run shaders that need what [this] names. */
 @Composable

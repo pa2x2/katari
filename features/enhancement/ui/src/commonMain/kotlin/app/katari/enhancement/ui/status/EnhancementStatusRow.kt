@@ -58,7 +58,10 @@ fun EnhancementStatusRow(
     val missing = (status as? EnhancementPresetStatus.Unavailable)?.missing
     val message = when {
         missing is EnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
-            stringResource(MR.strings.image_enhancement_server_not_set_up, missing.upscaler.provider.name)
+            stringResource(
+                MR.strings.image_enhancement_server_not_set_up,
+                stringResource(missing.upscaler.provider.name),
+            )
         missing is EnhancementPresetStatus.Unavailable.Missing.Model -> stringResource(
             MR.strings.image_enhancement_model_missing_file,
             missing.name,
@@ -68,9 +71,9 @@ fun EnhancementStatusRow(
         status is EnhancementPresetStatus.CantRunHere -> status.limit.reason()
         models == null -> return
         hold is ImageEnhancementHold.Disclosure ->
-            stringResource(MR.strings.image_enhancement_server_not_allowed, hold.provider.name)
+            stringResource(MR.strings.image_enhancement_server_not_allowed, stringResource(hold.provider.name))
         hold is ImageEnhancementHold.Unreachable ->
-            stringResource(MR.strings.image_enhancement_server_unreachable, hold.provider.name)
+            stringResource(MR.strings.image_enhancement_server_unreachable, stringResource(hold.provider.name))
         !models.ready -> models.failure?.let { modelArtifactFailureLabel(it) }
             ?: models.models.firstNotNullOfOrNull { model ->
                 (models.states[model] as? ModelArtifactState.Downloading)?.let { modelArtifactStateLabel(model, it) }

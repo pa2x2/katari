@@ -17,7 +17,7 @@ internal fun serversGroup(
     visible = servers.isNotEmpty(),
     preferenceItems = servers.map { server ->
         Preference.PreferenceItem.TextPreference(
-            title = server.provider.name,
+            title = stringResource(server.provider.name),
             subtitle = serverState(server.connection),
             opensPage = true,
             onClick = { onOpen(server) },

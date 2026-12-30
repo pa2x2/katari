@@ -40,6 +40,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import java.io.OutputStream
 import kotlin.time.Duration
 import kotlin.time.TimeSource
@@ -177,9 +179,14 @@ internal class DefaultImageEnhancementFeature(
         return if (copied) keptImage(key, image, kept) else null
     }
 
-    private suspend fun succeeded(took: Duration, read: suspend () -> EnhancedImage?): ImageEnhancementExecution =
-        withContext(ioDispatcher) { read() }?.let { ImageEnhancementExecution.Success(it, took) }
-            ?: ImageEnhancementExecution.Failed("The enhanced image could not be stored")
+    private suspend fun succeeded(took: Duration, read: suspend () -> EnhancedImage?): ImageEnhancementExecution {
+        val image = withContext(ioDispatcher) { read() }
+        if (image == null) {
+            logcat(LogPriority.WARN) { "The enhanced image can't be read back from storage" }
+            return ImageEnhancementExecution.Failed()
+        }
+        return ImageEnhancementExecution.Success(image, took)
+    }
 
     private suspend fun run(
         turn: WorkTurns.Turn,

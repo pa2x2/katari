@@ -11,15 +11,15 @@ import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.provider.EnhancementBuildAvailability
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
 import tachiyomi.i18n.*
 
 /** Every Anime4K mode at every strength, offered as one choice whose rows are the mode and the strength. */
 internal object Anime4KCatalog {
     val provider = KnownEnhancementProvider(
         id = EnhancementProviderId("anime4k"),
-        name = "Anime4K",
-        description = "Shaders that restore lines and upscale anime as it plays.",
-        processingLocation = "On this device's graphics chip, as the video plays.",
+        name = StringDesc.Resource(MR.strings.anime4k_name),
         buildAvailability = EnhancementBuildAvailability.Included,
         documentationUrl = "https://github.com/bloc97/Anime4K",
     )

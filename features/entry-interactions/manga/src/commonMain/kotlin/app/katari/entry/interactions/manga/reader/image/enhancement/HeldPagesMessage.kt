@@ -21,7 +21,8 @@ internal fun HeldPagesMessage(enhancement: ReaderPageEnhancement, messages: Scre
     ImageEnhancementDisclosureDialog(holds)
     val hold by holds.hold.collectAsState()
     val unreachable = hold as? ImageEnhancementHold.Unreachable ?: return
-    val message = stringResource(MR.strings.image_enhancement_server_unreachable, unreachable.provider.name)
+    val message =
+        stringResource(MR.strings.image_enhancement_server_unreachable, stringResource(unreachable.provider.name))
     val retry = stringResource(MR.strings.action_retry)
     LaunchedEffect(unreachable) {
         messages.show(message, long = true, action = MessageAction(retry) { holds.retry() })

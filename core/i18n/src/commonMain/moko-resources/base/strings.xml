@@ -1609,6 +1609,14 @@
     <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
     <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
     <!-- Anime4K, an open-source set of shaders that upscale anime as it plays -->
+    <string name="upscaler_waifu2x_description">Doubles the size and cleans up JPEG damage. Closest to the original on grey and colour pages.</string>
+    <!-- The faster of the upscaling models -->
+    <string name="upscaler_fast">Fast</string>
+    <string name="upscaler_fast_description">Doubles the size in about half of waifu2x\'s time, a little softer.</string>
+    <!-- %1$s is the server's software, such as Stable Diffusion WebUI -->
+    <string name="image_enhancement_server_consent_title">Send pages to %1$s?</string>
+    <!-- %1$s is the server's address -->
+    <string name="image_enhancement_server_consent">Katari sends each page it upscales to %1$s. Whoever runs that server can see them.</string>
     <string name="anime4k_name" translatable="false">Anime4K</string>
     <string name="anime4k_description">Restores lines and upscales anime. Made for drawn anime; repaints 3D CG.</string>
     <!-- Heads Anime4K's modes, each named by Anime4K's own letters and made for a kind of source -->
