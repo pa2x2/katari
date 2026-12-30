@@ -24,9 +24,9 @@ class BookProgressProcessorTest {
     fun `restore resolves a blank chapter url through its durable progress key`() = runTest {
         val target = entry(id = 2L)
         val targetChapter = chapter(id = 21L, entryId = target.id, url = "")
-        val restored = slot<EntryProgressState>()
+        val restored = slot<List<EntryProgressState>>()
         val progressRepository = mockk<EntryProgressRepository> {
-            coEvery { mergeAndSyncChild(capture(restored)) } answers { restored.captured }
+            coEvery { mergeAndSyncChildren(capture(restored)) } returns Unit
         }
         val chapterRepository = mockk<EntryChapterRepository> {
             coEvery { getChaptersByEntryIdAwait(target.id) } returns listOf(targetChapter)
@@ -47,7 +47,7 @@ class BookProgressProcessorTest {
             ),
         )
 
-        assertEquals(targetChapter.id, restored.captured.chapterId)
+        assertEquals(targetChapter.id, restored.captured.single().chapterId)
     }
 
     private fun entry(id: Long): Entry = Entry.create().copy(

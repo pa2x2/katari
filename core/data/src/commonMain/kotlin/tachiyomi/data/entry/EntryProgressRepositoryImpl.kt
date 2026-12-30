@@ -119,11 +119,10 @@ class EntryProgressRepositoryImpl(
         }
     }
 
-    override suspend fun mergeAndSyncChild(state: EntryProgressState): EntryProgressState {
-        return handler.await(inTransaction = true) {
-            val merged = mergeProgress(state)
-            syncChildCompletion(merged)
-            merged
+    override suspend fun mergeAndSyncChildren(states: List<EntryProgressState>) {
+        if (states.isEmpty()) return
+        handler.await(inTransaction = true) {
+            states.forEach { state -> syncChildCompletion(mergeProgress(state)) }
         }
     }
 

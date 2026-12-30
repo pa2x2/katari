@@ -21,6 +21,7 @@ internal class EntryDownloadMergeParticipant(
     }
 
     override val id = ENTRY_DOWNLOAD_MERGE_PARTICIPANT_ID
+    override val deliversInBackground = true
 
     override suspend fun prepare(event: EntryMergeDurableEvent): EntryDurablePayload? {
         if (EntryMergeDurableChange.REMOVED_FROM_LIBRARY !in event.changes) return null

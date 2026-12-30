@@ -91,7 +91,10 @@ data class EntryMigrationOutcome(
     val followUp: EntryMigrationFollowUp,
 )
 
-/** Reports whether non-transactional effects all completed without exposing their internal pipeline to callers. */
+/**
+ * Reports whether the non-transactional effects a caller waits for all completed, without exposing their internal
+ * pipeline. Long ones, such as deleting the source's downloads, go on afterwards and still count as [COMPLETE].
+ */
 enum class EntryMigrationFollowUp {
     COMPLETE,
     INCOMPLETE,

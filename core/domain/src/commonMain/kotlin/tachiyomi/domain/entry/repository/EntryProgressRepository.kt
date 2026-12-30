@@ -28,7 +28,8 @@ interface EntryProgressRepository {
 
     suspend fun merge(state: EntryProgressState): EntryProgressState
 
-    suspend fun mergeAndSyncChild(state: EntryProgressState): EntryProgressState
+    /** Merges all of [states] in one transaction, as a long series has thousands. */
+    suspend fun mergeAndSyncChildren(states: List<EntryProgressState>)
 
     /** Writes [edit], made here just now, over the held state ([EntryProgressState.withEdit]). */
     suspend fun editAndSyncChild(edit: EntryProgressState): EntryProgressState

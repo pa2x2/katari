@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceManager
@@ -261,7 +262,7 @@ internal class BookDownloadManager(
         }.toSet()
         val publicationIds = cache.packagesSnapshot()
             .filter { download -> download.manifest.packageKey in requestedKeys }
-            .mapNotNull { download -> download.manifest.publicationId }
+            .mapNotNullTo(mutableSetOf()) { download -> download.manifest.publicationId }
         val deletedKeys = chapters.mapNotNull { chapter ->
             val packageKey = BookDownloadPackageKey(entry.source, entry.url, chapter.url)
             val directory = cache.packageDirectory(packageKey) ?: return@mapNotNull null
@@ -269,11 +270,10 @@ internal class BookDownloadManager(
         }
         cache.remove(deletedKeys)
         val remainingPublicationIds = cache.packagesSnapshot().mapNotNull { it.manifest.publicationId }.toSet()
-        publicationIds.filterNot(remainingPublicationIds::contains)
-            .forEach(::removeDerivedPublicationData)
+        removeDerivedPublicationData(publicationIds - remainingPublicationIds)
     }
 
-    suspend fun deleteEntryDownloads(entry: Entry): Boolean {
+    suspend fun deleteEntryDownloads(entry: Entry): Boolean = withIOContext {
         removeFromQueue(queueState.value.filter { it.entry.id == entry.id }.map { it.chapter.id })
         cache.ensureInitialized()
         val downloads = cache.packagesSnapshot()
@@ -281,21 +281,27 @@ internal class BookDownloadManager(
                 (it.manifest.sourceId == entry.source && it.manifest.entryUrl == entry.url) ||
                     it.manifest.entryId == entry.id
             }
+        val deletedUris = provider.deleteEntryDirectory(
+            sourceName = sourceManager.getOrStub(entry.source).name,
+            entry = entry,
+            packageUris = downloads.mapTo(mutableSetOf()) { it.directoryUri },
+        )
         val deletedKeys = downloads.mapNotNull { download ->
-            download.manifest.packageKey.takeIf {
-                val directory = cache.packageDirectory(download.manifest.packageKey) ?: return@takeIf false
+            download.manifest.packageKey.takeIf { packageKey ->
+                if (download.directoryUri in deletedUris) return@takeIf true
+                val directory = cache.packageDirectory(packageKey) ?: return@takeIf false
                 directory.delete() || !directory.exists()
             }
         }
         cache.remove(deletedKeys)
-        downloads.mapNotNull { it.manifest.publicationId }
-            .forEach(::removeDerivedPublicationData)
-        return deletedKeys.size == downloads.size
+        removeDerivedPublicationData(downloads.mapNotNullTo(mutableSetOf()) { it.manifest.publicationId })
+        deletedKeys.size == downloads.size
     }
 
-    private fun removeDerivedPublicationData(publicationId: String) {
-        preparedDocumentCache.removePublication(publicationId)
-        resourceGatewayFactory.removePublication(publicationId)
+    private fun removeDerivedPublicationData(publicationIds: Set<String>) {
+        if (publicationIds.isEmpty()) return
+        preparedDocumentCache.removePublications(publicationIds)
+        publicationIds.forEach(resourceGatewayFactory::removePublication)
     }
 
     fun invalidateCache() {

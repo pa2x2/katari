@@ -6,6 +6,7 @@ import app.katari.entry.interactions.state.EntryProgressResourceMapping
 import app.katari.entry.interactions.state.EntryProgressSnapshot
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
@@ -24,14 +25,13 @@ internal class MangaProgressProcessor(
 
     override suspend fun restore(entry: Entry, snapshot: EntryProgressSnapshot) {
         entry.requireManga()
-        snapshot.states.forEach { state ->
-            val chapter = (state.sourceChildKey ?: state.resourceKey).let { childKey ->
-                entryChapterRepository.getChapterByUrlAndEntryId(childKey, entry.id)
-            }
-            val _ = entryProgressRepository.mergeAndSyncChild(
-                state.toDomainState(entryId = entry.id, chapterId = chapter?.id),
-            )
-        }
+        val chaptersByUrl = entryChapterRepository.getChaptersByEntryIdAwait(entry.id).associateBy(EntryChapter::url)
+        entryProgressRepository.mergeAndSyncChildren(
+            snapshot.states.map { state ->
+                val chapter = chaptersByUrl[state.sourceChildKey ?: state.resourceKey]
+                state.toDomainState(entryId = entry.id, chapterId = chapter?.id)
+            },
+        )
     }
 
     override suspend fun copy(
@@ -44,17 +44,16 @@ internal class MangaProgressProcessor(
         val sourceStates = entryProgressRepository.getByEntryId(sourceEntry.id)
             .associateBy { it.contentKey to it.resourceKey }
 
-        resourceMappings.forEach { mapping ->
-            val source = sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey] ?: return@forEach
-            val _ = entryProgressRepository.mergeAndSyncChild(
-                source.copy(
+        entryProgressRepository.mergeAndSyncChildren(
+            resourceMappings.mapNotNull { mapping ->
+                sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey]?.copy(
                     entryId = targetEntry.id,
                     chapterId = mapping.targetChapterId,
                     contentKey = mapping.targetContentKey,
                     resourceKey = mapping.targetResourceKey,
-                ),
-            )
-        }
+                )
+            },
+        )
     }
 }
 

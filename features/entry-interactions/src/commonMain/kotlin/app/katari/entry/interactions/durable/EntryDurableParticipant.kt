@@ -10,6 +10,12 @@ package app.katari.entry.interactions.durable
 internal interface EntryDurableParticipant<E : Any> {
     val id: String
 
+    /**
+     * Whether [deliver] can take minutes, such as deleting a long series' files. The person who started the operation
+     * doesn't wait for it then: the retry loop delivers it.
+     */
+    val deliversInBackground: Boolean get() = false
+
     /** Returns null when the event leaves this participant nothing to do. */
     suspend fun prepare(event: E): EntryDurablePayload?
 
