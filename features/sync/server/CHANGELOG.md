@@ -14,6 +14,9 @@
 
 ### Fixed
 
+- Opening your account from the Android app keeps you signed in on the web page, instead of asking for your password again.
+- Signing in no longer ends in *Page expired* when the browser is already signed in.
+
 ## [1.7.0] - 2026-12-30
 
 > Before updating: this version upgrades the database in /data so that 1.6.1 can no longer open it, and the copy it saves in /data/backups/ is the way back.

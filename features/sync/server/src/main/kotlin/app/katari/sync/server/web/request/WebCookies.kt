@@ -8,7 +8,9 @@ import kotlin.time.Duration
 
 /**
  * The web page's cookies: the session and the signed-out form token ([FormTokens]). Both are HttpOnly, since no script
- * reads them, SameSite=Strict, and Secure when the browser came over HTTPS, which only a trusted proxy can tell.
+ * reads them, and Secure when the browser came over HTTPS, which only a trusted proxy can tell. They are SameSite=Lax
+ * rather than Strict because Android browsers take a link opened from an app for one from another site: with Strict,
+ * someone signed in would get the sign-in page whenever Katari opens their account.
  */
 internal object WebCookies {
     const val SESSION = "katari_session"
@@ -36,7 +38,7 @@ internal object WebCookies {
                 path = "/",
                 secure = cameOverHttps(trustedProxies),
                 httpOnly = true,
-                extensions = mapOf("SameSite" to "Strict"),
+                extensions = mapOf("SameSite" to "Lax"),
             ),
         )
     }
