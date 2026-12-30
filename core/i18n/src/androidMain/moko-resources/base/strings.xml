@@ -91,5 +91,19 @@
     <string name="anime_sound_output_usb">USB audio</string>
     <string name="anime_sound_output_hdmi">HDMI</string>
     <string name="anime_sound_output_other">Other output</string>
+    <!-- What Android names Katari's sound as, in its privacy settings -->
+    <string name="video_playback_attribution_label">Video playback</string>
+    <!-- Offline Translator is another app. The steps are done in it, so they use its own words -->
+    <string name="offline_translator_setup_title">Offline Translator setup</string>
+    <string name="offline_translator_description">Private translation through the Offline Translator app on this device.</string>
+    <string name="offline_translator_step_models">Download language models in Offline Translator.</string>
+    <string name="offline_translator_step_api">Enable its HTTP API and bind it to localhost.</string>
+    <string name="offline_translator_step_port">Confirm the API port in Katari.</string>
+    <string name="offline_translator_port_label">HTTP API port</string>
+    <string name="offline_translator_port_usual">Usually %1$d</string>
+    <string name="offline_translator_invalid_port">Enter a port from 1 to 65535.</string>
+    <string name="offline_translator_test">Test connection</string>
+    <string name="offline_translator_open_app">Open Offline Translator</string>
+    <string name="offline_translator_connection_failed">Katari got no languages from Offline Translator. Check the steps above.</string>
     <string name="translation_add_language_hint">Opens Android\'s settings: Add a language, then %1$s</string>
 </resources>
