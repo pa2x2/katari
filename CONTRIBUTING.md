@@ -32,7 +32,6 @@ Before you push, format the code and run the tests:
 
 ## Opening the pull request
 
-- **Choose `upcoming` as the base branch.** GitHub suggests `main`.
 - Say what changes for the people using Katari and how you tested it. For a change to the interface, add screenshots from before and after.
 - A merged change reaches the *Nightly* update channel first and everyone else with the next stable release.
 

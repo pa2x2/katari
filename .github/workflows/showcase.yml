@@ -119,11 +119,10 @@ jobs:
           package-manager-cache: false
 
       # Upstream sites such as Project Gutenberg go down for hours and Wikimedia limits how often it is asked, so a run
-      # starts from what the last run that downloaded anything kept. It is an artifact rather than an Actions cache: a
-      # release's run can only read caches of its tag and of main, and the build's Gradle caches, written on every push
-      # to upcoming, evict the rest of a repository's caches within hours. Looked up once here, so that every job of
-      # the run restores the same one. Only this workflow's own runs count: any run in the repository can upload an
-      # artifact by that name, a pull request's from a fork among them.
+      # starts from what the last run that downloaded anything kept. It is an artifact rather than an Actions cache: the
+      # build's Gradle caches, written on every push to upcoming, evict the rest of a repository's caches within hours.
+      # Looked up once here, so that every job of the run restores the same one. Only this workflow's own runs count: any
+      # run in the repository can upload an artifact by that name, a pull request's from a fork among them.
       - name: Find the showcase downloads to restore
         id: downloads-run
         env:

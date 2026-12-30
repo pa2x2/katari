@@ -37,9 +37,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Renovate's pull requests go to upcoming, so its version, config and scripts there apply without waiting
-          # for a release to bring them to main.
-          ref: upcoming
           persist-credentials: false
 
       # The JDK alone, without setup-gradle's cache: a restore unpacks anywhere the runner's user can write, the actions

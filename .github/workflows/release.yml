@@ -9,7 +9,7 @@ name: Release
 # its image (sync-server-image.yml).
 #
 # Started by hand with a hotfix's tag, it releases branch hotfix/<tag> the same way. The run still belongs to main, whose
-# copy of this file is used: the branch's own could leave out any check here, and the environments only accept main.
+# copy of this file is used: the branch's own could leave out any check here, and the environments accept no hotfix branch.
 on:
   push:
     branches:
