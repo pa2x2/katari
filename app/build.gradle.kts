@@ -48,7 +48,7 @@ android {
 
         // Releases replace it with the number of commits up to theirs (release.yml).
         versionCode = 132
-        versionName = "3.17.0"
+        versionName = "3.18.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }

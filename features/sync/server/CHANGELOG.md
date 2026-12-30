@@ -8,17 +8,26 @@
 
 ### Improved
 
-- A new device gets all titles and their categories first, before chapters and history, once its app is up to date.
-
 ### Removed
 
 ### Performance
 
 ### Fixed
 
+## [1.7.0] - 2026-12-30
+
+> Before updating: this version upgrades the database in /data so that 1.6.1 can no longer open it, and the copy it saves in /data/backups/ is the way back.
+
+### Improved
+
+- A new device gets all titles and their categories first, before chapters and history, with Android 3.18.0 and desktop 1.15.0 or later.
+
+### Fixed
+
 - Dialogs on the web page fit the screen of a phone, instead of running under the browser's bars with their buttons cut off.
-- A file stays on the server for a day after nothing uses it, instead of an hour, so a restored title finds its cover again.
+- A file stays on the server for a day after nothing uses it, instead of up to an hour, so a restored title finds its cover again.
 - Clean-up of backups kept on the server goes by when each arrived, so a device whose clock is wrong no longer loses its newest one.
+- Changes made while a device's clock was ahead reach the other devices once it is right, with Android 3.18.0 and desktop 1.15.0 or later.
 
 ## [1.6.1] - 2026-12-29
 
@@ -197,7 +206,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.6.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.7.0...HEAD
+[1.7.0]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.7.0
 [1.6.1]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.6.1
 [1.6.0]: https://github.com/pa2x2/katari/releases/tag/sync-server-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.5.0
