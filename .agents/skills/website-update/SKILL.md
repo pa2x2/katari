@@ -10,8 +10,8 @@ This skill finds what a release or change made wrong or missing. How to write, s
 
 Leave these alone; they follow the release without edits here:
 
-- The home page's latest versions and the Download page link each app's and the server's newest GitHub release, and the
-  SDK changelog page renders `sources/entry-source-api/CHANGELOG.md`, when the site builds.
+- The Download page links each app's and the server's newest GitHub release, and the SDK changelog page renders
+  `sources/entry-source-api/CHANGELOG.md`, when the site builds.
 - `showcase.yml` recaptures every still and clip from a published release and proposes the changed ones against the
   `assets` branch. Never edit `website/src/captures` by hand.
 - `website-release.yml` redeploys the site when an app release is published, and `sync-server-image.yml` does once a

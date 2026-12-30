@@ -1,8 +1,7 @@
 ---
 /**
  * The hero is a manga spread: the pitch in the tall panel on the left, and one panel for each kind of story Katari holds
- * on the right, a comic and a book above a film. Below the spread sit the note that Katari is a personal project and the
- * slot's line of newest versions.
+ * on the right, a comic and a book above a film.
  */
 import { Picture } from "astro:assets";
 import bookPaper from "../captures/book-paper.png";
@@ -224,19 +223,6 @@ const platforms = await offeredPlatforms();
     left: auto;
   }
 
-  .under {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.24fr);
-    align-items: start;
-    gap: 0.9rem 2rem;
-    margin-top: 1.5rem;
-    font-size: 1rem;
-  }
-
-  .personal {
-    max-width: 44rem;
-  }
-
   @media (max-width: 60rem) {
     .spread {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -286,10 +272,6 @@ const platforms = await offeredPlatforms();
       right: -0.9rem;
       bottom: -1.9rem;
       width: 7.5rem;
-    }
-
-    .under {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

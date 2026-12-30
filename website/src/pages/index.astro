@@ -4,7 +4,6 @@ import ChapterTiles from "../home/ChapterTiles.astro";
 import Features from "../home/Features.astro";
 import GoodToKnow from "../home/GoodToKnow.astro";
 import Hero from "../home/Hero.astro";
-import LatestVersions from "../home/LatestVersions.astro";
 import Viewer from "../media/Viewer.astro";
 import Page from "../site/Page.astro";
 
@@ -24,9 +23,7 @@ const website = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(website)} />
   <main id="content" data-pagefind-body data-pagefind-filter="section:Home">
-    <Hero>
-      <LatestVersions />
-    </Hero>
+    <Hero />
     <ChapterTiles />
     <div id="features">
       <ChapterBar />
