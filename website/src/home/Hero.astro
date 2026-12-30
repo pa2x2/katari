@@ -9,7 +9,6 @@ import bookPaper from "../captures/book-paper.png";
 import player from "../captures/player.png";
 import translationAfter from "../captures/translation-after.png";
 import { offeredPlatforms } from "../download/desktop-release.ts";
-import Callout from "../guide/Callout.astro";
 import Pon from "../mascot/Pon.astro";
 
 const platforms = await offeredPlatforms();
@@ -50,17 +49,6 @@ const platforms = await offeredPlatforms();
       <figcaption class="caption-box">A film</figcaption>
       <Picture src={player} alt="Sintel playing in the video player" formats={["avif"]} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="(min-width: 60rem) 46rem, 100vw" loading="eager" />
     </figure>
-  </div>
-  <div class="under">
-    <div class="personal">
-      <Callout label="Personal project">
-        <p>
-          I build Katari for my own library and share it as it is. I can't promise features or fixes on request, and you're
-          free to fork it.
-        </p>
-      </Callout>
-    </div>
-    <slot />
   </div>
 </section>
 
