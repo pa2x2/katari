@@ -11,7 +11,9 @@ kotlin {
     android {
         namespace = "app.katari.text.recognition.runtime"
 
-        withHostTest { }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
     desktop()
 

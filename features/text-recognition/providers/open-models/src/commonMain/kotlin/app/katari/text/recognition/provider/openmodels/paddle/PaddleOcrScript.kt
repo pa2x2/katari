@@ -9,6 +9,7 @@ import app.katari.text.recognition.provider.openmodels.catalog.PinnedFile
  * Telugu. Sizes and digests are those of the pinned commit.
  *
  * @property key names the script in the provider's IDs.
+ * @property code the ISO 15924 code of the script.
  * @property model the repository under `PaddlePaddle` on Hugging Face.
  * @property spaced whether words are separated by spaces, so lines of one region are joined with a space.
  * @property vertical whether the script is also printed in vertical columns, which are read turned on their side.
@@ -17,7 +18,7 @@ import app.katari.text.recognition.provider.openmodels.catalog.PinnedFile
  */
 internal enum class PaddleOcrScript(
     val key: String,
-    val displayName: String,
+    val code: String,
     languageCodes: List<String>,
     val model: String,
     val commit: String,
@@ -30,7 +31,7 @@ internal enum class PaddleOcrScript(
 ) {
     English(
         key = "english",
-        displayName = "English",
+        code = "Latn",
         languageCodes = listOf("en"),
         model = "en_PP-OCRv5_mobile_rec",
         commit = "267c36e24c331595590fe7bd72bde2436fd286f2",
@@ -40,7 +41,7 @@ internal enum class PaddleOcrScript(
     ),
     Latin(
         key = "latin",
-        displayName = "Latin script",
+        code = "Latn",
         languageCodes = listOf(
             "fr", "de", "af", "it", "es", "bs", "pt", "cs", "cy", "da", "et", "ga", "hr", "uz", "hu", "id", "oc", "is",
             "lt", "mi", "ms", "nl", "no", "pl", "sk", "sl", "sq", "sv", "sw", "tl", "tr", "la",
@@ -53,7 +54,7 @@ internal enum class PaddleOcrScript(
     ),
     Cyrillic(
         key = "eslav",
-        displayName = "Cyrillic",
+        code = "Cyrl",
         languageCodes = listOf("ru", "uk", "be", "bg"),
         model = "eslav_PP-OCRv5_mobile_rec",
         commit = "7553801264d3379d8d2e854971989e5e26c22e03",
@@ -63,7 +64,7 @@ internal enum class PaddleOcrScript(
     ),
     Korean(
         key = "korean",
-        displayName = "Korean",
+        code = "Kore",
         languageCodes = listOf("ko"),
         model = "korean_PP-OCRv5_mobile_rec",
         commit = "c02ecaf1f22bfd1c618cce154fd19185b47e663a",
@@ -78,7 +79,7 @@ internal enum class PaddleOcrScript(
      */
     Chinese(
         key = "chinese",
-        displayName = "Chinese",
+        code = "Hani",
         languageCodes = listOf("zh"),
         model = "PP-OCRv5_server_rec",
         commit = "b26c3587fda8da3c8ec0ce357214b4d661ff1558",
@@ -90,7 +91,7 @@ internal enum class PaddleOcrScript(
     ),
     Arabic(
         key = "arabic",
-        displayName = "Arabic script",
+        code = "Arab",
         languageCodes = listOf("ar", "fa", "ur"),
         model = "arabic_PP-OCRv3_mobile_rec",
         commit = "2feba5ee71822bb7ee0bbecf134e62f8ec9f368a",
@@ -101,7 +102,7 @@ internal enum class PaddleOcrScript(
     ),
     Devanagari(
         key = "hindi",
-        displayName = "Devanagari",
+        code = "Deva",
         languageCodes = listOf("hi", "mr", "ne", "sa"),
         model = "devanagari_PP-OCRv3_mobile_rec",
         commit = "491e1a74ea1ac85937f0bc3c3f8e17a1e1e5508d",
@@ -111,7 +112,7 @@ internal enum class PaddleOcrScript(
     ),
     Thai(
         key = "thai",
-        displayName = "Thai",
+        code = "Thai",
         languageCodes = listOf("th"),
         model = "th_PP-OCRv5_mobile_rec",
         commit = "9e25080455925d3943f5db885fddc79db6a07ca3",
@@ -122,7 +123,7 @@ internal enum class PaddleOcrScript(
     ),
     Greek(
         key = "greek",
-        displayName = "Greek",
+        code = "Grek",
         languageCodes = listOf("el"),
         model = "el_PP-OCRv5_mobile_rec",
         commit = "b15bcf2467a03a0c079baa4b0347da51e89aaaba",
@@ -132,7 +133,7 @@ internal enum class PaddleOcrScript(
     ),
     Tamil(
         key = "tamil",
-        displayName = "Tamil",
+        code = "Taml",
         languageCodes = listOf("ta"),
         model = "ta_PP-OCRv3_mobile_rec",
         commit = "ce23b57838495dd791dcf913f793c5a44f18efdd",
@@ -142,7 +143,7 @@ internal enum class PaddleOcrScript(
     ),
     Telugu(
         key = "telugu",
-        displayName = "Telugu",
+        code = "Telu",
         languageCodes = listOf("te"),
         model = "te_PP-OCRv3_mobile_rec",
         commit = "f5b62d6aac99e90e16484d7da23ca5b506ab58d5",

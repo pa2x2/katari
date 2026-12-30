@@ -19,6 +19,10 @@ fun stringResource(resource: StringResource, vararg args: Any): String {
     return StringDesc.ResourceFormatted(resource, *args).localized().unescapeQuotes()
 }
 
+fun stringResource(text: StringDesc): String {
+    return text.localized().unescapeQuotes()
+}
+
 fun pluralStringResource(resource: PluralsResource, count: Int): String {
     return StringDesc.Plural(resource, count).localized().unescapeQuotes()
 }

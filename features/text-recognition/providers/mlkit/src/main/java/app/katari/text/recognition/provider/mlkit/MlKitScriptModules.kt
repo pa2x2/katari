@@ -11,8 +11,13 @@ import com.google.android.gms.common.moduleinstall.InstallStatusListener
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.common.moduleinstall.ModuleInstallStatusUpdate.InstallState
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.tasks.await
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -33,20 +38,19 @@ internal class MlKitScriptModules(
         val services = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context)
         if (services != ConnectionResult.SUCCESS) {
             return TextRecognitionComponentAvailability.Unavailable(
-                "Google Play services is not available on this device.",
+                StringDesc.Resource(PlatformStrings.play_services_unavailable),
             )
         }
         val available = try {
             client.areModulesAvailable(recognizers[script]).await().areModulesAvailable()
         } catch (error: ApiException) {
+            logcat(LogPriority.WARN, error) { "Google Play services couldn't check ML Kit's models" }
             return TextRecognitionComponentAvailability.Unavailable(
-                "Google Play services could not check ML Kit's models (${error.statusCode}).",
+                StringDesc.Resource(PlatformStrings.ml_kit_check_failed),
             )
         }
         if (!available) {
-            return TextRecognitionComponentAvailability.PlatformModelsRequired(
-                "Google Play services must download ML Kit's ${script.displayName} model.",
-            )
+            return TextRecognitionComponentAvailability.PlatformModelsRequired(PlatformStrings.ml_kit_model_required)
         }
         installed += script
         return TextRecognitionComponentAvailability.Available
@@ -57,14 +61,13 @@ internal class MlKitScriptModules(
         val listener = InstallStatusListener { update ->
             when (update.installState) {
                 InstallState.STATE_COMPLETED -> finished.complete(TextRecognitionPlatformModelsInstallation.Installed)
-                InstallState.STATE_FAILED -> finished.complete(
-                    TextRecognitionPlatformModelsInstallation.Failed(
-                        "Google Play services could not download the model (${update.errorCode}).",
-                    ),
-                )
-                InstallState.STATE_CANCELED -> finished.complete(
-                    TextRecognitionPlatformModelsInstallation.Failed("The model download was canceled."),
-                )
+                InstallState.STATE_FAILED, InstallState.STATE_CANCELED -> {
+                    logcat(LogPriority.WARN) {
+                        "Google Play services gave up on an ML Kit model: " +
+                            "state ${update.installState}, error ${update.errorCode}"
+                    }
+                    finished.complete(DOWNLOAD_FAILED)
+                }
             }
         }
         val request = ModuleInstallRequest.newBuilder()
@@ -81,11 +84,15 @@ internal class MlKitScriptModules(
             if (result == TextRecognitionPlatformModelsInstallation.Installed) installed += script
             result
         } catch (error: ApiException) {
-            TextRecognitionPlatformModelsInstallation.Failed(
-                "Google Play services could not download the model (${error.statusCode}).",
-            )
+            logcat(LogPriority.WARN, error) { "Google Play services couldn't download an ML Kit model" }
+            DOWNLOAD_FAILED
         } finally {
             client.unregisterListener(listener)
         }
+    }
+
+    private companion object {
+        val DOWNLOAD_FAILED =
+            TextRecognitionPlatformModelsInstallation.Failed(PlatformStrings.ml_kit_model_download_failed)
     }
 }

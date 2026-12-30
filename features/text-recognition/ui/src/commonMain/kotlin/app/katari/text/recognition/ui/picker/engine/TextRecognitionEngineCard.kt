@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.language.api.name.displayName
+import app.katari.language.api.name.scriptName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -41,8 +42,8 @@ internal fun TextRecognitionEngineCard(
     SelectableCard(selected = selected, onClick = onSelect, enabled = included) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.m), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                Text(provider.name, role = TextRole.SectionTitle)
-                Text(provider.description, role = TextRole.Body, tone = ContentTone.Secondary)
+                Text(stringResource(provider.name), role = TextRole.SectionTitle)
+                Text(stringResource(provider.description), role = TextRole.Body, tone = ContentTone.Secondary)
             }
             if (included) {
                 RadioButton(selected = selected, onClick = null)
@@ -56,7 +57,10 @@ internal fun TextRecognitionEngineCard(
         when (val availability = provider.buildAvailability) {
             TextRecognitionBuildAvailability.Included -> {
                 provider.bestFor?.let {
-                    Text(stringResource(MR.strings.text_recognition_engine_best_for, it), role = TextRole.Body)
+                    Text(
+                        text = stringResource(MR.strings.text_recognition_engine_best_for, stringResource(it)),
+                        role = TextRole.Body,
+                    )
                 }
                 val labels = engineLanguageLabels(components)
                 FlowRow(
@@ -71,7 +75,7 @@ internal fun TextRecognitionEngineCard(
                 }
             }
             is TextRecognitionBuildAvailability.NotIncluded -> Text(
-                text = availability.reason,
+                text = stringResource(availability.reason),
                 role = TextRole.Body,
                 tone = ContentTone.Secondary,
             )
@@ -90,12 +94,12 @@ internal fun TextRecognitionEngineCard(
  */
 @Composable
 private fun engineLanguageLabels(components: List<KnownTextRecognitionComponent>): List<String> {
-    val scripts = components.flatMap { it.scripts }.distinctBy { it.displayName }
+    val scripts = components.flatMap { it.scripts }.distinct()
     val grouped = scripts.flatMapTo(mutableSetOf()) { it.languages }
     val ungrouped = components.flatMap { it.languages }.distinct().filterNot { it in grouped }
     return scripts.map { script ->
         script.languages.singleOrNull()?.displayName()
-            ?: "${script.displayName} · ${script.languages.size}"
+            ?: "${scriptName(script.code)} · ${script.languages.size}"
     } + ungrouped.map { it.displayName() }
 }
 

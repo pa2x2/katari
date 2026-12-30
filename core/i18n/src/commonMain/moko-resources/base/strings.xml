@@ -606,7 +606,6 @@
     <string name="text_recognition_settings_group_recognition">Recognition</string>
     <string name="settings_try_it">Try it</string>
     <string name="text_recognition_settings_try_it_summary">Recognizes an image with the settings above, including changes you haven\'t saved.</string>
-    <string name="text_recognition_settings_read_with">Read with %s</string>
     <string name="text_recognition_settings_engine">Recognition engine</string>
     <string name="languages">Languages</string>
     <string name="text_recognition_settings_languages_default">The engine\'s recommendation for every language</string>
@@ -638,6 +637,18 @@
     <string name="text_recognition_settings_failed_unknown">Recognition failed. Try again.</string>
     <string name="duration_seconds_tenths">%.1f s</string>
     <string name="provided_by">%1$s from %2$s</string>
+    <!-- What an engine that reads the text of pages does, and where -->
+    <string name="text_recognition_on_this_device">On this device. Pages never leave it.</string>
+    <string name="open_models_description">Finds speech bubbles and reads their text. Each language downloads its models once, after you approve them.</string>
+    <!-- Follows "Best for:" -->
+    <string name="open_models_best_for">Japanese manga, including vertical text and furigana, and comics in many scripts</string>
+    <string name="comic_text_detector_description">Finds speech bubbles and text in manga, webtoons, manhua and western comics.</string>
+    <string name="manga_ocr_description">Reads Japanese manga, including vertical text and furigana.</string>
+    <string name="paddle_ocr_description">Reads printed text line by line in many scripts.</string>
+    <!-- Ways to read a language. %1$s is the name of what reads the text, such as PaddleOCR -->
+    <string name="text_recognition_preset_japanese_manga">Japanese manga</string>
+    <string name="text_recognition_preset_comics">Comics with %1$s</string>
+    <string name="text_recognition_preset_description">Finds speech bubbles and reads them with %1$s.</string>
     <string name="text_recognition_engine_best_for">Best for: %s</string>
     <string name="text_recognition_engine_more_scripts">+%d more</string>
     <string name="text_recognition_engine_status_not_included">Not in this build</string>

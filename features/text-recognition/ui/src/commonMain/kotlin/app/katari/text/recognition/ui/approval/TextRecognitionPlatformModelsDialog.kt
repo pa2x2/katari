@@ -9,6 +9,7 @@ import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -18,7 +19,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 fun TextRecognitionPlatformModelsDialog(
-    description: String,
+    description: StringResource,
     approximateSizeBytes: Long?,
     onApprove: () -> Unit,
     onDismiss: () -> Unit,
@@ -30,7 +31,7 @@ fun TextRecognitionPlatformModelsDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismiss),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
-            Text(description, role = TextRole.Body)
+            Text(stringResource(description), role = TextRole.Body)
             approximateSizeBytes?.let {
                 Text(
                     text = stringResource(MR.strings.model_artifacts_approval_total, formatModelArtifactSize(it)),

@@ -8,6 +8,8 @@ import app.katari.text.recognition.api.configuration.TextRecognitionConfiguratio
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.api.result.TextRecognitionResult
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlin.time.Duration
 
 /** Settings of one profile while they are edited; [draft] is only stored when saved. */
@@ -45,7 +47,7 @@ sealed interface TextRecognitionPlaygroundState {
         val image: ImageBitmap,
         val component: TextRecognitionComponentId,
         val language: LanguageTag,
-        val description: String,
+        val description: StringResource,
         val approximateSizeBytes: Long?,
         val installing: Boolean = false,
     ) : TextRecognitionPlaygroundState
@@ -60,5 +62,6 @@ sealed interface TextRecognitionPlaygroundState {
     /** The draft cannot read the language: no engine reads it, or an override is unusable. */
     data class Unsupported(val image: ImageBitmap, val language: LanguageTag) : TextRecognitionPlaygroundState
 
-    data class Failed(val image: ImageBitmap, val message: String?) : TextRecognitionPlaygroundState
+    /** [explanation] is null when there is nothing to say beyond that it failed. */
+    data class Failed(val image: ImageBitmap, val explanation: StringDesc? = null) : TextRecognitionPlaygroundState
 }

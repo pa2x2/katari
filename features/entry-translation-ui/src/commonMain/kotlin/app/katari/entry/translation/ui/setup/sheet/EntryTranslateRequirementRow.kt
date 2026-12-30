@@ -76,7 +76,7 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
         action(MR.strings.action_download, EntryTranslateFix.DownloadRecognitionModels(requirement.models)),
     )
     is TextRecognitionPreparation.PlatformModelsRequired -> EntryTranslateRequirementRow(
-        requirement.description,
+        stringResource(requirement.description),
         action(MR.strings.action_download, EntryTranslateFix.InstallPlatformModels(requirement)),
     )
     is TextRecognitionPreparation.Unavailable -> EntryTranslateRequirementRow(
@@ -84,7 +84,7 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
             is TextRecognitionUnavailableReason.UnsupportedLanguage ->
                 stringResource(MR.strings.text_recognition_unsupported_language, reason.language.displayName())
             is TextRecognitionUnavailableReason.ComponentUnavailable ->
-                stringResource(MR.strings.text_recognition_unavailable, reason.reason)
+                stringResource(MR.strings.text_recognition_unavailable, stringResource(reason.reason))
         },
     )
 }

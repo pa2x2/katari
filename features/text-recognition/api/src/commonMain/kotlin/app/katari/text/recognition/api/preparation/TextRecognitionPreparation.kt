@@ -5,6 +5,8 @@ import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPreset
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 
 /** Opaque, process-local execution authority returned only by [app.katari.text.recognition.api.TextRecognitionFeature.prepare]. */
 interface ReadyTextRecognition
@@ -48,13 +50,9 @@ sealed interface TextRecognitionPreparation {
         val language: LanguageTag,
         val pipeline: TextRecognitionPipeline,
         val component: TextRecognitionComponentId,
-        val description: String,
+        val description: StringResource,
         val approximateSizeBytes: Long? = null,
-    ) : TextRecognitionRequirement {
-        init {
-            require(description.isNotBlank())
-        }
-    }
+    ) : TextRecognitionRequirement
 
     data class Unavailable(
         val reason: TextRecognitionUnavailableReason,
@@ -85,10 +83,6 @@ sealed interface TextRecognitionUnavailableReason {
 
     data class ComponentUnavailable(
         val component: TextRecognitionComponentId,
-        val reason: String,
-    ) : TextRecognitionUnavailableReason {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringDesc,
+    ) : TextRecognitionUnavailableReason
 }

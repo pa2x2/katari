@@ -18,6 +18,10 @@ fun Context.stringResource(resource: StringResource, vararg args: Any): String {
     return StringDesc.ResourceFormatted(resource, *args).toString(this).unescapeQuotes()
 }
 
+fun Context.stringResource(text: StringDesc): String {
+    return text.toString(this).unescapeQuotes()
+}
+
 fun Context.pluralStringResource(resource: PluralsResource, count: Int): String {
     return StringDesc.Plural(resource, count).toString(this).unescapeQuotes()
 }

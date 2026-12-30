@@ -10,6 +10,10 @@ import app.katari.text.recognition.api.pipeline.TextRecognitionPresetId
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
+import tachiyomi.i18n.*
 
 /**
  * ML Kit's catalog entries. Builds without Google Play services list the provider as not included, so they keep
@@ -18,24 +22,23 @@ import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 object MlKitTextRecognitionCatalog {
     fun provider(buildAvailability: TextRecognitionBuildAvailability) = KnownTextRecognitionProvider(
         id = TextRecognitionProviderId("mlkit"),
-        name = "ML Kit",
-        description = "Google's text recognition. Google Play services downloads the model of each script once, " +
-            "after you approve it.",
-        processingLocation = "On this device; pages never leave it.",
+        name = StringDesc.Raw(ML_KIT),
+        description = PlatformStrings.ml_kit_description,
+        processingLocation = MR.strings.text_recognition_on_this_device,
         buildAvailability = buildAvailability,
         documentationUrl = "https://developers.google.com/ml-kit/vision/text-recognition/v2",
-        bestFor = "Horizontal text in many languages; vertical text is read less reliably",
+        bestFor = PlatformStrings.ml_kit_best_for,
     )
 
     val recognizer = KnownTextRecognitionComponent(
         id = TextRecognitionComponentId("mlkit.recognizer"),
         provider = TextRecognitionProviderId("mlkit"),
         role = TextRecognitionComponentRole.Recognizer,
-        displayName = "ML Kit",
-        description = "Reads each detected region line by line. Vertical text is read less reliably.",
+        displayName = ML_KIT,
+        description = PlatformStrings.ml_kit_recognizer_description,
         languages = MlKitTextRecognitionScript.entries.flatMapTo(linkedSetOf(), MlKitTextRecognitionScript::languages),
         documentationUrl = "https://developers.google.com/ml-kit/vision/text-recognition/v2/languages",
-        scripts = MlKitTextRecognitionScript.entries.map { TextRecognitionScript(it.displayName, it.languages) },
+        scripts = MlKitTextRecognitionScript.entries.map { TextRecognitionScript(it.code, it.languages) },
     )
 
     /** Uses the open models' bubble detector to find the regions ML Kit reads. */
@@ -45,12 +48,13 @@ object MlKitTextRecognitionCatalog {
         TextRecognitionPreset(
             id = TextRecognitionPresetId("mlkit.comics"),
             provider = recognizer.provider,
-            displayName = "Comics with ML Kit",
-            description = "Detects speech bubbles on this device and reads them with ML Kit.",
+            displayName = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_comics, ML_KIT),
+            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, ML_KIT),
             languages = recognizer.languages,
             pipeline = TextRecognitionPipeline(comicTextDetector, recognizer.id),
         ),
     )
 
     const val PROVIDER_ORDER = 150
+    private const val ML_KIT = "ML Kit"
 }

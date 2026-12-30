@@ -59,7 +59,7 @@ internal class DefaultTextRecognitionHostActions(
         language: LanguageTag,
     ): TextRecognitionPlatformModelsResult {
         val installed = registry.component(component)
-            ?: return TextRecognitionPlatformModelsResult.Failed("${component.value} is not part of this build")
+            ?: return TextRecognitionPlatformModelsResult.Failed()
         return when (val installation = installed.installPlatformModels(language)) {
             TextRecognitionPlatformModelsInstallation.Installed -> TextRecognitionPlatformModelsResult.Installed
             is TextRecognitionPlatformModelsInstallation.Failed ->

@@ -1,5 +1,8 @@
 package app.katari.text.recognition.api.provider
 
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
+
 @JvmInline
 value class TextRecognitionProviderId(
     val value: String,
@@ -21,19 +24,15 @@ value class TextRecognitionProviderId(
  */
 data class KnownTextRecognitionProvider(
     val id: TextRecognitionProviderId,
-    val name: String,
-    val description: String,
-    val processingLocation: String,
+    val name: StringDesc,
+    val description: StringResource,
+    val processingLocation: StringResource,
     val buildAvailability: TextRecognitionBuildAvailability,
     val documentationUrl: String? = null,
-    val bestFor: String? = null,
+    val bestFor: StringResource? = null,
 ) {
     init {
-        require(name.isNotBlank())
-        require(description.isNotBlank())
-        require(processingLocation.isNotBlank())
         require(documentationUrl == null || documentationUrl.isNotBlank())
-        require(bestFor == null || bestFor.isNotBlank())
     }
 }
 
@@ -41,10 +40,6 @@ sealed interface TextRecognitionBuildAvailability {
     data object Included : TextRecognitionBuildAvailability
 
     data class NotIncluded(
-        val reason: String,
-    ) : TextRecognitionBuildAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource,
+    ) : TextRecognitionBuildAvailability
 }

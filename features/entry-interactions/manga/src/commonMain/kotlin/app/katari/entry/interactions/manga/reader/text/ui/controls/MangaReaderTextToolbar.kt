@@ -216,12 +216,13 @@ private fun progressText(
                 MR.strings.reader_text_models_required,
                 formatModelArtifactSize(blocker.models.sumOf { it.sizeBytes }),
             )
-        is MangaReaderTextBlocker.PlatformModelsRequired -> blocker.description
+        is MangaReaderTextBlocker.PlatformModelsRequired -> stringResource(blocker.description)
         is MangaReaderTextBlocker.PipelineChoiceRequired ->
             stringResource(MR.strings.text_recognition_pipeline_required, blocker.language.displayName())
         MangaReaderTextBlocker.LanguageRequired -> stringResource(MR.strings.text_recognition_language_required)
         is MangaReaderTextBlocker.UnsupportedLanguage ->
             stringResource(MR.strings.text_recognition_unsupported_language, blocker.language.displayName())
-        is MangaReaderTextBlocker.Unavailable -> stringResource(MR.strings.text_recognition_unavailable, blocker.reason)
+        is MangaReaderTextBlocker.Unavailable ->
+            stringResource(MR.strings.text_recognition_unavailable, stringResource(blocker.reason))
     }
 }

@@ -31,6 +31,7 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
+import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 import app.katari.text.recognition.ui.language.shortDisplayNames
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -53,8 +54,9 @@ fun TextRecognitionLanguagesList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(vertical = KatariTheme.spacing.s),
 ) {
-    fun providerName(group: TextRecognitionLanguageGroup): String =
-        providers.firstOrNull { it.id == group.preset.provider }?.name ?: group.preset.provider.value
+    @Composable
+    fun providerName(provider: TextRecognitionProviderId): String =
+        providers.firstOrNull { it.id == provider }?.let { stringResource(it.name) } ?: provider.value
 
     val choices = overview.choices.sortedWith(compareBy(languageNameOrder()) { it.language.languageName() })
     // The choices and the row that adds one share a card.
@@ -106,7 +108,7 @@ fun TextRecognitionLanguagesList(
         overview.engineGroups.firstOrNull()?.let { first ->
             groupSection(
                 key = "engine",
-                title = { providerName(first) },
+                title = { providerName(first.preset.provider) },
                 groups = overview.engineGroups,
                 models = models,
                 modelStates = modelStates,
@@ -114,10 +116,10 @@ fun TextRecognitionLanguagesList(
                 onChooseInGroup = onChooseInGroup,
             )
         }
-        overview.otherEngineGroups.groupBy(::providerName).forEach { (provider, groups) ->
+        overview.otherEngineGroups.groupBy { it.preset.provider }.forEach { (provider, groups) ->
             groupSection(
-                key = "other-$provider",
-                title = { stringResource(MR.strings.text_recognition_languages_read_by, provider) },
+                key = "other-${provider.value}",
+                title = { stringResource(MR.strings.text_recognition_languages_read_by, providerName(provider)) },
                 groups = groups,
                 models = models,
                 modelStates = modelStates,
@@ -158,7 +160,7 @@ private fun LazyListScope.groupSection(
         val single = group.languages.singleOrNull()
         LanguageRow(
             title = group.languages.shortDisplayNames(),
-            pipelineLabel = group.preset.displayName,
+            pipelineLabel = stringResource(group.preset.displayName),
             status = {
                 TextRecognitionLanguageModelStatus(models(group.preset.pipeline, group.languages.first()), modelStates)
             },

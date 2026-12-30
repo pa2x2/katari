@@ -7,6 +7,8 @@ import app.katari.model.image.ImageRect
 import app.katari.model.image.ModelBitmap
 import app.katari.text.recognition.api.component.KnownTextRecognitionComponent
 import app.katari.text.recognition.api.result.TextOrientation
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 
 /**
  * Internal provider adapter for one pipeline stage. Coordinates exchanged with components are pixels of the bitmap
@@ -36,44 +38,33 @@ sealed interface TextRecognitionComponent {
      * [TextRecognitionComponentAvailability.PlatformModelsRequired]. Components without such models never report it.
      */
     suspend fun installPlatformModels(language: LanguageTag): TextRecognitionPlatformModelsInstallation =
-        TextRecognitionPlatformModelsInstallation.Failed("This component has no platform-managed models")
+        TextRecognitionPlatformModelsInstallation.Failed()
 }
 
 sealed interface TextRecognitionComponentAvailability {
     data object Available : TextRecognitionComponentAvailability
 
     data class Unavailable(
-        val reason: String,
-    ) : TextRecognitionComponentAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringDesc,
+    ) : TextRecognitionComponentAvailability
 
     /**
      * The platform (for example Google Play services) must download models before the component can read the
      * language; it downloads them only after the user approved it.
      */
     data class PlatformModelsRequired(
-        val description: String,
+        val description: StringResource,
         val approximateSizeBytes: Long? = null,
-    ) : TextRecognitionComponentAvailability {
-        init {
-            require(description.isNotBlank())
-        }
-    }
+    ) : TextRecognitionComponentAvailability
 }
 
 sealed interface TextRecognitionPlatformModelsInstallation {
     data object Installed : TextRecognitionPlatformModelsInstallation
 
+    /** [reason] is null when there is nothing to say beyond that it failed. */
     data class Failed(
-        val reason: String,
-    ) : TextRecognitionPlatformModelsInstallation {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource? = null,
+    ) : TextRecognitionPlatformModelsInstallation
 }
 
 interface TextDetector : TextRecognitionComponent {

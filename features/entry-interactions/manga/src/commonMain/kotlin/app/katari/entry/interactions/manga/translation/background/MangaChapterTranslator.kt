@@ -134,8 +134,13 @@ internal class MangaChapterTranslator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            return PageOutcome.Skipped("unreadable image: $e")
-        } ?: return PageOutcome.Skipped("unsupported image")
+            logcat(LogPriority.WARN, e) { "Page ${page.fileName} can't be decoded" }
+            return PageOutcome.Skipped(reason = null)
+        }
+        if (image == null) {
+            logcat(LogPriority.WARN) { "Page ${page.fileName} is in a format that can't be read" }
+            return PageOutcome.Skipped(reason = null)
+        }
         val result = image.use {
             val request = TextRecognitionRequest(
                 image = image,
@@ -172,6 +177,7 @@ internal class MangaChapterTranslator(
     private sealed interface PageOutcome {
         data class Translated(val page: MangaTranslatedPage) : PageOutcome
 
+        /** [reason] is what recognition reported, which the queue shows; null when only the log says why. */
         data class Skipped(val reason: String?) : PageOutcome
 
         /** The whole chapter stops here, with [outcome]. */

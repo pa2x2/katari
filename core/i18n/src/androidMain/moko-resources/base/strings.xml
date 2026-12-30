@@ -103,6 +103,15 @@
     <string name="android_speech_description">Reads text aloud with the voices of this app.</string>
     <string name="android_speech_processing">Some voices speak on this device, others use the network.</string>
     <string name="android_speech_privacy">Katari passes the text only to this speech engine. Voices that use the network speak only if you allow them.</string>
+    <string name="ml_kit_description">Google\'s text recognition. Google Play services downloads the model for each script once, after you approve it.</string>
+    <!-- Follows "Best for:" -->
+    <string name="ml_kit_best_for">Horizontal text in many languages. Vertical text is read less reliably</string>
+    <string name="ml_kit_recognizer_description">Reads the text it is given line by line. Vertical text is read less reliably.</string>
+    <string name="ml_kit_not_included">Not included in FOSS builds, because it needs Google Play services.</string>
+    <string name="ml_kit_model_required">ML Kit needs Google Play services to download its model for this language.</string>
+    <string name="ml_kit_model_download_failed">Google Play services couldn\'t download the model.</string>
+    <string name="ml_kit_check_failed">Google Play services couldn\'t check ML Kit\'s models.</string>
+    <string name="play_services_unavailable">Google Play services isn\'t available on this device.</string>
     <string name="offline_translator_processing">The Offline Translator app on this device.</string>
     <string name="offline_translator_privacy">Katari sends the text to translate to Offline Translator. It stays on this device while the app\'s HTTP API is bound to localhost.</string>
     <string name="offline_translator_setup_required">In Offline Translator, enable the HTTP API and download language models. Then check the port here.</string>
