@@ -3,6 +3,7 @@ package app.katari.sync.server.web.page
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountSummary
+import app.katari.sync.server.file.FileTotals
 import kotlinx.html.FlowContent
 import kotlinx.html.div
 import kotlinx.html.h2
@@ -52,15 +53,15 @@ private class StoragePart(val name: String, val count: String?, bytes: Long, col
 private fun AccountStorage.parts(): List<StoragePart> =
     listOf(StoragePart("Library and settings", null, recordBytes, "records")) +
         FileCategory.entries.map { category ->
-            val (name, unit) = when (category) {
-                FileCategory.COVER -> "Covers" to "cover"
-                FileCategory.FONT -> "Fonts" to "font"
-                FileCategory.SUBTITLE -> "Subtitles" to "subtitle"
-                FileCategory.UPSCALER -> "Upscaling models" to "model"
-                FileCategory.LOCAL_TITLE -> "Local source" to "file"
+            val totals = files[category] ?: FileTotals(files = 0, bytes = 0)
+            val (name, count) = when (category) {
+                FileCategory.COVER -> "Covers" to plural(totals.files, "cover")
+                FileCategory.FONT -> "Fonts" to plural(totals.files, "font")
+                FileCategory.SUBTITLE -> "Subtitles" to plural(totals.files, "subtitle")
+                FileCategory.UPSCALER -> "Upscaling models" to plural(totals.files, "model")
+                FileCategory.LOCAL_TITLE -> "Local source" to plural(localTitles, "title")
             }
-            val totals = files[category]
-            StoragePart(name, plural(totals?.files ?: 0, unit), totals?.bytes ?: 0, category.name.lowercase())
+            StoragePart(name, count, totals.bytes, category.name.lowercase())
         } +
         StoragePart("Backups", plural(backups.files, "backup"), backups.bytes, "backups")
 

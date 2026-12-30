@@ -8,6 +8,8 @@
 
 ### Improved
 
+- *Storage* on an account's page counts the titles in *Local source*, instead of every file that belongs to them.
+
 ### Removed
 
 ### Performance

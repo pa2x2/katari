@@ -20,9 +20,7 @@ class LocalTitles(private val storage: ServerStorage, private val edits: RecordE
      * show: those of a large account wouldn't fit in a small server's memory all at once.
      */
     fun list(accountId: Long): List<ListedLocalTitle> = storage.read {
-        val keys = storage.records.groupsOf(accountId, LocalTitleRecords.TITLE.name) +
-            storage.records.groupsOf(accountId, LocalTitleRecords.FILE.name)
-        keys.mapNotNull { find(accountId, it)?.listed }
+        storage.records.localTitleKeys(accountId).mapNotNull { find(accountId, it)?.listed }
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, ListedLocalTitle::name))
 
     /** The title [key] names; null when the account has none. */
