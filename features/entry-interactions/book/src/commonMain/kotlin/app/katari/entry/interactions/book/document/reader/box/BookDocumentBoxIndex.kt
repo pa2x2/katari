@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.box
 
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBox
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentContent
@@ -7,18 +8,24 @@ import app.katari.entry.interactions.book.document.model.BookDocumentContent
 /**
  * One block's share of a box. A box spanning several blocks is drawn as one slice per row or page fragment; only the
  * slice that [opens] the box draws its top edge, and only the one that [closes] it its bottom edge.
+ *
+ * @property topMarginEm room above the top edge, which can be more or less than the box's own margin: neighbouring
+ * margins overlap (see [placement]).
+ * @property bottomMarginEm the same below the bottom edge.
  */
 internal data class BookDocumentBoxSlice(
     val style: BookDocumentBoxStyle,
     val opens: Boolean,
     val closes: Boolean,
+    val topMarginEm: Float = if (opens) style.marginEm.top else 0f,
+    val bottomMarginEm: Float = if (closes) style.marginEm.bottom else 0f,
 )
 
-/** The boxes around each block of one content, outermost first, so a row finds its own without scanning them all. */
-internal class BookDocumentBoxIndex(blockCount: Int, boxes: List<BookDocumentBox>) {
-    private val around: Array<List<BookDocumentBox>> = Array(blockCount) { emptyList() }
+/** The boxes around each of [blocks], outermost first, so a row finds its own without scanning them all. */
+internal class BookDocumentBoxIndex(val blocks: List<BookDocumentBlock>, boxes: List<BookDocumentBox>) {
+    private val around: Array<List<BookDocumentBox>> = Array(blocks.size) { emptyList() }
 
-    constructor(content: BookDocumentContent) : this(content.blocks.size, content.boxes)
+    constructor(content: BookDocumentContent) : this(content.blocks, content.boxes)
 
     init {
         boxes.forEach { box ->
@@ -26,20 +33,9 @@ internal class BookDocumentBoxIndex(blockCount: Int, boxes: List<BookDocumentBox
         }
     }
 
-    /**
-     * Slices around the block at [blockIndex]. [startsBlock] and [endsBlock] are false for a page fragment that
-     * continues the block from the previous page or on the next one, which then leaves those edges open.
-     */
-    fun slices(blockIndex: Int, startsBlock: Boolean = true, endsBlock: Boolean = true): List<BookDocumentBoxSlice> =
-        around.getOrNull(blockIndex).orEmpty().map { box ->
-            BookDocumentBoxSlice(
-                style = box.style,
-                opens = startsBlock && box.firstBlockIndex == blockIndex,
-                closes = endsBlock && box.lastBlockIndex == blockIndex,
-            )
-        }
+    fun boxesAround(blockIndex: Int): List<BookDocumentBox> = around.getOrNull(blockIndex).orEmpty()
 
     /** How many of the innermost boxes around the block at [blockIndex] hold that block alone. */
-    fun ownBoxCount(blockIndex: Int): Int = around.getOrNull(blockIndex).orEmpty()
+    fun ownBoxCount(blockIndex: Int): Int = boxesAround(blockIndex)
         .count { it.firstBlockIndex == blockIndex && it.lastBlockIndex == blockIndex }
 }

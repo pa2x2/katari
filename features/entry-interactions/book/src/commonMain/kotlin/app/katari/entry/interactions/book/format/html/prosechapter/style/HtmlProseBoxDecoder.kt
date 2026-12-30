@@ -3,9 +3,13 @@ package app.katari.entry.interactions.book.format.html.prosechapter.style
 import app.katari.entry.interactions.book.document.model.BookDocumentBorder
 import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxBorders
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxMeaning
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxPosition
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentCorners
 import app.katari.entry.interactions.book.document.model.BookDocumentInsets
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import app.katari.entry.interactions.book.document.model.MARGIN_FRACTIONS
 import app.katari.entry.interactions.book.document.model.MAX_SPACING_EM
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
@@ -16,18 +20,24 @@ import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssL
 import org.jsoup.nodes.Element
 
 /**
- * Decodes the box an element draws or the room it takes, or null when it has neither.
+ * Decodes the box an element with the text style [style] draws or the room it takes, or null when it has neither.
  *
- * Vertical margins of a [container] always belong to its box, because its blocks come from its children. A leaf
- * element's vertical margins stay block spacing unless it has a box for another reason.
+ * Vertical margins belong to the box of a [container], because its blocks come from its children, and to a box framed
+ * above or below, which they stay outside of. Those of any other element are left to its block.
  */
-internal fun Element.documentBoxStyle(container: Boolean): BookDocumentBoxStyle? {
+internal fun Element.documentBoxStyle(style: BookDocumentStyle, container: Boolean): BookDocumentBoxStyle? {
     val properties = documentStyleProperties()
+    val rightToLeft = style.direction == BookDocumentTextDirection.RIGHT_TO_LEFT
+    val meaning = when (normalName()) {
+        "ul", "ol" -> BookDocumentBoxMeaning.LIST
+        "blockquote" -> BookDocumentBoxMeaning.QUOTE
+        else -> null
+    }
     val margins = SIDES.associateWith { side -> properties["margin-$side"] }
-    val centered = margins["left"].isAuto() && margins["right"].isAuto()
     val width = parseCssLength(properties["width"])
     val maxWidth = parseCssLength(properties["max-width"])
-    val style = BookDocumentBoxStyle(
+    val padding = SIDES.map { side -> properties["padding-$side"].toSpacingEm() }.toInsets()
+    val decoded = BookDocumentBoxStyle(
         backgroundArgb = properties["background-color"].toArgb()?.takeUnless(Long::isTransparentColor),
         backgroundGradient = properties["background-image"].toGradient(),
         borders = BookDocumentBoxBorders(
@@ -42,11 +52,21 @@ internal fun Element.documentBoxStyle(container: Boolean): BookDocumentBoxStyle?
             bottomRight = properties["border-bottom-right-radius"].toRadius(),
             bottomLeft = properties["border-bottom-left-radius"].toRadius(),
         ),
-        paddingEm = SIDES.map { side -> properties["padding-$side"].toSpacingEm() }.toInsets(),
-        marginEm = SIDES.map { side -> margins[side].toSpacingEm() }.toInsets().withRoomFor(properties),
+        paddingEm = when (normalName()) {
+            "ul", "ol" -> padding.withMarkerRoom(this, rightToLeft)
+            // A rule drawn as a strip of colour has only its height
+            "hr" -> padding.copy(top = (padding.top + properties["height"].toSpacingEm()).coerceAtMost(MAX_SPACING_EM))
+            else -> padding
+        },
+        marginEm = SIDES.map { side -> margins[side].toSpacingEm() }.toInsets()
+            .withRoomFor(style.firstLineIndentEm * style.fontSizeScale, margins, rightToLeft),
         leftMarginFraction = margins["left"].toMarginFraction(),
         rightMarginFraction = margins["right"].toMarginFraction(),
-        centered = centered,
+        position = when {
+            !margins["left"].isAuto() -> BookDocumentBoxPosition.START
+            margins["right"].isAuto() -> BookDocumentBoxPosition.CENTER
+            else -> BookDocumentBoxPosition.END
+        },
         maxWidthEm = listOfNotNull(width?.toEm(), maxWidth?.toEm()).minOrNull()?.coerceIn(MIN_WIDTH_EM, MAX_WIDTH_EM),
         widthFraction = listOfNotNull(width.fraction(), maxWidth.fraction()).minOrNull()
             ?.takeIf { it < 1f }
@@ -54,14 +74,20 @@ internal fun Element.documentBoxStyle(container: Boolean): BookDocumentBoxStyle?
         fitContent = properties["width"]?.lowercase() in FIT_CONTENT_WIDTHS ||
             properties["display"]?.lowercase() in FIT_CONTENT_DISPLAYS,
         shadows = properties["box-shadow"].toBoxShadows(MAX_SHADOWS),
+        meaning = meaning,
     )
-    val takesRoom = style.paddingEm != BookDocumentInsets() ||
-        style.marginEm.left > 0f || style.marginEm.right > 0f ||
-        style.leftMarginFraction > 0f || style.rightMarginFraction > 0f ||
-        style.centered || style.maxWidthEm != null || style.widthFraction != null || style.fitContent ||
-        (container && (style.marginEm.top > 0f || style.marginEm.bottom > 0f))
-    return style.takeIf { it.decorated || takesRoom }
+    val box = if (container || decoded.framed) {
+        decoded
+    } else {
+        decoded.copy(marginEm = decoded.marginEm.copy(top = 0f, bottom = 0f))
+    }
+    // A position only shows in a box narrower than its row
+    return box.takeIf { it != BookDocumentBoxStyle(position = it.position, cornerRadiiDp = it.cornerRadiiDp) }
 }
+
+/** Whether a leaf element's vertical margins stay outside of [this] box around it, rather than around its block. */
+internal val BookDocumentBoxStyle.framed: Boolean
+    get() = decorated || framedAbove || framedBelow
 
 private fun Map<String, String>.toBorder(side: String): BookDocumentBorder? {
     val style = when (get("border-$side-style")?.trim()?.lowercase()) {
@@ -99,22 +125,31 @@ private fun String?.toMarginFraction(): Float = parseCssLength(this).fraction()?
  * A first line pulled back into a margin given as a percentage, as notes and bibliographies set theirs, needs that
  * margin to stay as wide as the pull in a narrow column or large text, so the pull is the least the margin takes.
  */
-private fun BookDocumentInsets.withRoomFor(properties: Map<String, String>): BookDocumentInsets {
-    val pull = parseCssLength(properties["text-indent"])?.toEm()?.takeIf { it < 0f } ?: return this
-    val room = (-pull * (properties["font-size"].toFontScale() ?: 1f)).coerceAtMost(MAX_SPACING_EM)
+private fun BookDocumentInsets.withRoomFor(
+    firstLineIndentEm: Float,
+    margins: Map<String, String?>,
+    rightToLeft: Boolean,
+): BookDocumentInsets {
+    if (firstLineIndentEm >= 0f) return this
+    val room = (-firstLineIndentEm).coerceAtMost(MAX_SPACING_EM)
     return copy(
-        left = if (properties["margin-left"].toMarginFraction() > 0f) room else left,
-        right = if (properties["margin-right"].toMarginFraction() > 0f &&
-            properties.readsRightToLeft()
-        ) {
-            room
-        } else {
-            right
-        },
+        left = if (margins["left"].toMarginFraction() > 0f) room else left,
+        right = if (margins["right"].toMarginFraction() > 0f && rightToLeft) room else right,
     )
 }
 
-private fun Map<String, String>.readsRightToLeft(): Boolean = get("direction")?.trim().equals("rtl", ignoreCase = true)
+/**
+ * The markers of a list stand in its padding, at the side its text starts from. Pages without any let them stand in
+ * the page's own margin, which the reader keeps for itself.
+ */
+private fun BookDocumentInsets.withMarkerRoom(list: Element, rightToLeft: Boolean): BookDocumentInsets {
+    val room = if (list.showsListMarkers()) MIN_MARKER_ROOM_EM else 0f
+    return if (rightToLeft) {
+        copy(left = right, right = maxOf(left, right, room))
+    } else {
+        copy(left = maxOf(left, room))
+    }
+}
 
 private fun String?.isAuto(): Boolean = this?.trim().equals("auto", ignoreCase = true)
 
@@ -134,6 +169,7 @@ private const val THICK_BORDER_DP = 5f
 private const val MIN_BORDER_DP = 0.5f
 private const val MAX_BORDER_DP = 8f
 private const val MAX_RADIUS_DP = 200f
+private const val MIN_MARKER_ROOM_EM = 1.25f
 private const val MIN_WIDTH_EM = 1f
 private const val MAX_WIDTH_EM = 200f
 private const val MIN_FRACTION = 0.05f

@@ -10,20 +10,32 @@ internal data class BookDocumentTableGeometry(
     val height: Int,
 )
 
-/** Measures text without composing offscreen selection, link, or layout nodes. */
+/**
+ * What a cell asks of its row and column.
+ *
+ * @property frame borders and padding around the text, in pixels.
+ * @property width the width the book gives the cell, if any; its text can make it wider and its table narrower.
+ */
+internal class BookDocumentTableCellSpec(val text: BookDocumentTableCellText, val frame: IntRect, val width: Int?)
+
+/**
+ * Measures text without composing offscreen selection, link, or layout nodes. With [fillsWidth] the columns share the
+ * room a narrower table leaves of [availableWidth].
+ */
 internal fun measureBookDocumentTable(
     grid: BookDocumentTableLayout,
-    texts: List<BookDocumentTableCellText>,
+    specs: List<BookDocumentTableCellSpec>,
     measurer: BookDocumentTableTextMeasurer,
     availableWidth: Int,
-    cellPadding: Int,
+    fillsWidth: Boolean,
 ): BookDocumentTableGeometry {
     val cells = grid.rows.flatMapIndexed { row, value -> value.placements.map { row to it } }
-    val widths = IntArray(grid.columnCount) { cellPadding * 2 }
-    val minimumWidths = widths.copyOf()
-    texts.forEachIndexed { index, text ->
-        val intrinsics = measurer.intrinsics(text)
+    val widths = IntArray(grid.columnCount)
+    val minimumWidths = IntArray(grid.columnCount)
+    specs.forEachIndexed { index, spec ->
+        val intrinsics = measurer.intrinsics(spec.text)
         val placement = cells[index].second
+        val frame = spec.frame.left + spec.frame.right
         fun distribute(destination: IntArray, desired: Int) {
             val current = (placement.column until placement.column + placement.cell.columnSpan).sumOf {
                 destination[it]
@@ -33,11 +45,10 @@ internal fun measureBookDocumentTable(
                 repeat(placement.cell.columnSpan) { destination[placement.column + it] += extra }
             }
         }
-        distribute(
-            minimumWidths,
-            (ceil(intrinsics.minIntrinsicWidth).toInt() + cellPadding * 2).coerceAtMost(availableWidth),
-        )
-        distribute(widths, (ceil(intrinsics.maxIntrinsicWidth).toInt() + cellPadding * 2).coerceAtMost(availableWidth))
+        val minimum = (ceil(intrinsics.minIntrinsicWidth).toInt() + frame).coerceAtMost(availableWidth)
+        distribute(minimumWidths, minimum)
+        val wanted = spec.width ?: (ceil(intrinsics.maxIntrinsicWidth).toInt() + frame)
+        distribute(widths, wanted.coerceAtMost(availableWidth))
     }
     widths.indices.forEach { widths[it] = maxOf(widths[it], minimumWidths[it]) }
     val preferredWidth = widths.sum()
@@ -49,11 +60,22 @@ internal fun measureBookDocumentTable(
             widths[column] = minimumWidths[column] +
                 (flexibleWidth * remaining / (preferredWidth - minimumWidth)).toInt()
         }
+    } else if (fillsWidth && preferredWidth in 1 until availableWidth) {
+        // The room goes to the columns the book gives no width, in proportion to what they hold
+        val sized = specs.indices.filter { specs[it].width != null }.mapTo(mutableSetOf()) { cells[it].second.column }
+        val growing = widths.indices.filter { it !in sized && widths[it] > 0 }.ifEmpty { widths.indices.toList() }
+        val growingWidth = growing.sumOf { widths[it] }.toLong()
+        val room = availableWidth - preferredWidth
+        val shares = growing.map { (widths[it] * room / growingWidth).toInt() }
+        growing.forEachIndexed { index, column -> widths[column] += shares[index] }
+        // What rounding leaves, so a border around the table meets its last column
+        widths[growing.last()] += room - shares.sum()
     }
-    val cellHeights = texts.mapIndexed { index, text ->
+    val cellHeights = specs.mapIndexed { index, spec ->
         val placement = cells[index].second
         val width = (placement.column until placement.column + placement.cell.columnSpan).sumOf { widths[it] }
-        measurer.height(text, (width - cellPadding * 2).coerceAtLeast(0)) + cellPadding * 2 + text.bottomSpacing
+        val textWidth = (width - spec.frame.left - spec.frame.right).coerceAtLeast(0)
+        measurer.height(spec.text, textWidth) + spec.frame.top + spec.frame.bottom
     }
     val heights = IntArray(cells.maxOf { (row, placement) -> row + placement.cell.rowSpan })
     cells.indices.sortedBy { cells[it].second.cell.rowSpan }.forEach { index ->

@@ -5,8 +5,8 @@ import kotlin.math.roundToLong
 
 /**
  * Parses a CSS colour into ARGB: hex (3, 4, 6 or 8 digits), `rgb()`/`rgba()` and `hsl()`/`hsla()` in comma
- * and space syntax, `hwb()`, every named colour and `transparent`. `currentcolor` and anything else return null,
- * leaving the colour to what the text inherits.
+ * and space syntax, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color-mix()`, every named colour and
+ * `transparent`. `currentcolor` and anything else return null, leaving the colour to what the text inherits.
  */
 internal fun parseCssColor(raw: String?): Long? {
     val value = raw?.trim()?.lowercase()?.takeIf(String::isNotEmpty) ?: return null
@@ -14,11 +14,13 @@ internal fun parseCssColor(raw: String?): Long? {
     if (value.startsWith('#')) return parseHexColor(value.drop(1))
     val function = value.substringBefore('(', "").trim()
     if (function.isEmpty() || !value.endsWith(')')) return null
+    if (function == "color-mix") return mixedColor(value.substringAfter('(').dropLast(1))
     val arguments = value.substringAfter('(').dropLast(1).cssColorArguments() ?: return null
     return when (function) {
         "rgb", "rgba" -> rgbColor(arguments)
         "hsl", "hsla" -> hslColor(arguments)
         "hwb" -> hwbColor(arguments)
+        "lab", "lch", "oklab", "oklch" -> labColor(function, arguments)
         else -> null
     }
 }
@@ -50,7 +52,7 @@ private fun String.cssColorArguments(): ColorArguments? {
     }
 }
 
-private class ColorArguments(val channels: List<String>, val alpha: String?)
+internal class ColorArguments(val channels: List<String>, val alpha: String?)
 
 private fun rgbColor(arguments: ColorArguments): Long? {
     val channels = arguments.channels.map { channel ->
@@ -95,7 +97,7 @@ private fun hslToRgb(hue: Float, saturation: Float, lightness: Float): Triple<Lo
     return Triple(channel(0f), channel(8f), channel(4f))
 }
 
-private fun String.toHue(): Float? {
+internal fun String.toHue(): Float? {
     val degrees = when {
         endsWith("deg") -> removeSuffix("deg").toFloatOrNull()
         endsWith("grad") -> removeSuffix("grad").toFloatOrNull()?.times(0.9f)
@@ -109,7 +111,7 @@ private fun String.toHue(): Float? {
 private fun String.toUnitFraction(): Float? =
     (if (endsWith('%')) dropLast(1).toFloatOrNull() else toFloatOrNull())?.div(100f)?.coerceIn(0f, 1f)
 
-private fun ColorArguments.alphaByte(): Long? {
+internal fun ColorArguments.alphaByte(): Long? {
     val value = alpha ?: return 0xFF
     val fraction = if (value.endsWith('%')) value.dropLast(1).toFloatOrNull()?.div(100f) else value.toFloatOrNull()
     return fraction?.coerceIn(0f, 1f)?.times(255f)?.roundToLong()

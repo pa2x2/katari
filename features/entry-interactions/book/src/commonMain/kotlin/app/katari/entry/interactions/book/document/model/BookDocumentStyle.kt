@@ -8,7 +8,6 @@ import kotlin.math.roundToInt
  * Validated presentation hints for a semantic block.
  *
  * @property alignment optional logical text alignment.
- * @property whiteSpace whitespace handling.
  * Background, borders, padding and margins of the element a block came from belong to the
  * [BookDocumentBox] around it, not to the block.
  *
@@ -33,7 +32,6 @@ import kotlin.math.roundToInt
 @Serializable
 internal data class BookDocumentStyle(
     val alignment: BookDocumentAlignment? = null,
-    val whiteSpace: BookDocumentWhiteSpace = BookDocumentWhiteSpace.NORMAL,
     val foregroundArgb: Long? = null,
     val fontFamily: BookDocumentFontFamily? = null,
     val fontSizeScale: Float = 1f,
@@ -71,7 +69,8 @@ internal data class BookDocumentStyle(
 }
 
 /**
- * One inline semantic style range relative to a rich-text leaf.
+ * One inline semantic style range relative to a rich-text leaf. Ranges nest, and come outermost first: what a later
+ * range sets holds over the ones around it.
  *
  * @property start inclusive UTF-16 offset.
  * @property endExclusive exclusive UTF-16 offset.
@@ -121,15 +120,13 @@ internal data class BookDocumentInlineStyleRange(
  * @property foregroundArgb optional ARGB foreground color.
  * @property backgroundArgb optional ARGB background color.
  * @property fontFamily optional generic or publication-resource font family.
- * @property fontSizeScale optional bounded relative font size.
- * @property bold strong or bold emphasis.
- * @property italic italic or semantic emphasis.
+ * @property fontSizeScale optional font size relative to the block's, whatever range it is nested in.
+ * @property bold whether the text is bold; null leaves it as the text around it is.
+ * @property italic whether the text is slanted; null leaves it as the text around it is.
  * @property underline underlined text.
  * @property strikethrough struck text.
  * @property subscript subscript text.
  * @property superscript superscript text.
- * @property code inline code text.
- * @property small semantically small text.
  * @property letterSpacingEm optional extra space between letters in em units.
  * @property textTransform optional case change applied when drawing.
  * @property smallCaps whether lowercase letters are drawn as small capitals.
@@ -148,14 +145,12 @@ internal data class BookDocumentInlineStyle(
     val backgroundArgb: Long? = null,
     val fontFamily: BookDocumentFontFamily? = null,
     val fontSizeScale: Float? = null,
-    val bold: Boolean = false,
-    val italic: Boolean = false,
+    val bold: Boolean? = null,
+    val italic: Boolean? = null,
     val underline: Boolean = false,
     val strikethrough: Boolean = false,
     val subscript: Boolean = false,
     val superscript: Boolean = false,
-    val code: Boolean = false,
-    val small: Boolean = false,
     val letterSpacingEm: Float? = null,
     val textTransform: BookDocumentTextTransform? = null,
     val smallCaps: Boolean = false,
@@ -174,7 +169,9 @@ internal data class BookDocumentInlineStyle(
         require(backgroundArgb == null || backgroundArgb in 0..MAX_ARGB) {
             "document inline background color must be ARGB"
         }
-        require(fontSizeScale == null || fontSizeScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
+        require(
+            fontSizeScale == null || fontSizeScale in MIN_FONT_SCALE / MAX_FONT_SCALE..MAX_FONT_SCALE / MIN_FONT_SCALE,
+        ) {
             "document inline font scale is outside the supported range"
         }
         require(!subscript || !superscript) {
@@ -195,14 +192,12 @@ internal data class BookDocumentInlineStyle(
             backgroundArgb != null ||
             fontFamily != null ||
             fontSizeScale != null ||
-            bold ||
-            italic ||
+            bold != null ||
+            italic != null ||
             underline ||
             strikethrough ||
             subscript ||
             superscript ||
-            code ||
-            small ||
             letterSpacingEm != null ||
             textTransform != null ||
             smallCaps ||
@@ -228,14 +223,6 @@ internal enum class BookDocumentAlignment {
 internal enum class BookDocumentTextDirection {
     LEFT_TO_RIGHT,
     RIGHT_TO_LEFT,
-}
-
-/** Canonical whitespace handling. */
-@Serializable
-internal enum class BookDocumentWhiteSpace {
-    NORMAL,
-    PRE_WRAP,
-    PRE,
 }
 
 /**
@@ -320,5 +307,5 @@ private const val MIN_LETTER_SPACING_EM = -0.5f
 private const val MAX_LETTER_SPACING_EM = 2f
 private const val MIN_WORD_SPACING_EM = -0.5f
 private const val MAX_WORD_SPACING_EM = 2f
-private const val MIN_FONT_SCALE = 0.75f
-private const val MAX_FONT_SCALE = 1.5f
+internal const val MIN_FONT_SCALE = 0.6f
+internal const val MAX_FONT_SCALE = 4f

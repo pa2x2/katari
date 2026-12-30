@@ -76,14 +76,12 @@ internal data class BookDocumentBlock(
  * @property kind primary semantic kind.
  * @property level optional positive heading or outline level.
  * @property depth zero-based nesting depth.
- * @property ordered optional list ordering hint.
  */
 @Serializable
 internal data class BookDocumentBlockRole(
     val kind: BookDocumentBlockKind,
     val level: Int? = null,
     val depth: Int = 0,
-    val ordered: Boolean? = null,
 ) {
     init {
         require(level == null || level > 0) { "document block level must be positive" }
@@ -96,7 +94,6 @@ internal data class BookDocumentBlockRole(
 internal enum class BookDocumentBlockKind {
     PARAGRAPH,
     HEADING,
-    LIST,
     LIST_ITEM,
     QUOTE,
     PREFORMATTED,
@@ -130,27 +127,6 @@ internal sealed interface BookDocumentBlockContent {
     ) : BookDocumentBlockContent
 
     /**
-     * Ordered or unordered list.
-     *
-     * @property ordered whether the list is ordinal.
-     * @property start first ordinal value.
-     * @property markerStyle semantic marker style.
-     * @property items flattened items with explicit depth and marker metadata.
-     */
-    @Serializable
-    @SerialName("list")
-    data class ListBlock(
-        val ordered: Boolean,
-        val start: Int,
-        val markerStyle: BookDocumentListMarkerStyle,
-        val items: List<BookDocumentListItem>,
-    ) : BookDocumentBlockContent {
-        init {
-            require(items.isNotEmpty()) { "document list must contain at least one item" }
-        }
-    }
-
-    /**
      * Validated image and optional rich caption.
      *
      * @property image referenced image and alternative text.
@@ -166,16 +142,21 @@ internal sealed interface BookDocumentBlockContent {
     /**
      * Rowspan-aware semantic table.
      *
-     * @property caption optional rich caption mapped into the owning block.
      * @property rows table rows in source order.
      * @property columnCount validated grid width.
+     * @property drawnByBook whether the book draws the table its own way, with borders or backgrounds around it or its
+     * cells.
+     * @property fillsWidth whether the columns stretch to the width the table sits in.
+     * @property caption on which side of the table the neighbouring block is its caption; null where neither is.
      */
     @Serializable
     @SerialName("table")
     data class Table(
-        val caption: BookDocumentRichText?,
         val rows: List<BookDocumentTableRow>,
         val columnCount: Int,
+        val drawnByBook: Boolean = false,
+        val fillsWidth: Boolean = false,
+        val caption: BookDocumentTableCaptionSide? = null,
     ) : BookDocumentBlockContent {
         init {
             require(rows.isNotEmpty()) { "document table must contain at least one row" }
@@ -237,10 +218,14 @@ internal sealed interface BookDocumentBlockContent {
         }
     }
 
-    /** Semantic thematic break. */
+    /**
+     * Semantic thematic break.
+     *
+     * @property drawnByBox whether the book draws the break its own way, as the border or background of a box around it.
+     */
     @Serializable
     @SerialName("thematic_break")
-    data object ThematicBreak : BookDocumentBlockContent
+    data class ThematicBreak(val drawnByBox: Boolean = false) : BookDocumentBlockContent
 
     /**
      * Explicit readable placeholder for unsupported passive content.
@@ -265,14 +250,13 @@ private const val MAX_DIAGNOSTIC_LENGTH = 64
 
 internal fun BookDocumentBlockContent.directRichTextLeaves(): List<BookDocumentRichText> = when (this) {
     is BookDocumentBlockContent.Text -> listOf(value)
-    is BookDocumentBlockContent.ListBlock -> items.map(BookDocumentListItem::content)
     is BookDocumentBlockContent.Figure -> listOfNotNull(image.alternativeText, caption)
-    is BookDocumentBlockContent.Table -> listOfNotNull(caption) + rows.flatMap { row ->
+    is BookDocumentBlockContent.Table -> rows.flatMap { row ->
         row.cells.map(BookDocumentTableCell::content)
     }
     is BookDocumentBlockContent.Disclosure -> listOf(summary)
     is BookDocumentBlockContent.SideBySide,
-    BookDocumentBlockContent.ThematicBreak,
+    is BookDocumentBlockContent.ThematicBreak,
     is BookDocumentBlockContent.Unsupported,
     -> emptyList()
 }
@@ -301,13 +285,17 @@ internal fun BookDocumentBlockContent.validateCanonicalText(blockText: String) {
     }
 }
 
+/** The fonts of the publication this block's own text is set in, leaving out those of its nested contents. */
+internal fun BookDocumentBlock.fontResourceIds(): Set<String> {
+    val cells = (content as? BookDocumentBlockContent.Table)?.rows.orEmpty().flatMap(BookDocumentTableRow::cells)
+    val inlineStyles = content.directRichTextLeaves().flatMap(BookDocumentRichText::inlineStyles)
+    val families =
+        listOf(style.fontFamily) + cells.map { it.style.fontFamily } + inlineStyles.map { it.style.fontFamily }
+    return families.mapNotNullTo(linkedSetOf()) { (it as? BookDocumentFontFamily.Resource)?.resourceId }
+}
+
 internal fun BookDocumentBlock.referencedResourceIds(): Set<String> = buildSet {
-    (style.fontFamily as? BookDocumentFontFamily.Resource)?.resourceId?.let(::add)
-    content.directRichTextLeaves().forEach { richText ->
-        richText.inlineStyles.mapNotNullTo(this) { inline ->
-            (inline.style.fontFamily as? BookDocumentFontFamily.Resource)?.resourceId
-        }
-    }
+    addAll(fontResourceIds())
     when (val blockContent = content) {
         is BookDocumentBlockContent.Figure -> add(blockContent.image.resourceId)
         is BookDocumentBlockContent.Disclosure -> addAll(blockContent.body.resourceIds)

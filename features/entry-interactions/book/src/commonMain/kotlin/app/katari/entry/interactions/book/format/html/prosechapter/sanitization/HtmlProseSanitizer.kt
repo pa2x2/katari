@@ -46,8 +46,11 @@ internal object HtmlProseSanitizer {
         document.select("svg").forEach { element -> replaceInlineImage(element, policy) }
         document.select(UNSUPPORTED_PASSIVE_ELEMENTS).forEach(::replaceUnsupportedElement)
         document.select("script, style, link, meta, base, title, noscript").remove()
+        document.select(FORM_CONTROLS).remove()
+        document.body().getAllElements().forEach(css::applyTo)
+        css.addGeneratedContent(document.body())
+        document.body().removeHiddenContent()
         document.body().getAllElements().forEach { element ->
-            css.applyTo(element)
             val families = element.attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}font-family").fontFamilyCandidates()
             families.firstNotNullOfOrNull { family ->
                 documentFont(family) ?: policy.resolveFontResource(family)
@@ -55,25 +58,23 @@ internal object HtmlProseSanitizer {
                 element.attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}font-resource", resourceId.take(2_048))
             }
         }
-        // Sites hide text from readers this way, often to trip up copying; it isn't part of the chapter.
-        document.body().getAllElements().filter { element ->
-            element !== document.body() &&
-                element.attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}display").trim().equals("none", ignoreCase = true)
-        }.forEach(Element::remove)
         preserveDocumentLanguage(document)
-        inheritRootWritingMode(document, css)
+        inheritRootStyles(document, css)
         sanitizeElements(document.body(), policy)
+        document.body().liftTableCaptions()
+        document.body().normalizeFlow()
+        document.body().simplifyTableCells()
         return document.body()
     }
 
-    // Books often set writing-mode on <html>, outside the body the parser reads; the body inherits it as CSS would
-    private fun inheritRootWritingMode(document: Document, css: HtmlProseCss) {
-        val attribute = "${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"
+    // Books style <html> too, outside the body the parser reads; the body inherits its styles as CSS would
+    private fun inheritRootStyles(document: Document, css: HtmlProseCss) {
         val body = document.body()
-        if (body.attr(attribute).isNotBlank()) return
         val root = document.selectFirst("html") ?: return
         css.applyTo(root)
-        root.attr(attribute).takeIf(String::isNotBlank)?.let { body.attr(attribute, it) }
+        INHERITED_STYLES.map { "$DOCUMENT_STYLE_ATTRIBUTE_PREFIX$it" }
+            .filter { root.hasAttr(it) && !body.hasAttr(it) }
+            .forEach { body.attr(it, root.attr(it)) }
     }
 
     private fun preserveDocumentLanguage(document: Document) {
@@ -97,14 +98,17 @@ internal object HtmlProseSanitizer {
         body.getAllElements().asReversed().forEach { element ->
             if (element === body) return@forEach
             if (element.normalName() !in ALLOWED_ELEMENTS) {
-                element.unwrap()
-                return@forEach
+                // What the element looks like stays on its text
+                val block = element.normalName() in UNNAMED_BLOCKS
+                if (!block && element.attributes().asList().none { it.key.isKept(GLOBAL_ATTRIBUTES) }) {
+                    element.unwrap()
+                    return@forEach
+                }
+                element.tagName(if (block) "div" else "span")
             }
             val allowed = GLOBAL_ATTRIBUTES + TAG_ATTRIBUTES[element.normalName()].orEmpty()
             element.attributes().asList().forEach { attribute ->
-                if (attribute.key !in allowed && !attribute.key.startsWith(DOCUMENT_STYLE_ATTRIBUTE_PREFIX)) {
-                    element.removeAttr(attribute.key)
-                }
+                if (!attribute.key.isKept(allowed)) element.removeAttr(attribute.key)
             }
             element.attr("id").takeIf(String::isNotEmpty)?.let { element.attr("id", it.take(256)) }
             element.attr("name").takeIf(String::isNotEmpty)?.let { element.attr("name", it.take(256)) }
@@ -114,6 +118,8 @@ internal object HtmlProseSanitizer {
             }
         }
     }
+
+    private fun String.isKept(allowed: Set<String>) = this in allowed || startsWith(DOCUMENT_STYLE_ATTRIBUTE_PREFIX)
 
     private fun sanitizeLink(element: Element, policy: HtmlProseSanitizationPolicy) {
         val href = element.attr("href").trim()
@@ -224,7 +230,15 @@ internal const val BOOK_RESOURCE_REFERENCE_ATTRIBUTE = "data-katari-book-resourc
 private const val BOOK_RESOLVED_IMAGE_ATTRIBUTE = "data-katari-book-resolved-image"
 
 private const val ACTIVE_ELEMENTS = "script, iframe, object, embed, canvas"
+
+// They do nothing on a page of a book, and their labels aren't part of its text
+private const val FORM_CONTROLS = "button, input, select, textarea, datalist, template, progress, meter"
 private const val UNSUPPORTED_PASSIVE_ELEMENTS = "audio, video, math"
+
+private val INHERITED_STYLES = listOf(
+    "writing-mode", "font-size", "font-family", "font-weight", "font-style", "line-height", "color", "text-align",
+    "text-indent", "letter-spacing", "word-spacing",
+)
 
 private val ALLOWED_ELEMENTS = setOf(
     "a", "abbr", "address", "article", "aside", "b", "blockquote", "br", "caption", "cite",
@@ -233,6 +247,11 @@ private val ALLOWED_ELEMENTS = setOf(
     "li", "main", "mark", "nav", "ol", "p", "pre", "q", "rb", "rp", "rt", "rtc", "ruby", "s", "samp", "section",
     "small", "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead",
     "tr", "u", "ul", "var",
+)
+
+/** Elements without a meaning of their own here that a browser puts on lines of their own. */
+private val UNNAMED_BLOCKS = setOf(
+    "center", "dialog", "dir", "fieldset", "form", "hgroup", "legend", "menu", "optgroup", "search",
 )
 
 private val GLOBAL_ATTRIBUTES = setOf(
@@ -250,8 +269,8 @@ private val GLOBAL_ATTRIBUTES = setOf(
 )
 private val TAG_ATTRIBUTES = mapOf(
     "a" to setOf("href", "name"),
-    "img" to setOf("src", "alt", "width", "height"),
-    "ol" to setOf("start", "type"),
+    "img" to setOf("src", "alt"),
+    "ol" to setOf("start"),
     "li" to setOf("value"),
     "td" to setOf("colspan", "rowspan", "scope"),
     "th" to setOf("colspan", "rowspan", "scope"),

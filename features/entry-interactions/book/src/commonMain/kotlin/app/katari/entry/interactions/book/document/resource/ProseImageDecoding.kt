@@ -6,7 +6,6 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.asImageBitmap
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.release
-import kotlin.math.ceil
 import kotlin.math.sqrt
 
 /**
@@ -18,8 +17,9 @@ internal class ProseImage(val bitmap: ImageBitmap, private val onRelease: () -> 
 }
 
 /**
- * Decodes a book's image to fit [targetWidthPx] by [targetHeightPx], never larger than its own size and never more
- * pixels than a figure may hold. Throws for an image over the source limits or one that can't be decoded.
+ * Decodes a book's image to be drawn in [targetWidthPx] by [targetHeightPx]: as few pixels as still cover that, never
+ * more than its own and never more than a figure may hold. A vector image is drawn to fit it exactly. Throws for an
+ * image over the source limits or one that can't be decoded.
  */
 internal fun decodeValidatedProseImage(
     bytes: ByteArray,
@@ -32,8 +32,7 @@ internal fun decodeValidatedProseImage(
     require(targetWidthPx > 0 && targetHeightPx > 0)
     if (mediaType.isSvg()) {
         val svg = sanitizedSvg(bytes)
-        val (width, height) = decoding.readSvgSize(svg).decodedSize(targetWidthPx, targetHeightPx)
-        require(width.toLong() * height.toLong() <= MAX_DECODED_IMAGE_PIXELS)
+        val (width, height) = decoding.readSvgSize(svg).fittedSize(targetWidthPx, targetHeightPx)
         return decoding.renderSvg(svg, width, height)
     }
     val size = decoding.readRasterSize(bytes) ?: error("Unable to read prose image")
@@ -52,31 +51,25 @@ internal fun decodeValidatedProseImage(
  * size before its bitmap exists.
  */
 internal sealed interface ProseImageHeader {
-    /** The size [decodeValidatedProseImage] gives this image for the same target, give or take a pixel of rounding. */
-    fun decodedSize(targetWidthPx: Int, targetHeightPx: Int): ProseImageSize
+    data class Raster(val width: Int, val height: Int) : ProseImageHeader
 
-    data class Raster(val width: Int, val height: Int) : ProseImageHeader {
-        override fun decodedSize(targetWidthPx: Int, targetHeightPx: Int): ProseImageSize {
-            val sampleSize = proseImageSampleSize(width, height, targetWidthPx, targetHeightPx)
-            return ProseImageSize((width / sampleSize).coerceAtLeast(1), (height / sampleSize).coerceAtLeast(1))
-        }
-    }
-
-    /** A dimension the vector image leaves undeclared, as null, takes the target's. */
-    data class Vector(val width: Float?, val height: Float?) : ProseImageHeader {
-        override fun decodedSize(targetWidthPx: Int, targetHeightPx: Int): ProseImageSize {
-            val sourceWidth = width ?: targetWidthPx.toFloat()
-            val sourceHeight = height ?: targetHeightPx.toFloat()
-            val scale = minOf(targetWidthPx / sourceWidth, targetHeightPx / sourceHeight).coerceAtMost(1f)
-            return ProseImageSize(
-                (sourceWidth * scale).toInt().coerceIn(1, targetWidthPx),
-                (sourceHeight * scale).toInt().coerceIn(1, targetHeightPx),
-            )
-        }
-    }
+    /** In CSS pixels; null for a dimension the image leaves undeclared, which takes the room it is given. */
+    data class Vector(val width: Float?, val height: Float?) : ProseImageHeader
 }
 
-internal data class ProseImageSize(val width: Int, val height: Int)
+private fun ProseImageHeader.Vector.fittedSize(targetWidth: Int, targetHeight: Int): IntSize {
+    val sourceWidth = width ?: targetWidth.toFloat()
+    val sourceHeight = height ?: targetHeight.toFloat()
+    val fitting = minOf(
+        minOf(targetWidth, MAX_DECODED_IMAGE_SIDE) / sourceWidth,
+        minOf(targetHeight, MAX_DECODED_IMAGE_SIDE) / sourceHeight,
+    )
+    val scale = minOf(fitting, sqrt(MAX_DECODED_IMAGE_PIXELS / (sourceWidth * sourceHeight)))
+    return IntSize(
+        (sourceWidth * scale).toInt().coerceIn(1, targetWidth),
+        (sourceHeight * scale).toInt().coerceIn(1, targetHeight),
+    )
+}
 
 /** Reads the header of an image [decodeValidatedProseImage] accepts, under the same source limits. */
 internal fun readProseImageHeader(
@@ -106,6 +99,7 @@ internal fun decodeWithImageDecoder(bytes: ByteArray, sampleSize: Int): ProseIma
         ProseImage(bitmap.asImageBitmap(), bitmap::release)
     }
 
+/** The power of two an image can be shrunk by and still cover the target, or more where it would hold too many pixels. */
 internal fun proseImageSampleSize(
     sourceWidth: Int,
     sourceHeight: Int,
@@ -115,12 +109,17 @@ internal fun proseImageSampleSize(
     require(sourceWidth > 0 && sourceHeight > 0)
     require(targetWidth > 0 && targetHeight > 0)
     val sourcePixels = sourceWidth.toLong() * sourceHeight.toLong()
-    val pixelScale = sqrt(sourcePixels.toDouble() / MAX_DECODED_IMAGE_PIXELS.toDouble())
-    val widthScale = sourceWidth.toDouble() / targetWidth
-    val heightScale = sourceHeight.toDouble() / targetHeight
-    return ceil(maxOf(1.0, pixelScale, widthScale, heightScale))
-        .toInt()
-        .nextPowerOfTwo()
+    // An image fitted into the target keeps its proportions, so the side it is shrunk the most for says how far
+    val shrinking = maxOf(sourceWidth.toDouble() / targetWidth, sourceHeight.toDouble() / targetHeight)
+    var sampleSize = 1
+    while (sampleSize * 2 <= shrinking) sampleSize *= 2
+    while (
+        sourcePixels / (sampleSize.toLong() * sampleSize) > MAX_DECODED_IMAGE_PIXELS ||
+        maxOf(sourceWidth, sourceHeight) / sampleSize > MAX_DECODED_IMAGE_SIDE
+    ) {
+        sampleSize *= 2
+    }
+    return sampleSize
 }
 
 private fun String?.isSvg(): Boolean = this?.substringBefore(';')?.trim()?.lowercase() == "image/svg+xml"
@@ -155,13 +154,10 @@ private fun sanitizedSvg(bytes: ByteArray): String {
     return root.outerHtml()
 }
 
-private fun Int.nextPowerOfTwo(): Int {
-    var value = 1
-    while (value < this && value < 128) value *= 2
-    return value
-}
-
 private const val MAX_IMAGE_SOURCE_DIMENSION = 32_768
 private const val MAX_IMAGE_SOURCE_PIXELS = 64L * 1024L * 1024L
 private const val MAX_DECODED_IMAGE_PIXELS = 4L * 1024L * 1024L
+
+// The texture size every GPU draws
+private const val MAX_DECODED_IMAGE_SIDE = 4096
 private const val MAX_SVG_BYTES = 1024 * 1024

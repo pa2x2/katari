@@ -7,7 +7,6 @@ import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 
-@IgnorableReturnValue
 internal fun HtmlProseBlockParser.addTextBlock(
     nodes: List<Node>,
     element: Element,
@@ -16,22 +15,21 @@ internal fun HtmlProseBlockParser.addTextBlock(
     inheritedFragments: List<String>,
     destination: MutableList<HtmlProseParsedBlock>,
     preserveWhitespace: Boolean = false,
-    includeElementFragments: Boolean = true,
 ): Boolean {
-    val rendered = parseInline(nodes, preserveWhitespace)
+    val keepsBlankLines = role.kind != BookDocumentBlockKind.HEADING
+    val rendered = parseInline(nodes, element, style, preserveWhitespace, keepsBlankLines)
     if (rendered.text.isBlank()) return false
     val canonical = rendered.withParagraphTerminator()
     claimSemanticUnit()
     claimCanonicalText(canonical.text.length)
-    val elementFragments = element.fragments().takeIf { includeElementFragments }.orEmpty()
-    val fragments = (inheritedFragments + elementFragments + canonical.anchors.keys).distinct()
+    val fragments = (inheritedFragments + element.fragments() + canonical.anchors.keys).distinct()
     destination += HtmlProseParsedBlock(
         text = canonical.text,
         plainText = rendered.text.trim(),
         role = role,
         content = BookDocumentBlockContent.Text(canonical.toRichText(), preserveWhitespace),
         style = style,
-        explicitId = elementFragments.firstOrNull() ?: inheritedFragments.firstOrNull(),
+        explicitId = element.fragments().firstOrNull() ?: inheritedFragments.firstOrNull(),
         fragments = fragments,
         anchors = canonical.anchors,
     )
@@ -40,6 +38,7 @@ internal fun HtmlProseBlockParser.addTextBlock(
 
 internal fun HtmlProseBlockParser.addThematicBreak(
     element: Element,
+    drawnByBox: Boolean,
     style: BookDocumentStyle,
     inheritedFragments: List<String>,
     destination: MutableList<HtmlProseParsedBlock>,
@@ -51,7 +50,7 @@ internal fun HtmlProseBlockParser.addThematicBreak(
         text = "\uFFFC\n\n",
         plainText = "",
         role = BookDocumentBlockRole(BookDocumentBlockKind.THEMATIC_BREAK),
-        content = BookDocumentBlockContent.ThematicBreak,
+        content = BookDocumentBlockContent.ThematicBreak(drawnByBox),
         style = style,
         explicitId = fragments.firstOrNull(),
         fragments = fragments,
@@ -66,7 +65,7 @@ internal fun HtmlProseBlockParser.addUnsupportedBlock(
     style: BookDocumentStyle,
     inheritedFragments: List<String>,
     destination: MutableList<HtmlProseParsedBlock>,
-) {
+): Boolean {
     claimSemanticUnit()
     val fragments = (inheritedFragments + element.fragments()).distinct()
     val plain = "Unsupported ${type.take(64)} content"
@@ -81,4 +80,5 @@ internal fun HtmlProseBlockParser.addUnsupportedBlock(
         fragments = fragments,
         anchors = fragments.associateWith { 0 },
     )
+    return true
 }

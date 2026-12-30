@@ -8,7 +8,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
@@ -27,7 +26,6 @@ import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEX
 import app.katari.entry.interactions.book.document.reader.BookDocumentBlockRenderer
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
-import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxEdges
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSlice
@@ -36,12 +34,15 @@ import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.frame
 import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.box.margins
+import app.katari.entry.interactions.book.document.reader.box.placement
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
+import app.katari.entry.interactions.book.document.reader.figure.toPx
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
+import kotlin.math.roundToInt
 
 /**
  * Lays the items of a flex row or grid next to each other, each a column of its own blocks.
@@ -68,7 +69,7 @@ internal fun BookDocumentSideBySideRenderer(
     val itemBoxes = remember(content, styling.enabled) {
         content.items.map { item -> if (styling.enabled) item.body.itemBox() else null }
     }
-    val contentWidths = remember(content, typography, itemBoxes) { mutableMapOf<Int, Int>() }
+    val contentWidths = remember(content, typography, styling.enabled) { mutableMapOf<Int, Int>() }
     val blockStart = LocalBookDocumentContentStart.current + block.logicalStart
     Layout(
         contents = listOf(
@@ -100,7 +101,7 @@ internal fun BookDocumentSideBySideRenderer(
         val columnGap = (layout.columnGapEm * emPx).toInt()
         val rowGap = (layout.rowGapEm * emPx).toInt()
         fun contentWidth(index: Int): Int = contentWidths.getOrPut(index) {
-            estimatedContentWidth(content.items[index], itemBoxes[index], textMeasurer, typography, emDp, available)
+            estimatedContentWidth(content.items[index], styling.enabled, textMeasurer, typography, emDp, available)
         }.coerceAtMost(available)
         val placements = when (layout) {
             is BookDocumentSideBySideLayout.Flex -> placeFlexItems(
@@ -176,9 +177,10 @@ internal fun BookDocumentSideBySideRenderer(
     }
 }
 
-/** The box around every block of an item: the item's own, drawn by the row at the height of the line. */
+/** The box drawn around every block of an item: the item's own, drawn by the row at the height of the line. */
 private fun BookDocumentContent.itemBox(): BookDocumentBox? =
     boxes.firstOrNull { it.firstBlockIndex == 0 && it.lastBlockIndex == blocks.lastIndex }
+        ?.takeIf { it.style.decorated }
 
 @Composable
 private fun SideBySideItem(
@@ -196,13 +198,15 @@ private fun SideBySideItem(
     val typography = LocalBookDocumentTypography.current
     val body = item.body
     val boxIndex =
-        remember(body, itemBox) { BookDocumentBoxIndex(body.blocks.size, body.boxes - setOfNotNull(itemBox)) }
+        remember(body, itemBox) { BookDocumentBoxIndex(body.blocks, body.boxes - setOfNotNull(itemBox)) }
     val itemSlice = itemBox?.let { BookDocumentBoxSlice(it.style, opens = true, closes = true) }
     val inset = itemSlice?.let { slice -> slice.margins(emDp) + slice.frame(emDp) }
     val itemSurface = listOfNotNull(itemSlice).textBackdrop(styling, LocalBookDocumentTextBackdrop.current)
     Column(if (inset != null) Modifier.padding(inset.left, inset.top, inset.right, inset.bottom) else Modifier) {
         body.blocks.forEachIndexed { index, nested ->
-            val slices = if (styling.enabled) boxIndex.slices(index) else emptyList()
+            val (slices, spacing) = remember(boxIndex, index, typography, styling.enabled) {
+                typography.placement(boxIndex, index, styling.enabled)
+            }
             CompositionLocalProvider(
                 LocalBookDocumentTextBackdrop provides slices.textBackdrop(styling, itemSurface),
                 LocalBookDocumentContentStart provides bodyStart,
@@ -214,7 +218,7 @@ private fun SideBySideItem(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
-                    spacing = typography.blockSpacing(nested, body.blocks.getOrNull(index - 1)),
+                    spacing = spacing,
                     selectionIdentity = "$selectionIdentity:$index:${nested.id.value}",
                     hangingRoomEm = slices.hangingRoomEm(nested),
                     modifier = Modifier.bookDocumentBoxes(slices, styling, emDp, itemSurface),
@@ -224,19 +228,23 @@ private fun SideBySideItem(
     }
 }
 
-// The width the item's text takes on one line, or an image's own width, plus the item's box; a block whose width
+// The width the item's text takes on one line, or an image's own width, with the boxes around it; a block whose width
 // can't be told, such as a table, wants the whole row.
 private fun Density.estimatedContentWidth(
     item: BookDocumentSideBySideItem,
-    itemBox: BookDocumentBox?,
+    styled: Boolean,
     textMeasurer: TextMeasurer,
     typography: BookDocumentTypography,
     emDp: Float,
     available: Int,
 ): Int {
     val body = item.body
-    val widest = body.blocks.maxOf { block ->
-        when (val blockContent = block.content) {
+    val boxIndex = BookDocumentBoxIndex(body)
+    val widest = body.blocks.withIndex().maxOf { (index, block) ->
+        val room = typography.placement(boxIndex, index, styled).slices.sumOf { slice ->
+            (slice.margins(emDp) + slice.frame(emDp)).let { it.left.roundToPx() + it.right.roundToPx() }
+        }
+        room + when (val blockContent = block.content) {
             is BookDocumentBlockContent.Text -> textMeasurer.measureBookDocumentText(
                 block = block,
                 blockText = body.text.substring(block.logicalStart, block.logicalEndExclusive),
@@ -244,16 +252,17 @@ private fun Density.estimatedContentWidth(
                 typography = typography,
                 width = Constraints.Infinity,
             ).layout.size.width
-            is BookDocumentBlockContent.Figure -> blockContent.image.width?.dp?.roundToPx() ?: available
+            is BookDocumentBlockContent.Figure -> blockContent.image.size.width?.toPx(
+                available,
+                emDp.dp.toPx(),
+                this,
+            )?.roundToInt()
+                ?: available
             else -> available
         }
     }
-    val inset = itemBox?.let { box ->
-        val slice = BookDocumentBoxSlice(box.style, opens = true, closes = true)
-        (slice.margins(emDp) + slice.frame(emDp)).let { it.left.roundToPx() + it.right.roundToPx() }
-    } ?: 0
     // Rounding in the estimate must not wrap the last word of a line that fits.
-    return widest + inset + 1
+    return widest + 1
 }
 
 private operator fun BookDocumentBoxEdges.plus(other: BookDocumentBoxEdges) =

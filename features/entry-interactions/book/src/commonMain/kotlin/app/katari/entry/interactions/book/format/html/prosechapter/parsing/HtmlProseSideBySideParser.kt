@@ -15,14 +15,13 @@ import org.jsoup.nodes.TextNode
  * Turns a flex row or grid into one side-by-side block whose items keep their own blocks, as CSS makes every child
  * element an item. A container left with fewer than two readable items stacks its blocks in normal flow instead.
  */
-@IgnorableReturnValue
 internal fun HtmlProseBlockParser.addSideBySideBlock(
     element: Element,
     layout: BookDocumentSideBySideLayout,
     style: BookDocumentStyle,
     noteContext: Boolean,
     inheritedFragments: List<String>,
-    destination: MutableList<HtmlProseParsedBlock>,
+    destination: HtmlProseBlockFlow,
 ): Boolean {
     val items = mutableListOf<Pair<List<HtmlProseParsedBlock>, BookDocumentItemSizing>>()
     element.childNodes().forEach { node ->
@@ -31,7 +30,7 @@ internal fun HtmlProseBlockParser.addSideBySideBlock(
             is Element -> addItemElement(node, style, noteContext, blocks)
             // Loose text is an anonymous item of its own.
             is TextNode -> if (!node.isBlank) {
-                addTextBlock(
+                val _ = addTextBlock(
                     listOf(node),
                     element,
                     BookDocumentBlockRole(BookDocumentBlockKind.PARAGRAPH),
@@ -45,6 +44,18 @@ internal fun HtmlProseBlockParser.addSideBySideBlock(
             items += blocks to ((node as? Element)?.itemSizing() ?: BookDocumentItemSizing())
         }
     }
+    return addItems(element, layout, items, style, inheritedFragments, destination)
+}
+
+/** Adds [items], each the blocks and the place of one, as the side-by-side row [element] is. */
+internal fun HtmlProseBlockParser.addItems(
+    element: Element,
+    layout: BookDocumentSideBySideLayout,
+    items: List<Pair<List<HtmlProseParsedBlock>, BookDocumentItemSizing>>,
+    style: BookDocumentStyle,
+    inheritedFragments: List<String>,
+    destination: HtmlProseBlockFlow,
+): Boolean {
     if (items.size < 2) {
         val start = destination.size
         items.forEach { (blocks, _) -> destination += blocks }

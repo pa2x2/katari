@@ -14,8 +14,8 @@ internal object HtmlProseChapterContract {
 
     // Past these the chapter still opens: deeper elements are flattened, and later rules and declarations ignored.
     const val MAX_DOM_DEPTH = 128
-    const val MAX_LIST_DEPTH = 8
     const val MAX_BOX_DEPTH = 16
+    const val MAX_NESTED_CONTENTS = 8
     const val MAX_CSS_RULES = 10_000
     const val MAX_CSS_DECLARATIONS_PER_RULE = 512
 

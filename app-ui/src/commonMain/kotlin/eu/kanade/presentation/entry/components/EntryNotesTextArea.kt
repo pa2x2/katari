@@ -175,6 +175,6 @@ private fun EntryNotesTextAreaButton(
 /** Whether the style already applies [toggle], so adding it would change nothing. */
 private fun SpanStyle.includes(toggle: SpanStyle): Boolean = merge(toggle) == this
 
-private val BoldSpan = documentSpanStyle(bold = true)
+private val BoldSpan = documentSpanStyle(weight = 700)
 private val ItalicSpan = documentSpanStyle(italic = true)
 private val UnderlineSpan = documentSpanStyle(textDecoration = TextDecoration.Underline)

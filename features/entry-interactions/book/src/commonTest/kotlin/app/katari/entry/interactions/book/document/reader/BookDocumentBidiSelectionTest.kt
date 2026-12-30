@@ -36,6 +36,7 @@ internal class BookDocumentBidiSelectionTest {
             inlineStyles = block.inlineStyles,
             token = "text",
             baseFontSize = 18f,
+            typography = BookDocumentTypography(),
             linkColor = Color.Blue,
             onLinkClick = {},
         )

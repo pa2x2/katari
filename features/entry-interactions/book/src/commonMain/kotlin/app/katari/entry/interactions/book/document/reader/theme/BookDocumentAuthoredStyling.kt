@@ -13,7 +13,8 @@ import app.katari.presentation.kit.theme.documentTextColor
 /**
  * Whether the reader draws a book's own colours, boxes and borders, the Publisher styles setting, and how: on the
  * reading palette, as DocumentColors.kt describes. A `surface` is the colour behind what is drawn: unspecified for the
- * page, or a background the book paints. Disabled, every authored colour is unspecified and boxes take no room.
+ * page, or a background the book paints. Disabled, every authored colour is unspecified and boxes keep only the space
+ * between blocks and the room for list markers.
  */
 @Immutable
 internal data class BookDocumentAuthoredStyling(val palette: ReadingPalette, val enabled: Boolean) {

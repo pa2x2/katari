@@ -5,8 +5,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBorder
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxMeaning
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
 /*
@@ -26,21 +28,26 @@ internal fun BookDocumentBoxSlice.margins(
 ): BookDocumentBoxEdges = with(style.marginEm) {
     BookDocumentBoxEdges(
         left = maxOf((left * emDp).dp, available * style.leftMarginFraction),
-        top = if (opens) (top * emDp).dp else 0.dp,
+        top = (topMarginEm * emDp).dp,
         right = maxOf((right * emDp).dp, available * style.rightMarginFraction),
-        bottom = if (closes) (bottom * emDp).dp else 0.dp,
+        bottom = (bottomMarginEm * emDp).dp,
     )
 }
 
-/** Border widths plus padding inside them; an open edge has neither. */
+/** Border widths plus padding inside them, and the reader's own quotation rule; an open edge has neither. */
 internal fun BookDocumentBoxSlice.frame(emDp: Float): BookDocumentBoxEdges = with(style) {
     BookDocumentBoxEdges(
-        left = borders.left.width() + (paddingEm.left * emDp).dp,
+        left = borders.left.width() + (paddingEm.left * emDp).dp +
+            if (hasQuoteRule) KatariTheme.spacing.m else 0.dp,
         top = if (opens) borders.top.width() + (paddingEm.top * emDp).dp else 0.dp,
         right = borders.right.width() + (paddingEm.right * emDp).dp,
         bottom = if (closes) borders.bottom.width() + (paddingEm.bottom * emDp).dp else 0.dp,
     )
 }
+
+/** Whether the reader marks the box as a quotation with a rule beside it, as the book draws nothing around it. */
+internal val BookDocumentBoxStyle.hasQuoteRule: Boolean
+    get() = meaning == BookDocumentBoxMeaning.QUOTE && !decorated
 
 /** Width of the box, border included, within [availablePx]. */
 internal fun BookDocumentBoxStyle.widthPx(availablePx: Int, emPx: Float): Int {

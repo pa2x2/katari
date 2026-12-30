@@ -26,6 +26,7 @@ internal fun BookDocumentBlock.pageTextSlice(sourceText: String, start: Int, end
     return copy(
         content = textContent.copy(value = value),
         plainText = text.trim(),
+        style = if (start > 0) style.copy(flow = style.flow.copy(listMarker = null)) else style,
         logicalStart = logicalStart + start,
         logicalEndExclusive = logicalStart + end,
     )

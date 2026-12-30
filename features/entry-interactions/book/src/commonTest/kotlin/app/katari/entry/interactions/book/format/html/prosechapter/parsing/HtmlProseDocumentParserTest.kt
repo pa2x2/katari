@@ -20,7 +20,7 @@ class HtmlProseDocumentParserTest {
         val rules = (1..HtmlProseChapterContract.MAX_CSS_RULES + 1).joinToString("") { ".c$it{color:red}" }
         val declarations = "color:red;".repeat(HtmlProseChapterContract.MAX_CSS_DECLARATIONS_PER_RULE + 1)
         // Tags never closed, so each paragraph sits inside all the ones before it
-        val unclosed = (1..300).joinToString("") { "<div>Line $it" }
+        val unclosed = (1..300).joinToString("") { "<div><i>Line $it" }
         val wideTable = "<table><tr>${(1..250).joinToString("") { "<td>Cell $it</td>" }}</tr></table>"
 
         assertEquals(listOf("Text"), texts("<style>$rules p{$declarations}</style><p>Text</p>"))

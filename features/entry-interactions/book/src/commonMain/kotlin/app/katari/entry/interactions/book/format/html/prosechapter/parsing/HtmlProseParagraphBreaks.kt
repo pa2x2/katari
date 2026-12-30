@@ -68,10 +68,9 @@ internal fun Element.blankLines(): Int {
     }
 }
 
-private val ELEMENTS_BLANK_WITHOUT_LINES = setOf("table", "ol", "ul", "dl", "figure", "details")
+private val ELEMENTS_BLANK_WITHOUT_LINES = setOf("table", "ol", "ul", "li", "dl", "figure", "details")
 
-// The parser makes a picture a block of its own, but in the source it stands on a line as a word does.
-private fun Node.standsOnItsOwn(): Boolean = this is Element && isBlockElement() && normalName() != "img"
+private fun Node.standsOnItsOwn(): Boolean = this is Element && isBlockElement()
 
 private fun Node.isBlankInline(): Boolean = when (this) {
     is TextNode -> wholeText.isBlankText()
@@ -91,4 +90,5 @@ private fun Node.holdsLineOpen(): Boolean = when (this) {
 // Sites pad blank lines with non-breaking and zero-width spaces, which jsoup doesn't count as whitespace.
 private fun String.isBlankText(): Boolean = all { it.isWhitespace() || it == '\u200B' || it == '\uFEFF' }
 
-private const val COLLAPSIBLE_SPACES = " \t\n\r\u000C"
+/** The spaces HTML draws as one, however many follow each other. */
+internal const val COLLAPSIBLE_SPACES = " \t\n\r\u000C"

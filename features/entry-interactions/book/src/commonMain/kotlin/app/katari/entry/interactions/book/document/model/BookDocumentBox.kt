@@ -41,11 +41,12 @@ internal data class BookDocumentBox(
  * @property marginEm space around the borders.
  * @property leftMarginFraction left margin as a fraction of the space the box sits in, where that is more than [marginEm]'s.
  * @property rightMarginFraction the same for the right margin.
- * @property centered whether the box sits in the middle of the page when narrower than it.
+ * @property position where the box sits in a row it is narrower than.
  * @property maxWidthEm optional largest width of the box including its borders.
  * @property widthFraction optional width as a fraction of the space the box sits in.
  * @property fitContent whether the box is only as wide as its widest line.
  * @property shadows shadows cast by the box, outermost first.
+ * @property meaning what the box stands for besides its looks.
  */
 @Serializable
 internal data class BookDocumentBoxStyle(
@@ -57,11 +58,12 @@ internal data class BookDocumentBoxStyle(
     val marginEm: BookDocumentInsets = BookDocumentInsets(),
     val leftMarginFraction: Float = 0f,
     val rightMarginFraction: Float = 0f,
-    val centered: Boolean = false,
+    val position: BookDocumentBoxPosition = BookDocumentBoxPosition.START,
     val maxWidthEm: Float? = null,
     val widthFraction: Float? = null,
     val fitContent: Boolean = false,
     val shadows: List<BookDocumentShadow> = emptyList(),
+    val meaning: BookDocumentBoxMeaning? = null,
 ) {
     init {
         require(backgroundArgb == null || backgroundArgb in 0..MAX_BOX_ARGB) { "document box background must be ARGB" }
@@ -86,6 +88,31 @@ internal data class BookDocumentBoxStyle(
     /** Whether the box draws anything, as opposed to only taking room. */
     val decorated: Boolean
         get() = backgroundArgb != null || backgroundGradient != null || borders.any || shadows.isNotEmpty()
+
+    /** Whether a border or padding keeps the margin of the first block inside the box, instead of joining the box's. */
+    val framedAbove: Boolean
+        get() = borders.top != null || paddingEm.top > 0f
+
+    /** The same for the last block and the box's bottom. */
+    val framedBelow: Boolean
+        get() = borders.bottom != null || paddingEm.bottom > 0f
+}
+
+@Serializable
+internal enum class BookDocumentBoxPosition {
+    START,
+    CENTER,
+    END,
+}
+
+/** What a box tells the reader that must stay when the book's own styles are off. */
+@Serializable
+internal enum class BookDocumentBoxMeaning {
+    /** A list, whose items' markers stand in the box's start padding. */
+    LIST,
+
+    /** A quotation, which the reader marks itself where the book draws nothing around it. */
+    QUOTE,
 }
 
 /** Lengths for the four sides of a box. */

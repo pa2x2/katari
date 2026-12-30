@@ -6,12 +6,15 @@ import org.jsoup.nodes.Element
  * A complex selector: compound selectors joined by descendant (` `), child (`>`), next-sibling (`+`) and
  * subsequent-sibling (`~`) combinators, matched right to left as browsers do.
  *
- * Pseudo-elements and dynamic pseudo-classes (`:hover`, `::before`, …) can never apply to a static page, so a
- * selector containing one is rejected when parsed rather than matched.
+ * [pseudoElement] is the part of the matched element a `::before`, `::after` or `::first-letter` at the end of the
+ * selector styles, null for the element itself. Other pseudo-elements and dynamic pseudo-classes (`:hover`,
+ * `::selection`, …) can never apply to a static page, so a selector containing one is rejected when parsed rather than
+ * matched.
  */
 internal class CssSelector private constructor(
     private val compounds: List<CssCompoundSelector>,
     private val combinators: List<Char>,
+    val pseudoElement: CssPseudoElement?,
 ) {
     val specificity: CssSpecificity = compounds.fold(CssSpecificity.ZERO) { sum, compound ->
         sum + compound.specificity
@@ -42,7 +45,11 @@ internal class CssSelector private constructor(
             val compounds = mutableListOf<CssCompoundSelector>()
             val combinators = mutableListOf<Char>()
             while (true) {
-                compounds += reader.compound() ?: return null
+                compounds += reader.compound(allowPseudoElement = true) ?: return null
+                if (reader.pseudoElement != null) {
+                    if (!reader.atEnd) return null
+                    break
+                }
                 val hadSpace = reader.skipSpace()
                 if (reader.atEnd) break
                 val combinator = reader.peek().takeIf { it in ">+~" }?.also {
@@ -52,11 +59,17 @@ internal class CssSelector private constructor(
                 combinators += combinator
             }
             if (compounds.size > MAX_COMPOUNDS) return null
-            return CssSelector(compounds, combinators)
+            return CssSelector(compounds, combinators, reader.pseudoElement)
         }
 
         private const val MAX_COMPOUNDS = 16
     }
+}
+
+internal enum class CssPseudoElement(val cssName: String) {
+    BEFORE("before"),
+    AFTER("after"),
+    FIRST_LETTER("first-letter"),
 }
 
 /** Specificity as (id, class/attribute/pseudo-class, type) counts, compared in that order. */
@@ -172,6 +185,10 @@ private class SelectorReader(private val text: String) {
     private var position = 0
     val atEnd: Boolean get() = position >= text.length
 
+    /** The pseudo-element the last compound selector read ends with. */
+    var pseudoElement: CssPseudoElement? = null
+        private set
+
     fun peek(): Char = text[position]
 
     @IgnorableReturnValue
@@ -184,7 +201,7 @@ private class SelectorReader(private val text: String) {
         return position > start
     }
 
-    fun compound(): CssCompoundSelector? {
+    fun compound(allowPseudoElement: Boolean = false): CssCompoundSelector? {
         var tag: String? = null
         var id: String? = null
         val classes = mutableListOf<String>()
@@ -208,7 +225,12 @@ private class SelectorReader(private val text: String) {
                     classes += name().takeIf(String::isNotEmpty) ?: return null
                 }
                 '[' -> conditions += attribute() ?: return null
-                ':' -> conditions += pseudoClass() ?: return null
+                ':' -> if (allowPseudoElement && readPseudoElement()) {
+                    any = true
+                    break
+                } else {
+                    conditions += pseudoClass() ?: return null
+                }
                 else -> break
             }
             any = true
@@ -242,6 +264,16 @@ private class SelectorReader(private val text: String) {
         }
         if (atEnd || next() != ']') return null
         return CssCondition.Attribute(name, operator, value, ignoreCase)
+    }
+
+    // `:before` and `:first-letter` are older ways to write the same pseudo-elements
+    private fun readPseudoElement(): Boolean {
+        val start = position
+        while (!atEnd && peek() == ':') next()
+        val name = name().lowercase()
+        pseudoElement = CssPseudoElement.entries.firstOrNull { it.cssName == name }
+        if (pseudoElement == null) position = start
+        return pseudoElement != null
     }
 
     private fun pseudoClass(): CssCondition? {

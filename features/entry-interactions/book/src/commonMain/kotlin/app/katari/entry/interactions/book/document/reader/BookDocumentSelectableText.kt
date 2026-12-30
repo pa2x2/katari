@@ -2,7 +2,6 @@ package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -11,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -23,7 +21,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
-import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
 import app.katari.entry.interactions.book.document.model.BookDocumentLink
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
@@ -44,8 +41,6 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.document.reader.vertical.uprightGlyphs
-import app.katari.presentation.kit.content.ReadingMetrics
-import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * Compose text leaf that keeps document semantics available to the chapter selection owner. [standIn] marks text that
@@ -74,7 +69,7 @@ internal fun BookDocumentSelectableText(
     hangingRoomEm: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
-    val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
+    val fonts = rememberBookDocumentFonts(block)
     val palette = LocalBookDocumentReaderPalette.current
     val typography = LocalBookDocumentTypography.current
     val textScale = typography.textScale
@@ -192,6 +187,7 @@ internal fun BookDocumentSelectableText(
             inlineStyles = inlineStyles,
             token = token,
             baseFontSize = fontSize.value,
+            typography = typography,
             linkColor = palette.accent,
             onLinkClick = { target ->
                 if (selection?.consumeSelectionTap() != true) {
@@ -212,14 +208,6 @@ internal fun BookDocumentSelectableText(
             verticalText = upright != null,
         ).let { upright?.hiding(it, textStyle) ?: it }
     }
-    val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {
-        val quoteColor = palette.outline
-        Modifier
-            .drawBehind { drawRect(quoteColor, size = size.copy(width = ReadingMetrics.quoteRuleWidth.toPx())) }
-            .padding(start = KatariTheme.spacing.m)
-    } else {
-        Modifier
-    }
 
     // Read only as the right button goes down and while drawing, so laying the text out again recomposes nothing
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -239,7 +227,6 @@ internal fun BookDocumentSelectableText(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .then(quoteModifier)
                 .then(hyphenMeasurer?.let { Modifier.hyphenMarks(it, endsInsideWord) { textLayout } } ?: Modifier)
                 .then(upright?.let { Modifier.uprightGlyphs(it) { textLayout } } ?: Modifier)
                 .then(

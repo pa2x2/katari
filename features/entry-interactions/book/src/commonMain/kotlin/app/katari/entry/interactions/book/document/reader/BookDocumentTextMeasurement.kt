@@ -47,6 +47,7 @@ internal fun TextMeasurer.measureBookDocumentText(
         block.inlineStyles,
         "",
         fontSize.value,
+        typography,
         Color.Unspecified,
         {},
     )

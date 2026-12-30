@@ -28,6 +28,17 @@
 - **Book reader:** The space between paragraphs is as large as the chapter asks for.
 - **Book reader:** A dividing line with blank lines around it no longer goes missing.
 - **Book reader:** Books and chapters with very long style sheets, deeply nested pages or very wide tables open instead of failing.
+- **Book reader:** A chapter no longer turns bold or italic throughout because the site wraps it in a tag it then undoes.
+- **Book reader:** Text sizes, headings, indents and margins a book sets are followed, including those given in percent.
+- **Book reader:** Pictures inside links and lists no longer go missing.
+- **Book reader:** Pictures keep the size the book gives them and stay sharp.
+- **Book reader:** Paragraphs inside list items, table cells and bold text no longer run together.
+- **Book reader:** Line breaks a book keeps through its styles no longer disappear.
+- **Book reader:** Text a book hides stays hidden, and text it adds through its styles shows.
+- **Book reader:** Lists show the numbers and bullets the book chose, or none.
+- **Book reader:** Tables keep their own borders, colours and text alignment.
+- **Book reader:** Framed text such as system messages and chat bubbles keeps its place on the page and the space inside its border.
+- **Book reader:** Uncoloured text on a light box is easy to read in dark themes.
 
 ## [3.18.0] - 2026-12-30
 

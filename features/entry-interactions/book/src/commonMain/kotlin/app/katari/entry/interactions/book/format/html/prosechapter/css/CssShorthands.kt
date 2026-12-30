@@ -70,7 +70,10 @@ internal object CssShorthands {
             "inline-size" -> listOf("width" to value)
             "max-inline-size" -> listOf("max-width" to value)
             "min-inline-size" -> listOf("min-width" to value)
+            "block-size" -> listOf("height" to value)
+            "max-block-size" -> listOf("max-height" to value)
             "word-wrap" -> listOf("overflow-wrap" to value)
+            "list-style" -> listStyle(components)
             // EPUB 3 and older WebKit only know the prefixed names
             "-epub-text-emphasis-style", "-webkit-text-emphasis-style" -> listOf("text-emphasis-style" to value)
             "-epub-writing-mode", "-webkit-writing-mode" -> listOf("writing-mode" to value)
@@ -83,6 +86,14 @@ internal object CssShorthands {
     private fun textEmphasis(components: List<String>): List<Pair<String, String>> {
         val style = components.filter { it in EMPHASIS_STYLES || it.startsWith('"') || it.startsWith('\'') }
         return listOf("text-emphasis-style" to style.joinToString(" ").ifEmpty { "none" })
+    }
+
+    // An image marker isn't drawn, so it leaves the shape it would fall back to
+    private fun listStyle(components: List<String>): List<Pair<String, String>>? {
+        val parts = components.map(String::lowercase)
+        if (parts.singleOrNull() in CSS_WIDE_KEYWORDS) return listOf("list-style-type" to parts.single())
+        val type = parts.firstOrNull { it !in LIST_POSITIONS && !it.startsWith("url(") } ?: "disc"
+        return listOf("list-style-type" to type)
     }
 
     private fun boxSides(components: List<String>): List<String>? = when (components.size) {
@@ -209,6 +220,7 @@ internal object CssShorthands {
         setOf("none", "hidden", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset")
     private val BORDER_WIDTHS = setOf("thin", "medium", "thick")
     private val FLEX_WRAPS = setOf("wrap", "nowrap", "wrap-reverse")
+    private val LIST_POSITIONS = setOf("inside", "outside")
     private val DECORATION_LINES = setOf("none", "underline", "overline", "line-through")
     private val DECORATION_STYLES = setOf("solid", "double", "dotted", "dashed", "wavy")
     private val EMPHASIS_STYLES =
@@ -228,7 +240,8 @@ internal object CssShorthands {
                 "clear", "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
                 "justify-content", "justify-items", "align-items", "align-content", "align-self", "row-gap",
                 "column-gap", "grid-template-columns", "grid-column-start", "grid-column-end", "list-style-type",
-                "text-emphasis-style", "writing-mode",
+                "text-emphasis-style", "writing-mode", "content", "position", "max-height",
+                "caption-side",
             ),
         )
         SIDES.forEach { side ->

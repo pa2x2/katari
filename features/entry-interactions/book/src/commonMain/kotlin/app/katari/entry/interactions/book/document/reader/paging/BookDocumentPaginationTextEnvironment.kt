@@ -8,7 +8,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextMeasurer
-import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.fontResourceIds
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_LAYOUT_DIRECTION
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceLoader
@@ -29,9 +30,7 @@ internal fun rememberBookDocumentPageTextMeasurer(
             key(section.key) {
                 CompositionLocalProvider(LocalBookDocumentResourceLoader provides section.resourceLoader) {
                     val resources = remember(section) {
-                        section.document.blocks.flatMap { block ->
-                            listOf(block.style.fontFamily) + block.inlineStyles.map { it.style.fontFamily }
-                        }.filterIsInstance<BookDocumentFontFamily.Resource>().map { it.resourceId }.toSet()
+                        section.document.blocks.flatMapTo(mutableSetOf(), BookDocumentBlock::fontResourceIds)
                     }
                     val fonts = rememberBookDocumentFontResources(resources)
                     if (fonts.isNotEmpty()) put(section.key, fonts)

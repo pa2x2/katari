@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.document.reader.box
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
@@ -10,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import app.katari.entry.interactions.book.document.model.BookDocumentBorder
 import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxPosition
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentGradient
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
@@ -20,6 +22,7 @@ import app.katari.presentation.kit.content.DocumentBoxDecoration
 import app.katari.presentation.kit.content.DocumentCorners
 import app.katari.presentation.kit.content.DocumentGradient
 import app.katari.presentation.kit.content.DocumentShadow
+import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.content.documentBox
 
 /**
@@ -55,6 +58,8 @@ private fun Modifier.boxSlice(
     val frame = slice.frame(emDp)
     val decorated = if (slice.style.decorated) {
         Modifier.documentBox(slice.style.decoration(styling, surface), !slice.opens, !slice.closes)
+    } else if (slice.style.hasQuoteRule) {
+        Modifier.quoteRule(styling.palette.outline)
     } else {
         Modifier
     }
@@ -63,6 +68,9 @@ private fun Modifier.boxSlice(
         .then(decorated)
         .padding(frame.left, frame.top, frame.right, frame.bottom)
 }
+
+private fun Modifier.quoteRule(color: Color): Modifier =
+    drawBehind { drawRect(color, size = size.copy(width = ReadingMetrics.quoteRuleWidth.toPx())) }
 
 /** Draws [style]'s decoration over the whole node, on [surface], for a box whose layout its owner does itself. */
 internal fun Modifier.bookDocumentBoxDecoration(
@@ -98,8 +106,7 @@ private fun Modifier.boxMargins(slice: BookDocumentBoxSlice, emDp: Float): Modif
     }
 }
 
-// A box narrower than its row sits at the start, or in the middle when its side margins are auto. Shrinking to the
-// content only works for a box of one slice; the slices of a longer box would each get their own width.
+// Shrinking to the content only works for a box of one slice; the slices of a longer box would each get their own width.
 private fun Modifier.boxWidth(style: BookDocumentBoxStyle, emDp: Float, fitContent: Boolean): Modifier {
     if (style.maxWidthEm == null && style.widthFraction == null && !fitContent) return this
     return layout { measurable, constraints ->
@@ -111,9 +118,12 @@ private fun Modifier.boxWidth(style: BookDocumentBoxStyle, emDp: Float, fitConte
         var width = style.widthPx(available, emDp.dp.toPx())
         if (fitContent) width = minOf(width, measurable.maxIntrinsicWidth(constraints.maxHeight))
         val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-        layout(available, placeable.height) {
-            placeable.placeRelative(if (style.centered) (available - width) / 2 else 0, 0)
+        val left = when (style.position) {
+            BookDocumentBoxPosition.START -> 0
+            BookDocumentBoxPosition.CENTER -> (available - width) / 2
+            BookDocumentBoxPosition.END -> available - width
         }
+        layout(available, placeable.height) { placeable.placeRelative(left, 0) }
     }
 }
 

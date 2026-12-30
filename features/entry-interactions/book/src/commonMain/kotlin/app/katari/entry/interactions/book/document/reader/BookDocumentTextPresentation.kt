@@ -68,7 +68,7 @@ internal fun bookDocumentTextPresentation(
     for (offset in 0..text.length) {
         ends[offset] = display.length
         if (offset in boundaries) {
-            // Outer spans open first. Parser ranges are emitted child-first, including coincident bounds.
+            // Outer spans open first, as ranges come outermost first
             val paragraphBreak = when (text.getOrNull(offset)) {
                 '\n', '\r', '\u2029' -> true
                 else -> false
@@ -77,10 +77,6 @@ internal fun bookDocumentTextPresentation(
                 !paragraphBreak && offset >= it.value.start &&
                     offset < it.value.endExclusive.coerceAtMost(text.length)
             }
-                .sortedWith(
-                    compareBy<IndexedValue<BookDocumentInlineStyleRange>> { it.value.start }
-                        .thenByDescending { it.value.endExclusive }.thenByDescending { it.index },
-                )
             val shared = active.zip(next).takeWhile { (old, new) -> old.index == new.index }.size
             repeat(active.size - shared) { insert('\u2069') }
             next.drop(shared).forEach {
@@ -133,12 +129,11 @@ private fun String.transformedCase(
     if (blockTransform == null && ranges.isEmpty()) return this
     val transforms = arrayOfNulls<BookDocumentTextTransform>(length)
     if (blockTransform != null) transforms.fill(blockTransform)
-    ranges.sortedWith(compareBy<BookDocumentInlineStyleRange> { it.start }.thenByDescending { it.endExclusive })
-        .forEach { range ->
-            for (index in range.start.coerceIn(0, length) until range.endExclusive.coerceIn(0, length)) {
-                transforms[index] = range.style.textTransform
-            }
+    ranges.forEach { range ->
+        for (index in range.start.coerceIn(0, length) until range.endExclusive.coerceIn(0, length)) {
+            transforms[index] = range.style.textTransform
         }
+    }
     return buildString(length) {
         this@transformedCase.forEachIndexed { index, character ->
             append(

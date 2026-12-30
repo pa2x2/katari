@@ -20,11 +20,11 @@ class DocumentColorsTest {
             boxes.forEach { box ->
                 val surface = box?.let(::documentSurfaceColor) ?: Color.Unspecified
                 val backdrop = surface.takeOrElse { palette.background }
-                val drawn = texts.map { palette.documentTextColor(it, surface) } +
-                    palette.documentInheritedTextColor(palette.foreground, surface)
-                drawn.forEach { text ->
+                texts.map { palette.documentTextColor(it, surface) }.forEach { text ->
                     text.compositeOver(backdrop).contrastWith(backdrop) shouldBeGreaterThanOrEqual 3f
                 }
+                val uncoloured = palette.documentInheritedTextColor(palette.foreground, surface)
+                uncoloured.contrastWith(backdrop) shouldBeGreaterThanOrEqual 4.5f
             }
         }
         white.documentTextColor(0xFF1E88E5L).toArgb() shouldBe Color(0xFF1E88E5L).toArgb()
