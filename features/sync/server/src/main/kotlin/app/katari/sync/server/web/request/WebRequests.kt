@@ -2,6 +2,8 @@ package app.katari.sync.server.web.request
 
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.RESET_PASSWORD_PATH
+import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.respondFormExpired
 import app.katari.sync.server.web.page.respondServerFailure
 import app.katari.sync.server.web.page.respondSetupPage
@@ -20,6 +22,9 @@ internal const val SETUP_PATH = "/setup"
 
 private val READING = setOf(HttpMethod.Get, HttpMethod.Head)
 
+/** Where the forms shown only before signing in are sent. */
+private val SIGNED_OUT_FORM_PATHS = setOf(SETUP_PATH, SIGN_IN_PATH, RESET_PASSWORD_PATH)
+
 /**
  * Runs before every web page route, so none can skip it: finds the visitor ([WebVisitor]), refuses any request to
  * change something whose form token is not the visitor's ([FormTokens]) before its handler runs, shows the setup page
@@ -29,9 +34,10 @@ private val READING = setOf(HttpMethod.Get, HttpMethod.Head)
 internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
     createRouteScopedPlugin("WebRequests") {
         onCall { call ->
-            val visitor = storage { call.findVisitor(services) }
-            call.attributes.put(WebVisitorKey, visitor)
             val isChange = call.request.httpMethod !in READING
+            val sentSignedOutForm = isChange && call.request.path() in SIGNED_OUT_FORM_PATHS
+            val visitor = storage { call.findVisitor(services, sentSignedOutForm) }
+            call.attributes.put(WebVisitorKey, visitor)
             if (isChange) {
                 val form = call.readForm()
                 call.attributes.put(FormKey, form)
@@ -52,12 +58,16 @@ internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
         }
     }
 
-private fun ApplicationCall.findVisitor(services: SyncServices): WebVisitor {
+/**
+ * A visitor who [sentSignedOutForm] counts as not signed in, as when the form was shown: the browser may have signed in
+ * since, in another tab or by the form being sent twice, and the form still carries the token from before.
+ */
+private fun ApplicationCall.findVisitor(services: SyncServices, sentSignedOutForm: Boolean): WebVisitor {
     val trustedProxies = services.config.trustedProxies
     val sessionToken = request.cookies[WebCookies.SESSION]?.takeIf(String::isNotEmpty)
     if (sessionToken != null) {
         val account = services.webSessions.accountOf(sessionToken)
-        if (account != null) {
+        if (account != null && !sentSignedOutForm) {
             return WebVisitor(
                 account,
                 sessionToken,
@@ -65,9 +75,9 @@ private fun ApplicationCall.findVisitor(services: SyncServices): WebVisitor {
                 newerServer = services.updates.available.takeIf { account.isAdmin },
             )
         }
-        WebCookies.clearSession(this, trustedProxies)
+        if (account == null) WebCookies.clearSession(this, trustedProxies)
     }
     val formToken = request.cookies[WebCookies.FORM]?.takeIf(String::isNotEmpty)
         ?: FormTokens.newAnonymous(services.random).also { WebCookies.setForm(this, it, trustedProxies) }
-    return WebVisitor(account = null, sessionToken = null, formToken = formToken)
+    return WebVisitor(account = null, sessionToken, formToken)
 }

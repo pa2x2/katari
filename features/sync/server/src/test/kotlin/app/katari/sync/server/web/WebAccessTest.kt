@@ -97,6 +97,19 @@ class WebAccessTest {
             kiryl.get("/account").status shouldBe HttpStatusCode.OK
         }
 
+    @Test
+    fun `a sign-in form shown before the browser signed in still signs in`(@TempDir dataDirectory: Path) =
+        webTest(dataDirectory) { _, _ ->
+            val kiryl = browser()
+            val shownBefore = kiryl.formToken("/sign-in")
+            kiryl.signIn("kiryl", KIRYL_PASSWORD)
+
+            val anna = mapOf("username" to "anna", "password" to ANNA_PASSWORD)
+            kiryl.post("/sign-in", shownBefore, anna).status shouldBe HttpStatusCode.SeeOther
+            kiryl.get("/accounts/new").status shouldBe HttpStatusCode.Forbidden
+            kiryl.post("/sign-out", shownBefore, emptyMap()).status shouldBe HttpStatusCode.Forbidden
+        }
+
     private class Accounts(val kiryl: Long, val anna: Long)
 
     private fun webTest(dataDirectory: Path, test: suspend ApplicationTestBuilder.(TestServer, Accounts) -> Unit) {
