@@ -37,7 +37,7 @@ import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
-import eu.kanade.tachiyomi.ui.browse.feed.timeline.newRowCount
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.rowCountAbove
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
@@ -121,6 +121,7 @@ internal fun EntryImmersiveFeedContent(
         feedRows(timelineState.itemRefs, timelineState.gaps, timelineState.newItems)
             .filterNot { it is FeedRow.SeenDivider }
     }
+    val arrivalPageCount = pages.rowCountAbove(timelineState.arrivalsWaitAbove)
     val firstSeenPage = pages.indexOfFirst { it is FeedRow.Item && it.ref == timelineState.newItems?.firstSeen }
         .takeIf { it > 0 && pages[it - 1] !is FeedRow.Gap }
     val initialSavedItem = remember(timelineModel) { timelineModel.savedAnchorSnapshot().resolvedItem() }
@@ -204,9 +205,12 @@ internal fun EntryImmersiveFeedContent(
         }
         KeepFeedPositionAcrossPrepends(
             rows = pages,
+            arrivalRowCount = arrivalPageCount,
             viewportKey = pagerState,
             firstVisibleItem = { isItem -> pagerState.currentPage.takeIf(isItem)?.let { it to 0 } },
             requestScrollToItem = { index, _ -> pagerState.requestScrollToPage(index) },
+            // The one entry on screen is being watched or read
+            followsMovedItem = true,
         )
         // The catching-up note is wider than the pills, so it gets a row of its own below them
         Column(
@@ -230,7 +234,7 @@ internal fun EntryImmersiveFeedContent(
                     state = timelineState,
                     viewModel = timelineModel,
                     rowCount = pages.size,
-                    newRowCount = pages.newRowCount(timelineState.newItems),
+                    arrivalRowCount = arrivalPageCount,
                     viewportKey = pagerState,
                     viewport = {
                         FeedViewport(

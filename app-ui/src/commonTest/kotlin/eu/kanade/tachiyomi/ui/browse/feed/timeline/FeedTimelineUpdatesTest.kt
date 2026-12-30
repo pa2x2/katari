@@ -55,8 +55,29 @@ class FeedTimelineUpdatesTest {
         val second = first.withRefreshPage(refs(1, 2), nextPageKey = null).timeline
         second.newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
 
-        val afterLooking = second.withNewItemsViewed().withRefreshPage(refs(0, 1), nextPageKey = null).timeline
+        // Item 1 arrived while the reader was reaching item 2, then the newest on their screen
+        second.withNewItemsViewed(newest = ref(2)) shouldBe second
+
+        val afterLooking = second.withNewItemsViewed(
+            newest = ref(1),
+        ).withRefreshPage(refs(0, 1), nextPageKey = null).timeline
         afterLooking.newItems shouldBe SourceFeedNewItems(firstSeen = ref(1))
+    }
+
+    @Test
+    fun `only what arrived since new items were last on screen waits to be shown`() {
+        val partlySeen = SourceFeedTimeline.fromItems(
+            items = refs(2, 3, 100, 101),
+            nextPageKey = null,
+            newItems = SourceFeedNewItems(firstSeen = ref(100)),
+        )
+
+        val refreshed = partlySeen.withRefreshPage(refs(2, 1), nextPageKey = 2L)
+        val waitingAbove = partlySeen.arrivalsWaitAbove(waitingAbove = null, refreshed)
+        waitingAbove shouldBe ref(3)
+
+        val filled = refreshed.timeline.withGapPage(refreshed.gap!!, refs(3, 4, 100), nextPageKey = 3L)
+        refreshed.timeline.arrivalsWaitAbove(waitingAbove, filled) shouldBe ref(100)
     }
 
     @Test
@@ -67,7 +88,7 @@ class FeedTimelineUpdatesTest {
             newItems = SourceFeedNewItems(firstSeen = ref(100)),
         )
 
-        synced.withNewItemsViewed().newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+        synced.withNewItemsViewed(newest = ref(100)).newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
     }
 
     @Test

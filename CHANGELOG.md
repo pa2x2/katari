@@ -14,6 +14,9 @@
 
 ### Fixed
 
+- **Feeds:** The count of new items shows again for items that arrive while you are partway through earlier new ones.
+- **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
+
 ## [3.18.0] - 2026-12-30
 
 ### Highlights

@@ -114,20 +114,35 @@ private fun SourceFeedTimeline.resumeIndex(pageRefs: List<FeedItemRef>, below: I
     return pageRefs.indices.firstOrNull(::followsTimeline)
 }
 
+/**
+ * The item that arrivals not on screen yet wait right above, once [update] changed this timeline: the first item that
+ * stayed where it was. [waitingAbove] is that item before the update, null when nothing waited; it gives way to the next
+ * one when the update moves it up among the arrivals or drops it.
+ */
+internal fun SourceFeedTimeline.arrivalsWaitAbove(waitingAbove: FeedItemRef?, update: TimelineUpdate): FeedItemRef? {
+    val existing = resolvedItems()
+    val updated = update.timeline.resolvedItems()
+    val arrivedOnTop = update.added.isNotEmpty() && update.added.first() == updated.first()
+    if (waitingAbove == null && !arrivedOnTop) return null
+    val stayed = updated.toHashSet() - update.added.toHashSet()
+    return existing.drop(existing.indexOf(waitingAbove).coerceAtLeast(0)).firstOrNull { it in stayed }
+}
+
 internal fun SourceFeedTimeline.withoutGap(gap: SourceFeedGap): SourceFeedTimeline {
     return copy(gaps = gaps - gap)
 }
 
 /**
- * The reader reached the newest item, which the next new items then start above. Only when that shows them some of the
+ * The reader reached [newest], which the next new items then start above. Not when items have arrived above it since the
+ * screen last drew the feed, as the reader hasn't seen those. And only when reaching it shows them some of the
  * new items: a line synced from another device can sit on this one's newest item, with the items above it not loaded
  * here yet, and marking those viewed would move the line past them on the device that has them.
  */
-internal fun SourceFeedTimeline.withNewItemsViewed(): SourceFeedTimeline {
+internal fun SourceFeedTimeline.withNewItemsViewed(newest: FeedItemRef): SourceFeedTimeline {
     val newItems = newItems?.takeUnless { it.viewed } ?: return this
     val items = resolvedItems()
-    if (items.indexOf(newItems.firstSeen) <= 0) return this
-    return copy(newItems = newItems.copy(viewed = true, seenThrough = items.first()))
+    if (items.firstOrNull() != newest || items.indexOf(newItems.firstSeen) <= 0) return this
+    return copy(newItems = newItems.copy(viewed = true, seenThrough = newest))
 }
 
 /**

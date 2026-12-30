@@ -43,7 +43,7 @@ import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
-import eu.kanade.tachiyomi.ui.browse.feed.timeline.newRowCount
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.rowCountAbove
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
@@ -80,6 +80,7 @@ fun CatalogFeedBrowseContent(
     val rows = remember(state.itemRefs, state.gaps, state.newItems) {
         feedRows(state.itemRefs, state.gaps, state.newItems)
     }
+    val arrivalRowCount = rows.rowCountAbove(state.arrivalsWaitAbove)
     // This content leaves composition while immersive mode is shown. Keep this guard
     // composition-local so returning to the regular feed restores its latest anchor.
     var restoredDisplayMode by remember { mutableStateOf<String?>(null) }
@@ -153,6 +154,7 @@ fun CatalogFeedBrowseContent(
 
     KeepFeedPositionAcrossPrepends(
         rows = rows,
+        arrivalRowCount = arrivalRowCount,
         viewportKey = displayMode,
         firstVisibleItem = { isItem ->
             when (displayMode) {
@@ -440,7 +442,7 @@ fun CatalogFeedBrowseContent(
             state = state,
             viewModel = viewModel,
             rowCount = rows.size,
-            newRowCount = rows.newRowCount(state.newItems),
+            arrivalRowCount = arrivalRowCount,
             viewportKey = displayMode,
             viewport = {
                 when (displayMode) {

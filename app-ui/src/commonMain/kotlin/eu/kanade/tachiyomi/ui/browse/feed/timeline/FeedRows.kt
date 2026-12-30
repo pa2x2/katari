@@ -40,8 +40,8 @@ internal fun feedRows(
     }
 }
 
-/** How many rows come above the line over the first seen item: the new items and the gaps among them. */
-internal fun List<FeedRow>.newRowCount(newItems: SourceFeedNewItems?): Int {
-    val firstSeen = newItems?.takeUnless { it.viewed }?.firstSeen ?: return 0
-    return indexOfFirst { it == FeedRow.SeenDivider || (it is FeedRow.Item && it.ref == firstSeen) }.coerceAtLeast(0)
+/** How many rows come above [item] and the line over it, if it has one; none without it. */
+internal fun List<FeedRow>.rowCountAbove(item: FeedItemRef?): Int {
+    val index = indexOfFirst { it is FeedRow.Item && it.ref == item }
+    return if (getOrNull(index - 1) == FeedRow.SeenDivider) index - 1 else index.coerceAtLeast(0)
 }

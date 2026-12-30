@@ -16,43 +16,43 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 
 /**
- * The chip that jumps to the feed's new items, which goes away once any of them is on screen, and the reader reaching
- * the newest item: that marks them viewed. [rowCount] is the number of rows the viewport lays out for the current
- * state, [newRowCount] how many of them are above the seen line; until it lays them out, the viewport still describes
- * the previous rows.
+ * The chip that jumps to the feed's new items, which goes away once any of those that arrived last is on screen, and
+ * the reader reaching the newest item: that marks them viewed. [rowCount] is the number of rows the viewport lays out
+ * for the current state, [arrivalRowCount] how many of them hold arrivals that haven't been on screen; until it lays
+ * them out, the viewport still describes the previous rows.
  */
 @Composable
 internal fun FeedNewItemsIndicator(
     state: FeedViewModel.State,
     viewModel: FeedViewModel<*>,
     rowCount: Int,
-    newRowCount: Int,
+    arrivalRowCount: Int,
     viewportKey: Any?,
     viewport: () -> FeedViewport,
     onScrollToNewest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(viewportKey, state.newItems, rowCount) {
-        if (state.newItems?.viewed != false) return@LaunchedEffect
+    val newest = state.itemRefs.firstOrNull()
+    LaunchedEffect(viewportKey, state.newItems, newest, rowCount) {
+        if (newest == null || state.newItems?.viewed != false) return@LaunchedEffect
 
         snapshotFlow(viewport)
             .first { it.totalItemsCount >= rowCount && !it.canScrollBackward }
-        viewModel.markNewItemsViewed()
+        viewModel.markNewItemsViewed(newest)
     }
 
-    val newestItem = state.itemRefs.firstOrNull()
-    LaunchedEffect(viewportKey, newestItem, state.newItemsShownTop, rowCount, newRowCount) {
-        if (newRowCount == 0 || state.newItemsShownTop == newestItem) return@LaunchedEffect
+    LaunchedEffect(viewportKey, newest, rowCount, arrivalRowCount) {
+        if (newest == null || arrivalRowCount == 0) return@LaunchedEffect
 
         snapshotFlow(viewport)
-            .first { it.totalItemsCount >= rowCount && it.firstVisibleRow < newRowCount }
-        viewModel.newItemsShown()
+            .first { it.totalItemsCount >= rowCount && it.firstVisibleRow < arrivalRowCount }
+        viewModel.arrivalsShown(newest)
     }
 
     // Reading the viewport directly would recompose on every scrolled frame through layout info.
     val currentViewport by rememberUpdatedState(viewport)
     val canScrollBackward by remember { derivedStateOf { currentViewport().canScrollBackward } }
-    if (!shouldShowNewItemsChip(state, canScrollBackward)) return
+    if (state.newItemCount == 0 || arrivalRowCount == 0 || state.isRefreshing || !canScrollBackward) return
 
     NewItemsChip(
         count = state.newItemCount,
@@ -60,16 +60,6 @@ internal fun FeedNewItemsIndicator(
         onClick = onScrollToNewest,
         modifier = modifier,
     )
-}
-
-internal fun shouldShowNewItemsChip(
-    state: FeedViewModel.State,
-    canScrollBackward: Boolean,
-): Boolean {
-    return state.newItemCount > 0 &&
-        !state.isRefreshing &&
-        canScrollBackward &&
-        state.newItemsShownTop != state.itemRefs.firstOrNull()
 }
 
 internal data class FeedViewport(

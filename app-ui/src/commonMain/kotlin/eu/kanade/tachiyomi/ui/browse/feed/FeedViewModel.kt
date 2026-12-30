@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedPages
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedTimelineEditor
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.TimelineUpdate
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.arrivalsWaitAbove
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.retainingItems
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withLineSettledAt
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withNewItemsViewed
@@ -114,6 +115,7 @@ class FeedViewModel<T : Any> internal constructor(
             state.update {
                 it.withTimeline(timeline).copy(
                     savedAnchor = currentSavedAnchor,
+                    arrivalsWaitAbove = timeline.newItems?.takeUnless { line -> line.viewed }?.firstSeen,
                     hasLoaded = timeline.resolvedItems().isNotEmpty(),
                     stateLoaded = true,
                 )
@@ -211,17 +213,20 @@ class FeedViewModel<T : Any> internal constructor(
         return currentSavedAnchor
     }
 
-    /** The reader has scrolled up to the newest item; the next refresh that brings items starts a new batch. */
-    fun markNewItemsViewed() {
+    /** The reader has scrolled up to [newest], the newest item; the next refresh that brings items starts a new batch. */
+    fun markNewItemsViewed(newest: FeedItemRef) {
         if (state.value.newItems?.viewed != false) return
         viewModelScope.launch(workerDispatcher) {
-            editTimeline({ TimelineUpdate(it.withNewItemsViewed()) })
+            editTimeline({ TimelineUpdate(it.withNewItemsViewed(newest)) })
         }
     }
 
-    /** New items are on screen, so the chip that jumps to them stays away until more arrive above them. */
-    fun newItemsShown() {
-        state.update { it.copy(newItemsShownTop = it.itemRefs.firstOrNull()) }
+    /**
+     * Some of the arrivals up to [newest] are on screen, so the chip that jumps to them stays away until more arrive, as
+     * they may have by now.
+     */
+    fun arrivalsShown(newest: FeedItemRef) {
+        state.update { if (it.itemRefs.firstOrNull() == newest) it.copy(arrivalsWaitAbove = null) else it }
     }
 
     fun itemState(ref: FeedItemRef): StateFlow<T?> {
@@ -306,8 +311,11 @@ class FeedViewModel<T : Any> internal constructor(
     ): TimelineUpdate {
         while (true) {
             val current = state.value
-            val result = edit(current.timeline())
-            if (state.compareAndSet(current, andState(current.withTimeline(result.timeline), result))) {
+            val timeline = current.timeline()
+            val result = edit(timeline)
+            val edited = current.withTimeline(result.timeline)
+                .copy(arrivalsWaitAbove = timeline.arrivalsWaitAbove(current.arrivalsWaitAbove, result))
+            if (state.compareAndSet(current, andState(edited, result))) {
                 persistTimeline()
                 return result
             }
@@ -446,8 +454,8 @@ class FeedViewModel<T : Any> internal constructor(
         /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
         val catchingUp: Boolean = false,
         val refreshedAt: Long? = null,
-        /** The newest item when new items were last on screen, which the chip waits for items above; null before then. */
-        val newItemsShownTop: FeedItemRef? = null,
+        /** The item right below the arrivals the chip announces; null once any of them has been on screen. */
+        val arrivalsWaitAbove: FeedItemRef? = null,
     ) {
         /** New items waiting above the "seen before" line, for the chip that jumps to them. */
         val newItemCount: Int
