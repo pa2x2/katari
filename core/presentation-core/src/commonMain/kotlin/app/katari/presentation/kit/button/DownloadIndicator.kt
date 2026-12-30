@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.button
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -47,6 +46,7 @@ import app.katari.presentation.kit.menu.DropdownMenuProblem
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.SegmentedRing
 import app.katari.presentation.kit.progress.drawSegmentedRingDisc
+import app.katari.presentation.kit.progress.rememberProgressFill
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.DimmedContent
@@ -107,7 +107,7 @@ class DownloadIndicatorMenuItem(
  *
  * A group of chapters gives [downloadedShareProvider], and until all of them are downloaded its ring is a
  * [SegmentedRing]: one piece per chapter, the downloaded ones lit, failed ones in the error colour, and the one
- * downloading filling its own piece and waving, while a queued group's pieces stay still. The glyph inside tells what a
+ * downloading filling its own wavy piece, while a queued group's pieces stay smooth. The glyph inside tells what a
  * tap does, as a single chapter's does. A group with some chapters downloaded can delete them from its menu. What stays
  * on the device for good shows as downloaded and only opens a menu for [menuItems].
  *
@@ -346,11 +346,7 @@ private fun DownloadingIndicator(
         } else {
             // The downloaded chapters and the progress are eased as one sum: when a chapter finishes, its count goes up
             // as its progress drops out, and easing the progress alone would count the chapter twice until it settled.
-            val done by animateFloatAsState(
-                targetValue = downloadedShare.downloaded + downloadProgressProvider() / 100f,
-                animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
-                label = "done",
-            )
+            val done by rememberProgressFill { downloadedShare.downloaded + downloadProgressProvider() / 100f }
             SegmentedRing(
                 total = downloadedShare.total,
                 done = done,
@@ -391,7 +387,10 @@ private fun DownloadingIndicator(
     }
 }
 
-/** A single chapter's continuous ring, which waves only while the chapter downloads so a queued one reads as waiting. */
+/**
+ * A single chapter's continuous ring, wavy only while the chapter downloads so a queued one reads as waiting. Like the
+ * download queue's bar, the wave travels until progress is known, then stands still while the ring fills.
+ */
 @Composable
 private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadProgress: Int) {
     val color = ContentTone.Secondary.color()
@@ -407,13 +406,9 @@ private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadP
             wavelength = IndicatorWavelength,
         )
     } else {
-        val animatedProgress by animateFloatAsState(
-            targetValue = downloadProgress / 100f,
-            animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
-            label = "progress",
-        )
+        val fill = rememberProgressFill { downloadProgress / 100f }
         CircularWavyProgressIndicator(
-            progress = { animatedProgress },
+            progress = { fill.value },
             modifier = WavyIndicatorModifier,
             color = color,
             trackColor = color.copy(alpha = TRACK_ALPHA),
@@ -427,6 +422,7 @@ private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadP
                 }
             },
             wavelength = IndicatorWavelength,
+            waveSpeed = KatariTheme.sizes.none,
         )
     }
 }
