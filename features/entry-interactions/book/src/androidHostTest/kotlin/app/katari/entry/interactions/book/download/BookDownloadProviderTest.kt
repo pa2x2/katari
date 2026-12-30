@@ -103,6 +103,22 @@ class BookDownloadProviderTest {
     }
 
     @Test
+    fun `deleting a series keeps another series' downloads in the folder their titles share`() {
+        val fixture = fixture()
+        val own = fixture.complete(content = "own")
+        val others = fixture.complete(content = "other", child = fixture.child.copy(id = 12L, url = "/other/1"))
+
+        val deleted = fixture.provider.deleteEntryDirectory(
+            sourceName = "Fixture Source",
+            entry = fixture.entry,
+            packageUris = setOf(own.directory.uri),
+        )
+
+        assertEquals(emptySet(), deleted)
+        assertTrue(others.directory.exists())
+    }
+
+    @Test
     fun `manifest rejects unsafe or unsupported package data`() {
         val fixture = fixture()
 

@@ -1,7 +1,8 @@
 package app.katari.sourcemigration.dialog
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -16,10 +17,9 @@ import app.katari.entry.interactions.migration.EntryMigrationOption
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
-import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.list.CheckRow
-import app.katari.presentation.kit.surface.SurfaceContainer
-import app.katari.presentation.kit.surface.background
+import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.sourcemigration.options.getLabel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -48,8 +48,12 @@ internal fun MigrateEntryDialog(
 
     if (state.isMigrated) return
 
-    if (state.isLoading || state.isMigrating) {
-        LoadingScreen(modifier = Modifier.background(SurfaceContainer.Scrim))
+    if (state.isMigrating) {
+        ProgressDialog(
+            message = stringResource(MR.strings.sourceMigration_migrating),
+            // Closing the dialog cancels the scope the migration runs in
+            cancel = DialogAction(label = stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
+        )
         return
     }
 
@@ -81,24 +85,28 @@ internal fun MigrateEntryDialog(
             },
         ),
     ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            state.availableOptions.fastForEach { option ->
-                CheckRow(
-                    title = stringResource(
-                        when (option) {
-                            EntryMigrationOption.CHILD_STATE ->
-                                current.type
-                                    .entryTypePresentation()
-                                    .childListTitle
-                            else -> option.getLabel()
-                        },
-                    ),
-                    checked = option in state.selectedOptions,
-                    onCheckedChange = { viewModel.toggleSelection(option) },
-                )
-            }
-            if (state.hasFailure) {
-                Text(text = stringResource(MR.strings.internal_error), tone = ContentTone.Error)
+        if (state.isLoading) {
+            LoadingIndicator(modifier = Modifier.fillMaxWidth().wrapContentWidth())
+        } else {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                state.availableOptions.fastForEach { option ->
+                    CheckRow(
+                        title = stringResource(
+                            when (option) {
+                                EntryMigrationOption.CHILD_STATE ->
+                                    current.type
+                                        .entryTypePresentation()
+                                        .childListTitle
+                                else -> option.getLabel()
+                            },
+                        ),
+                        checked = option in state.selectedOptions,
+                        onCheckedChange = { viewModel.toggleSelection(option) },
+                    )
+                }
+                if (state.hasFailure) {
+                    Text(text = stringResource(MR.strings.internal_error), tone = ContentTone.Error)
+                }
             }
         }
     }

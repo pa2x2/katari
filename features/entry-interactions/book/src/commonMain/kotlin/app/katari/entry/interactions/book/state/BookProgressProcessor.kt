@@ -8,6 +8,7 @@ import app.katari.entry.interactions.state.EntryProgressResourceMapping
 import app.katari.entry.interactions.state.EntryProgressSnapshot
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -20,13 +21,10 @@ internal class BookProgressProcessor(
 
     override suspend fun snapshot(entry: Entry): EntryProgressSnapshot {
         entry.requireBook()
+        val chaptersById = entryChapterRepository.getChaptersByEntryIdAwait(entry.id).associateBy(EntryChapter::id)
         return EntryProgressSnapshot(
             states = entryProgressRepository.getByEntryId(entry.id).map { state ->
-                state.toSnapshot(
-                    sourceChildKey = state.chapterId
-                        ?.let { entryChapterRepository.getChapterById(it) }
-                        ?.progressResourceKey,
-                )
+                state.toSnapshot(sourceChildKey = state.chapterId?.let(chaptersById::get)?.progressResourceKey)
             },
         )
     }
@@ -35,12 +33,11 @@ internal class BookProgressProcessor(
         entry.requireBook()
         val chaptersByProgressKey = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
             .associateBy { it.progressResourceKey }
-        snapshot.states.forEach { state ->
-            val chapterId = state.sourceChildKey
-                ?.let(chaptersByProgressKey::get)
-                ?.id
-            val _ = entryProgressRepository.mergeAndSyncChild(state.toDomainState(entry.id, chapterId))
-        }
+        entryProgressRepository.mergeAndSyncChildren(
+            snapshot.states.map { state ->
+                state.toDomainState(entry.id, state.sourceChildKey?.let(chaptersByProgressKey::get)?.id)
+            },
+        )
     }
 
     override suspend fun copy(
@@ -53,17 +50,16 @@ internal class BookProgressProcessor(
         val sourceStates = entryProgressRepository.getByEntryId(sourceEntry.id)
             .associateBy { it.contentKey to it.resourceKey }
 
-        resourceMappings.forEach { mapping ->
-            val source = sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey] ?: return@forEach
-            val _ = entryProgressRepository.mergeAndSyncChild(
-                source.copy(
+        entryProgressRepository.mergeAndSyncChildren(
+            resourceMappings.mapNotNull { mapping ->
+                sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey]?.copy(
                     entryId = targetEntry.id,
                     chapterId = mapping.targetChapterId,
                     contentKey = mapping.targetContentKey,
                     resourceKey = mapping.targetResourceKey,
-                ),
-            )
-        }
+                )
+            },
+        )
     }
 
     override suspend fun prepareMigration(

@@ -74,6 +74,8 @@ internal class EntryMergeDurableConsequences(
         return EntryMergeDurablePreparationResult.Prepared(prepared)
     }
 
+    fun deliversInBackground(participantId: String): Boolean = consequences.deliversInBackground(participantId)
+
     suspend fun deliver(record: EntryDurableRecord) {
         consequences.deliver(record)
     }

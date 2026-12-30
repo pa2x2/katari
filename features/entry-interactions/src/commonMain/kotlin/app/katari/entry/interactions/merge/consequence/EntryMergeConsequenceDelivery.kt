@@ -2,14 +2,12 @@ package app.katari.entry.interactions.merge.consequence
 
 import app.katari.entry.interactions.durable.EntryDurablePayload
 import app.katari.entry.interactions.durable.EntryDurableRecord
+import app.katari.entry.interactions.durable.EntryDurableRetryLoop
 import app.katari.entry.interactions.merge.EntryMergeFollowUp
 import app.katari.entry.interactions.merge.consequence.legacy.EntryMergeLegacyConsequenceDelivery
 import app.katari.entry.interactions.merge.host.EntryMergeHost
 import app.katari.entry.interactions.merge.host.EntryMergePendingConsequence
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 
 internal class EntryMergeConsequenceDelivery(
     private val host: EntryMergeHost,
@@ -17,9 +15,18 @@ internal class EntryMergeConsequenceDelivery(
     private val legacy: EntryMergeLegacyConsequenceDelivery? = null,
     private val clockMillis: () -> Long = System::currentTimeMillis,
 ) {
+    private val retryLoop = EntryDurableRetryLoop()
+
+    /** Delivers what the operation's caller waits for and leaves the rest to the retry loop. */
     suspend fun deliverOperation(operationId: String): EntryMergeFollowUp {
-        deliverPending()
-        return if (host.pendingConsequenceCount(operationId) == 0L) {
+        val (background, awaited) = host.pendingConsequences(DEFAULT_BATCH_SIZE).filter {
+            it.operationId == operationId
+        }
+            .partition { consequences.deliversInBackground(it.participantId) }
+        val failures = awaited.count { !deliverSafely(it) }
+        val unexpectedlyPending = host.pendingConsequenceCount(operationId) > background.size
+        if (background.isNotEmpty()) retryLoop.wake()
+        return if (failures == 0 && !unexpectedlyPending) {
             EntryMergeFollowUp.COMPLETE
         } else {
             EntryMergeFollowUp.PENDING
@@ -27,24 +34,19 @@ internal class EntryMergeConsequenceDelivery(
     }
 
     suspend fun deliverPending(limit: Int = DEFAULT_BATCH_SIZE) {
-        host.pendingConsequences(limit).forEach { consequence -> deliverSafely(consequence) }
+        host.pendingConsequences(limit)
+            // The quick ones don't wait behind a long one
+            .sortedBy { consequences.deliversInBackground(it.participantId) }
+            .forEach { consequence -> val _ = deliverSafely(consequence) }
     }
 
     suspend fun runRetryLoop() {
-        while (currentCoroutineContext().isActive) {
-            try {
-                deliverPending()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // A host-level failure leaves every record durable for the next pass.
-            }
-            delay(RETRY_DELAY_MILLIS)
-        }
+        retryLoop.run { deliverPending() }
     }
 
-    private suspend fun deliverSafely(consequence: EntryMergePendingConsequence) {
-        try {
+    /** Whether it was delivered; a failure waits for its next try. */
+    private suspend fun deliverSafely(consequence: EntryMergePendingConsequence): Boolean {
+        return try {
             val record = if (legacy?.handles(consequence) == true) {
                 legacy.deliver(consequence)
                 null
@@ -53,20 +55,21 @@ internal class EntryMergeConsequenceDelivery(
             }
             host.acknowledgeConsequence(consequence.id)
             record?.let { consequences.discardRecord(it) }
+            true
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             host.recordConsequenceFailure(
                 consequenceId = consequence.id,
                 message = error.message ?: error::class.qualifiedName.orEmpty(),
-                retryAtMillis = clockMillis() + RETRY_DELAY_MILLIS,
+                retryAtMillis = clockMillis() + EntryDurableRetryLoop.RETRY_DELAY_MILLIS,
             )
+            false
         }
     }
 
     private companion object {
         const val DEFAULT_BATCH_SIZE = 100
-        const val RETRY_DELAY_MILLIS = 60_000L
     }
 }
 

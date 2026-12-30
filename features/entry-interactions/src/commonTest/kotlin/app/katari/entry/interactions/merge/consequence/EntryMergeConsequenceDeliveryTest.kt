@@ -6,6 +6,7 @@ import app.katari.entry.interactions.merge.host.EntryMergePendingConsequence
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -19,6 +20,7 @@ class EntryMergeConsequenceDeliveryTest {
         coEvery { host.pendingConsequences(any()) } returns listOf(consequence)
         coEvery { host.pendingConsequenceCount("operation") } returns 1
         coEvery { host.recordConsequenceFailure(any(), any(), any()) } returns Unit
+        every { consequences.deliversInBackground(any()) } returns false
         coEvery { consequences.deliver(any()) } throws IllegalStateException("unknown participant")
 
         EntryMergeConsequenceDelivery(host, consequences).deliverOperation("operation") shouldBe

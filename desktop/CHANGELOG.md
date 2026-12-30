@@ -8,6 +8,7 @@
 
 ### Improved
 
+- **Migration:** *Cancel* stops a migration of one title while it runs.
 - **App:** Text in a search field stays clear of the rounded end when there is little room.
 - **App:** The wave of a progress bar stands still while the bar fills, and moves only while the amount isn't known.
 
@@ -15,8 +16,12 @@
 
 ### Performance
 
+- **Migration:** Migrating a title with thousands of chapters finishes sooner, and its old downloads are deleted afterwards in the background.
+- **Downloads:** Deleting the downloads of a book with thousands of chapters is faster.
+
 ### Fixed
 
+- **Migration:** Clicks no longer reach the page behind while a title is migrating.
 - **Feeds:** The count of new items shows again for items that arrive while you are partway through earlier new ones.
 - **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
 

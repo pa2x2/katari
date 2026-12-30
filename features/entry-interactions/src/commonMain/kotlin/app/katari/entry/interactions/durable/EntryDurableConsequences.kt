@@ -33,6 +33,9 @@ internal class EntryDurableConsequences<E : Any>(participants: Set<EntryDurableP
         return records
     }
 
+    fun deliversInBackground(participantId: String): Boolean =
+        participantsById[participantId]?.deliversInBackground == true
+
     suspend fun deliver(record: EntryDurableRecord) {
         val participant = requireNotNull(participantsById[record.participantId]) {
             "No durable participant ${record.participantId}"

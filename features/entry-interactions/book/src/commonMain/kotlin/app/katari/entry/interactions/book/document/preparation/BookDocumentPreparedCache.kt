@@ -80,13 +80,14 @@ internal class BookDocumentPreparedCache(
         }
     }
 
+    /** Reads every cached document to find those of [publicationIds], so remove many publications in one call. */
     @Synchronized
-    fun removePublication(publicationId: String) {
+    fun removePublications(publicationIds: Set<String>) {
         if (!directory.isDirectory) return
         directory.cacheFiles().forEach { file ->
             val matches = runCatching {
-                JSON.decodeFromString<BookDocumentPreparedCacheEntry>(file.readText()).key.publicationId ==
-                    publicationId
+                JSON.decodeFromString<BookDocumentPreparedCacheEntry>(file.readText()).key.publicationId in
+                    publicationIds
             }.getOrDefault(true)
             if (matches) file.delete()
         }

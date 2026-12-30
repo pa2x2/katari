@@ -19,6 +19,7 @@ internal class EntryDownloadMigrationParticipant(
     }
 
     override val id = "entry.migration.download-removal"
+    override val deliversInBackground = true
 
     override suspend fun prepare(event: EntryMigrationDurableEvent): EntryDurablePayload? {
         if (EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS !in event.selectedOptions) return null

@@ -140,6 +140,18 @@ internal class BookDownloadProvider(
         return scanEntryDirectories(listOf(entryDirectory))
     }
 
+    /**
+     * Deletes [entry]'s folder in one go, since a document provider takes about as long for the whole folder as for one
+     * chapter in it. The folder stays if it holds anything besides [packageUris], as a series with the same title
+     * downloads into it too. Returns the packages deleted this way.
+     */
+    fun deleteEntryDirectory(sourceName: String, entry: Entry, packageUris: Set<String>): Set<String> {
+        val entryDirectory = findEntryDirectory(sourceName, entry) ?: return emptySet()
+        val heldUris = entryDirectory.listFiles()?.mapTo(mutableSetOf(), StorageFile::uri) ?: return emptySet()
+        if (!packageUris.containsAll(heldUris)) return emptySet()
+        return if (entryDirectory.delete() || !entryDirectory.exists()) heldUris else emptySet()
+    }
+
     fun deleteEntryDirectoryIfEmpty(sourceName: String, entry: Entry) {
         val entryDirectory = findEntryDirectory(sourceName, entry) ?: return
         if (entryDirectory.listFiles()?.isEmpty() == true && !entryDirectory.delete()) {

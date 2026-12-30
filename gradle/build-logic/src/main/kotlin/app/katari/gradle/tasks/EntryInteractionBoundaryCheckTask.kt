@@ -1169,7 +1169,7 @@ private class EntryInteractionBoundaryRules(
         )
 
         private val MEDIA_SESSION_DIRECT_CONSEQUENCE_OPERATIONS = setOf(
-            "mergeAndSyncChild",
+            "mergeAndSyncChildren",
             "upsertHistory",
             "EntryDownloadLifecycleEventSink",
             "EntryDownloadLifecycleFeature",
