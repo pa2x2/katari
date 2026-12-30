@@ -9,6 +9,7 @@
 ### Improved
 
 - **App:** Text in a search field stays clear of the rounded end when there is little room.
+- **App:** The wave of a progress bar stands still while the bar fills, and moves only while the amount isn't known.
 
 ### Removed
 

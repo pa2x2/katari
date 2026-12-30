@@ -30,7 +30,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * Its end holds the [actionLabel] action, such as cancelling the update, and, when [onClick] opens the work's details,
  * the arrow that says so. They keep their place whatever the [lines] say: the lines wrap beside them, and only a window
  * too narrow for a word beside them moves them under the lines. [progress] (0..1) adds a bar under the lines, which
- * waves unless the amount isn't work [underWay], such as how far a title is read.
+ * is wavy unless the amount isn't work [underWay], such as how far a title is read.
  * [mascot] leads the lines with Pon making that face, for a state worth one, such as an update that is checking.
  */
 @Composable

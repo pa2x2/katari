@@ -1,14 +1,8 @@
 package app.katari.presentation.kit.progress
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,8 +29,9 @@ import kotlin.math.sin
  * Pieces light up clockwise from the top for the [done] parts, and a fraction of a part fills its own piece. [failed]
  * parts take the last pieces in the error colour. While some but not all parts are done, at least one piece is lit and
  * one isn't, and the same holds for failed parts, so the ring never looks untouched, complete or wholly failed when it
- * isn't. A single part is a whole ring. Given a [wavelength], the piece under way waves with waves that long, as a
- * running download's progress indicator does, so work going on reads apart from work waiting.
+ * isn't. A single part is a whole ring. Given a [wavelength], the piece under way is a wave with waves that long, which
+ * stands still while the piece fills, as a running download's progress indicator does, so work going on reads apart from
+ * work waiting.
  *
  * The ring sits where a Material Symbols circle icon draws its ring, so an icon of the same size drawn over it lands
  * inside it.
@@ -51,29 +46,15 @@ fun SegmentedRing(
 ) {
     val color = ContentTone.Secondary.color()
     val failedColor = ContentTone.Error.color()
-    val wavePhase = if (wavelength != null) rememberWavePhase() else null
     Canvas(modifier = modifier.size(KatariTheme.sizes.icon)) {
-        val wave = if (wavelength != null && wavePhase != null) RingWave(wavelength.toPx(), wavePhase.value) else null
-        drawSegments(total, done, failed, wave, color, failedColor)
+        drawSegments(total, done, failed, wavelength?.toPx(), color, failedColor)
     }
 }
-
-/** A wave along the piece under way: its length in pixels, and how far it has travelled, in wavelengths. */
-private class RingWave(val length: Float, val phase: Float)
 
 /** A disc as wide as a [SegmentedRing] of the same size. */
 internal fun DrawScope.drawSegmentedRingDisc(color: Color) {
     drawCircle(color = color, radius = size.minDimension * (RING_RADIUS + RING_WIDTH / 2))
 }
-
-/** How far the wave has travelled along the piece under way, in wavelengths, from 0 to 1 and over again. */
-@Composable
-private fun rememberWavePhase(): State<Float> = rememberInfiniteTransition(label = "segmentedRingWave").animateFloat(
-    initialValue = 0f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(tween(WAVE_PERIOD_MILLIS, easing = LinearEasing)),
-    label = "wavePhase",
-)
 
 /**
  * How many pieces a [SegmentedRing] has, how many of them are lit (a fraction for a piece partly lit) and how many show
@@ -100,7 +81,7 @@ private fun DrawScope.drawSegments(
     total: Int,
     done: Float,
     failed: Int,
-    wave: RingWave?,
+    wavelength: Float?,
     color: Color,
     failedColor: Color,
 ) {
@@ -109,7 +90,7 @@ private fun DrawScope.drawSegments(
     val pieces = ring.count
     val lit = ring.lit
     val failedPieces = ring.failed
-    val waving = if (wave != null) lit.toInt().takeIf { it < pieces - failedPieces } else null
+    val waving = if (wavelength != null) lit.toInt().takeIf { it < pieces - failedPieces } else null
 
     // The ring's centre line and width in the Material Symbols circle icons, which span 960 units
     val radius = size.minDimension * RING_RADIUS
@@ -125,8 +106,7 @@ private fun DrawScope.drawSegments(
     fun piece(index: Int, share: Float, pieceColor: Color, stroke: Stroke) {
         val startAngle = -90f + index * step + gap / 2
         val sweepAngle = (step - gap) * share
-        val pieceWave = wave.takeIf { index == waving }
-        if (pieceWave == null) {
+        if (wavelength == null || index != waving) {
             drawArc(pieceColor, startAngle, sweepAngle, useCenter = false, topLeft, arcSize, style = stroke)
             return
         }
@@ -137,7 +117,7 @@ private fun DrawScope.drawSegments(
             val angle = sweepAngle * sample / samples
             val distance = radius * angle.toRadians()
             val pointRadius =
-                radius + amplitude * sin(2 * PI.toFloat() * (distance / pieceWave.length - pieceWave.phase))
+                radius + amplitude * sin(2 * PI.toFloat() * distance / wavelength)
             val pointAngle = (startAngle + angle).toRadians()
             val x = center.x + pointRadius * cos(pointAngle)
             val y = center.y + pointRadius * sin(pointAngle)
@@ -171,5 +151,4 @@ private const val PIECE_GAP_RATIO = 0.3f
 // The wave's height either side of the ring, as a share of the ring's size, close to a single chapter's wavy download
 // indicator
 private const val WAVE_AMPLITUDE = 0.025f
-private const val WAVE_PERIOD_MILLIS = 1000
 private const val WAVE_SAMPLE_DEGREES = 3f

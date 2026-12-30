@@ -97,11 +97,12 @@ private const val TRACK_CONTRAST = 1.6
 private const val ON_CONTAINER_TRACK_ALPHA = 0.24f
 
 /**
- * The bar of long work under way, such as a download, a library update or a restore: its done part waves, so it reads as
- * running even while the amount stands still. It is as wide as the room it is given; without [progress] (0..1) it runs
- * indeterminately. While not [running], such as a paused search for replacements, and where motion is reduced, it lies
- * flat. [onContainer] marks a bar on a filled container, as for [CircularProgressIndicator]. An amount that isn't work
- * under way, such as used storage or how far a chapter is read, and a wait of a moment take a [LinearProgressIndicator].
+ * The bar of long work under way, such as a download, a library update or a restore. With [progress] (0..1) its wave
+ * stands still and is uncovered as the amount grows, so what moves is the work itself; without it the wave travels, as
+ * there is nothing else to show that the work goes on. It is as wide as the room it is given. While not [running], such
+ * as a paused search for replacements, it lies flat. [onContainer] marks a bar on a filled container, as for
+ * [CircularProgressIndicator]. An amount that isn't work under way, such as used storage or how far a chapter is read,
+ * and a wait of a moment take a [LinearProgressIndicator].
  */
 @Composable
 fun WavyProgressIndicator(
@@ -111,30 +112,35 @@ fun WavyProgressIndicator(
     onContainer: Boolean = false,
 ) {
     val filling = modifier.fillMaxWidth()
-    // Material's own amplitude goes flat near both ends, where the last few items of an update can take the longest
-    val amplitude = if (running && !KatariTheme.reducedMotion) 1f else 0f
     if (progress == null) {
         LinearWavyProgressIndicator(
             modifier = filling,
             trackColor = progressTrack(),
-            amplitude = amplitude,
+            amplitude = if (running && !KatariTheme.reducedMotion) 1f else 0f,
         )
-    } else if (onContainer) {
+        return
+    }
+    val fill = rememberProgressFill(progress)
+    // Material's own amplitude goes flat near both ends, where running work would look paused
+    val amplitude = if (running) 1f else 0f
+    if (onContainer) {
         val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         LinearWavyProgressIndicator(
-            progress = progress,
+            progress = { fill.value },
             modifier = filling,
             color = color,
             trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             stopSize = KatariTheme.sizes.none,
             amplitude = { amplitude },
+            waveSpeed = KatariTheme.sizes.none,
         )
     } else {
         LinearWavyProgressIndicator(
-            progress = progress,
+            progress = { fill.value },
             modifier = filling,
             trackColor = progressTrack(),
             amplitude = { amplitude },
+            waveSpeed = KatariTheme.sizes.none,
         )
     }
 }
