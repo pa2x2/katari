@@ -670,14 +670,10 @@ jobs:
           result="$RUNNER_TEMP/proposal/result.json"
           # A proposal nobody has merged yet is replaced rather than joined by another, so only the latest captures wait
           # for review. Its branch gets one commit on top of assets, whatever an earlier run pushed there.
-          existing="$(gh pr list --base assets --state open --json number,headRefName \
-            --jq '[.[] | select(.headRefName | startswith("showcase/"))] | first // empty | "\(.number) \(.headRefName)"')"
-          if [[ -n "$existing" ]]; then
-            read -r number branch <<< "$existing"
-          else
-            number=""
-            branch="showcase/proposal"
-          fi
+          branch="showcase/proposal"
+          # Only from this repository's own branch: `gh pr list --head` also finds a fork's branch of the same name.
+          number="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=assets&head=$GITHUB_REPOSITORY_OWNER:$branch" \
+            --jq '.[0].number // empty')"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
