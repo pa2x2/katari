@@ -163,7 +163,9 @@ jobs:
           git commit --message "$title"
           git push --force origin "$BRANCH"
 
-          number="$(gh pr list --base upcoming --head "$BRANCH" --state open --json number --jq 'first // empty | .number')"
+          # Only from this repository's own branch: `gh pr list --head` also finds a fork's branch of the same name.
+          number="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=upcoming&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" \
+            --jq '.[0].number // empty')"
           if [[ -n "$number" ]]; then
             gh pr edit "$number" --title "$title" --body-file "$proposal/body.md" --add-assignee "$REVIEWER"
           else
