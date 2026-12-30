@@ -1,6 +1,3 @@
-> [!IMPORTANT]
-> This is an independent, preference-driven project. Built for my personal use and my needs.
-
 <div align="center">
 
 <img src="./.github/assets/readme-spacer.svg" alt="" width="97" />
