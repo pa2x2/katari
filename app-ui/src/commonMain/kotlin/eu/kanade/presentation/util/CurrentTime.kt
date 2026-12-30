@@ -16,8 +16,8 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Instant
 
 /**
@@ -56,12 +56,18 @@ private fun <T> rememberFromClock(
             while (true) {
                 val now = Clock.System.now()
                 value = read(now)
-                val passed = (now - since).inWholeMilliseconds.mod(every.inWholeMilliseconds)
-                delay(every - passed.milliseconds)
+                delay(untilNextTick(now, every, since))
             }
         }
     }
     return value
 }
+
+/**
+ * How long from [now] until a whole number of [every] lies between it and [since], which may be ahead. Counted in
+ * nanoseconds: a delay can end a fraction of a millisecond early, and rounding that away would skip the tick it was for.
+ */
+internal fun untilNextTick(now: Instant, every: Duration, since: Instant): Duration =
+    every - (now - since).inWholeNanoseconds.mod(every.inWholeNanoseconds).nanoseconds
 
 private fun Instant.localDate(): LocalDate = toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date

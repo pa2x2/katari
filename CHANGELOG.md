@@ -68,6 +68,7 @@
 - **Sync:** Covers you sync again no longer replace newer ones, or remove those whose file is missing here.
 - **Sync:** Reading or watching while *Before the first sync* waits for your answers no longer makes a second profile of the same name.
 - **Sync:** Changes made while a device's clock was ahead reach your other devices once it is right, with a server that is up to date.
+- **Sync:** The time left on a *Link a device* code no longer skips seconds as it counts down.
 - **Backups:** A backup from before a profile was joined with one of your account restores into it, instead of making a second one.
 - **Backups:** *Backups to keep* no longer deletes the newest backup when the clock was wrong before.
 - **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
