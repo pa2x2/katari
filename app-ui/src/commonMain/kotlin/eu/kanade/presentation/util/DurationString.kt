@@ -3,7 +3,9 @@ package eu.kanade.presentation.util
 import app.katari.core.platform.PlatformContext
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import kotlin.math.ceil
 import kotlin.time.Duration
+import kotlin.time.DurationUnit
 
 fun Duration.toDurationString(context: PlatformContext, fallback: String): String {
     return toComponents { days, hours, minutes, seconds, _ ->
@@ -20,8 +22,12 @@ fun Duration.toDurationString(context: PlatformContext, fallback: String): Strin
     }
 }
 
-/** A countdown's time left as minutes and seconds, such as 1:41; a time already past reads 0:00. */
+/**
+ * A countdown's time left as minutes and seconds, such as 1:41; a time already past reads 0:00. A second begun counts
+ * whole, so the count changes at the very moment [rememberCurrentTime] ticks. Rounded down, it would change just after,
+ * and a tick right on time would show the old count and the next one, a little late, skip the count between.
+ */
 fun Duration.toCountdownString(): String {
-    val left = coerceAtLeast(Duration.ZERO)
-    return "${left.inWholeMinutes}:${(left.inWholeSeconds % 60).toString().padStart(2, '0')}"
+    val seconds = ceil(coerceAtLeast(Duration.ZERO).toDouble(DurationUnit.SECONDS)).toLong()
+    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 }
