@@ -78,7 +78,11 @@ internal fun SearchFieldFrame(
                     Modifier
                 },
             )
-            .padding(start = KatariTheme.spacing.l, end = KatariTheme.spacing.xs),
+            .padding(
+                start = KatariTheme.spacing.l,
+                // The clear button brings room of its own; text would run into the round end without this
+                end = if (query.isEmpty()) KatariTheme.spacing.m else KatariTheme.spacing.xs,
+            ),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -98,9 +102,8 @@ internal fun SearchFieldFrame(
                     innerTextField()
                 }
                 if (shortcut != null && query.isEmpty()) {
-                    // The field's end is padded for the clear button, which brings its own room; the keys show only
-                    // while there is none, so they keep the room the search icon has at the start
-                    Box(Modifier.padding(end = KatariTheme.spacing.l - KatariTheme.spacing.xs)) {
+                    // With the field's own padding, the room the search icon has at the start
+                    Box(Modifier.padding(end = KatariTheme.spacing.l - KatariTheme.spacing.m)) {
                         ShortcutKeysCaps(shortcut)
                     }
                 }

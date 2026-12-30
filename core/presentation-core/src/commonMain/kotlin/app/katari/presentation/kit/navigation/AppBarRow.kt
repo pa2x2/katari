@@ -51,7 +51,7 @@ internal fun AppBarRow(
 ) {
     val colors = KatariTheme.colors
     // A field is a filled shape, so its edge lines up with the cards and covers below, which sit this far in
-    val fieldStart = KatariTheme.spacing.m - EdgePadding
+    val fieldInset = KatariTheme.spacing.m - EdgePadding
     Layout(
         content = {
             Box(Modifier.layoutId(AppBarSlot.Navigation).padding(start = EdgePadding)) {
@@ -75,7 +75,7 @@ internal fun AppBarRow(
             .pointerInput(Unit) {}
             .windowInsetsPadding(AppBarInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
             .clipToBounds(),
-        measurePolicy = remember(titleMinWidth, fieldStart) { AppBarRowMeasurePolicy(titleMinWidth, fieldStart) },
+        measurePolicy = remember(titleMinWidth, fieldInset) { AppBarRowMeasurePolicy(titleMinWidth, fieldInset) },
     )
 }
 
@@ -85,7 +85,7 @@ private enum class AppBarSlot { Navigation, Title, Actions }
 private val EdgePadding = 4.dp
 private val TitleInset = 12.dp
 
-private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp, private val fieldStart: Dp) : MeasurePolicy {
+private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp, private val fieldInset: Dp) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val width = constraints.maxWidth
         val barHeight = TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx()
@@ -93,9 +93,9 @@ private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp, private val 
         val navigation = measurables.slot(AppBarSlot.Navigation).measure(loose)
         val titleMeasurable = measurables.slot(AppBarSlot.Title)
         val actionsMeasurable = measurables.slot(AppBarSlot.Actions)
-        val inset = if (titleMinWidth > 0.dp) fieldStart else TitleInset
-        val start = maxOf(inset.roundToPx(), navigation.width)
-        val titleRoom = if (titleMinWidth > 0.dp) {
+        val isField = titleMinWidth > 0.dp
+        val start = maxOf((if (isField) fieldInset else TitleInset).roundToPx(), navigation.width)
+        val titleRoom = if (isField) {
             (titleMinWidth + EdgePadding * 2).roundToPx()
         } else {
             titleMeasurable.maxIntrinsicWidth(barHeight)
@@ -103,7 +103,9 @@ private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp, private val 
         // Everything folded is the least the actions take, ⋮ and anything that never folds, such as the avatar
         val actionsWidth = maxOf(width - start - titleRoom, actionsMeasurable.minIntrinsicWidth(barHeight))
         val actions = actionsMeasurable.measure(loose.copy(maxWidth = actionsWidth.coerceIn(0, width)))
-        val title = titleMeasurable.measure(loose.copy(maxWidth = (width - start - actions.width).coerceAtLeast(0)))
+        // Without actions, a field ends as far from the bar's edge as it starts
+        val end = if (isField) maxOf(fieldInset.roundToPx(), actions.width) else actions.width
+        val title = titleMeasurable.measure(loose.copy(maxWidth = (width - start - end).coerceAtLeast(0)))
         val height = maxOf(barHeight, title.height)
         return layout(width, height) {
             navigation.placeRelative(0, (height - navigation.height) / 2)

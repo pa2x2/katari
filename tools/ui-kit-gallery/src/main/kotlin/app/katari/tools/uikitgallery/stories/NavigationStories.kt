@@ -3,6 +3,7 @@ package app.katari.tools.uikitgallery.stories
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -116,6 +117,15 @@ internal val NavigationStories = listOf(
                 AppBarAvatarButton("Mina", {}) { Avatar(3, AvatarSize.Bar) }
             })
             SearchAppBar("Library", "frieren", {}, "Search your library", actions = { AppBarActions(SampleActions) })
+        }
+        Specimen("SearchAppBar, with little room for its placeholder, and without actions", bleeds = true) {
+            Box(Modifier.width(KatariTheme.sizes.readableWidth * 0.44f)) {
+                SearchAppBar("Browse", null, {}, "Search all sources", actions = {
+                    AppBarActions(SampleActions.take(1))
+                    AppBarAvatarButton("Mina", {}) { Avatar(3, AvatarSize.Bar) }
+                })
+            }
+            SearchAppBar("Browse", null, {}, "Search all sources")
         }
         Specimen("SearchToolbar, at rest with its action and refresh, with matches", bleeds = true) {
             SearchToolbar(null, {}, titleContent = { AppBarTitle("Extensions") }, navigateUp = {}, actions = {

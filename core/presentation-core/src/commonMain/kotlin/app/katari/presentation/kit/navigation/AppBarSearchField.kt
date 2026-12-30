@@ -3,7 +3,6 @@ package app.katari.presentation.kit.navigation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -120,7 +119,6 @@ internal fun AppBarSearchField(
                     focusRequester.requestFocus()
                 },
                 focused = focused,
-                modifier = Modifier.padding(end = KatariTheme.spacing.s),
                 counter = matchCounter,
                 shortcut = shortcutKeys,
                 innerTextField = innerTextField,
