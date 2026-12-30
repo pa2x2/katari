@@ -1,5 +1,6 @@
 package app.katari.desktop.security.signin
 
+import app.katari.desktop.application.LauncherContract
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.FileDescriptor
@@ -16,13 +17,12 @@ import kotlin.system.exitProcess
  * app stops listening.
  */
 internal object SignInCheckProcess {
-    private const val PREFIX = "--sign-in-check="
-
-    fun argument(configuration: String): String = PREFIX + configuration
+    fun argument(configuration: String): String = LauncherContract.SIGN_IN_CHECK_ARGUMENT_PREFIX + configuration
 
     /** The [SystemSignInCheck.configuration] [arguments] start a sign-in check with, or null for any other start. */
     fun configurationIn(arguments: Array<String>): String? =
-        arguments.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)
+        arguments.firstOrNull { it.startsWith(LauncherContract.SIGN_IN_CHECK_ARGUMENT_PREFIX) }
+            ?.removePrefix(LauncherContract.SIGN_IN_CHECK_ARGUMENT_PREFIX)
 
     fun run(check: SystemSignInCheck, configuration: String): Nothing {
         // Standard output carries the protocol, so whatever else prints goes to the error stream

@@ -235,8 +235,7 @@ exit 1
 
 /**
  * What the pipeline's own session sets that would lead the app to the machine's desktop: its Wayland display and
- * session bus, and the variables by which a desktop or an AppImage the pipeline runs in names itself. AppRun takes an
- * inherited APPDIR as the folder it was mounted from.
+ * session bus, and the variables by which a desktop or an AppImage the pipeline runs in names itself.
  */
 const NOT_INHERITED = [
   "WAYLAND_DISPLAY",
