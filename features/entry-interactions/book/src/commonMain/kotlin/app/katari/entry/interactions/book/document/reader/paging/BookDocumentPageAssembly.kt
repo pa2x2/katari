@@ -1,12 +1,13 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentTableCaptionSide
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * Packs measured fragments into pages, preserving source line boundaries and explicit transitions. A block
- * [takesOwnPage] holds for gets a scrollable page to itself and is not measured.
+ * [takesOwnPage] holds for gets a scrollable page to itself, shared only with a table's caption, and is not measured.
  */
 internal fun assembleBookDocumentPages(
     items: List<BookDocumentViewerItem<EntryChapter>>,
@@ -18,6 +19,7 @@ internal fun assembleBookDocumentPages(
     val fragments = mutableListOf<BookDocumentPageFragment>()
     var used = 0
     var sectionKey: String? = null
+    var captionFollows = false
     fun flush() {
         if (fragments.isNotEmpty()) {
             fragments[fragments.lastIndex] = fragments.last().copy(lastOnPage = true)
@@ -36,13 +38,29 @@ internal fun assembleBookDocumentPages(
             val fragment = BookDocumentPageFragment(item, firstOnPage = true, lastOnPage = true)
             pages += BookDocumentPage(listOf(fragment), scrollable = true)
         } else if (item is BookDocumentViewerItem.Block) {
+            if (captionFollows) {
+                captionFollows = false
+                val table = pages.removeAt(pages.lastIndex).fragments
+                pages += BookDocumentPage(
+                    table.map { it.copy(lastOnPage = false) } + BookDocumentPageFragment(item, lastOnPage = true),
+                    scrollable = true,
+                )
+                return@forEach
+            }
             if (takesOwnPage(item)) {
+                val captionSide = (item.content.content as? BookDocumentBlockContent.Table)?.caption
+                val caption = fragments.lastOrNull()
+                    ?.takeIf { captionSide == BookDocumentTableCaptionSide.ABOVE && it.start == 0 }
+                if (caption != null) fragments.removeAt(fragments.lastIndex)
                 flush()
-                pages +=
-                    BookDocumentPage(
-                        listOf(BookDocumentPageFragment(item, firstOnPage = true, lastOnPage = true)),
-                        scrollable = true,
-                    )
+                pages += BookDocumentPage(
+                    listOfNotNull(
+                        caption?.copy(firstOnPage = true),
+                        BookDocumentPageFragment(item, firstOnPage = caption == null, lastOnPage = true),
+                    ),
+                    scrollable = true,
+                )
+                captionFollows = captionSide == BookDocumentTableCaptionSide.BELOW
                 return@forEach
             }
             var start = 0

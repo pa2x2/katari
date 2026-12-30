@@ -6,7 +6,7 @@ import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
-class HtmlProseQuoteParserTest {
+class HtmlProseQuoteTest {
     @Test
     fun `quoted contents retain independent paragraphs and link destinations`() {
         // Gutenberg Moby Dick uses blockquote div p for its 135 chapter links.

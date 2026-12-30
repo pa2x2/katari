@@ -47,9 +47,7 @@ internal fun BookDocumentPictureViewer(
     val decoding = LocalBookDocumentResourceDecoding.current
     val windowSize = currentWindowLayout().size
     val density = LocalDensity.current
-    val maxSidePx = with(density) {
-        maxOf(windowSize.width, windowSize.height).roundToPx() * ZOOM_DETAIL
-    }.coerceAtMost(MAX_DECODED_SIDE_PX)
+    val maxSidePx = with(density) { maxOf(windowSize.width, windowSize.height).roundToPx() * ZOOM_DETAIL }
     val loaded by produceState<Pair<BookPublicationResource, ProseImage>?>(null, resourceId, resourceLoader) {
         value = resourceLoader.load(
             resourceId = resourceId,
@@ -88,7 +86,5 @@ internal fun BookDocumentPictureViewer(
     )
 }
 
-// The viewer decodes up to this many times the screen's longer side, so a zoomed picture stays sharp, but no larger
-// than the texture size every GPU draws.
+// The viewer decodes for this many times the screen's longer side, so a zoomed picture stays sharp.
 private const val ZOOM_DETAIL = 2
-private const val MAX_DECODED_SIDE_PX = 4096

@@ -14,7 +14,7 @@ internal fun HtmlProseBlockParser.addDisclosureBlock(
     destination: MutableList<HtmlProseParsedBlock>,
 ): Boolean {
     val summaryElement = element.children().firstOrNull { it.normalName() == "summary" }
-    val summary = summaryElement?.let { parseInline(it.childNodes()) }
+    val summary = summaryElement?.let { parseInline(listOf(it), element, style) }
         ?.takeIf { it.text.isNotBlank() }
         ?: HtmlProseInlineFragment("Details", emptyList(), emptyList(), emptyMap())
     val nested = collectNested(

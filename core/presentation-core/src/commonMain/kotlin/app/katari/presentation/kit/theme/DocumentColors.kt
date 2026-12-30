@@ -33,11 +33,18 @@ fun ReadingPalette.documentTextColor(argb: Long, surface: Color = Color.Unspecif
     readable(onSurface(argb, surface), surface, MINIMUM_TEXT_CONTRAST)
 
 /**
- * The colour of text the document leaves uncoloured, [inherited] from around it, kept readable on [surface]: the
- * reader's text colour can vanish on a background the document paints.
+ * The colour of text the document leaves uncoloured, [inherited] from around it, on [surface]. The reader's text colour
+ * can vanish on a background the document paints; text there takes the palette's other colour, as body copy has to stand
+ * out more than a coloured word.
  */
 fun ReadingPalette.documentInheritedTextColor(inherited: Color, surface: Color): Color =
-    if (surface.isSpecified) readable(inherited, surface, MINIMUM_TEXT_CONTRAST) else inherited
+    if (surface.isSpecified &&
+        inherited.contrastWith(surface) < MINIMUM_BODY_CONTRAST
+    ) {
+        contrasting(surface)
+    } else {
+        inherited
+    }
 
 /**
  * A shadow colour of the document, given as ARGB, on [surface]. On the page, a dark shadow keeps its colour, since it
@@ -54,7 +61,7 @@ private fun ReadingPalette.onSurface(argb: Long, surface: Color): Color =
 
 private fun ReadingPalette.readable(drawn: Color, surface: Color, minimum: Float): Color {
     val backdrop = surface.takeOrElse { background }
-    val target = if (foreground.contrastWith(backdrop) >= background.contrastWith(backdrop)) foreground else background
+    val target = contrasting(backdrop)
     var color = drawn
     var step = 0
     while (color.compositeOver(backdrop).contrastWith(backdrop) < minimum && step < CONTRAST_STEPS) {
@@ -63,6 +70,10 @@ private fun ReadingPalette.readable(drawn: Color, surface: Color, minimum: Float
     }
     return color
 }
+
+/** The page's own colour, of its text or its background, that stands out more from [surface]. */
+private fun ReadingPalette.contrasting(surface: Color): Color =
+    if (foreground.contrastWith(surface) >= background.contrastWith(surface)) foreground else background
 
 private fun ReadingPalette.fit(color: Color): Color {
     val lab = color.convert(ColorSpaces.Oklab)
@@ -80,6 +91,9 @@ private fun ReadingPalette.fit(color: Color): Color {
 
 /** WCAG's minimum contrast for large text; coloured book text is mostly emphasis, not body copy. */
 private const val MINIMUM_TEXT_CONTRAST = 3f
+
+/** WCAG's minimum contrast for text of an ordinary size. */
+private const val MINIMUM_BODY_CONTRAST = 4.5f
 
 /** WCAG's minimum contrast for graphical objects such as borders. */
 private const val MINIMUM_LINE_CONTRAST = 3f

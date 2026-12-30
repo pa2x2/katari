@@ -2,6 +2,9 @@ package app.katari.entry.interactions.book.document.model
 
 import kotlinx.serialization.Serializable
 
+@Serializable
+internal enum class BookDocumentTableCaptionSide { ABOVE, BELOW }
+
 /**
  * One semantic table row.
  *
@@ -24,6 +27,9 @@ internal data class BookDocumentTableRow(
  * @property scope optional accessibility header scope.
  * @property columnSpan bounded column span.
  * @property rowSpan bounded row span.
+ * @property style the look of the cell's text; its spacing isn't used.
+ * @property verticalAlignment where the text stands in a row taller than it.
+ * @property box background, borders, padding and width of the cell; the width is a wish its column may not grant.
  */
 @Serializable
 internal data class BookDocumentTableCell(
@@ -32,6 +38,9 @@ internal data class BookDocumentTableCell(
     val scope: BookDocumentTableCellScope?,
     val columnSpan: Int,
     val rowSpan: Int,
+    val style: BookDocumentStyle = BookDocumentStyle(),
+    val verticalAlignment: BookDocumentItemAlignment = BookDocumentItemAlignment.CENTER,
+    val box: BookDocumentBoxStyle = BookDocumentBoxStyle(),
 ) {
     init {
         require(columnSpan in 1..MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN) {
@@ -133,7 +142,7 @@ private fun BooleanArray.firstAvailableRange(width: Int): Int? {
 }
 
 /** Maximum supported table width and individual cell span. */
-internal const val MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN = 24
+internal const val MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN = 200
 
 /** Accessibility scope of a semantic table header. */
 @Serializable

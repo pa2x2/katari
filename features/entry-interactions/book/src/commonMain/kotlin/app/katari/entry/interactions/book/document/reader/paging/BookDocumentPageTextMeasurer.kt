@@ -4,17 +4,15 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
-import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthPx
 import app.katari.entry.interactions.book.document.reader.box.boxedVerticalPx
 import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
+import app.katari.entry.interactions.book.document.reader.box.placement
 import app.katari.entry.interactions.book.document.reader.floats.floatContentWidthPx
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
-import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.Dispatchers
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -56,32 +54,24 @@ internal class BookDocumentPageTextMeasurer(
         val textScale = typography.textScale
         val emDp = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale
         val blockIndex = item.section.viewerBlockIndex(item.content.id)
-        val slices = if (publisherStyles) {
-            item.section.boxIndex.slices(
-                blockIndex = blockIndex,
-                startsBlock = fragment.start == 0,
-                endsBlock = fragment.end == item.content.logicalLength,
-            )
-        } else {
-            emptyList()
-        }
+        val (slices, spacing) = typography.placement(
+            boxes = item.section.boxIndex,
+            index = blockIndex,
+            styled = publisherStyles,
+            startsBlock = fragment.start == 0,
+            endsBlock = fragment.end == item.content.logicalLength,
+            cutAbove = fragment.firstOnPage,
+            cutBelow = fragment.lastOnPage,
+        )
         val fonts = sectionFonts[item.section.key].orEmpty()
         return with(density) {
-            val quotePadding = if (block.role.kind ==
-                BookDocumentBlockKind.QUOTE
-            ) {
-                KatariTheme.spacing.m.roundToPx()
-            } else {
-                0
-            }
             val rowWidth = measuredWidth - typography.blockInset.roundToPx() * 2
             val float = block.style.flow.float
-            val boxedWidth = if (float != null) {
+            val width = if (float != null) {
                 floatContentWidthPx(float, slices, item.section.boxIndex.ownBoxCount(blockIndex), rowWidth, emDp)
             } else {
                 boxedContentWidthPx(slices, rowWidth, emDp)
             }
-            val width = (boxedWidth - quotePadding).coerceAtLeast(0)
             val measured = textMeasurer.measureBookDocumentText(
                 block,
                 text,
@@ -92,12 +82,6 @@ internal class BookDocumentPageTextMeasurer(
                 hangingRoom = (slices.hangingRoomEm(block) * emDp).dp.toSp(),
             )
             val layout = measured.layout
-            val spacing = typography.blockSpacing(
-                block = item.content,
-                previous = item.section.document.blocks.getOrNull(blockIndex - 1),
-                cutAbove = fragment.firstOnPage || fragment.start > 0,
-                cutBelow = fragment.lastOnPage || fragment.end < item.content.logicalLength,
-            )
             val height = layout.size.height + boxedVerticalPx(slices, emDp) +
                 spacing.top(textScale).roundToPx() + spacing.bottom(textScale).roundToPx()
             val skipped = block.logicalStart - item.content.logicalStart - fragment.start

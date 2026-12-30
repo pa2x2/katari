@@ -11,12 +11,13 @@ internal object HtmlProseChapterContract {
     const val MAX_CANONICAL_UTF16 = 2_000_000
     const val MAX_DOM_NODES = 100_000
     const val MAX_BLOCKS = 20_000
-    const val MAX_DOM_DEPTH = 32
-    const val MAX_LIST_DEPTH = 8
+
+    // Past these the chapter still opens: deeper elements are flattened, and later rules and declarations ignored.
+    const val MAX_DOM_DEPTH = 128
     const val MAX_BOX_DEPTH = 16
-    const val MAX_CSS_RULES = 256
-    const val MAX_CSS_DECLARATIONS_PER_RULE = 64
-    const val MAX_TABLE_COLUMNS = 24
+    const val MAX_NESTED_CONTENTS = 8
+    const val MAX_CSS_RULES = 10_000
+    const val MAX_CSS_DECLARATIONS_PER_RULE = 512
 
     val descriptor = BookContentDescriptor(
         format = FORMAT,

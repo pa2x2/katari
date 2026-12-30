@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-class HtmlProseTextAndImageParserTest {
+class HtmlProseTextAndPictureParserTest {
     @Test
     fun `illustrated chapter headings preserve image text and leading navigation anchors`() {
         val document = HtmlProseDocumentParser().parse(

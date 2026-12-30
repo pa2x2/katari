@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.document.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -50,57 +51,18 @@ internal data class BookDocumentRichText(
 }
 
 /**
- * One flattened semantic list item.
- *
- * @property content rich item text mapped into the owning list block.
- * @property depth zero-based nested-list depth.
- * @property marker explicit rendered marker metadata.
- */
-@Serializable
-internal data class BookDocumentListItem(
-    val content: BookDocumentRichText,
-    val depth: Int,
-    val marker: String?,
-) {
-    init {
-        require(content.text.isNotBlank()) { "document list item text must not be blank" }
-        require(depth in 0..MAX_LIST_DEPTH) {
-            "document list item depth is outside the supported range"
-        }
-        require(marker == null || marker.isNotBlank()) { "document list marker must not be blank" }
-    }
-
-    /** Exact item text without its marker. */
-    val text: String
-        get() = content.text
-}
-
-/** Supported semantic list marker styles. */
-@Serializable
-internal enum class BookDocumentListMarkerStyle {
-    DECIMAL,
-    LOWER_ALPHA,
-    UPPER_ALPHA,
-    LOWER_ROMAN,
-    UPPER_ROMAN,
-    BULLET,
-}
-
-/**
  * Validated image reference and its canonical alternative text.
  *
  * @property resourceId publication-scoped image resource identity.
  * @property alternativeText optional alternative text mapped into the owning figure block.
  * @property decorative whether the image is explicitly presentation-only and must stay silent.
- * @property width optional validated intrinsic width in pixels.
- * @property height optional validated intrinsic height in pixels.
+ * @property size the size the book gives the image; without one it is as large as its pixels.
  */
 @Serializable
 internal data class BookDocumentImage(
     val resourceId: String,
     val alternativeText: BookDocumentRichText?,
-    val width: Int?,
-    val height: Int?,
+    val size: BookDocumentImageSize = BookDocumentImageSize(),
     val decorative: Boolean = false,
 ) {
     init {
@@ -111,14 +73,56 @@ internal data class BookDocumentImage(
         require(alternativeText == null || alternativeText.text.isNotBlank()) {
             "document image alternative text must not be blank"
         }
-        require(width == null || width in 1..MAX_INTRINSIC_DIMENSION) {
-            "document image width is outside the supported range"
+    }
+}
+
+/**
+ * The size a book gives an image. A side left out follows the image's own proportions.
+ *
+ * @property maxWidth largest width, which shrinks the image with its proportions.
+ * @property maxHeight the same for the height.
+ */
+@Serializable
+internal data class BookDocumentImageSize(
+    val width: BookDocumentImageLength? = null,
+    val height: BookDocumentImageLength? = null,
+    val maxWidth: BookDocumentImageLength? = null,
+    val maxHeight: BookDocumentImageLength? = null,
+)
+
+/** One side of a [BookDocumentImageSize]. */
+@Serializable
+internal sealed interface BookDocumentImageLength {
+    /** Fixed, in density-independent pixels. */
+    @Serializable
+    @SerialName("dp")
+    data class Dp(val value: Float) : BookDocumentImageLength {
+        init {
+            require(value in MIN_IMAGE_DP..MAX_IMAGE_DP) { "document image size is outside the supported range" }
         }
-        require(height == null || height in 1..MAX_INTRINSIC_DIMENSION) {
-            "document image height is outside the supported range"
+    }
+
+    /** Growing with the reader's text, in em of its base text size. */
+    @Serializable
+    @SerialName("em")
+    data class Em(val value: Float) : BookDocumentImageLength {
+        init {
+            require(value in MIN_IMAGE_EM..MAX_IMAGE_EM) { "document image size is outside the supported range" }
+        }
+    }
+
+    /** A share of the room the image sits in. */
+    @Serializable
+    @SerialName("fraction")
+    data class Fraction(val value: Float) : BookDocumentImageLength {
+        init {
+            require(value in MIN_IMAGE_FRACTION..1f) { "document image fraction is outside the supported range" }
         }
     }
 }
 
-private const val MAX_LIST_DEPTH = 8
-private const val MAX_INTRINSIC_DIMENSION = 32_768
+internal const val MIN_IMAGE_DP = 1f
+internal const val MAX_IMAGE_DP = 32_768f
+internal const val MIN_IMAGE_EM = 0.1f
+internal const val MAX_IMAGE_EM = 200f
+internal const val MIN_IMAGE_FRACTION = 0.01f

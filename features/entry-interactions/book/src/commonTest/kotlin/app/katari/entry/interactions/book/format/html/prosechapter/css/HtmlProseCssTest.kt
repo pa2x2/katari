@@ -49,7 +49,7 @@ class HtmlProseCssTest {
         val title = style("p.title")
         assertEquals("#ffa970", title["color"])
         assertEquals(listOf("italic", "bold", "1.2em", "1.5", "\"Oswald\", serif"), FONT.map { title[it] })
-        assertEquals(listOf("0", "auto", "0", "auto"), SIDES.map { title["margin-$it"] })
+        assertEquals(listOf("0px", "auto", "0px", "auto"), SIDES.map { title["margin-$it"] })
 
         val second = style("div > p:nth-child(2)")
         assertEquals("hsl(0 0% 100%)", second["color"])

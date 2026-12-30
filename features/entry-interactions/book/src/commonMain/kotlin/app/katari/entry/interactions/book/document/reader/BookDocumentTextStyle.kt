@@ -12,24 +12,14 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
-import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenOffsets
 import app.katari.presentation.kit.content.documentTextStyle
 import kotlin.math.roundToInt
 
 /** Shared typography for selectable text and table geometry measurement. */
-internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, baseFontSizeSp: Float): TextUnit {
-    val headingScale = when (block.role.takeIf { it.kind == BookDocumentBlockKind.HEADING }?.level) {
-        1 -> 1.5f
-        2 -> 1.4f
-        3 -> 1.3f
-        4 -> 1.2f
-        5 -> 1.1f
-        else -> 1f
-    }
-    return (baseFontSizeSp * textScale * block.style.fontSizeScale * headingScale).sp
-}
+internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, baseFontSizeSp: Float): TextUnit =
+    (baseFontSizeSp * textScale * block.style.fontSizeScale).sp
 
 /**
  * [continuesParagraph] says [block] goes on from another page or from beside a float, so its first line is not indented.
@@ -57,11 +47,7 @@ internal fun bookDocumentTextStyle(
         } else {
             (fontSize.value * typography.firstLineIndentEm(block)).coerceAtLeast(-hangingRoom.value).sp
         },
-        weight = if (block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING) {
-            maxOf(BOLD_WEIGHT, typography.textWeight.weight)
-        } else {
-            typography.textWeight.weight
-        },
+        weight = typography.fontWeight(block.style.bold),
         fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
         textAlign = when (alignment) {
             BookDocumentAlignment.CENTER -> TextAlign.Center
@@ -94,6 +80,10 @@ internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String 
 /** Where words of [text], [block]'s, get soft hyphens for the layout to break them at; see [softHyphenOffsets]. */
 internal fun BookDocumentTypography.softHyphens(block: BookDocumentBlock, text: String): IntArray =
     if (hyphenates(block)) softHyphenOffsets(text, block.style.languageTag) else IntArray(0)
+
+/** The CSS font weight of text the book has in bold or not: the reader's text weight, and at least bold for bold. */
+internal fun BookDocumentTypography.fontWeight(bold: Boolean): Int =
+    if (bold) maxOf(BOLD_WEIGHT, textWeight.weight) else textWeight.weight
 
 internal const val SIX_PER_EM_SPACE = "\u2006"
 

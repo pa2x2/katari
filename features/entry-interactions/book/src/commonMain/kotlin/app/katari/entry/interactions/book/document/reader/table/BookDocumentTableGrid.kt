@@ -53,7 +53,7 @@ internal fun BookDocumentTableGrid(
         val placeables = measurables.mapIndexed { position, measurable ->
             val index = indices[position]
             val bounds = geometry.cells[index]
-            index to measurable.measure(Constraints.fixedWidth(bounds.width))
+            index to measurable.measure(Constraints.fixed(bounds.width, bounds.height))
         }
         layout(constraints.constrainWidth(geometry.width), constraints.constrainHeight(geometry.height)) {
             placeables.forEach { (index, placeable) ->

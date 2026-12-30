@@ -6,21 +6,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
-import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.fontResourceIds
 import app.katari.entry.interactions.book.document.resource.BookDocumentFontCache
-/** Loads authored families through the same protected resource boundary as figures. */
+
+/** Loads the families [block]'s own text is set in, through the same protected resource boundary as figures. */
 @Composable
-internal fun rememberBookDocumentFonts(
-    blockFamily: BookDocumentFontFamily?,
-    inlineStyles: List<BookDocumentInlineStyleRange>,
-): Map<String, FontFamily> {
-    val resources = remember(blockFamily, inlineStyles) {
-        (listOf(blockFamily) + inlineStyles.map { it.style.fontFamily })
-            .filterIsInstance<BookDocumentFontFamily.Resource>().map { it.resourceId }.toSet()
-    }
-    return rememberBookDocumentFontResources(resources)
-}
+internal fun rememberBookDocumentFonts(block: BookDocumentBlock): Map<String, FontFamily> =
+    rememberBookDocumentFontResources(remember(block) { block.fontResourceIds() })
 
 @Composable
 internal fun rememberBookDocumentFontResources(resources: Set<String>): Map<String, FontFamily> {

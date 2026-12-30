@@ -1,17 +1,13 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.css
 
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 
 /** One declaration as written; custom properties (`--name`) keep their case and raw value. */
 internal class CssDeclaration(val property: String, val value: String, val important: Boolean)
 
 internal object CssDeclarations {
     fun parse(block: String): List<CssDeclaration> {
-        val pieces = block.splitTopLevel(';')
-        if (pieces.size > HtmlProseChapterContract.MAX_CSS_DECLARATIONS_PER_RULE) {
-            throw HtmlProseLimitExceededException("A CSS rule contains too many declarations")
-        }
+        val pieces = block.splitTopLevel(';').take(HtmlProseChapterContract.MAX_CSS_DECLARATIONS_PER_RULE)
         return pieces.mapNotNull { piece ->
             val separator = piece.indexOf(':')
             if (separator <= 0) return@mapNotNull null

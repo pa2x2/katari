@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.css
 
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.util.IdentityHashMap
@@ -9,68 +8,93 @@ import java.util.IdentityHashMap
 internal const val DOCUMENT_STYLE_ATTRIBUTE_PREFIX = "data-katari-style-"
 
 /**
- * The cascade over a chapter's style sheets: which declarations win on each element, by `!important`, origin
- * (style sheet or `style` attribute), specificity and order, with custom properties inherited and `var()`
- * resolved. Each element gets its winning longhands as [DOCUMENT_STYLE_ATTRIBUTE_PREFIX] attributes, which the
- * document parser reads; inheritance of ordinary properties is the parser's job.
+ * The cascade over a chapter's style sheets: which declarations win on each element, by `!important`, origin (browser,
+ * presentational attribute, style sheet or `style` attribute), specificity and order, with custom properties inherited
+ * and `var()` resolved. Each element gets its winning longhands, computed as [computed] describes, as
+ * [DOCUMENT_STYLE_ATTRIBUTE_PREFIX] attributes, which the document parser reads; inheritance of ordinary properties is
+ * the parser's job.
  *
  * Styles are computed parents first and kept for the cascade's lifetime, so one instance serves one document.
  */
 internal class HtmlProseCss private constructor(
-    private val rulesById: Map<String, List<Rule>>,
-    private val rulesByClass: Map<String, List<Rule>>,
-    private val rulesByTag: Map<String, List<Rule>>,
-    private val universalRules: List<Rule>,
+    private val rules: CssRules,
+    private val viewport: CssViewport,
 ) {
-    private val computed = IdentityHashMap<Element, ElementStyle>()
+    private val styles = IdentityHashMap<Element, ElementStyle>()
+    private var rootFontSizeEm = 1f
 
-    fun applyTo(element: Element) {
-        style(element).longhands.forEach { (property, value) ->
-            element.attr("$DOCUMENT_STYLE_ATTRIBUTE_PREFIX$property", value)
-        }
+    fun applyTo(element: Element) = element.setStyle(style(element).longhands)
+
+    /** Gives [target], which stands for the [pseudo] part of [element], the styles of that part; false without any. */
+    fun applyTo(target: Element, element: Element, pseudo: CssPseudoElement): Boolean {
+        val browser = BROWSER_RULES.matching(element, pseudo)
+        val book = rules.matching(element, pseudo)
+        if (browser.isEmpty() && book.isEmpty()) return false
+        target.setStyle(cascade(style(element), browser, book).longhands)
+        return true
+    }
+
+    /** Whether any rule styles the [pseudo] part of some element. */
+    fun styles(pseudo: CssPseudoElement): Boolean = BROWSER_RULES.style(pseudo) || rules.style(pseudo)
+
+    private fun Element.setStyle(longhands: Map<String, String>) = longhands.forEach { (property, value) ->
+        attr("$DOCUMENT_STYLE_ATTRIBUTE_PREFIX$property", value)
     }
 
     // Ancestors outside the visited subtree, such as <html> for :root variables, are computed on the way.
-    private fun style(element: Element): ElementStyle = computed[element] ?: compute(element)
-
-    private fun compute(element: Element): ElementStyle {
+    private fun style(element: Element): ElementStyle = styles[element] ?: run {
         val parent = element.parent()?.takeUnless { it is Document }?.let(::style)
-        val candidates = buildList {
-            element.id().takeIf(String::isNotEmpty)?.let { addAll(rulesById[it].orEmpty()) }
-            element.classNames().forEach { addAll(rulesByClass[it].orEmpty()) }
-            addAll(rulesByTag[element.normalName()].orEmpty())
-            addAll(universalRules)
-        }.distinct().filter { it.selector.matches(element) }
-
         val inline = element.attr("style").takeIf(String::isNotBlank)?.let(CssDeclarations::parse).orEmpty()
-        val ordered = buildList {
-            candidates.sortedWith(compareBy(Rule::specificity, Rule::order)).forEach { rule ->
-                rule.declarations.forEach { add(Cascaded(it, important = it.important)) }
-            }
-            inline.forEach { add(Cascaded(it, important = it.important)) }
-        }.sortedBy { if (it.important) 1 else 0 } // stable: keeps origin, specificity and order within each level
-
-        val custom = LinkedHashMap(parent?.custom.orEmpty())
-        ordered.filter { it.declaration.property.startsWith("--") }.forEach { cascaded ->
-            custom[cascaded.declaration.property] = cascaded.declaration.value
+        val browser = BROWSER_RULES.matching(element) + element.presentationalHints()
+        cascade(parent, browser, rules.matching(element) + inline).also { style ->
+            if (parent == null) rootFontSizeEm = style.fontSizeEm
+            styles[element] = style
         }
-        custom.replaceAll { _, value -> resolveVariables(value, custom, depth = 0) ?: "" }
+    }
+
+    /** [browser] and [book] come in the order they override one another. */
+    private fun cascade(
+        parent: ElementStyle?,
+        browser: List<CssDeclaration>,
+        book: List<CssDeclaration>,
+    ): ElementStyle {
+        val ordered = book.sortedBy { if (it.important) 1 else 0 } // stable: keeps the order within each level
+        val ownCustom = ordered.filter { it.property.startsWith("--") }
+        val custom = if (ownCustom.isEmpty()) {
+            parent?.custom.orEmpty()
+        } else {
+            LinkedHashMap(parent?.custom.orEmpty()).apply {
+                ownCustom.forEach { put(it.property, it.value) }
+                replaceAll { _, value -> resolveVariables(value, this, depth = 0) ?: "" }
+            }
+        }
 
         val longhands = LinkedHashMap<String, String>()
-        ordered.forEach { cascaded ->
-            val property = cascaded.declaration.property
-            if (property.startsWith("--")) return@forEach
-            val value = resolveVariables(cascaded.declaration.value, custom, depth = 0) ?: return@forEach
-            CssShorthands.expand(property, value).forEach { (longhand, longhandValue) ->
-                when (longhandValue.trim().lowercase()) {
-                    "inherit" -> parent?.longhands?.get(longhand)?.let { longhands[longhand] = it }
-                        ?: longhands.remove(longhand)
-                    "initial", "unset", "revert", "revert-layer" -> longhands.remove(longhand)
-                    else -> longhands[longhand] = longhandValue
+        var browserLonghands = emptyMap<String, String>()
+        fun declare(declaration: CssDeclaration) {
+            if (declaration.property.startsWith("--")) return
+            val value = resolveVariables(declaration.value, custom, depth = 0) ?: return
+            CssShorthands.expand(declaration.property, value).forEach { (longhand, longhandValue) ->
+                val replacement = when (longhandValue.trim().lowercase()) {
+                    "inherit" -> parent?.longhands?.get(longhand)
+                    "revert", "revert-layer" -> browserLonghands[longhand]
+                    "initial", "unset" -> null
+                    else -> if (isValidCssValue(longhand, longhandValue)) longhandValue else return@forEach
                 }
+                if (replacement != null) longhands[longhand] = replacement else longhands.remove(longhand)
             }
         }
-        return ElementStyle(custom, longhands).also { computed[element] = it }
+        browser.forEach(::declare)
+        browserLonghands = longhands.toMap()
+        ordered.forEach(::declare)
+
+        val parentFontSizeEm = parent?.fontSizeEm ?: 1f
+        val fontSizeEm = longhands["font-size"]
+            ?.let { fontSizeEm(it, parentFontSizeEm, rootFontSizeEm, viewport) }
+            ?: parentFontSizeEm
+        // Nothing is measured against text without a size, which only hides the text itself
+        val basis = CssLengthBasis(viewport, fontSizeEm.takeIf { it > 0f } ?: 1f, rootFontSizeEm)
+        return ElementStyle(custom, longhands.computed(basis), fontSizeEm)
     }
 
     // A var() that can't resolve makes the whole declaration invalid, as if it weren't there.
@@ -108,61 +132,27 @@ internal class HtmlProseCss private constructor(
         return output.toString()
     }
 
-    private class Rule(val selector: CssSelector, val declarations: List<CssDeclaration>, val order: Int) {
-        val specificity: CssSpecificity get() = selector.specificity
-    }
-
-    private class Cascaded(val declaration: CssDeclaration, val important: Boolean)
-
-    private class ElementStyle(val custom: Map<String, String>, val longhands: Map<String, String>)
+    private class ElementStyle(
+        val custom: Map<String, String>,
+        val longhands: Map<String, String>,
+        val fontSizeEm: Float,
+    )
 
     companion object {
         /**
          * Parses [bookStyleSheets] and then the document's [styleSheets], so the document wins ties. Each group has
-         * its own rule budget, so a book-wide sheet can't push a chapter's own styles over the limit.
+         * its own rule budget, so a book-wide sheet can't use up the room of a chapter's own styles.
          */
         fun parse(
             styleSheets: List<String>,
             viewport: CssViewport,
             bookStyleSheets: List<String> = emptyList(),
-        ): HtmlProseCss {
-            val rules = mutableListOf<Rule>()
-            fun addRules(sheets: List<String>, limitMessage: String) {
-                var count = 0
-                sheets.forEach { css ->
-                    CssStyleSheetParser.parse(css).forEach { parsed ->
-                        if (parsed.media.isNotEmpty() && parsed.media.none { it.matches(viewport) }) return@forEach
-                        val declarations = CssDeclarations.parse(parsed.declarations)
-                        if (declarations.isEmpty()) return@forEach
-                        parsed.selectors.splitTopLevel(',').forEach { raw ->
-                            val selector = CssSelector.parse(raw) ?: return@forEach
-                            if (count++ >= HtmlProseChapterContract.MAX_CSS_RULES) {
-                                throw HtmlProseLimitExceededException(limitMessage)
-                            }
-                            rules += Rule(selector, declarations, rules.size)
-                        }
-                    }
-                }
-            }
-            addRules(bookStyleSheets, "The book's style sheet contains too many supported CSS rules")
-            addRules(styleSheets, "HTML contains too many supported CSS rules")
-            val byId = mutableMapOf<String, MutableList<Rule>>()
-            val byClass = mutableMapOf<String, MutableList<Rule>>()
-            val byTag = mutableMapOf<String, MutableList<Rule>>()
-            val universal = mutableListOf<Rule>()
-            rules.forEach { rule ->
-                val subject = rule.selector.subject
-                when {
-                    subject.id != null -> byId.getOrPut(subject.id) { mutableListOf() } += rule
-                    subject.classes.isNotEmpty() -> byClass.getOrPut(subject.classes.first()) { mutableListOf() } +=
-                        rule
-                    subject.tag != null -> byTag.getOrPut(subject.tag) { mutableListOf() } += rule
-                    else -> universal += rule
-                }
-            }
-            return HtmlProseCss(byId, byClass, byTag, universal)
-        }
+        ) = HtmlProseCss(CssRules.parse(listOf(bookStyleSheets, styleSheets), viewport), viewport)
 
         private const val MAX_VARIABLE_DEPTH = 16
     }
+}
+
+private val BROWSER_RULES by lazy {
+    CssRules.parse(listOf(listOf(BROWSER_STYLES)), CssViewport(widthPx = 0f, heightPx = 0f))
 }

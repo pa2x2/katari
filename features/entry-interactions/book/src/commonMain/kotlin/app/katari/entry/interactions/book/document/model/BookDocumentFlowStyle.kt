@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
  * Domain-neutral flow and language hints layered onto a semantic document block.
  *
  * @property float whether text after the block wraps around it.
+ * @property listMarker bullet or number drawn beside the block's first line, in the room its list's box keeps at that
+ * side, as the first block of a list item has.
  * @property clearsFloats whether the block starts below every float before it, as CSS `clear`.
  */
 @Serializable
@@ -16,6 +18,7 @@ internal data class BookDocumentFlowStyle(
     val firstLineIndentEm: Float = 0f,
     val direction: BookDocumentTextDirection? = null,
     val languageTag: String? = null,
+    val listMarker: String? = null,
     val float: BookDocumentFloat? = null,
     val clearsFloats: Boolean = false,
 ) {
@@ -29,14 +32,15 @@ internal data class BookDocumentFlowStyle(
         require(firstLineIndentEm in -MAX_INDENT_EM..MAX_INDENT_EM) {
             "document first-line indentation is outside the supported range"
         }
+        require(listMarker == null || listMarker.isNotBlank()) { "document list marker must not be blank" }
         require(languageTag == null || languageTag.isNotBlank()) {
             "document language tag must not be blank"
         }
     }
 }
 
-private const val MAX_SPACING_EM = 8f
+internal const val MAX_SPACING_EM = 8f
 private const val MAX_INDENT_EM = 8f
 private const val MIN_LINE_HEIGHT_SCALE = 0.8f
 private const val MAX_LINE_HEIGHT_SCALE = 3f
-private const val DEFAULT_LINE_HEIGHT_SCALE = 1.25f
+internal const val DEFAULT_LINE_HEIGHT_SCALE = 1.25f

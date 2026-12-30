@@ -9,16 +9,15 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
-import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentContent
 import app.katari.entry.interactions.book.document.model.BookDocumentFloat
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentBlockRenderer
-import app.katari.entry.interactions.book.document.reader.BookDocumentBlockSpacing
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
-import app.katari.entry.interactions.book.document.reader.blockSpacing
-import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSlice
+import app.katari.entry.interactions.book.document.reader.box.BookDocumentBlockPlacement
+import app.katari.entry.interactions.book.document.reader.box.BookDocumentBlockSpacing
+import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
@@ -29,19 +28,26 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.presentation.kit.theme.KatariTheme
 
-/** Whether [this] block is text the float before it can wrap around. */
-internal fun BookDocumentBlock.wrapsAroundFloat(): Boolean =
-    content is BookDocumentBlockContent.Text && !style.flow.clearsFloats
+/**
+ * Whether the block at [index] is text that wraps around the float before it. It doesn't where a box ends between the
+ * two, since the text's row draws the float and would leave the box open.
+ */
+internal fun BookDocumentBoxIndex.wrapsAroundFloatBefore(index: Int): Boolean {
+    val text = blocks.getOrNull(index)?.takeIf { it.content is BookDocumentBlockContent.Text } ?: return false
+    return blocks.getOrNull(index - 1)?.style?.flow?.float != null && !text.style.flow.clearsFloats &&
+        boxesAround(index - 1).none { it.firstBlockIndex < index - 1 && it.lastBlockIndex == index - 1 }
+}
 
 /**
- * Draws a floated block beside the start of the text block after it, which keeps [spacing] above and below it. The
+ * Draws a floated block, inside the boxes of [floatPlacement] that are its alone, beside the start of the text block
+ * after it, which keeps [spacing] above and below it. The
  * text is measured at the width left beside the float and split at the first line below it, so the rest runs at full
  * width; the split is a text offset, so both parts keep the block's reading positions.
  */
 @Composable
 internal fun BookDocumentFloatWrap(
     float: BookDocumentBlock,
-    floatSlices: List<BookDocumentBoxSlice>,
+    floatPlacement: BookDocumentBlockPlacement,
     text: BookDocumentBlock,
     owningContent: BookDocumentContent,
     sectionKey: String,
@@ -56,10 +62,9 @@ internal fun BookDocumentFloatWrap(
     val surface = LocalBookDocumentTextBackdrop.current
     val typography = LocalBookDocumentTypography.current
     val emDp = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * typography.textScale
-    val fonts = rememberBookDocumentFonts(text.style.fontFamily, text.inlineStyles)
+    val fonts = rememberBookDocumentFonts(text)
     val textMeasurer = rememberTextMeasurer(cacheSize = 0)
     val gap = KatariTheme.spacing.m
-    val quoteInset = if (text.role.kind == BookDocumentBlockKind.QUOTE) KatariTheme.spacing.m else 0.dp
 
     @Composable
     fun Part(
@@ -87,7 +92,7 @@ internal fun BookDocumentFloatWrap(
         val gapPx = gap.roundToPx()
         val floatWidth = spec.widthPx(available, emPx)
         val floatPlaceable = subcompose("float") {
-            val floatSurface = floatSlices.textBackdrop(styling, surface)
+            val floatSurface = floatPlacement.slices.textBackdrop(styling, surface)
             CompositionLocalProvider(LocalBookDocumentTextBackdrop provides floatSurface) {
                 BookDocumentBlockRenderer(
                     block = float,
@@ -96,8 +101,8 @@ internal fun BookDocumentFloatWrap(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
-                    spacing = typography.blockSpacing(float, previous = null),
-                    modifier = Modifier.bookDocumentBoxes(floatSlices, styling, emDp, surface),
+                    spacing = floatPlacement.spacing,
+                    modifier = Modifier.bookDocumentBoxes(floatPlacement.slices, styling, emDp, surface),
                 )
             }
         }.single().measure(Constraints(minWidth = floatWidth, maxWidth = floatWidth))
@@ -108,7 +113,7 @@ internal fun BookDocumentFloatWrap(
             blockText = source.substring(text.logicalStart, text.logicalEndExclusive),
             fonts = fonts,
             typography = typography,
-            width = besideWidth - quoteInset.roundToPx(),
+            width = besideWidth,
         )
         val spacingBefore = spacing.topEm * emPx
         val lines = measured.layout.lineCount
@@ -125,13 +130,7 @@ internal fun BookDocumentFloatWrap(
             Part(
                 beside,
                 text.id.value,
-                if (below ==
-                    null
-                ) {
-                    spacing
-                } else {
-                    spacing.copy(bottomEm = 0f)
-                },
+                if (below == null) spacing else spacing.copy(bottomEm = 0f),
                 continuesParagraph = false,
                 continuedAfter = below != null,
             )

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxPosition
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentFloat
 import app.katari.entry.interactions.book.document.model.BookDocumentGridTrack
@@ -93,15 +94,19 @@ internal fun Element.documentFloat(): BookDocumentFloat? {
 }
 
 /** The part of a floated element's box drawn inside its slot, or null when it draws nothing there. */
-internal fun BookDocumentBoxStyle.insideFloat(): BookDocumentBoxStyle? = copy(
+internal fun BookDocumentBoxStyle.insideFloat(): BookDocumentBoxStyle? = withoutPlacement().copy(
     marginEm = marginEm.copy(left = 0f, right = 0f),
+).takeIf { it.decorated || it.paddingEm != BookDocumentInsets() }
+
+/** [this] box as wide as what is in it lets it be, wherever that sits in the row. */
+internal fun BookDocumentBoxStyle.withoutPlacement(): BookDocumentBoxStyle = copy(
     leftMarginFraction = 0f,
     rightMarginFraction = 0f,
-    centered = false,
+    position = BookDocumentBoxPosition.START,
     maxWidthEm = null,
     widthFraction = null,
     fitContent = false,
-).takeIf { it.decorated || it.paddingEm != BookDocumentInsets() }
+)
 
 internal fun Element.clearsFloats(): Boolean =
     documentStyleProperties()["clear"]?.trim()?.lowercase() in

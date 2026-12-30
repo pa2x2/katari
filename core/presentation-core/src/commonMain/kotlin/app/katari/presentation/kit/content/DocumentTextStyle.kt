@@ -63,20 +63,24 @@ fun documentTextStyle(
     textAlign = textAlign,
     hyphens = if (hyphenate) Hyphens.Auto else Hyphens.None,
     lineBreak = if (hyphenate) LineBreak.Paragraph else LineBreak.Unspecified,
-    lineHeightStyle = if (roomAboveLines) ROOM_ABOVE_LINES else null,
+    lineHeightStyle = if (roomAboveLines) ROOM_ABOVE_LINES else ROOM_AROUND_LINES,
 )
+
+// Every line keeps its extra height, half above and half below, as in CSS. Compose would drop it at a paragraph's first
+// and last lines, which draws paragraphs closer together than their margins say.
+private val ROOM_AROUND_LINES = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 private val ROOM_ABOVE_LINES = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.None)
 
 /**
  * A run inside document text that the document styles on its own, such as emphasis or a link. Values left at their
- * defaults keep the surrounding paragraph's style; [bold] and [italic] only ever add weight or slant.
+ * defaults keep the surrounding text's style. [weight] is a CSS font weight, as [documentTextStyle] takes.
  */
 fun documentSpanStyle(
     color: Color = Color.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
-    bold: Boolean = false,
-    italic: Boolean = false,
+    weight: Int? = null,
+    italic: Boolean? = null,
     fontFamily: FontFamily? = null,
     textDecoration: TextDecoration? = null,
     baselineShift: BaselineShift? = null,
@@ -92,8 +96,8 @@ fun documentSpanStyle(
     fontFeatureSettings = if (smallCaps) SMALL_CAPS else null,
     shadow = shadow,
     fontSize = fontSize,
-    fontWeight = if (bold) FontWeight.Bold else null,
-    fontStyle = if (italic) FontStyle.Italic else null,
+    fontWeight = weight?.let(::FontWeight),
+    fontStyle = italic?.let { if (it) FontStyle.Italic else FontStyle.Normal },
     fontFamily = fontFamily,
     textDecoration = textDecoration,
     baselineShift = baselineShift,

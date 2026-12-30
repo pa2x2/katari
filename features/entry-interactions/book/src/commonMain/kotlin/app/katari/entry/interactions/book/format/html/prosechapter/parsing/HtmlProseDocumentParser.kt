@@ -9,9 +9,9 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBox
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentContent
 import app.katari.entry.interactions.book.document.model.BookDocumentFlowStyle
-import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
 import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.referencedResourceIds
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import app.katari.entry.interactions.book.format.html.prosechapter.style.declaredWritingMode
@@ -26,7 +26,7 @@ internal class HtmlProseDocumentParser {
      */
     fun parse(resourceId: String, revision: String?, body: Element, language: String? = null): BookDocument {
         val context = HtmlProseParsingContext()
-        val parsed = mutableListOf<HtmlProseParsedBlock>()
+        val parsed = HtmlProseBlockFlow()
         val publicationStyle = BookDocumentStyle(flow = BookDocumentFlowStyle(languageTag = language))
         HtmlProseBlockParser(context).collectChildren(body, publicationStyle, false, parsed)
         val content = assembleContent(parsed)
@@ -114,7 +114,7 @@ internal fun assembleContent(parsedBlocks: List<HtmlProseParsedBlock>): BookDocu
         text = text.toString(),
         blocks = blocks,
         anchors = anchors,
-        resourceIds = blocks.flatMapTo(linkedSetOf(), BookDocumentBlock::referencedResources),
+        resourceIds = blocks.flatMapTo(linkedSetOf(), BookDocumentBlock::referencedResourceIds),
         boxes = boxRanges.entries
             .sortedWith(
                 compareBy<Map.Entry<HtmlProseParsedBox, IntRange>> {
@@ -141,17 +141,4 @@ private fun uniqueBlockId(
     val occurrence = usedIds.getOrDefault(base, 0)
     usedIds[base] = occurrence + 1
     return BookDocumentBlockId(if (occurrence == 0) base else "$base-${occurrence + 1}")
-}
-
-private fun BookDocumentBlock.referencedResources(): Set<String> = buildSet {
-    (style.fontFamily as? BookDocumentFontFamily.Resource)?.resourceId?.let(::add)
-    inlineStyles.mapNotNullTo(this) { range ->
-        (range.style.fontFamily as? BookDocumentFontFamily.Resource)?.resourceId
-    }
-    when (val value = content) {
-        is BookDocumentBlockContent.Figure -> add(value.image.resourceId)
-        is BookDocumentBlockContent.Disclosure -> addAll(value.body.resourceIds)
-        is BookDocumentBlockContent.SideBySide -> value.items.forEach { addAll(it.body.resourceIds) }
-        else -> Unit
-    }
 }

@@ -7,10 +7,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFontFamilyResolver
-import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.layoutBookDocumentTable
@@ -19,11 +16,10 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceLoader
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthPx
+import app.katari.entry.interactions.book.document.reader.box.placement
 import app.katari.entry.interactions.book.document.reader.rememberBookDocumentFonts
-import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.presentation.kit.layout.BoxWithConstraints
-import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
@@ -39,11 +35,8 @@ internal fun <T> BookDocumentTablePreparation(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    val localeList = LocalLocaleList.current
-    val fontFamilyResolver = LocalFontFamilyResolver.current
     val typography = LocalBookDocumentTypography.current
-    val textScale = typography.textScale
-    val publisherStyles = LocalBookDocumentAuthoredStyling.current.enabled
+    val environment = rememberBookDocumentTableEnvironment()
     val tables = remember(sections) {
         sections.flatMap { section ->
             section.document.blocks.filter { it.content is BookDocumentBlockContent.Table }.map { section to it }
@@ -57,32 +50,22 @@ internal fun <T> BookDocumentTablePreparation(
             val column = typography.columnWidth(density).let { if (pageWidth != null) minOf(it, pageWidth) else it }
             (if (verticalFrame) constraints.maxHeight else constraints.maxWidth).coerceAtMost(column.roundToPx())
         }
-        val cache =
-            remember(
-                columnWidth,
-                density,
-                localeList,
-                fontFamilyResolver,
-                textScale,
-                publisherStyles,
-            ) {
-                BookDocumentTableCache()
-            }
+        val cache = remember(columnWidth, environment) { BookDocumentTableCache() }
         LaunchedEffect(cache, tables) { cache.retain(tables.map { it.second }) }
         tables.forEach { (section, block) ->
             key(section.key, block.id) {
                 CompositionLocalProvider(LocalBookDocumentResourceLoader provides section.resourceLoader) {
                     val width = with(density) {
-                        val slices = if (publisherStyles) {
-                            section.boxIndex.slices(section.viewerBlockIndex(block.id))
-                        } else {
-                            emptyList()
-                        }
+                        val (slices) = typography.placement(
+                            section.boxIndex,
+                            section.viewerBlockIndex(block.id),
+                            environment.publisherStyles,
+                        )
                         val rowWidth = columnWidth - typography.blockInset.roundToPx() * 2
-                        boxedContentWidthPx(slices, rowWidth, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale)
+                        boxedContentWidthPx(slices, rowWidth, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * typography.textScale)
                             .coerceAtLeast(1)
                     }
-                    PrepareTable(block, width, cache)
+                    PrepareTable(block, width, cache, environment)
                 }
             }
         }
@@ -91,27 +74,18 @@ internal fun <T> BookDocumentTablePreparation(
 }
 
 @Composable
-private fun PrepareTable(block: BookDocumentBlock, width: Int, cache: BookDocumentTableCache) {
+private fun PrepareTable(
+    block: BookDocumentBlock,
+    width: Int,
+    cache: BookDocumentTableCache,
+    environment: BookDocumentTableEnvironment,
+) {
     val table = block.content as BookDocumentBlockContent.Table
-    val cells = remember(table) { table.rows.flatMap { it.cells } }
-    val inlineStyles = remember(cells) { cells.flatMap { it.content.inlineStyles } }
-    val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
-    val density = LocalDensity.current
-    val localeList = LocalLocaleList.current
-    val fontFamilyResolver = LocalFontFamilyResolver.current
-    val typography = LocalBookDocumentTypography.current
-    val textScale = typography.textScale
+    val fonts = rememberBookDocumentFonts(block)
     LaunchedEffect(cache, block, width, fonts) {
         withContext(cache.dispatcher) {
             val grid = requireNotNull(table.rows.layoutBookDocumentTable())
-            val texts = bookDocumentTableTexts(cells, block, fonts, textScale, density)
-            val geometry = measureBookDocumentTable(
-                grid,
-                texts,
-                BookDocumentTableTextMeasurer(density, localeList, fontFamilyResolver),
-                width,
-                with(density) { KatariTheme.spacing.s.roundToPx() },
-            )
+            val geometry = environment.measure(block, grid, fonts, width)
             ensureActive()
             cache.put(block, width, fonts, geometry)
         }

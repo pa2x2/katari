@@ -18,6 +18,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
+import app.katari.entry.interactions.book.document.reader.box.placement
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
@@ -76,7 +77,9 @@ internal fun BookDocumentDisclosureRenderer(
         val bodyStart = LocalBookDocumentContentStart.current + block.logicalStart + content.bodyStartWithinBlock
         val surface = LocalBookDocumentTextBackdrop.current
         content.body.blocks.forEachIndexed { index, nested ->
-            val slices = if (styling.enabled) boxIndex.slices(index) else emptyList()
+            val (slices, spacing) = remember(boxIndex, index, typography, styling.enabled) {
+                typography.placement(boxIndex, index, styling.enabled)
+            }
             CompositionLocalProvider(
                 LocalBookDocumentTextBackdrop provides slices.textBackdrop(styling, surface),
                 LocalBookDocumentContentStart provides bodyStart,
@@ -88,7 +91,7 @@ internal fun BookDocumentDisclosureRenderer(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
-                    spacing = typography.blockSpacing(nested, content.body.blocks.getOrNull(index - 1)),
+                    spacing = spacing,
                     selectionIdentity = "$selectionIdentity:body:$index:${nested.id.value}",
                     hangingRoomEm = slices.hangingRoomEm(nested),
                     modifier = Modifier

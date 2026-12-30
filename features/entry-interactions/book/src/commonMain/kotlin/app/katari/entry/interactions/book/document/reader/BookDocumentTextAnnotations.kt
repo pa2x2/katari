@@ -30,6 +30,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     inlineStyles: List<BookDocumentInlineStyleRange>,
     token: String,
     baseFontSize: Float,
+    typography: BookDocumentTypography,
     linkColor: Color,
     onLinkClick: (BookDocumentLinkTarget) -> Unit,
     authored: BookDocumentAuthoredText? = null,
@@ -48,7 +49,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
         val style = range.style
         // Readings and emphasis marks are drawn over the text, not styled into it
         if (style != BookDocumentInlineStyle(reading = style.reading, emphasisMark = style.emphasisMark)) {
-            addStyle(style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+            addStyle(style.toComposeSpanStyle(baseFontSize, typography, fonts, authored), start, end)
         }
     }
     links.forEachIndexed { index, link ->
@@ -80,6 +81,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
 
 private fun BookDocumentInlineStyle.toComposeSpanStyle(
     baseFontSize: Float,
+    typography: BookDocumentTypography,
     fonts: Map<String, FontFamily>,
     authored: BookDocumentAuthoredText?,
 ): SpanStyle {
@@ -95,18 +97,16 @@ private fun BookDocumentInlineStyle.toComposeSpanStyle(
         if (underline) add(TextDecoration.Underline)
         if (strikethrough) add(TextDecoration.LineThrough)
     }
-    val scale = fontSizeScale ?: if (small) SMALL_TEXT_SCALE else 1f
     return documentSpanStyle(
         color = color,
         background = background,
         letterSpacing = letterSpacingEm?.em ?: TextUnit.Unspecified,
         smallCaps = smallCaps,
         shadow = authored?.textShadow(textShadow, color.takeOrElse { authored.textColor }, surface),
-        fontSize = (baseFontSize * scale).sp,
-        bold = bold,
+        fontSize = fontSizeScale?.let { (baseFontSize * it).sp } ?: TextUnit.Unspecified,
+        weight = bold?.let(typography::fontWeight),
         italic = italic,
-        fontFamily = fontFamily.toComposeFontFamily(fonts).takeUnless { it == FontFamily.Default }
-            ?: if (code) FontFamily.Monospace else null,
+        fontFamily = fontFamily.toComposeFontFamily(fonts).takeUnless { it == FontFamily.Default },
         textDecoration = decorations.takeIf(List<TextDecoration>::isNotEmpty)
             ?.let(TextDecoration::combine),
         baselineShift = when {
@@ -117,5 +117,3 @@ private fun BookDocumentInlineStyle.toComposeSpanStyle(
         localeList = languageTag?.let { language -> LocaleList(Locale(language)) },
     )
 }
-
-private const val SMALL_TEXT_SCALE = 0.8f

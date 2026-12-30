@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,18 +16,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentRichTextRenderer
 import app.katari.entry.interactions.book.document.reader.BookDocumentSelectableText
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentChapterSelection
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentMeasuringOnly
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceDecoding
+import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.input.secondaryClicks
 import app.katari.entry.interactions.book.document.reader.picture.BookDocumentPictureMenu
 import app.katari.entry.interactions.book.document.reader.picture.BookDocumentPictureViewer
@@ -76,14 +85,29 @@ internal fun BookDocumentFigureRenderer(
     var header by remember(resourceLoader, resourceId) {
         mutableStateOf(resourceLoader?.let { BookDocumentImageHeaders.cached(it, resourceId) })
     }
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    val emDp = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * LocalBookDocumentTypography.current.textScale
+    val alignment = when (block.style.alignment) {
+        BookDocumentAlignment.CENTER, BookDocumentAlignment.JUSTIFY, null -> Alignment.TopCenter
+        BookDocumentAlignment.END -> AbsoluteAlignment.TopRight
+        BookDocumentAlignment.START ->
+            if (block.style.direction == BookDocumentTextDirection.RIGHT_TO_LEFT) {
+                AbsoluteAlignment.TopRight
+            } else {
+                AbsoluteAlignment.TopLeft
+            }
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = alignment) {
         val density = LocalDensity.current
-        val targetWidth = with(density) { maxWidth.roundToPx() }.coerceAtLeast(1)
+        val rowWidth = with(density) { maxWidth.roundToPx() }.coerceAtLeast(1)
+        fun ProseImageHeader.displaySize(): IntSize =
+            content.image.size.displaySize(this, rowWidth, with(density) { emDp.dp.toPx() }, density)
         val imageResult by produceState<Result<ProseImage>?>(
             initialValue = null,
             resourceId,
             resourceLoader,
-            targetWidth,
+            content.image.size,
+            emDp,
+            rowWidth,
             retryGeneration,
             resourceGeneration,
             decoding,
@@ -99,11 +123,13 @@ internal fun BookDocumentFigureRenderer(
                         maxBytes = PROSE_IMAGE_RESOURCE_REQUIREMENT.maxBytes,
                     ).getOrThrow()
                     val (decodedHeader, image) = withContext(Dispatchers.Default) {
-                        readProseImageHeader(resource.bytes, resource.mediaType, decoding) to decodeValidatedProseImage(
+                        val declared = readProseImageHeader(resource.bytes, resource.mediaType, decoding)
+                        val size = declared.displaySize()
+                        declared to decodeValidatedProseImage(
                             bytes = resource.bytes,
                             mediaType = resource.mediaType,
-                            targetWidthPx = targetWidth,
-                            targetHeightPx = targetWidth * 2,
+                            targetWidthPx = size.width,
+                            targetHeightPx = size.height,
                             decoding = decoding,
                         )
                     }
@@ -118,8 +144,8 @@ internal fun BookDocumentFigureRenderer(
         val captionText = content.caption?.text
         DisposableEffect(image) { onDispose { image?.release() } }
         val imageModifier = header
-            ?.let { with(density) { Modifier.fillMaxWidth().height(it.figureHeightPx(targetWidth).toDp()) } }
-            ?: Modifier.fillMaxWidth().sizeIn(maxHeight = maxWidth * 2)
+            ?.let { with(density) { Modifier.size(it.displaySize().toSize().toDpSize()) } }
+            ?: Modifier.fillMaxWidth()
         when {
             image != null -> Box {
                 Image(
@@ -199,9 +225,3 @@ internal fun BookDocumentFigureRenderer(
         )
     }
 }
-
-/**
- * The height the decoded bitmap takes in a figure [widthPx] wide: images are shown at their decoded pixel size,
- * which decoding already keeps within the width and twice the width.
- */
-private fun ProseImageHeader.figureHeightPx(widthPx: Int): Int = decodedSize(widthPx, widthPx * 2).height
