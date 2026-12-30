@@ -878,6 +878,8 @@
     <string name="settings_group_library_sources">Library and sources</string>
     <string name="settings_group_your_data">Your data</string>
     <string name="settings_group_app">App</string>
+    <!-- Heads what a search from one settings page found on the others -->
+    <string name="settings_search_other_pages">Other settings</string>
       <!-- Subsections -->
     <string name="pref_category_general">General</string>
     <string name="pref_general_summary">Language, date &amp; time format, background activity</string>

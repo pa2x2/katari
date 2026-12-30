@@ -29,10 +29,10 @@ fun PreferenceScreen(
 ) {
     val state = rememberLazyListState()
     val currentItems by rememberUpdatedState(items)
-    val highlight = rememberPageHighlight { title ->
+    val highlight = rememberPageHighlight { asked ->
         // A page just opened slides in first, and one showing its sync view goes back to its settings
         delay(0.5.seconds)
-        val index = currentItems.findHighlightedIndex(title)
+        val index = currentItems.findHighlightedIndex(asked)
         if (index >= 0) state.animateScrollToItem(index)
     }
     val profileStore = LocalAppUiGraph.current.profileStore
@@ -61,7 +61,7 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(
                                 title = preference.title,
                                 isProfileSpecific = showGroupChip,
-                                highlight = highlight?.takeIf { it.title == preference.title },
+                                highlight = highlight?.takeIf { it.pointsOut(preference.title, group = null) },
                                 setting = preference.storedPreference,
                                 titleSuffix = preference.titleSuffix,
                             )
@@ -71,7 +71,7 @@ fun PreferenceScreen(
                     itemsIndexed(preference.preferenceItems, key = { index, _ -> itemKeys[index] }) { index, item ->
                         PreferenceItem(
                             item = item,
-                            highlight = highlight,
+                            highlight = highlight?.takeIf { it.pointsOut(item.title, preference.title) },
                             showProfileChip = !allItemsProfileSpecific && !showGroupChip &&
                                 item.belongsToProfile(profileStore),
                             groupPosition = positions[index],
@@ -85,7 +85,7 @@ fun PreferenceScreen(
                 is Preference.PreferenceItem<*, *> -> item(key = keys.of(preference)) {
                     PreferenceItem(
                         item = preference,
-                        highlight = highlight,
+                        highlight = highlight?.takeIf { it.pointsOut(preference.title, group = null) },
                         showProfileChip = !allItemsProfileSpecific && preference.belongsToProfile(profileStore),
                         groupPosition = topLevelPositions[i],
                     )
@@ -100,18 +100,18 @@ fun PreferenceScreen(
     }
 }
 
-private fun List<Preference>.findHighlightedIndex(title: String): Int {
+private fun List<Preference>.findHighlightedIndex(highlight: SettingsHighlight): Int {
     return filterNot { it is Preference.PreferenceGroup && !it.visible }.flatMap {
         if (it is Preference.PreferenceGroup) {
-            buildList<String?> {
-                add(it.title) // Header
-                addAll(it.preferenceItems.map { groupItem -> groupItem.title })
-                add(null) // Spacer
+            buildList {
+                add(highlight.pointsOut(it.title, group = null)) // Header
+                addAll(it.preferenceItems.map { groupItem -> highlight.pointsOut(groupItem.title, it.title) })
+                add(false) // Spacer
             }
         } else {
-            listOf(it.title)
+            listOf(highlight.pointsOut(it.title, group = null))
         }
-    }.indexOfFirst { it == title }
+    }.indexOf(true)
 }
 
 private const val END_GAP_KEY = "end-gap"

@@ -10,6 +10,7 @@
 - **Backups:** Katari makes a backup before a restore, a profile's deletion, a first sync and large removals, under *Made before big changes*.
 - **Backups:** On a device that syncs, *Bring back what was removed since* makes a restore return titles and profiles removed after the backup.
 - **Sync:** Katari asks before many titles, or a profile with many, go from this device because another one removed them.
+- **Settings:** Settings pages have a search button in a narrow window, which lists what it finds on that page before other settings.
 
 ### Changed
 
@@ -94,6 +95,8 @@
 - **Backups:** A backup from before a profile was joined with one of your account restores into it, instead of making a second one.
 - **Backups:** *Backups to keep* no longer deletes the newest backup when the clock was wrong before.
 - **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
+- **Settings:** Search opens the right one of two settings with the same name on a page, such as *Split wide pages*.
+- **Settings:** Search finds *Sync*, and its options on a device that syncs.
 
 ## [1.14.0] - 2026-12-29
 

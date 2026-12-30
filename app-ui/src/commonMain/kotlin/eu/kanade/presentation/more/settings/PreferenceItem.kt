@@ -56,7 +56,7 @@ fun StatusWrapper(
         exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
         content = {
             CompositionLocalProvider(
-                LocalPreferenceHighlight provides highlight?.takeIf { it.title == item.title },
+                LocalPreferenceHighlight provides highlight,
                 LocalPreferenceSetting provides setting,
                 LocalPreferenceEnabled provides enabled,
             ) {

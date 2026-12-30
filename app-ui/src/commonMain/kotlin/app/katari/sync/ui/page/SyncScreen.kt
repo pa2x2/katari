@@ -33,6 +33,7 @@ import app.katari.sync.ui.serveruse.ServerUseViewModel
 import app.katari.sync.ui.signin.SyncJoinOrigin
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.rememberSyncHeadline
+import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -63,6 +64,8 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
     @Composable
     override fun getPreferences(): List<Preference> {
         val graph = LocalAppUiGraph.current
+        // The page has its options only once this device is linked
+        if (rememberSyncStatus()?.link !is SyncStatus.Link.Linked) return emptyList()
         return listOf(syncOptionsGroup(graph.syncPreferences))
     }
 
