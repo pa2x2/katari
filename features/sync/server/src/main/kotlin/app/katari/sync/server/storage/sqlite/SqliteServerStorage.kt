@@ -34,10 +34,10 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
         database.server_metaQueries.valueOf(INSTANCE_ID).executeAsOne()
     }
 
-    override val accounts: AccountStore = SqliteAccountStore(database)
+    override val records: RecordStore = SqliteRecordStore(database)
+    override val accounts: AccountStore = SqliteAccountStore(database, records)
     override val devices: DeviceStore = SqliteDeviceStore(database)
     override val linkCodes: LinkCodeStore = SqliteLinkCodeStore(database)
-    override val records: RecordStore = SqliteRecordStore(database)
     override val files: StoredFileIndex = SqliteStoredFileIndex(database)
     override val invites: InviteStore = SqliteInviteStore(database)
     override val resetCodes: ResetCodeStore = SqliteResetCodeStore(database)

@@ -5,8 +5,13 @@ import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountStore
 import app.katari.sync.server.account.AccountSummary
 import app.katari.sync.server.file.FileTotals
+import app.katari.sync.server.localtitle.localTitleKeys
+import app.katari.sync.server.record.RecordStore
 
-internal class SqliteAccountStore(private val database: SyncServerDatabase) : AccountStore {
+internal class SqliteAccountStore(
+    private val database: SyncServerDatabase,
+    private val records: RecordStore,
+) : AccountStore {
     private val queries = database.accountsQueries
     private val summaries = database.account_summariesQueries
 
@@ -63,6 +68,7 @@ internal class SqliteAccountStore(private val database: SyncServerDatabase) : Ac
         files = summaries.storedFilesByCategory(id) { category, files, bytes ->
             category to FileTotals(files, bytes)
         }.executeAsList().toMap(),
+        localTitles = records.localTitleKeys(id).size.toLong(),
         backups = database.backupsQueries.totals(id) { backups, bytes ->
             FileTotals(backups, bytes ?: 0)
         }.executeAsOne(),

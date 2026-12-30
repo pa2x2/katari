@@ -9,5 +9,7 @@ data class AccountStorage(
     val recordBytes: Long,
     /** By category, files in their grace day included; a category it holds no file of is absent. */
     val files: Map<FileCategory, FileTotals>,
+    /** The titles that the [FileCategory.LOCAL_TITLE] files make up, pictures and details among them. */
+    val localTitles: Long,
     val backups: FileTotals,
 )
