@@ -40,7 +40,7 @@ internal fun SettingsPageScaffold(
 ) {
     val page = LocalPageHighlights.current?.page as? SearchableSettings
     var query by rememberSaveable { mutableStateOf<String?>(null) }
-    val searching by remember { derivedStateOf { !query.isNullOrEmpty() } }
+    val searching by remember { derivedStateOf { !query.isNullOrBlank() } }
     val offersSearch = page != null && !currentWindowLayout().usesTwoPanes
     // Keeps where the page was scrolled to while the results stand in its place
     val pageState = rememberSaveableStateHolder()

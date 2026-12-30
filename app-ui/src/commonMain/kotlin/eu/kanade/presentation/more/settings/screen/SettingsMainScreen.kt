@@ -132,7 +132,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                     )
                 }
                 val listPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
-                val searching by remember(query) { derivedStateOf { query.value.isNotEmpty() } }
+                val searching by remember(query) { derivedStateOf { query.value.isNotBlank() } }
                 if (searching) {
                     SettingsSearchResults(
                         searchKey = { query.value },

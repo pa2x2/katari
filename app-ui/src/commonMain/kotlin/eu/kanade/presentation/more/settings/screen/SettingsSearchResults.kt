@@ -27,13 +27,18 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.choice.WhatSyncsScreen
 import app.katari.sync.ui.page.SyncScreen
+import app.katari.textsearch.SearchedText
+import app.katari.textsearch.WordMatch
+import app.katari.textsearch.searchWords
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.LocalSettingsHighlights
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -42,8 +47,8 @@ import tachiyomi.core.common.preference.Preference as PreferenceData
 
 /**
  * The settings that match [searchKey], in place of the settings list's groups while something is typed in the field
- * heading it: pages, settings, and the menu's switches, which can be used right here. Each says where it is; those whose
- * name matches come first. [onOpenPage] opens a result's page, which then points the result out.
+ * heading it: pages, settings, and the menu's switches, which can be used right here. Each says where it is; those the
+ * search fits best come first. [onOpenPage] opens a result's page, which then points the result out.
  *
  * Searched from a settings page, [openPage], its own settings come first, apart from those of the other pages, and lead
  * to [openPage] itself.
@@ -69,8 +74,13 @@ internal fun SettingsSearchResults(
     val index = getIndex(graph, openPage)
     // The query is read here rather than in composition, so typing doesn't rebuild the index on every key
     val result by produceState<List<SettingsSearchGroup>?>(initialValue = null, index) {
+        val candidates = withContext(Dispatchers.Default) { index.candidates(isLtr) }
         snapshotFlow(searchKey).collectLatest { searchKey ->
-            value = if (searchKey.isEmpty()) null else search(index, searchKey, isLtr)
+            value = if (searchKey.isBlank()) {
+                null
+            } else {
+                withContext(Dispatchers.Default) { index.grouped(candidates.search(searchKey.searchWords())) }
+            }
         }
     }
 
@@ -133,66 +143,87 @@ private fun SearchResultRow(result: SettingsSearchResult, onOpen: (SettingsSearc
     }
 }
 
-/** What matches [searchKey], none of the groups empty: one without a title, or the open page's and the others'. */
-private fun search(index: SettingsIndex, searchKey: String, isLtr: Boolean): List<SettingsSearchGroup> {
-    val named = mutableListOf<SettingsSearchResult>()
-    val others = mutableListOf<SettingsSearchResult>()
+/** The results that hold every one of [words], or that hold them but for typos when none does; the best come first. */
+private fun List<SearchCandidate>.search(words: List<String>): List<SettingsSearchResult> {
+    if (words.isEmpty()) return emptyList()
+    fun ranked(allowTypos: Boolean) = mapNotNull { candidate ->
+        candidate.rank(words, allowTypos)?.let { it to candidate.result }
+    }
+    return ranked(allowTypos = false).ifEmpty { ranked(allowTypos = true) }
+        .sortedBy { (rank, _) -> rank }
+        .map { (_, result) -> result }
+}
 
-    fun String.matches() = contains(searchKey, ignoreCase = true)
+/** [results] as one group without a title, or as the open page's and the others'; none of the groups is empty. */
+private fun SettingsIndex.grouped(results: List<SettingsSearchResult>): List<SettingsSearchGroup> {
+    val openPage = pages.find { it.isOpen }
+    val groups = if (openPage == null) {
+        listOf(SettingsSearchGroup(title = null, results))
+    } else {
+        val (here, elsewhere) = results.partition { (it as? SettingsSearchResult.OnPage)?.route === openPage.route }
+        listOf(SettingsSearchGroup(openPage.title, here), SettingsSearchGroup(otherPagesTitle, elsewhere))
+    }
+    return groups.filter { it.results.isNotEmpty() }
+}
 
-    /** Adds [result] when its title, or else its everyday words or one of its [details], match. */
-    fun add(result: SettingsSearchResult, details: List<String> = emptyList()) {
-        if (result.title.matches()) {
-            named += result
-        } else if ((details + listOfNotNull(index.words[result.title])).any(String::matches)) {
-            others += result
-        }
+/** Everything a search can find, in the order of the pages. */
+private fun SettingsIndex.candidates(isLtr: Boolean): List<SearchCandidate> = buildList {
+    fun addResult(
+        result: SettingsSearchResult,
+        details: List<String> = emptyList(),
+        place: List<String> = emptyList(),
+    ) {
+        add(
+            SearchCandidate(
+                result = result,
+                title = SearchedText(result.title),
+                details = SearchedText((details + listOfNotNull(words[result.title])).joinToString("\n")),
+                place = SearchedText(place.joinToString("\n")),
+            ),
+        )
     }
 
-    for (switch in index.menuSwitches) {
-        add(switch.result, listOf(switch.summary))
+    for (switch in menuSwitches) {
+        addResult(switch.result, details = listOf(switch.summary), place = listOf(switch.result.place))
     }
-    for (page in index.pages) {
-        fun setting(preference: Preference, group: String?) = SettingsSearchResult.OnPage(
-            route = page.route,
-            title = preference.title,
-            // The open page's name heads its results already
-            place = if (page.isOpen) group else getLocalizedBreadcrumb(page.title, node = group, isLtr = isLtr),
-            row = preference.title,
-            group = group,
-            setting = preference.storedPreference,
+    for (page in pages) {
+        fun addSetting(preference: Preference, group: String?, details: List<String> = emptyList()) = addResult(
+            result = SettingsSearchResult.OnPage(
+                route = page.route,
+                title = preference.title,
+                // The open page's name heads its results already
+                place = if (page.isOpen) group else getLocalizedBreadcrumb(page.title, node = group, isLtr = isLtr),
+                row = preference.title,
+                group = group,
+                setting = preference.storedPreference,
+            ),
+            details = details,
+            place = listOfNotNull(page.title, group),
         )
 
         if (page.isListed && !page.isOpen) {
-            val result = SettingsSearchResult.OnPage(page.route, page.title, place = page.summary)
-            add(result, listOfNotNull(page.summary))
+            addResult(
+                SettingsSearchResult.OnPage(page.route, page.title, place = page.summary),
+                details = listOfNotNull(page.summary),
+            )
         }
         // Only search from visible prefs and one with valid title
         for (preference in page.contents.filter { it.visible && it.title.isNotBlank() }) {
             when (preference) {
                 is Preference.PreferenceGroup -> {
                     // A matching heading leads to the group itself, not to one of its items
-                    add(setting(preference, group = null))
+                    addSetting(preference, group = null)
                     // An item that fills its group has the group's name, which is found already
                     preference.preferenceItems
                         .filter { it.isSearched() && it.title != preference.title }
-                        .forEach { add(setting(it, group = preference.title), it.searchedDetails()) }
+                        .forEach { addSetting(it, group = preference.title, details = it.searchedDetails()) }
                 }
                 is Preference.PreferenceItem<*, *> -> if (preference.isSearched()) {
-                    add(setting(preference, group = null), preference.searchedDetails())
+                    addSetting(preference, group = null, details = preference.searchedDetails())
                 }
             }
         }
     }
-    val results = named + others
-    val openPage = index.pages.find { it.isOpen }
-    val groups = if (openPage == null) {
-        listOf(SettingsSearchGroup(title = null, results))
-    } else {
-        val (here, elsewhere) = results.partition { (it as? SettingsSearchResult.OnPage)?.route === openPage.route }
-        listOf(SettingsSearchGroup(openPage.title, here), SettingsSearchGroup(index.otherPagesTitle, elsewhere))
-    }
-    return groups.filter { it.results.isNotEmpty() }
 }
 
 private fun Preference.PreferenceItem<*, *>.isSearched(): Boolean =
@@ -308,6 +339,35 @@ private data class SettingsPage(
     val isOpen: Boolean,
     val contents: List<Preference>,
 )
+
+/**
+ * A result with the texts a search finds it by: its [title], its explanation, choices and everyday words as [details],
+ * and the names of the page and group it is in as [place].
+ */
+private class SearchCandidate(
+    val result: SettingsSearchResult,
+    private val title: SearchedText,
+    private val details: SearchedText,
+    private val place: SearchedText,
+) {
+    /**
+     * How well all of [words] fit, 0 being the best; null when one is missing. Words found in the title fit better than
+     * those found elsewhere. [place] only narrows a search down: alone, a page's name would find all that is on it.
+     */
+    fun rank(words: List<String>, allowTypos: Boolean): Int? {
+        var rank = 0
+        var isFoundByItself = false
+        for (word in words) {
+            val inTitle = title.match(word, allowTypos)
+            val inItself = inTitle ?: details.match(word, allowTypos)
+            val match = inItself ?: place.match(word, allowTypos) ?: return null
+            if (inItself != null) isFoundByItself = true
+            rank += match.ordinal
+            if (inTitle == null) rank += WordMatch.entries.size
+        }
+        return rank.takeIf { isFoundByItself }
+    }
+}
 
 private data class SettingsSearchGroup(val title: String?, val results: List<SettingsSearchResult>)
 

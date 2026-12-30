@@ -32,6 +32,9 @@
 - **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
 - **Sync:** Clearing history or per-series reader settings says when it happens on every linked device too.
 - **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
+- **Settings:** Search finds a setting by words in any order, including the name of its page, and ignores accents and hyphens.
+- **Settings:** Search forgives a typo or two when nothing matches what you typed exactly.
+- **Browse:** Searching a source's filter options lists similar words only when none match exactly.
 
 ### Removed
 
