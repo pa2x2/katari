@@ -74,10 +74,10 @@ sealed interface TtsEngineDeviceAvailability {
     }
 
     data class Failed(
-        val reason: String,
+        val reason: String? = null,
     ) : TtsEngineDeviceAvailability {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

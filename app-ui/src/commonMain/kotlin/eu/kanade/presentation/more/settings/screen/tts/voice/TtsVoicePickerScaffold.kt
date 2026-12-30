@@ -54,7 +54,7 @@ internal fun TtsVoicePickerScaffold(
                 contentPadding = contentPadding,
             )
             is TtsVoiceCatalogState.Failed -> TtsVoiceCatalogMessage(
-                message = catalog.reason,
+                message = catalog.reason ?: stringResource(MR.strings.tts_settings_voices_unavailable),
                 action = stringResource(MR.strings.action_retry),
                 onAction = onRetry,
                 contentPadding = contentPadding,

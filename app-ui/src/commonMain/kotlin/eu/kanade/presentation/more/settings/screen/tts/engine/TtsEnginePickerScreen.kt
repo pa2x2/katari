@@ -51,7 +51,7 @@ internal class TtsEnginePickerScreen : Screen() {
                     navigator.pop()
                 },
                 onOpenSetup = { engine ->
-                    model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                    model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                 },
                 onOpenDocumentation = { linkOpener.open(context, it, forceDefaultBrowser = true) },
                 modifier = Modifier

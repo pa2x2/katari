@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import tachiyomi.i18n.*
 
 class DefaultTtsFeatureVoiceResolutionTest {
 
@@ -110,7 +111,7 @@ class DefaultTtsFeatureVoiceResolutionTest {
                 language = TtsLanguageSelection.Explicit(ENGLISH),
             ),
         ) shouldBe TtsPreparation.Unavailable(
-            TtsUnavailableReason.EngineUnavailable(ENGINE_ID, "TTS engine preparation failed"),
+            TtsUnavailableReason.EngineUnavailable(ENGINE_ID),
         )
     }
 
@@ -196,9 +197,9 @@ class DefaultTtsFeatureVoiceResolutionTest {
             buildAvailability = TtsEngineBuildAvailability.Included,
             artwork = TtsEngineArtwork.Bundled(1),
             details = TtsEngineDetails(
-                description = "Test engine",
-                processingDescription = "Test processing",
-                privacyDescription = "Test privacy",
+                description = MR.strings.tts_title,
+                processingDescription = MR.strings.engine_processing,
+                privacyDescription = MR.strings.privacy,
             ),
         )
         val PRESENTATION = TtsProviderPresentation(

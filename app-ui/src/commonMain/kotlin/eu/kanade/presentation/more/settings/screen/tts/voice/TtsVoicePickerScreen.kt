@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.settings.screen.tts.voice
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.katari.core.platform.currentPlatformContext
 import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.rememberScreenMessages
@@ -22,7 +21,6 @@ internal class TtsVoicePickerScreen(
 
     @Composable
     override fun Content() {
-        val context = currentPlatformContext()
         val messages = rememberScreenMessages()
         val navigator = LocalNavigator.currentOrThrow
         val model = rememberTtsSettingsViewModel()
@@ -36,7 +34,7 @@ internal class TtsVoicePickerScreen(
             onInstallVoiceData = {
                 state.selectedEngine?.let { engine ->
                     model.installVoiceData(engine, setOf(language), {
-                        messages.presentTtsHostActionResult(context, it)
+                        messages.presentTtsHostActionResult(it)
                     })
                 }
             },
@@ -63,7 +61,7 @@ internal class TtsVoicePickerScreen(
                         model.acknowledgeProviderDisclosure(
                             engine,
                             disclosure,
-                            { messages.presentTtsHostActionResult(context, it) },
+                            { messages.presentTtsHostActionResult(it) },
                         )
                     }
                 },
@@ -72,7 +70,7 @@ internal class TtsVoicePickerScreen(
                         model.installVoiceData(
                             engine,
                             setOf(language),
-                            { messages.presentTtsHostActionResult(context, it) },
+                            { messages.presentTtsHostActionResult(it) },
                         )
                     }
                 },

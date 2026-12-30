@@ -28,6 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 internal class AndroidTtsEngine(
     private val application: Application,
@@ -75,7 +77,7 @@ internal class AndroidTtsEngine(
         if (!forceRefresh) voiceInspection?.let { return@withLock it }
         voiceInspection = null
         if (inspectDevice() != TtsEngineDeviceAvailability.Available) {
-            return TtsVoiceInspection.Unavailable(catalogEntry.id, "Android TTS engine is not installed")
+            return TtsVoiceInspection.Unavailable(catalogEntry.id)
         }
         return try {
             val snapshot = connection.voiceSnapshot(forceRefresh)
@@ -84,7 +86,7 @@ internal class AndroidTtsEngine(
                     voice.toApiVoice(ANDROID_TTS_PROVIDER_ID, catalogEntry.id)
                 }.sortedBy { it.name }
                 if (voices.isEmpty()) {
-                    TtsVoiceInspection.VoiceDataRequired(catalogEntry.id, "The engine reported no installed voices")
+                    TtsVoiceInspection.VoiceDataRequired(catalogEntry.id)
                 } else {
                     val defaultVoice = snapshot.defaultVoice
                         ?.toApiVoice(ANDROID_TTS_PROVIDER_ID, catalogEntry.id)
@@ -97,16 +99,15 @@ internal class AndroidTtsEngine(
             inspection
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsVoiceInspection.Failed(catalogEntry.id, "Android TTS engine initialization failed")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't read the voices of $enginePackage" }
+            TtsVoiceInspection.Failed(catalogEntry.id)
         }
     }
 
     override suspend fun prepare(request: ResolvedTtsRequest): TtsEnginePreparation {
         if (inspectDevice() != TtsEngineDeviceAvailability.Available) {
-            return TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Android TTS engine is not installed"),
-            )
+            return unavailable()
         }
         return try {
             val voice = connection.resolveVoice(request.voice.id.value)
@@ -117,27 +118,20 @@ internal class AndroidTtsEngine(
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Android TTS engine initialization failed"),
-            )
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't start $enginePackage" }
+            unavailable()
         }
     }
 
     override suspend fun revalidate(ready: ReadyTtsEngineRequest): TtsEnginePreparation {
         val androidReady = ready as? AndroidReadyTtsRequest
-            ?: return TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Invalid Android TTS readiness"),
-            )
+            ?: return unavailable()
         if (androidReady.owner !== this) {
-            return TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Stale Android TTS readiness"),
-            )
+            return unavailable()
         }
         if (inspectDevice() != TtsEngineDeviceAvailability.Available) {
-            return TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Android TTS engine is not installed"),
-            )
+            return unavailable()
         }
         return try {
             val voice = connection.voiceSnapshot(forceRefresh = true)
@@ -146,25 +140,28 @@ internal class AndroidTtsEngine(
             TtsEnginePreparation.Ready(androidReady.copy(voice = voice))
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsEnginePreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(catalogEntry.id, "Android TTS engine initialization failed"),
-            )
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't start $enginePackage" }
+            unavailable()
         }
     }
 
     override suspend fun play(ready: ReadyTtsEngineRequest): TtsEngineExecution {
         val androidReady = ready as? AndroidReadyTtsRequest
-            ?: return TtsEngineExecution.Failed("Invalid Android TTS readiness")
-        if (androidReady.owner !== this) return TtsEngineExecution.Failed("Stale Android TTS readiness")
+            ?: return TtsEngineExecution.Failed()
+        if (androidReady.owner !== this) return TtsEngineExecution.Failed()
         return try {
             connection.play(androidReady.request, androidReady.voice)
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsEngineExecution.Failed("Android TTS playback failed to start")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "$enginePackage couldn't start speaking" }
+            TtsEngineExecution.Failed()
         }
     }
+
+    private fun unavailable(): TtsEnginePreparation =
+        TtsEnginePreparation.Unavailable(TtsUnavailableReason.EngineUnavailable(catalogEntry.id))
 
     override suspend fun release() {
         voiceInspection = null

@@ -16,6 +16,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -54,17 +56,17 @@ internal class AndroidTtsConnection(
 
     suspend fun play(request: ResolvedTtsRequest, voice: Voice): TtsEngineExecution = withInstance { tts ->
         if (request.text.length > TextToSpeech.getMaxSpeechInputLength()) {
-            return@withInstance TtsEngineExecution.Failed("Android TTS input limit was exceeded")
+            return@withInstance refused("the text is longer than it takes")
         }
         if (voice.name != request.voice.id.value) {
-            return@withInstance TtsEngineExecution.Failed("The selected Android TTS voice is unavailable")
+            return@withInstance refused("the voice isn't the requested one")
         }
         if (tts.setVoice(voice) != TextToSpeech.SUCCESS ||
             tts.setSpeechRate(request.parameters.speechRate) != TextToSpeech.SUCCESS ||
             tts.setPitch(request.parameters.pitch) != TextToSpeech.SUCCESS ||
             tts.setAudioAttributes(SPEECH_AUDIO_ATTRIBUTES) != TextToSpeech.SUCCESS
         ) {
-            return@withInstance TtsEngineExecution.Failed("Android TTS rejected the selected voice parameters")
+            return@withInstance refused("it rejected the voice, speed or pitch")
         }
 
         val utteranceId = "$enginePackage:${utteranceIds.incrementAndGet()}"
@@ -78,8 +80,8 @@ internal class AndroidTtsConnection(
         )
         if (result != TextToSpeech.SUCCESS) {
             playbacks.remove(utteranceId)
-            playback.failed("Android TTS rejected playback")
-            TtsEngineExecution.Failed("Android TTS rejected playback")
+            playback.failed()
+            refused("it rejected the text")
         } else {
             TtsEngineExecution.Started(playback)
         }
@@ -107,11 +109,18 @@ internal class AndroidTtsConnection(
                 playback.stopped()
                 TtsEngineStopResult.Stopped
             } else {
-                TtsEngineStopResult.Failed("Android TTS could not stop playback")
+                TtsEngineStopResult.Failed()
             }
-        } catch (_: RuntimeException) {
-            TtsEngineStopResult.Failed("Android TTS could not stop playback")
+        } catch (error: RuntimeException) {
+            logcat(LogPriority.WARN, error) { "$enginePackage couldn't stop speaking" }
+            TtsEngineStopResult.Failed()
         }
+    }
+
+    /** [reason] is for developers, so it only goes to the log. */
+    private fun refused(reason: String): TtsEngineExecution {
+        logcat(LogPriority.WARN) { "$enginePackage can't speak: $reason" }
+        return TtsEngineExecution.Failed()
     }
 
     private suspend fun <T> withInstance(action: (TextToSpeech) -> T): T {
@@ -161,11 +170,12 @@ internal class AndroidTtsConnection(
 
         @Deprecated("Required by the Android callback contract")
         override fun onError(utteranceId: String) {
-            playbacks.remove(utteranceId)?.failed("Android TTS playback failed")
+            playbacks.remove(utteranceId)?.failed()
         }
 
         override fun onError(utteranceId: String, errorCode: Int) {
-            playbacks.remove(utteranceId)?.failed("Android TTS playback failed with code $errorCode")
+            logcat(LogPriority.WARN) { "$enginePackage stopped speaking with error $errorCode" }
+            playbacks.remove(utteranceId)?.failed()
         }
 
         override fun onStop(utteranceId: String, interrupted: Boolean) {

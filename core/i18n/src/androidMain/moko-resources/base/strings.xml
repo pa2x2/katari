@@ -100,6 +100,9 @@
     <!-- Offline Translator is another app. The steps are done in it, so they use its own words -->
     <string name="offline_translator_setup_title">Offline Translator setup</string>
     <string name="offline_translator_description">Private translation through the Offline Translator app on this device.</string>
+    <string name="android_speech_description">Reads text aloud with the voices of this app.</string>
+    <string name="android_speech_processing">Some voices speak on this device, others use the network.</string>
+    <string name="android_speech_privacy">Katari passes the text only to this speech engine. Voices that use the network speak only if you allow them.</string>
     <string name="offline_translator_processing">The Offline Translator app on this device.</string>
     <string name="offline_translator_privacy">Katari sends the text to translate to Offline Translator. It stays on this device while the app\'s HTTP API is bound to localhost.</string>
     <string name="offline_translator_setup_required">In Offline Translator, enable the HTTP API and download language models. Then check the port here.</string>

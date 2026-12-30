@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.tts.ui.picker.voice.TtsLanguagePickerList
 import app.katari.tts.ui.settings.ttsLanguageOptions
@@ -22,7 +21,6 @@ internal class TtsLanguageOverridePickerScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val context = currentPlatformContext()
         val messages = rememberScreenMessages()
         val navigator = LocalNavigator.currentOrThrow
         val model = rememberTtsSettingsViewModel()
@@ -35,7 +33,7 @@ internal class TtsLanguageOverridePickerScreen : Screen() {
             onChooseEngine = { navigator.pop() },
             onInstallVoiceData = {
                 state.selectedEngine?.let { engine ->
-                    model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                    model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                 }
             },
             onRetry = model::onResume,

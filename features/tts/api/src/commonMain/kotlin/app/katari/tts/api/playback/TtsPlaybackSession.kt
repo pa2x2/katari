@@ -58,10 +58,10 @@ sealed interface TtsStopResult {
     data object Superseded : TtsStopResult
 
     data class Failed(
-        val reason: String,
+        val reason: String? = null,
     ) : TtsStopResult {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

@@ -537,7 +537,7 @@
     <string name="engine_processing">Processing</string>
     <string name="tts_settings_external_setup_opened">Complete speech setup in the provider, then return to Katari.</string>
     <string name="tts_settings_setup_unavailable">Speech setup is unavailable on this device.</string>
-    <string name="tts_settings_setup_failed">Speech setup failed: %s</string>
+    <string name="tts_settings_setup_failed">Speech setup failed.</string>
     <string name="tts_settings_engine_required">Choose an available speech engine.</string>
     <string name="tts_settings_audio_focus_unavailable">Another app currently owns audio playback.</string>
     <!-- Speech Dispatcher, the speech service of Linux desktops; its name and package names stay untranslated -->

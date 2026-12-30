@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal class TtsPlaybackCoordinator(
@@ -174,7 +176,8 @@ private class RuntimeTtsPlaybackSession(
         val providerResult = try {
             withContext(NonCancellable) { playback?.stop() }
         } catch (error: Exception) {
-            app.katari.tts.spi.engine.TtsEngineStopResult.Failed(error.message?.takeUnless(String::isBlank))
+            logcat(LogPriority.WARN, error) { "${ready.engine.catalogEntry.id.value} couldn't stop speaking" }
+            app.katari.tts.spi.engine.TtsEngineStopResult.Failed()
         }
         playbackJob?.cancel()
         return when (providerResult) {
@@ -187,11 +190,10 @@ private class RuntimeTtsPlaybackSession(
             }
 
             is app.katari.tts.spi.engine.TtsEngineStopResult.Failed -> {
-                val message = providerResult.message ?: "TTS provider could not stop playback"
                 mutableState.value = TtsPlaybackState.Failed(
-                    TtsPlaybackFailureReason.ProviderFailure(ready.engine.catalogEntry.id, message),
+                    TtsPlaybackFailureReason.ProviderFailure(ready.engine.catalogEntry.id, providerResult.message),
                 )
-                TtsStopResult.Failed(message)
+                TtsStopResult.Failed(providerResult.message)
             }
         }
     }
@@ -203,14 +205,14 @@ private class RuntimeTtsPlaybackSession(
                 val segmentRequest = ready.request.copy(text = segment.text)
                 val preparation = ready.engine.prepare(segmentRequest)
                 val providerReady = preparation as? TtsEnginePreparation.Ready
-                    ?: return fail("TTS provider became unavailable between segments")
+                    ?: return fail(message = null)
                 val revalidated = ready.engine.revalidate(providerReady.request)
                 val currentReady = revalidated as? TtsEnginePreparation.Ready
-                    ?: return fail("TTS provider became unavailable between segments")
+                    ?: return fail(message = null)
                 currentPlayback = when (val execution = ready.engine.play(currentReady.request)) {
                     is TtsEngineExecution.Started -> execution.playback
                     is TtsEngineExecution.PreparationChanged ->
-                        return fail("TTS provider readiness changed between segments")
+                        return fail(message = null)
                     is TtsEngineExecution.Failed -> return fail(execution.message)
                 }
                 playback = currentPlayback

@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.settings.screen.tts.voice
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -17,7 +16,6 @@ internal class TtsDefaultVoicePickerScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val context = currentPlatformContext()
         val messages = rememberScreenMessages()
         val navigator = LocalNavigator.currentOrThrow
         val model = rememberTtsSettingsViewModel()
@@ -30,7 +28,7 @@ internal class TtsDefaultVoicePickerScreen : Screen() {
             onChooseEngine = { navigator.pop() },
             onInstallVoiceData = {
                 state.selectedEngine?.let { engine ->
-                    model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                    model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                 }
             },
             onRetry = model::onResume,
@@ -55,13 +53,13 @@ internal class TtsDefaultVoicePickerScreen : Screen() {
                         model.acknowledgeProviderDisclosure(
                             engine,
                             disclosure,
-                            { messages.presentTtsHostActionResult(context, it) },
+                            { messages.presentTtsHostActionResult(it) },
                         )
                     }
                 },
                 onOpenSetup = {
                     state.selectedEngine?.let { engine ->
-                        model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                        model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                     }
                 },
             )

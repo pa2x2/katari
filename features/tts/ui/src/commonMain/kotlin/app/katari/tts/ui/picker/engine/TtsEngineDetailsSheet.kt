@@ -41,11 +41,11 @@ internal fun TtsEngineDetailsSheet(
             },
         ),
     ) {
-        DetailsSection(stringResource(MR.strings.engine_about), engine.details.description)
+        DetailsSection(stringResource(MR.strings.engine_about), stringResource(engine.details.description))
         DetailsSection(
             stringResource(MR.strings.engine_processing),
-            engine.details.processingDescription,
+            stringResource(engine.details.processingDescription),
         )
-        DetailsSection(stringResource(MR.strings.privacy), engine.details.privacyDescription)
+        DetailsSection(stringResource(MR.strings.privacy), stringResource(engine.details.privacyDescription))
     }
 }

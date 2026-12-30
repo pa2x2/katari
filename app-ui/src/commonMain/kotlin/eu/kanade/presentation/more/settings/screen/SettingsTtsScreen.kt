@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.ui.di.AppUiGraph
 import cafe.adriel.voyager.core.screen.Screen
@@ -36,7 +35,6 @@ class SettingsTtsScreen : SearchableSettings() {
 
     @Composable
     override fun Content() {
-        val context = currentPlatformContext()
         val messages = rememberScreenMessages()
         val navigator = LocalNavigator.currentOrThrow
         val backPress = LocalBackPress.current
@@ -61,13 +59,13 @@ class SettingsTtsScreen : SearchableSettings() {
                     model.acknowledgeProviderDisclosure(
                         engine,
                         disclosure,
-                        { messages.presentTtsHostActionResult(context, it) },
+                        { messages.presentTtsHostActionResult(it) },
                     )
                 }
             },
             onOpenSetup = {
                 state.selectedEngine?.let { engine ->
-                    model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                    model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                 }
             },
         )

@@ -16,6 +16,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 internal class TtsPreviewPlaybackController(
     private val feature: TtsFeature,
@@ -89,10 +91,8 @@ internal class TtsPreviewPlaybackController(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                update(
-                    activeGeneration,
-                    TtsPreviewState.Failed(reason = null, message = error.message?.takeUnless(String::isBlank)),
-                )
+                logcat(LogPriority.WARN, error) { "Couldn't preview a voice" }
+                update(activeGeneration, TtsPreviewState.Failed(reason = null))
             }
         }
     }

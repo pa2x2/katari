@@ -24,7 +24,9 @@ import app.katari.tts.spi.setup.TtsEngineSetup
 import app.katari.tts.spi.setup.TtsEngineSetupRegistry
 import app.katari.tts.spi.setup.TtsSetupResult
 import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
 import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.util.system.logcat
 
 internal class DefaultTtsHostActions(
     override val isOffered: Boolean,
@@ -79,13 +81,14 @@ internal class DefaultTtsHostActions(
 
     override suspend fun inspectVoices(engine: TtsEngineId): TtsVoiceInspection {
         val installed = engineRegistry.find(engine)
-            ?: return TtsVoiceInspection.Unavailable(engine, "TTS engine is not available")
+            ?: return TtsVoiceInspection.Unavailable(engine)
         return try {
             installed.refreshVoices()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsVoiceInspection.Failed(engine, "TTS voices could not be inspected")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't read the voices of ${engine.value}" }
+            TtsVoiceInspection.Failed(engine)
         }
     }
 
@@ -110,7 +113,7 @@ internal class DefaultTtsHostActions(
         languages: Set<LanguageTag>,
     ): TtsHostActionResult = performSetup(engine) {
         if (languages.isEmpty()) {
-            TtsHostActionResult.Failed("At least one language is required")
+            TtsHostActionResult.Failed
         } else {
             installVoiceData(languages).toApi()
         }
@@ -139,8 +142,9 @@ internal class DefaultTtsHostActions(
             engine.inspectDevice()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsEngineDeviceAvailability.Failed("TTS engine availability could not be inspected")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't check ${engine.catalogEntry.id.value}" }
+            TtsEngineDeviceAvailability.Failed()
         }
     }
 
@@ -153,8 +157,9 @@ internal class DefaultTtsHostActions(
             setup.action()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsHostActionResult.Failed("Unexpected TTS setup failure")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't set up ${engine.value}" }
+            TtsHostActionResult.Failed
         }
     }
 
@@ -164,12 +169,9 @@ internal class DefaultTtsHostActions(
             is TtsEngineDeviceAvailability.NotInstalled -> TtsDeviceAvailability.SelectedEngineMissing(engine)
             is TtsEngineDeviceAvailability.ConfigurationRequired ->
                 TtsDeviceAvailability.SelectedEngineUnavailable(engine, reason)
-            TtsEngineDeviceAvailability.ServiceMissing -> TtsDeviceAvailability.SelectedEngineUnavailable(
-                engine,
-                "TTS service is missing",
-            )
+            TtsEngineDeviceAvailability.ServiceMissing -> TtsDeviceAvailability.SelectedEngineUnavailable(engine)
             is TtsEngineDeviceAvailability.VoiceDataRequired ->
-                TtsDeviceAvailability.SelectedEngineUnavailable(engine, reason ?: "Voice data is required")
+                TtsDeviceAvailability.SelectedEngineUnavailable(engine, reason)
             is TtsEngineDeviceAvailability.Unavailable -> TtsDeviceAvailability.SelectedEngineUnavailable(
                 engine,
                 reason,
@@ -183,7 +185,7 @@ internal class DefaultTtsHostActions(
             TtsEngineDeviceAvailability.Available -> TtsEngineStatus.Ready
             is TtsEngineDeviceAvailability.NotInstalled -> TtsEngineStatus.NotInstalled(reason)
             is TtsEngineDeviceAvailability.ConfigurationRequired -> TtsEngineStatus.ConfigurationRequired(reason)
-            TtsEngineDeviceAvailability.ServiceMissing -> TtsEngineStatus.Unavailable("TTS service is missing")
+            TtsEngineDeviceAvailability.ServiceMissing -> TtsEngineStatus.Unavailable()
             is TtsEngineDeviceAvailability.VoiceDataRequired -> TtsEngineStatus.VoiceDataRequired(reason)
             is TtsEngineDeviceAvailability.Unavailable -> TtsEngineStatus.Unavailable(reason)
             is TtsEngineDeviceAvailability.Failed -> TtsEngineStatus.Failed(reason)
@@ -206,7 +208,7 @@ internal class DefaultTtsHostActions(
             TtsSetupResult.Unsupported -> TtsHostActionResult.SetupUnsupported
             TtsSetupResult.ServiceMissing -> TtsHostActionResult.ServiceMissing
             TtsSetupResult.SettingsUnavailable -> TtsHostActionResult.SettingsUnavailable
-            is TtsSetupResult.Failed -> TtsHostActionResult.Failed(reason)
+            TtsSetupResult.Failed -> TtsHostActionResult.Failed
         }
     }
 }

@@ -65,7 +65,7 @@ sealed interface TtsVoiceCatalogState {
 
     data class Failed(
         val engine: TtsEngineId,
-        val reason: String,
+        val reason: String?,
     ) : TtsVoiceCatalogState
 }
 
@@ -82,6 +82,5 @@ sealed interface TtsPreviewState {
 
     data class Failed(
         val reason: TtsPlaybackFailureReason?,
-        val message: String? = null,
     ) : TtsPreviewState
 }

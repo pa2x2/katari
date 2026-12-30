@@ -1,6 +1,7 @@
 package app.katari.tts.api.engine
 
 import androidx.annotation.DrawableRes
+import dev.icerock.moko.resources.StringResource
 import org.jetbrains.compose.resources.DrawableResource
 
 data class KnownTtsEngine(
@@ -48,16 +49,10 @@ sealed interface TtsEngineArtwork {
 }
 
 data class TtsEngineDetails(
-    val description: String,
-    val processingDescription: String,
-    val privacyDescription: String,
-) {
-    init {
-        require(description.isNotBlank())
-        require(processingDescription.isNotBlank())
-        require(privacyDescription.isNotBlank())
-    }
-}
+    val description: StringResource,
+    val processingDescription: StringResource,
+    val privacyDescription: StringResource,
+)
 
 sealed interface TtsEngineBuildAvailability {
     data object Included : TtsEngineBuildAvailability
