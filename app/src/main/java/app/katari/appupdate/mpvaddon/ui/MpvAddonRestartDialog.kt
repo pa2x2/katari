@@ -10,7 +10,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun MpvAddonRestartDialog(onRestart: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
         title = stringResource(MR.strings.mpv_addon_restart_title),
-        text = stringResource(MR.strings.mpv_addon_restart_text),
+        text = null,
         confirmLabel = stringResource(MR.strings.action_restart),
         onConfirm = onRestart,
         onDismissRequest = onDismiss,

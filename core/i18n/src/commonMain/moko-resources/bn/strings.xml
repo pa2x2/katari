@@ -119,7 +119,6 @@
     <string name="username">ব্যাবহারকারীর নাম</string>
     <string name="password">গোপন শব্দ</string>
     <string name="unknown_error">অজানা ত্রুটি</string>
-    <string name="updating_category">বিভাগের হালনাগাদ হচ্ছে</string>
     <string name="local_source">লোকাল সোর্স</string>
     <string name="other_source">অন্যান্য</string>
     <string name="action_global_search_hint">সার্বজনীন খোঁজ…</string>
@@ -256,7 +255,6 @@
     <string name="pref_skip_filtered_chapters">ফিলটারড অধ্যায় গুলো এড়িয়ে যান</string>
     <string name="pref_cutout_short">বিষয়বস্তু কাটআউটে দেখুন</string>
     <string name="ext_updates_pending">অনিষ্পন্ন হালনাগাদ</string>
-    <string name="pref_library_update_refresh_metadata_summary">সংগ্রহশালা হালনাগেদের সময় নতুন মোড়ক এবং বর্ণনা খুঁজুন</string>
     <string name="pinned_sources">পিন করা</string>
     <string name="pref_show_reading_mode_summary">রিডার খোলা থাকলে বর্তমান মোড সংক্ষেপে দেখান</string>
     <string name="tapping_inverted_both">উভয়</string>
@@ -286,7 +284,6 @@
     <string name="action_global_search_query">\"%1$s\" সার্বজনীনভাবে খুঁজুন</string>
     <string name="last_used_source">সর্বশেষ ব্যবহৃত</string>
     <string name="tabs_header">ট্যাব গুলি</string>
-    <string name="downloaded_only_summary">লাইব্রেরির সব এন্ট্রি ফিল্টার হবে</string>
     <string name="pref_incognito_mode">ছদ্মবেশী মোড</string>
     <string name="label_downloaded_only">শুধু ডাউনলোড</string>
     <string name="check_for_updates">সংস্করণ যাচাই</string>
@@ -311,8 +308,6 @@
     <string name="action_order_by_upload_date">আপলোডের তারিখ অনুসারে</string>
     <string name="source_unsupported">উৎস সমর্থিত নয়</string>
     <string name="unread">অপঠিত</string>
-    <string name="error_sharing_cover">কভার শেয়ার করার সময় ত্রুটি</string>
-    <string name="error_saving_cover">কভার সংরক্ষণে ত্রুটি</string>
     <string name="cover_saved">কভার সংরক্ষিত</string>
     <string name="manga_cover">আবরণ</string>
     <string name="clipboard_copy_error">ক্লিপবোর্ডে কপি করা যায়নি</string>
@@ -324,7 +319,6 @@
     <string name="label_background_activity">পটভূমি কার্যকলাপ</string>
     <string name="pref_dns_over_https">এইচটিটিপিএস এর উপর ডিএনএস</string>
     <string name="restore_miui_warning">এমআইইউআই অপ্টিমাইজেশন নিষ্ক্রিয় থাকলে ব্যাকআপ/রিস্টোর সঠিকভাবে কাজ নাও করতে পারে।</string>
-    <string name="pref_download_new_categories_details">বাদ দেওয়া ক্যাটাগরিতে থাকা মঙ্গা ডাউনলোড করা হবে না, যদিও সেগুলি অন্তর্ভুক্ত ক্যাটাগরিতেও আছে।</string>
     <string name="pref_category_auto_download">স্বয়ংক্রিয়ভাবে ডাউনলোড</string>
     <string name="pref_lowest">সর্বনিম্ন</string>
     <string name="pref_low">নিম্ম</string>
@@ -339,7 +333,6 @@
     <string name="nav_zone_next">পরবর্তী</string>
     <string name="nav_zone_prev">পূর্ববর্তী</string>
     <string name="automatic_background">স্বয়ংক্রিয়</string>
-    <string name="pref_create_folder_per_manga_summary">মাঙ্গা শিরোনাম অনুযায়ী ফোল্ডার তৈরি করে</string>
     <string name="pref_create_folder_per_manga">পৃষ্ঠাগুলি পৃথক ফোল্ডারে সংরক্ষণ করুন</string>
     <string name="pref_reader_actions">ক্রিয়া</string>
     <string name="pref_inverted_colors">উল্টানো</string>
@@ -404,8 +397,6 @@
     <string name="pref_clear_webview_data">ওয়েবভিইউ ডাটা মুছুন</string>
     <string name="multi_lang">বহু</string>
     <string name="pref_app_language">অ্যাপ ভাষা</string>
-    <string name="pref_reader_summary">পঠনের ধরন, ডিসপ্লে,নেভিগেশন</string>
-    <string name="pref_backup_summary">ম্যানুয়াল ও সয়ংক্রিয় ব্যাকআপ</string>
     <string name="action_copy_to_clipboard">ক্লিপবোর্ডে কপি করুন</string>
     <string name="label_stats">পরিসংখ্যান</string>
     <string name="label_downloaded">ডাউনলোড হয়েছে</string>
@@ -444,7 +435,6 @@
     <string name="onboarding_permission_notifications_description">লাইব্রেরি আপডেট এবং আরও বিষয়ে নোটিফিকেশন পান।</string>
     <string name="action_add_anyway">যাই হোক যোগ করুন</string>
     <string name="onboarding_storage_help_action">স্টোরেজ গাইড</string>
-    <string name="onboarding_storage_help_info">পুরোনো ভার্সন থেকে আপডেট করছেন এবং কী নির্বাচন করবেন তা নিশ্চিত নন? আরও তথ্যের জন্য স্টোরেজ গাইডটি দেখুন।</string>
     <string name="label_upcoming">আসন্ন</string>
     <string name="action_notes">নোটস</string>
     <string name="action_edit_notes">নোট পরিবর্তন</string>
@@ -465,7 +455,6 @@
     <string name="network_not_metered">শুধু আনলিমিটেড নেটওয়ার্কে</string>
     <string name="pref_behavior">ব্যবহার</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">মিলহীন এন্ট্রি সরান</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">আরও কীওয়ার্ড যোগ করলে অনুসন্ধান ফলাফল সংকুচিত সাহায্য করে</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">অন্য কীওয়ার্ড (ঐচ্ছিক)</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">মাইগ্রেশনের পর বর্তমান এন্ট্রির ডাউনলোড মুছে ফেলুন</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">মাইগ্রেট করার জন্য ডেটা</string>
@@ -514,7 +503,6 @@
     <string name="download_ahead">অধ্যায় আগাম ডাউনলোড</string>
     <string name="pref_download_concurrent_sources">একসাথে কত সোর্স থেকে ডাউনলোড</string>
     <string name="pref_download_concurrent_pages">একসাথে পাতা ডাউনলোড</string>
-    <string name="pref_download_concurrent_pages_summary">প্রতি সোর্স থেকে একসাথে ক’টি পাতা ডাউনলোড হবে</string>
     <string name="pref_hide_in_library_items">লাইব্রেরিতে থাকা আইটেম লুকানো হবে</string>
     <string name="pref_storage_location">স্টোরেজের ঠিকানা</string>
     <string name="action_create">তৈরি</string>
@@ -548,7 +536,6 @@
     <string name="upcoming_calendar_next">আগামী মাস</string>
     <string name="upcoming_calendar_prev">গত মাস</string>
     <string name="migrationListScreen.latestChapterLabel">সর্বশেষ: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">অজানা</string>
     <string name="migrationListScreen.skipActionLabel">মাইগ্রেট করবেন না</string>
     <string name="migrationListScreen.migrateNowActionLabel">এখনই মাইগ্রেট</string>
     <string name="manga_interval_expected_update_null">এই মাঙ্গাটি সম্পূর্ণ হয়েছে, অথবা পরবর্তী প্রকাশের কোনো সম্ভাব্য তারিখ নেই।</string>

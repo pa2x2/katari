@@ -100,7 +100,6 @@
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
     <string name="unknown_error">Onbekende fout</string>
-    <string name="updating_category">Categorie bijwerken</string>
     <string name="local_source">Lokale bron</string>
     <string name="unknown">Onbekend</string>
     <string name="remove_from_library">Verwijderen uit bibliotheek</string>
@@ -236,7 +235,6 @@
     <string name="local_source_help_guide">Hulp bij lokale bronnen</string>
     <string name="pinned_sources">Vastgepind</string>
     <string name="last_used_source">Laatst gebruikt</string>
-    <string name="downloaded_only_summary">Filtert alle items in de bibliotheek</string>
     <string name="label_downloaded_only">Alleen gedownloade</string>
     <string name="check_for_updates">Controleer op updates</string>
     <string name="licenses">Open-sourcelicenties</string>
@@ -254,7 +252,6 @@
     <string name="pref_webtoon_side_padding">Opvulling zijkant</string>
     <string name="gray_background">Grijs</string>
     <string name="pref_refresh_library_covers">Omslagen van manga in bibliotheek bijwerken</string>
-    <string name="pref_library_update_refresh_metadata_summary">Controleer bij het bijwerken van de bibliotheek op nieuwe omslag en details</string>
     <string name="loader_not_implemented_error">Bron niet gevonden</string>
     <string name="page_list_empty_error">Geen pagina\'s gevonden</string>
     <string name="tabs_header">Tabbladen</string>
@@ -318,7 +315,6 @@
     <string name="pref_dual_page_invert">paginasplitsing omkeren</string>
     <string name="pref_show_navigation_mode_summary">Laat de tikzones zien als de lezer wordt geopend</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
-    <string name="pref_download_new_categories_details">Items in uitgezonderde categorieën worden niet gedownload, zelfs niet als ze onder opgenomen categorieën vallen.</string>
     <string name="pref_category_auto_download">Automatisch downloaden</string>
     <string name="exclude">Uitgezonderd: %s</string>
     <string name="include">Inbegrepen: %s</string>
@@ -329,7 +325,6 @@
     <string name="rotation_portrait">Staand</string>
     <string name="rotation_type">Oriëntatie</string>
     <string name="automatic_background">Automatisch</string>
-    <string name="pref_create_folder_per_manga_summary">Mappen aanmaken op basis van titel</string>
     <string name="pref_create_folder_per_manga">Pagina\'s opslaan in aparte mappen</string>
     <string name="pref_reader_actions">Acties</string>
     <string name="pref_grayscale">Grijstinten</string>
@@ -340,8 +335,6 @@
     <string name="local_filter_order_by">Sorteer op</string>
     <string name="chapter_not_found">Hoofdstuk niet gevonden</string>
     <string name="restrictions">Beperkingen: %s</string>
-    <string name="error_sharing_cover">Fout bij delen van omslag</string>
-    <string name="error_saving_cover">Fout bij opslaan van omslag</string>
     <string name="cover_saved">Omslag opgeslagen</string>
     <string name="manga_cover">Omslag</string>
     <string name="local_invalid_format">Ongeldig hoofstukkenformaat</string>
@@ -417,8 +410,6 @@
     <string name="label_downloaded">Gedownload</string>
     <string name="action_not_now">Niet nu</string>
     <string name="action_open_random_manga">Willekeurige openen</string>
-    <string name="pref_reader_summary">Leesmodus, weergave, navigatie</string>
-    <string name="pref_backup_summary">Handmatige &amp; automatische back-ups, opslagruimte</string>
     <string name="pref_reset_viewer_flags_error">Kon leesinstellingen niet terugzetten naar standaardwaarden</string>
     <string name="popular">Populair</string>
     <string name="download_notifier_cache_renewal">Downloads worden gecontroleerd</string>
@@ -501,7 +492,6 @@
     <string name="onboarding_permission_action_grant">Toestaan</string>
     <string name="pref_flash_duration">Flitsduur</string>
     <string name="ext_confirm_remove">Extensie verwijderen?</string>
-    <string name="onboarding_storage_help_info">Aan het updaten van een oudere versie en niet zeker wat te selecteren? Raadpleeg de opslaggids voor meer informatie.</string>
     <string name="onboarding_permission_install_apps_description">Om bronextensies te installeren.</string>
     <string name="onboarding_permission_notifications_description">Ontvang meldingen over bibliotheekupdates en meer.</string>
     <string name="no_location_set">Geen opslaglocatie ingesteld</string>
@@ -550,7 +540,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Data om te migreren</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Verwijder downloads van huidig item na migratie</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Aanvullende trefwoorden (optioneel)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Helpt bij het verfijnen van zoekresultaten door extra trefwoorden toe te voegen</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Verberg items zonder een match</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Deze opties zijn traag en gevaarlijk en kunnen leiden tot restricties van bronnen</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Geavanceerde zoekmodus</string>
@@ -560,7 +549,6 @@
     <string name="migrationListScreenTitleWithProgress">Migratie (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Geen alternatieven gevonden</string>
     <string name="migrationListScreen.latestChapterLabel">Recentste: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Onbekend</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Zoek manueel</string>
     <string name="migrationListScreen.skipActionLabel">Niet migreren</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migreer nu</string>
@@ -570,7 +558,6 @@
     <string name="action_webview_close_tab">Tabblad sluiten</string>
     <string name="pref_download_concurrent_sources">Gelijktijdige brondownloads</string>
     <string name="pref_download_concurrent_pages">Gelijktijdige paginadownloads</string>
-    <string name="pref_download_concurrent_pages_summary">Gelijktijdig gedownloade pagina\'s per bron</string>
     <string name="download_bookmarked">Met bladwijzer</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="onboarding_storage_folder_info">Selecteer een map waarin %1$s hoofdstukdownloads, back-ups en meer zal opslaan.\n\nEen specifiek hiervoor bestemde map is aangeraden.</string>

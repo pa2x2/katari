@@ -41,8 +41,8 @@ internal fun fingerprintLine(state: FingerprintPromptState): String? = when {
     state.tooManyTries -> stringResource(MR.strings.sign_in_check_fingerprint_too_many_tries)
     else -> when (state.status) {
         FingerprintEvent.Waiting -> stringResource(MR.strings.sign_in_check_fingerprint_waiting)
-        FingerprintEvent.NotRecognized -> stringResource(MR.strings.sign_in_check_fingerprint_not_recognized)
-        FingerprintEvent.ReadAgain -> stringResource(MR.strings.sign_in_check_fingerprint_read_again)
+        FingerprintEvent.NotRecognized, FingerprintEvent.ReadAgain ->
+            stringResource(MR.strings.sign_in_check_fingerprint_not_recognized)
         FingerprintEvent.Recognized, null -> null
     }
 }

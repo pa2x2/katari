@@ -38,7 +38,7 @@ data class UpdatesLibraryUpdateStatus(
     /** Another device's update of the whole library that started after this device's, named in its place. */
     val otherDevice: OtherDeviceLibraryUpdate?,
     /** The sources library updates leave out, named so a pause isn't forgotten. */
-    val pausedSources: List<String>,
+    val pausedSources: Int,
     /** Whether an update of this device or another left a report to open. */
     val hasReport: Boolean,
 )
@@ -95,8 +95,15 @@ internal fun UpdatesLibraryUpdateHeader(
             )
             null -> LatestUpdateText(status, latestFailed)
         }
-        if (status.pausedSources.isNotEmpty()) {
-            Text(text = pausedSourcesText(status.pausedSources), role = TextRole.Supporting)
+        if (status.pausedSources > 0) {
+            Text(
+                text = pluralStringResource(
+                    MR.plurals.updates_paused_sources,
+                    status.pausedSources,
+                    status.pausedSources,
+                ),
+                role = TextRole.Supporting,
+            )
         }
     }
 }
@@ -144,13 +151,4 @@ private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus, failed: Int) {
         role = TextRole.Supporting,
         separator = " · ",
     )
-}
-
-@Composable
-private fun pausedSourcesText(names: List<String>): String {
-    return when (names.size) {
-        1 -> stringResource(MR.strings.updates_paused_source, names[0])
-        2 -> stringResource(MR.strings.updates_paused_two_sources, names[0], names[1])
-        else -> pluralStringResource(MR.plurals.updates_paused_sources, names.size, names.size)
-    }
 }

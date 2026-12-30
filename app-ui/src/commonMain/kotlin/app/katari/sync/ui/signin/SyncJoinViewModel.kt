@@ -46,11 +46,11 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         account.signIn(address, username, password)
     }
 
-    fun redeemInvite(address: String, code: String, username: String, password: String) = joining(JoinPath.INVITE) {
+    fun redeemInvite(address: String, code: String, username: String, password: String) = joining(JoinPath.CODE) {
         account.redeemInvite(address, code, username, password)
     }
 
-    fun redeemResetCode(address: String, code: String, password: String) = joining(JoinPath.RESET_CODE) {
+    fun redeemResetCode(address: String, code: String, password: String) = joining(JoinPath.CODE) {
         account.redeemResetCode(address, code, password)
     }
 
@@ -75,7 +75,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         if ((lookUp.value as? LookUpState.Done)?.lookup is CodeLookup.Failed) lookUp.value = LookUpState.Idle
     }
 
-    fun redeemLinkCode(address: String, code: String) = joining(JoinPath.LINK_CODE) {
+    fun redeemLinkCode(address: String, code: String) = joining(JoinPath.CODE) {
         account.redeemLinkCode(address, code)
     }
 

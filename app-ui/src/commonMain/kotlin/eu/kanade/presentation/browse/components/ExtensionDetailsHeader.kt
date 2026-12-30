@@ -140,7 +140,7 @@ internal fun ExtensionDetailsHeader(
             RowGroupItem(position = RowGroupPosition.Alone) {
                 SettingsRow(
                     title = stringResource(MR.strings.ext_not_signed),
-                    subtitle = notSignedSummary(extension.store?.name, form.sha256),
+                    subtitle = stringResource(MR.strings.ext_not_signed_summary, shortHash(form.sha256)),
                     icon = MaterialSymbols.Rounded.Lock,
                 )
             }
@@ -159,15 +159,7 @@ internal fun ExtensionDetailsHeader(
     }
 }
 
-@Composable
-private fun notSignedSummary(storeName: String?, sha256: String): String {
-    val hash = "${sha256.take(HASH_SHOWN)}…${sha256.takeLast(HASH_SHOWN)}"
-    return if (storeName != null) {
-        stringResource(MR.strings.ext_not_signed_summary, storeName, hash)
-    } else {
-        stringResource(MR.strings.ext_not_signed_summary_no_store, hash)
-    }
-}
+private fun shortHash(sha256: String): String = "${sha256.take(HASH_SHOWN)}…${sha256.takeLast(HASH_SHOWN)}"
 
 // Enough of each end to compare by eye, as Git shortens hashes
 private const val HASH_SHOWN = 4

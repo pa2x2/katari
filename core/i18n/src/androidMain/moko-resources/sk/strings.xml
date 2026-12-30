@@ -7,7 +7,6 @@
     <string name="pref_double_tap_zoom">Dvojťuk pre priblíženie</string>
     <string name="pref_double_tap_anim_speed">Rýchlosť animácie pre dvojité ťuknutie</string>
     <string name="pref_dump_crash_logs">Výpis logu o zlyhaní</string>
-    <string name="pref_security_summary">Zamknutie aplikácie, bezpečná obrazovka</string>
     <string name="pref_viewer_nav">Dotykové zóny</string>
     <string name="pref_read_with_tapping_inverted">Invertovať oblasti dotyku</string>
     <string name="pref_show_navigation_mode">Zobraziť prekrytie oblastí dotyku</string>

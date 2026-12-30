@@ -39,16 +39,13 @@ class GithubReleaseSource(
             CacheControl.FORCE_NETWORK,
         )
         return call(request).use {
-            if ((it.code == 403 || it.code == 429) && it.header("x-ratelimit-remaining") == "0") {
-                throw AppUpdateException(AppUpdateError.GithubRateLimited)
-            }
-            if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubStatus(it.code))
+            if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubUnexpected(it.code))
             try {
                 json.decodeFromString<List<GithubRelease>>(it.body.string())
             } catch (_: SerializationException) {
-                throw AppUpdateException(AppUpdateError.GithubUnexpected)
+                throw AppUpdateException(AppUpdateError.GithubUnexpected())
             } catch (_: IllegalArgumentException) {
-                throw AppUpdateException(AppUpdateError.GithubUnexpected)
+                throw AppUpdateException(AppUpdateError.GithubUnexpected())
             } catch (_: IOException) {
                 throw AppUpdateException(AppUpdateError.GithubUnreachable)
             }
@@ -60,7 +57,7 @@ class GithubReleaseSource(
      * [MAX_FILE_BYTES]. Whoever publishes a release picks its files' sizes, so a larger one is never read into memory.
      */
     suspend fun fileText(url: String): String? = call(GET(url, cache = CacheControl.FORCE_NETWORK)).use {
-        if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubStatus(it.code))
+        if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubUnexpected(it.code))
         try {
             val source = it.body.source()
             if (source.request(MAX_FILE_BYTES + 1)) null else source.buffer.readUtf8()

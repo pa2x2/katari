@@ -46,7 +46,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun VideoPlayerProblemFrame(
     title: String,
-    explanation: String,
+    explanation: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     heading: VideoPlayerHeadingContent? = null,
@@ -72,12 +72,14 @@ internal fun VideoPlayerProblemFrame(
                 tone = ContentTone.OnMedia,
                 textAlign = TextAlign.Center,
             )
-            Text(
-                text = explanation,
-                role = TextRole.Body,
-                tone = ContentTone.OnMediaVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (explanation != null) {
+                Text(
+                    text = explanation,
+                    role = TextRole.Body,
+                    tone = ContentTone.OnMediaVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             progress?.invoke(this)
             FlowRow(
                 modifier = Modifier.padding(top = spacing.s),

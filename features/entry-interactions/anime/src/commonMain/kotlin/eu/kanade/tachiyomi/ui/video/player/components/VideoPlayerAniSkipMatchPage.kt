@@ -30,7 +30,6 @@ internal fun videoPlayerAniSkipMatchPage(
     onUse: (IntroTimesSeries?) -> Unit,
     onBack: () -> Unit,
 ): ViewerSettingsSubpage? {
-    val unreachable = stringResource(MR.strings.anime_intro_times_search_failed)
     return videoPlayerMatchPage(
         title = stringResource(
             MR.strings.anime_intro_times_match_title,
@@ -39,8 +38,6 @@ internal fun videoPlayerAniSkipMatchPage(
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_search_placeholder),
-            searchFailed = unreachable,
-            openFailed = unreachable,
             inUse = { candidate, series -> candidate.anilistId == series.anilistId },
             candidateRow = { series, onClick -> SeriesRow(series, onClick) },
         ),

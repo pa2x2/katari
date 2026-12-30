@@ -10,16 +10,16 @@ import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
-/** A filter group's header with a line under it saying what the group decides. */
+/** A filter group's header with a line under it, where the title alone does not say what the group decides. */
 @Composable
 fun FilterSectionHeading(
     title: String,
-    summary: String,
+    summary: String?,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier) {
         RowGroupHeader(title, trailing = trailing)
-        RowGroupNote(summary)
+        if (summary != null) RowGroupNote(summary)
     }
 }

@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Amplía dando dous toques na pantalla</string>
     <string name="pref_double_tap_anim_speed">Velocidade da animación de doble toque</string>
     <string name="pref_dump_crash_logs">Compartir os rexistros de erros</string>
-    <string name="pref_security_summary">Bloqueo da aplicación e modo discreto</string>
     <string name="pref_viewer_nav">Zonas de toque</string>
     <string name="pref_read_with_tapping_inverted">Inverter as zonas de toque</string>
     <string name="pref_show_navigation_mode">Mostrar a superposición das zonas de toque</string>

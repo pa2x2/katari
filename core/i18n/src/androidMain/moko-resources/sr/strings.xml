@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Додирни двапут за зумирање</string>
     <string name="pref_double_tap_anim_speed">Брзина анимације двоклика</string>
     <string name="pref_dump_crash_logs">Дели извештаје о паду</string>
-    <string name="pref_security_summary">Закључавање апликације, сигуран екран</string>
     <string name="pref_viewer_nav">Начин навигације</string>
     <string name="pref_read_with_tapping_inverted">Обрни додире</string>
     <string name="pref_show_navigation_mode">Прикажи начин навигације</string>

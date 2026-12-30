@@ -21,14 +21,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What a match page says in a service's own words, and how it shows what the service's search finds.
  *
- * @property searchFailed said when the search can't be reached, and [openFailed] when a series' episodes can't.
  * @property inUse whether a found candidate is the match in use.
  * @property credit rows that credit where the page's data comes from, at its end.
  */
 internal class VideoPlayerMatchPageContent<C, M>(
     val searchPlaceholder: String,
-    val searchFailed: String,
-    val openFailed: String,
     val inUse: (candidate: C, match: M) -> Boolean,
     val candidateRow: @Composable (candidate: C, onClick: () -> Unit) -> Unit,
     val credit: RowListScope.() -> Unit = {},
@@ -99,9 +96,9 @@ internal fun ColumnScope.VideoPlayerMatchList(
 
 /** A row saying what couldn't be reached, with the button that tries again. */
 @Composable
-internal fun VideoPlayerMatchFailedRow(title: String, onRetry: () -> Unit) {
+internal fun VideoPlayerMatchFailedRow(onRetry: () -> Unit) {
     SettingsRow(
-        title = title,
+        title = stringResource(MR.strings.exception_site_unreachable),
         trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_retry), onRetry) },
     )
 }

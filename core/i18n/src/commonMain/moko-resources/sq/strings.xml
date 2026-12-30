@@ -45,7 +45,6 @@
     <string name="update_weekly">Javore</string>
     <string name="network_not_metered">Vetëm në rrjet pa matje</string>
     <string name="charging">Gjatë karikimit</string>
-    <string name="pref_library_update_refresh_metadata_summary">Kontrolloni për kopertinë dhe detaje të reja kur përditësoni bibliotekën</string>
     <string name="default_category">Kategoria e parazgjedhur</string>
     <string name="all">Të gjitha</string>
     <string name="none">Asnje</string>
@@ -110,9 +109,7 @@
     <string name="pref_category_appearance">Paraqitja</string>
     <string name="pref_category_reader">Lexues</string>
     <string name="downloads">Shkarkimet</string>
-    <string name="pref_backup_summary">Rezervime manuale &amp; automatike</string>
     <string name="pref_category_advanced">E avancuar</string>
-    <string name="pref_reader_summary">Modaliteti i leximit, ekrani, navigimi</string>
     <string name="pref_category_about">Rreth</string>
     <string name="pref_category_theme">Tema</string>
     <string name="theme_system">Ndiq Sistemin</string>
@@ -262,7 +259,6 @@
     <string name="pref_category_auto_download">Shkarkim-automatik</string>
     <string name="download_ahead">Shkarkoni përpara</string>
     <string name="transition_no_next">Nuk ka kapitull tjetër</string>
-    <string name="pref_create_folder_per_manga_summary">Krijon dosje sipas titullit të elementeve</string>
     <string name="black_background">E zezë</string>
     <string name="pref_viewer_type">Modaliteti i parazgjedhur i leximit</string>
     <string name="l_nav">Në formë L</string>
@@ -286,7 +282,6 @@
     <string name="pref_hide_threshold">Ndjeshmëria për fshehjen e menysë në lëvizje</string>
     <string name="pref_high">E lartë</string>
     <string name="pref_lowest">Më e ulëta</string>
-    <string name="pref_download_new_categories_details">Elementet në kategoritë e përjashtuara nuk do të shkarkohen edhe nëse janë gjithashtu në kategoritë e përfshira.</string>
     <string name="action_filter_bookmarked">Faqeshënuar</string>
     <string name="webtoon_viewer">Webtoon</string>
     <string name="disabled">I çaktivizuar</string>
@@ -373,9 +368,7 @@
     <string name="check_for_updates">Kontrolloni për përditësime</string>
     <string name="label_downloaded_only">Vetëm të shkarkuarat</string>
     <string name="pref_incognito_mode">Modaliteti i fshehtë</string>
-    <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
-    <string name="updating_category">Kategoria po përditësohet</string>
     <string name="tabs_header">Skedat</string>
     <string name="local_source">Burimi lokal</string>
     <string name="other_source">Tjetër</string>
@@ -396,7 +389,6 @@
     <string name="custom_cover">Kopertine e personalizuar</string>
     <string name="manga_cover">Kopertina</string>
     <string name="cover_saved">Kopertina u ruajt</string>
-    <string name="error_sharing_cover">Gabim në ndarjen e kopertinës</string>
     <string name="also_set_chapter_settings_for_library">Aplikoni gjithashtu për të gjitha elementet në bibliotekën time</string>
     <string name="action_set_as_default">Vendose si parësore</string>
     <string name="no_chapters_error">Nuk u gjet asnjë kapitull</string>
@@ -429,7 +421,6 @@
     <string name="webview_data_deleted">Të dhënat e WebView u pastruan</string>
     <string name="last_used_source">Përdorur për herë të fundit</string>
     <string name="remove_from_library">Hiqe nga biblioteka</string>
-    <string name="error_saving_cover">Gabim gjatë ruajtjes së kopertinës</string>
     <string name="notification_first_add_to_library">Ju lutemi shtoni hyrjen në bibliotekën tuaj përpara se ta bëni këtë</string>
     <string name="confirm_set_chapter_settings">Jeni i sigurt që dëshironi t\'i ruani këto cilësime si parazgjedhje?</string>
     <string name="website">Faqja e internetit</string>

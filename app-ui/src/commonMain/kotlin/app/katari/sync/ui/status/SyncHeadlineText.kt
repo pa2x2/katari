@@ -30,7 +30,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     } else {
         stringResource(MR.strings.sync_summary_not_in_use)
     }
-    is SyncHeadline.Removed -> stringResource(MR.strings.sync_status_removed)
+    is SyncHeadline.Removed -> stringResource(MR.strings.sync_removed_title)
     is SyncHeadline.AccountDisabled ->
         stringResource(MR.strings.sync_status_account_disabled, headline.server.orEmpty())
     SyncHeadline.SignInAgain -> stringResource(MR.strings.sync_status_sign_in_again)
@@ -52,14 +52,8 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
         pluralStringResource(MR.plurals.sync_status_held_aside, headline.count.toInt(), headline.count.toInt())
     is SyncHeadline.HeldAhead ->
         pluralStringResource(MR.plurals.sync_status_held_ahead, headline.count.toInt(), headline.count.toInt())
-    is SyncHeadline.Downloading ->
-        headline.percent
-            ?.let { stringResource(MR.strings.sync_status_downloading, it) }
-            ?: stringResource(MR.strings.sync_status_downloading_unknown)
-    is SyncHeadline.CatchingUp ->
-        headline.percent
-            ?.let { stringResource(MR.strings.sync_status_catching_up, it) }
-            ?: stringResource(MR.strings.sync_status_catching_up_unknown)
+    is SyncHeadline.Downloading -> withPercent(MR.strings.sync_long_run_downloading, headline.percent)
+    is SyncHeadline.CatchingUp -> withPercent(MR.strings.sync_long_run_catching_up, headline.percent)
     is SyncHeadline.Step -> stepText(headline.step)
     SyncHeadline.FirstDownloadWaitsForWifi -> stringResource(platformPresentation.syncFirstDownloadWaitsLabel)
     is SyncHeadline.Paused -> unsentText(headline.unsent, MR.strings.sync_unsent_paused)
@@ -112,16 +106,20 @@ private fun unsentText(count: Long, because: StringResource): String? {
 }
 
 @Composable
+private fun withPercent(text: StringResource, percent: Int?): String =
+    listOfNotNull(stringResource(text), percent?.let { stringResource(MR.strings.percent, it) }).joinToString(" · ")
+
+@Composable
 private fun stepText(step: SyncStep): String {
     val done = step.done.toInt()
     val total = step.total.toInt()
     val percent = if (step.total > 0) (step.done * 100 / step.total).toInt() else 0
     return when (step.kind) {
-        SyncStep.Kind.PREPARING -> stringResource(MR.strings.sync_status_preparing, percent)
-        SyncStep.Kind.UPLOADING_RECORDS -> stringResource(MR.strings.sync_status_uploading, percent)
+        SyncStep.Kind.PREPARING -> withPercent(MR.strings.sync_long_run_preparing, percent)
+        SyncStep.Kind.UPLOADING_RECORDS -> withPercent(MR.strings.sync_long_run_uploading, percent)
         SyncStep.Kind.UPLOADING_FILES -> stringResource(MR.strings.sync_status_uploading_files, done, total)
         SyncStep.Kind.DOWNLOADING_FILES -> stringResource(MR.strings.sync_status_downloading_files, done, total)
-        SyncStep.Kind.DOWNLOADING_CHANGES -> stringResource(MR.strings.sync_status_downloading_changes, percent)
+        SyncStep.Kind.DOWNLOADING_CHANGES -> withPercent(MR.strings.sync_long_run_downloading, percent)
     }
 }
 

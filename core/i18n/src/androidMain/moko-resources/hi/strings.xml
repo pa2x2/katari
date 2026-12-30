@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">दुबारा टैप करके ज़ूम करें</string>
     <string name="pref_double_tap_anim_speed">डबल टैप एनीमेशन गति</string>
     <string name="pref_dump_crash_logs">क्रैश लॉग शेयर करें</string>
-    <string name="pref_security_summary">ऐप लॉक, सुरक्षित स्क्रीन</string>
     <string name="pref_viewer_nav">टैप ज़ोन</string>
     <string name="pref_read_with_tapping_inverted">टैप ज़ोन उलटें</string>
     <string name="pref_show_navigation_mode">टैप ज़ोन ओवरले दिखाएं</string>

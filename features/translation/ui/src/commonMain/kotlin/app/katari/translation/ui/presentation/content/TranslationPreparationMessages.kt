@@ -11,10 +11,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun TranslationUnavailableReason.message(): String {
     return when (this) {
-        TranslationUnavailableReason.ServiceMissing ->
-            stringResource(MR.strings.translation_service_missing)
-        TranslationUnavailableReason.SystemSettingsUnavailable ->
-            stringResource(MR.strings.translation_settings_unavailable)
+        TranslationUnavailableReason.ServiceMissing,
+        TranslationUnavailableReason.SystemSettingsUnavailable,
+        -> stringResource(MR.strings.translation_service_missing)
         is TranslationUnavailableReason.UnsupportedLanguage ->
             stringResource(MR.strings.translation_unsupported_language, language.displayName())
         is TranslationUnavailableReason.UnsupportedLanguagePair ->

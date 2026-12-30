@@ -23,18 +23,17 @@ import tachiyomi.i18n.action_choose
 import tachiyomi.i18n.action_download
 import tachiyomi.i18n.chapter_translation_engine_needs_user
 import tachiyomi.i18n.chapter_translation_engine_required
-import tachiyomi.i18n.chapter_translation_page_language
-import tachiyomi.i18n.chapter_translation_pipeline_required
 import tachiyomi.i18n.chapter_translation_recognition_models
-import tachiyomi.i18n.chapter_translation_recognition_unavailable
 import tachiyomi.i18n.chapter_translation_setup_in_progress
 import tachiyomi.i18n.chapter_translation_target_required
-import tachiyomi.i18n.chapter_translation_unsupported_language
-import tachiyomi.i18n.reader_text_translation_unsupported_pair_unnamed
+import tachiyomi.i18n.text_recognition_language_required
+import tachiyomi.i18n.text_recognition_pipeline_required
+import tachiyomi.i18n.text_recognition_unavailable
+import tachiyomi.i18n.text_recognition_unsupported_language
 import tachiyomi.i18n.translation_engine_language_data
 import tachiyomi.i18n.translation_service_missing
-import tachiyomi.i18n.translation_settings_unavailable
 import tachiyomi.i18n.translation_unsupported_language
+import tachiyomi.i18n.translation_unsupported_pair
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What the sheet says about something missing, and the button that deals with it, if anything can. */
@@ -60,11 +59,11 @@ internal fun entryTranslateRequirementRow(requirement: EntryTranslateRequirement
 @Composable
 private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTranslateRequirementRow = when (requirement) {
     is TextRecognitionPreparation.LanguageRequired -> EntryTranslateRequirementRow(
-        stringResource(MR.strings.chapter_translation_page_language),
+        stringResource(MR.strings.text_recognition_language_required),
         action(MR.strings.action_choose, EntryTranslateFix.ChoosePageLanguage(requirement.supportedLanguages)),
     )
     is TextRecognitionPreparation.PipelineChoiceRequired -> EntryTranslateRequirementRow(
-        stringResource(MR.strings.chapter_translation_pipeline_required, requirement.language.displayName()),
+        stringResource(MR.strings.text_recognition_pipeline_required, requirement.language.displayName()),
         action(MR.strings.action_choose, EntryTranslateFix.ChoosePipeline(requirement.language)),
     )
     is TextRecognitionPreparation.ModelsRequired -> EntryTranslateRequirementRow(
@@ -81,9 +80,9 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
     is TextRecognitionPreparation.Unavailable -> EntryTranslateRequirementRow(
         when (val reason = requirement.reason) {
             is TextRecognitionUnavailableReason.UnsupportedLanguage ->
-                stringResource(MR.strings.chapter_translation_unsupported_language, reason.language.displayName())
+                stringResource(MR.strings.text_recognition_unsupported_language, reason.language.displayName())
             is TextRecognitionUnavailableReason.ComponentUnavailable ->
-                stringResource(MR.strings.chapter_translation_recognition_unavailable, reason.reason)
+                stringResource(MR.strings.text_recognition_unavailable, reason.reason)
         },
     )
 }
@@ -126,7 +125,7 @@ private fun unavailableRow(reason: TranslationUnavailableReason): EntryTranslate
         EntryTranslateRequirementRow(reason.failure.message(), engineHelp(reason.failure))
     is TranslationUnavailableReason.UnsupportedLanguagePair -> EntryTranslateRequirementRow(
         stringResource(
-            MR.strings.reader_text_translation_unsupported_pair_unnamed,
+            MR.strings.translation_unsupported_pair,
             reason.source.displayName(),
             reason.target.displayName(),
         ),
@@ -136,10 +135,9 @@ private fun unavailableRow(reason: TranslationUnavailableReason): EntryTranslate
         stringResource(MR.strings.translation_unsupported_language, reason.language.displayName()),
         action(MR.strings.action_change, EntryTranslateFix.ChooseTargetLanguage),
     )
-    TranslationUnavailableReason.ServiceMissing ->
-        EntryTranslateRequirementRow(stringResource(MR.strings.translation_service_missing))
-    TranslationUnavailableReason.SystemSettingsUnavailable ->
-        EntryTranslateRequirementRow(stringResource(MR.strings.translation_settings_unavailable))
+    TranslationUnavailableReason.ServiceMissing,
+    TranslationUnavailableReason.SystemSettingsUnavailable,
+    -> EntryTranslateRequirementRow(stringResource(MR.strings.translation_service_missing))
 }
 
 @Composable

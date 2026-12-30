@@ -58,7 +58,7 @@ internal fun TtsPreviewStatus(
                 null,
                 -> reason?.engineExplanation()
                     ?: preview.message
-                    ?: stringResource(MR.strings.tts_settings_provider_failed)
+                    ?: stringResource(MR.strings.tts_settings_preview_failed)
             },
             action = stringResource(MR.strings.action_retry),
             onClick = onRetry,

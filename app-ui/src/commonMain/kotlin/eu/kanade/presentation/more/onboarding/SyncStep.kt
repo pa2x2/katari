@@ -48,7 +48,6 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
             GuidePageHeading(
                 icon = MaterialSymbols.Rounded.Devices,
                 heading = stringResource(MR.strings.onboarding_sync_link_heading),
-                subtitle = stringResource(MR.strings.onboarding_sync_link_subtitle),
             )
         } else if (link == null) {
             GuidePageHeading(

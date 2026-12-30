@@ -182,8 +182,8 @@ private fun ProfileRow(
                     options = SettingsWinner.entries.map {
                         stringResource(
                             when (it) {
-                                SettingsWinner.ACCOUNT -> MR.strings.sync_first_sync_settings_account
-                                SettingsWinner.DEVICE -> MR.strings.sync_first_sync_settings_device
+                                SettingsWinner.ACCOUNT -> MR.strings.sync_keep_account_settings
+                                SettingsWinner.DEVICE -> MR.strings.sync_keep_device_settings
                             },
                         )
                     },

@@ -18,6 +18,6 @@ internal fun ExtensionTorrentListingDialog(
         title = stringResource(MR.strings.ext_torrent_dialog),
         confirm = DialogAction(stringResource(MR.strings.action_ok), onDismissRequest),
     ) {
-        Text(text = stringResource(MR.strings.ext_torrent_listing_message, extensionName))
+        Text(text = stringResource(MR.strings.ext_torrent_message, extensionName))
     }
 }

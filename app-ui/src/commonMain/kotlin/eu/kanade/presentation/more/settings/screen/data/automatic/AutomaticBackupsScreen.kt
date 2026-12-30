@@ -87,7 +87,7 @@ class AutomaticBackupsScreen : SearchableSettings() {
                                 onSetUp = { openPlace?.invoke() },
                             )
                         }
-                    } + Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.backup_save_to_info)),
+                    },
                 )
             },
             Preference.PreferenceItem.TextPreference(

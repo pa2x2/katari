@@ -102,7 +102,6 @@
     <string name="username">Tên đăng nhập</string>
     <string name="password">Mật khẩu</string>
     <string name="unknown_error">Lỗi không xác định</string>
-    <string name="updating_category">Cập nhật danh mục</string>
     <string name="ongoing">Đang phát hành</string>
     <string name="unknown">Không rõ</string>
     <string name="licensed">Đã được mua bản quyền</string>
@@ -229,7 +228,6 @@
     <string name="vertical_plus_viewer">Cuộc dọc có khoảng cách</string>
     <string name="pref_show_reading_mode_summary">Hiển thị nhanh chế độ hiện tại khi mở trình đọc</string>
     <string name="pref_show_reading_mode">Hiển thị chế độ đọc</string>
-    <string name="pref_library_update_refresh_metadata_summary">Kiểm tra ảnh bìa và chi tiết khi cập nhật thư viện</string>
     <string name="pref_category_theme">Chủ đề</string>
     <string name="action_unpin">Bỏ ghim</string>
     <string name="action_pin">Ghim</string>
@@ -286,7 +284,6 @@
     <string name="local_source_help_guide">Hướng dẫn nguồn cục bộ</string>
     <string name="action_global_search_query">Tìm kiếm \"%1$s\" toàn bộ</string>
     <string name="tabs_header">Mục</string>
-    <string name="downloaded_only_summary">Lọc tất cả truyện trong thư viện</string>
     <string name="notification_incognito_text">Tắt chế độ ẩn danh</string>
     <string name="check_for_updates">Kiểm tra cập nhật</string>
     <string name="licenses">Mở giấy phép nguồn mở</string>
@@ -300,7 +297,6 @@
     <string name="restore_in_progress">Đang trong quá trình khôi phục</string>
     <string name="creating_backup_error">Sao lưu thất bại</string>
     <string name="restore_duration">%1$02d phút, %2$02d giây</string>
-    <string name="pref_download_new_categories_details">Truyện trong các danh mục bị loại trừ sẽ không được tải xuống, kể cả khi chúng ở trong các danh mục được phép.</string>
     <string name="pref_category_auto_download">Tự động tải xuống</string>
     <string name="pref_webtoon_side_padding">Kích cỡ cách hai bên</string>
     <string name="rotation_landscape">Chế độ nằm ngang</string>
@@ -313,7 +309,6 @@
     <string name="right_and_left_nav">Phải và trái</string>
     <string name="automatic_background">Tự động</string>
     <string name="gray_background">Xám</string>
-    <string name="pref_create_folder_per_manga_summary">Tạo thư mục dựa theo tên truyện</string>
     <string name="pref_create_folder_per_manga">Lưu lại trang trong thư mục riêng</string>
     <string name="pref_reader_actions">Hành động</string>
     <string name="tapping_inverted_both">Cả hai</string>
@@ -336,8 +331,6 @@
     <string name="cancel_all_for_series">Hủy bỏ tất cả cho phần truyền này</string>
     <string name="source_unsupported">Nguồn không được hỗ trợ</string>
     <string name="unread">Chưa đọc</string>
-    <string name="error_sharing_cover">Lỗi khi chia sẻ ảnh bìa</string>
-    <string name="error_saving_cover">Lỗi khi lưu ảnh bìa</string>
     <string name="cover_saved">Đã lưu ảnh bìa</string>
     <string name="manga_cover">Ảnh bìa</string>
     <string name="date">Ngày</string>
@@ -428,8 +421,6 @@
     <string name="download_ahead">Tải Trước</string>
     <string name="multi_lang">Đa Ngôn Ngữ</string>
     <string name="action_search_hint">Tìm kiếm…</string>
-    <string name="pref_reader_summary">Dạng đọc, hiển thị, điều hướng</string>
-    <string name="pref_backup_summary">Sao lưu thủ công &amp; tự động, lưu trữ</string>
     <string name="action_open_random_manga">Mở một truyện ngẫu nhiên</string>
     <string name="invalid_location">Vị trí không hợp lệ: %s</string>
     <string name="label_stats">Thống kê</string>
@@ -505,7 +496,6 @@
     <string name="action_add_anyway">Vẫn thêm</string>
     <string name="theme_nord">Phương bắc</string>
     <string name="label_upcoming">Sắp tới</string>
-    <string name="onboarding_storage_help_info">Cập nhật từ phiên bản cũ hơn và không biết nên chọn gì? Tham khảo hướng dẫn lưu trữ để biết thêm thông tin.</string>
     <string name="onboarding_storage_help_action">Hướng dẫn lưu trữ</string>
     <string name="manga_interval_expected_update_soon">Sớm</string>
     <string name="manga_interval_custom_amount">Tần suất cập nhật tùy chỉnh:</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Dữ liệu để di chuyển</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Xóa phần tải xuống của truyện hiện tại sau khi chuyển nguồn</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Từ khóa bổ sung (tùy chọn)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Giúp thu hẹp kết quả tìm kiếm bằng cách thêm các từ khóa bổ sung</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Ẩn các truyện không khớp</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Các tùy chọn này chậm và nguy hiểm và có thể dẫn đến các hạn chế từ các nguồn</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Tìm kiếm nâng cao</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">Chuyển nguồn (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Không tìm thấy lựa chọn thay thế</string>
     <string name="migrationListScreen.latestChapterLabel">Mới nhất: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Không rõ</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Tìm kiếm thủ công</string>
     <string name="migrationListScreen.skipActionLabel">Không chuyển nguồn</string>
     <string name="migrationListScreen.migrateNowActionLabel">Chuyển nguồn ngay</string>
@@ -579,7 +567,6 @@
     <string name="pref_disallow_non_ascii_filenames">Không cho phép tên tệp không phải định dạng ASCII</string>
     <string name="pref_download_concurrent_sources">Tải xuống nguồn đồng thời</string>
     <string name="pref_download_concurrent_pages">Tải xuống trang đồng thời</string>
-    <string name="pref_download_concurrent_pages_summary">Các trang được tải xuống đồng thời theo từng nguồn</string>
     <string name="action_webview_close_tab">Đóng thẻ</string>
     <string name="download_bookmarked">Đã đánh dấu</string>
     <string name="action.addExtensionStore">Thêm cửa hành tiện ích mở rộng</string>
@@ -594,8 +581,6 @@
     <string name="pref_vertical_navigator_height">Chiều cao thanh điều hướng dọc</string>
     <string name="theme_tokyonight">Đêm Tokyo</string>
     <string name="downloading_with_progress">Đang tải xuống… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">Các cập nhật trong các danh mục bị loại trừ sẽ không được hiển thị ngay cả khi chúng cũng nằm trong bất kỳ danh mục nào được bao gồm.</string>
-    <string name="pref_filter_upcoming_categories_details">Các tựa sách thuộc các danh mục bị loại trừ sẽ không được hiển thị, ngay cả khi chúng cũng nằm trong bất kỳ danh mục nào được bao gồm.</string>
     <string name="pref_hardware_bitmap_threshold">Tùy chỉnh ngưỡng bitmap phần cứng</string>
     <string name="pref_hardware_bitmap_threshold_default">Mặc định (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Nếu trình đọc tải một hình ảnh trống thì giảm dần ngưỡng\nĐã chọn: %s</string>

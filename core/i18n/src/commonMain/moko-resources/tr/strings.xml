@@ -134,7 +134,6 @@
     <string name="username">Kullanıcı adı</string>
     <string name="password">Parola</string>
     <string name="unknown_error">Bilinmeyen sorun</string>
-    <string name="updating_category">Kategori güncelleniyor</string>
     <string name="local_source">Yerel kaynak</string>
     <string name="other_source">Diğer</string>
     <string name="action_global_search_hint">Genel arama…</string>
@@ -251,11 +250,9 @@
     <string name="last_used_source">Son kullanılan</string>
     <string name="local_source_help_guide">Yerel kaynak kılavuzu</string>
     <string name="restore_duration">%1$02d dk, %2$02d sn</string>
-    <string name="downloaded_only_summary">Kitaplığınızdaki tüm girdileri filtreler</string>
     <string name="gray_background">Gri</string>
     <string name="pref_refresh_library_covers">Kitaplıktakilerin kapaklarını yenile</string>
     <string name="label_data">Veri</string>
-    <string name="pref_library_update_refresh_metadata_summary">Kitaplığı güncellerken yeni kapak ve ayrıntılar için kontrol et</string>
     <string name="pref_library_update_refresh_metadata">Üst veriyi otomatik yenile</string>
     <string name="action_migrate">Taşı</string>
     <string name="action_display_comfortable_grid">Rahat ızgara</string>
@@ -321,13 +318,11 @@
     <string name="exclude">Hariç tut: %s</string>
     <string name="include">Dahil et: %s</string>
     <string name="none">Hiçbiri</string>
-    <string name="pref_download_new_categories_details">Hariç tutulan kategorilerdeki girdiler, dahil edilen kategorilerde olsa bile indirilmeyecektir.</string>
     <string name="pref_category_auto_download">Otomatik indir</string>
     <string name="clipboard_copy_error">Panoya kopyalanamadı</string>
     <string name="rotation_landscape">Manzara</string>
     <string name="rotation_portrait">Portre</string>
     <string name="rotation_type">Yön</string>
-    <string name="pref_create_folder_per_manga_summary">Girdilerin başlığına göre klasör oluşturur</string>
     <string name="pref_create_folder_per_manga">Sayfaları ayrı klasörlere kaydet</string>
     <string name="pref_reader_actions">Eylemler</string>
     <string name="pref_grayscale">Gri tonlama</string>
@@ -343,8 +338,6 @@
     <string name="restrictions">Kısıtlamalar: %s</string>
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
-    <string name="error_sharing_cover">Kapak paylaşılamadı</string>
-    <string name="error_saving_cover">Kapak kaydedilemedi</string>
     <string name="cover_saved">Kapak kaydedildi</string>
     <string name="manga_cover">Kapak</string>
     <string name="information_empty_category_dialog">Henüz bir kategoriniz yok.</string>
@@ -428,8 +421,6 @@
     <string name="multi_lang">Çoklu</string>
     <string name="popular">Popüler</string>
     <string name="action_search_hint">Ara…</string>
-    <string name="pref_backup_summary">Elle ve otomatik yedeklemeler, depolama alanı</string>
-    <string name="pref_reader_summary">Okuma modu, görüntüleme, gezinme</string>
     <string name="crash_screen_restart_application">Uygulamayı yeniden başlat</string>
     <string name="crash_screen_title">Tüh!</string>
     <string name="unknown_title">Bilinmeyen başlık</string>
@@ -504,7 +495,6 @@
     <string name="onboarding_permission_action_grant">İzin Ver</string>
     <string name="onboarding_storage_help_action">Depolama kılavuzu</string>
     <string name="manga_interval_custom_amount">Özel güncelleme sıklığı:</string>
-    <string name="onboarding_storage_help_info">Eski bir sürümden güncelleme yapıyorsunuz ve neyi seçeceğinizden emin değil misiniz? Daha fazla bilgi için depolama kılavuzuna bakın.</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Yakında</string>
     <string name="action_copy_link">Bağlantıyı kopyala</string>
@@ -562,14 +552,12 @@
     <string name="migrationConfigScreen.deepSearchModeTitle">Gelişmiş arama modu</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Taşınacak veriler</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Ek anahter kelimeler (isteğe bağlı)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Arama sorgusunu anahtar kelimeler ekleyerek daraltmaya yardımcı olur</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Eşleşmeyen girdileri gizle</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Eğer etkinleştirilirse en ileride olan içeriği seçer. Yoksa kaynağın önceliğine göre ilk eşleşen içeriği seçer.</string>
     <string name="migrationListScreenTitle">Taşıma</string>
     <string name="migrationListScreenTitleWithProgress">Taşıma (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Alternatif bulunamadı</string>
     <string name="migrationListScreen.latestChapterLabel">En son: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Bilinmeyen</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Manuel olarak ara</string>
     <string name="migrationListScreen.skipActionLabel">Taşıma</string>
     <string name="migrationListScreen.migrateNowActionLabel">Şimdi taşı</string>
@@ -578,7 +566,6 @@
     <string name="action_stop">Durdur</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII olmayan dosya isimlerine izin verme</string>
     <string name="pref_download_concurrent_pages">Tek seferde indirilen sayfa sayısı</string>
-    <string name="pref_download_concurrent_pages_summary">Her kaynak için aynı anda indirilen sayfa sayısı</string>
     <string name="pref_download_concurrent_sources">Tek seferde indirilen kaynak sayısı</string>
     <string name="action_webview_close_tab">Sekmeyi kapat</string>
     <string name="download_bookmarked">Yer imli</string>
@@ -594,8 +581,6 @@
     <string name="pref_vertical_navigator_height">Dikey gezinti göstergesi yüksekliği</string>
     <string name="theme_tokyonight">Tokyo Gecesi</string>
     <string name="downloading_with_progress">İndiriliyor… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">Hariç tutulan kategorilerdeki güncellemeler, dahil edilen kategorilerde olsalar bile gösterilmeyecektir.</string>
-    <string name="pref_filter_upcoming_categories_details">Hariç tutulan kategorilerdeki girdiler gizlendi. Bu girdiler dahil edilen kategorilerde olsalar bile gösterilmez.</string>
     <string name="app_migrating_title">Güncelleme tamamlanıyor</string>
     <string name="app_migrating_summary">Güncelleme sonrası her şey hazır hâle getiriliyor. Bu birkaç dakika sürebilir. Lütfen uygulamayı açık tutun.</string>
     <string name="pref_allowed_content_warnings">İzin verilen içerik uyarıları</string>

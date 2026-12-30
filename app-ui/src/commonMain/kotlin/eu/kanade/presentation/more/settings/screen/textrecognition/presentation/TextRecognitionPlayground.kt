@@ -169,17 +169,17 @@ private fun PlaygroundOutcome(
         }
         is TextRecognitionPlaygroundState.Recognized -> {
             if (playground.result.regions.isEmpty()) {
-                Text(stringResource(MR.strings.text_recognition_settings_no_text))
+                Text(stringResource(MR.strings.text_recognition_no_text))
             }
             TextRecognitionPlaygroundResult(image = playground.image, result = playground.result)
         }
         is TextRecognitionPlaygroundState.Unsupported -> Text(
-            text = stringResource(MR.strings.text_recognition_settings_unsupported, playground.language.displayName()),
+            text = stringResource(MR.strings.text_recognition_unsupported_language, playground.language.displayName()),
             tone = ContentTone.Error,
         )
         is TextRecognitionPlaygroundState.Failed -> Text(
             text = playground.message
-                ?.let { stringResource(MR.strings.text_recognition_settings_failed, it) }
+                ?.let { stringResource(MR.strings.text_recognition_failed, it) }
                 ?: stringResource(MR.strings.text_recognition_settings_failed_unknown),
             tone = ContentTone.Error,
         )

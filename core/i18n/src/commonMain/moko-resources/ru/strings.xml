@@ -121,7 +121,6 @@
     <string name="update_24hour">Ежедневно</string>
     <string name="update_48hour">Каждые 2 дня</string>
     <string name="update_6hour">Каждые 6 часов</string>
-    <string name="updating_category">Обновление категории</string>
     <string name="username">Имя пользователя</string>
     <string name="version">Версия</string>
     <string name="vertical_viewer">Постранично (Вертикально)</string>
@@ -252,7 +251,6 @@
     <string name="recent_manga_time">Гл. %1$s - %2$s</string>
     <string name="local_source_help_guide">Руководство по источнику на устройстве</string>
     <string name="last_used_source">Последний использованный источник</string>
-    <string name="downloaded_only_summary">Включает фильтр «Загружено» для всей библиотеки</string>
     <string name="check_for_updates">Проверить обновления</string>
     <string name="restoring_backup_canceled">Восстановление отменено</string>
     <string name="restoring_backup_error">Ошибка восстановления из резервной копии</string>
@@ -263,7 +261,6 @@
     <string name="gray_background">Серый</string>
     <string name="pref_refresh_library_covers">Обновить обложки серий</string>
     <string name="label_data">Данные</string>
-    <string name="pref_library_update_refresh_metadata_summary">При обновлении библиотеки проверять наличие новой обложки и сведений</string>
     <string name="pref_library_update_refresh_metadata">Обновлять метаданные</string>
     <string name="action_display_comfortable_grid">Удобная сетка</string>
     <string name="action_migrate">Перенести</string>
@@ -329,12 +326,10 @@
     <string name="none">Нет</string>
     <string name="exclude">Исключать: %s</string>
     <string name="include">Включать: %s</string>
-    <string name="pref_download_new_categories_details">Серии в исключённых категориях не будут загружаться, даже если находятся во включённых категориях.</string>
     <string name="pref_category_auto_download">Автозагрузка</string>
     <string name="clipboard_copy_error">Не удалось скопировать в буфер обмена</string>
     <string name="rotation_landscape">Альбомная</string>
     <string name="rotation_portrait">Портретная</string>
-    <string name="pref_create_folder_per_manga_summary">Создавать папки в соответствии с названием серии</string>
     <string name="pref_create_folder_per_manga">Сохранять страницы в отдельные папки</string>
     <string name="pref_reader_actions">Действия</string>
     <string name="rotation_type">Ориентация</string>
@@ -351,8 +346,6 @@
     <string name="restrictions">Ограничения: %s</string>
     <string name="off">Выключено</string>
     <string name="on">Включено</string>
-    <string name="error_sharing_cover">Ошибка отправки обложки</string>
-    <string name="error_saving_cover">Ошибка сохранения обложки</string>
     <string name="cover_saved">Обложка сохранена</string>
     <string name="manga_cover">Обложка</string>
     <string name="information_empty_category_dialog">Ваша библиотека не имеет категорий.</string>
@@ -442,8 +435,6 @@
     <string name="popular">Популярное</string>
     <string name="action_search_hint">Искать…</string>
     <string name="crash_screen_restart_application">Перезапустить приложение</string>
-    <string name="pref_reader_summary">Режим чтения, отображение, навигация</string>
-    <string name="pref_backup_summary">Ручные и автоматические резервные копии, хранилище</string>
     <string name="crash_screen_title">Ой, ошибочка вышла!</string>
     <string name="unknown_title">Неизвестное название</string>
     <string name="invalid_location">Недопустимое расположение: %s</string>
@@ -517,7 +508,6 @@
     <string name="onboarding_permission_action_grant">Предоставить</string>
     <string name="manga_interval_custom_amount">Настраиваемая частота обновления:</string>
     <string name="onboarding_storage_help_action">Руководство по хранению</string>
-    <string name="onboarding_storage_help_info">Обновляетесь со старой версии и не знаете, что выбрать? Обратите внимание на руководство по хранению для большей информации.</string>
     <string name="manga_interval_expected_update_soon">Скоро</string>
     <string name="theme_nord">Север</string>
     <string name="pref_webtoon_disable_zoom_out">Отключить уменьшение масштаба</string>
@@ -584,7 +574,6 @@
     <string name="migrationConfigScreen.enhancedOptionsWarning">Эти настройки медленные и опасные, а также могут привести к ограничениям источников</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Какие данные перенести</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Удалить загрузки текущей серии после переноса</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Помогает сузить результаты поиска добавляя ключевые слова</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Дополнительные ключевые слова (опционально)</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Скрывать серии без совпадений</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Расширенный глубокий поиск</string>
@@ -594,7 +583,6 @@
     <string name="migrationListScreenTitleWithProgress">Перенос (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Не найдено других вариантов</string>
     <string name="migrationListScreen.latestChapterLabel">Последняя: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Неизвестно</string>
     <string name="migrationListScreen.skipActionLabel">Не переносить</string>
     <string name="migrationListScreen.exitDialogTitle">Остановить перенос?</string>
     <string name="action_stop">Остановить</string>
@@ -605,7 +593,6 @@
     <string name="pref_download_concurrent_sources">Параллельные загрузки с источников</string>
     <string name="action_webview_close_tab">Закрыть вкладку</string>
     <string name="pref_download_concurrent_pages">Параллельные загрузки страниц</string>
-    <string name="pref_download_concurrent_pages_summary">Число одновременных загрузок страниц с источника</string>
     <string name="download_bookmarked">В закладках</string>
     <string name="extensionStores">Хранилище расширений</string>
     <string name="action.addExtensionStore">Добавить хранилище расширений</string>
@@ -619,8 +606,6 @@
     <string name="pref_vertical_navigator_height">Высота вертикальной навигации</string>
     <string name="downloading_with_progress">Загружается... (%d%%)</string>
     <string name="theme_tokyonight">Токийская Ночь</string>
-    <string name="pref_filter_update_categories_details">Обновления в исключённых категориях не будут показываться, даже если они находятся во включённых категориях.</string>
-    <string name="pref_filter_upcoming_categories_details">Серии в исключённых категориях не будут показываться, даже если находятся в любых включённых категориях.</string>
     <string name="pref_hardware_bitmap_threshold_summary">Если читалка загружает пустое изображение, постепенно уменьшайте пороговую обработку.\nВыбрано: %s</string>
     <string name="pref_hardware_bitmap_threshold">Пользовательская аппаратная пороговая обработка растрового изображения</string>
     <string name="pref_hardware_bitmap_threshold_default">По умолчанию (%d)</string>

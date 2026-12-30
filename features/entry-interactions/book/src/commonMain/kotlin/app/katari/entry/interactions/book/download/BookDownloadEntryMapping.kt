@@ -86,17 +86,17 @@ internal fun BookDownload.State.toEntryDownloadState(): EntryDownloadState = whe
 internal fun BookDownloadFailure.toEntryDownloadFailure(sourceId: Long): EntryDownloadFailure {
     val resource = explanation ?: when (reason) {
         BookDownloadFailure.Reason.SOURCE_NOT_FOUND -> MR.strings.download_notifier_source_not_available
-        BookDownloadFailure.Reason.UNSUPPORTED_FORMAT -> MR.strings.download_notifier_book_unsupported_format
-        BookDownloadFailure.Reason.AMBIGUOUS_RESOURCE -> MR.strings.download_notifier_book_ambiguous_resource
-        BookDownloadFailure.Reason.STORAGE -> MR.strings.download_notifier_book_storage_error
-        BookDownloadFailure.Reason.INTEGRITY -> MR.strings.download_notifier_book_integrity_error
+        BookDownloadFailure.Reason.UNSUPPORTED_FORMAT,
+        BookDownloadFailure.Reason.AMBIGUOUS_RESOURCE,
+        -> MR.strings.download_notifier_not_downloadable
+        BookDownloadFailure.Reason.STORAGE -> MR.strings.download_notifier_storage_error
+        BookDownloadFailure.Reason.INTEGRITY -> MR.strings.download_notifier_unknown_error
         BookDownloadFailure.Reason.CONTENT_UNAVAILABLE,
         BookDownloadFailure.Reason.NETWORK,
         BookDownloadFailure.Reason.UNKNOWN,
         -> when {
             error != null -> return EntryDownloadFailure.Raised(error, sourceId)
-            reason == BookDownloadFailure.Reason.CONTENT_UNAVAILABLE ->
-                MR.strings.download_notifier_book_content_unavailable
+            reason == BookDownloadFailure.Reason.CONTENT_UNAVAILABLE -> MR.strings.download_notifier_not_downloadable
             else -> MR.strings.download_notifier_unknown_error
         }
     }

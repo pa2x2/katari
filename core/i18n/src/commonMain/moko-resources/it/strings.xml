@@ -99,7 +99,6 @@
     <string name="username">Nome utente</string>
     <string name="password">Password</string>
     <string name="unknown_error">Errore sconosciuto</string>
-    <string name="updating_category">Aggiornamento categoria</string>
     <string name="ongoing">In corso</string>
     <string name="unknown">Sconosciuto</string>
     <string name="licensed">Concesso in licenza</string>
@@ -249,7 +248,6 @@
     <string name="information_webview_required">WebView è necessaria per il funzionamento dell\'app</string>
     <string name="local_source_help_guide">Guida alle fonti locali</string>
     <string name="last_used_source">Ultimo usato</string>
-    <string name="downloaded_only_summary">Filtra tutte le voci nella tua libreria</string>
     <string name="check_for_updates">Controlla aggiornamenti</string>
     <string name="pref_refresh_library_covers">Aggiorna le copertine della libreria</string>
     <string name="restore_duration">%1$02d minuti, %2$02d secondi</string>
@@ -257,7 +255,6 @@
     <string name="page_list_empty_error">Nessuna pagina trovata</string>
     <string name="tabs_header">Schede</string>
     <string name="label_data">Dati</string>
-    <string name="pref_library_update_refresh_metadata_summary">Controlla nuove copertine e descrizioni durante l\'aggiornamento della libreria</string>
     <string name="pref_library_update_refresh_metadata">Ricarica metadati automaticamente</string>
     <string name="action_display_show_tabs">Mostra schede delle categorie</string>
     <string name="action_display_comfortable_grid">Griglia confortevole</string>
@@ -318,7 +315,6 @@
     <string name="pref_category_auto_download">Download automatico</string>
     <string name="nav_zone_next">Successivo</string>
     <string name="nav_zone_prev">Precedente</string>
-    <string name="pref_download_new_categories_details">Le voci che si trovano in categorie escluse non saranno scaricate nonostante si trovino anche in categorie incluse.</string>
     <string name="nav_zone_right">Destra</string>
     <string name="nav_zone_left">Sinistra</string>
     <string name="pref_dns_over_https">DNS su HTTPS (DoH)</string>
@@ -329,7 +325,6 @@
     <string name="rotation_landscape">Orizzontale</string>
     <string name="rotation_portrait">Verticale</string>
     <string name="automatic_background">Auto</string>
-    <string name="pref_create_folder_per_manga_summary">Crea cartelle in base al titolo delle voci</string>
     <string name="cancel_all_for_series">Annulla tutti per questa serie</string>
     <string name="pref_create_folder_per_manga">Salva pagine in cartelle separate</string>
     <string name="pref_reader_actions">Azioni</string>
@@ -339,8 +334,6 @@
     <string name="source_unsupported">Fonte non supportata</string>
     <string name="date">Data</string>
     <string name="off">Disattivo</string>
-    <string name="error_sharing_cover">Errore nella condivisione della copertina</string>
-    <string name="error_saving_cover">Errore nel salvataggio della copertina</string>
     <string name="cover_saved">Copertina salvata</string>
     <string name="unread">Non letti</string>
     <string name="information_empty_category_dialog">Non hai ancora nessuna categoria.</string>
@@ -433,8 +426,6 @@
     <string name="updates_last_update_info">Ultimo aggiornamento libreria: %s</string>
     <string name="popular">Popolare</string>
     <string name="action_search_hint">Ricerca…</string>
-    <string name="pref_reader_summary">Modalità di lettura, aspetto, navigazione</string>
-    <string name="pref_backup_summary">Backup manuali e automatici, spazio di archiviazione</string>
     <string name="crash_screen_title">Ops!</string>
     <string name="crash_screen_restart_application">Riavvia l\'applicazione</string>
     <string name="invalid_location">Posizione invalida: %s</string>
@@ -510,7 +501,6 @@
     <string name="onboarding_storage_help_action">Guida all\'archiviazione</string>
     <string name="manga_interval_expected_update_soon">Presto</string>
     <string name="manga_interval_custom_amount">Frequenza di aggiornamento personalizzata:</string>
-    <string name="onboarding_storage_help_info">Sti aggiornando da una vecchia versione e non sai cosa selezionare? Consulta la guida all\'archiviazione per info.</string>
     <string name="theme_nord">Nord</string>
     <string name="action_add_anyway">Aggiungere comunque</string>
     <string name="pref_display_profile">Profilo di visualizzazione personalizzato</string>
@@ -575,11 +565,9 @@
     <string name="pref_disallow_non_ascii_filenames">Non consentire nomi di file non ASCII</string>
     <string name="pref_download_concurrent_sources">Download da fonti simultanee</string>
     <string name="pref_download_concurrent_pages">Download da pagine simultanee</string>
-    <string name="pref_download_concurrent_pages_summary">Pagine scaricate simultaneamente per fonte</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Dati da migrare</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Elimina i download della voce corrente dopo la migrazione</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Parole chiave aggiuntive (facoltative)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Aiuta a restringere i risultati della ricerca aggiungendo parole chiave aggiuntive</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Nascondi le voci senza corrispondenza</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Queste opzioni sono lente e pericolose e possono comportare restrizioni da parte delle fonti</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Modalità di ricerca avanzata</string>
@@ -589,7 +577,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrazione (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Nessuna alternativa trovata</string>
     <string name="migrationListScreen.latestChapterLabel">Ultimo: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Sconosciuto</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Cerca manualmente</string>
     <string name="migrationListScreen.skipActionLabel">Non migrare</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migra ora</string>

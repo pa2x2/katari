@@ -227,7 +227,7 @@ private fun mpvOnlyTag(needsMpv: Boolean): String? =
 private fun mpvOnlyTracksLine(trackPick: MpvTrackPick, hasMpvOnlyTracks: Boolean): String? = when {
     !hasMpvOnlyTracks -> null
     trackPick == MpvTrackPick.Switches -> null
-    trackPick == MpvTrackPick.NeedsAddon -> stringResource(MR.strings.anime_player_engine_tracks_need_addon)
+    trackPick == MpvTrackPick.NeedsAddon -> stringResource(MR.strings.anime_player_engine_mpv_missing)
     else -> stringResource(MR.strings.anime_player_engine_tracks_only_mpv)
 }
 

@@ -13,7 +13,7 @@ internal fun ScreenMessages.presentTtsHostActionResult(context: PlatformContext,
         is TtsHostActionResult.SetupOpened -> if (result.destination == TtsSetupDestination.External) {
             show(MR.strings.tts_settings_external_setup_opened)
         }
-        TtsHostActionResult.SetupUnsupported -> show(MR.strings.tts_settings_setup_unsupported)
+        TtsHostActionResult.SetupUnsupported,
         TtsHostActionResult.ServiceMissing,
         TtsHostActionResult.SettingsUnavailable,
         -> show(MR.strings.tts_settings_setup_unavailable)

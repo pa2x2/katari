@@ -73,7 +73,6 @@ class GoogleDriveSetupScreen : Screen() {
                                 state = folderName,
                                 modifier = Modifier.fillMaxWidth(),
                                 label = stringResource(MR.strings.google_drive_folder_name),
-                                supportingText = stringResource(MR.strings.google_drive_folder_note),
                                 enabled = !busy,
                             )
                         }
@@ -107,7 +106,6 @@ class GoogleDriveSetupScreen : Screen() {
 
 @Composable
 private fun problemText(problem: SignInProblem): String = when (problem) {
-    SignInProblem.Declined -> stringResource(MR.strings.google_drive_declined)
-    SignInProblem.Expired -> stringResource(MR.strings.google_drive_expired)
+    SignInProblem.NotCompleted -> stringResource(MR.strings.google_drive_not_completed)
     is SignInProblem.Other -> stringResource(MR.strings.google_drive_sign_in_failed, problem.message)
 }

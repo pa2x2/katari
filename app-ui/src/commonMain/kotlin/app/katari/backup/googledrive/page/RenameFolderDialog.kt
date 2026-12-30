@@ -32,7 +32,6 @@ internal fun RenameFolderDialog(name: String, onRename: (String) -> Unit, onDism
             onValueChange = { value = it },
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(MR.strings.google_drive_folder_name),
-            supportingText = stringResource(MR.strings.google_drive_rename_text),
         )
     }
 }

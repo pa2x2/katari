@@ -142,7 +142,6 @@
     <string name="username">用户名</string>
     <string name="password">密码</string>
     <string name="unknown_error">未知错误</string>
-    <string name="updating_category">正在更新分类</string>
     <string name="local_source">本地图源</string>
     <string name="other_source">其他</string>
     <string name="action_global_search_hint">全局搜索…</string>
@@ -257,13 +256,11 @@
     <string name="recent_manga_time">第 %1$s 章 - %2$s</string>
     <string name="local_source_help_guide">本地图源指南</string>
     <string name="last_used_source">最近使用</string>
-    <string name="downloaded_only_summary">筛选书架里的全部作品</string>
     <string name="check_for_updates">检查更新</string>
     <string name="restore_duration">%1$02d 分， %2$02d 秒</string>
     <string name="gray_background">灰色</string>
     <string name="pref_refresh_library_covers">刷新书架封面</string>
     <string name="label_data">数据</string>
-    <string name="pref_library_update_refresh_metadata_summary">更新书架时一并检查封面和简介的变动</string>
     <string name="pref_library_update_refresh_metadata">自动刷新作品信息</string>
     <string name="action_migrate">迁移</string>
     <string name="action_display_comfortable_grid">松散网格</string>
@@ -329,12 +326,10 @@
     <string name="none">无</string>
     <string name="exclude">排除：%s</string>
     <string name="include">包含：%s</string>
-    <string name="pref_download_new_categories_details">排除优先于包含，同时属于包含和排除分类的作品不会自动下载。</string>
     <string name="pref_category_auto_download">自动下载</string>
     <string name="clipboard_copy_error">复制到剪贴板失败</string>
     <string name="rotation_landscape">横屏</string>
     <string name="rotation_portrait">竖屏</string>
-    <string name="pref_create_folder_per_manga_summary">根据作品标题创建文件夹</string>
     <string name="pref_create_folder_per_manga">将图片保存到单独文件夹</string>
     <string name="pref_reader_actions">操作菜单</string>
     <string name="rotation_type">屏幕方向</string>
@@ -351,8 +346,6 @@
     <string name="restrictions">限制：%s</string>
     <string name="off">关闭</string>
     <string name="on">开启</string>
-    <string name="error_sharing_cover">分享封面时出错</string>
-    <string name="error_saving_cover">保存封面时出错</string>
     <string name="cover_saved">封面已保存</string>
     <string name="manga_cover">封面</string>
     <string name="information_empty_category_dialog">还没有创建分类。</string>
@@ -443,8 +436,6 @@
     <string name="action_search_hint">搜索…</string>
     <string name="crash_screen_title">哦豁！</string>
     <string name="crash_screen_restart_application">重启应用</string>
-    <string name="pref_backup_summary">手动备份 • 自动备份 • 存储空间</string>
-    <string name="pref_reader_summary">阅读模式 • 显示 • 翻页</string>
     <string name="unknown_title">未知标题</string>
     <string name="invalid_location">无效位置：%s</string>
     <string name="error_user_agent_string_invalid">User Agent 字符串无效</string>
@@ -512,7 +503,6 @@
     <string name="onboarding_permission_install_apps_description">用来安装图源插件。</string>
     <string name="onboarding_permission_notifications">通知权限</string>
     <string name="onboarding_permission_notifications_description">用来发送书架更新等通知。</string>
-    <string name="onboarding_storage_help_info">如果你是从旧版更新而来，可以查看存储指南了解详情。</string>
     <string name="onboarding_storage_help_action">存储指南</string>
     <string name="pref_storage_location">存储位置</string>
     <string name="onboarding_storage_action_select">选择文件夹</string>
@@ -578,7 +568,6 @@
     <string name="migrationConfigScreen.enhancedOptionsWarning">这些选项运行缓慢且危险，并可能导致图源限制</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">将标题拆解为关键词以进行更宽泛的搜索</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">附加关键字（可选）</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">通过添加其他关键字帮助缩小搜索结果范围</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">隐藏无匹配的作品</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">如果启用，则选择最前面的匹配项。否则按图源优先级选择第一个匹配项。</string>
     <string name="migrationListScreenTitleWithProgress">迁移 (%1$d/%2$d)</string>
@@ -590,12 +579,10 @@
     <string name="migrationListScreen.exitDialogTitle">停止迁移？</string>
     <string name="action_stop">停止</string>
     <string name="migrationListScreen.copyNowActionLabel">立即复制</string>
-    <string name="migrationListScreen.unknownLatestChapter">未知</string>
     <string name="migrationListScreenTitle">迁移</string>
     <string name="pref_disallow_non_ascii_filenames">禁用非ASCII文件名</string>
     <string name="pref_download_concurrent_sources">同时下载的图源数量</string>
     <string name="pref_download_concurrent_pages">同时下载的页数</string>
-    <string name="pref_download_concurrent_pages_summary">每个图源同时下载的页数</string>
     <string name="action_webview_close_tab">关闭标签</string>
     <string name="download_bookmarked">已添加书签</string>
     <string name="extensionStores">插件商店</string>
@@ -610,8 +597,6 @@
     <string name="pref_vertical_navigator_height">垂直导航栏高度</string>
     <string name="theme_tokyonight">东京夜色</string>
     <string name="downloading_with_progress">正在下载… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">同时属于包含和排除分类的作品更新将不予显示。</string>
-    <string name="pref_filter_upcoming_categories_details">同时属于包含和排除分类的标题将不予显示。</string>
     <string name="pref_hardware_bitmap_threshold_default">默认 (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">如果阅读器加载空白图像，请逐步降低阈值。\n已选择： %s</string>
     <string name="pref_hardware_bitmap_threshold">自定义硬件位图阈值</string>

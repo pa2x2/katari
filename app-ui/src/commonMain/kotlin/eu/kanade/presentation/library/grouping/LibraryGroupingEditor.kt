@@ -16,7 +16,6 @@ import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
-import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.dragsWithMouse
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -71,7 +70,6 @@ fun LibraryGroupingEditor(
     }
 
     Column(modifier = modifier) {
-        RowGroupNote(stringResource(MR.strings.library_grouping_hierarchy_summary))
         RowList(
             modifier = Modifier.heightIn(max = LibraryMetrics.groupingEditorMaxHeight),
             state = listState,

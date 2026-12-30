@@ -88,10 +88,9 @@ fun CoordinatedTranslationSessionHost(
             }
         TranslationHostActionResult.SetupUnsupported ->
             stringResource(MR.strings.translation_settings_setup_unsupported)
-        TranslationHostActionResult.ServiceMissing ->
-            stringResource(MR.strings.translation_service_missing)
-        TranslationHostActionResult.SettingsUnavailable ->
-            stringResource(MR.strings.translation_settings_unavailable)
+        TranslationHostActionResult.ServiceMissing,
+        TranslationHostActionResult.SettingsUnavailable,
+        -> stringResource(MR.strings.translation_service_missing)
         is TranslationHostActionResult.Failed -> result.reason
     }
     LaunchedEffect(resultMessage) {

@@ -40,12 +40,8 @@ data class EntryTypePresentation(
     val completedChildCountPlural: PluralsResource,
     val missingChildCountPlural: PluralsResource,
     val hiddenChildCountPlural: PluralsResource,
-    /** Says the merge picker lists only this type, as a merged entry holds one type. */
-    val mergeTargetsNoteLabel: StringResource,
     /** Heads the merge picker's list of every library entry of this type. */
     val mergeTargetsAllLabel: StringResource,
-    /** Says a search narrowed to this type has no pinned source that offers it. */
-    val noPinnedSourcesLabel: StringResource,
     val childNumberDisplayLabel: StringResource,
     val childNumberShortLabel: StringResource,
     /** Marks the title of a versions merge being read or watched, whose copies the list shows first. */
@@ -222,9 +218,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     completedChildCountPlural = MR.plurals.activity_completed_items,
     missingChildCountPlural = MR.plurals.missing_items,
     hiddenChildCountPlural = MR.plurals.hidden_items,
-    mergeTargetsNoteLabel = MR.strings.merge_targets_note_generic,
     mergeTargetsAllLabel = MR.strings.merge_targets_all_generic,
-    noPinnedSourcesLabel = MR.strings.no_pinned_sources_generic,
     childNumberDisplayLabel = MR.strings.display_mode_item,
     childNumberShortLabel = MR.strings.display_mode_item_short,
     currentVersionLabel = MR.strings.merge_version_reading,

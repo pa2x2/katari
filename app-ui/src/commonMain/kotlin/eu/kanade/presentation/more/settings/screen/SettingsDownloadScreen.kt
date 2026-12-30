@@ -89,7 +89,6 @@ class SettingsDownloadScreen : SearchableSettings() {
                     preference = downloadPreferences.parallelPageLimit,
                     valueRange = 1..15,
                     title = stringResource(MR.strings.pref_download_concurrent_pages),
-                    subtitle = stringResource(MR.strings.pref_download_concurrent_pages_summary),
                 ).takeIf { EntryDownloadSetting.PARALLEL_ITEM_TRANSFERS in settings },
             ),
         )
@@ -162,7 +161,7 @@ class SettingsDownloadScreen : SearchableSettings() {
         if (showDialog) {
             TriStateListDialog(
                 title = stringResource(MR.strings.categories),
-                message = stringResource(MR.strings.pref_download_new_categories_details),
+                message = stringResource(MR.strings.pref_excluded_categories_win),
                 items = allCategories,
                 initialChecked = included.mapNotNull { id -> allCategories.find { it.id.toString() == id } },
                 initialInversed = excluded.mapNotNull { id -> allCategories.find { it.id.toString() == id } },

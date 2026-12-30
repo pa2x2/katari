@@ -18,7 +18,6 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.rememberTranslationSettingsViewModel
-import eu.kanade.presentation.more.settings.screen.translation.state.TranslationEngineChoice
 import eu.kanade.presentation.more.settings.screen.translation.state.id
 import eu.kanade.presentation.util.Screen
 import tachiyomi.i18n.*
@@ -54,7 +53,6 @@ internal class TranslationLanguagePickerScreen(
                         navigator.pop()
                     },
                     onRetry = model::retryLanguageSupport,
-                    engineName = (engine as? TranslationEngineChoice.Here)?.engine?.engineName,
                     modifier = modifier,
                 )
             }

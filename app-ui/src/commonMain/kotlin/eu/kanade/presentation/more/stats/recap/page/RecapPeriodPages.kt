@@ -69,8 +69,8 @@ internal fun RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
         val amount = formatDuration(difference.absoluteValue)
         when {
             difference.absoluteValue < MINUTE_MILLIS -> null
-            difference > 0L -> stringResource(MR.strings.statistics_recap_month_more, amount, previousMonth)
-            else -> stringResource(MR.strings.statistics_recap_month_less, amount, previousMonth)
+            difference > 0L -> stringResource(MR.strings.statistics_more_than_period, amount, previousMonth)
+            else -> stringResource(MR.strings.statistics_less_than_period, amount, previousMonth)
         }
     }
     RecapPageLayout(

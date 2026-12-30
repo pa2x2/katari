@@ -102,7 +102,6 @@
     <string name="username">Потребителско име</string>
     <string name="password">Парола</string>
     <string name="unknown_error">Неизвестна грешка</string>
-    <string name="updating_category">Обновяване на категорията</string>
     <string name="ongoing">Излизаща</string>
     <string name="unknown">Неизвестно</string>
     <string name="licensed">Лицензирана</string>
@@ -212,7 +211,6 @@
     <string name="local_source_help_guide">Помощ за локални източници</string>
     <string name="pinned_sources">Закачени</string>
     <string name="last_used_source">Последно използвани</string>
-    <string name="downloaded_only_summary">Филтрира мангата в цялата Ви библиотека</string>
     <string name="label_downloaded_only">Само изтеглени</string>
     <string name="check_for_updates">Провери за ъпдейт</string>
     <string name="licenses">Лицензи за отворен код</string>
@@ -264,7 +262,6 @@
     <string name="label_network">Мрежа</string>
     <string name="pref_show_reading_mode_summary">Накратко показване на текущия режим при отваряне на четеца</string>
     <string name="pref_show_reading_mode">Покажи режим на четене</string>
-    <string name="pref_library_update_refresh_metadata_summary">Провери за нова корица и подробности при актуализиране на библиотеката</string>
     <string name="pref_library_update_refresh_metadata">Автоматично обновяване на метаданните</string>
     <string name="action_disable">Деактивирай</string>
     <string name="action_display_show_tabs">Показване на раздели за категории</string>
@@ -312,7 +309,6 @@
     <string name="on">Да</string>
     <string name="l_nav">L-образно</string>
     <string name="kindlish_nav">Kindle-подобно</string>
-    <string name="pref_create_folder_per_manga_summary">Създава папки според заглавието на мангата</string>
     <string name="automatic_background">Автоматично</string>
     <string name="nav_zone_prev">Преди</string>
     <string name="nav_zone_next">След</string>
@@ -356,7 +352,6 @@
     <string name="pref_lowest">Най-ниска</string>
     <string name="pref_remove_exclude_categories">Изключени категории</string>
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
-    <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
     <string name="clipboard_copy_error">Не можа да се копира върху клипборда</string>
     <string name="cover_saved">Корицата запазена</string>
@@ -381,8 +376,6 @@
     <string name="pref_verbose_logging_summary">Принтирай описателните записи в системните записи (ограничава производителността на приложението)</string>
     <string name="chapter_not_found">Главата не е намерена</string>
     <string name="local_invalid_format">Невалиден формат на главата</string>
-    <string name="error_saving_cover">Грешка при запазването на корицата</string>
-    <string name="error_sharing_cover">Грешка при споделянето на корицата</string>
     <string name="source_unsupported">Източникът не се поддържа</string>
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
     <string name="database_clean">Нищо за почистване</string>
@@ -428,8 +421,6 @@
     <string name="action_search_hint">Търсене…</string>
     <string name="disabled_nav">Деактивирано</string>
     <string name="action_close">Затвори</string>
-    <string name="pref_reader_summary">Режим на четене, показване, навигация</string>
-    <string name="pref_backup_summary">Ръчно и автоматично създаване на бекъп</string>
     <string name="multi_lang">Мулти</string>
     <string name="pref_navigate_pan">Увеличи широките изображения при натискане</string>
     <string name="publishing_finished">Приключено издаване</string>
@@ -437,7 +428,6 @@
     <string name="selected">Избрано</string>
     <string name="action_copy_link">Копирай връзка</string>
     <string name="onboarding_storage_action_select">Избери папка</string>
-    <string name="onboarding_storage_help_info">Обновяваш от по-стара версия и не си сигурен какво да избереш? Объръни се към ръководството за съхранение за повече информация.</string>
     <string name="theme_nord">Норд</string>
     <string name="theme_monochrome">Монохром</string>
     <string name="pref_relative_format_summary">\"%1$s\" вместо \"%2$s\"</string>
@@ -510,7 +500,6 @@
     <string name="migrationListScreenTitleWithProgress">Миграция (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Няма намерени алтернативи</string>
     <string name="migrationListScreen.latestChapterLabel">Последно: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Неизвестно</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Търси ръчно</string>
     <string name="migrationListScreen.skipActionLabel">Не мигрирай</string>
     <string name="migrationListScreen.migrateNowActionLabel">Мигрирай сега</string>

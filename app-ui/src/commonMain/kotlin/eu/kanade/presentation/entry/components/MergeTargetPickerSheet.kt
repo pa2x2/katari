@@ -61,7 +61,7 @@ fun MergeTargetPickerSheet(
                     .fillMaxWidth()
                     .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
             )
-            RowGroupNote(stringResource(presentation.mergeTargetsNoteLabel))
+            RowGroupNote(stringResource(MR.strings.merge_targets_note))
             if (likely?.isEmpty() == true && others.isEmpty()) {
                 EmptyScreen(
                     message = stringResource(MR.strings.merge_target_picker_empty, query),

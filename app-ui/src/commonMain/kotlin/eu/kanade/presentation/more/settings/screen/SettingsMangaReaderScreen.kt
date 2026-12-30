@@ -97,7 +97,6 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
             Preference.PreferenceItem.SwitchPreference(
                 preference = settings.profilePreference(settingBinder, settings.reading.loadAheadOnlyOverWifi),
                 title = stringResource(platformPresentation.loadAheadOnlyOnUnmeteredLabel),
-                subtitle = stringResource(platformPresentation.loadAheadOnlyOnUnmeteredSummary),
             ),
             getDisplayGroup(settings, settingBinder, deviceControls, defaultOrientation),
             getReadingGroup(settings, settingBinder),
@@ -575,7 +574,6 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.reading.folderPerManga),
                     title = stringResource(MR.strings.pref_create_folder_per_manga),
-                    subtitle = stringResource(MR.strings.pref_create_folder_per_manga_summary),
                 ),
             ),
         )

@@ -103,7 +103,7 @@ private fun LnReaderSettings.convertTextAlignment(align: String) {
         "left" -> write(TEXT_ALIGNMENT_KEY, StringPreferenceValue(BookDocumentTextAlignment.LEFT.name))
         "justify" -> write(TEXT_ALIGNMENT_KEY, StringPreferenceValue(BookDocumentTextAlignment.JUSTIFY.name))
         "center", "right" ->
-            leaveBehind(Item(Name.Setting(TEXT_ALIGNMENT_KEY), MR.strings.backup_conversion_lnreader_text_alignment))
+            leaveBehind(Item(Name.Setting(TEXT_ALIGNMENT_KEY), MR.strings.backup_conversion_default_used))
     }
 }
 

@@ -48,12 +48,9 @@ internal data class EngineFailure(val engine: VideoPlayerEngine, val details: St
 internal enum class EngineSwitchReason(val line: StringResource, val hint: StringResource? = null) {
     BuiltInFailed(MR.strings.anime_player_engine_reason_built_in_failed),
     MpvFailed(MR.strings.anime_player_engine_reason_mpv_failed),
-    UnsupportedVideo(MR.strings.anime_player_engine_reason_video, MR.strings.anime_player_engine_hint_video),
-    UnsupportedAudio(MR.strings.anime_player_engine_reason_audio, MR.strings.anime_player_engine_hint_audio),
-    UnsupportedSubtitles(
-        MR.strings.anime_player_engine_reason_subtitles,
-        MR.strings.anime_player_engine_hint_subtitles,
-    ),
+
+    /** The built-in player plays the video without its picture, sound or subtitles, or can't play the track picked. */
+    Unsupported(MR.strings.anime_player_engine_reason_built_in_failed, MR.strings.anime_player_engine_hint_unsupported),
     StyledSubtitles(MR.strings.anime_player_engine_reason_styled, MR.strings.anime_player_engine_hint_styled),
 
     /** The source gives the stream mpv options, which the built-in player can't apply. */

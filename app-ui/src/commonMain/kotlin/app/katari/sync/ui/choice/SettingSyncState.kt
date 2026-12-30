@@ -35,8 +35,8 @@ internal sealed interface SettingSyncState : SyncMarkState {
     /** A setting that syncs or stays with [group], such as the daily goal with the statistics. */
     data class WithData(val group: DataGroup, val synced: Boolean) : SettingSyncState
 
-    /** A setting that only works on this device, for the reason [bound] gives. */
-    data class DeviceOnly(val area: SettingsArea?, val bound: DeviceBound) : SettingSyncState
+    /** A setting that only works on this device. */
+    data class DeviceOnly(val area: SettingsArea?) : SettingSyncState
 }
 
 /** The state of [mark] under [choices]; null for a setting with no state of its own. */
@@ -56,7 +56,7 @@ internal fun syncMarkState(mark: SyncMark, choices: ChoiceSet): SyncMarkState? =
 internal fun settingSyncState(key: String, choices: ChoiceSet): SettingSyncState? {
     val mark = PreferenceScopes.markOf(key) ?: return null
     if (mark.bound == DeviceBound.SYNC) return null
-    mark.bound?.let { return SettingSyncState.DeviceOnly(mark.area, it) }
+    if (mark.bound != null) return SettingSyncState.DeviceOnly(mark.area)
     val area = mark.area ?: return null
     area.followsData?.let { return SettingSyncState.WithData(it, choices.syncs(it)) }
     if (!choices.syncs(area)) return SettingSyncState.AreaOff(area)

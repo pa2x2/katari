@@ -72,7 +72,6 @@ private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {
         text = preparingText(progress),
         note = stringResource(MR.strings.app_update_preparing_note),
     )
-    AppUpdateStatus.ReadyToRestart -> UpdateSheetDetail.Note(stringResource(MR.strings.app_update_restart_note))
     is AppUpdateStatus.Failed -> UpdateSheetDetail.Error(error.message())
     else -> null
 }

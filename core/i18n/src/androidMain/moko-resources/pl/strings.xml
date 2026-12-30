@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Dotknij dwukrotnie, aby powiększyć</string>
     <string name="pref_double_tap_anim_speed">Szybkość animacji podwójnego dotknięcia</string>
     <string name="pref_dump_crash_logs">Udostępnij logi crasha</string>
-    <string name="pref_security_summary">Blokada aplikacji, bezpieczny ekran</string>
     <string name="pref_viewer_nav">Strefy kliknięcia</string>
     <string name="pref_read_with_tapping_inverted">Odwróć strefy kliknięcia</string>
     <string name="pref_show_navigation_mode">Pokazuj nakładkę stref kliknięcia</string>

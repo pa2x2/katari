@@ -30,7 +30,7 @@ internal fun TranslatorRoute(
     val graph = LocalAppUiGraph.current
     val linkOpener = graph.linkOpener
     val snackbarHostState = remember { SnackbarHostState() }
-    val speechFailureMessage = stringResource(MR.strings.translator_speech_failed)
+    val speechFailureMessage = stringResource(MR.strings.tts_playback_failed)
     val swapUnavailableMessage = stringResource(MR.strings.translator_swap_unavailable)
 
     LaunchedEffect(viewModel) {

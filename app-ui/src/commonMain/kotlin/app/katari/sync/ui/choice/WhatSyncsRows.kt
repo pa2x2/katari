@@ -160,7 +160,6 @@ private fun profilesGroup(
         preferenceItems = profileRows + Preference.PreferenceItem.SwitchPreference(
             preference = askBeforeNewProfiles,
             title = stringResource(MR.strings.sync_ask_new_profiles),
-            subtitle = stringResource(MR.strings.sync_ask_new_profiles_summary),
         ),
     )
 }
@@ -171,10 +170,10 @@ private fun neverSyncedGroup(): Preference.PreferenceGroup {
     fun row(
         icon: ImageVector,
         titleRes: StringResource,
-        summaryRes: StringResource,
+        summaryRes: StringResource?,
     ): Preference.PreferenceItem.CustomPreference {
         val title = stringResource(titleRes)
-        val summary = stringResource(summaryRes)
+        val summary = summaryRes?.let { stringResource(it) }
         return Preference.PreferenceItem.CustomPreference(title = title) {
             TextPreferenceWidget(title = title, subtitle = summary, icon = icon)
         }
@@ -185,7 +184,7 @@ private fun neverSyncedGroup(): Preference.PreferenceGroup {
             row(
                 MaterialSymbols.Rounded.Download,
                 MR.strings.downloads,
-                MR.strings.sync_choice_never_downloads_summary,
+                summaryRes = null,
             ),
             row(
                 MaterialSymbols.Rounded.Lock,

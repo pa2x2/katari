@@ -69,14 +69,14 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
         issue.engineName
             ?.let {
                 stringResource(
-                    MR.strings.reader_text_translation_unsupported_pair,
+                    MR.strings.translation_engine_unsupported_pair,
                     it,
                     issue.source.displayName(),
                     issue.target.displayName(),
                 )
             }
             ?: stringResource(
-                MR.strings.reader_text_translation_unsupported_pair_unnamed,
+                MR.strings.translation_unsupported_pair,
                 issue.source.displayName(),
                 issue.target.displayName(),
             )
@@ -90,9 +90,9 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
     MangaPageTranslationIssue.EngineUnsupported -> stringResource(MR.strings.reader_text_translation_surface)
     is MangaPageTranslationIssue.EngineFailed -> issue.failure.message()
     is MangaPageTranslationIssue.Unavailable -> when (val reason = issue.reason) {
-        TranslationUnavailableReason.ServiceMissing -> stringResource(MR.strings.translation_service_missing)
-        TranslationUnavailableReason.SystemSettingsUnavailable ->
-            stringResource(MR.strings.translation_settings_unavailable)
+        TranslationUnavailableReason.ServiceMissing,
+        TranslationUnavailableReason.SystemSettingsUnavailable,
+        -> stringResource(MR.strings.translation_service_missing)
         is TranslationUnavailableReason.UnsupportedLanguage ->
             stringResource(MR.strings.translation_unsupported_language, reason.language.displayName())
         is TranslationUnavailableReason.UnsupportedLanguagePair -> stringResource(

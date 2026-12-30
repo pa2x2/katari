@@ -119,7 +119,6 @@
     <string name="username">اسم المستخدم</string>
     <string name="password">كلمة المرور</string>
     <string name="unknown_error">خطأ غير معروف</string>
-    <string name="updating_category">جار تحديث الفئة</string>
     <string name="local_source">مصدر محلِّي</string>
     <string name="other_source">أخرى</string>
     <string name="action_global_search_hint">البحث الشامل…</string>
@@ -249,13 +248,11 @@
     <string name="local_source_help_guide">دليل استخدام المصادر المحلية</string>
     <string name="pinned_sources">المثبتة</string>
     <string name="last_used_source">آخر مصدر مُستخدم</string>
-    <string name="downloaded_only_summary">تصفية جميع الإدخالات في مكتبتك</string>
     <string name="pref_webtoon_side_padding">الإزاحة الجانبية</string>
     <string name="vertical_plus_viewer">شريط طويل بين أجزائه فجوات</string>
     <string name="gray_background">رمادي</string>
     <string name="action_migrate">نقل</string>
     <string name="label_data">البيانات</string>
-    <string name="pref_library_update_refresh_metadata_summary">تحقق من وجود غلاف جديد وتفاصيل جديدة عند تحديث المكتبة</string>
     <string name="pref_library_update_refresh_metadata">تحديث ابيانات الوصف تلقائياً</string>
     <string name="pref_refresh_library_covers">حدّث صور اغلفة المكتبة</string>
     <string name="action_display_comfortable_grid">شبكة مريحة</string>
@@ -322,7 +319,6 @@
     <string name="rotation_portrait">رأسي</string>
     <string name="rotation_type">التدوير</string>
     <string name="automatic_background">تلقائيًّا</string>
-    <string name="pref_create_folder_per_manga_summary">يُنشِئ مجلدات وفقًا لعناوين المدخلات</string>
     <string name="pref_create_folder_per_manga">احفظ الصفحات في مجلدات منفصلة</string>
     <string name="pref_reader_actions">الإجراءات</string>
     <string name="pref_grayscale">تدرج رمادي</string>
@@ -330,7 +326,6 @@
     <string name="include">تضمين: %s</string>
     <string name="none">لا شيء</string>
     <string name="pref_category_auto_download">التنزيل التلقائي</string>
-    <string name="pref_download_new_categories_details">لن يتم تنزيل الإدخالات في الفئات المستبعدة حتى إذا كانت موجودة أيضًا في الفئات المضمنة.</string>
     <string name="notification_incognito_text">إلغاء تفعيل الوضع الخفي</string>
     <string name="clipboard_copy_error">فشل النسخ إلى الحافظة</string>
     <string name="source_unsupported">المصدر غير مدعوم</string>
@@ -341,8 +336,6 @@
     <string name="off">إيقاف</string>
     <string name="on">تشغيل</string>
     <string name="restrictions">قيود: %s</string>
-    <string name="error_sharing_cover">فشلت مشاركة الغلاف</string>
-    <string name="error_saving_cover">خطأ في حفظ الغلاف</string>
     <string name="cover_saved">حُفظ الغلاف</string>
     <string name="manga_cover">غُلاف</string>
     <string name="local_invalid_format">تنسيق الفصل غير صالح</string>
@@ -430,8 +423,6 @@
     <string name="action_search_hint">بحث…</string>
     <string name="crash_screen_title">عفوًا!</string>
     <string name="crash_screen_restart_application">أعد تشغيل التطبيق</string>
-    <string name="pref_reader_summary">وضع القراءة، العرض، التنقل</string>
-    <string name="pref_backup_summary">النسخ الاحتياطي اليدوي والآلي وحيِّز التخزين</string>
     <string name="invalid_location">موقع غير صالح: %s</string>
     <string name="updates_last_update_info_just_now">في هذه اللحظة</string>
     <string name="pref_invalidate_download_cache">فهرس التنزيلات غير صالح</string>
@@ -504,7 +495,6 @@
     <string name="onboarding_permission_action_grant">منح</string>
     <string name="manga_interval_expected_update_soon">قريباً</string>
     <string name="manga_interval_custom_amount">تكرار تحديث مخصص:</string>
-    <string name="onboarding_storage_help_info">هل تقوم بالتحديث من إصدار أقدم ولست متأكداً مما تختاره؟ إرجع إلى دليل التخزين للمزيد من المعلومات.</string>
     <string name="onboarding_storage_help_action">دليل التخزين</string>
     <string name="theme_nord">نورد</string>
     <string name="upcoming_calendar_prev">الشهر السابق</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">البيانات المراد نقلها</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">حذف التنزيلات الخاصة بالإدخال الحالي بعد الترحيل</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">­كلمات رئيسية إضافية (اختياري)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">يساعد في تضييق نتائج البحث عن طريق إضافة كلمات رئيسية إضافية</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">إخفاء الإدخالات التي لا تحتوي على تطابق</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">هذه الخيارات بطيئة وخطيرة وقد تؤدي إلى فرض قيود من المصادر</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">وضع البحث المتقدم</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">نقل (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">لم يتم العثور على بدائل</string>
     <string name="migrationListScreen.latestChapterLabel">الأحدث: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">مجهول</string>
     <string name="migrationListScreen.searchManuallyActionLabel">البحث اليدوي</string>
     <string name="migrationListScreen.skipActionLabel">لا تنقل</string>
     <string name="migrationListScreen.migrateNowActionLabel">نقل الآن</string>
@@ -580,7 +568,6 @@
     <string name="pref_disallow_non_ascii_filenames">منع استخدام أسماء ملفات بغير الحروف اللاتينية</string>
     <string name="pref_download_concurrent_sources">تنزيل مصادر متعددة في وقت واحد</string>
     <string name="pref_download_concurrent_pages">تنزيل صفحات متعددة في وقت واحد</string>
-    <string name="pref_download_concurrent_pages_summary">عدد الصفحات التي يتم تنزيلها في وقت واحد لكل مصدر</string>
     <string name="download_bookmarked">المحفوظة</string>
     <string name="time_24_hours">24‐ساعة</string>
     <string name="time_12_hours">12‐ساعة</string>

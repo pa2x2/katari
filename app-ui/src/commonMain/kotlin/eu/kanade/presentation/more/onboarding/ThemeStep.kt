@@ -20,7 +20,6 @@ internal class ThemeStep(private val uiPreferences: UiPreferences) : OnboardingS
     override fun heading() = GuidePageHeading(
         icon = MaterialSymbols.Rounded.Palette,
         heading = stringResource(MR.strings.pref_category_appearance),
-        subtitle = stringResource(MR.strings.onboarding_appearance_subtitle, stringResource(MR.strings.app_name)),
     )
 
     override val isComplete: Boolean = true

@@ -23,7 +23,7 @@ import app.katari.presentation.kit.theme.TextRole
 fun ProviderSetupHeader(
     artwork: Painter,
     title: String,
-    description: String,
+    description: String?,
 ) {
     val spacing = KatariTheme.spacing
     Row(
@@ -46,7 +46,9 @@ fun ProviderSetupHeader(
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
             Text(text = title, role = TextRole.SheetTitle)
-            Text(text = description, role = TextRole.Body, tone = ContentTone.Secondary)
+            if (description != null) {
+                Text(text = description, role = TextRole.Body, tone = ContentTone.Secondary)
+            }
         }
     }
 }

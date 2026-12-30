@@ -26,7 +26,6 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.RowGroupAction
 import app.katari.presentation.kit.list.RowGroupHeader
-import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
@@ -62,7 +61,6 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = stringResource(MR.strings.missing_extensions_sheet_title))
             val current = state ?: return@Column
-            if (current.hasMissing) RowGroupNote(stringResource(MR.strings.missing_extensions_note))
             RowList(modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
                 if (current.untrusted.isNotEmpty()) {
                     item(key = "untrusted") { RowGroupHeader(stringResource(MR.strings.missing_extensions_untrusted)) }

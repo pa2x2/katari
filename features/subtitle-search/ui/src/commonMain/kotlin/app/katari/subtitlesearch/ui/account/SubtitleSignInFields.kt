@@ -79,7 +79,7 @@ private fun signInProblem(service: SubtitleService, result: SubtitleSignInResult
     } ?: stringResource(MR.strings.subtitle_search_too_many_attempts)
     SubtitleSignInResult.PasswordNotKept -> stringResource(MR.strings.subtitle_search_password_not_kept)
     is SubtitleSignInResult.Failed -> if (result.reached) {
-        stringResource(MR.strings.subtitle_search_service_failing, service.name)
+        stringResource(MR.strings.online_service_failing, service.name)
     } else {
         stringResource(MR.strings.subtitle_search_sign_in_unreachable)
     }

@@ -208,8 +208,8 @@ private fun progressText(
     MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.recognizing_text)
     MangaReaderTextProgress.Translating -> stringResource(MR.strings.reader_text_translating)
     is MangaReaderTextProgress.TranslationUnavailable, MangaReaderTextProgress.Ready -> null
-    MangaReaderTextProgress.NoText -> stringResource(MR.strings.reader_text_no_text)
-    is MangaReaderTextProgress.Failed -> stringResource(MR.strings.reader_text_failed, progress.message.orEmpty())
+    MangaReaderTextProgress.NoText -> stringResource(MR.strings.text_recognition_no_text)
+    is MangaReaderTextProgress.Failed -> stringResource(MR.strings.text_recognition_failed, progress.message.orEmpty())
     is MangaReaderTextProgress.Blocked -> when (val blocker = progress.blocker) {
         is MangaReaderTextBlocker.ModelsRequired -> modelDownloadProgress(blocker.models, modelStates)
             ?: stringResource(
@@ -218,10 +218,10 @@ private fun progressText(
             )
         is MangaReaderTextBlocker.PlatformModelsRequired -> blocker.description
         is MangaReaderTextBlocker.PipelineChoiceRequired ->
-            stringResource(MR.strings.reader_text_pipeline_required, blocker.language.displayName())
-        MangaReaderTextBlocker.LanguageRequired -> stringResource(MR.strings.reader_text_language_required)
+            stringResource(MR.strings.text_recognition_pipeline_required, blocker.language.displayName())
+        MangaReaderTextBlocker.LanguageRequired -> stringResource(MR.strings.text_recognition_language_required)
         is MangaReaderTextBlocker.UnsupportedLanguage ->
-            stringResource(MR.strings.reader_text_unsupported_language, blocker.language.displayName())
-        is MangaReaderTextBlocker.Unavailable -> stringResource(MR.strings.reader_text_unavailable, blocker.reason)
+            stringResource(MR.strings.text_recognition_unsupported_language, blocker.language.displayName())
+        is MangaReaderTextBlocker.Unavailable -> stringResource(MR.strings.text_recognition_unavailable, blocker.reason)
     }
 }

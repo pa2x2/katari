@@ -66,9 +66,6 @@ fun CoverLayoutSettings(
                 row {
                     ToggleRow(
                         title = stringResource(MR.strings.cover_layout_own_title, ownLayout.sourceName),
-                        subtitle = stringResource(
-                            if (ownLayout.own) MR.strings.cover_layout_own_on else MR.strings.cover_layout_own_off,
-                        ),
                         checked = ownLayout.own,
                         onCheckedChange = ownLayout.onOwnChange,
                         setting = ownLayout.setting,

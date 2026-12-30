@@ -134,7 +134,6 @@
     <string name="username">Όνομα χρήστη</string>
     <string name="password">Κωδικός πρόσβασης</string>
     <string name="unknown_error">Άγνωστο σφάλμα</string>
-    <string name="updating_category">Ενημέρωση κατηγορίας</string>
     <string name="local_source">Τοπική πηγή</string>
     <string name="other_source">Άλλα</string>
     <string name="action_global_search_hint">Καθολική αναζήτηση…</string>
@@ -251,11 +250,9 @@
     <string name="label_sources">Πηγές</string>
     <string name="action_oldest">Παλαιότερο</string>
     <string name="action_newest">Νεότερο</string>
-    <string name="downloaded_only_summary">Φιλτράρει όλες τις καταχωρήσεις στη βιβλιοθήκη σας</string>
     <string name="gray_background">Γκρι</string>
     <string name="pref_refresh_library_covers">Ανανέωση εξώφυλλων βιβλιοθήκης</string>
     <string name="label_data">Δεδομένα</string>
-    <string name="pref_library_update_refresh_metadata_summary">Έλεγχος για νέο εξώφυλλο και λεπτομέρειες κατά την ενημέρωση της βιβλιοθήκης</string>
     <string name="pref_library_update_refresh_metadata">Αυτόματη ανανέωση μεταδεδομένων</string>
     <string name="action_migrate">Μεταφορά</string>
     <string name="action_display_comfortable_grid">Άνετο πλέγμα</string>
@@ -321,12 +318,10 @@
     <string name="exclude">Εξαίρεση: %s</string>
     <string name="include">Συμπερίληψη: %s</string>
     <string name="none">Κανένα</string>
-    <string name="pref_download_new_categories_details">Οι καταχωρήσεις σε εξαιρούμενες κατηγορίες δε θα ληφθούν ακόμη και αν βρίσκονται επίσης σε κατηγορίες που περιλαμβάνονται.</string>
     <string name="pref_category_auto_download">Αυτόματη λήψη</string>
     <string name="clipboard_copy_error">Απέτυχε η αντιγραφή στο πρόχειρο</string>
     <string name="rotation_landscape">Οριζόντια</string>
     <string name="rotation_portrait">Κατακόρυφα</string>
-    <string name="pref_create_folder_per_manga_summary">Δημιουργεί φακέλους σύμφωνα με τον τίτλο των καταχωρήσεων</string>
     <string name="pref_create_folder_per_manga">Αποθήκευση σελίδων σε ξεχωριστούς φακέλους</string>
     <string name="pref_reader_actions">Ενέργειες</string>
     <string name="rotation_type">Περιστροφή</string>
@@ -343,8 +338,6 @@
     <string name="restrictions">Περιορισμοί: %s</string>
     <string name="off">Απενεργοποιημένο</string>
     <string name="on">Ενεργοποιημένο</string>
-    <string name="error_sharing_cover">Σφάλμα κοινής χρήσης του εξωφύλλου</string>
-    <string name="error_saving_cover">Σφάλμα αποθήκευσης εξωφύλλου</string>
     <string name="cover_saved">Το εξώφυλλο αποθηκεύτηκε</string>
     <string name="manga_cover">Εξώφυλλο</string>
     <string name="information_empty_category_dialog">Δεν έχετε κατηγορίες ακόμα.</string>
@@ -429,8 +422,6 @@
     <string name="updates_last_update_info">Τελευταία ενημέρωση βιβλιοθήκης: %s</string>
     <string name="action_search_hint">Αναζήτηση…</string>
     <string name="crash_screen_title">Ουπς!</string>
-    <string name="pref_reader_summary">Λειτουργία ανάγνωσης, οθόνη, πλοήγηση</string>
-    <string name="pref_backup_summary">Χειροκίνητα &amp; αυτόματα αντίγραφα ασφαλείας, χώρος αποθήκευσης</string>
     <string name="crash_screen_restart_application">Επανεκκίνηση της εφαρμογής</string>
     <string name="unknown_title">Άγνωστος τίτλος</string>
     <string name="invalid_location">Μη έγκυρη τοποθεσία: %s</string>
@@ -502,7 +493,6 @@
     <string name="onboarding_permission_install_apps_description">Για εγκατάσταση επεκτάσεων πηγών.</string>
     <string name="onboarding_permission_notifications_description">Ειδοποιηθείτε για ενημερώσεις της βιβλιοθήκης και άλλων.</string>
     <string name="onboarding_permission_action_grant">Παραχώρηση</string>
-    <string name="onboarding_storage_help_info">Ενημερώνετε από μια παλαιότερη έκδοση και δεν είστε σίγουροι τι να επιλέξετε; Ανατρέξτε στον οδηγό αποθήκευσης για περισσότερες πληροφορίες.</string>
     <string name="onboarding_storage_help_action">Οδηγός αποθήκευσης</string>
     <string name="manga_interval_custom_amount">Προσαρμοσμένη συχνότητα ενημέρωσης:</string>
     <string name="theme_nord">Nord</string>
@@ -544,11 +534,9 @@
     <string name="artist">Καλλιτέχνης</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Διαγραφή λήψεων της τρέχουσας καταχώρησης μετά τη μεταφορά</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Πρόσθετες λέξεις-κλειδιά (προαιρετικά)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Βοηθά στον περιορισμό των αποτελεσμάτων αναζήτησης με την προσθήκη πρόσθετων λέξεων-κλειδιών</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Οι επιλογές αυτές είναι αργές και επικίνδυνες και μπορεί να οδηγήσουν σε περιορισμούς από τις πηγές</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Προηγμένη λειτουργία αναζήτησης</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Εάν είναι ενεργοποιημένη, επιλέγει την πιο μακρινή αντιστοιχία. Διαφορετικά, επιλέγει την πρώτη αντιστοιχία με βάση την προτεραιότητα πηγής.</string>
-    <string name="migrationListScreen.unknownLatestChapter">Άγνωστο</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Αναζήτηση χειροκίνητα</string>
     <string name="migrationListScreen.skipActionLabel">Να μη γίνει μεταφορά</string>
     <string name="migrationListScreen.migrateNowActionLabel">Μεταφορά τώρα</string>
@@ -580,7 +568,6 @@
     <string name="action_webview_close_tab">Κλείσιμο καρτέλας</string>
     <string name="pref_download_concurrent_sources">Ταυτόχρονες λήψεις πηγών</string>
     <string name="pref_download_concurrent_pages">Ταυτόχρονες λήψεις σελίδων</string>
-    <string name="pref_download_concurrent_pages_summary">Σελίδες που λήφθηκαν ταυτόχρονα ανά πηγή</string>
     <string name="download_bookmarked">Προστέθηκε στους σελιδοδείκτες</string>
     <string name="extensionStores">Καταστήματα επεκτάσεων</string>
     <string name="action.addExtensionStore">Προσθήκη καταστήματος επεκτάσεων</string>

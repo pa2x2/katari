@@ -43,7 +43,7 @@ internal val statisticsNamedSettings = listOf(
             value.after,
             { recapTitle(it) },
             added = MR.strings.sync_arrived_hid,
-            removed = MR.strings.sync_arrived_showed,
+            removed = MR.strings.sync_arrived_unhid,
             readsAlone = true,
         )
     },
@@ -71,7 +71,7 @@ internal val statisticsNamedSettings = listOf(
             after.hidden,
             { card: StatisticsCard -> stringResource(card.label()) },
             added = MR.strings.sync_arrived_hid,
-            removed = MR.strings.sync_arrived_showed,
+            removed = MR.strings.sync_arrived_unhid,
             readsAlone = true,
         )
         val reordered = stringResource(MR.strings.sync_arrived_reordered)

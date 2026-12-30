@@ -147,7 +147,8 @@ private fun ResolvedReaderSharedToggleSetting.toAppPreference(): Preference.Pref
         preference = preference,
         title = title.resolve(context),
         subtitle = presentation.subtitle
-            .joinToString(separator = "\n") { text -> text.resolve(context) },
+            .joinToString(separator = "\n") { text -> text.resolve(context) }
+            .ifEmpty { null },
         visible = presentation.isVisible,
         isInteractive = presentation.isInteractive,
         onDisabledClick = presentation.disabledAction?.let { action ->
@@ -165,16 +166,16 @@ internal data class ReaderSharedSettingAppPresentation(
 
 internal fun readerSharedSettingAppPresentation(
     availability: ReaderSharedSettingAvailability?,
-    summary: ReaderSharedSettingText,
+    summary: ReaderSharedSettingText?,
 ): ReaderSharedSettingAppPresentation = when (availability) {
     null -> ReaderSharedSettingAppPresentation(
-        subtitle = listOf(summary),
+        subtitle = listOfNotNull(summary),
         isVisible = true,
         isInteractive = false,
         disabledAction = null,
     )
     ReaderSharedSettingAvailability.Available -> ReaderSharedSettingAppPresentation(
-        subtitle = listOf(summary),
+        subtitle = listOfNotNull(summary),
         isVisible = true,
         isInteractive = true,
         disabledAction = null,

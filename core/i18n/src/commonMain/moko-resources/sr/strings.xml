@@ -135,7 +135,6 @@
     <string name="username">Корисничко име</string>
     <string name="password">Лозинка</string>
     <string name="unknown_error">Непозната грешка</string>
-    <string name="updating_category">Ажурирање категорије</string>
     <string name="local_source">Локални извор</string>
     <string name="other_source">Остало</string>
     <string name="action_global_search_hint">Глобално претраживање…</string>
@@ -223,7 +222,6 @@
     <string name="local_source_help_guide">Водич за локалне изворе</string>
     <string name="pinned_sources">Закачено</string>
     <string name="last_used_source">Последње коришћено</string>
-    <string name="downloaded_only_summary">Филтрира све наслове у колекцији</string>
     <string name="check_for_updates">Провери ажурирања</string>
     <string name="website">Вебсајт</string>
     <string name="restoring_backup_canceled">Враћање је отказано</string>
@@ -255,7 +253,6 @@
     <string name="action_search_settings">Подешавања претраге</string>
     <string name="action_sort_date_added">Датум додавања</string>
     <string name="pref_show_reading_mode">Прикажи начин читања</string>
-    <string name="pref_library_update_refresh_metadata_summary">Провери да ли постоје нови омоти при ажурирању колекције</string>
     <string name="pref_library_update_refresh_metadata">Аутоматски освежи метаподатке</string>
     <string name="label_warning">Упозорење</string>
     <string name="confirm_lock_change">Оверите да бисте потврдили промене</string>
@@ -309,10 +306,8 @@
     <string name="chapter_not_found">Поглавље није пронађено</string>
     <string name="local_invalid_format">Неважећи формат поглавља</string>
     <string name="clipboard_copy_error">Неуспешно копирање</string>
-    <string name="error_saving_cover">Грешка при чувању омота</string>
     <string name="manga_cover">Омот</string>
     <string name="cover_saved">Омот сачуван</string>
-    <string name="error_sharing_cover">Грешка при дељењу омота</string>
     <string name="action_set_as_default">Постави као подразумевано</string>
     <string name="confirm_set_chapter_settings">Да ли сте сигурни да желите да сачувате ова подешавања као подразумевана?</string>
     <string name="also_set_chapter_settings_for_library">Такође примени на све наслове у мојој колекцији</string>
@@ -366,7 +361,6 @@
     <string name="tapping_inverted_both">Оба</string>
     <string name="pref_reader_actions">Радње</string>
     <string name="pref_create_folder_per_manga">Сачувај странице у засебне фолдере</string>
-    <string name="pref_create_folder_per_manga_summary">Прави датотеке по имену наслова</string>
     <string name="l_nav">У облику слова L</string>
     <string name="rotation_type">Оријентација</string>
     <string name="rotation_portrait">Усправно</string>
@@ -376,7 +370,6 @@
     <string name="pref_low">Ниска</string>
     <string name="pref_lowest">Најнижа</string>
     <string name="pref_remove_exclude_categories">Искључене категорије</string>
-    <string name="pref_download_new_categories_details">Наслови у искљученим категоријама неће се преузимати иако су такође у укљученим категоријама.</string>
     <string name="label_data">Подаци</string>
     <string name="pref_incognito_mode">Инкогнито мод</string>
     <string name="cover_updated">Омот је ажуриран</string>
@@ -405,8 +398,6 @@
     <string name="action_close">Затвори</string>
     <string name="pref_clear_webview_data">Обриши податке WebView-a</string>
     <string name="webview_data_deleted">Подаци WebView-a су обрисани</string>
-    <string name="pref_reader_summary">Режим читања, дисплеј, навигација</string>
-    <string name="pref_backup_summary">Ручне и аутоматске резервне копије</string>
     <string name="copied_to_clipboard_plain">Копирано</string>
     <string name="not_installed">Није инсталирано</string>
     <string name="appwidget_unavailable_locked">Виџет није доступан када је омогућено закључавање апликације</string>
@@ -492,7 +483,6 @@
     <string name="onboarding_storage_folder_info">Одабери путању у коју ће %1$s чувати преузимања поглавља, резервне копије и друго. \n \nПрепоручујемо коришћење засебне путање</string>
     <string name="onboarding_storage_selected_folder">Одабрана путања: %s</string>
     <string name="theme_nord">Норд</string>
-    <string name="onboarding_storage_help_info">Ажурураш са старије верзије и не знаш шта да изабереш? Потражи информације у водичу складиштења.</string>
     <string name="onboarding_storage_help_action">Водич складиштења</string>
     <string name="manga_interval_custom_amount">Прилагођена учесталост ажурирања:</string>
     <string name="not_selected">Није одабрано</string>

@@ -79,17 +79,13 @@ internal data class AnimeDownloadFailure(
     enum class Reason {
         SOURCE_NOT_FOUND,
         EPISODE_NOT_FOUND,
-        PREFERENCES_NOT_SUPPORTED,
-        DUB_NOT_AVAILABLE,
+
+        /** Not there, or not with the picked dub, quality or subtitle. */
         STREAM_NOT_AVAILABLE,
-        SUBTITLE_NOT_AVAILABLE,
-        QUALITY_NOT_AVAILABLE,
-        STREAM_EXPIRED,
-        UNSUPPORTED_STREAM,
         TORRENT_ONLY,
-        LIVE_STREAM,
-        COPY_PROTECTED,
-        INSUFFICIENT_STORAGE,
+
+        /** Playing it may work, but it can't be kept as files, such as a live stream or a copy-protected one. */
+        NOT_DOWNLOADABLE,
 
         /** What [error] says, which the source or the download raised. */
         RAISED,

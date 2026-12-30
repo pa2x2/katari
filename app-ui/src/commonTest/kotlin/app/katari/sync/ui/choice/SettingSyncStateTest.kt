@@ -2,7 +2,6 @@ package app.katari.sync.ui.choice
 
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.setting.scope.DeviceBound
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.setting.scope.SettingsArea
 import io.kotest.matchers.shouldBe
@@ -55,9 +54,9 @@ class SettingSyncStateTest {
     }
 
     @Test
-    fun `a setting made for this device says why it stays, and syncing's own options show nothing`() {
+    fun `a setting made for this device stays, and syncing's own options show nothing`() {
         settingSyncState(EINK_SCREEN, ChoiceSet()) shouldBe
-            SettingSyncState.DeviceOnly(SettingsArea.READERS, DeviceBound.HARDWARE)
+            SettingSyncState.DeviceOnly(SettingsArea.READERS)
         settingSyncState("sync_in_background", ChoiceSet()) shouldBe null
     }
 

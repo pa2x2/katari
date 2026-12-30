@@ -18,7 +18,6 @@ import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.viewer.arrival.text
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
-import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
@@ -243,7 +242,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
     if (resetUndo != null && !resetCovered && noticesDrawn) {
         VideoPlayerNoticePill(
-            label = viewerSettingsResetMessage(current.entryTitle),
+            label = stringResource(MR.strings.viewer_settings_reset_done),
             modifier = Modifier.align(Alignment.TopCenter),
             actionLabel = stringResource(MR.strings.action_undo),
             onAction = {

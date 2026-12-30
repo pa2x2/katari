@@ -72,7 +72,7 @@ fun TextRecognitionLanguagesList(
                     status = {
                         if (pipeline == null) {
                             Text(
-                                text = stringResource(MR.strings.text_recognition_languages_unavailable),
+                                text = stringResource(MR.strings.text_recognition_engine_status_not_included),
                                 role = TextRole.Supporting,
                                 tone = ContentTone.Error,
                             )

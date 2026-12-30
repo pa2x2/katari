@@ -30,10 +30,10 @@ sealed interface ReaderSharedSettingAvailability {
 class ReaderSharedToggleSetting(
     val id: ReaderSharedSettingId,
     val title: ReaderSharedSettingText,
-    val summary: ReaderSharedSettingText,
     val section: ReaderSettingsSection,
     val preferenceBinding: ReaderSharedTogglePreferenceBinding,
     val requiredCapabilities: Set<ReaderCapabilityId>,
+    val summary: ReaderSharedSettingText? = null,
     val availabilityChanges: Flow<Unit> = emptyFlow(),
     val resolveAvailability: suspend () -> ReaderSharedSettingAvailability,
 ) {
@@ -81,7 +81,7 @@ class ResolvedReaderSharedToggleSetting internal constructor(
         get() = declaration.id
     val title: ReaderSharedSettingText
         get() = declaration.title
-    val summary: ReaderSharedSettingText
+    val summary: ReaderSharedSettingText?
         get() = declaration.summary
     val section: ReaderSettingsSection
         get() = declaration.section

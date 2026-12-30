@@ -203,7 +203,6 @@ private fun DailyGoalSetting(goalMinutes: Int, onGoalMinutesChange: (Int) -> Uni
     val formatDuration = rememberStatisticsDurationFormatter()
     SettingsRow(
         title = stringResource(MR.strings.statistics_daily_goal),
-        subtitle = stringResource(MR.strings.statistics_daily_goal_summary),
         below = {
             SegmentedButtons(
                 options = DAILY_GOAL_MINUTES,

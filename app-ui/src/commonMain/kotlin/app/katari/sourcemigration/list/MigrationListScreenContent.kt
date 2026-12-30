@@ -41,6 +41,7 @@ import app.katari.sourcemigration.list.models.MigratingEntry
 import app.katari.sourcemigration.list.models.MigrationMergeContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -102,7 +103,13 @@ fun MigrationListScreenContent(
                         text = row.context.rootTitle,
                         modifier = itemMotion(),
                         trailing = {
-                            Pill(text = stringResource(MR.strings.merge_members_count, row.context.memberCount))
+                            Pill(
+                                text = pluralStringResource(
+                                    MR.plurals.merge_target_titles,
+                                    row.context.memberCount,
+                                    row.context.memberCount,
+                                ),
+                            )
                         },
                     )
                     is MigrationListRow.Entry -> RowGroupItem(

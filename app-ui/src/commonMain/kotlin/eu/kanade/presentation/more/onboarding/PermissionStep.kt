@@ -34,7 +34,6 @@ internal class PermissionStep(
     override fun heading() = GuidePageHeading(
         icon = MaterialSymbols.Rounded.VerifiedUser,
         heading = stringResource(MR.strings.onboarding_permissions_heading),
-        subtitle = stringResource(MR.strings.onboarding_permissions_subtitle, stringResource(MR.strings.app_name)),
     )
 
     override val isComplete: Boolean = true

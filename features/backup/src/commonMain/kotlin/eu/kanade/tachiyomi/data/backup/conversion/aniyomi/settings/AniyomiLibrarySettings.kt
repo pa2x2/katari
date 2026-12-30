@@ -58,7 +58,9 @@ private fun AniyomiSettings.convertLibrarySort() {
             ?: return@preferAnime null
         val katariType = LIBRARY_SORT_TYPES[type]
         if (katariType == null) {
-            UNSORTABLE[type]?.let { leaveBehind(Item(Name.Setting("library_sorting_mode"), it)) }
+            if (type in UNSORTABLE) {
+                leaveBehind(Item(Name.Setting("library_sorting_mode"), MR.strings.backup_conversion_default_used))
+            }
             null
         } else {
             StringPreferenceValue("$katariType,$direction")
@@ -144,7 +146,4 @@ private val LIBRARY_SORT_TYPES = mapOf(
     "RANDOM" to "RANDOM",
 )
 
-private val UNSORTABLE = mapOf(
-    "TRACKER_MEAN" to MR.strings.backup_conversion_aniyomi_sort_tracker_score,
-    "AIRING_TIME" to MR.strings.backup_conversion_aniyomi_sort_airing_time,
-)
+private val UNSORTABLE = setOf("TRACKER_MEAN", "AIRING_TIME")

@@ -21,16 +21,16 @@ internal data class VideoPlayerProblem(
     val missingSource: ViewedMissingSource? = null,
     /** What the source says about the failure in words meant for the viewer, shown in place of the cause's own. */
     val sourceMessage: String? = null,
-    val explanation: StringResource = cause.explanation,
+    val explanation: StringResource? = cause.explanation,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the
      * source answered with on purpose. [switchHelps] marks the causes another server, dub, quality or stream may avoid,
-     * whose screens then point at that choice instead of [explanation].
+     * whose screens then point at that choice instead of [explanation], which is null where [title] says it all.
      */
     enum class Cause(
         val title: StringResource,
-        val explanation: StringResource,
+        val explanation: StringResource? = null,
         val offersWebView: Boolean = true,
         val switchHelps: Boolean = false,
     ) {
@@ -38,38 +38,25 @@ internal data class VideoPlayerProblem(
         Unreachable(MR.strings.anime_problem_unreachable, MR.strings.anime_problem_unreachable_explanation),
         TimedOut(
             MR.strings.exception_source_timed_out,
-            MR.strings.anime_problem_timed_out_explanation,
+            MR.strings.anime_problem_stopped_explanation,
             switchHelps = true,
         ),
         SourceFailed(MR.strings.anime_problem_source_failed, MR.strings.anime_problem_source_failed_explanation),
-        StreamRejected(MR.strings.anime_problem_stream_rejected, MR.strings.anime_problem_stream_rejected_explanation),
-        NoStreams(
-            MR.strings.anime_problem_no_streams,
-            MR.strings.anime_problem_no_streams_explanation,
-            switchHelps = true,
-        ),
+        NoStreams(MR.strings.anime_problem_no_streams, switchHelps = true),
         TorrentOnly(
             MR.strings.anime_problem_torrent_only,
             MR.strings.anime_problem_torrent_only_explanation,
             offersWebView = false,
             switchHelps = true,
         ),
-        Unplayable(
-            MR.strings.anime_problem_unplayable,
-            MR.strings.anime_problem_unplayable_explanation,
-            switchHelps = true,
-        ),
+        Unplayable(MR.strings.anime_problem_unplayable, switchHelps = true),
         NotDownloaded(
             MR.strings.anime_problem_not_downloaded,
             MR.strings.local_file_not_here,
             offersWebView = false,
         ),
         NotFound(MR.strings.episode_not_found, MR.strings.anime_problem_not_found_explanation),
-        NotOffered(
-            MR.strings.not_offered_for_episode,
-            MR.strings.anime_problem_not_offered_explanation,
-            switchHelps = true,
-        ),
+        NotOffered(MR.strings.not_offered_for_episode, switchHelps = true),
         SourceMissing(
             MR.strings.source_missing,
             MR.strings.anime_problem_source_missing_explanation,
@@ -105,7 +92,7 @@ internal fun VideoPlayerError.toProblem(): VideoPlayerProblem = VideoPlayerProbl
     cause = when (category) {
         VideoPlayerError.Category.ConnectionFailed -> VideoPlayerProblem.Cause.Unreachable
         VideoPlayerError.Category.ConnectionTimedOut -> VideoPlayerProblem.Cause.TimedOut
-        VideoPlayerError.Category.Rejected -> VideoPlayerProblem.Cause.StreamRejected
+        VideoPlayerError.Category.Rejected -> VideoPlayerProblem.Cause.SourceFailed
         VideoPlayerError.Category.Unplayable -> VideoPlayerProblem.Cause.Unplayable
         VideoPlayerError.Category.LoadFailed,
         VideoPlayerError.Category.Other,

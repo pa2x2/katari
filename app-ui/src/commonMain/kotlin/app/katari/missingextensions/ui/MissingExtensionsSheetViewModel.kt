@@ -162,10 +162,6 @@ class MissingExtensionsSheetViewModel(
         val openProfileId: Long?,
         val profileNames: Map<Long, String>,
     ) {
-        /** Whether anything the library's titles need is shown. */
-        val hasMissing: Boolean
-            get() = untrusted.isNotEmpty() || installable.isNotEmpty() || unavailable.isNotEmpty()
-
         val toInstall: Int
             get() = installable.count { it.canStart } + otherInstalls.count { it.canStart }
 

@@ -67,9 +67,7 @@ fun settingsSyncPreferences(items: List<Preference>): List<Preference> {
         .filterIsInstance<SettingSyncState.AreaOff>()
         .map { it.area }
         .distinct()
-    return listOf(Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_view_note))) +
-        areasOff.map { areaRow(it, model) } +
-        rows
+    return areasOff.map { areaRow(it, model) } + rows
 }
 
 /**

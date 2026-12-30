@@ -128,7 +128,7 @@ fun MigrationListItem(
                 Text(
                     text = stringResource(
                         MR.strings.migrationListScreen_latestChapterLabel,
-                        formattedLatestChapters ?: stringResource(MR.strings.migrationListScreen_unknownLatestChapter),
+                        formattedLatestChapters ?: stringResource(MR.strings.unknown),
                     ),
                     role = TextRole.Body,
                     overflow = TextOverflow.Ellipsis,

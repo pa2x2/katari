@@ -58,12 +58,7 @@ class StatisticsRepositoryImpl(
                 )
             }
         }
-        val trackingStartedAt = handler.awaitOneOrNull { activityQueries.getStatisticsEpoch(profileId) }
-        return StatisticsEarlierActivityDetails(
-            totals = totals,
-            topEntries = topEntries,
-            trackingStartedAtEpochMillis = trackingStartedAt,
-        )
+        return StatisticsEarlierActivityDetails(totals = totals, topEntries = topEntries)
     }
 
     override suspend fun getTopEntriesPage(

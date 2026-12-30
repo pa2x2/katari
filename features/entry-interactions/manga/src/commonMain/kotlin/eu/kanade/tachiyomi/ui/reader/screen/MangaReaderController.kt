@@ -16,6 +16,7 @@ import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.ui.source.SourceFixer
 import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
+import app.katari.tts.ui.playback.message
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
@@ -178,18 +179,12 @@ internal class MangaReaderController(
     }
 
     private fun showSpeechFailure(failure: ShortFormSpeechFailure) {
-        failure.explanation?.let { explanation ->
+        val explanation = failure.explanation
+        if (explanation != null) {
             noticeChannel.trySend(MangaReaderNotice.Text(explanation))
-            return
+        } else {
+            showNotice(failure.message)
         }
-        showNotice(
-            when (failure) {
-                ShortFormSpeechFailure.LanguageUnavailable -> MR.strings.reader_text_speech_language_unavailable
-                ShortFormSpeechFailure.ConfigurationRequired -> MR.strings.reader_text_speech_configuration_required
-                is ShortFormSpeechFailure.Unavailable -> MR.strings.reader_text_speech_unavailable
-                is ShortFormSpeechFailure.PlaybackFailed -> MR.strings.reader_text_speech_failed
-            },
-        )
     }
 
     fun toggleTextTranslation() {

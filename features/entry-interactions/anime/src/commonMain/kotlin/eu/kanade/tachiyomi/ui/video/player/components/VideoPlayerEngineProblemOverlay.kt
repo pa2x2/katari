@@ -51,12 +51,7 @@ internal fun VideoPlayerOverrideFailedOverlay(
 ) {
     VideoPlayerProblemFrame(
         title = stringResource(MR.strings.anime_problem_unplayable),
-        explanation = stringResource(
-            when (problem.other) {
-                VideoPlayerEngine.Mpv -> MR.strings.anime_problem_built_in_failed
-                VideoPlayerEngine.BuiltIn -> MR.strings.anime_problem_mpv_failed
-            },
-        ),
+        explanation = null,
         onBack = onBack,
         modifier = modifier,
         heading = heading,

@@ -42,7 +42,7 @@ fun translationAutomaticSourceOption(
             stringResource(MR.strings.translation_source_automatic_detected, detected.displayName())
         declared != null ->
             stringResource(MR.strings.translation_source_automatic_declared, declared.displayName())
-        else -> stringResource(MR.strings.translation_source_automatic_summary)
+        else -> null
     },
     selected = selected,
 )

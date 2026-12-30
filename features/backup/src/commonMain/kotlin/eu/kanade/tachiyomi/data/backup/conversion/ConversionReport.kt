@@ -14,10 +14,7 @@ import tachiyomi.i18n.*
 data class ConversionReport(val rows: List<Row>) {
     /** The keys of the app's settings no table knows, which a newer version of the app may have added (D129). */
     val unknownSettings: List<String>
-        get() = rows.filter { it.kind == Kind.APP_SETTINGS }
-            .flatMap { it.leftBehind }
-            .filter { it.note?.text == MR.strings.backup_conversion_unknown_setting }
-            .mapNotNull { (it.name as? Name.Text)?.text }
+        get() = rows.flatMap { it.leftBehind }.mapNotNull { (it.name as? Name.UnknownSetting)?.key }
 
     data class Row(val kind: Kind, val carried: List<Item>, val leftBehind: List<Item>) {
         companion object {
@@ -43,6 +40,9 @@ data class ConversionReport(val rows: List<Row>) {
     sealed interface Name {
         /** As the backup has it: a title, a store's name, an address, the other app's key for a setting. */
         data class Text(val text: String) : Name
+
+        /** A setting of the other app that no table knows, by the key the backup has it under (D048, D118). */
+        data class UnknownSetting(val key: String) : Name
 
         /** A Katari setting by its key, which the report names with Katari's title and where it is (D043, D053). */
         data class Setting(val key: String) : Name

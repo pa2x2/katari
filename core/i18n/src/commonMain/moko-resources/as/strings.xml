@@ -35,7 +35,6 @@
     <string name="pref_webtoon_side_padding">পাৰ্শ্ব পেডিং</string>
     <string name="pref_hide_threshold">স্ক্ৰ\'লত মেনু লুকুৱাৰ সংবেদনশীলতা</string>
     <string name="pref_webtoon_disable_zoom_out">জুম আউট নিষ্ক্ৰিয় কৰক</string>
-    <string name="pref_download_new_categories_details">বাদ দিয়া শ্ৰেণীত থকা প্ৰৱিষ্টিসমূহ অন্তৰ্ভুক্ত শ্ৰেণীত থাকিলেও ডাউনলোড কৰা নহ\'ব।</string>
     <string name="download_ahead">আগতীয়া ডাউনলোড কৰক</string>
     <string name="action_create">সৃষ্টি কৰক</string>
     <string name="restore_completed">পুনৰুদ্ধাৰ সম্পূৰ্ণ</string>
@@ -164,7 +163,6 @@
     <string name="onboarding_storage_folder_info">%1$sএ অধ্যায় ডাউনলোড, বেকআপ আৰু অধিক সঞ্চয় কৰিবলৈ এখন ফোল্ডাৰ বাছনি কৰক।\n\nএটা নিৰ্দিষ্ট ফোল্ডাৰ পৰামৰ্শ দিয়া হয়।</string>
     <string name="onboarding_storage_selected_folder">নিৰ্বাচিত ফোল্ডাৰ: %s</string>
     <string name="onboarding_storage_action_select">এখন ফোল্ডাৰ বাছনি কৰক</string>
-    <string name="onboarding_storage_help_info">পুৰণি সংস্কৰণৰ পৰা আপডেট কৰি আছে আৰু কি বাছনি কৰিব নাজানে? অধিক তথ্যৰ বাবে সংৰক্ষণ গাইড চাওক।</string>
     <string name="onboarding_storage_help_action">সংৰক্ষণ গাইড</string>
     <string name="onboarding_permission_install_apps">এপ ইন্সটল কৰাৰ অনুমতি</string>
     <string name="onboarding_permission_install_apps_description">উৎস এক্সটেনশ্বন ইন্সটল কৰিবলৈ।</string>
@@ -174,8 +172,6 @@
     <string name="onboarding_permission_action_grant">অনুমতি দিয়ক</string>
     <string name="pref_category_reader">পাঠক</string>
     <string name="downloads">ডাউনলোড</string>
-    <string name="pref_reader_summary">পঢ়াৰ মোড, প্ৰদৰ্শন, নেভিগেশ্বন</string>
-    <string name="pref_backup_summary">হস্তচালিত আৰু স্বয়ংক্ৰিয় বেকআপ, সংৰক্ষণ স্থান</string>
     <string name="pref_category_theme">থিম</string>
     <string name="pref_app_theme">এপ থিম</string>
     <string name="theme_system">চিষ্টেম</string>
@@ -215,7 +211,6 @@
     <string name="update_weekly">সাপ্তাহিক</string>
     <string name="restrictions">সীমাবদ্ধতা: %s</string>
     <string name="pref_library_update_refresh_metadata">স্বয়ংক্ৰিয়ভাৱে মেটাডাটা ৰিফ্ৰেচ কৰক</string>
-    <string name="pref_library_update_refresh_metadata_summary">পুথিভঁৰাল আপডেট কৰোঁতে নতুন কভাৰ আৰু বিৱৰণ পৰীক্ষা কৰক</string>
     <string name="default_category_summary">সদায় সোধক</string>
     <string name="none">এটাও নহয়</string>
     <string name="include">অন্তৰ্ভুক্তি: %s</string>
@@ -271,7 +266,6 @@
     <string name="pref_read_with_volume_keys_inverted">ভলিউম কি বিপৰীত কৰক</string>
     <string name="tapping_inverted_both">দুয়োটা</string>
     <string name="pref_reader_actions">কাৰ্য্য</string>
-    <string name="pref_create_folder_per_manga_summary">প্ৰৱিষ্টিৰ শিৰোনাম অনুসৰি ফোল্ডাৰ সৃষ্টি কৰে</string>
     <string name="pref_create_folder_per_manga">পৃষ্ঠাবোৰ পৃথক ফোল্ডাৰত সাঁচক</string>
     <string name="background_color">পটভূমিৰ ৰং</string>
     <string name="gray_background">গ্ৰে</string>
@@ -382,11 +376,9 @@
     <string name="label_downloaded_only">কেৱল ডাউনলোড কৰা</string>
     <string name="notification_incognito_text">ইনকগনিটো মোড নিষ্ক্ৰিয় কৰক</string>
     <string name="pref_incognito_mode">ইনকগনিটো মোড</string>
-    <string name="downloaded_only_summary">আপোনাৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টি ফিল্টাৰ কৰে</string>
     <string name="username">ব্যৱহাৰকাৰী নাম</string>
     <string name="password">পাছৱাৰ্ড</string>
     <string name="unknown_error">অজ্ঞাত ত্ৰুটি</string>
-    <string name="updating_category">শ্ৰেণী আপডেট কৰি আছে</string>
     <string name="tabs_header">টেবসমূহ</string>
     <string name="no_results_found">কোনো ফলাফল পোৱা নগ\'ল</string>
     <string name="local_source">স্থানীয় উৎস</string>
@@ -433,8 +425,6 @@
     <string name="custom_cover">কাষ্টম কভাৰ</string>
     <string name="manga_cover">কভাৰ</string>
     <string name="cover_saved">কভাৰ সাঁচি থোৱা হৈছে</string>
-    <string name="error_saving_cover">কভাৰ সাঁচোঁতে ত্ৰুটি</string>
-    <string name="error_sharing_cover">কভাৰ শ্বেয়াৰ কৰোঁতে ত্ৰুটি</string>
     <string name="chapter_settings">অধ্যায় ছেটিংছ</string>
     <string name="confirm_set_chapter_settings">আপুনি এই ছেটিংছবোৰ ডিফল্ট হিচাপে সাঁচিব বিচাৰে নেকি?</string>
     <string name="also_set_chapter_settings_for_library">মোৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টিতো প্ৰয়োগ কৰক</string>
@@ -548,7 +538,6 @@
     <string name="storage_failed_to_create_directory">ডিৰেক্টৰী সৃষ্টি কৰিবলৈ বিফল: %s</string>
     <string name="pref_download_concurrent_sources">সংগামী উৎস ডাউনলোড</string>
     <string name="pref_download_concurrent_pages">সংগামী পৃষ্ঠা ডাউনলোড</string>
-    <string name="pref_download_concurrent_pages_summary">প্ৰতি উৎসত একেলগে ডাউনলোড কৰা পৃষ্ঠা</string>
     <string name="export">ৰপ্তানি কৰক</string>
     <string name="library_list">পুথিভঁৰাল তালিকা</string>
     <string name="library_exported">পুথিভঁৰাল ৰপ্তানি কৰা হৈছে</string>
@@ -565,7 +554,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">স্থানান্তৰ কৰিবলগীয়া তথ্য</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">স্থানান্তৰৰ পিছত বৰ্তমান প্ৰৱিষ্টিৰ ডাউনলোড মচক</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">অতিৰিক্ত কিৱৰ্ড (ঐচ্ছিক)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">অতিৰিক্ত কিৱৰ্ড যোগ কৰি সন্ধান ফলাফল সংকুচিত কৰাত সহায় কৰে</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">মিল নোহোৱা প্ৰৱিষ্টি লুকুৱাওক</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">এই বিকল্পসমূহ লেহুৱা আৰু বিপদজনক আৰু উৎসৰ পৰা প্ৰতিবন্ধকতাৰ কাৰণ হ\'ব পাৰে</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">উন্নত সন্ধান মোড</string>
@@ -575,7 +563,6 @@
     <string name="migrationListScreenTitleWithProgress">স্থানান্তৰ (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">কোনো বিকল্প পোৱা নগ\'ল</string>
     <string name="migrationListScreen.latestChapterLabel">শেষতম: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">অজ্ঞাত</string>
     <string name="migrationListScreen.searchManuallyActionLabel">হস্তচালিতভাৱে সন্ধান কৰক</string>
     <string name="migrationListScreen.skipActionLabel">স্থানান্তৰ নকৰিব</string>
     <string name="migrationListScreen.migrateNowActionLabel">এতিয়া স্থানান্তৰ কৰক</string>

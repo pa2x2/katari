@@ -92,7 +92,6 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
                             rows = listOf {
                                 SettingsRow(
                                     title = stringResource(MR.strings.restore_choose_file),
-                                    subtitle = stringResource(MR.strings.restore_choose_file_summary),
                                     icon = MaterialSymbols.Rounded.Description,
                                     onClick = chooseFile,
                                 )

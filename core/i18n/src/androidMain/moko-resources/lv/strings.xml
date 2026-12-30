@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Dubult-pieskarieties, lai tuvinātu</string>
     <string name="pref_double_tap_anim_speed">Dubultpieskāriena animācijas ātrums</string>
     <string name="pref_dump_crash_logs">Dalīties ar avārijas žurnālu</string>
-    <string name="pref_security_summary">Aplikācijas slēdzis, ekrāna aizsargāšana</string>
     <string name="pref_viewer_nav">Skāriena zonas</string>
     <string name="pref_read_with_tapping_inverted">Invertētas skāriena zonas</string>
     <string name="pref_show_navigation_mode">Rādīt skāriena zonu pārklājumu</string>

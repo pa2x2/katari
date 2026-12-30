@@ -137,7 +137,6 @@
     <string name="update_12hour">प्रतिद्वादशघण्टा</string>
     <string name="update_weekly">प्रतिसप्ताहिकम्</string>
     <string name="pref_library_update_restriction">स्वयङ्कृतनवीकरणनाम् उपकरणनिर्बन्धाः</string>
-    <string name="pref_library_update_refresh_metadata_summary">ग्रन्थालयनवीकरणे सति नूतनमुखचित्राय विवरणाय च मार्गतु</string>
     <string name="default_category">प्राथमिकवर्गः</string>
     <string name="default_category_summary">सदा पृच्छतु</string>
     <string name="none">न किमपि</string>
@@ -214,7 +213,6 @@
     <string name="pref_skip_read_chapters">पठितम् इति चिह्नितान् अध्यायान् लङ्घयतु</string>
     <string name="filter_mode_lighten">प्रकाशयति</string>
     <string name="tapping_inverted_both">द्वयम्</string>
-    <string name="pref_create_folder_per_manga_summary">माङ्गाशीर्षकम् अनुसृत्य सञ्चयान् स्रक्ष्यति</string>
     <string name="pager_viewer">पृष्ठीकृतम्</string>
     <string name="scale_type_stretch">विस्तारणम्</string>
     <string name="scale_type_fit_width">विस्तृतिं समुचितं कुरु</string>
@@ -280,7 +278,6 @@
     <string name="paused">विरमितम्</string>
     <string name="username">उपयोक्तृनाम</string>
     <string name="pref_hide_threshold">सारयति सति सूच्याः गुप्तीकरणाय सूक्ष्मचैतन्यम्</string>
-    <string name="pref_download_new_categories_details">यद्यपि अन्तर्भूतवर्गेषु स्थिताः सन्ति तथापि वर्जितवर्गेषु स्थिताः माङ्गाः अवारोपिताः न भविष्यन्ति।</string>
     <string name="label_data">दत्तांशः</string>
     <string name="tabs_header">प्लवनखण्डाः</string>
     <string name="other_source">अन्यम्</string>
@@ -330,7 +327,6 @@
     <string name="clear_database_completed">निवेशाः नाशिताः</string>
     <string name="check_for_updates">नवीकरणेभ्यः मार्गतु</string>
     <string name="unknown_error">अज्ञातदोषः</string>
-    <string name="updating_category">वर्गं नवीकरोमि</string>
     <string name="local_source">स्थानीयमूलम्</string>
     <string name="last_used_source">गतोपयुक्तम्</string>
     <string name="local_filter_order_by">क्रमेण</string>
@@ -360,8 +356,6 @@
     <string name="pref_navigate_pan">पुटान्तरे प्लवतु</string>
     <string name="pref_landscape_zoom">अनुप्रस्थचित्रं सर्पकं करोतु</string>
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
-    <string name="error_saving_cover">मुखचित्ररक्षणे दोषः</string>
-    <string name="error_sharing_cover">मुखचित्रप्रसारणे दोषः</string>
     <string name="migration_help_guide">मूलस्य सङ्क्रमणमार्गदर्शनम्</string>
     <string name="action_global_search_query">\"%1$s\" कृते सार्वत्रिकेण अवेक्षताम्</string>
     <string name="source_not_installed">मूलं न प्रतिष्ठापितम् - %1$s</string>
@@ -386,7 +380,6 @@
     <string name="pref_verbose_logging_summary">संविधावृत्तलेखं प्रति अतिविस्तीर्णवृत्तलेखान् मुद्रयतु (अनुप्रयोगप्रवृत्तिम् अल्पयति)</string>
     <string name="also_set_chapter_settings_for_library">अपि मम ग्रन्थालये सर्वाभ्यः माङ्गाभ्यः आचरतु</string>
     <string name="information_webview_outdated">इतोऽपि उत्तमतरसङ्गतिं प्रप्तुं कृपया वेब्-व्यू-अनुप्रयोगं नवीकरोतु</string>
-    <string name="downloaded_only_summary">तव ग्रन्थालये सर्वाः माङ्गाः शोधनीकरोति</string>
     <string name="pref_clear_database_summary">तव ग्रन्थालये न रक्षितानां माङ्गानां चरित्रं नाशय</string>
     <string name="pref_dump_crash_logs_summary">व्युत्पादकेभ्यः प्रसारयितुं दोषदत्तम् एकस्यां सञ्चिकायां रक्षति</string>
     <string name="confirm_set_chapter_settings">इमानि समायोजनानि प्राथमिकानि इव रक्षितुं त्वं निश्चितं किम्</string>

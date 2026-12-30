@@ -142,7 +142,6 @@
     <string name="username">Nom d’usuari</string>
     <string name="password">Contrasenya</string>
     <string name="unknown_error">S’ha produït un error desconegut</string>
-    <string name="updating_category">S’està actualitzant la categoria</string>
     <string name="local_source">Font local</string>
     <string name="other_source">Altres</string>
     <string name="action_global_search_hint">Cerca global…</string>
@@ -259,11 +258,9 @@
     <string name="last_used_source">Utilitzada per darrera vegada</string>
     <string name="check_for_updates">Comprova si hi ha actualitzacions</string>
     <string name="restore_duration">%1$02d min i %2$02d s</string>
-    <string name="downloaded_only_summary">Filtra tots els elements de la vostra biblioteca</string>
     <string name="gray_background">Gris</string>
     <string name="pref_refresh_library_covers">Refresca les portades de la biblioteca</string>
     <string name="label_data">Dades</string>
-    <string name="pref_library_update_refresh_metadata_summary">Comprova si hi ha noves portades o detalls en actualitzar la biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Refresca les metadades automàticament</string>
     <string name="action_display_comfortable_grid">Graella confortable</string>
     <string name="action_migrate">Migra</string>
@@ -325,7 +322,6 @@
     <string name="clipboard_copy_error">No s’ha pogut copiar al porta-retalls</string>
     <string name="notification_incognito_text">Desactiva el mode d’incògnit</string>
     <string name="pref_dns_over_https">DNS sobre HTTPS (DoH)</string>
-    <string name="pref_download_new_categories_details">Els elements de les categories excloses no es baixaran encara que també siguin a les categories incloses.</string>
     <string name="pref_category_auto_download">Baixada automàtica</string>
     <string name="rotation_landscape">Horitzontal</string>
     <string name="rotation_portrait">Vertical</string>
@@ -335,7 +331,6 @@
     <string name="nav_zone_next">Següent</string>
     <string name="nav_zone_prev">Anterior</string>
     <string name="automatic_background">Automàtic</string>
-    <string name="pref_create_folder_per_manga_summary">Crea carpetes segons el títol dels elements</string>
     <string name="pref_create_folder_per_manga">Desa les pàgines en carpetes separades</string>
     <string name="pref_reader_actions">Accions</string>
     <string name="pref_grayscale">Escala de grisos</string>
@@ -348,8 +343,6 @@
     <string name="local_filter_order_by">Ordena per</string>
     <string name="local_invalid_format">El format del capítol no és vàlid</string>
     <string name="chapter_not_found">No s’ha trobat el capítol</string>
-    <string name="error_sharing_cover">S’ha produït un error en compartir la portada</string>
-    <string name="error_saving_cover">S’ha produït un error en desar la portada</string>
     <string name="cover_saved">S’ha desat la portada</string>
     <string name="manga_cover">Portada</string>
     <string name="off">Desactivat</string>
@@ -439,8 +432,6 @@
     <string name="invalid_location">Ubicació invàlida: %s</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="popular">Populars</string>
-    <string name="pref_backup_summary">Còpies de seguretat automàtiques i manuals i espai d’emmagatzematge</string>
-    <string name="pref_reader_summary">Mode de lectura, visualització i navegació</string>
     <string name="multi_lang">Múltiples</string>
     <string name="error_user_agent_string_invalid">La cadena d’agent d’usuari no és vàlida</string>
     <string name="unknown_title">Títol desconegut</string>
@@ -516,7 +507,6 @@
     <string name="onboarding_permission_notifications_description">Rebeu notificacions quan hi hagi actualitzacions de la biblioteca i més.</string>
     <string name="onboarding_permission_action_grant">Permet</string>
     <string name="onboarding_storage_help_action">Guia d’emmagatzematge</string>
-    <string name="onboarding_storage_help_info">Heu actualitzat d’una versió més antiga i no sabeu què heu de seleccionar? Consulteu la guia d’emmagatzematge per a més informació.</string>
     <string name="theme_nord">Nòrdic</string>
     <string name="manga_interval_expected_update_soon">Aviat</string>
     <string name="manga_interval_custom_amount">Freqüència d’actualització personalitzada:</string>
@@ -567,7 +557,6 @@
     <string name="storage_failed_to_create_directory">No s’ha pogut crear el directori: %s</string>
     <string name="pref_download_concurrent_sources">Baixades concurrents de fonts</string>
     <string name="pref_download_concurrent_pages">Baixades concurrents de pàgines</string>
-    <string name="pref_download_concurrent_pages_summary">Pàgines baixades simultàniament per font</string>
     <string name="clear_database_text">Suprimireu elements de la base de dades</string>
     <string name="possible_duplicates_title">Possibles duplicats</string>
     <string name="notes_placeholder">M’ha agradat la part en què…</string>
@@ -580,7 +569,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Dades que es migraran</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Suprimeix les baixades de l’element actual després de la migració</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Paraules clau addicionals (opcional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Ajuda a acotar els resultats de la cerca afegint-hi paraules clau addicionals</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Amaga els elements sense coincidències</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Aquestes opcions són lentes i perilloses, i poden implicar restriccions per part de les fonts</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Mode de cerca avançat</string>
@@ -590,7 +578,6 @@
     <string name="migrationListScreenTitleWithProgress">S’està migrant (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">No s’ha trobat cap alternativa</string>
     <string name="migrationListScreen.latestChapterLabel">Darrer: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Desconegut</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Cerca manualment</string>
     <string name="migrationListScreen.skipActionLabel">No migris</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migra ara</string>
@@ -610,8 +597,6 @@
     <string name="pref_vertical_navigator_height">Alçada del navegador vertical</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Posa el navegador vertical al costat esquerre</string>
     <string name="download_bookmarked">Preferida</string>
-    <string name="pref_filter_update_categories_details">Les actualitzacions de les categories excloses no es mostraran fins i tot si són també en qualsevol categoria inclosa.</string>
-    <string name="pref_filter_upcoming_categories_details">Els elements de les categories excloses no es mostren, fins i tot si són també en qualsevol categoria inclosa.</string>
     <string name="pref_hardware_bitmap_threshold_default">Per defecte (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Si el lector carrega una imatge buida, reduïu-ne el llindar a poc a poc.\nActual: %s</string>
     <string name="pref_hardware_bitmap_threshold">Llindar personalitzat dels mapes de bits per maquinari</string>

@@ -134,9 +134,7 @@ internal fun VideoPlayerAddonProblemOverlay(
         MpvAddonInstallStatus.Idle, MpvAddonInstallStatus.LookingUp -> if (offline) {
             VideoPlayerProblemFrame(
                 title = title,
-                explanation = size
-                    ?.let { stringResource(MR.strings.anime_problem_needs_addon_offline, it) }
-                    ?: stringResource(MR.strings.anime_problem_needs_addon_offline_unsized),
+                explanation = stringResource(MR.strings.anime_problem_needs_addon_offline),
                 onBack = onBack,
                 modifier = modifier,
                 heading = heading,
@@ -154,13 +152,13 @@ internal fun VideoPlayerAddonProblemOverlay(
         } else {
             VideoPlayerProblemFrame(
                 title = title,
-                explanation = when {
-                    problem.update && offer != null && size != null ->
-                        stringResource(MR.strings.anime_problem_addon_update_explanation, offer.version, size)
-                    problem.update -> stringResource(MR.strings.anime_problem_addon_update_explanation_unsized)
-                    size != null -> stringResource(MR.strings.anime_problem_needs_addon_explanation, size)
-                    else -> stringResource(MR.strings.anime_problem_needs_addon_explanation_unsized)
-                },
+                explanation = stringResource(
+                    if (problem.update) {
+                        MR.strings.anime_problem_addon_update_explanation
+                    } else {
+                        MR.strings.anime_problem_needs_addon_explanation
+                    },
+                ),
                 onBack = onBack,
                 modifier = modifier,
                 heading = heading,
@@ -168,9 +166,12 @@ internal fun VideoPlayerAddonProblemOverlay(
             ) {
                 sourceChoice?.let { SourceChoiceButton(it) }
                 Button(
-                    label = stringResource(
-                        if (problem.update) MR.strings.action_update else MR.strings.anime_problem_install_addon,
-                    ),
+                    label = listOfNotNull(
+                        stringResource(
+                            if (problem.update) MR.strings.action_update else MR.strings.anime_problem_install_addon,
+                        ),
+                        size,
+                    ).joinToString(" · "),
                     onClick = installation::install,
                 )
             }

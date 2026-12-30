@@ -125,7 +125,7 @@ internal class MpvAddonController(
                 MpvAddonUpdateCheck.Failed(e.error.toInstallError())
             } catch (e: Exception) {
                 logcat(LogPriority.WARN, e) { "mpv add-on update check failed" }
-                MpvAddonUpdateCheck.Failed(MpvAddonInstallError.GithubUnexpected)
+                MpvAddonUpdateCheck.Failed(MpvAddonInstallError.GithubUnexpected())
             }
         }
     }
@@ -335,9 +335,7 @@ internal data class MpvAddonUpdate(
 
 internal fun AppUpdateError.toInstallError(): MpvAddonInstallError = when (this) {
     AppUpdateError.GithubUnreachable -> MpvAddonInstallError.Unreachable
-    AppUpdateError.GithubRateLimited -> MpvAddonInstallError.RateLimited
-    is AppUpdateError.GithubStatus -> MpvAddonInstallError.GithubStatus(code)
-    AppUpdateError.GithubUnexpected -> MpvAddonInstallError.GithubUnexpected
+    is AppUpdateError.GithubUnexpected -> MpvAddonInstallError.GithubUnexpected(httpStatus)
     is AppUpdateError.DownloadFailed -> MpvAddonInstallError.DownloadFailed(detail)
     // NotNewer: the download isn't the add-on release it claims to be.
     AppUpdateError.Damaged, AppUpdateError.NotNewer -> MpvAddonInstallError.Damaged

@@ -17,7 +17,6 @@ import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.map
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.book_reader_automatic_translation
-import tachiyomi.i18n.book_reader_automatic_translation_summary
 import tachiyomi.i18n.book_reader_configure_translation
 import tachiyomi.i18n.book_reader_translation_engine_not_configured
 import tachiyomi.i18n.named_not_on_this_device
@@ -42,9 +41,6 @@ internal class BookAutomaticTranslationSettingsProvider(
         id = BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID,
         title = ReaderSharedSettingText { context ->
             context.stringResource(MR.strings.book_reader_automatic_translation)
-        },
-        summary = ReaderSharedSettingText { context ->
-            context.stringResource(MR.strings.book_reader_automatic_translation_summary)
         },
         section = ReaderSettingsSection.Translation,
         preferenceBinding = ReaderSharedTogglePreferenceBinding.PerSettingsSurface(

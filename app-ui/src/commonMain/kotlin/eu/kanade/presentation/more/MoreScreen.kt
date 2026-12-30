@@ -74,7 +74,6 @@ fun MoreScreen(
                 RowGroupItem(RowGroupPosition.First) {
                     SwitchPreferenceWidget(
                         title = stringResource(MR.strings.label_downloaded_only),
-                        subtitle = stringResource(MR.strings.downloaded_only_summary),
                         icon = MaterialSymbols.Rounded.DownloadDone,
                         checked = downloadedOnly,
                         onCheckedChanged = onDownloadedOnlyChange,

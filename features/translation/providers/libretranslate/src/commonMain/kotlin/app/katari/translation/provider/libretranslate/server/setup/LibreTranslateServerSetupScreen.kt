@@ -12,7 +12,6 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.painterResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.libretranslate_server_api_key
-import tachiyomi.i18n.libretranslate_server_setup_description
 import tachiyomi.i18n.libretranslate_server_setup_title
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -27,7 +26,6 @@ class LibreTranslateServerSetupScreen : ProviderSetupScreen() {
             coordinator = model.coordinator,
             texts = ServerSetupTexts(
                 title = stringResource(MR.strings.libretranslate_server_setup_title),
-                description = stringResource(MR.strings.libretranslate_server_setup_description),
                 apiKeyLabel = stringResource(MR.strings.libretranslate_server_api_key),
                 failure = { it.status(LibreTranslateServerEngine.PROVIDER_NAME) },
             ),

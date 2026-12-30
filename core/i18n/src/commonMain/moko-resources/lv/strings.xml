@@ -145,7 +145,6 @@
     <string name="pref_show_navigation_mode_summary">Īsi parādīt, kad ir atvērts lasītājs</string>
     <string name="restrictions">Ierobežojums: %s</string>
     <string name="pref_library_update_refresh_metadata">Automātiski atsvaidzina metadatus</string>
-    <string name="pref_library_update_refresh_metadata_summary">Atjauninot bibliotēku, meklēt jaunu vāku un kopsavilkumu</string>
     <string name="network_not_metered">Tikai nemērītā tīklā</string>
     <string name="charging">Uzlādējot</string>
     <string name="action_sort_unread_count">Neizlasītais skaits</string>
@@ -269,7 +268,6 @@
     <string name="pref_skip_filtered_chapters">Izlaist filtrētās nodaļas</string>
     <string name="navigation">Navigācija</string>
     <string name="pref_read_with_volume_keys_inverted">Invertēt skaļuma regulēšanas taustiņus</string>
-    <string name="pref_create_folder_per_manga_summary">Izveido mapes atbilstoši ieraksta nosaukumam</string>
     <string name="background_color">Fona krāsa</string>
     <string name="pref_image_scale_type">Mēroga tips</string>
     <string name="scale_type_fit_screen">Ietilpt ekrānā</string>
@@ -277,7 +275,6 @@
     <string name="pref_zoom_start">Tālummaiņas sākuma pozīcija</string>
     <string name="pref_low">Zems</string>
     <string name="disabled">Atspējots</string>
-    <string name="pref_download_new_categories_details">Izslēgto kategorijas ieraksti netiks lejupielādēti pat tad, ja tie ir iekļautajās kategorijās.</string>
     <string name="pref_read_with_volume_keys">Skaļuma regulēšanas taustiņi</string>
     <string name="pref_create_backup">Izveidot dublējumu</string>
     <string name="pref_verbose_logging_summary">Drukāt verbose žurnālus sistēmas žurnālā (samazina programmas veiktspēju)</string>
@@ -314,7 +311,6 @@
     <string name="password">Parole</string>
     <string name="pref_incognito_mode">Inkognito režīms</string>
     <string name="no_results_found">Rezultāti nav atrasti</string>
-    <string name="downloaded_only_summary">Filtrēt visus ierakstus bibliotēkā</string>
     <string name="last_used_source">Pēdējo reizi izmantots</string>
     <string name="action_global_search_query">Meklēt \"%1$s\" globāli</string>
     <string name="latest">Jaunākais</string>
@@ -331,7 +327,6 @@
     <string name="unknown_error">Nezināma kļūda</string>
     <string name="label_downloaded_only">Tikai lejupielādētie</string>
     <string name="notification_incognito_text">Izslēgt inkognito režīmu</string>
-    <string name="updating_category">Atjaunina kategoriju</string>
     <string name="action_global_search_hint">Globālā meklēšana…</string>
     <string name="information_cloudflare_bypass_failure">Neizdevās apiet Cloudflare</string>
     <string name="error">Kļūda</string>
@@ -374,7 +369,6 @@
     <string name="description_placeholder">Nav apraksta</string>
     <string name="show_chapter_number">Nodaļas numurs</string>
     <string name="sort_by_source">Pēc avota</string>
-    <string name="error_sharing_cover">Kļūda koplietojot vāku</string>
     <string name="no_chapters_error">Nav atrastu nodaļu</string>
     <string name="paused">Pauzēts</string>
     <string name="picture_saved">Attēls saglabāts</string>
@@ -382,7 +376,6 @@
     <string name="cover_updated">Vāks atjaunināts</string>
     <string name="not_installed">Nav instalēts</string>
     <string name="source_not_installed">Avots nav instalēts: %1$s</string>
-    <string name="error_saving_cover">Kļūda saglabājot vāku</string>
     <string name="chapters_numbered">Nodaļas %1$s</string>
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>
     <string name="notification_first_add_to_library">Lūdzu, pievienojiet ierakstu savai bibliotēkai, pirms to darāt</string>
@@ -417,8 +410,6 @@
     <string name="information_empty_category_dialog">Jums vēl nav nevienas kategorijas.</string>
     <string name="error_user_agent_string_invalid">Nederīga lietotāja agent virkne</string>
     <string name="pref_skip_dupe_chapters">Izlaist vienādas nodaļas</string>
-    <string name="pref_reader_summary">Lasīšanas režīmi, displejs, navigācija</string>
-    <string name="pref_backup_summary">Manuālā un automātiskā dublēšana</string>
     <string name="theme_tidalwave">Paisuma vilnis</string>
     <string name="multi_lang">Vairāku</string>
     <string name="download_ahead">Lejupielādēt uz priekšu</string>

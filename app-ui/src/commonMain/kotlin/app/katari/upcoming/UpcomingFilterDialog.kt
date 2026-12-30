@@ -28,7 +28,7 @@ import androidx.compose.runtime.collectAsState as collectFlowAsState
 private fun CategoryFilterSheet(
     viewModel: UpcomingViewModel,
 ) {
-    RowGroupNote(stringResource(MR.strings.pref_filter_upcoming_categories_details))
+    RowGroupNote(stringResource(MR.strings.pref_excluded_categories_win))
 
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val profileId = screenState.profileId

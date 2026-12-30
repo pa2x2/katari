@@ -281,7 +281,6 @@
     <string name="local_invalid_format">Nevalida ĉapitra formato</string>
     <string name="chapter_not_found">Ĉapitro netrovita</string>
     <string name="local_source">Loka fonto</string>
-    <string name="updating_category">Ĝisdatigado de kategorio</string>
     <string name="check_for_updates">Kontroli ĝisdatigojn</string>
     <string name="restoring_backup">Savkopia restaŭro</string>
     <string name="restore_completed">Restaŭro finita</string>
@@ -303,7 +302,6 @@
     <string name="restore_in_progress">Restaŭro jam estas farata</string>
     <string name="backup_in_progress">Savkopio jam estas farata</string>
     <string name="pref_restore_backup">Restaŭri savkopion</string>
-    <string name="pref_create_folder_per_manga_summary">Kreas dosierujojn laŭ elementaj titoloj</string>
     <string name="pref_read_with_volume_keys_inverted">Inversigi laŭtecajn klavojn</string>
     <string name="pref_inverted_colors">Inversigita</string>
     <string name="pref_dual_page_split">Dividi larĝajn paĝojn</string>
@@ -323,13 +321,10 @@
     <string name="migration_dialog_what_to_include">Elekti datumojn por inkluzivi</string>
     <string name="transition_pages_loading">Ŝargas paĝojn…</string>
     <string name="set_as_cover">Agordi kiel kovrilo</string>
-    <string name="error_sharing_cover">Eraro kunigante kovrilon</string>
-    <string name="error_saving_cover">Eraro konservante kovrilon</string>
     <string name="notification_incognito_text">Malŝalti inkognitan reĝimon</string>
     <string name="pref_incognito_mode">Inkognita reĝimo</string>
     <string name="channel_common">Ofta</string>
     <string name="cover_updated">Kovrilo aktualigita</string>
-    <string name="pref_library_update_refresh_metadata_summary">Kontroli ĉu estas nova kovrilo kaj detaloj dum biblioteka ĝisdatigo</string>
     <string name="cover_saved">Kovrilo konservita</string>
     <string name="manga_cover">Kovrilo</string>
     <string name="pref_skip_filtered_chapters">Preterpasi filtritajn ĉapitroj</string>
@@ -395,7 +390,6 @@
     <string name="onboarding_permission_crash_reports">Sendi prikolapsajn protokolojn</string>
     <string name="onboarding_permission_analytics_description">Sendi anonimigaj uzadaj datumoj por plibonigi funkciojn de apo.</string>
     <string name="onboarding_permission_action_grant">Permesi</string>
-    <string name="pref_backup_summary">Permanaj k aŭtomataj savkopioj, konserveja spaco</string>
     <string name="theme_lavender">Lavendo</string>
     <string name="pref_relative_format">Relativaj tempindikoj</string>
     <string name="scanlator">Skantradukisto</string>
@@ -408,11 +402,9 @@
     <string name="action_sort_count">Elementoj entute</string>
     <string name="action_display_cover_only_grid">Nur-kovrila krado</string>
     <string name="internal_error">InternalError: Kontrolu prikolapsajn protokolojn por pliaj informoj</string>
-    <string name="onboarding_storage_help_info">Ĉu vi ĝisdatigas de pli malnova versio kaj ne certas kion elekti? Kontrolu la konservejan gvidilon por pliaj informoj.</string>
     <string name="onboarding_action_finish">Komencu</string>
     <string name="action_add_anyway">Aldoni ĉiuokaze</string>
     <string name="onboarding_permission_notifications">Sciiga permeso</string>
-    <string name="pref_reader_summary">Legada reĝimo, montrado, navigado</string>
     <string name="pref_telemetry">Analitikoj kaj protokoloj</string>
     <string name="telemetry_summary">Sendado de prikolapsaj protokoloj kaj analitikoj eblos al ni identigi kaj ripari problemojn, plibonigi rendimenton kaj igi estontajn ĝisdatigojn pli rilataj al viaj bezonoj</string>
     <string name="pref_apply_content_warnings_to_installed">Ankaŭ apliki al instalitaj etendaĵoj</string>
@@ -473,7 +465,6 @@
     <string name="invalid_location">Nevalida loko: %s</string>
     <string name="pref_high">Alta</string>
     <string name="no_location_set">Neniu konserveja loko agordita</string>
-    <string name="pref_download_new_categories_details">Elementoj en ekskluzivitaj kategorioj ne estos elŝutotaj, eĉ se ili estas ankaŭ en inkluzivitaj kategorioj.</string>
     <string name="rotation_reverse_portrait">Inverse vertikala</string>
     <string name="pref_webtoon_side_padding">Flankaj marĝenoj</string>
     <string name="pref_hide_threshold">Sentemo por kaŝi menuon dum rulumo</string>
@@ -524,7 +515,6 @@
     <string name="library_list">Biblioteka listo</string>
     <string name="library_exported">Biblioteko eksportita</string>
     <string name="clear_database_text">Vi forigos elementojn el la datumbazo</string>
-    <string name="downloaded_only_summary">Filtras ĉiujn elementojn en via biblioteko</string>
     <string name="local_source_help_guide">Gvidilo pri lokaj fontoj</string>
     <string name="author">Aŭtoro</string>
     <string name="artist">Artisto</string>
@@ -583,7 +573,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Datumoj por migri</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Forigi elŝutojn de aktuala elemento post migro</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Aldonaj ŝlosilvortoj (nedeviga)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Helpas malvastigi serĉrezultojn aldonante aldonajn ŝlosilvortojn</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Kaŝi elementojn sen kongruo</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Tiuj opcioj estas malrapidaj kaj danĝeraj, kaj povas igi fontojn altrudi limigojn</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Altnivela serĉa reĝimo</string>
@@ -593,7 +582,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrado (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Neniu alternativo trovita</string>
     <string name="migrationListScreen.latestChapterLabel">Plej lasta: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Nekonata</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Serĉi permane</string>
     <string name="migrationListScreen.skipActionLabel">Ne migri</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migri nun</string>
@@ -605,7 +593,6 @@
     <string name="action_webview_close_tab">Fermi langeton</string>
     <string name="pref_download_concurrent_sources">Kunrulaj elŝutoj de fontoj</string>
     <string name="pref_download_concurrent_pages">Kunrulaj elŝutoj de paĝoj</string>
-    <string name="pref_download_concurrent_pages_summary">Paĝoj elŝutitaj sammomente por fonto</string>
     <string name="download_bookmarked">Legosignita</string>
     <string name="extensionStores">Etendaĵejoj</string>
     <string name="action.addExtensionStore">Aldoni etendaĵejon</string>
@@ -619,8 +606,6 @@
     <string name="downloading_with_progress">Elŝutado… (%d%%)</string>
     <string name="pref_vertical_navigator">Uzi vertikalan ĉapitran navigilon en</string>
     <string name="pref_vertical_navigator_height">Alto de vertikala navigilo</string>
-    <string name="pref_filter_update_categories_details">Ĝisdatigoj en ekskluzivitaj kategorioj ne estos montrotaj, eĉ se ili estas ankaŭ en inkluzivitaj kategorioj.</string>
-    <string name="pref_filter_upcoming_categories_details">Titoloj en ekskluzivitaj kategorioj ne estos montrotaj, eĉ se ili estas ankaŭ en inkluzivitaj kategorioj.</string>
     <string name="pref_hardware_bitmap_threshold_default">Defaŭlta (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Se legilo ŝargas malplenan bildon alkremente redukti la sojlon.\nElektita: %s</string>
     <string name="pref_hardware_bitmap_threshold">Propra rastruma sojlo de aparataro</string>

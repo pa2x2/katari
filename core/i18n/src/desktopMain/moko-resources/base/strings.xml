@@ -43,7 +43,6 @@
     <string name="pref_download_only_unmetered_summary">Waits while the system marks the connection as metered</string>
     <string name="connected_to_wifi">Only on Wi-Fi</string>
     <string name="pref_load_ahead_only_unmetered">Load ahead only on unmetered networks</string>
-    <string name="pref_load_ahead_only_unmetered_summary">Saves metered data by loading only the pages near the one you\'re reading</string>
     <string name="waiting_for_unmetered">Waiting for an unmetered network</string>
     <string name="downloads_only_unmetered_note">The system marks this connection as metered</string>
     <string name="action_use_this_network">Use this network</string>
@@ -66,7 +65,6 @@
     <string name="sync_status_token_unreadable">Can\'t read this device\'s sync sign-in · unlock the keyring</string>
     <string name="sync_token_unreadable_help">Katari\'s sync sign-in is in the desktop keyring, which is locked or not running. Sync carries on by itself once it\'s unlocked or started.</string>
     <string name="sync_action_unlock_keyring">Unlock the keyring</string>
-    <string name="pref_security_summary">App lock</string>
     <string name="statistics_monthly_recap_summary">A notification after each month with its recap</string>
     <string name="pref_viewer_nav">Click zones</string>
     <string name="pref_read_with_tapping_inverted">Invert click zones</string>

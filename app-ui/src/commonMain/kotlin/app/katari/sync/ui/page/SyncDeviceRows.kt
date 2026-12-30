@@ -46,7 +46,6 @@ internal fun devicesGroup(
             Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.sync_link_device)) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.sync_link_device),
-                    subtitle = stringResource(MR.strings.sync_link_device_summary),
                     icon = MaterialSymbols.Rounded.QrCode2,
                     enabled = canLink,
                     onPreferenceClick = actions.linkDevice,

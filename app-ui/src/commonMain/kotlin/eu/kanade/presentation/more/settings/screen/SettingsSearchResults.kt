@@ -184,7 +184,7 @@ private fun SettingsIndex.candidates(isLtr: Boolean): List<SearchCandidate> = bu
     }
 
     for (switch in menuSwitches) {
-        addResult(switch.result, details = listOf(switch.summary), place = listOf(switch.result.place))
+        addResult(switch.result, details = listOfNotNull(switch.summary), place = listOf(switch.result.place))
     }
     for (page in pages) {
         fun addSetting(preference: Preference, group: String?, details: List<String> = emptyList()) = addResult(
@@ -202,10 +202,7 @@ private fun SettingsIndex.candidates(isLtr: Boolean): List<SearchCandidate> = bu
         )
 
         if (page.isListed && !page.isOpen) {
-            addResult(
-                SettingsSearchResult.OnPage(page.route, page.title, place = page.summary),
-                details = listOfNotNull(page.summary),
-            )
+            addResult(SettingsSearchResult.OnPage(page.route, page.title, place = null))
         }
         // Only search from visible prefs and one with valid title
         for (preference in page.contents.filter { it.visible && it.title.isNotBlank() }) {
@@ -253,7 +250,6 @@ private fun getIndex(graph: AppUiGraph, openPage: SearchableSettings?): Settings
         val page = listed.find { it.screen::class == screen::class }
         SettingsPage(
             title = stringResource(screen.getTitleRes()),
-            summary = page?.summaryRes?.let { stringResource(it) },
             route = screen,
             // Rows of other pages lead to the rest, and are found by their names
             isListed = page != null,
@@ -264,7 +260,6 @@ private fun getIndex(graph: AppUiGraph, openPage: SearchableSettings?): Settings
     val pagesWithoutSettings = listed.filter { it.screen !is SearchableSettings }.map { page ->
         SettingsPage(
             title = stringResource(page.titleRes),
-            summary = page.summaryRes?.let { stringResource(it) },
             route = page.screen,
             isListed = true,
             isOpen = false,
@@ -291,7 +286,6 @@ private fun getIndex(graph: AppUiGraph, openPage: SearchableSettings?): Settings
                     place = menu,
                     preference = graph.libraryPreferences.downloadedOnly,
                 ),
-                summary = stringResource(MR.strings.downloaded_only_summary),
             ),
         ),
         pages = pages + pagesWithoutSettings,
@@ -325,7 +319,7 @@ private data class SettingsIndex(
     val words: Map<String, String>,
 )
 
-private data class MenuSwitch(val result: SettingsSearchResult.MenuSwitch, val summary: String)
+private data class MenuSwitch(val result: SettingsSearchResult.MenuSwitch, val summary: String? = null)
 
 /**
  * @param isListed whether the settings list shows the page, which the search then finds as a whole too.
@@ -333,7 +327,6 @@ private data class MenuSwitch(val result: SettingsSearchResult.MenuSwitch, val s
  */
 private data class SettingsPage(
     val title: String,
-    val summary: String?,
     val route: VoyagerScreen,
     val isListed: Boolean,
     val isOpen: Boolean,

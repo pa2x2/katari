@@ -175,13 +175,8 @@ class RestoreBackupScreen(
                     item(key = "file-gap") { RowGroupGap() }
                 }
 
-                when (val identity = state.identity) {
-                    is BackupIdentity.Foreign -> item {
-                        val apps = identity.apps.map { it.name }
-                            .reduce { a, b -> stringResource(MR.strings.backup_conversion_or, a, b) }
-                        NoticeCard(stringResource(MR.strings.restore_other_app_backup, apps), NoticeTone.Info)
-                    }
-                    is BackupIdentity.Unsupported -> item {
+                when (state.identity) {
+                    is BackupIdentity.Foreign, is BackupIdentity.Unsupported -> item {
                         NoticeCard(stringResource(MR.strings.restore_unknown_backup), NoticeTone.Info)
                     }
                     BackupIdentity.Katari, null -> Unit
@@ -369,9 +364,7 @@ class RestoreBackupScreen(
                             }
 
                             is InvalidRestore -> RestoreErrorSection(
-                                title = error.fileName
-                                    ?.let { stringResource(MR.strings.invalid_backup_file_cant_restore, it) }
-                                    ?: stringResource(MR.strings.invalid_backup_file_cant_restore_unnamed),
+                                title = stringResource(MR.strings.invalid_backup_file_cant_restore),
                                 body = error.message,
                             )
 
@@ -546,7 +539,7 @@ internal class RestoreBackupViewModel(
             backupConverter.identify(uri, onProgress)
         } catch (e: Exception) {
             state.update { it.copy(reading = false) }
-            setError(error = InvalidRestore(file?.name, e.message.toString()), canRestore = false)
+            setError(error = InvalidRestore(e.message.toString()), canRestore = false)
             return
         }
         // Restore reads Katari backups only; another app's is brought over through the tool (D002)
@@ -560,10 +553,7 @@ internal class RestoreBackupViewModel(
             backupFileValidator.validate(uri, onProgress)
         } catch (e: Exception) {
             state.update { it.copy(reading = false) }
-            setError(
-                error = InvalidRestore(file?.name, e.message.toString()),
-                canRestore = false,
-            )
+            setError(error = InvalidRestore(e.message.toString()), canRestore = false)
             return
         }
 
@@ -681,7 +671,4 @@ private data class MissingRestoreComponents(
     val extensions: List<MissingExtension>,
 )
 
-private data class InvalidRestore(
-    val fileName: String?,
-    val message: String,
-)
+private data class InvalidRestore(val message: String)
