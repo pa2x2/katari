@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import tachiyomi.i18n.*
 import java.io.File
 
 class DefaultTranslationFeatureTest {
@@ -377,9 +378,9 @@ class DefaultTranslationFeatureTest {
         )
         val FAKE_ARTWORK = TranslationEngineArtwork.Bundled(1)
         val FAKE_DETAILS = TranslationEngineDetails(
-            description = "Fake engine description",
-            processingLocation = "Fake processing location",
-            privacyDescription = "Fake privacy description",
+            description = MR.strings.libretranslate_server_description,
+            processingLocation = MR.strings.libretranslate_server_processing,
+            privacyDescription = MR.strings.libretranslate_server_privacy,
         )
         val KNOWN_ENGINE = KnownTranslationEngine(
             id = ENGINE_ID,

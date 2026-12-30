@@ -18,7 +18,7 @@ fun TranslationSystemSetupReason.message(engineName: String): String = when (thi
     TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.translation_service_disabled)
     is TranslationSystemSetupReason.LanguageModelsRequired ->
         stringResource(MR.strings.translation_engine_needs_languages, engineName, languageNames())
-    is TranslationSystemSetupReason.ProviderActionRequired -> description
+    is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(description)
 }
 
 /** What to do once the system's settings have opened, as they don't lead there themselves. */

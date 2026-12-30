@@ -28,6 +28,7 @@ import app.katari.translation.spi.engine.TranslationEngineExecution
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl
+import tachiyomi.i18n.*
 
 internal class OfflineTranslatorEngine(
     private val application: OfflineTranslatorApp,
@@ -45,10 +46,9 @@ internal class OfflineTranslatorEngine(
             fallbackResourceId = R.drawable.ic_offline_translator,
         ),
         details = TranslationEngineDetails(
-            description = "Private on-device translation through the Offline Translator app.",
-            processingLocation = "Offline Translator on this device, over localhost.",
-            privacyDescription = "Katari sends selected text to the separate Offline Translator app over " +
-                "127.0.0.1. Translation stays on this device when its HTTP API is bound to localhost.",
+            description = PlatformStrings.offline_translator_description,
+            processingLocation = PlatformStrings.offline_translator_processing,
+            privacyDescription = PlatformStrings.offline_translator_privacy,
         ),
         documentationUrl = OfflineTranslatorApplication.DOCUMENTATION_URL,
     )
@@ -80,18 +80,14 @@ internal class OfflineTranslatorEngine(
 
     override suspend fun inspectLanguageSupport(): TranslationLanguageSupportInspection {
         if (!application.isInstalled()) {
-            return TranslationLanguageSupportInspection.Unavailable(
-                "Offline Translator is not installed",
-            )
+            return TranslationLanguageSupportInspection.Unavailable()
         }
         return try {
             LibreTranslateLanguageResolver(service().languages()).languageSupport()
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            TranslationLanguageSupportInspection.Unavailable(
-                "Offline Translator languages are unavailable",
-            )
+            TranslationLanguageSupportInspection.Unavailable(SETUP_DESCRIPTION)
         }
     }
 
@@ -186,13 +182,9 @@ internal class OfflineTranslatorEngine(
         private val CLIENT_ERROR_STATUSES = 400..499
         const val PROVIDER_NAME = "Offline Translator"
         val ENGINE_NAME = PlatformTranslationEngine.OfflineTranslator.engineName
-        const val SETUP_DESCRIPTION =
-            "Enable the HTTP API in Offline Translator, download the required language models, and verify the port."
+        val SETUP_DESCRIPTION = PlatformStrings.offline_translator_setup_required
         val DISCLOSURE = TranslationProviderDisclosure(
-            title = "Use Offline Translator",
-            message = "Katari sends selected text to Offline Translator over 127.0.0.1. " +
-                "Translation remains on this device. Keep the provider HTTP API bound to localhost.",
-            confirmationLabel = "Allow on-device translation",
+            message = PlatformStrings.offline_translator_privacy,
             documentationUrl = OfflineTranslatorApplication.DOCUMENTATION_URL,
         )
     }

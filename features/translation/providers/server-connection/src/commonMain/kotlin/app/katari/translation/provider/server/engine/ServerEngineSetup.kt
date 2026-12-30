@@ -42,5 +42,5 @@ class ServerEngineSetup(
     override suspend fun downloadModels(
         models: Set<TranslationModelId>,
         allowMeteredNetwork: Boolean,
-    ) = TranslationModelOperationResult.Failed("Language models are managed by the server")
+    ): TranslationModelOperationResult = TranslationModelOperationResult.Failed
 }

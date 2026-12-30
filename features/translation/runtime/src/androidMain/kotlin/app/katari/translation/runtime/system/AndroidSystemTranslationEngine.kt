@@ -30,6 +30,7 @@ import app.katari.translation.spi.setup.TranslationEngineSetup
 import app.katari.translation.spi.setup.TranslationSetupResult
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.*
 
 internal class AndroidSystemTranslationEngine(
     private val platform: AndroidSystemTranslationPlatform,
@@ -42,10 +43,9 @@ internal class AndroidSystemTranslationEngine(
         buildAvailability = TranslationEngineBuildAvailability.Included,
         artwork = TranslationEngineArtwork.Bundled(R.drawable.ic_android_robot),
         details = TranslationEngineDetails(
-            description = "Uses Android’s translation service on this device.",
-            processingLocation = "Android translation service on this device.",
-            privacyDescription = "Katari passes selected text to Android’s translation service. " +
-                "Android controls model downloads and whether the configured service uses a network.",
+            description = PlatformStrings.android_translation_description,
+            processingLocation = PlatformStrings.android_translation_processing,
+            privacyDescription = PlatformStrings.android_translation_privacy,
             artworkAttribution = ANDROID_ROBOT_ATTRIBUTION,
             artworkAttributionUrl = ANDROID_BRAND_GUIDELINES_URL,
         ),
@@ -116,7 +116,9 @@ internal class AndroidSystemTranslationEngine(
             AndroidSystemPlatformExecution.TranslatorRefused ->
                 TranslationEngineExecution.PreparationChanged(
                     TranslationEnginePreparation.SystemSetupRequired(
-                        TranslationSystemSetupReason.ProviderActionRequired(LANGUAGES_REFUSED_DESCRIPTION),
+                        TranslationSystemSetupReason.ProviderActionRequired(
+                            PlatformStrings.android_translation_languages_refused,
+                        ),
                     ),
                 )
             AndroidSystemPlatformExecution.NoTranslation -> TranslationEngineExecution.NoTranslation
@@ -133,18 +135,17 @@ internal class AndroidSystemTranslationEngine(
                 TranslationSetupResult.Opened(TranslationSetupDestination.External)
             AndroidSystemPlatformSetup.ServiceMissing -> TranslationSetupResult.ServiceMissing
             AndroidSystemPlatformSetup.SettingsUnavailable -> TranslationSetupResult.SettingsUnavailable
-            is AndroidSystemPlatformSetup.Failed -> TranslationSetupResult.Failed(result.reason)
+            is AndroidSystemPlatformSetup.Failed -> {
+                logcat(LogPriority.WARN) { "Android system translation setup failed: ${result.reason}" }
+                TranslationSetupResult.Failed
+            }
         }
     }
 
     override suspend fun downloadModels(
         models: Set<TranslationModelId>,
         allowMeteredNetwork: Boolean,
-    ): TranslationModelOperationResult {
-        return TranslationModelOperationResult.Failed(
-            "Android system translation models are managed by system settings",
-        )
-    }
+    ): TranslationModelOperationResult = TranslationModelOperationResult.Failed
 
     /** Android's [reason] is for developers, so it only goes to the log. */
     private fun failed(reason: String): TranslationEngineProblem {
@@ -219,9 +220,6 @@ internal class AndroidSystemTranslationEngine(
         val ENGINE_ID = PlatformTranslationEngine.AndroidSystem.id
         val PROVIDER_ID = TranslationProviderId("android")
         private val ENGLISH = LanguageTag.require("en")
-        private const val LANGUAGES_REFUSED_DESCRIPTION =
-            "Android’s translation service didn’t accept these languages. " +
-                "Download them again in Android’s translation settings."
         private const val ANDROID_ROBOT_ATTRIBUTION =
             "The Android robot is reproduced or modified from work created and shared by Google and used " +
                 "according to terms described in the Creative Commons 3.0 Attribution License."

@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 @Inject
 @ViewModelKey
@@ -159,8 +161,9 @@ class TranslationSettingsViewModel(
                 action()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-                TranslationHostActionResult.Failed("Unexpected translation setup failure")
+            } catch (error: Exception) {
+                logcat(LogPriority.WARN, error) { "Couldn't carry out an action of the translation settings" }
+                TranslationHostActionResult.Failed
             }
             if (result == TranslationHostActionResult.Completed || result == TranslationHostActionResult.ModelsReady) {
                 controller.retry()

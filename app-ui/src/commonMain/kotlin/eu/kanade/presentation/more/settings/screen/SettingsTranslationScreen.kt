@@ -56,7 +56,7 @@ class SettingsTranslationScreen : SearchableSettings() {
         fun openEngines() = navigator.push(TranslationEnginePickerScreen())
         fun openLanguages(target: TranslationLanguagePickerTarget) =
             navigator.push(TranslationLanguagePickerScreen(target))
-        fun present(result: TranslationHostActionResult) = messages.presentTranslationHostActionResult(context, result)
+        fun present(result: TranslationHostActionResult) = messages.presentTranslationHostActionResult(result)
 
         TranslationSettingsContent(
             preview = preview,

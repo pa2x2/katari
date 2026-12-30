@@ -415,7 +415,7 @@
     <string name="translation_languages_unavailable">Supported languages could not be loaded.</string>
     <string name="translation_settings_external_setup_opened">Complete setup in the provider, then return to Katari.</string>
     <string name="translation_settings_setup_unsupported">This engine does not provide a setup action.</string>
-    <string name="translation_settings_setup_failed">Translation setup failed: %s</string>
+    <string name="translation_settings_setup_failed">Translation setup failed.</string>
     <string name="translation_settings_models_ready">Translation language data is ready.</string>
     <string name="translation_settings_preview">Translation preview</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
@@ -430,6 +430,8 @@
     <string name="translation_engine_status_setting_up">Setting up</string>
     <string name="engine_status_unavailable">Unavailable</string>
     <string name="translation_engine_install_explanation">Install the provider app first.</string>
+    <!-- %1$s is the name of a translation engine, such as LibreTranslate Server -->
+    <string name="translation_engine_consent_title">Use %1$s?</string>
     <string name="translation_engine_consent_explanation">Review and accept the provider privacy disclosure before translating.</string>
     <string name="engine_about">About this engine</string>
     <string name="translation_engine_processing">Where text is processed</string>
@@ -469,12 +471,20 @@
     <string name="translation_provider_status_failure">Action required</string>
     <string name="translation_provider_show_api_key">Show API key</string>
     <string name="translation_provider_hide_api_key">Hide API key</string>
+    <string name="deepl_server_description">Translation in context through DeepL or a server of your own that speaks the DeepL API.</string>
+    <string name="deepl_server_processing">The DeepL-compatible server you set up.</string>
+    <string name="deepl_server_privacy">Katari sends the server the text to translate, the text before it, and the title\'s name and description. The server operator\'s privacy policy applies.</string>
+    <string name="deepl_server_setup_required">Set up and test a DeepL-compatible server.</string>
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
     <!-- Fills "This isn't a %1$s server" -->
     <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
+    <string name="libretranslate_server_description">Translation through a server you choose.</string>
+    <string name="libretranslate_server_processing">The LibreTranslate-compatible server you set up.</string>
+    <string name="libretranslate_server_privacy">Katari sends the server the text to translate. The server operator\'s privacy policy applies.</string>
+    <string name="libretranslate_server_setup_required">Set up and test a LibreTranslate server.</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->

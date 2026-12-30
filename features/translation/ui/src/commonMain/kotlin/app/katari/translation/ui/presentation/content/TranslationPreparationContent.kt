@@ -52,14 +52,17 @@ internal fun PreparationContent(
     when (preparation) {
         is TranslationPreparation.ProviderDisclosureRequired -> {
             Text(
-                text = preparation.disclosure.title,
+                text = stringResource(
+                    MR.strings.translation_engine_consent_title,
+                    preparation.presentation.engineName,
+                ),
                 role = TextRole.SectionTitle,
                 maxLines = if (compact) 1 else Int.MAX_VALUE,
                 overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
             )
-            SessionMessage(preparation.disclosure.message, compact)
+            SessionMessage(stringResource(preparation.disclosure.message), compact)
             SessionActionButton(
-                label = preparation.disclosure.confirmationLabel,
+                label = stringResource(MR.strings.action_allow),
                 onClick = {
                     onExternalAction(
                         TranslationSessionExternalAction.ConfirmProviderDisclosure(
@@ -335,7 +338,7 @@ private fun EngineChoice(
             Text(
                 text = when (availability) {
                     TranslationEngineBuildAvailability.Included -> engine.providerName
-                    is TranslationEngineBuildAvailability.NotIncluded -> availability.reason
+                    is TranslationEngineBuildAvailability.NotIncluded -> stringResource(availability.reason)
                 },
                 role = TextRole.Supporting,
                 tone = tone,

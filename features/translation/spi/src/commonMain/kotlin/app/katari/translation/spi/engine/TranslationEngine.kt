@@ -11,6 +11,7 @@ import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.api.provider.TranslationProviderDisclosure
 import app.katari.translation.api.provider.TranslationProviderPresentation
 import app.katari.translation.api.request.ResolvedTranslationRoute
+import dev.icerock.moko.resources.StringResource
 
 /**
  * Internal provider adapter. Platform and future engines implement this contract without becoming public API.
@@ -44,12 +45,8 @@ sealed interface TranslationEngineDeviceAvailability {
     data object NotInstalled : TranslationEngineDeviceAvailability
 
     data class ConfigurationRequired(
-        val reason: String,
-    ) : TranslationEngineDeviceAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource,
+    ) : TranslationEngineDeviceAvailability
 
     data object ServiceMissing : TranslationEngineDeviceAvailability
 

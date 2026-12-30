@@ -93,9 +93,16 @@
     <string name="anime_sound_output_other">Other output</string>
     <!-- What Android names Katari's sound as, in its privacy settings -->
     <string name="video_playback_attribution_label">Video playback</string>
+    <string name="android_translation_description">Translation by the service built into Android.</string>
+    <string name="android_translation_processing">Android\'s translation service on this device.</string>
+    <string name="android_translation_privacy">Katari passes the text to Android\'s translation service. Android manages its models and decides whether it uses the network.</string>
+    <string name="android_translation_languages_refused">Android\'s translation service didn\'t accept these languages. Download them again in Android\'s translation settings.</string>
     <!-- Offline Translator is another app. The steps are done in it, so they use its own words -->
     <string name="offline_translator_setup_title">Offline Translator setup</string>
     <string name="offline_translator_description">Private translation through the Offline Translator app on this device.</string>
+    <string name="offline_translator_processing">The Offline Translator app on this device.</string>
+    <string name="offline_translator_privacy">Katari sends the text to translate to Offline Translator. It stays on this device while the app\'s HTTP API is bound to localhost.</string>
+    <string name="offline_translator_setup_required">In Offline Translator, enable the HTTP API and download language models. Then check the port here.</string>
     <string name="offline_translator_step_models">Download language models in Offline Translator.</string>
     <string name="offline_translator_step_api">Enable its HTTP API and bind it to localhost.</string>
     <string name="offline_translator_step_port">Confirm the API port in Katari.</string>

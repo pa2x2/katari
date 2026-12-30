@@ -18,7 +18,9 @@ kotlin {
             enable = true
         }
 
-        withHostTest { }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
     desktop()
 

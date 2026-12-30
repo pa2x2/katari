@@ -15,6 +15,7 @@ import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.api.engine.TranslationEngineStatus
 import app.katari.translation.api.engine.TranslationProviderId
+import tachiyomi.i18n.*
 
 @Preview(name = "Full picker")
 @Preview(name = "Full picker dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -84,16 +85,16 @@ private fun previewEngineStates() = listOf(
     TranslationEngineState(
         engine = PREVIEW_CONFIGURE_ENGINE,
         presentation = null,
-        status = TranslationEngineStatus.ConfigurationRequired("Enter and test a server endpoint."),
+        status = TranslationEngineStatus.ConfigurationRequired(MR.strings.libretranslate_server_setup_required),
         action = TranslationEngineAction.Configure,
     ),
 )
 
 private val PREVIEW_ARTWORK = TranslationEngineArtwork.Bundled(R.drawable.ic_dialog_info)
 private val PREVIEW_DETAILS = TranslationEngineDetails(
-    description = "Translation through a provider-owned engine.",
-    processingLocation = "The configured translation provider.",
-    privacyDescription = "The provider privacy policy applies.",
+    description = MR.strings.libretranslate_server_description,
+    processingLocation = MR.strings.libretranslate_server_processing,
+    privacyDescription = MR.strings.libretranslate_server_privacy,
 )
 private val PREVIEW_READY_ENGINE = previewEngine("android-system", "Android System Translation")
 private val PREVIEW_UNAVAILABLE_ENGINE = previewEngine("offline-translator", "Offline Translator")

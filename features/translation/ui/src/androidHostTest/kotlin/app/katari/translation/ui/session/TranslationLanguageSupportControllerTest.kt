@@ -76,10 +76,7 @@ class TranslationLanguageSupportControllerTest {
         advanceTimeBy(1_000)
         runCurrent()
 
-        controller.state.value shouldBe TranslationLanguageSupportState.Unavailable(
-            FIRST_ENGINE,
-            "Translation languages could not be loaded in time",
-        )
+        controller.state.value shouldBe TranslationLanguageSupportState.Unavailable(FIRST_ENGINE)
     }
 
     private class FakeHostActions(

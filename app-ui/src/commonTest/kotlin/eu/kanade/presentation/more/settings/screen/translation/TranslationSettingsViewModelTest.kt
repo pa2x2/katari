@@ -50,6 +50,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Test
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import tachiyomi.i18n.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TranslationSettingsViewModelTest {
@@ -252,9 +253,9 @@ class TranslationSettingsViewModelTest {
             buildAvailability = TranslationEngineBuildAvailability.Included,
             artwork = TranslationEngineArtwork.Bundled(1),
             details = TranslationEngineDetails(
-                description = "Test engine description",
-                processingLocation = "Test processing location",
-                privacyDescription = "Test privacy description",
+                description = MR.strings.libretranslate_server_description,
+                processingLocation = MR.strings.libretranslate_server_processing,
+                privacyDescription = MR.strings.libretranslate_server_privacy,
             ),
         )
     }

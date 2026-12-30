@@ -15,9 +15,11 @@ import app.katari.translation.ui.picker.language.translationLanguageOptions
 import app.katari.translation.ui.presentation.TranslationPickerSheet
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_allow
 import tachiyomi.i18n.chapter_translation_target_required
 import tachiyomi.i18n.models_read_text_for_translation
 import tachiyomi.i18n.text_recognition_language_required
+import tachiyomi.i18n.translation_engine_consent_title
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** [fix] as it was started for [requirement] of the chapters of [entries]. */
@@ -67,9 +69,12 @@ internal fun EntryTranslateFixDialog(
             onDismiss = onDone,
         )
         is EntryTranslateFix.AcceptDisclosure -> ConfirmDialog(
-            title = fix.disclosure.disclosure.title,
-            text = fix.disclosure.disclosure.message,
-            confirmLabel = fix.disclosure.disclosure.confirmationLabel,
+            title = stringResource(
+                MR.strings.translation_engine_consent_title,
+                fix.disclosure.presentation.engineName,
+            ),
+            text = stringResource(fix.disclosure.disclosure.message),
+            confirmLabel = stringResource(MR.strings.action_allow),
             onConfirm = {
                 controller.acceptDisclosure(pending.requirement, fix.disclosure)
                 onDone()

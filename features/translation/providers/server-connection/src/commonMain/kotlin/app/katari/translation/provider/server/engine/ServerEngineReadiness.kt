@@ -13,6 +13,7 @@ import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.spi.engine.ReadyTranslationEngineRequest
 import app.katari.translation.spi.engine.TranslationEngineDeviceAvailability
 import app.katari.translation.spi.engine.TranslationEnginePreparation
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -30,7 +31,7 @@ class ServerEngineReadiness<S : Any, L : ServerLanguages>(
     private val settings: ServerConnectionSettings,
     private val problems: ServerProblems,
     private val disclosure: TranslationProviderDisclosure,
-    private val configurationDescription: String,
+    private val configurationDescription: StringResource,
     private val service: () -> S?,
     private val languages: suspend (S) -> L,
     private val refreshedLanguages: suspend (S, L) -> L? = { _, _ -> null },
@@ -59,7 +60,7 @@ class ServerEngineReadiness<S : Any, L : ServerLanguages>(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            TranslationLanguageSupportInspection.Unavailable("Configured server languages are unavailable")
+            TranslationLanguageSupportInspection.Unavailable()
         }
     }
 

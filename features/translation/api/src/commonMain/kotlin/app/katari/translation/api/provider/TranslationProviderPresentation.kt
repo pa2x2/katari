@@ -1,6 +1,7 @@
 package app.katari.translation.api.provider
 
 import app.katari.translation.api.engine.TranslationProviderId
+import dev.icerock.moko.resources.StringResource
 
 data class TranslationProviderPresentation(
     val providerId: TranslationProviderId,
@@ -36,17 +37,9 @@ sealed interface TranslationInvocationPolicy {
 }
 
 data class TranslationProviderDisclosure(
-    val title: String,
-    val message: String,
-    val confirmationLabel: String,
+    val message: StringResource,
     val documentationUrl: String? = null,
-) {
-    init {
-        require(title.isNotBlank())
-        require(message.isNotBlank())
-        require(confirmationLabel.isNotBlank())
-    }
-}
+)
 
 data class TranslationResultAttribution(
     val label: String,

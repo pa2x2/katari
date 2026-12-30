@@ -37,7 +37,7 @@ internal class DeepLLanguageResolver(
 
     override fun languageSupport(): TranslationLanguageSupportInspection {
         if (sources.isEmpty() || targets.isEmpty()) {
-            return TranslationLanguageSupportInspection.Unavailable("Server reported no supported languages")
+            return TranslationLanguageSupportInspection.Unavailable()
         }
         return TranslationLanguageSupportInspection.Available(
             TranslationLanguageSupport.ByRole(

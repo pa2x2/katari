@@ -168,17 +168,14 @@ internal class DefaultTranslationHostActions(
         engine: TranslationEngineId,
     ): TranslationLanguageSupportInspection {
         val installed = engineRegistry.find(engine)
-            ?: return TranslationLanguageSupportInspection.Unavailable(
-                "Translation engine is not available",
-            )
+            ?: return TranslationLanguageSupportInspection.Unavailable()
         return try {
             installed.inspectLanguageSupport()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TranslationLanguageSupportInspection.Unavailable(
-                "Translation languages could not be inspected",
-            )
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't read the languages of ${engine.value}" }
+            TranslationLanguageSupportInspection.Unavailable()
         }
     }
 
@@ -195,14 +192,9 @@ internal class DefaultTranslationHostActions(
         models: List<TranslationModelDescriptor>,
         allowMeteredNetwork: Boolean,
     ): TranslationHostActionResult = performSetup(engine) {
-        when (
-            val result = downloadModels(
-                models = models.mapTo(mutableSetOf()) { it.id },
-                allowMeteredNetwork = allowMeteredNetwork,
-            )
-        ) {
+        when (downloadModels(models.mapTo(mutableSetOf()) { it.id }, allowMeteredNetwork)) {
             TranslationModelOperationResult.Completed -> TranslationHostActionResult.ModelsReady
-            is TranslationModelOperationResult.Failed -> TranslationHostActionResult.ModelsFailed(result.reason)
+            TranslationModelOperationResult.Failed -> TranslationHostActionResult.Failed
         }
     }
 
@@ -217,7 +209,7 @@ internal class DefaultTranslationHostActions(
                 TranslationSetupResult.Unsupported -> TranslationHostActionResult.SetupUnsupported
                 TranslationSetupResult.ServiceMissing -> TranslationHostActionResult.ServiceMissing
                 TranslationSetupResult.SettingsUnavailable -> TranslationHostActionResult.SettingsUnavailable
-                is TranslationSetupResult.Failed -> TranslationHostActionResult.Failed(result.reason)
+                TranslationSetupResult.Failed -> TranslationHostActionResult.Failed
             }
         }
 
@@ -246,8 +238,9 @@ internal class DefaultTranslationHostActions(
             setup.action()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TranslationHostActionResult.Failed("Unexpected translation setup failure")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't set up ${engine.value}" }
+            TranslationHostActionResult.Failed
         }
     }
 
