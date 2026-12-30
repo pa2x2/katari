@@ -88,11 +88,11 @@ With an agent: ask it for a hotfix of the bug. It prepares the branch and starts
    git push -u origin hotfix/v3.17.1
    ```
 
-3. **Start the release:** *Actions › Release › Run workflow*, with the branch left at `main` and the tag `v3.17.1` as the hotfix.
-   Or from a terminal:
+3. **Start the release:** *Actions › Release › Run workflow*, with `main` picked as the branch and the tag `v3.17.1` as the
+   hotfix. GitHub suggests `upcoming`, where the run is skipped. Or from a terminal:
 
    ```shell
-   gh workflow run release.yml -f hotfix=v3.17.1
+   gh workflow run release.yml --ref main -f hotfix=v3.17.1
    ```
 
    The run stops with the reason when something above is missing.
@@ -150,7 +150,7 @@ stable release is, runs the apps' checks on that commit, and publishes nothing u
 
 | To | On GitHub | From a terminal |
 |---|---|---|
-| Make one now | *Actions › Nightly › Run workflow*, on `main` | `gh workflow run nightly.yml` |
+| Make one now | *Actions › Nightly › Run workflow*, on `upcoming` | `gh workflow run nightly.yml` |
 | Pause them | *Actions › Nightly › ⋯ › Disable workflow* | `gh workflow disable nightly.yml` |
 | Go on | *Enable workflow* in the same place | `gh workflow enable nightly.yml` |
 
@@ -165,9 +165,6 @@ stable release is, runs the apps' checks on that commit, and publishes nothing u
 
   The next nightly needs a new commit on `upcoming`, since GitHub never takes the same version twice.
 - **A migration came out in a nightly.** From then on it can't change, as if it were in a stable release. *Checks* refuses it.
-- **The workflow needs a change.** GitHub runs the copy on `main` of every file in `.github/workflows` that a nightly uses, so
-  a change on `upcoming` counts only after the next stable release. When the code on `upcoming` doesn't build without the
-  change, bring that commit to `main` by itself with `git cherry-pick`.
 
 ## When something goes wrong
 

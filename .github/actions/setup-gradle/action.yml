@@ -13,13 +13,13 @@ inputs:
 runs:
   using: composite
   steps:
-    # setup-gradle only writes from the default branch, but day-to-day pushes go to upcoming, which would otherwise keep
-    # restoring an ever older snapshot from main
+    # Every branch can restore what upcoming, the default branch, saves. What another branch saves only helps itself, and
+    # takes the room of upcoming's caches
     - name: Decide whether the job saves its caches
       id: cache
       shell: bash
       env:
-        READ_ONLY: ${{ inputs.read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}
+        READ_ONLY: ${{ inputs.read-only == 'true' || github.ref != 'refs/heads/upcoming' }}
         # Each job unpacks only the runtimes it starts, so one job's entry would lack another's
         RUNTIMES_KEY: katari-runtimes-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('gradle/katari.versions.toml') }}
       run: |

@@ -3,7 +3,7 @@ module.exports = {
   platform: 'github',
   repositories: [process.env.GITHUB_REPOSITORY],
   onboarding: false,
-  // The workflow passes upcoming's .github/renovate.json5; reading main's copy as well would repeat every list in it.
+  // The workflow passes .github/renovate.json5 itself; reading it from the repository as well would repeat every list in it.
   requireConfig: 'ignored',
   // Commits made through the API are signed by GitHub as the app's.
   platformCommit: 'enabled',

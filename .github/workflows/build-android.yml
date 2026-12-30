@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: read
       # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
-      # trusts this environment's runs on main, for error tracking uploads only (`hog ci setup`).
+      # trusts this environment's runs, for error tracking uploads only (`hog ci setup`).
       id-token: write
 
     steps:

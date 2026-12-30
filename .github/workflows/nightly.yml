@@ -5,9 +5,8 @@ name: Nightly
 # offered to whoever has the Nightly update channel. Nothing is published unless all of it was checked and built. A night
 # without anything new for a product makes no nightly of it.
 #
-# GitHub runs main's copy of this file, so a change to it counts once it is merged there. RELEASING.md says how to start,
-# pause, repeat and take back a nightly. It takes no commit as an input: whoever may start workflows could then have any
-# commit signed.
+# RELEASING.md says how to start, pause, repeat and take back a nightly. It takes no commit as an input: whoever may start
+# workflows could then have any commit signed.
 on:
   schedule:
     # Off the full hour, when GitHub starts scheduled runs late.
@@ -30,7 +29,7 @@ jobs:
     name: Decide what to release
     runs-on: ubuntu-26.04
     # Every other job needs this one, so a manual run on another branch releases nothing.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/upcoming'
     permissions:
       contents: read
       actions: read
