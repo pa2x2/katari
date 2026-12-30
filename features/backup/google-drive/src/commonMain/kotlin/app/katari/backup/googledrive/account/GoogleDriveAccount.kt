@@ -7,6 +7,7 @@ import app.katari.codesignin.AccessToken
 import app.katari.codesignin.CodeSignIn
 import app.katari.codesignin.CodeSignInFailure
 import app.katari.codesignin.SignInCode
+import app.katari.core.platform.PlatformContext
 import app.katari.domain.device.DeviceName
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.stringResource
 import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -33,6 +36,7 @@ import kotlin.time.toJavaDuration
 @Inject
 @SingleIn(AppScope::class)
 class GoogleDriveAccount(
+    private val context: PlatformContext,
     private val codeSignIn: CodeSignIn,
     private val tokens: GoogleDriveTokens,
     private val preferences: GoogleDrivePreferences,
@@ -47,7 +51,12 @@ class GoogleDriveAccount(
             // Backups can be large, so only the pauses within a call are limited
             .callTimeout(java.time.Duration.ZERO)
             .build()
-        GoogleDriveApi(http, accessToken = { accessToken(fresh = false) }, freshToken = { accessToken(fresh = true) })
+        GoogleDriveApi(
+            context,
+            http,
+            accessToken = { accessToken(fresh = false) },
+            freshToken = { accessToken(fresh = true) },
+        )
     }
     private val access = Mutex()
     private var current: AccessToken? = null
@@ -132,14 +141,14 @@ class GoogleDriveAccount(
      * @throws GoogleDriveSignedOut when nobody is signed in here, or Google stopped taking the sign-in.
      */
     internal suspend fun <T> withDrive(call: suspend (GoogleDriveApi, deviceFolder: String) -> T): T {
-        if (preferences.account.get().isEmpty()) throw GoogleDriveSignedOut(accessRemoved = false)
-        if (preferences.accessRemoved.get()) throw GoogleDriveSignedOut(accessRemoved = true)
+        if (preferences.account.get().isEmpty()) throw signedOut(accessRemoved = false)
+        if (preferences.accessRemoved.get()) throw signedOut(accessRemoved = true)
         return try {
             call(api, folders())
         } catch (e: DriveFailure.Unauthorized) {
             // Even a fresh token was turned down
             preferences.accessRemoved.set(true)
-            throw GoogleDriveSignedOut(accessRemoved = true)
+            throw signedOut(accessRemoved = true)
         }
     }
 
@@ -179,12 +188,12 @@ class GoogleDriveAccount(
     private suspend fun accessToken(fresh: Boolean): String = access.withLock {
         current?.takeIf { !fresh && it.expiresAt - EXPIRY_MARGIN > System.currentTimeMillis() }?.let { return it.value }
         val refreshToken = withContext(Dispatchers.IO) { tokens.read() }
-            ?: throw GoogleDriveSignedOut(accessRemoved = false)
+            ?: throw signedOut(accessRemoved = false)
         val token = try {
             codeSignIn.refresh(GoogleDriveSignIn, refreshToken)
         } catch (e: CodeSignInFailure.Revoked) {
             preferences.accessRemoved.set(true)
-            throw GoogleDriveSignedOut(accessRemoved = true)
+            throw signedOut(accessRemoved = true)
         }
         current = token
         token.value
@@ -234,6 +243,12 @@ class GoogleDriveAccount(
         null
     }
 
+    private fun signedOut(accessRemoved: Boolean) = GoogleDriveSignedOut(
+        context.stringResource(
+            if (accessRemoved) MR.strings.google_drive_access_removed else MR.strings.backup_destination_not_set_up,
+        ),
+    )
+
     private fun forgetFolders() {
         preferences.folderId.delete()
         preferences.deviceFolderId.delete()
@@ -246,11 +261,5 @@ class GoogleDriveAccount(
     }
 }
 
-/** Nobody is signed in to Google Drive on this device, or Google stopped taking the sign-in ([accessRemoved]). */
-class GoogleDriveSignedOut(val accessRemoved: Boolean) : Exception(
-    if (accessRemoved) {
-        "Katari's access to your Google Drive was removed. Sign in again"
-    } else {
-        "Not signed in to Google Drive on this device"
-    },
-)
+/** Nobody is signed in to Google Drive on this device, or Google stopped taking the sign-in; [message] says which. */
+class GoogleDriveSignedOut(message: String) : Exception(message)

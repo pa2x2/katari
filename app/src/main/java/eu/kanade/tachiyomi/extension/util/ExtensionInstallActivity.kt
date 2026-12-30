@@ -8,6 +8,8 @@ import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackageInstaller.Companion.EXTRA_DOWNLOAD_ID
 import eu.kanade.tachiyomi.util.system.hasMiuiPackageInstaller
 import eu.kanade.tachiyomi.util.system.toast
+import tachiyomi.i18n.*
+import tachiyomi.i18n.context.stringResource
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -76,7 +78,7 @@ class ExtensionInstallActivity : Activity() {
         val newStep = when (resultCode) {
             RESULT_OK -> InstallStep.Installed
             RESULT_CANCELED -> InstallStep.Idle
-            else -> InstallStep.Error("The installer reported a failure")
+            else -> InstallStep.Error(stringResource(PlatformStrings.ext_install_failed))
         }
         extensionManager.updateInstallStep(downloadId, newStep)
     }

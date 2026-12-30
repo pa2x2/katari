@@ -22,6 +22,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.DocumentUri
+import java.io.IOException
 
 /** How listing one holder's backups went. */
 @Immutable
@@ -93,8 +94,8 @@ class StoredBackupsViewModel(
     suspend fun saveCopy(holderId: String, backup: StoredBackup, target: DocumentUri) {
         val source = fetch(holderId, backup)
         withContext(Dispatchers.IO) {
-            val from = checkNotNull(files.fromUri(source.value)) { "Can't open the backup" }
-            val to = checkNotNull(files.fromUri(target.value)) { "Can't open the file" }
+            val from = files.fromUri(source.value) ?: throw IOException()
+            val to = files.fromUri(target.value) ?: throw IOException()
             to.openOutputStream().use { output -> from.openInputStream().use { it.copyTo(output) } }
         }
     }

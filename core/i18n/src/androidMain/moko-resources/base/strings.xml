@@ -125,4 +125,7 @@
     <string name="offline_translator_open_app">Open Offline Translator</string>
     <string name="offline_translator_connection_failed">Katari got no languages from Offline Translator. Check the steps above.</string>
     <string name="translation_add_language_hint">Opens Android\'s settings: Add a language, then %1$s</string>
+    <string name="ext_install_failed">The installer reported a failure</string>
+    <string name="ext_install_stopped">The installer stopped before it finished</string>
+    <string name="ext_install_no_confirmation">Nothing on this device can confirm the install</string>
 </resources>

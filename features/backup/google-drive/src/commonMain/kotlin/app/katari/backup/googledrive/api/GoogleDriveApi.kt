@@ -1,5 +1,6 @@
 package app.katari.backup.googledrive.api
 
+import app.katari.core.platform.PlatformContext
 import eu.kanade.tachiyomi.network.await
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +22,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
 import okio.source
+import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.stringResource
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -31,6 +34,7 @@ import java.nio.channels.Channels
  * with a fresh one from [freshToken].
  */
 internal class GoogleDriveApi(
+    private val context: PlatformContext,
     private val http: OkHttpClient,
     private val accessToken: suspend () -> String,
     private val freshToken: suspend () -> String,
@@ -165,11 +169,13 @@ internal class GoogleDriveApi(
     private fun failure(status: Int, body: String): Exception {
         val error = runCatching { json.decodeFromString<ErrorAnswer>(body).error }.getOrNull()
         val reasons = error?.errors.orEmpty().map { it.reason }
-        val message = error?.message ?: "Google Drive answered $status"
+        val message = error?.message ?: context.stringResource(MR.strings.google_drive_answered, status)
         return when {
-            status == UNAUTHORIZED -> DriveFailure.Unauthorized()
-            status == 404 -> DriveFailure.NotFound()
-            "storageQuotaExceeded" in reasons -> DriveFailure.Full()
+            status == UNAUTHORIZED -> DriveFailure.Unauthorized(
+                context.stringResource(MR.strings.google_drive_access_removed),
+            )
+            status == 404 -> DriveFailure.NotFound(context.stringResource(MR.strings.google_drive_not_found))
+            "storageQuotaExceeded" in reasons -> DriveFailure.Full(context.stringResource(MR.strings.google_drive_full))
             status == 429 || status >= 500 || reasons.any { it in RATE_LIMITS } -> DriveFailure.Busy(message)
             else -> DriveFailure.Refused(status, message)
         }
