@@ -131,7 +131,6 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
             Preference.PreferenceItem.SwitchPreference(
                 preference = backgroundPlayback,
                 title = stringResource(MR.strings.pref_anime_background_playback),
-                subtitle = stringResource(MR.strings.pref_anime_background_playback_summary),
                 visible = deviceControls.backgroundPlayback,
             ),
             Preference.PreferenceItem.SwitchPreference(
@@ -164,14 +163,12 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                 preferenceItems = listOf(
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_anime_default_subtitle_look),
-                        subtitle = stringResource(MR.strings.pref_anime_default_subtitle_look_summary),
                         storedPreference = animePlayerPreferences.defaultSubtitlePosition,
                         opensPage = true,
                         onClick = { navigator.push(DefaultSubtitleLookScreen()) },
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_anime_reset_subtitle_look),
-                        subtitle = stringResource(MR.strings.pref_anime_reset_subtitle_look_summary),
                         onClick = animePlayerPreferences::resetDefaultSubtitleLook,
                     ),
                     Preference.PreferenceItem.TextPreference(

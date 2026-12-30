@@ -15,15 +15,15 @@ internal sealed interface SpeechDispatcherProblem {
     /** [detail] is Speech Dispatcher's own explanation, when it gave one. */
     data class CouldNotStart(val detail: String?) : SpeechDispatcherProblem {
         override val message: String
-            get() = detail?.let { stringResource(MR.strings.tts_speech_dispatcher_start_failed_because, it) }
-                ?: stringResource(MR.strings.tts_speech_dispatcher_start_failed)
+            get() = listOfNotNull(stringResource(MR.strings.tts_speech_dispatcher_start_failed), detail)
+                .joinToString(" ")
     }
 
     /** [detail] is the system's explanation of the failed connection, when it gave one. */
     data class Unreachable(val detail: String?) : SpeechDispatcherProblem {
         override val message: String
-            get() = detail?.let { stringResource(MR.strings.tts_speech_dispatcher_unreachable_because, it) }
-                ?: stringResource(MR.strings.tts_speech_dispatcher_unreachable)
+            get() = listOfNotNull(stringResource(MR.strings.tts_speech_dispatcher_unreachable), detail)
+                .joinToString(" ")
     }
 
     data object NoVoices : SpeechDispatcherProblem {

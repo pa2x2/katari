@@ -117,9 +117,6 @@ fun MigrationConfigScreenSheet(
                                     onValueChange = { extraSearchQuery = it },
                                     modifier = Modifier.fillMaxWidth(),
                                     label = stringResource(MR.strings.migrationConfigScreen_additionalSearchQueryLabel),
-                                    supportingText = stringResource(
-                                        MR.strings.migrationConfigScreen_additionalSearchQuerySupportingText,
-                                    ),
                                 )
                             }
                         }
@@ -133,7 +130,7 @@ fun MigrationConfigScreenSheet(
                         row {
                             PreferenceToggleRow(
                                 title = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesTitle),
-                                subtitle = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesSubtitle),
+                                subtitle = null,
                                 preference = preferences.migrationHideWithoutUpdates,
                             )
                         }

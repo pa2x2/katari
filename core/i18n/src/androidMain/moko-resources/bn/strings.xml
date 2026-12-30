@@ -7,7 +7,6 @@
     <string name="pref_double_tap_zoom">জুম করতে ডাবল ট্যাপ</string>
     <string name="pref_double_tap_anim_speed">দুই টোকার এনিমেশনের গতি</string>
     <string name="pref_dump_crash_logs">ক্র্যাশ লগ শেয়ার</string>
-    <string name="pref_security_summary">অ্যাপ লক,নিরাপদ পর্দা</string>
     <string name="pref_viewer_nav">ন্যাভিগেশন নকশা</string>
     <string name="pref_read_with_tapping_inverted">উল্টানো ট্যাপিং</string>
     <string name="pref_show_navigation_mode">নেভিগেশন বিন্যাস ওভারলে দেখান</string>

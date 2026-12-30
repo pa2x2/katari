@@ -40,8 +40,6 @@ internal fun videoPlayerMediaMatchPage(
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_media_search_placeholder),
-            searchFailed = stringResource(MR.strings.anime_intro_times_media_search_failed),
-            openFailed = stringResource(MR.strings.anime_intro_times_episodes_failed),
             inUse = MediaCandidate::isSameAs,
             candidateRow = { candidate, onClick -> CandidateRow(candidate, onClick) },
             credit = { tvMazeCredit() },

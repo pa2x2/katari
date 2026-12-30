@@ -371,15 +371,11 @@ private fun RowListScope.results(
             RowGroupItem(position = RowGroupPosition.of(index, failed.size)) {
                 SettingsRow(
                     title = if (failure.reached) {
-                        stringResource(MR.strings.subtitle_search_service_failing, name)
+                        stringResource(MR.strings.online_service_failing, name)
                     } else {
                         stringResource(MR.strings.subtitle_search_unreachable)
                     },
-                    subtitle = if (failure.reached) {
-                        stringResource(MR.strings.subtitle_search_service_failing_summary)
-                    } else {
-                        stringResource(MR.strings.check_connection_and_retry)
-                    },
+                    subtitle = if (failure.reached) null else stringResource(MR.strings.check_connection_and_retry),
                     trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_retry), actions.onRetry) },
                 )
             }

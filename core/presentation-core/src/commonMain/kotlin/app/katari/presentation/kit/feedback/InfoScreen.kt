@@ -115,7 +115,7 @@ internal fun infoActions(
 internal fun InfoPage(
     art: PageArt,
     headingText: String,
-    subtitleText: String,
+    subtitleText: String?,
     modifier: Modifier = Modifier,
     topPadding: PaddingValues = PaddingValues(top = 48.dp),
     content: @Composable ColumnScope.() -> Unit,
@@ -137,14 +137,18 @@ internal fun InfoPage(
                 text = headingText,
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Text(
-                text = subtitleText,
-                modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
-                color = KatariTheme.colors.onSurfaceVariant,
-                style = MaterialTheme.typography.titleSmall,
-            )
+            if (subtitleText != null) {
+                Text(
+                    text = subtitleText,
+                    modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
+                    color = KatariTheme.colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
         }
-        Column(modifier = Modifier.padding(top = KatariTheme.spacing.s), content = content)
+        // The gap a subtitle leaves below itself, where there is one
+        val contentGap = if (subtitleText == null) KatariTheme.spacing.l else KatariTheme.spacing.s
+        Column(modifier = Modifier.padding(top = contentGap), content = content)
     }
 }
 

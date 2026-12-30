@@ -23,7 +23,7 @@ import java.time.temporal.WeekFields
 
 /**
  * When in the day and the week the period's time was spent: each chart under the plain sentence it shows, such as
- * "Mostly evenings, around 8 PM", which also names the card. [color] tints the bars.
+ * "Mostly around 8 PM", which also names the card. [color] tints the bars.
  */
 @Composable
 internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Color) {
@@ -44,7 +44,7 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
     val hourly = rhythm.hourlyDurationMillis
     val usual = usualHour(hourly)
     val hoursSentence = if (usual != null) {
-        stringResource(StatisticsPartOfDay.of(usual).mostlyLabel, formatHour(usual))
+        stringResource(MR.strings.statistics_mostly_around, formatHour(usual))
     } else {
         stringResource(MR.strings.statistics_when_you_read)
     }

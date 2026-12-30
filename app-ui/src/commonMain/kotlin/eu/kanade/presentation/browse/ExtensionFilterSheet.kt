@@ -85,7 +85,6 @@ fun ExtensionFilterSheet(
                     item(key = "stores") {
                         FilterChipSection(
                             title = stringResource(MR.strings.extensionStores),
-                            summary = stringResource(MR.strings.extension_filter_stores_summary),
                             showsAll = !state.stores.isActive,
                             onShowAll = onShowAllStores,
                         ) {

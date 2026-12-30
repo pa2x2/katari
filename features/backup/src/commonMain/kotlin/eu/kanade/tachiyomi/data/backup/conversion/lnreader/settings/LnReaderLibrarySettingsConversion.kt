@@ -69,7 +69,7 @@ private fun LnReaderSettings.convertLibrarySort(sortOrder: String) {
         else -> return unreadableSort()
     }
     if (column == DOWNLOADED_COLUMN) {
-        leaveBehind(Item(Name.Setting(LIBRARY_SORT_KEY), MR.strings.backup_conversion_lnreader_sort_downloaded))
+        leaveBehind(Item(Name.Setting(LIBRARY_SORT_KEY), MR.strings.backup_conversion_default_used))
         return
     }
     val type = SORT_TYPES[column] ?: return unreadableSort()

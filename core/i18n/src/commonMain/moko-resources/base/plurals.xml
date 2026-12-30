@@ -1022,17 +1022,13 @@
         <item quantity="one">%d title in another profile needs an extension you haven\'t trusted here</item>
         <item quantity="other">%d titles across your profiles need extensions you haven\'t trusted here</item>
     </plurals>
-    <plurals name="onboarding_finish_arriving_missing">
-        <item quantity="one">Your library is downloading. So far, %d title needs an extension you can install here.</item>
-        <item quantity="other">Your library is downloading. So far, %d titles need extensions you can install here.</item>
+    <plurals name="onboarding_finish_missing">
+        <item quantity="one">%d title needs an extension you can install here.</item>
+        <item quantity="other">%d titles need extensions you can install here.</item>
     </plurals>
-    <plurals name="onboarding_finish_restoring_missing">
-        <item quantity="one">Your library is restoring. So far, %d title from your backup needs an extension you can install here.</item>
-        <item quantity="other">Your library is restoring. So far, %d titles from your backup need extensions you can install here.</item>
-    </plurals>
-    <plurals name="onboarding_finish_restored_missing">
-        <item quantity="one">%d title from your backup needs an extension you can install here.</item>
-        <item quantity="other">%d titles from your backup need extensions you can install here.</item>
+    <plurals name="onboarding_finish_missing_so_far">
+        <item quantity="one">So far, %d title needs an extension you can install here.</item>
+        <item quantity="other">So far, %d titles need extensions you can install here.</item>
     </plurals>
     <plurals name="restore_status_done_errors">
         <item quantity="one">Your library is restored, with %d error</item>
@@ -1042,10 +1038,6 @@
         <item quantity="one">Couldn\'t check the stores for the extension %d title needs.</item>
         <item quantity="other">Couldn\'t check the stores for the extensions %d titles need.</item>
     </plurals>
-    <plurals name="onboarding_finish_account_missing">
-        <item quantity="one">%d title from your account needs an extension you can install here.</item>
-        <item quantity="other">%d titles from your account need extensions you can install here.</item>
-    </plurals>
     <plurals name="missing_extensions_install">
         <item quantity="one">Install %d</item>
         <item quantity="other">Install %d</item>
@@ -1053,14 +1045,6 @@
     <plurals name="other_device_extensions_uninstall">
         <item quantity="one">Uninstall %d</item>
         <item quantity="other">Uninstall %d</item>
-    </plurals>
-    <plurals name="other_device_extensions_card_installed">
-        <item quantity="one">%1$s installed %2$d extension this device doesn\'t have. Install it here too?</item>
-        <item quantity="other">%1$s installed %2$d extensions this device doesn\'t have. Install them here too?</item>
-    </plurals>
-    <plurals name="other_device_extensions_card_uninstalled">
-        <item quantity="one">%1$s uninstalled %2$d extension this device still has. Uninstall it here too?</item>
-        <item quantity="other">%1$s uninstalled %2$d extensions this device still has. Uninstall them here too?</item>
     </plurals>
     <plurals name="backup_conversion_entries_so_far">
         <item quantity="one">%d entry so far</item>

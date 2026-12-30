@@ -30,7 +30,6 @@ fun TranslationLanguageSupportPicker(
     selected: LanguageTag?,
     onSelect: (LanguageTag) -> Unit,
     onRetry: () -> Unit,
-    engineName: String?,
     modifier: Modifier = Modifier,
     defaultOption: TranslationLanguageDefaultOption? = null,
     onSelectDefault: () -> Unit = {},
@@ -48,11 +47,10 @@ fun TranslationLanguageSupportPicker(
             val recentOptions = remember(options, recentLanguages) {
                 translationRecentLanguageOptions(recentLanguages, options)
             }
-            val unpairable = remember(state.support, role, counterpart, engineName) {
+            val unpairable = remember(state.support, role, counterpart) {
                 counterpart?.let { source ->
                     TranslationUnpairableLanguages(
                         source = source,
-                        engineName = engineName ?: state.engine.value,
                         options = languageNames(state.support.unpairableLanguages(role, source)),
                     )
                 }

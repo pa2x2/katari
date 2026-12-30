@@ -47,12 +47,14 @@ internal fun BookOpeningLoadingScreen(
 
 @Composable
 private fun BookOpeningProgress.message(): String = when (this) {
-    BookOpeningProgress.Requesting -> stringResource(MR.strings.book_opening_requesting)
     is BookOpeningProgress.Arriving -> arrival.text()
     is BookOpeningProgress.Downloading -> stringResource(MR.strings.book_opening_downloading)
-    is BookOpeningProgress.Restoring -> stringResource(MR.strings.book_opening_restoring)
-    is BookOpeningProgress.Preparing -> stringResource(MR.strings.book_opening_preparing)
-    BookOpeningProgress.Saving -> stringResource(MR.strings.book_opening_saving)
+    BookOpeningProgress.Requesting,
+    is BookOpeningProgress.Restoring,
+    -> stringResource(MR.strings.book_opening_restoring)
+    is BookOpeningProgress.Preparing,
+    BookOpeningProgress.Saving,
+    -> stringResource(MR.strings.book_opening_preparing)
 }
 
 private val BookOpeningProgress.barFraction: Float?

@@ -11,7 +11,6 @@ import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
 import app.katari.entry.viewer.settings.ui.binding.clearEntryOverrides
 import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
-import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.RestartAlt
@@ -80,7 +79,7 @@ fun ReaderSettingsPanel(
         overrides = rememberViewerSettingOverrides(overridable),
     ) {
         val coroutineScope = rememberCoroutineScope()
-        val resetMessage = viewerSettingsResetMessage(scope)
+        val resetMessage = stringResource(MR.strings.viewer_settings_reset_done)
         val undoLabel = stringResource(MR.strings.action_undo)
         ViewerSettingsPages(
             scope = scope,

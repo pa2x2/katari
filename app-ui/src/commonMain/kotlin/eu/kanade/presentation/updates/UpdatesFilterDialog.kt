@@ -148,7 +148,7 @@ data class UpdatesFilterOption(
 private fun CategoryFilterSheet(
     viewModel: UpdatesSettingsViewModel,
 ) {
-    RowGroupNote(stringResource(MR.strings.pref_filter_update_categories_details))
+    RowGroupNote(stringResource(MR.strings.pref_excluded_categories_win))
 
     val allCategories by viewModel.getCategories.subscribe().collectAsState(initial = emptyList())
 

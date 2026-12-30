@@ -39,7 +39,7 @@ internal class BringOverScenes : DesktopScene {
         // The profile in use is the one picked first; the row opens the choice.
         Desktop.click(Selector.text("Personal"))
         Desktop.click(Selector.text(MR.strings.restore_into_new_profile))
-        Desktop.find(Selector.text(stringResource(MR.strings.restore_into_new_profile_named, "Mihon")))
+        Desktop.find(Selector.text(stringResource(MR.strings.restore_into_named, "Mihon")))
         scene.capture("desktop-bring-over-restore")
     }
 

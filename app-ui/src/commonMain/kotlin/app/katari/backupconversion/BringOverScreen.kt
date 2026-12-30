@@ -277,7 +277,6 @@ private fun LazyListScope.fileItems(
             else -> if (finding == Finding.Reading) {
                 SettingsRow(
                     title = stringResource(MR.strings.backup_conversion_reading),
-                    subtitle = stringResource(MR.strings.backup_conversion_reading_why),
                     enabled = false,
                 )
             } else {

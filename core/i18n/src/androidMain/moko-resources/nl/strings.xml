@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Dubbeltik om te zoomen</string>
     <string name="pref_double_tap_anim_speed">Dubbeltik animatiesnelheid</string>
     <string name="pref_dump_crash_logs">Crashlogboeken opslaan</string>
-    <string name="pref_security_summary">App-vergrendeling, schermbeveiliging</string>
     <string name="pref_viewer_nav">Tikzones</string>
     <string name="pref_read_with_tapping_inverted">Tikken omkeren</string>
     <string name="pref_show_navigation_mode">Navigatielayout als overlay laten zien</string>

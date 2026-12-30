@@ -38,11 +38,11 @@ internal fun SharedReaderToggleRow(
             null,
             ReaderSharedSettingAvailability.Available,
             -> listOfNotNull(
-                summary ?: setting.summary.resolve(context),
+                summary ?: setting.summary?.resolve(context),
                 // The panel is one entry's, so a setting it can't keep for that entry alone says so
                 stringResource(MR.strings.viewer_setting_for_all_reading)
                     .takeIf { binding.definition.scope == ViewerSettingScope.PROFILE_ONLY },
-            ).joinToString(separator = "\n")
+            ).joinToString(separator = "\n").ifEmpty { null }
         },
         checked = checked,
         enabled = enabled,

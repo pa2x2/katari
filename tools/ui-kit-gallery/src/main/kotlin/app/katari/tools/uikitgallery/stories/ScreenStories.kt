@@ -191,6 +191,13 @@ internal val ScreenStories = listOf(
             }
         }
     },
+    window("guide-screen-heading-only", "GuideScreen without a subtitle", "GuideScreen") {
+        GuideScreen(1, 6, { GuidePageHeading(MaterialSymbols.Rounded.Folder, "Storage") }, "Next", {}) {
+            RowGroup {
+                row { SettingsRow("Folder", icon = MaterialSymbols.Rounded.Folder, onClick = {}) }
+            }
+        }
+    },
     window("two-panes", "List and detail", "TwoPanes") {
         Scaffold(frame = ScreenFrame.ListDetail, topBar = { AppBar("Settings") }) { padding ->
             val list = @Composable {

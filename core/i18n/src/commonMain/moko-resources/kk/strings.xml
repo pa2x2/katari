@@ -189,7 +189,6 @@
     <string name="pref_crop_borders">Кесу жиектері</string>
     <string name="extension_api_error">Кеңейтулер тізімін алу сәтсіз өтті</string>
     <string name="pref_cutout_short">Мазмұнды кесу аймағында көрсету</string>
-    <string name="pref_library_update_refresh_metadata_summary">Кітапхананы жаңарту кезінде жаңа мұқаба мен мәліметтерді тексеру</string>
     <string name="ext_updates_pending">Жаңартулар күтілуде</string>
     <string name="ext_update_all">Барлығын жаңарту</string>
     <string name="ext_app_info">Қолданба туралы</string>
@@ -215,7 +214,6 @@
     <string name="scale_type_fit_width">Ені бойынша</string>
     <string name="scale_type_original_size">Бастапқы мөлшері</string>
     <string name="rotation_reverse_portrait">Кері портрет</string>
-    <string name="pref_create_folder_per_manga_summary">Бумаларды жазбалар атауына сәйкес жасау</string>
     <string name="rotation_landscape">Көлденең</string>
     <string name="pref_webtoon_side_padding">Бүйірлік шегініс</string>
     <string name="color_filter_r_value">Қ</string>
@@ -260,7 +258,6 @@
     <string name="zoom_start_automatic">Автоматты</string>
     <string name="pref_category_reading_mode">Оқу режимі</string>
     <string name="pref_category_auto_download">Авто-жүктеу</string>
-    <string name="pref_download_new_categories_details">Саналмайтын санаттардағы жазбалар саналатын санаттарда болса да жүктелмейді.</string>
     <string name="multi_lang">Көптілді</string>
     <string name="tapping_inverted_horizontal">Көлденең</string>
     <string name="download_ahead">Алдын ала жүктеу</string>
@@ -293,7 +290,6 @@
     <string name="pref_clear_database">Дерекқорды тазалау</string>
     <string name="no_pinned_sources">Сізде бекітілген дереккөздер жоқ</string>
     <string name="empty_backup_error">Кітапханада сақтайтын түк жоқ</string>
-    <string name="downloaded_only_summary">Кітапханаңыздағы барлық жазбаларды сүзеді</string>
     <string name="cancelled">Күші жойылған</string>
     <string name="publishing_finished">Басылымы яқталды</string>
     <string name="add_to_library">Кітапханаға қосу</string>
@@ -330,7 +326,6 @@
     <string name="label_background_activity">Аялық белсенділік</string>
     <string name="label_downloaded_only">Жүктелгенді ғана</string>
     <string name="password">Құпиясөз</string>
-    <string name="updating_category">Санатты жаңартып жатырмыз</string>
     <string name="no_results_found">Нәтиже жоқ</string>
     <string name="local_source">Локал дереккөз</string>
     <string name="last_used_source">Ақырғы қолданылған</string>
@@ -368,13 +363,10 @@
     <string name="source_empty_screen">Дереккөз табылмады</string>
     <string name="notification_cover_update_failed">Мұқаба жаңартылмады</string>
     <string name="channel_complete">Аяқталды</string>
-    <string name="pref_reader_summary">Оқу түрі, көрсету, навигация</string>
     <string name="manga_info_collapse">Азырақ</string>
     <string name="description_placeholder">Сипаттамасыз</string>
     <string name="manga_cover">Мұқаба</string>
-    <string name="error_saving_cover">Мұқаба сақталмады</string>
     <string name="download_unread">Оқылмаған</string>
-    <string name="error_sharing_cover">Мұқаба жіберілмеді</string>
     <string name="cover_saved">Мұқаба сақталды</string>
     <string name="confirm_set_chapter_settings">Бұл баптауды әдепкі қылып сақтағыңыз келеді ме?</string>
     <string name="channel_common">Ортақ</string>
@@ -385,7 +377,6 @@
     <string name="migration_dialog_what_to_include">Қай деректі тасымалдау керек</string>
     <string name="not_installed">Орнатылмады</string>
     <string name="chapters_numbered">%1$s Тарау</string>
-    <string name="pref_backup_summary">Қолмен және автоматты сақтық көшірмелері</string>
     <string name="show_chapter_number">Тарау нөмірі</string>
     <string name="error_category_exists">Бұндай санат атауы әлдеқашан бар!</string>
     <string name="picture_saved">Сурет сақталды</string>

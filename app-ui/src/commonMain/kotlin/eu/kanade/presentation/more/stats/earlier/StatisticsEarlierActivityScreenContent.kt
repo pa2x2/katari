@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.LeadFigure
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -33,10 +31,6 @@ import eu.kanade.tachiyomi.ui.stats.earlier.StatisticsEarlierActivityViewModel
 import tachiyomi.domain.statistics.model.StatisticsEarlierActivityDetails
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun StatisticsEarlierActivityScreenContent(
@@ -89,7 +83,7 @@ private fun EarlierActivityList(
                     value = formatDuration(totalDuration),
                     detail = {
                         Text(
-                            text = earlierExplanation(details.trackingStartedAtEpochMillis),
+                            text = stringResource(MR.strings.statistics_earlier_explanation),
                             modifier = Modifier.padding(top = KatariTheme.spacing.xs),
                             role = TextRole.Supporting,
                             tone = ContentTone.Secondary,
@@ -131,19 +125,4 @@ private fun EarlierActivityList(
             }
         }
     }
-}
-
-@Composable
-private fun earlierExplanation(trackingStartedAtEpochMillis: Long?): String {
-    val locale = LocalLocale.current.platformLocale
-    val trackingStartDate = remember(trackingStartedAtEpochMillis, locale) {
-        trackingStartedAtEpochMillis?.let { millis ->
-            Instant.ofEpochMilli(millis)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate()
-                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-        }
-    }
-    return trackingStartDate?.let { stringResource(MR.strings.statistics_earlier_explanation, it) }
-        ?: stringResource(MR.strings.statistics_earlier_explanation_untracked)
 }

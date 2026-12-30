@@ -85,7 +85,6 @@
     <string name="username">Nome de utilizador</string>
     <string name="password">Palavra-passe</string>
     <string name="unknown_error">Erro desconhecido</string>
-    <string name="updating_category">A atualizar categoria</string>
     <string name="ongoing">Em curso</string>
     <string name="unknown">Desconhecido</string>
     <string name="licensed">Licenciado</string>
@@ -250,7 +249,6 @@
     <string name="last_used_source">Último usado</string>
     <string name="check_for_updates">Verificar por atualizações</string>
     <string name="licenses">Licenças de código aberto</string>
-    <string name="downloaded_only_summary">Filtra todos os itens nasua biblioteca</string>
     <string name="restore_duration">%1$02d min., %2$02d seg.</string>
     <string name="gray_background">Cinza</string>
     <string name="pref_refresh_library_covers">Atualizar capas da biblioteca</string>
@@ -259,7 +257,6 @@
     <string name="tabs_header">Abas</string>
     <string name="label_data">Dados</string>
     <string name="pref_show_reading_mode">Mostrar modo de leitura</string>
-    <string name="pref_library_update_refresh_metadata_summary">Procurar nova capa e detalhes quando a biblioteca atualizar</string>
     <string name="pref_library_update_refresh_metadata">Atualizar automaticamente os metadados</string>
     <string name="action_display_show_tabs">Mostrar separadores de categoria</string>
     <string name="action_display_comfortable_grid">Grelha confortável</string>
@@ -321,13 +318,11 @@
     <string name="pref_dns_over_https">DNS por HTTPS (DoH)</string>
     <string name="pref_category_auto_download">Transferir automaticamente</string>
     <string name="clipboard_copy_error">Falha ao copiar para a área de transferência</string>
-    <string name="pref_download_new_categories_details">Os itens nas categorias excluídas não serão disponibilizados offline mesmo que eles também estejam nas categorias incluídas.</string>
     <string name="exclude">Excluir: %s</string>
     <string name="include">Incluir: %s</string>
     <string name="rotation_landscape">Horizontal</string>
     <string name="rotation_portrait">Vertical</string>
     <string name="rotation_type">Tipo de rotação</string>
-    <string name="pref_create_folder_per_manga_summary">Cria as pastas usando os títulos dos itens</string>
     <string name="pref_create_folder_per_manga">Guarda páginas em pastas separadas</string>
     <string name="pref_reader_actions">Ações</string>
     <string name="pref_grayscale">Tons de cinzento</string>
@@ -347,8 +342,6 @@
     <string name="action_start_downloading_now">Começar a transferir agora</string>
     <string name="cancel_all_for_series">Cancelar tudo para esta série</string>
     <string name="unread">Não Lido</string>
-    <string name="error_sharing_cover">Erro ao partilhar capa</string>
-    <string name="error_saving_cover">Erro ao guardar capa</string>
     <string name="cover_saved">Capa guardada</string>
     <string name="manga_cover">Capa</string>
     <string name="notification_incognito_text">Desativar o modo incógnito</string>
@@ -428,7 +421,6 @@
     <string name="theme_lavender">Lavanda</string>
     <string name="popular">Famoso</string>
     <string name="action_search_hint">Pesquisar…</string>
-    <string name="pref_reader_summary">Modo leitura, exibir, navegação</string>
     <string name="action_open_random_manga">Abrir entrada aleatória</string>
     <string name="label_stats">Estatísticas</string>
     <string name="label_started">Começado</string>
@@ -439,7 +431,6 @@
     <string name="updates_last_update_info_just_now">Agora mesmo</string>
     <string name="crash_screen_restart_application">Reinicie o aplicativo</string>
     <string name="crash_screen_title">Ops!</string>
-    <string name="pref_backup_summary">Backups manuais e automáticos</string>
     <string name="hour_short">%dh</string>
     <string name="pref_skip_dupe_chapters">Pular capítulos duplicados</string>
     <string name="error_user_agent_string_invalid">Valor de user agent inválido</string>
@@ -484,7 +475,6 @@
     <string name="action_ok">OK</string>
     <string name="onboarding_action_skip">Pular</string>
     <string name="onboarding_storage_action_select">Selecionar uma pasta</string>
-    <string name="onboarding_storage_help_info">A atualizar de uma versão anterior e não tem certeza do que selecionar? Consulte o guia de armazenamento para mais informações.</string>
     <string name="onboarding_storage_help_action">Guia de armazenamento</string>
     <string name="onboarding_permission_install_apps">Permissão de instalação de apps</string>
     <string name="onboarding_permission_install_apps_description">Para instalar extensões de fontes.</string>
@@ -548,7 +538,6 @@
     <string name="storage_failed_to_create_directory">Falha ao criar diretório: %s</string>
     <string name="pref_download_concurrent_sources">Descarga simultânea de fontes</string>
     <string name="pref_download_concurrent_pages">Descarga simultânea de páginas</string>
-    <string name="pref_download_concurrent_pages_summary">Páginas descarregadas simultâneamente por fonte</string>
     <string name="export">Exportar</string>
     <string name="library_list">Lista da biblioteca</string>
     <string name="library_exported">Biblioteca Exportada</string>
@@ -565,7 +554,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Dados para migrar</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Apagar descargas da entrada atual após a migração</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Palavras-chave adicionais (opcional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Ajuda a refinar os resultados da pesquisa a adicionar palavras-chave adicionais</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Ocultar entradas sem correspondência</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Estas opções são lentas e perigosas e podem causar restrições nas fontes</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Modo de pesquisa avançada</string>
@@ -575,7 +563,6 @@
     <string name="migrationListScreenTitleWithProgress">Migração (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Nenhuma alternativa encontrada</string>
     <string name="migrationListScreen.latestChapterLabel">Mais recente: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Desconhecido</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Pesquisar manualmente</string>
     <string name="migrationListScreen.skipActionLabel">Cancelar migração</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrar agora</string>

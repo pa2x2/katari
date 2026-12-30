@@ -11,7 +11,6 @@ import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -59,13 +58,5 @@ fun OtherDeviceExtensionsNotice(onReview: () -> Unit, modifier: Modifier = Modif
 private fun noticeText(changes: OtherDeviceChanges): String {
     val device = changes.all.map { it.change.deviceName }.distinct().singleOrNull()
         ?: stringResource(MR.strings.other_device_extensions_your_devices)
-    val installs = changes.installs.size
-    val uninstalls = changes.uninstalls.size
-    return when {
-        uninstalls == 0 ->
-            pluralStringResource(MR.plurals.other_device_extensions_card_installed, installs, device, installs)
-        installs == 0 ->
-            pluralStringResource(MR.plurals.other_device_extensions_card_uninstalled, uninstalls, device, uninstalls)
-        else -> stringResource(MR.strings.other_device_extensions_card_both, device)
-    }
+    return stringResource(MR.strings.other_device_extensions_card, device)
 }

@@ -55,9 +55,9 @@ class GoogleDriveSetupViewModel(private val account: GoogleDriveAccount) : ViewM
             } catch (e: CancellationException) {
                 throw e
             } catch (e: CodeSignInFailure.Declined) {
-                SignInState.Failed(SignInProblem.Declined)
+                SignInState.Failed(SignInProblem.NotCompleted)
             } catch (e: CodeSignInFailure.Expired) {
-                SignInState.Failed(SignInProblem.Expired)
+                SignInState.Failed(SignInProblem.NotCompleted)
             } catch (e: Exception) {
                 SignInState.Failed(SignInProblem.Other(e.message.orEmpty()))
             }
@@ -83,8 +83,8 @@ class GoogleDriveSetupViewModel(private val account: GoogleDriveAccount) : ViewM
     }
 
     sealed interface SignInProblem {
-        data object Declined : SignInProblem
-        data object Expired : SignInProblem
+        /** Access wasn't allowed on Google's page, or the code ran out first. */
+        data object NotCompleted : SignInProblem
         data class Other(val message: String) : SignInProblem
     }
 }

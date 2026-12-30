@@ -118,7 +118,6 @@
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
     <string name="unknown_error">Unbekannter Fehler</string>
-    <string name="updating_category">Kategorie wird aktualisiert</string>
     <string name="local_source">Lokale Quelle</string>
     <string name="ongoing">Fortlaufend</string>
     <string name="unknown">Unbekannt</string>
@@ -271,11 +270,9 @@
     <string name="last_used_source">Zuletzt genutzt</string>
     <string name="local_source_help_guide">Anleitung für lokale Quellen</string>
     <string name="restore_duration">%1$02d min, %2$02d s</string>
-    <string name="downloaded_only_summary">Filtert alle Einträge in deiner Bibliothek</string>
     <string name="gray_background">Grau</string>
     <string name="pref_refresh_library_covers">Bibliothekscover aktualisieren</string>
     <string name="label_data">Daten</string>
-    <string name="pref_library_update_refresh_metadata_summary">Auf neue Cover und Details überprüfen, wenn die Bibliothek aktualisiert wird</string>
     <string name="pref_library_update_refresh_metadata">Metadaten automatisch aktualisieren</string>
     <string name="action_migrate">Migrieren</string>
     <string name="action_display_comfortable_grid">Komfortable Kacheln</string>
@@ -341,12 +338,10 @@
     <string name="exclude">Ausschließen: %s</string>
     <string name="include">Einschließen: %s</string>
     <string name="none">Nichts</string>
-    <string name="pref_download_new_categories_details">Einträge in ausgeschlossenen Kategorien werden nicht heruntergeladen, auch wenn sie in eingeschlossenen Kategorien vorhanden sind.</string>
     <string name="pref_category_auto_download">Automatisches Herunterladen</string>
     <string name="clipboard_copy_error">Kopieren in die Zwischenablage fehlgeschlagen</string>
     <string name="rotation_landscape">Querformat</string>
     <string name="rotation_portrait">Hochformat</string>
-    <string name="pref_create_folder_per_manga_summary">Erstellt Ordner nach den Titeln der Einträge</string>
     <string name="pref_create_folder_per_manga">Seiten in separaten Ordnern speichern</string>
     <string name="rotation_type">Ausrichtung</string>
     <string name="pref_reader_actions">Aktionen</string>
@@ -363,8 +358,6 @@
     <string name="restrictions">Einschränkungen: %s</string>
     <string name="off">Aus</string>
     <string name="on">An</string>
-    <string name="error_sharing_cover">Fehler beim Teilen des Covers</string>
-    <string name="error_saving_cover">Fehler beim Speichern des Covers</string>
     <string name="cover_saved">Cover gespeichert</string>
     <string name="manga_cover">Cover</string>
     <string name="information_empty_category_dialog">Du hast noch keine Kategorien.</string>
@@ -449,10 +442,8 @@
     <string name="updates_last_update_info">Bibliothek zuletzt aktualisiert: %s</string>
     <string name="popular">Beliebt</string>
     <string name="action_search_hint">Suchen…</string>
-    <string name="pref_reader_summary">Lesemodus, Anzeige, Navigation</string>
     <string name="crash_screen_restart_application">App neustarten</string>
     <string name="crash_screen_title">Ups!</string>
-    <string name="pref_backup_summary">Manuelle und automatische Datensicherungen, Speicherplatz</string>
     <string name="unknown_title">Unbekannter Titel</string>
     <string name="invalid_location">Ungültiger Speicherort: %s</string>
     <string name="error_user_agent_string_invalid">Ungültiger User-Agent-Text</string>
@@ -524,7 +515,6 @@
     <string name="onboarding_permission_notifications_description">Erhalte Benachrichtigungen für Bibliotheksaktualisierungen und mehr.</string>
     <string name="onboarding_permission_action_grant">Zulassen</string>
     <string name="manga_interval_custom_amount">Benutzerdefinierte Aktualisierungshäufigkeit:</string>
-    <string name="onboarding_storage_help_info">Du aktualisierst von einer älteren Version und bist dir nicht sicher, was du auswählen sollst? Schau dir den Speicherleitfaden für mehr Informationen an.</string>
     <string name="onboarding_storage_help_action">Speicherleitfaden</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Bald</string>
@@ -584,13 +574,11 @@
     <string name="migrationConfigScreen.removeDownloadsTitle">Downloads des aktuellen Eintrags nach der Migration löschen</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Erweiterter Suchmodus</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Zusätzliche Suchbegriffe (optional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Hilft dabei, mittels zusätzlicher Schlagwörter die Suchergebnisse einzugrenzen</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Einträge ohne Treffer verbergen</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Diese Optionen sind langsam und gefährlich und können zu Beschränkungen seitens der Quellen führen</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Teilt den Titel für eine breitere Suche in Schlagwörter auf</string>
     <string name="migrationListScreen.noMatchFoundText">Keine Alternativen gefunden</string>
     <string name="migrationListScreen.latestChapterLabel">Neueste: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Unbekannt</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Manuell suchen</string>
     <string name="migrationListScreen.skipActionLabel">Nicht migrieren</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Falls aktiviert, wird die am weitesten entfernte Übereinstimmung gewählt. Andernfalls wird die erste Übereinstimmung nach Quellpriorität ausgewählt.</string>
@@ -603,7 +591,6 @@
     <string name="pref_disallow_non_ascii_filenames">Nicht-ASCII-Dateinamen nicht zulassen</string>
     <string name="pref_download_concurrent_sources">Gleichzeitige Quellendownloads</string>
     <string name="pref_download_concurrent_pages">Gleichzeitige Seitendownloads</string>
-    <string name="pref_download_concurrent_pages_summary">Pro Quelle gleichzeitig heruntergeladene Seiten</string>
     <string name="action_webview_close_tab">Tab schließen</string>
     <string name="download_bookmarked">Mit Lesezeichen versehen</string>
     <string name="extensionStores">Erweiterungsdepots</string>
@@ -618,8 +605,6 @@
     <string name="pref_vertical_navigator_height">Höhe des vertikalen Navigators</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="downloading_with_progress">Wird heruntergeladen… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">Aktualisierungen in ausgeschlossen Kategorien werden nicht angezeigt, selbst wenn sie in eingeschlossenen Kategorien vorkommen.</string>
-    <string name="pref_filter_upcoming_categories_details">Titel in ausgeschlossen Kategorien werden nicht angezeigt, selbst wenn sie in eingeschlossenen Kategorien vorkommen.</string>
     <string name="pref_hardware_bitmap_threshold_summary">Reduziert stufenweise den Grenzwert, wenn der Leser nur ein leeres Bild lädt.\nAusgewählt: %s</string>
     <string name="pref_hardware_bitmap_threshold">Benutzerdefinierter Hardware-Bitmap-Grenzwert</string>
     <string name="pref_hardware_bitmap_threshold_default">Standard (%d)</string>

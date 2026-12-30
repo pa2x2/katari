@@ -91,7 +91,7 @@ internal fun MangaReaderTextLayer(
     }
     LaunchedEffect(areaResult) {
         if (areaResult == MangaReaderTextInteraction.AreaResult.NoText) {
-            messages.show(MR.strings.reader_text_area_empty)
+            messages.show(MR.strings.text_recognition_no_text)
         }
         if (areaResult != null) onConsumeAreaResult()
     }

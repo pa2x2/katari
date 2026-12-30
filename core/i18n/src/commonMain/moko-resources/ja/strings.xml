@@ -136,7 +136,6 @@
     <string name="cookies_cleared">Cookie を削除しました</string>
     <string name="clear_database_completed">エントリーを削除しました</string>
     <string name="unknown_error">不明なエラー</string>
-    <string name="updating_category">カテゴリーを更新中</string>
     <string name="action_global_search_hint">グローバル検索…</string>
     <string name="latest">最近の更新</string>
     <string name="browse">ブラウズ</string>
@@ -209,7 +208,6 @@
     <string name="label_sources">ソース</string>
     <string name="local_source">ローカルソース</string>
     <string name="tabs_header">タブ</string>
-    <string name="downloaded_only_summary">ライブラリにある項目はフィルターされます</string>
     <string name="label_downloaded_only">ダウンロード済みのみ</string>
     <string name="check_for_updates">更新を確認</string>
     <string name="licenses">オープン ソース ライセンス</string>
@@ -232,7 +230,6 @@
     <string name="filter_mode_multiply">乗算</string>
     <string name="pref_cutout_short">画面の切り抜きエリアにも内容を表示</string>
     <string name="ext_updates_pending">更新あり</string>
-    <string name="pref_library_update_refresh_metadata_summary">ライブラリを更新時、新しい表紙と情報を確認します</string>
     <string name="pref_library_update_refresh_metadata">メタデータを自動で更新</string>
     <string name="pref_category_display">画面</string>
     <string name="hide_notification_content">通知内容を非表示</string>
@@ -318,7 +315,6 @@
     <string name="nav_zone_prev">前へ</string>
     <string name="pref_show_navigation_mode_summary">ビューアが立ち上がるとしばらく表示します</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
-    <string name="pref_download_new_categories_details">除外対象カテゴリーに含まれる項目は、たとえそれらが対象カテゴリーにも含まれている場合でもダウンロードされません。</string>
     <string name="pref_category_auto_download">自動ダウンロード</string>
     <string name="exclude">下記を除外: %s</string>
     <string name="include">下記を含む: %s</string>
@@ -326,8 +322,6 @@
     <string name="information_empty_category_dialog">まだカテゴリーを登録していません。</string>
     <string name="source_unsupported">ソースはサポートされていません</string>
     <string name="unread">未読</string>
-    <string name="error_sharing_cover">表紙を共有できませんでした</string>
-    <string name="error_saving_cover">表紙を保存できませんでした</string>
     <string name="cover_saved">表紙を保存しました</string>
     <string name="manga_cover">表紙</string>
     <string name="clipboard_copy_error">クリップボードにコピーできませんでした</string>
@@ -338,7 +332,6 @@
     <string name="notification_incognito_text">シークレットモードを無効にする</string>
     <string name="rotation_type">画面向き</string>
     <string name="automatic_background">自動</string>
-    <string name="pref_create_folder_per_manga_summary">項目のタイトルに基づいてフォルダーを作成</string>
     <string name="pref_create_folder_per_manga">ページを別々のフォルダーに保存</string>
     <string name="pref_reader_actions">操作</string>
     <string name="pref_grayscale">グレースケール</string>
@@ -434,8 +427,6 @@
     <string name="crash_screen_title">おっと！</string>
     <string name="updates_last_update_info_just_now">ちょうど今</string>
     <string name="crash_screen_restart_application">アプリを再起動</string>
-    <string name="pref_reader_summary">ビューアモード、表示、ナビゲーション</string>
-    <string name="pref_backup_summary">手動・自動バックアップ、ストレージ領域</string>
     <string name="action_open_random_manga">おまかせ閲覧</string>
     <string name="download_notifier_cache_renewal">ダウンロード内容を検査しています</string>
     <string name="pref_invalidate_download_cache">ダウンロードのインデックスを再作成する</string>
@@ -505,7 +496,6 @@
     <string name="manga_interval_custom_amount">カスタム更新頻度：</string>
     <string name="onboarding_storage_help_action">ストレージ ガイド</string>
     <string name="manga_interval_expected_update_soon">間もなく</string>
-    <string name="onboarding_storage_help_info">古いバージョンからアップデートする場合で、どのオプションを選択すればよいか分からない場合は、ストレージ ガイドを参照してください。</string>
     <string name="theme_nord">Nord</string>
     <string name="pref_webtoon_disable_zoom_out">ズームアウトを無効にする</string>
     <string name="action_add_anyway">追加</string>
@@ -552,7 +542,6 @@
     <string name="pref_disallow_non_ascii_filenames">非 ASCII ファイル名を許可しない</string>
     <string name="pref_download_concurrent_sources">同時ソースダウンロード</string>
     <string name="pref_download_concurrent_pages">同時ページダウンロード</string>
-    <string name="pref_download_concurrent_pages_summary">ソースごとの同時ダウンロードページ数</string>
     <string name="action_webview_close_tab">タブを閉じる</string>
     <string name="migrationConfigScreen.availableHeader">利用可能</string>
     <string name="migrationConfigScreen.selectEnabledLabel">有効なソースを選択</string>
@@ -571,12 +560,10 @@
     <string name="migrationConfigScreen.selectedHeader">選択済み</string>
     <string name="migrationConfigScreen.selectNoneLabel">すべて選択解除</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">追加キーワード（任意）</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">キーワードを追加することで、検索結果を絞り込むのに役立ちます</string>
     <string name="migrationListScreenTitle">移行</string>
     <string name="migrationListScreenTitleWithProgress">移行（%1$d/%2$d）</string>
     <string name="migrationListScreen.noMatchFoundText">代替案は見つかりませんでした</string>
     <string name="migrationListScreen.latestChapterLabel">最新: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">不明</string>
     <string name="migrationListScreen.searchManuallyActionLabel">手動で検索</string>
     <string name="migrationListScreen.skipActionLabel">移行しない</string>
     <string name="migrationListScreen.migrateNowActionLabel">今すぐ移行</string>
@@ -594,8 +581,6 @@
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">拡張機能ストアのインデックス URL</string>
     <string name="downloading_with_progress">ダウンロード中… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">除外対象カテゴリーに含まれる更新情報は、たとえそれらが対象カテゴリーにも含まれている場合でも表示されません。</string>
-    <string name="pref_filter_upcoming_categories_details">除外対象カテゴリーに含まれるタイトルは、たとえそれらが対象カテゴリーにも含まれている場合でも表示されません。</string>
     <string name="app_migrating_title">アップデートを完了</string>
     <string name="app_migrating_summary">アップデート後の準備を行っています。数分かかる場合がありますので、アプリを開いたままにしておいてください。</string>
     <string name="pref_allowed_content_warnings">許可されているコンテンツ警告</string>

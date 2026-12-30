@@ -32,6 +32,7 @@ import app.katari.sourcemigration.review.SourceMigrationReviewMapping
 import app.katari.sourcemigration.review.SourceMigrationReviewMember
 import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -53,7 +54,9 @@ internal fun SourceMigrationDiscoveryMergedGroup(
     Column(modifier) {
         RowGroupHeader(
             text = group.title,
-            trailing = { Pill(text = stringResource(MR.strings.merge_members_count, group.memberCount)) },
+            trailing = {
+                Pill(text = pluralStringResource(MR.plurals.merge_target_titles, group.memberCount, group.memberCount))
+            },
             actions = { SourceMigrationGroupStatusPill(searching = searching, noMatchCount = noMatchCount) },
         )
         RowGroupNote(

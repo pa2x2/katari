@@ -134,7 +134,6 @@
     <string name="username">Användarnamn</string>
     <string name="password">Lösenord</string>
     <string name="unknown_error">Okänt fel</string>
-    <string name="updating_category">Uppdaterar kategori</string>
     <string name="local_source">Lokal källa</string>
     <string name="other_source">Andra</string>
     <string name="action_global_search_hint">Global sökning…</string>
@@ -251,11 +250,9 @@
     <string name="backup_in_progress">Säkerhetskopiering pågår redan</string>
     <string name="restore_duration">%1$02d minuter, %2$02d sekunder</string>
     <string name="label_downloaded_only">Endast nedladdat</string>
-    <string name="downloaded_only_summary">Filtrerar alla artiklar i ditt bibliotek</string>
     <string name="gray_background">Grå</string>
     <string name="pref_refresh_library_covers">Uppdatera bibliotekets omslag</string>
     <string name="label_data">Data</string>
-    <string name="pref_library_update_refresh_metadata_summary">Sök efter nytt omslag och detaljer när du uppdaterar biblioteket</string>
     <string name="pref_library_update_refresh_metadata">Uppdatera metadata automatiskt</string>
     <string name="action_migrate">Migrera</string>
     <string name="action_disable_all">Inaktivera alla</string>
@@ -321,13 +318,11 @@
     <string name="exclude">Uteslut: %s</string>
     <string name="include">Inkludera: %s</string>
     <string name="none">Ingen</string>
-    <string name="pref_download_new_categories_details">Artiklar i uteslutna kategorier laddas inte ner även om de också ingår i inkluderade kategorier.</string>
     <string name="pref_category_auto_download">Ladda ned automatiskt</string>
     <string name="clipboard_copy_error">Kunde inte kopiera till urklipp</string>
     <string name="rotation_landscape">Liggande</string>
     <string name="rotation_portrait">Porträtt</string>
     <string name="rotation_type">Rotation</string>
-    <string name="pref_create_folder_per_manga_summary">Skapar mappar enligt artiklarnas titel</string>
     <string name="pref_create_folder_per_manga">Spara sidor i separata mappar</string>
     <string name="pref_reader_actions">Åtgärder</string>
     <string name="pref_grayscale">Gråskala</string>
@@ -343,8 +338,6 @@
     <string name="restrictions">Begränsningar: %s</string>
     <string name="off">Av</string>
     <string name="on">På</string>
-    <string name="error_sharing_cover">Fel vid delning av omslag</string>
-    <string name="error_saving_cover">Det gick inte att spara omslaget</string>
     <string name="cover_saved">Omslaget har sparats</string>
     <string name="manga_cover">Omslag</string>
     <string name="information_empty_category_dialog">Du har inga kategorier ännu.</string>
@@ -427,12 +420,10 @@
     <string name="popular">Populära</string>
     <string name="download_ahead">Ladda ner i förväg</string>
     <string name="theme_tidalwave">Tidvattenvåg</string>
-    <string name="pref_reader_summary">Läsläge, skärmvisning, navigering</string>
     <string name="error_user_agent_string_invalid">Ogiltig sträng för användaragent</string>
     <string name="unknown_title">Okänd titel</string>
     <string name="updates_last_update_info_just_now">Just nu</string>
     <string name="action_search_hint">Sök…</string>
-    <string name="pref_backup_summary">Manuell och automatisk säkerhetskopiering, lagringsutrymme</string>
     <string name="invalid_location">Ogiltig plats: %s</string>
     <string name="crash_screen_restart_application">Starta om applikationen</string>
     <string name="crash_screen_title">Hoppsan!</string>
@@ -502,7 +493,6 @@
     <string name="onboarding_permission_install_apps_description">För att installera källtillägg.</string>
     <string name="onboarding_permission_notifications_description">Få aviseringar om biblioteksuppdateringar och mer.</string>
     <string name="onboarding_permission_action_grant">Bevilja</string>
-    <string name="onboarding_storage_help_info">Osäker på vad du ska välja då du uppdaterar från en äldre version? Se lagerhanteringsguiden för mer information.</string>
     <string name="onboarding_storage_help_action">Lagerhanteringsguide</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Snart</string>
@@ -551,7 +541,6 @@
     <string name="storage_failed_to_create_directory">Misslyckades med att skapa katalog: %s</string>
     <string name="pref_download_concurrent_sources">Jämlöpande källnedladdningar</string>
     <string name="pref_download_concurrent_pages">Jämlöpande sidonedladdningar</string>
-    <string name="pref_download_concurrent_pages_summary">Sidor nedladdade samtidigt per källa</string>
     <string name="clear_database_text">Du är på väg med att ta bort rader från databasen</string>
     <string name="possible_duplicates_title">Möjliga dubbletter</string>
     <string name="download_bookmarked">Bokmärkt</string>
@@ -565,7 +554,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Data att migrera</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Radera nedladdningar av aktuell artikel efter migrering</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Ytterligare nyckelord (valfri)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Hjälper till att begränsa sökresultaten genom att lägga till ytterligare nyckelord</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Göm artiklar som inte matchar</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Dessa alternativ är långsamma och farliga och kan leda till inskränkningar från källor</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Avancerat sökläge</string>
@@ -575,7 +563,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrering (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Inga alternativ fanns</string>
     <string name="migrationListScreen.latestChapterLabel">Senaste: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Okänd</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Manuell sökning</string>
     <string name="migrationListScreen.skipActionLabel">Migrera inte</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrera nu</string>

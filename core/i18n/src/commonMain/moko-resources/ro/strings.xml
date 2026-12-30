@@ -134,7 +134,6 @@
     <string name="username">Nume de utilizator</string>
     <string name="password">Parolă</string>
     <string name="unknown_error">Eroare necunoscută</string>
-    <string name="updating_category">Categorie in curs de actualizare</string>
     <string name="local_source">Sursă locală</string>
     <string name="other_source">Altele</string>
     <string name="action_global_search_hint">Căutare globală…</string>
@@ -251,10 +250,8 @@
     <string name="last_used_source">Data ultimei utilizări</string>
     <string name="check_for_updates">Verifică pentru actualizări</string>
     <string name="restore_duration">%1$02d minute, %2$02d secunde</string>
-    <string name="downloaded_only_summary">Filtrează toate intrările din bibliotecă</string>
     <string name="gray_background">Gri</string>
     <string name="pref_refresh_library_covers">Reîmprospătarea coperților bibliotecii</string>
-    <string name="pref_library_update_refresh_metadata_summary">Verifica dacă exista copertă și detalii noi când biblioteca este actualizată</string>
     <string name="pref_library_update_refresh_metadata">Actualizează metadata-ul automat</string>
     <string name="action_display_comfortable_grid">Grilă confortabilă</string>
     <string name="action_migrate">Migrează</string>
@@ -315,7 +312,6 @@
     <string name="edge_nav">Margine</string>
     <string name="kindlish_nav">Similar unui Kindle</string>
     <string name="l_nav">În formă de L</string>
-    <string name="pref_download_new_categories_details">Nu vor fi descărcate înscrierile din categoriile excluse, chiar dacă acestea se află și în categoriile incluse.</string>
     <string name="pref_category_auto_download">Descărcare automată</string>
     <string name="nav_zone_right">Dreapta</string>
     <string name="nav_zone_left">Stânga</string>
@@ -324,8 +320,6 @@
     <string name="right_and_left_nav">Dreapta și stânga</string>
     <string name="pref_dual_page_invert_summary">Dacă amplasarea divizării duble a paginii nu corespunde cu direcția de citire</string>
     <string name="clipboard_copy_error">Nu s-a reușit copierea în clipboard</string>
-    <string name="error_sharing_cover">Eroare la distribuirea copertei</string>
-    <string name="error_saving_cover">Eroare la salvarea copertei</string>
     <string name="cover_saved">Copertă salvată</string>
     <string name="chapter_not_found">Capitolul nu a fost găsit</string>
     <string name="unread">Necitit</string>
@@ -391,7 +385,6 @@
     <string name="extension_api_error">Nu s-a putut obține lista de extensii</string>
     <string name="ext_install_service_notif">Se instalează extensia…</string>
     <string name="ext_installer_pref">Program de instalare</string>
-    <string name="pref_create_folder_per_manga_summary">Creează dosare în funcție de titlul intrărilor</string>
     <string name="automatic_background">Automat</string>
     <string name="on">Pornit</string>
     <string name="are_you_sure">Ești sigur?</string>
@@ -430,8 +423,6 @@
     <string name="updates_last_update_info_just_now">Chiar acum</string>
     <string name="pref_verbose_logging">Consemnare verbală</string>
     <string name="appwidget_unavailable_locked">Widgetul nu este disponibil atunci când este activată blocarea aplicației</string>
-    <string name="pref_reader_summary">Modul de citire, afișare, navigare</string>
-    <string name="pref_backup_summary">Copii de rezervă manuale și automate</string>
     <string name="pref_user_agent_string">Șirul implicit de agent al utilizatorului</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="crash_screen_restart_application">Reporniți aplicația</string>
@@ -492,7 +483,6 @@
     <string name="action_next">Următorul</string>
     <string name="onboarding_action_skip">Omite</string>
     <string name="onboarding_storage_action_select">Selectează un folder</string>
-    <string name="onboarding_storage_help_info">Actualizați de la o versiune mai veche și nu sunteți sigur ce să selectați? Pentru mai multe informații, consultați ghidul de stocare.</string>
     <string name="onboarding_storage_help_action">Ghid de stocare</string>
     <string name="onboarding_permission_install_apps">Permisiunea de a instala aplicații</string>
     <string name="onboarding_permission_install_apps_description">Pentru a instala extensii sursă.</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Date de migrat</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Ștergeți descărcările intrării curente după migrare</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Cuvinte cheie suplimentare (opțional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Ajutați la restrângerea rezultatelor căutării prin adăugarea de cuvinte cheie suplimentare</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Ascundeți intrările fără potrivire</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Aceste opțiuni sunt lente și periculoase și pot duce la restricții din partea surselor</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Mod de căutare avansată</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrare (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Nu a fost găsită nici o alternativă</string>
     <string name="migrationListScreen.latestChapterLabel">Cel mai recent: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Necunoscut</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Căutare manuală</string>
     <string name="migrationListScreen.skipActionLabel">Nu migrați</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrați acum</string>
@@ -578,7 +566,6 @@
     <string name="action_stop">Opriți</string>
     <string name="pref_disallow_non_ascii_filenames">Nu permiteți nume de fișiere non-ASCII</string>
     <string name="action_webview_close_tab">Inchide tab-ul</string>
-    <string name="pref_download_concurrent_pages_summary">Pagini descarcate simultan pe sursa</string>
     <string name="download_bookmarked">Adaugat la preferate</string>
     <string name="pref_hardware_bitmap_threshold_default">Implicit (%d)</string>
     <string name="pref_hardware_bitmap_threshold">Prag bitmap hardware personalizat</string>

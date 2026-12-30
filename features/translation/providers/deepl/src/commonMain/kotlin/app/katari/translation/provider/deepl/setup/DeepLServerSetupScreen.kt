@@ -13,7 +13,6 @@ import org.jetbrains.compose.resources.painterResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.deepl_server_api_key
 import tachiyomi.i18n.deepl_server_kind
-import tachiyomi.i18n.deepl_server_setup_description
 import tachiyomi.i18n.deepl_server_setup_title
 import tachiyomi.i18n.deepl_server_suggestion_free
 import tachiyomi.i18n.deepl_server_suggestion_pro
@@ -30,7 +29,6 @@ class DeepLServerSetupScreen : ProviderSetupScreen() {
             coordinator = model.coordinator,
             texts = ServerSetupTexts(
                 title = stringResource(MR.strings.deepl_server_setup_title),
-                description = stringResource(MR.strings.deepl_server_setup_description),
                 apiKeyLabel = stringResource(MR.strings.deepl_server_api_key),
                 failure = { it.status(stringResource(MR.strings.deepl_server_kind)) },
             ),

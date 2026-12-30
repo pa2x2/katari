@@ -119,7 +119,6 @@
     <string name="username">Nama pengguna</string>
     <string name="password">Kata laluan</string>
     <string name="unknown_error">Ralat tidak diketahui</string>
-    <string name="updating_category">mengemaskinikan kategori</string>
     <string name="local_source">Sumber lokal</string>
     <string name="other_source">Lain</string>
     <string name="action_global_search_hint">Carian keseluruhan…</string>
@@ -251,11 +250,9 @@
     <string name="check_for_updates">Semak untuk kemas kini</string>
     <string name="local_source_help_guide">Panduan penggunaan sumber lokal</string>
     <string name="restore_duration">%1$02d minit, %2$02d saat</string>
-    <string name="downloaded_only_summary">Tapis semua entri di dalam pustaka anda</string>
     <string name="gray_background">Kelabu</string>
     <string name="pref_refresh_library_covers">Segar semula muka hadapan pustaka</string>
     <string name="label_data">Data</string>
-    <string name="pref_library_update_refresh_metadata_summary">Semak muka hadapan dan butiran baharu semasa mengemaskini pustaka</string>
     <string name="pref_library_update_refresh_metadata">Segar semula metadata secara automatik</string>
     <string name="action_migrate">Pindah sumber</string>
     <string name="action_display_comfortable_grid">Grid selesa</string>
@@ -321,13 +318,11 @@
     <string name="exclude">Kecuali: %s</string>
     <string name="include">Hanya: %s</string>
     <string name="none">Tiada</string>
-    <string name="pref_download_new_categories_details">Entri di dalam kategori yang dikecualikan tidak akan dimuat turun walaupun ianya ada di dalam kategori yang disertakan.</string>
     <string name="pref_category_auto_download">Muat turun automatik</string>
     <string name="clipboard_copy_error">Gagal menyalin ke papan keratan</string>
     <string name="rotation_landscape">Landskap</string>
     <string name="rotation_portrait">Potret</string>
     <string name="pref_reader_actions">Tindakan</string>
-    <string name="pref_create_folder_per_manga_summary">Mencipta folder mengikut tajuk entri</string>
     <string name="pref_create_folder_per_manga">Simpan muka surat ke folder berasingan</string>
     <string name="rotation_type">Jenis putaran skrin</string>
     <string name="pref_grayscale">Skala kelabu</string>
@@ -343,8 +338,6 @@
     <string name="restrictions">Sekatan: %s</string>
     <string name="off">Mati</string>
     <string name="on">Hidup</string>
-    <string name="error_sharing_cover">Ralat berkongsi muka hadapan</string>
-    <string name="error_saving_cover">Ralat menyimpan muka hadapan</string>
     <string name="cover_saved">Muka hadapan disimpan</string>
     <string name="manga_cover">Muka hadapan</string>
     <string name="information_empty_category_dialog">Anda belum mempunyai kategori.</string>
@@ -428,8 +421,6 @@
     <string name="updates_last_update_info">Terakhir pustaka dikemas kini: %s</string>
     <string name="popular">Popular</string>
     <string name="action_search_hint">Cari…</string>
-    <string name="pref_reader_summary">Mod membaca, paparan, navigasi</string>
-    <string name="pref_backup_summary">Sandaran manual &amp; automatik, ruang storan</string>
     <string name="crash_screen_title">Aduhai!</string>
     <string name="crash_screen_restart_application">Mulakan semula aplikasi</string>
     <string name="unknown_title">Tajuk tidak diketahui</string>
@@ -490,7 +481,6 @@
     <string name="action_create">Buat</string>
     <string name="manga_interval_custom_amount">Kekerapan kemas kini tersuai:</string>
     <string name="no_scanlators_found">Tiada scanlator dijumpai</string>
-    <string name="onboarding_storage_help_info">Mengemaskini daripada versi lama dan tidak pasti pilihan yang patut diambil? Rujuk pada panduan storan untuk maklumat lanjut.</string>
     <string name="onboarding_permission_notifications">Kebenaran pemberitahuan</string>
     <string name="no_location_set">Tiada lokasi storan ditetapkan</string>
     <string name="relative_time_span_never">Tidak pernah</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Data untuk berhijrah</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Padamkan muat turun entri semasa selepas penghijrahan</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Kata kunci tambahan (pilihan)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Membantu menyempitkan hasil carian dengan menambahkan kata kunci tambahan</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Sembunyikan penyertaan tanpa perlawanan</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Pilihan ini lambat dan berbahaya dan boleh menyebabkan sekatan dari sumber</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Mod carian lanjutan</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">Penghijrahan (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Tiada alternatif yang dijumpai</string>
     <string name="migrationListScreen.latestChapterLabel">Terkini: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Tidak diketahui</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Cari secara manual</string>
     <string name="migrationListScreen.skipActionLabel">Jangan hijrah</string>
     <string name="migrationListScreen.migrateNowActionLabel">Hijrah sekarang</string>
@@ -579,7 +567,6 @@
     <string name="pref_disallow_non_ascii_filenames">Tidak benarkan nama fail bukan ASCII</string>
     <string name="pref_download_concurrent_sources">Muat turun sumber serentak</string>
     <string name="pref_download_concurrent_pages">Muat turun halaman serentak</string>
-    <string name="pref_download_concurrent_pages_summary">Halaman dimuat turun serentak per sumber</string>
     <string name="action_webview_close_tab">Tab Tutup</string>
     <string name="downloading_with_progress">Memuat turun... (%d%%)</string>
     <string name="extensionStores">Gudang sambungan</string>
@@ -594,8 +581,6 @@
     <string name="pref_webtoon_vertical_navigator_on_left">Letak pengemudi menegak pada sebelah kiri</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="download_bookmarked">Ditanda</string>
-    <string name="pref_filter_update_categories_details">Kemas kini dalam kategori yang dikecualikan tidak akan ditunjuk walaupun ia ada dalam kategori yang disertakan.</string>
-    <string name="pref_filter_upcoming_categories_details">Tajuk dalam kategori yang dikecualikan tidak akan ditunjuk, walaupun ia juga terdapat dalam kategori yang disertakan.</string>
     <string name="pref_hardware_bitmap_threshold">Ambang bitmap perkakasan tersuai</string>
     <string name="pref_hardware_bitmap_threshold_default">Lalai (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Sekiranya pembaca memuatkan imej kosong kurangkan ambang secara bertokok.\nDipilih: %s</string>

@@ -56,15 +56,9 @@ internal fun SourceMigrationDiscoveryProgress(
                         text = stringResource(MR.strings.sourceMigration_discoveryPaused),
                         tone = StatusTone.ActionRequired,
                     )
-                } else {
+                } else if (waitingForNetwork) {
                     StatusPill(
-                        text = stringResource(
-                            if (waitingForNetwork) {
-                                MR.strings.waiting_for_network
-                            } else {
-                                MR.strings.sourceMigrationReview_running
-                            },
-                        ),
+                        text = stringResource(MR.strings.waiting_for_network),
                         tone = StatusTone.Checking,
                     )
                 }

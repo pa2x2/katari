@@ -26,8 +26,6 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
-import app.katari.translation.ui.presentation.language.TranslationDirectionText
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -37,17 +35,13 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 data class TranslationLanguageDefaultOption(
     val label: String,
-    val supporting: String,
     val selected: Boolean,
+    val supporting: String? = null,
 )
 
-/**
- * Languages listed after the selectable ones, disabled, because [engineName] cannot translate into them from
- * [source].
- */
+/** Languages listed after the selectable ones, disabled, because the engine can't translate into them from [source]. */
 data class TranslationUnpairableLanguages(
     val source: LanguageTag,
-    val engineName: String,
     val options: List<LanguageName>,
 )
 
@@ -122,12 +116,7 @@ fun TranslationLanguagePickerList(
                 rowGroupItems(filteredUnpairable, key = { "unpairable:${it.tag.value}" }) { option ->
                     LanguageRow(
                         label = option.name,
-                        supporting = stringResource(
-                            MR.strings.translation_language_unpairable_reason,
-                            unpairable.engineName,
-                            unpairable.source.displayName(),
-                            option.name,
-                        ),
+                        supporting = option.nativeNameAndTag(),
                         selected = false,
                         enabled = false,
                         onClick = {},
@@ -143,11 +132,10 @@ fun TranslationLanguagePickerList(
     }
 }
 
-// The supporting line goes below rather than as the row's subtitle so its direction arrows are drawn as icons.
 @Composable
 private fun LanguageRow(
     label: String,
-    supporting: String,
+    supporting: String?,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -156,7 +144,7 @@ private fun LanguageRow(
         title = label,
         selected = selected,
         onClick = onClick,
+        subtitle = supporting,
         enabled = enabled,
-        below = { TranslationDirectionText(supporting, role = TextRole.Supporting) },
     )
 }

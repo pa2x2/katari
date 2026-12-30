@@ -158,15 +158,12 @@ private fun <M> stateLines(
         stringResource(MR.strings.anime_intro_times_no_series),
         stringResource(MR.strings.anime_intro_times_searched_for, result.title),
     )
-    IntroTimesResult.TurnedOff -> listOf(
-        stringResource(MR.strings.anime_intro_times_turned_off),
-        stringResource(MR.strings.anime_intro_times_turned_off_summary),
-    )
+    IntroTimesResult.TurnedOff -> listOf(stringResource(MR.strings.anime_intro_times_turned_off))
     is IntroTimesResult.Failed -> listOf(
         stringResource(MR.strings.anime_intro_times_unreachable),
         when {
             result.failure.reached -> stringResource(
-                MR.strings.anime_intro_times_service_failing,
+                MR.strings.online_service_failing,
                 result.failure.service,
             )
             else -> stringResource(MR.strings.check_connection_and_retry)
@@ -211,5 +208,10 @@ private fun matchLine(matched: String, asked: IntroTimesAsked?): String {
 @Composable
 private fun matchedTo(title: String, year: Int?): String =
     // A title that tells remakes apart by the year, as in "Fairy Tail (2018)", says it already.
-    year?.takeIf { it.toString() !in title }?.let { stringResource(MR.strings.anime_intro_times_matched, title, it) }
-        ?: stringResource(MR.strings.anime_intro_times_matched_no_year, title)
+    stringResource(
+        MR.strings.anime_intro_times_matched,
+        year?.toString()
+            ?.takeIf { it !in title }
+            ?.let { stringResource(MR.strings.name_with_note, title, it) }
+            ?: title,
+    )

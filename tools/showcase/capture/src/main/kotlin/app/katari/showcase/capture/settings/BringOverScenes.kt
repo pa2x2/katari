@@ -51,7 +51,7 @@ class BringOverScenes {
         // The profile in use is the one picked first; the row opens the choice.
         tap(By.text("Personal"))
         tap(byText(MR.strings.restore_into_new_profile))
-        find(byText(MR.strings.restore_into_new_profile_named, "Mihon"))
+        find(byText(MR.strings.restore_into_named, "Mihon"))
         capture("bring-over-restore")
     }
 

@@ -204,6 +204,7 @@ private fun ConversionReport.Note.shown(): String = stringResource(text, *args.t
 @Composable
 internal fun ConversionReport.Name.label(): String = when (this) {
     is ConversionReport.Name.Text -> text
+    is ConversionReport.Name.UnknownSetting -> key
     is ConversionReport.Name.Setting -> katariSettingNames[key]?.let { stringResource(it.title) } ?: key
     is ConversionReport.Name.Part -> stringResource(label, *args.toTypedArray())
     is ConversionReport.Name.Source -> text ?: stringResource(MR.strings.backup_source_unnamed)
@@ -241,7 +242,11 @@ private fun ConversionReport.Name.place(): String? = when (this) {
     is ConversionReport.Name.Setting -> katariSettingNames[key]?.place?.map { stringResource(it) }
     // An unnamed source by its number, so two of them can be told apart (D114)
     is ConversionReport.Name.Source -> listOf(identity.externalId.toString()).takeIf { text == null }
-    is ConversionReport.Name.Text, is ConversionReport.Name.Part, is ConversionReport.Name.NewerPart -> null
+    is ConversionReport.Name.Text,
+    is ConversionReport.Name.UnknownSetting,
+    is ConversionReport.Name.Part,
+    is ConversionReport.Name.NewerPart,
+    -> null
 }?.takeIf { it.isNotEmpty() }?.joinToString(" › ")
 
 private val Kind.title: StringResource

@@ -124,7 +124,7 @@ internal class AnimeDownloader(
         }
 
         if (selectedDubKey != null && playbackData.selection.dubKey != selectedDubKey) {
-            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.DUB_NOT_AVAILABLE)
+            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE)
         }
 
         val streams = playableCandidates(source, playbackData.streams)
@@ -150,7 +150,7 @@ internal class AnimeDownloader(
             return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it)
         }
         if (stream.type !in DOWNLOADABLE_STREAM_TYPES) {
-            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.UNSUPPORTED_STREAM)
+            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.NOT_DOWNLOADABLE)
         }
 
         val subtitleCandidates = stream.subtitles.filter { it.request.url.isNotBlank() }
@@ -161,7 +161,7 @@ internal class AnimeDownloader(
             )
             OFF_SUBTITLE_KEY -> null
             else -> savedSubtitle(selectedKey, subtitleCandidates)
-                ?: return AnimeDownloadFailure(AnimeDownloadFailure.Reason.SUBTITLE_NOT_AVAILABLE)
+                ?: return AnimeDownloadFailure(AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE)
         }.let(::listOfNotNull)
         val audioTrack = selectDownloadAudioTrack(stream.audioTracks, download.preferences.audioKey)
 
@@ -208,9 +208,10 @@ internal class AnimeDownloader(
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Failed to download ${download.anime.title} - ${download.episode.name}" }
             return AnimeDownloadFailure(
-                reason = when {
-                    e is UndownloadableStreamException -> e.failureReason
-                    e is UnsupportedOperationException -> AnimeDownloadFailure.Reason.UNSUPPORTED_STREAM
+                reason = when (e) {
+                    is UndownloadableStreamException,
+                    is UnsupportedOperationException,
+                    -> AnimeDownloadFailure.Reason.NOT_DOWNLOADABLE
                     else -> AnimeDownloadFailure.Reason.RAISED
                 },
                 error = e,
@@ -337,12 +338,6 @@ internal class AnimeDownloader(
             setOf(VideoStreamType.PROGRESSIVE, VideoStreamType.HLS, VideoStreamType.DASH)
     }
 }
-
-private val UndownloadableStreamException.failureReason: AnimeDownloadFailure.Reason
-    get() = when (reason) {
-        UndownloadableStreamException.Reason.LIVE -> AnimeDownloadFailure.Reason.LIVE_STREAM
-        UndownloadableStreamException.Reason.COPY_PROTECTED -> AnimeDownloadFailure.Reason.COPY_PROTECTED
-    }
 
 /**
  * The external audio track a download keeps: the one picked in the download options, else the one the source marks

@@ -46,6 +46,7 @@ import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
+import app.katari.tts.ui.playback.message
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
@@ -233,7 +234,7 @@ internal class BookDocumentReaderController(
     fun start() {
         watchProgressOffers()
         if (startupRequest.entryId < 0L || startupRequest.chapterId < 0L) {
-            showError(host.context.stringResource(MR.strings.book_reader_invalid_request))
+            showError(host.context.stringResource(MR.strings.book_document_chapter_unavailable))
         } else {
             startOpen()
         }
@@ -558,10 +559,10 @@ internal class BookDocumentReaderController(
         bookWriting.value = session.preparedPublication.publication.writingMode
         val readingOrder = dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id)
         val window = readingOrder.window(session.chapter.id)
-            ?: return showError(host.context.stringResource(MR.strings.book_document_chapter_missing))
+            ?: return showError(host.context.stringResource(MR.strings.book_document_chapter_unavailable))
         val sections = session.toDocumentSections(retainedSessions.locator(session.chapter.id))
             ?: return showError(
-                host.context.stringResource(MR.strings.book_document_incompatible),
+                host.context.stringResource(MR.strings.book_document_chapter_unavailable),
                 reason = BookFailureReason.FORMAT_UNSUPPORTED,
             )
         ensureSelectionCoordinator(session)
@@ -659,18 +660,8 @@ internal class BookDocumentReaderController(
     }
 
     private fun showSpeechFailure(failure: ShortFormSpeechFailure) {
-        val message = when (failure) {
-            ShortFormSpeechFailure.LanguageUnavailable ->
-                MR.strings.book_reader_selection_speech_language_unavailable
-            ShortFormSpeechFailure.ConfigurationRequired ->
-                MR.strings.reader_text_speech_configuration_required
-            is ShortFormSpeechFailure.Unavailable ->
-                MR.strings.book_reader_selection_speech_unavailable
-            is ShortFormSpeechFailure.PlaybackFailed ->
-                MR.strings.reader_text_speech_failed
-        }
         val explanation = failure.explanation
-        host.showMessage(explanation ?: host.context.stringResource(message), explanation != null)
+        host.showMessage(explanation ?: host.context.stringResource(failure.message), explanation != null)
     }
 
     private fun updateSystemBars() {

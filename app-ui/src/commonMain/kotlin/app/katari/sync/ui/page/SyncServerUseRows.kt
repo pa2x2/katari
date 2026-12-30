@@ -56,9 +56,7 @@ internal fun serverUseGroup(use: ServerUse, actions: SyncPageActions): Preferenc
                     title = syncTitle,
                     checked = use.syncs,
                     onCheckedChange = actions.setSyncing,
-                    subtitle = stringResource(
-                        if (use.syncs) MR.strings.sync_use_sync_on else MR.strings.sync_use_sync_off,
-                    ),
+                    subtitle = if (use.syncs) null else stringResource(MR.strings.sync_use_sync_off),
                     icon = MaterialSymbols.Rounded.Sync,
                     enabled = !use.changing,
                 )

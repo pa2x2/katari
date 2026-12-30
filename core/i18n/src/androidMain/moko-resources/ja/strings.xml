@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">ダブルタップでズーム</string>
     <string name="pref_double_tap_anim_speed">ダブルタップアニメーション速度</string>
     <string name="pref_dump_crash_logs">クラッシュログを共有</string>
-    <string name="pref_security_summary">アプリロック、セキュア画面</string>
     <string name="pref_viewer_nav">タップ可能なゾーン</string>
     <string name="pref_read_with_tapping_inverted">タップでのページめくりを反転</string>
     <string name="pref_show_navigation_mode">タップ可能なゾーンを表示</string>

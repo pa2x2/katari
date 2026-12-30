@@ -117,7 +117,6 @@
     <string name="username">Nama pengguna</string>
     <string name="password">Kata sandi</string>
     <string name="unknown_error">Kesalahan tidak diketahui</string>
-    <string name="updating_category">Memperbarui kategori</string>
     <string name="local_source">Sumber lokal</string>
     <string name="ongoing">Berlanjut</string>
     <string name="unknown">Tak diketahui</string>
@@ -244,7 +243,6 @@
     <string name="vertical_plus_viewer">Strip panjang dengan celah</string>
     <string name="local_source_help_guide">Petunjuk sumber lokal</string>
     <string name="last_used_source">Terakhir digunakan</string>
-    <string name="downloaded_only_summary">Saring semua entri di pustaka Anda</string>
     <string name="check_for_updates">Periksa pembaruan</string>
     <string name="restoring_backup_canceled">Pemulihan dibatalkan</string>
     <string name="restore_in_progress">Pemulihan masih dalam proses</string>
@@ -252,7 +250,6 @@
     <string name="restore_duration">%1$02d menit, %2$02d detik</string>
     <string name="gray_background">Abu-abu</string>
     <string name="pref_refresh_library_covers">Muat ulang sampul pustaka</string>
-    <string name="pref_library_update_refresh_metadata_summary">Periksa sampul dan detail baru saat memperbarui pustaka</string>
     <string name="pref_library_update_refresh_metadata">Segarkan metadata secara otomatis</string>
     <string name="action_migrate">Pindah</string>
     <string name="label_data">Data</string>
@@ -314,7 +311,6 @@
     <string name="nav_zone_prev">Sebelum</string>
     <string name="automatic_background">Otomatis</string>
     <string name="pref_create_folder_per_manga">Menyimpan halaman ke dalam folder terpisah</string>
-    <string name="pref_create_folder_per_manga_summary">Membuat folder menurut judul entri</string>
     <string name="exclude">Kecuali: %s</string>
     <string name="include">Termasuk: %s</string>
     <string name="pref_dual_page_split">Membagi halaman lebar</string>
@@ -328,7 +324,6 @@
     <string name="unread">Belum dibaca</string>
     <string name="rotation_landscape">Layar mendatar</string>
     <string name="rotation_portrait">Layar Tegak</string>
-    <string name="pref_download_new_categories_details">Entri dalam kategori yang dikecualikan tidak akan diunduh meskipun mereka juga termasuk dalam kategori yang disertakan.</string>
     <string name="rotation_type">Rotasi</string>
     <string name="pref_grayscale">Skala abu-abu</string>
     <string name="date">Tanggal</string>
@@ -339,8 +334,6 @@
     <string name="pref_dual_page_invert">Balikkan penempatan halaman pemisah</string>
     <string name="pref_show_navigation_mode_summary">Tunjukkan secara singkat saat pembaca dibuka</string>
     <string name="restrictions">Batasan: %s</string>
-    <string name="error_sharing_cover">Gagal berbagi sampul</string>
-    <string name="error_saving_cover">Gagal menyimpan sampul</string>
     <string name="cover_saved">Sampul disimpan</string>
     <string name="manga_cover">Sampul</string>
     <string name="off">Matikan</string>
@@ -428,8 +421,6 @@
     <string name="are_you_sure">Apa kamu yakin?</string>
     <string name="popular">Populer</string>
     <string name="action_search_hint">Cari…</string>
-    <string name="pref_reader_summary">Mode membaca, tampilan, navigasi</string>
-    <string name="pref_backup_summary">Pencadangan manual &amp; otomatis, ruang penyimpanan</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="crash_screen_restart_application">Mulai ulang aplikasi</string>
     <string name="invalid_location">Lokasi tidak valid: %s</string>
@@ -503,7 +494,6 @@
     <string name="onboarding_storage_folder_info">Pilih direktori untuk menyimpan konten dari %1$s, termasuk unduhan chapter, data backup, dan lainnya. \n \nSebaiknya menggunakan direktori terpisah.</string>
     <string name="onboarding_storage_selected_folder">Direktori yang dipilih: %s</string>
     <string name="onboarding_storage_help_action">Panduan penyimpanan</string>
-    <string name="onboarding_storage_help_info">Memperbarui dari versi lama dan tak yakin harus pilih mana? lihat panduan penyimpanan untuk informasi lebih lanjut.</string>
     <string name="manga_interval_custom_amount">Frekuensi pembaruan khusus:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Segera</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Data yang akan dipindahkan</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Hapus unduhan entri saat ini setelah migrasi</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Kata kunci tambahan (opsional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Membantu mempersempit hasil pencarian dengan menambahkan kata kunci tambahan</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Sembunyikan entri yang tidak cocok</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Opsi-opsi ini lambat dan berbahaya, dan dapat menyebabkan pembatasan dari sumber-sumber</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Mode pencarian lanjutan</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrasi (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Alternatif tidak ditemukan</string>
     <string name="migrationListScreen.latestChapterLabel">Terbaru: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Tidak Diketahui</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Cari secara manual</string>
     <string name="migrationListScreen.skipActionLabel">Jangan migrasi</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrasi sekarang</string>
@@ -579,7 +567,6 @@
     <string name="pref_disallow_non_ascii_filenames">Jangan izinkan nama file non-ASCII</string>
     <string name="pref_download_concurrent_sources">Ambil berkas sumber secara bersamaan</string>
     <string name="pref_download_concurrent_pages">Ambil berkas halaman secara bersamaan</string>
-    <string name="pref_download_concurrent_pages_summary">Halaman yang diunduh secara bersamaan per sumber</string>
     <string name="action_webview_close_tab">Tutup tab</string>
     <string name="extensionStores">Tempat ekstensi</string>
     <string name="action.addExtensionStore">Tambah toko ekstensi</string>
@@ -613,8 +600,6 @@
     <string name="pref_vertical_navigator">Gunakan navigator bab vertikal di</string>
     <string name="pref_vertical_navigator_height">Tinggi navigator vertikal</string>
     <string name="ext_content_warning_nsfw">18+</string>
-    <string name="pref_filter_update_categories_details">Pembaruan dalam kategori yang dikecualikan tidak akan ditampilkan, meskipun pembaruan tersebut juga termasuk dalam kategori mana pun yang disertakan.</string>
-    <string name="pref_filter_upcoming_categories_details">Judul-judul dalam kategori yang dikecualikan tidak ditampilkan, meskipun judul-judul tersebut juga termasuk dalam salah satu kategori yang disertakan.</string>
     <string name="information_webview_crashed">WebView berhenti berfungsi dan halaman tersebut ditutup</string>
     <string name="pref_hardware_bitmap_threshold">Batas bitmap perangkat keras kustom</string>
     <string name="pref_hardware_bitmap_threshold_summary">Jika pembaca memuat gambar kosong, kurangi threshold secara bertahap.\nPilih: %s</string>

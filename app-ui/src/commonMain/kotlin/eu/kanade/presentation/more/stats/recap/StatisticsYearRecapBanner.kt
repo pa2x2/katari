@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.stats.recap
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
@@ -22,13 +21,11 @@ internal fun StatisticsYearRecapBanner(title: String, onOpen: () -> Unit, modifi
         modifier = modifier,
     ) {
         Pon(PonFace.Delighted)
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(MR.strings.statistics_recap_banner_title, title),
-                role = TextRole.SectionTitle,
-            )
-            Text(text = stringResource(MR.strings.statistics_recap_banner_text), role = TextRole.Supporting)
-        }
+        Text(
+            text = stringResource(MR.strings.statistics_recap_banner_title, title),
+            modifier = Modifier.weight(1f),
+            role = TextRole.SectionTitle,
+        )
         Button(label = stringResource(MR.strings.action_open), onClick = onOpen)
     }
 }

@@ -264,7 +264,6 @@
     <string name="label_merged_entry">Merged entry</string>
     <string name="label_new">New</string>
 
-    <string name="merge_members_count">%d members</string>
     <string name="merge_kind_title">Titles in this merge</string>
     <string name="merge_kind_versions">Versions of one story</string>
     <string name="merge_kind_versions_summary">One list, each chapter once, read in any version</string>
@@ -328,10 +327,7 @@
     <string name="merge_refused_merged_entries">These are merged entries already. A merge can take in titles, not a second merged entry: unmerge one of them first, or select only one.</string>
     <string name="merge_refused_source_lists">Their sources list these as merged entries of their own. A merged entry can follow only one source\'s list.</string>
     <string name="merge_refused_deselect">Deselect these</string>
-    <string name="merge_targets_note_manga">Only manga are listed: a merged entry holds one kind.</string>
-    <string name="merge_targets_note_anime">Only anime are listed: a merged entry holds one kind.</string>
-    <string name="merge_targets_note_book">Only books are listed: a merged entry holds one kind.</string>
-    <string name="merge_targets_note_generic">Only titles of this kind are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note">Only titles of this kind are listed: a merged entry holds one kind.</string>
     <string name="merge_targets_all_manga">All manga</string>
     <string name="merge_targets_all_anime">All anime</string>
     <string name="merge_targets_all_book">All books</string>
@@ -345,13 +341,11 @@
     <string name="translator_title">Translator</string>
     <string name="translator_detect_language">Detect language</string>
     <string name="translator_language_detected">Detected</string>
-    <string name="translator_detect_language_summary">Let the translation engine detect the source language</string>
     <string name="translator_profile_default">Profile default</string>
     <string name="translator_input_label">Text to translate</string>
     <string name="translator_output_label">Translation</string>
     <string name="translator_clear_input">Clear text</string>
     <string name="translator_open_settings">Open Translation settings</string>
-    <string name="translator_speech_failed">Speech could not be played.</string>
     <string name="translator_swap_unavailable">Swap isn\'t available with the current languages.</string>
     <string name="translation_original">Original</string>
     <string name="translation_listen_original">Listen to original</string>
@@ -373,34 +367,25 @@
     <string name="translation_source_equals_target">Source and target languages are the same. Choose a different target.</string>
     <string name="translation_source_equals_target_suggestions">This is already in %1$s. Translate to:</string>
     <string name="translation_language_more">More…</string>
-    <string name="translation_language_other">Other…</string>
     <string name="translation_change_engine">Change engine</string>
     <string name="translation_language_series_scope">%1$s is used for this series</string>
     <string name="translation_language_use_default">Use default (%1$s)</string>
     <string name="translation_language_use_for_all_series">Use for all series</string>
-    <string name="translation_language_series_target_chosen">This series is now translated to %1$s</string>
-    <string name="translation_language_use_for_all">Use for all</string>
     <string name="translation_choose_target_language">Choose target language</string>
     <string name="translation_engine_not_configured">Choose a translation engine to continue.</string>
     <string name="translation_selected_engine_unavailable">The selected translation engine is unavailable.</string>
     <string name="translation_choose_engine">Choose translation engine</string>
     <string name="translation_recent_languages">Recent</string>
     <string name="translation_source_automatic">Automatic</string>
-    <string name="translation_source_automatic_summary">Detects the language of the text</string>
     <string name="translation_source_automatic_detected">Detected %1$s</string>
     <string name="translation_source_automatic_declared">Marked as %1$s</string>
     <string name="translation_source_automatic_detected_declared">Detected %1$s · marked as %2$s</string>
     <string name="translation_languages_unpairable">Not available from %1$s</string>
-    <string name="translation_language_unpairable_reason">%1$s has no %2$s → %3$s</string>
     <string name="translation_models_required">Language data is required before translation can continue.</string>
     <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
     <string name="translation_service_missing">This device does not provide the Android translation service.</string>
-    <string name="translation_settings_unavailable">Android translation settings are unavailable.</string>
     <string name="translation_unsupported_language">The language %s is not supported.</string>
-    <string name="translation_unsupported_pair">Translation from %1$s to %2$s is not supported.</string>
-    <string name="translation_unsupported_pair_suggestions">Translation from %1$s to %2$s is not supported. Translate to:</string>
-    <string name="translation_unsupported_pair_engine_suggestions">%1$s can\'t translate %2$s → %3$s. Translate to:</string>
     <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
     <string name="translation_blank_input">Select or enter text to translate.</string>
@@ -424,7 +409,6 @@
     <string name="translation_series_languages_clear_all">Clear all</string>
     <string name="translation_series_languages_clear_all_title">Clear all series languages?</string>
     <string name="translation_series_languages_clear_all_message">Every series will use the default languages again.</string>
-    <string name="translation_settings_summary">Translation engine, languages, and a preview</string>
     <string name="translation_settings_engine">Translation engine</string>
     <string name="translation_settings_target">Translate into</string>
     <string name="translation_settings_language_search">Search languages</string>
@@ -433,7 +417,6 @@
     <string name="translation_settings_setup_unsupported">This engine does not provide a setup action.</string>
     <string name="translation_settings_setup_failed">Translation setup failed: %s</string>
     <string name="translation_settings_models_ready">Translation language data is ready.</string>
-    <string name="translation_settings_models_failed">Language data setup failed: %s</string>
     <string name="translation_settings_preview">Translation preview</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
     <string name="action_manage">Manage</string>
@@ -448,7 +431,6 @@
     <string name="engine_status_unavailable">Unavailable</string>
     <string name="translation_engine_install_explanation">Install the provider app first.</string>
     <string name="translation_engine_consent_explanation">Review and accept the provider privacy disclosure before translating.</string>
-    <string name="translation_engine_model_explanation">Download the required language data before translating.</string>
     <string name="engine_about">About this engine</string>
     <string name="translation_engine_processing">Where text is processed</string>
     <string name="privacy">Privacy</string>
@@ -488,14 +470,12 @@
     <string name="translation_provider_show_api_key">Show API key</string>
     <string name="translation_provider_hide_api_key">Hide API key</string>
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
-    <string name="deepl_server_setup_description">Translation through DeepL, or through a server of your own that speaks the DeepL API. It reads the surrounding text to translate in context.</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
     <!-- Fills "This isn't a %1$s server" -->
     <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
-    <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
     <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
@@ -505,7 +485,6 @@
 
     <!-- Text to speech -->
     <string name="tts_title">Text to speech</string>
-    <string name="tts_settings_summary">Speech engine, default voice, language overrides, speed, pitch, and preview</string>
     <string name="tts_settings_playground">Speech playground</string>
     <string name="tts_settings_speech">Speech</string>
     <string name="tts_settings_engine">Speech engine</string>
@@ -545,29 +524,23 @@
     <string name="tts_settings_no_compatible_voices">No compatible voices are installed for this language.</string>
     <string name="tts_settings_no_supported_languages">No supported languages are available for the current engine and network policy.</string>
     <string name="tts_settings_engine_status_voice_data_required">Voice data required</string>
-    <string name="tts_settings_engine_missing_explanation">Katari preserved the selection. Choose another available engine to continue.</string>
     <string name="engine_processing">Processing</string>
     <string name="tts_settings_external_setup_opened">Complete speech setup in the provider, then return to Katari.</string>
-    <string name="tts_settings_setup_unsupported">This speech engine does not provide a setup action.</string>
     <string name="tts_settings_setup_unavailable">Speech setup is unavailable on this device.</string>
     <string name="tts_settings_setup_failed">Speech setup failed: %s</string>
     <string name="tts_settings_engine_required">Choose an available speech engine.</string>
     <string name="tts_settings_audio_focus_unavailable">Another app currently owns audio playback.</string>
-    <string name="tts_settings_provider_failed">The speech engine could not play the preview.</string>
     <!-- Speech Dispatcher, the speech service of Linux desktops; its name and package names stay untranslated -->
     <string name="tts_speech_dispatcher_description">Speech through Speech Dispatcher, the speech service of Linux desktops, in the voices installed for it.</string>
     <string name="tts_speech_dispatcher_privacy">Text you listen to is passed only to Speech Dispatcher and the voice it reads with.</string>
     <string name="tts_speech_dispatcher_not_installed">Speech Dispatcher isn\'t installed. Install the speech-dispatcher package and a voice such as espeak-ng to hear text read aloud.</string>
     <string name="tts_speech_dispatcher_start_failed">Speech Dispatcher couldn\'t start.</string>
-    <string name="tts_speech_dispatcher_start_failed_because">Speech Dispatcher couldn\'t start: %s</string>
     <string name="tts_speech_dispatcher_unreachable">Speech Dispatcher couldn\'t be reached.</string>
-    <string name="tts_speech_dispatcher_unreachable_because">Speech Dispatcher couldn\'t be reached: %s</string>
     <string name="tts_speech_dispatcher_no_voices">Speech Dispatcher has no voices. Install a voice such as espeak-ng.</string>
     <string name="tts_speech_dispatcher_stopped_responding">Speech Dispatcher stopped responding.</string>
     <string name="tts_speech_dispatcher_refused">Speech Dispatcher refused to speak: %s</string>
     <!-- Model artifacts -->
     <string name="model_artifacts_title">Downloaded models</string>
-    <string name="model_artifacts_summary">Storage used by on-device models</string>
     <string name="model_artifacts_empty">No models are downloaded</string>
     <string name="model_artifacts_approval_title">Download models?</string>
     <!-- What models do, and what leaves the device then; asked before they are downloaded -->
@@ -619,7 +592,6 @@
     <string name="model_compute_gpu_crashed_message">On-device models now run on the CPU, because the GPU stopped the app.</string>
     <!-- Text recognition -->
     <string name="text_recognition_title">Text recognition</string>
-    <string name="text_recognition_settings_summary">Recognition engine, languages, and downloaded models</string>
     <string name="text_recognition_settings_playground">Recognition playground</string>
     <string name="text_recognition_settings_group_recognition">Recognition</string>
     <string name="settings_try_it">Try it</string>
@@ -634,7 +606,6 @@
     <string name="text_recognition_languages_read_by">Read by %s</string>
     <string name="text_recognition_languages_choice_required">Needs a choice</string>
     <string name="text_recognition_languages_choose_pipeline">Choose how to read this language</string>
-    <string name="text_recognition_languages_unavailable">Not available in this build</string>
     <string name="text_recognition_languages_removed">Removed your choice for %s</string>
     <string name="text_recognition_models_used_for">Used for %s</string>
     <string name="text_recognition_models_used_for_every_language">Used for every language</string>
@@ -654,9 +625,6 @@
     <string name="text_recognition_settings_text_language">Text language</string>
     <string name="action_choose_image">Choose an image</string>
     <string name="recognizing_text">Recognizing text…</string>
-    <string name="text_recognition_settings_no_text">No text found in this image</string>
-    <string name="text_recognition_settings_unsupported">%s text cannot be recognized with these settings</string>
-    <string name="text_recognition_settings_failed">Recognition failed: %s</string>
     <string name="text_recognition_settings_failed_unknown">Recognition failed. Try again.</string>
     <string name="duration_seconds_tenths">%.1f s</string>
     <string name="provided_by">%1$s from %2$s</string>
@@ -667,7 +635,7 @@
     <string name="text_recognition_engine_documentation">Documentation</string>
     <!-- Manga reader text -->
     <string name="reader_text_translate">Translate text</string>
-    <string name="reader_text_no_text">No text found on this page</string>
+    <string name="text_recognition_no_text">No text found</string>
     <string name="reader_text_saved_languages">Saved · %1$s</string>
     <string name="action_delete_translation">Delete translation</string>
     <!-- Chapter translation -->
@@ -714,42 +682,37 @@
     <string name="chapter_translation_setup_title">Before translating</string>
     <string name="chapter_translation_setup_uses">Translates %1$s with %2$s</string>
     <string name="chapter_translation_setup_resolved">Everything is ready.</string>
-    <string name="chapter_translation_page_language">Which language are the pages in?</string>
-    <string name="chapter_translation_pipeline_required">Choose how %1$s text is read</string>
     <string name="chapter_translation_recognition_models">Reading the text needs %1$s of models</string>
-    <string name="chapter_translation_unsupported_language">Text in %1$s can\'t be read in this build</string>
-    <string name="chapter_translation_recognition_unavailable">Text recognition is unavailable: %1$s</string>
     <string name="chapter_translation_setup_in_progress">%1$s is being set up…</string>
     <string name="chapter_translation_target_required">Choose a language to translate to</string>
     <string name="chapter_translation_engine_required">Choose a translation engine</string>
     <string name="chapter_translation_other_engine">Use another translation engine</string>
     <string name="chapter_translation_engine_needs_user">%1$s can\'t translate in the background. Choose another engine.</string>
     <string name="reader_text_waiting">Waiting for the page to load</string>
-    <string name="reader_text_failed">Text recognition failed: %s</string>
+    <string name="text_recognition_failed">Text recognition failed: %s</string>
     <string name="reader_text_select_area">Select area</string>
     <string name="reader_text_select_area_hint">Drag over the text to translate</string>
     <string name="reader_text_cancel_select_area">Cancel area selection</string>
     <string name="reader_text_controls_dock">Move to the screen edge</string>
     <string name="reader_text_controls_expand">Show translation controls</string>
-    <string name="reader_text_area_empty">No text found in the selected area</string>
     <string name="reader_text_models_required">Recognizing text needs %s of on-device models</string>
     <string name="model_artifacts_downloading_amount">Downloading models · %1$s of %2$s</string>
-    <string name="reader_text_pipeline_required">Choose how to read %s text</string>
-    <string name="reader_text_language_required">Which language is the text in?</string>
-    <string name="reader_text_unsupported_language">%s text cannot be recognized yet</string>
-    <string name="reader_text_unavailable">Text recognition is unavailable: %s</string>
+    <string name="text_recognition_pipeline_required">Choose how to read %s text</string>
+    <string name="text_recognition_language_required">Which language is the text in?</string>
+    <string name="text_recognition_unsupported_language">%s text cannot be recognized yet</string>
+    <string name="text_recognition_unavailable">Text recognition is unavailable: %s</string>
     <string name="reader_text_platform_models_installing">Downloading recognition data…</string>
     <string name="reader_text_show_original">Show original text</string>
     <string name="reader_text_show_translations">Show translations</string>
     <string name="reader_text_translating">Translating…</string>
-    <string name="reader_text_speech_language_unavailable">Text to speech can\'t read this language.</string>
-    <string name="reader_text_speech_configuration_required">Text to speech needs attention in Settings.</string>
-    <string name="reader_text_speech_unavailable">Text to speech is unavailable for this text.</string>
-    <string name="reader_text_speech_failed">Text to speech playback failed.</string>
+    <string name="tts_language_undetermined">The language of the text couldn\'t be determined.</string>
+    <string name="tts_configuration_required">Text to speech needs attention in Settings.</string>
+    <string name="tts_unavailable">Text to speech is unavailable for this text.</string>
+    <string name="tts_playback_failed">Text to speech playback failed.</string>
     <string name="reader_text_translation_same_language">This page is already in %1$s</string>
     <string name="reader_text_translation_target_required">Choose a language to show translations on the page</string>
-    <string name="reader_text_translation_unsupported_pair">%1$s can\'t translate %2$s → %3$s</string>
-    <string name="reader_text_translation_unsupported_pair_unnamed">%1$s → %2$s can\'t be translated</string>
+    <string name="translation_engine_unsupported_pair">%1$s can\'t translate %2$s → %3$s</string>
+    <string name="translation_unsupported_pair">%1$s → %2$s can\'t be translated</string>
     <string name="translation_engine_needs_languages">%1$s needs %2$s</string>
     <string name="translation_engine_language_data">%1$s needs language data</string>
     <string name="translation_not_set_up">Translation isn\'t set up yet</string>
@@ -826,7 +789,6 @@
     <string name="onboarding_welcome_heading">Welcome to %1$s</string>
     <string name="onboarding_welcome_subtitle">How are you starting?</string>
     <string name="onboarding_start_new">I\'m new to %1$s</string>
-    <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
     <string name="onboarding_start_backup_summary">In a file, Google Drive or on your sync server</string>
     <string name="onboarding_start_other_device">I use %1$s on another device</string>
@@ -839,20 +801,15 @@
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
     <string name="onboarding_sync_sign_in_account_summary">With your username and password</string>
     <string name="onboarding_sync_link_heading">Link this device</string>
-    <string name="onboarding_sync_link_subtitle">Your library, progress and settings come from your other devices.</string>
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
     <string name="onboarding_sync_linked_account">%1$s on %2$s</string>
-    <string name="onboarding_appearance_subtitle">Light or dark, and the colours %1$s uses.</string>
-    <string name="onboarding_storage_subtitle">Where downloads and backups are kept.</string>
     <string name="onboarding_permissions_heading">Permissions</string>
-    <string name="onboarding_permissions_subtitle">What %1$s may do while you\'re not looking at it.</string>
     <string name="onboarding_finish_heading">You\'re all set</string>
     <string name="onboarding_finish_subtitle">New to %1$s? The getting started guide shows how to add sources and find something to read.</string>
     <string name="onboarding_storage_folder_info">Select a folder where %1$s will store downloads, backups, and more.\n\nA dedicated folder is recommended.</string>
     <string name="onboarding_storage_selected_folder">Selected folder: %s</string>
     <string name="onboarding_storage_action_select">Select a folder</string>
-    <string name="onboarding_storage_help_info">Updating from an older version and not sure what to select? Refer to the storage guide for more information.</string>
     <string name="onboarding_storage_help_action">Storage guide</string>
     <string name="app_migrating_title">Finishing the update</string>
     <string name="app_migrating_summary">Getting things ready after the update. This can take a few minutes, so keep the app open.</string>
@@ -882,12 +839,10 @@
     <string name="settings_search_other_pages">Other settings</string>
       <!-- Subsections -->
     <string name="pref_category_general">General</string>
-    <string name="pref_general_summary">Language, date &amp; time format, background activity</string>
     <string name="pref_category_language_and_region">Language and region</string>
     <string name="pref_category_appearance">Appearance</string>
     <!-- A group of the book reader's default settings: how its text is set -->
     <string name="pref_category_text">Text</string>
-    <string name="pref_appearance_layout_summary">Theme, layout, home screen tabs</string>
     <string name="pref_category_reader">Reader</string>
     <string name="pref_category_readers">Readers</string>
     <!-- Under a viewer's settings title, naming the series or book they are for -->
@@ -913,8 +868,7 @@
     <!-- After the choice a series' source suggests in a viewer's settings, which the series opens in until the person picks one, as in "Long strip · source" -->
     <string name="viewer_setting_source_tag">source</string>
     <string name="viewer_settings_reset">Reset settings for this series</string>
-    <string name="viewer_settings_reset_done">Settings for %s reset</string>
-    <string name="viewer_settings_reset_done_untitled">Settings for this series reset</string>
+    <string name="viewer_settings_reset_done">Settings for this series reset</string>
     <string name="pref_prepare_next_chapter">Prepare next chapter</string>
     <string name="pref_prepare_next_chapter_summary">At 75% progress, prepares the next chapter so it opens without waiting</string>
     <string name="pref_manga_reader">Manga reader</string>
@@ -985,7 +939,6 @@
     <string name="book_reader_search_all_none">No matches in downloaded chapters</string>
     <string name="book_reader_search_none">No matches</string>
     <string name="book_reader_automatic_translation">Translate selected text automatically</string>
-    <string name="book_reader_automatic_translation_summary">Translation starts after text selection settles and uses this profile’s Translation engine and target language.</string>
     <string name="book_reader_configure_translation">Configure translation</string>
     <string name="book_reader_translation_engine_not_configured">Choose a translation engine before enabling automatic translation.</string>
     <string name="book_reader_hide_text">Hide text…</string>
@@ -1002,11 +955,9 @@
     <string name="book_reader_text_rule_hidden">Text hidden</string>
     <string name="book_reader_text_rule_replaced">Text replaced</string>
     <string name="book_reader_loading">Checking book reader compatibility…</string>
-    <string name="book_opening_requesting">Asking the source for the book…</string>
     <string name="book_opening_downloading">Downloading the book…</string>
     <string name="book_opening_restoring">Opening the book…</string>
     <string name="book_opening_preparing">Preparing the book for reading…</string>
-    <string name="book_opening_saving">Saving the prepared book so it opens faster next time…</string>
     <string name="book_reader_failure_book">Katari can\'t open this book</string>
     <string name="book_pdf_refused_pictures">This PDF is made of pictures, so there\'s no text to show.</string>
     <string name="book_pdf_refused_unreadable">The text in this PDF can\'t be read.</string>
@@ -1015,17 +966,12 @@
     <string name="book_reader_back_to_book">Back to book</string>
     <string name="book_reader_choose_title">Choose a book reader</string>
     <string name="book_reader_remember_choice">Remember for this kind of book content</string>
-    <string name="book_reader_invalid_request">The selected book item is invalid.</string>
     <string name="book_document_reader_publisher_styles">Publisher styles</string>
     <string name="book_document_reader_publisher_styles_summary">The book’s own colours, boxes and borders, kept readable on the theme</string>
     <string name="book_reader_automatic_translation_target">Selections are translated to %1$s once they settle</string>
     <string name="book_reader_book_language">Book language</string>
     <string name="book_reader_book_language_declared">Automatic · the book is marked %1$s</string>
     <string name="book_reader_selection_listen">Listen</string>
-    <string name="book_reader_selection_speech_language_unavailable">The language of the selected text could not be determined.</string>
-    <string name="book_reader_selection_speech_unavailable">Text to speech is unavailable for this selection.</string>
-    <string name="book_document_chapter_missing">The selected chapter is no longer in the reading order.</string>
-    <string name="book_document_incompatible">The prepared chapter is not a semantic document.</string>
     <string name="book_document_chapter_unavailable">Chapter unavailable</string>
     <string name="book_document_image_loading">Loading image…</string>
     <string name="book_document_image_description_unavailable">Image description unavailable</string>
@@ -1094,13 +1040,6 @@
     <string name="pref_category_advanced">Advanced</string>
     <string name="pref_category_about">About</string>
 
-    <string name="pref_library_summary_unified">Categories, display, cover badges, chapters</string>
-    <string name="pref_reader_summary">Reading mode, display, navigation</string>
-    <string name="pref_player_summary">Picture-in-Picture, seek preview, skipping intros</string>
-    <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate, auto-enhance</string>
-    <string name="pref_browse_summary">Sources, extensions, previews, duplicate detection</string>
-    <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
-    <string name="pref_advanced_logs_network_summary">Crash logs, network, extensions</string>
 
       <!-- General section -->
     <string name="pref_category_theme">Theme</string>
@@ -1142,7 +1081,6 @@
 
     <string name="pref_manage_notifications">Manage notifications</string>
     <string name="pref_category_notifications">Notifications</string>
-    <string name="pref_notifications_summary">Which notifications show, hide their content</string>
     <string name="pref_manage_notifications_in_system_summary">In the system\'s settings: which kinds show, their sound and pop-ups</string>
     <string name="pref_notifications_enabled">Enable notifications</string>
     <string name="pref_app_language">App language</string>
@@ -1162,7 +1100,6 @@
     <string name="sign_in_check_waiting">You can type your password once the reader stops waiting.</string>
     <string name="sign_in_check_fingerprint_waiting">You can also touch the fingerprint reader.</string>
     <string name="sign_in_check_fingerprint_not_recognized">Fingerprint not recognized. Touch the reader again.</string>
-    <string name="sign_in_check_fingerprint_read_again">The reader couldn\'t read your finger. Touch it again.</string>
     <string name="sign_in_check_fingerprint_too_many_tries">Too many tries with your fingerprint. Enter your password instead.</string>
     <string name="profile_lock_unavailable">Profile lock isn\'t available</string>
 
@@ -1183,11 +1120,8 @@
     <string name="size_large">Large</string>
     <string name="size_extra_large">Extra large</string>
     <string name="cover_layout_own_title">Only for %1$s</string>
-    <string name="cover_layout_own_on">This source keeps its own layout</string>
-    <string name="cover_layout_own_off">Same as every catalog and feed</string>
 
     <string name="library_updates">Library updates</string>
-    <string name="pref_library_updates_summary">Schedule, categories, sources, skip rules</string>
     <string name="library_updates_last_update">Last update</string>
     <string name="library_updates_last_update_none">No update has run yet</string>
     <string name="library_updates_running">Running now</string>
@@ -1216,11 +1150,9 @@
     <string name="entry_updates_mode_follow">Follow library rules</string>
     <string name="entry_updates_mode_follow_summary">Checked unless its categories, source or skip rules leave it out</string>
     <string name="entry_updates_mode_always">Always check</string>
-    <string name="entry_updates_mode_always_summary">Checked by every library update, whatever the rules say</string>
     <string name="entry_updates_mode_never">Never check</string>
     <string name="entry_updates_mode_never_summary">Only checked when you refresh it here</string>
     <string name="entry_updates_why_none">No library update has considered it yet</string>
-    <string name="entry_updates_why_skipped">The last update skipped it: %s</string>
     <string name="entry_updates_why_skipped_category">The last update skipped it: %1$s, by the rules of %2$s</string>
     <string name="entry_updates_why_not_checked">The last update left it out: %s</string>
     <string name="entry_updates_why_category_off">The last update left it out: the %s category is switched off</string>
@@ -1333,7 +1265,6 @@
     <string name="pref_library_update_show_tab_badge">Show unread count on Updates icon</string>
 
     <string name="pref_library_update_refresh_metadata">Automatically refresh metadata</string>
-    <string name="pref_library_update_refresh_metadata_summary">Check for new cover and details when updating library</string>
 
     <string name="default_category">Default category</string>
     <string name="default_category_summary">Always ask</string>
@@ -1362,7 +1293,6 @@
     <string name="action_group_category">Category</string>
     <string name="action_group_extension">Extension</string>
     <string name="library_grouping_hierarchy">Grouping hierarchy</string>
-    <string name="library_grouping_hierarchy_summary">Enable and reorder grouping levels</string>
     <string name="library_grouping_primary_tabs">Primary tabs</string>
     <string name="library_grouping_secondary_tabs">Secondary tabs</string>
     <string name="library_grouping_tertiary_tabs">Tertiary tabs</string>
@@ -1408,7 +1338,6 @@
     <string name="action_install_extension">Install extension</string>
     <string name="missing_extensions_title">Install extensions</string>
     <string name="missing_extensions_sheet_title">Extensions for this device</string>
-    <string name="missing_extensions_note">Titles in your library come from these extensions.</string>
     <string name="missing_extensions_untrusted">Installed, not trusted here</string>
     <string name="missing_extensions_ready">Ready to install</string>
     <string name="missing_extensions_unavailable">Can\'t install here</string>
@@ -1433,14 +1362,13 @@
     <string name="other_device_extensions_uninstalled_titles">Uninstalled on %1$s · %2$s here</string>
     <string name="other_device_extensions_dont_suggest">Don\'t suggest unchecked</string>
     <string name="other_device_extensions_your_devices">Your other devices</string>
-    <string name="other_device_extensions_card_both">%1$s installed and uninstalled extensions. Do the same here?</string>
+    <string name="other_device_extensions_card">%1$s changed extensions. Review them here?</string>
     <string name="restore_extensions_missed">Not listed by the store they came from any more, or failed to install: %1$s</string>
     <string name="ext_replace_title">Replace %1$s?</string>
     <string name="ext_replace_message">%1$s is installed from %2$s (%3$s). Install %4$s\'s %5$s instead? Updates will come from %4$s. Your library, settings and logins stay.</string>
     <string name="ext_replace_message_no_store">%1$s %2$s is installed. Install %3$s\'s %4$s instead? Updates will come from %3$s. Your library, settings and logins stay.</string>
     <string name="ext_not_signed">Not signed</string>
-    <string name="ext_not_signed_summary">Installed from %1$s. Katari checks the file against the one you installed (SHA-256 %2$s) before running it.</string>
-    <string name="ext_not_signed_summary_no_store">Katari checks the file against the one you installed (SHA-256 %1$s) before running it.</string>
+    <string name="ext_not_signed_summary">Katari checks the file against the one you installed (SHA-256 %1$s) before running it.</string>
     <string name="ext_source_conflict">Conflict</string>
     <string name="ext_not_loaded">Not loaded</string>
     <string name="ext_not_loaded_dialog">Couldn\'t load</string>
@@ -1461,8 +1389,7 @@
     <string name="ext_family_lnreader">LNReader plugins</string>
     <string name="ext_torrent_dialog">Can\'t play torrents</string>
     <string name="ext_unsupported_details">Why it\'s unsupported</string>
-    <string name="ext_torrent_listing_message">%1$s finds episodes as torrents, and Katari can\'t play torrents, so it can\'t be installed.</string>
-    <string name="ext_torrent_message">%1$s finds episodes as torrents, and Katari can\'t play torrents. Its sources aren\'t loaded.</string>
+    <string name="ext_torrent_message">%1$s finds episodes as torrents, and Katari can\'t play torrents.</string>
     <string name="ext_install_error">Couldn\'t install</string>
     <string name="ext_install_error_details">Why it failed</string>
     <string name="ext_not_loaded_details">Why it isn\'t loaded</string>
@@ -1482,8 +1409,6 @@
     <string name="file_chooser_replace_message">A file with this name already exists in “%1$s”. Replacing it overwrites its contents.</string>
     <string name="platform_gap_android_member">Android's %1$s</string>
     <string name="ext_source_conflict_message">Other extensions already provide every source in this one, so none of them are available from it. To use this one instead, uninstall the other:</string>
-    <string name="ext_source_conflict_provided_by">%1$s, provided by %2$s</string>
-    <string name="ext_source_conflict_id_taken">%1$s, whose ID another source already uses</string>
     <string name="ext_provided_by_other_extensions">Provided by other extensions</string>
     <string name="ext_source_provided_by">Provided by %1$s</string>
     <string name="ext_source_id_taken">Another source already uses its ID</string>
@@ -1518,7 +1443,6 @@
     <string name="browse_filter_all_content_types">All content types</string>
     <string name="browse_filter_content_types_summary">Any chosen type matches. “Not specified” covers sources that don’t say what they offer.</string>
     <string name="browse_filter_not_specified">Not specified</string>
-    <string name="extension_filter_stores_summary">Show extensions from selected stores.</string>
     <string name="extension_filter_find_language">Find a language</string>
     <string name="extension_filter_your_languages">Your languages</string>
     <string name="extension_filter_other_languages">Other languages</string>
@@ -1591,11 +1515,9 @@
     <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
     <string name="pref_image_upscaling">Upscaling</string>
     <string name="image_enhancement_title">Image enhancement</string>
-    <string name="image_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and downloaded models</string>
     <string name="image_enhancement_reader_pages">Pages in the reader</string>
     <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
     <string name="video_enhancement_title">Video enhancement</string>
-    <string name="video_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and your shaders</string>
     <string name="video_enhancement_player_videos">Videos in the player</string>
     <string name="video_enhancement_player_videos_info">Every series starts with these. A series can change them in the player\'s Picture tab.</string>
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
@@ -1722,7 +1644,6 @@
     <string name="tapping_inverted_both">Both</string>
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_create_folder_per_manga">Save pages into separate folders</string>
-    <string name="pref_create_folder_per_manga_summary">Creates folders according to entries\' title</string>
     <string name="background_color">Background color</string>
     <string name="white_background">White</string>
     <string name="gray_background">Gray</string>
@@ -1837,7 +1758,7 @@
     <string name="pref_new_chapters_default_summary">For series that follow library rules</string>
     <string name="pref_own_new_chapter_choices">Series with their own choice</string>
     <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate read items</string>
-    <string name="pref_download_new_categories_details">Entries in excluded categories will not be downloaded even if they are also in included categories.</string>
+    <string name="pref_excluded_categories_win">Excluded categories win over included ones.</string>
     <string name="download_ahead">Download ahead</string>
     <string name="auto_download_while_reading">Auto download while viewing</string>
     <string name="download_ahead_info">Only works if the current item and the next one are already downloaded.</string>
@@ -1859,7 +1780,6 @@
     <string name="save_chapter_as_cbz">Save items as CBZ archive</string>
     <string name="pref_download_concurrent_sources">Concurrent source downloads</string>
     <string name="pref_download_concurrent_pages">Concurrent page downloads</string>
-    <string name="pref_download_concurrent_pages_summary">Pages downloaded simultaneously per source</string>
 
       <!-- Browse section -->
     <string name="pref_hide_in_library_items">Hide entries already in library</string>
@@ -1876,7 +1796,6 @@
     <string name="backup_destination_google_drive">Google Drive</string>
     <string name="google_drive_access_removed">Katari\'s access to your Drive was removed. Sign in again</string>
     <string name="google_drive_folder_name">Folder name</string>
-    <string name="google_drive_folder_note">Made in My Drive, with a folder for each device inside</string>
     <!-- A path in the person's Google Drive: "My Drive" is what Google calls its root; takes the Katari folder's name and the device's -->
     <string name="google_drive_path">My Drive › %1$s › %2$s</string>
     <string name="google_drive_sign_in">Sign in to Google</string>
@@ -1887,8 +1806,7 @@
     <string name="google_drive_copy_code">Copy code</string>
     <!-- Takes the time left, such as 29:41 -->
     <string name="google_drive_waiting">Waiting for you to allow access · the code works for %1$s more</string>
-    <string name="google_drive_declined">Access wasn\'t allowed on Google\'s page.</string>
-    <string name="google_drive_expired">The code ran out before it was entered. Sign in again for a new one.</string>
+    <string name="google_drive_not_completed">Signing in wasn\'t completed. Try again.</string>
     <string name="google_drive_sign_in_failed">Signing in failed: %1$s</string>
     <string name="google_drive_no_secret_store">Katari has nowhere safe on this device to keep the sign-in.</string>
     <!-- Under a QR code on the Google sign-in code dialog; takes the address of Google's page, such as google.com/device -->
@@ -1903,7 +1821,6 @@
     <string name="google_drive_sign_out_text">The backups stay in your Drive. Automatic backups stop going there until you sign in again.</string>
     <string name="google_drive_open_in_drive">Open in Drive</string>
     <string name="google_drive_rename_title">Rename the Katari folder</string>
-    <string name="google_drive_rename_text">The folder is renamed in your Drive too, and the backups stay in it.</string>
     <string name="google_drive_rename_failed">Couldn\'t rename the folder: %1$s</string>
     <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file…</string>
     <string name="backup_destination_not_set_up">Not set up on this device</string>
@@ -1915,8 +1832,6 @@
     <!-- A destination's backup state on the Automatic backups row, when backups go to more than one, such as "Google Drive: Latest try failed: …" -->
     <string name="backup_save_to">Save to</string>
     <string name="backup_to_file">A file you choose</string>
-    <string name="backup_to_file_summary">Opens the file picker</string>
-    <string name="backup_save_to_info">Every destination gets the same backup. One that can\'t take it now doesn\'t hold up the others.</string>
     <string name="backup_whats_included">What\'s included</string>
     <string name="backup_contents_profiles">%1$d of %2$d profiles</string>
     <string name="everything">Everything</string>
@@ -1946,7 +1861,6 @@
     <string name="backup_kind_automatic">Automatic</string>
     <string name="backup_kind_manual">Manual</string>
     <string name="restore_choose_file">Choose a file…</string>
-    <string name="restore_choose_file_summary">A backup saved anywhere, or from another app</string>
     <string name="restore_storage_location_hint">The folder Katari used before</string>
     <string name="restore_destinations">Destinations</string>
     <string name="restore_list_failed">Couldn\'t list the backups: %1$s</string>
@@ -1964,9 +1878,7 @@
     <string name="restore_set_this_device">%1$s · this device</string>
     <string name="restore_set_removed_device">%1$s · removed from your account</string>
     <string name="backup_sync_server_note">While syncing, a backup waits for every change from the server. Backups stay there after this device is removed, until you delete them.</string>
-    <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
-    <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
-    <string name="invalid_backup_file_empty">This file is empty</string>
+    <string name="invalid_backup_file_cant_restore">Can\'t restore this file</string>
     <string name="invalid_backup_file_json">This is an old JSON backup, which Katari can\'t read. Make a new backup in the app you use now.</string>
     <string name="invalid_backup_file_unknown">The backup file is damaged</string>
     <string name="backup_conversion_title">Bring over from another app</string>
@@ -1982,13 +1894,11 @@
     <string name="backup_conversion_which_app_text">It reads as a backup of %1$s.</string>
     <string name="backup_conversion_or">%1$s or %2$s</string>
     <string name="backup_conversion_bring_over_from">Bring over from %1$s</string>
-    <string name="restore_other_app_backup">This backup is from %1$s. Katari restores only its own, so bring it over to convert it and see what comes over first.</string>
     <string name="restore_unknown_backup">This isn\'t a Katari backup. Bring it over to pick the app that made it and see what comes over before restoring.</string>
     <string name="backup_conversion_is_katari">This is already a Katari backup, so it restores as it is.</string>
     <string name="backup_conversion_unsupported">No app Katari reads wrote this file. Pick the app with Change if you know it, or ask on GitHub for Katari to read it.</string>
     <string name="backup_conversion_convert">Convert</string>
     <string name="backup_conversion_reading">Reading the file</string>
-    <string name="backup_conversion_reading_why">To tell which app made it</string>
     <string name="backup_conversion_failed">Converting failed: %1$s</string>
     <string name="backup_conversion_what_comes_over">What comes over</string>
     <string name="backup_conversion_nothing">Nothing in this backup comes over. It holds no library, categories, progress or settings that Katari keeps.</string>
@@ -2042,28 +1952,21 @@
     <string name="backup_conversion_seasons">Its seasons, merged into one entry</string>
     <string name="backup_conversion_skip_intro_length">Skip intro length. Katari finds intro times online instead</string>
     <string name="backup_conversion_season_view">How its seasons are filtered, sorted and shown. Katari lists them with the episodes</string>
-    <string name="backup_conversion_audio_original">Set to play in its original language. Katari picks the dub for each show from what its source offers</string>
-    <string name="backup_conversion_audio_language">Set to play in this language. Katari picks the dub for each show from what its source offers</string>
+    <string name="backup_conversion_audio_picked">Katari picks the dub for each show from what its source offers</string>
     <string name="backup_conversion_no_counterpart">Katari has no such setting</string>
+    <string name="backup_conversion_default_used">Katari doesn\'t have this value. Its default is used</string>
     <string name="backup_conversion_consent_not_carried">Consent given to another app doesn\'t carry over to Katari</string>
     <string name="backup_conversion_tablet_ui_automatic">Set to Automatic: Katari has no Always or In landscape</string>
-    <string name="backup_conversion_app_own_setting">A setting of that app alone</string>
-    <string name="backup_conversion_unknown_setting">Katari doesn\'t know this setting</string>
     <string name="backup_conversion_aniyomi_manga_value">The manga setting. Katari has one setting for manga and anime, so the anime one came over</string>
-    <string name="backup_conversion_aniyomi_sort_tracker_score">Sorted by tracker score, which Katari can\'t sort by. Katari\'s default sort is used</string>
-    <string name="backup_conversion_aniyomi_sort_airing_time">Sorted by airing time, which Katari can\'t sort by. Katari\'s default sort is used</string>
     <string name="backup_conversion_aniyomi_filler_action">Set to toggle the filler mark, which Katari has no action for. It now does nothing</string>
-    <string name="backup_conversion_aniyomi_theme">%1$s, a theme Katari doesn\'t have. Katari\'s default theme is used</string>
     <string name="backup_conversion_aniyomi_aniskip_only">Looks intro times up on AniSkip only, the service the other app used</string>
     <string name="backup_conversion_aniyomi_subtitle_box">A box behind the text, which Katari makes with the subtitle background instead. The text has no edge</string>
     <string name="backup_conversion_lnreader_unreadable">Its value couldn\'t be read</string>
     <string name="backup_conversion_lnreader_only_ongoing">Set to update only ongoing novels. Katari skips completed ones instead, so novels on hiatus or of another status still update</string>
     <string name="backup_conversion_lnreader_sort_read_time">Chapters sorted by when they were read, which Katari can\'t sort by. The default sort is used</string>
-    <string name="backup_conversion_lnreader_sort_downloaded">Sorted by downloaded chapters, which Katari can\'t sort by. Katari\'s default sort is used</string>
     <string name="backup_conversion_lnreader_default_category_built_in">Set to the other app\'s own Default category. Katari keeps asking which category to use</string>
     <string name="backup_conversion_lnreader_languages_kept">Katari keeps its own languages, so the sources brought over stay shown</string>
     <string name="backup_conversion_lnreader_user_agent_kept">Made for the other app\'s requests. Katari keeps its own</string>
-    <string name="backup_conversion_lnreader_text_alignment">Centered or right-aligned, which Katari doesn\'t have. The book\'s own alignment is used</string>
     <string name="backup_conversion_lnreader_font_missing">A font Katari doesn\'t come with. Import its file in Katari\'s book reader</string>
     <string name="backup_conversion_lnreader_text_rules_per_source">Each became a rule for every source brought over, as Katari\'s rules apply to a source</string>
     <string name="backup_conversion_lnreader_text_rules_flags">Each became a rule for every source brought over, as Katari\'s rules apply to a source. The flags of regular expressions were dropped</string>
@@ -2134,9 +2037,7 @@
     <string name="amount_of_total">%1$s of %2$s</string>
     <string name="restore_into_profile_in_use">The profile in use</string>
     <string name="restore_into_new_profile">New profile</string>
-    <string name="restore_into_new_profile_named">New profile “%1$s”</string>
     <string name="restore_into_named">Named “%1$s”</string>
-    <string name="restore_into_made_on_restore">Made when the restore starts</string>
     <string name="restore_into_name_title">Name the new profile</string>
     <string name="restore_into_shared_settings">Downloads, automatic backups and network settings are shared by every profile, so they stay as they are on this device.</string>
     <string name="restore_duration">%1$02d min, %2$02d sec</string>
@@ -2197,7 +2098,6 @@
     <string name="requires_app_restart">Requires app restart to take effect</string>
     <string name="cookies_cleared">Cookies cleared</string>
     <string name="pref_invalidate_download_cache">Reindex downloads</string>
-    <string name="pref_invalidate_download_cache_summary">Force app to recheck downloads</string>
     <string name="pref_retry_merge_maintenance">Merge maintenance</string>
     <string name="pref_retry_merge_maintenance_idle">No pending maintenance</string>
     <string name="download_cache_invalidated">Recreating download index</string>
@@ -2328,15 +2228,12 @@
     <string name="pref_browse_long_press_action_custom_for_source">Custom for this source</string>
     <string name="pref_browse_long_press_action_customize_source">Customize for this source</string>
     <string name="pref_browse_long_press_action_use_profile_default">Use profile default</string>
-    <string name="pref_browse_long_press_action_library_available">Always available</string>
-    <string name="pref_browse_long_press_action_preview_available">Used when preview is available for the item</string>
     <string name="pref_browse_long_press_action_details_available">Used where opening an item starts it at once: a feed\'s releases and single titles</string>
     <!-- Titles that are always one chapter or episode, such as a film, a book or a gallery; also a settings page about them -->
     <string name="single_titles">Single titles</string>
     <string name="single_titles_summary">Films, books, galleries and other titles that are always one chapter or episode can open at once when you pick them.</string>
     <string name="single_titles_open_content">Open the content</string>
     <string name="single_titles_open_details">Open the details</string>
-    <string name="pref_browse_long_press_action_immersive_supported">Available for this source</string>
     <string name="pref_browse_long_press_action_immersive_unsupported">Currently skipped — this source has no manga or anime</string>
     <string name="pref_manga_preview_page_count">Preview page count</string>
     <string name="pref_manga_preview_size">Preview page size</string>
@@ -2555,8 +2452,7 @@
     <!-- A part of the episode the player goes by and the service its times came from, such as "Credits from IntroDB" -->
     <!-- A part a service found and the service whose times are used for it instead, such as "Intro: AniSkip’s used" -->
     <string name="anime_intro_times_part_kept_out">%1$s: %2$s’s used</string>
-    <string name="anime_intro_times_matched">Matched to %1$s (%2$d)</string>
-    <string name="anime_intro_times_matched_no_year">Matched to %s</string>
+    <string name="anime_intro_times_matched">Matched to %s</string>
     <string name="anime_intro_times_asked_season_episode">Season %1$d, episode %2$d</string>
     <string name="anime_intro_times_no_such_episode">The matched series has no such episode</string>
     <string name="anime_intro_times_none_for_episode">No times for this episode</string>
@@ -2566,16 +2462,12 @@
     <string name="anime_intro_times_searched_for">Searched for “%s”</string>
     <string name="anime_intro_times_unreachable">Couldn\'t look up times</string>
     <string name="check_connection_and_retry">Check the connection and retry</string>
-    <string name="anime_intro_times_service_failing">%s isn\'t working right now. Retry later</string>
     <string name="anime_intro_times_turned_off">Not looked up for this title</string>
-    <string name="anime_intro_times_turned_off_summary">You picked None</string>
     <string name="anime_intro_times_find">Find</string>
     <!-- Title of the page that picks the series or film a service's times come from, such as "Match for AniSkip" -->
     <string name="anime_intro_times_match_title">Match for %s</string>
     <string name="anime_intro_times_search_placeholder">Search AniList</string>
-    <string name="anime_intro_times_search_failed">Couldn\'t reach AniList</string>
     <string name="anime_intro_times_media_search_placeholder">Search series and films</string>
-    <string name="anime_intro_times_media_search_failed">Couldn\'t reach Wikidata or TVmaze</string>
     <string name="anime_intro_times_series_none_summary">Don\'t look up times for this title</string>
     <string name="kind_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
@@ -2590,7 +2482,6 @@
     <!-- A kind of times and where they are in the episode, such as "Credits 22:22 – 23:40" -->
     <string name="anime_intro_times_use">Use</string>
     <string name="anime_intro_times_episode_number">Episode %d</string>
-    <string name="anime_intro_times_episodes_failed">Couldn\'t reach TVmaze</string>
     <string name="anime_intro_times_tvmaze_credit">Data from TVmaze</string>
     <string name="anime_series_format_tv">TV</string>
     <string name="anime_series_format_tv_short">TV short</string>
@@ -2603,24 +2494,18 @@
     <string name="anime_problem_unreachable">Can\'t reach the video server</string>
     <string name="anime_problem_unreachable_explanation">Check your connection. If it\'s working, the source may want you to pass a check in WebView.</string>
     <string name="exception_source_timed_out">The source took too long to respond</string>
-    <string name="anime_problem_timed_out_explanation">It may be busy. Retry in a moment.</string>
     <string name="anime_problem_source_failed">The source couldn\'t load this episode</string>
     <string name="anime_problem_sign_in_explanation">The source plays this episode only once you\'re signed in. After you sign in, it opens again.</string>
     <string name="anime_problem_source_failed_explanation">It may want you to pass a check in WebView first.</string>
-    <string name="anime_problem_stream_rejected">The video server refused the stream</string>
-    <string name="anime_problem_stream_rejected_explanation">The link may have expired. Retry to get a new one, or pass the source\'s check in WebView.</string>
     <string name="anime_problem_no_streams">No playable streams</string>
-    <string name="anime_problem_no_streams_explanation">The source listed nothing Katari can play for this episode.</string>
     <string name="anime_problem_torrent_only">Only offered as a torrent</string>
     <string name="anime_problem_torrent_only_explanation">Katari doesn\'t play torrents.</string>
     <string name="anime_problem_torrent_only_source_settings">Katari doesn\'t play torrents. The source\'s settings may offer a streaming option.</string>
     <string name="anime_problem_unplayable">This stream can\'t be played</string>
-    <string name="anime_problem_unplayable_explanation">Katari can\'t play this stream\'s format.</string>
     <string name="anime_problem_not_downloaded">Episode isn\'t downloaded</string>
     <string name="episode_not_found">Episode not found</string>
     <string name="anime_problem_not_found_explanation">It may have been removed from the source.</string>
     <string name="not_offered_for_episode">Not available for this episode</string>
-    <string name="anime_problem_not_offered_explanation">The source doesn\'t offer this choice for this episode.</string>
     <string name="anime_problem_not_found_episode_list">It may have been removed from the source. Refresh the episode list and try again.</string>
     <string name="anime_problem_episode_list">Episode list</string>
     <string name="anime_problem_source_missing_explanation">Install or update the extension this entry comes from.</string>
@@ -2632,17 +2517,12 @@
     <string name="anime_problem_hint_dub">Change the dub, or retry.</string>
     <string name="anime_problem_hint_quality">Change the quality, or retry.</string>
     <string name="anime_problem_hint_stream">Change the stream, or retry.</string>
-    <string name="anime_problem_built_in_failed">The built-in player can\'t play it. mpv might.</string>
-    <string name="anime_problem_mpv_failed">mpv can\'t play it. The built-in player might.</string>
     <string name="anime_problem_engine_details">%1$s:\n%2$s</string>
     <string name="anime_problem_needs_addon">This video needs the mpv add-on</string>
-    <string name="anime_problem_needs_addon_explanation">The built-in player can\'t play this video\'s format, but the mpv add-on can. It\'s a %1$s download.</string>
-    <string name="anime_problem_needs_addon_explanation_unsized">The built-in player can\'t play this video\'s format, but the mpv add-on can.</string>
-    <string name="anime_problem_needs_addon_offline">No Internet connection. Connect to download it (%1$s), or pick another source.</string>
-    <string name="anime_problem_needs_addon_offline_unsized">No Internet connection. Connect to download it, or pick another source.</string>
+    <string name="anime_problem_needs_addon_explanation">The built-in player can\'t play this video\'s format, but the mpv add-on can.</string>
+    <string name="anime_problem_needs_addon_offline">No Internet connection. Connect to download it, or pick another source.</string>
     <string name="anime_problem_addon_update">The mpv add-on needs an update</string>
-    <string name="anime_problem_addon_update_explanation">This version of Katari works with mpv add-on %1$s. It\'s a %2$s download.</string>
-    <string name="anime_problem_addon_update_explanation_unsized">This version of Katari needs a newer mpv add-on.</string>
+    <string name="anime_problem_addon_update_explanation">This version of Katari needs a newer mpv add-on.</string>
     <string name="anime_problem_install_addon">Install add-on</string>
     <string name="anime_problem_getting_addon">Getting the mpv add-on</string>
     <string name="anime_player_engine_auto">Auto</string>
@@ -2650,19 +2530,13 @@
     <string name="anime_player_engine_built_in_name">Built-in player</string>
     <string name="anime_player_engine_mpv">mpv</string>
     <string name="anime_player_engine_mpv_missing">Install the mpv add-on in Settings › Players › Anime player to use it.</string>
-    <string name="anime_player_engine_tracks_need_addon">Install the mpv add-on in Settings › Players › Anime player to play the tracks marked mpv.</string>
     <string name="anime_player_engine_tracks_only_mpv">The tracks marked mpv play only in mpv.</string>
     <string name="anime_player_engine_reason_built_in_failed">Auto is using mpv: the built-in player can\'t play this video.</string>
     <string name="anime_player_engine_reason_mpv_failed">Auto is using the built-in player: mpv can\'t play this video.</string>
-    <string name="anime_player_engine_reason_video">Auto is using mpv: the built-in player can\'t show this video\'s picture.</string>
-    <string name="anime_player_engine_reason_audio">Auto is using mpv: the built-in player can\'t play this video\'s audio format.</string>
-    <string name="anime_player_engine_reason_subtitles">Auto is using mpv: the built-in player can\'t show this video\'s subtitles.</string>
     <string name="anime_player_engine_reason_styled">Auto is using mpv to show styled subtitles as they were made.</string>
     <string name="anime_player_engine_reason_source">Auto is using mpv: this source asks for it.</string>
     <string name="anime_player_engine_reason_enhancement">Auto is using mpv: the built-in player can\'t upscale or sharpen.</string>
-    <string name="anime_player_engine_hint_video">The mpv add-on can show this video\'s picture</string>
-    <string name="anime_player_engine_hint_audio">The mpv add-on can play this video\'s audio</string>
-    <string name="anime_player_engine_hint_subtitles">The mpv add-on can show this video\'s subtitles</string>
+    <string name="anime_player_engine_hint_unsupported">The mpv add-on can play this video in full</string>
     <string name="anime_player_engine_hint_styled">Styled subtitles show as made with the mpv add-on</string>
     <string name="anime_player_engine_hint_source">This source recommends the mpv add-on</string>
     <string name="anime_player_engine_get">Get</string>
@@ -2737,8 +2611,7 @@
     <string name="subtitle_search_nothing">No subtitles in %1$s</string>
     <string name="subtitle_search_no_language">No language to search in</string>
     <!-- Takes a service's name, such as OpenSubtitles -->
-    <string name="subtitle_search_service_failing">%1$s isn\'t working right now</string>
-    <string name="subtitle_search_service_failing_summary">Retry later</string>
+    <string name="online_service_failing">%1$s isn\'t working right now</string>
     <string name="subtitle_search_unreachable">Couldn\'t search for subtitles</string>
     <!-- Takes the name of a service, such as OpenSubtitles, or of a source -->
     <string name="sign_in_to">Sign in to %1$s</string>
@@ -2753,7 +2626,6 @@
     <string name="pref_anime_marker_skip_countdown">Show a button, then skip</string>
     <string name="pref_anime_marker_skip_automatic">Skip automatically</string>
     <string name="pref_anime_background_playback">Keep playing in the background</string>
-    <string name="pref_anime_background_playback_summary">The sound goes on with the screen off or after leaving the app</string>
     <string name="pref_anime_gestures">Gestures</string>
     <string name="pref_anime_remember_brightness">Remember brightness</string>
     <string name="pref_anime_decoding">Decoding</string>
@@ -2766,13 +2638,10 @@
     <string name="pref_anime_subtitles">Subtitles</string>
     <string name="pref_anime_reset_subtitle_look">Reset the default subtitle look</string>
     <string name="pref_anime_default_subtitle_look">Default subtitle look</string>
-    <string name="pref_anime_default_subtitle_look_summary">How subtitles look in series without a look of their own</string>
     <string name="pref_anime_default_subtitle_look_note">Series without a look of their own show subtitles like this. A look set in the player\'s subtitle settings stays with its series.</string>
-    <string name="pref_anime_reset_subtitle_look_summary">Series without a look of their own show subtitles as they first did</string>
     <string name="anime_orientation_follow_video">Follow the video\'s shape</string>
     <string name="anime_orientation_system">Follow the device</string>
     <string name="notification_incognito_text">Disable incognito mode</string>
-    <string name="downloaded_only_summary">Filters all entries in your library</string>
 
 
     <!-- Login dialog -->
@@ -2781,10 +2650,6 @@
     <string name="unknown_error">Unknown error</string>
 
     <!-- Library -->
-    <string name="updating_category">Updating category</string>
-    <string name="updating_type">Updating type</string>
-    <string name="updating_extension">Updating extension</string>
-    <string name="updating_group">Updating group</string>
     <string name="updating_selection">Updating selection</string>
     <string name="updating_named">Updating %s</string>
     <string name="action_updates_choices">Updates…</string>
@@ -2885,10 +2750,7 @@
     <string name="has_results">Has results</string>
     <string name="local_source_help_guide">Local source guide</string>
     <string name="no_pinned_sources">You have no pinned sources</string>
-    <string name="no_pinned_sources_manga">None of your pinned sources offers manga</string>
-    <string name="no_pinned_sources_anime">None of your pinned sources offers anime</string>
-    <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
-    <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
+    <string name="no_pinned_sources_of_type">None of your pinned sources offers titles of this kind</string>
     <!-- For a link the user opened; %1$s is the site it is on, such as "example.com" -->
     <string name="no_source_for_site">None of your sources is for %1$s</string>
     <string name="action_search_all_sources">Search all sources</string>
@@ -3061,8 +2923,6 @@
     <string name="custom_cover">Custom cover</string>
     <string name="manga_cover">Cover</string>
     <string name="cover_saved">Cover saved</string>
-    <string name="error_saving_cover">Error saving cover</string>
-    <string name="error_sharing_cover">Error sharing cover</string>
     <string name="chapter_settings">Chapter settings</string>
     <string name="episode_settings">Episode settings</string>
     <string name="item_settings">Item settings</string>
@@ -3170,17 +3030,13 @@
     <string name="library_update_waiting">Waiting for %s\'s update</string>
     <string name="updates_last_update_info">Library last updated: %s</string>
     <string name="updates_last_update_info_just_now">Just now</string>
-    <string name="updates_paused_source">%s paused for library updates</string>
-    <string name="updates_paused_two_sources">%1$s and %2$s paused for library updates</string>
     <string name="relative_time_span_never">Never</string>
     <string name="action_view_upcoming">View Upcoming Updates</string>
-    <string name="pref_filter_update_categories_details">Updates in excluded categories will not be shown even if they are also in any included categories.</string>
 
     <!-- Upcoming -->
     <string name="upcoming_guide">Upcoming Guide</string>
     <string name="upcoming_calendar_next">Next Month</string>
     <string name="upcoming_calendar_prev">Previous Month</string>
-    <string name="pref_filter_upcoming_categories_details">Titles in excluded categories are not shown, even if they are also in any of the included categories.</string>
 
     <!-- History -->
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
@@ -3233,7 +3089,6 @@
     <string name="statistics_view_year">View %s</string>
     <string name="statistics_previous_year">Previous year</string>
     <string name="statistics_next_year">Next year</string>
-    <string name="statistics_all_activity_empty_hint">Activity recorded from now on will appear here.</string>
     <string name="statistics_older_activity">Older activity</string>
     <string name="statistics_newer_activity">Newer activity</string>
     <string name="statistics_loading_period">Loading %s</string>
@@ -3318,7 +3173,6 @@
     <string name="app_update_version_available">Version %1$s is available</string>
     <string name="app_update_waiting_permission">Waiting for permission to install</string>
     <string name="update_restart_needed">Updated to %1$s · restart Katari to use it</string>
-    <string name="app_update_restart_note">Katari keeps running this version until it restarts.</string>
     <string name="app_update_check_automatically">Check for updates automatically</string>
     <string name="app_update_check_automatically_summary">Look for a new version on GitHub every 6 hours while Katari is open</string>
     <string name="app_update_channel">Update channel</string>
@@ -3328,16 +3182,11 @@
     <string name="switch_to_nightly_description">Nightly gets changes early, so things may break. If you switch back, you keep your last nightly until a newer stable version is out.</string>
     <string name="action_back_up_first">Back up first</string>
     <string name="app_update_error_github_unreachable">Couldn\'t reach GitHub. Check your internet connection.</string>
-    <string name="app_update_error_github_rate_limited">GitHub is limiting update checks from this network. Try again later.</string>
-    <string name="app_update_error_github_status">GitHub answered the update check with HTTP %1$d.</string>
-    <string name="app_update_error_github_unexpected">GitHub sent an unexpected release list.</string>
+    <string name="app_update_error_github_unexpected">GitHub didn\'t answer the update check as expected. Try again later.</string>
     <string name="app_update_error_download">The download failed.</string>
     <string name="app_update_error_download_detail">The download failed: %1$s</string>
-    <string name="app_update_error_damaged">The download was damaged. Try again to download it afresh.</string>
     <string name="app_update_error_signature">This update is signed with a different key than the installed app, so Android won\'t install it over this build. Install it from GitHub instead.</string>
-    <string name="app_update_error_not_newer">The downloaded file isn\'t a newer version of this app.</string>
     <string name="app_update_error_storage">There isn\'t enough free storage to install the update.</string>
-    <string name="app_update_error_incompatible">This update isn\'t compatible with your device.</string>
     <string name="app_update_error_install">The update couldn\'t be installed.</string>
     <string name="app_update_error_install_detail">The update couldn\'t be installed: %1$s</string>
     <string name="app_update_error_unsigned">This update isn\'t signed with Katari\'s release key, so Katari won\'t install it.</string>
@@ -3358,13 +3207,10 @@
     <string name="mpv_addon_update_title">mpv add-on update</string>
     <string name="mpv_addon_update_required">needed to keep playing videos in mpv</string>
     <string name="mpv_addon_restart_title">Restart to use the new mpv add-on</string>
-    <string name="mpv_addon_restart_text">Katari keeps using the previous version until it restarts.</string>
     <string name="mpv_addon_error_no_release">No mpv add-on for this version of Katari has been published.</string>
-    <string name="mpv_addon_error_signature">This mpv add-on isn\'t signed with the same key as this Katari, so it can\'t be used with it.</string>
     <string name="mpv_addon_error_storage">There isn\'t enough free storage to install the mpv add-on.</string>
     <string name="mpv_addon_error_incompatible">The mpv add-on isn\'t compatible with your device.</string>
     <string name="mpv_addon_error_install">The mpv add-on couldn\'t be installed.</string>
-    <string name="mpv_addon_error_install_detail">The mpv add-on couldn\'t be installed: %1$s</string>
 
     <!-- Information Text -->
     <string name="waiting_for_storage">Waiting for the storage folder</string>
@@ -3384,7 +3230,6 @@
     <string name="information_empty_library_hint">Add series from a source, or bring your library back from a backup.</string>
     <string name="action_browse_sources">Browse sources</string>
     <string name="information_no_manga_group">Group is empty</string>
-    <string name="information_no_entries_found">No entries found in this group</string>
     <string name="getting_started_guide">Getting started guide</string>
     <string name="information_empty_category_dialog">You don\'t have any categories yet.</string>
     <string name="information_cloudflare_bypass_failure">Failed to bypass Cloudflare</string>
@@ -3408,24 +3253,12 @@
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
     <string name="download_notifier_unknown_error">Could not download item due to unexpected error</string>
+    <string name="download_notifier_not_downloadable">This item can\'t be downloaded</string>
     <string name="download_notifier_download_paused">Downloads paused</string>
     <string name="download_notifier_source_not_available">Source not available</string>
-    <string name="download_notifier_preferences_not_supported">Selected download options are not supported</string>
-    <string name="download_notifier_dub_not_available">Selected dub is not available</string>
-    <string name="download_notifier_stream_not_available">Selected stream is not available</string>
-    <string name="download_notifier_subtitle_not_available">Selected subtitle is not available</string>
-    <string name="download_notifier_quality_not_available">Selected quality is not available</string>
-    <string name="download_notifier_stream_expired">Stream URL expired</string>
-    <string name="download_notifier_unsupported_stream">Source only provides an unsupported stream format</string>
-    <string name="download_notifier_live_stream">Live streams can\'t be downloaded</string>
-    <string name="download_notifier_copy_protected">This video is copy-protected and can\'t be downloaded</string>
+    <string name="download_notifier_stream_not_available">The selected stream, quality, dub or subtitle isn\'t available</string>
     <string name="download_notifier_insufficient_storage">Insufficient storage space</string>
     <string name="download_notifier_storage_error">Unable to store the download</string>
-    <string name="download_notifier_book_content_unavailable">Book content is not available</string>
-    <string name="download_notifier_book_unsupported_format">No installed reader supports this book format</string>
-    <string name="download_notifier_book_ambiguous_resource">The book item does not identify one downloadable resource</string>
-    <string name="download_notifier_book_storage_error">Unable to store the book download</string>
-    <string name="download_notifier_book_integrity_error">The downloaded book failed integrity verification</string>
     <string name="download_notifier_cache_renewal">Checking downloads</string>
 
     <!-- Notification channels -->
@@ -3456,7 +3289,6 @@
     <string name="exception_host_timed_out">%s took too long to respond</string>
     <string name="exception_site_unreachable">Couldn\'t reach the site</string>
     <string name="exception_source_stopped">The source stopped responding</string>
-    <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>
     <string name="exception_source_load_failed">The source couldn\'t be loaded</string>
     <!-- %1$s is the runtime's name for the error, such as VerifyError or NoSuchMethodError -->
     <string name="exception_source_code_failed">The source\'s code couldn\'t run (%1$s)</string>
@@ -3477,10 +3309,8 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Data to migrate</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Delete downloads of current entry after migration</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Additional keywords (optional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Helps narrow down search results by adding additional keywords</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Hide entries without a match</string>
     <string name="migrationConfigScreen.hideWithoutUpdatesTitle">Hide entries without newer items</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">Only show entry if the match has additional items</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">These options are slow and dangerous and may lead to restrictions from sources</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Advanced search mode</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Breaks down the title into keywords for a wider search</string>
@@ -3502,7 +3332,6 @@
     <string name="migrationListScreenTitleWithProgress">Migration (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">No alternatives found</string>
     <string name="migrationListScreen.latestChapterLabel">Latest: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Unknown</string>
     <string name="migrationListScreen.mergeRootLabel">Merged entry root</string>
     <string name="migrationListScreen.mergeMemberLabel">Member of %1$s</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Search manually</string>
@@ -3544,7 +3373,6 @@
     <string name="sourceMigrationReview.migrated">Migrated</string>
     <string name="sourceMigrationReview.incomplete">Incomplete</string>
     <string name="sourceMigrationReview.discoveryBackground">You can leave this screen. Discovery will continue in the background.</string>
-    <string name="sourceMigrationReview.running">Running</string>
     <string name="sourceMigrationReview.replacementsHeader">Replacements</string>
     <string name="sourceMigrationReview.groupReplacements">%1$d replacements</string>
     <string name="sourceMigrationReview.groupReplacementsNotSelected">%1$d replacements · %2$d not selected</string>
@@ -3552,7 +3380,6 @@
     <string name="sourceMigrationReview.primary">Primary</string>
     <string name="sourceMigrationReview.newPrimary">New primary</string>
     <string name="sourceMigrationReview.willBeReplacedBy">will be replaced by</string>
-    <string name="sourceMigrationReview.noAutomaticMatch">No automatic match</string>
     <string name="sourceMigrationReview.migrationProgress">Migrating · %1$d of %2$d</string>
     <string name="sourceMigrationReview.migrateCount">Migrate %1$d</string>
     <string name="sourceMigrationReview.discardAction">Discard migration</string>
@@ -3577,12 +3404,9 @@
     <string name="sourceMigration.executionPaused">Migration paused</string>
     <string name="sourceMigration.preparing">Preparing</string>
     <string name="sourceMigration.failed">Failed</string>
-    <string name="sourceMigration.notification.discoveryStarting">Preparing replacement search</string>
     <string name="sourceMigration.discoveryProgress">%1$d of %2$d entries checked</string>
     <string name="sourceMigration.notification.reviewReadyTitle">Replacements ready to review</string>
     <string name="sourceMigration.notification.reviewReadyText">Checked %1$d entries</string>
-    <string name="sourceMigration.notification.executionTitle">Migrating entries</string>
-    <string name="sourceMigration.notification.executionStarting">Preparing migration</string>
     <string name="sourceMigration.notification.executionProgress">%1$d of %2$d entries migrated</string>
     <string name="sourceMigration.notification.completeTitle">Migration complete</string>
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
@@ -3599,8 +3423,7 @@
     <string name="statistics_tracked_in_detail">Tracked in detail</string>
     <string name="statistics_earlier_from_history">Earlier, from history</string>
     <string name="statistics_earlier_without_dates">No dates or sessions</string>
-    <string name="statistics_earlier_explanation">Time recorded in your reading history before detailed tracking started on %s. It has no dates or sessions, so it isn\'t part of any period.</string>
-    <string name="statistics_earlier_explanation_untracked">Time recorded in your reading history without detailed records. It has no dates or sessions, so it isn\'t part of any period.</string>
+    <string name="statistics_earlier_explanation">Time recorded in your reading history without detailed records. It has no dates or sessions, so it isn\'t part of any period.</string>
     <string name="statistics_reading_calendar">Reading calendar</string>
     <string name="statistics_last_12_months">Last 12 months</string>
     <string name="statistics_less">Less</string>
@@ -3624,10 +3447,7 @@
     <string name="statistics_tracking_since">Tracking since %s</string>
     <string name="statistics_not_tracked_yet">Not tracked yet</string>
     <string name="statistics_sessions">Sessions</string>
-    <string name="statistics_mostly_mornings">Mostly mornings, around %s</string>
-    <string name="statistics_mostly_afternoons">Mostly afternoons, around %s</string>
-    <string name="statistics_mostly_evenings">Mostly evenings, around %s</string>
-    <string name="statistics_mostly_nights">Mostly late at night, around %s</string>
+    <string name="statistics_mostly_around">Mostly around %s</string>
     <string name="statistics_peak_hour">peak %s</string>
     <string name="statistics_busiest_weekday">%s is the busiest day</string>
     <string name="statistics_genres">Genres</string>
@@ -3644,7 +3464,6 @@
     <string name="list_pair">%1$s, %2$s</string>
     <string name="statistics_goal_section">Goal and recap</string>
     <string name="statistics_daily_goal">Daily goal</string>
-    <string name="statistics_daily_goal_summary">Today\'s time and goal streak show at the top of the Overview</string>
     <string name="statistics_goal_to_go">%1$s to go of %2$s</string>
     <string name="statistics_goal_met">%s goal met</string>
     <string name="statistics_recap">Recap</string>
@@ -3656,7 +3475,6 @@
     <string name="statistics_yearly_recap_summary">A notification on December 1 with your year so far, and on January 1 with the whole year</string>
     <string name="statistics_year_recap_notification_title">Your %s in Katari is ready</string>
     <string name="statistics_recap_banner_title">Your %s in Katari</string>
-    <string name="statistics_recap_banner_text">See what your year looked like</string>
     <string name="statistics_recap_new">New recap</string>
     <string name="statistics_recaps">Recaps</string>
     <string name="statistics_recaps_empty">Recaps appear here once a month is over</string>
@@ -3704,8 +3522,6 @@
     <string name="statistics_recap_less_time">less time than in %s.</string>
     <string name="statistics_recap_same_time">the same time as in %s.</string>
     <string name="statistics_recap_same_top">%s is your #1 again.</string>
-    <string name="statistics_recap_month_more">%1$s more than in %2$s.</string>
-    <string name="statistics_recap_month_less">%1$s less than in %2$s.</string>
     <string name="statistics_recap_most_of_it">Most of it went to %s.</string>
     <string name="statistics_recap_month_kicker">Your month</string>
     <string name="statistics_recap_summary_kicker">My %s in Katari</string>
@@ -3732,9 +3548,7 @@
 
     <!-- Source filter editing -->
     <string name="filter_value_required">Choose a value.</string>
-    <string name="filter_date_invalid">Enter a valid year, year-month, or full date.</string>
-    <string name="filter_date_precision_invalid">Choose a date precision supported by this source.</string>
-    <string name="filter_date_bounds_invalid">Choose a date within the supported range.</string>
+    <string name="filter_date_invalid">Enter a date this source supports.</string>
     <string name="filter_date_range_invalid">The start date must not be after the end date.</string>
     <string name="filter_value_invalid">Check this value before continuing.</string>
     <string name="filter_source_callback_failed">This filter reported an error, so its summary and checks are unavailable.</string>
@@ -3820,7 +3634,6 @@
     <string name="sync_use_backups">Only back up</string>
     <string name="sync_use_backups_summary">Backups of this device go to the server. Nothing is synced, and nothing is downloaded.</string>
     <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
-    <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
     <string name="sync_use_local_source_off">Have your own files on all your devices</string>
     <string name="sync_local_source_note">This device sends its titles. Those of other devices are in Browse › Local source.</string>
@@ -3875,8 +3688,6 @@
     <string name="sync_stop_title">Stop syncing?</string>
     <string name="sync_stop_text">This device keeps its library and settings and stops getting changes; turning sync on again starts with a first sync. To stop briefly, pause instead.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
-    <string name="sync_nothing_uses_title">Disconnect from %1$s?</string>
-    <string name="sync_nothing_uses_text">This device no longer syncs or keeps backups there. Its backups stay on the server.</string>
     <string name="sync_action_stay_signed_in">Stay signed in</string>
     <string name="sync_disconnect_not_syncing_text">This device signs out of %1$s. The backups it kept there stay, and your account and other devices are not affected.</string>
     <string name="sync_status_up_to_date">Up to date</string>
@@ -3884,11 +3695,7 @@
     <string name="sync_status_up_to_date_at">Up to date · %1$s</string>
     <string name="sync_status_syncing">Syncing…</string>
     <!-- %1$d is how far the first download got, in percent -->
-    <string name="sync_status_downloading">Downloading your library · %1$d%%</string>
-    <string name="sync_status_downloading_unknown">Downloading your library…</string>
     <!-- %1$d is how far the resync got, in percent -->
-    <string name="sync_status_catching_up">Catching the server up · %1$d%%</string>
-    <string name="sync_status_catching_up_unknown">Catching the server up…</string>
     <string name="sync_catching_up_text">The server went back to an older copy. This device is sending it what it\'s missing.</string>
     <string name="sync_progress_channel">Sync progress</string>
     <string name="sync_connection_channel">Instant sync connection</string>
@@ -3899,9 +3706,6 @@
     <string name="sync_long_run_syncing">Syncing your library</string>
     <string name="sync_long_run_catching_up">Catching the server up</string>
     <!-- %1$s is the server's address, %2$d how far it got in percent, such as "127.0.0.1 · 42%" -->
-    <string name="sync_status_preparing">Preparing your library · %1$d%%</string>
-    <string name="sync_status_uploading">Uploading your library · %1$d%%</string>
-    <string name="sync_status_downloading_changes">Downloading changes · %1$d%%</string>
     <string name="sync_status_uploading_files">Uploading covers, fonts, subtitles and models · %1$d of %2$d</string>
     <string name="sync_status_downloading_files">Downloading covers, fonts, subtitles and models · %1$d of %2$d</string>
     <string name="sync_status_paused">Syncing paused</string>
@@ -3914,7 +3718,6 @@
     <!-- %1$s says when it last synced, such as "2 minutes ago" -->
     <string name="sync_status_failed_at">Sync failed · last synced %1$s</string>
     <string name="sync_status_choices">Choose how this device joins your account</string>
-    <string name="sync_status_removed">This device was removed from the account · Sign in again</string>
     <!-- %1$s is the server's address -->
     <string name="sync_status_account_disabled">Your account on %1$s was disabled</string>
     <string name="sync_status_sign_in_again">Sign in again to keep syncing</string>
@@ -3965,7 +3768,6 @@
     <!-- %1$s is the server's address -->
     <string name="sync_server_needs_setup">This server has no accounts yet. Open %1$s in a browser to create the admin account, then sign in here.</string>
     <!-- %1$s is the server's address -->
-    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts. Whoever runs it sets it up again at %1$s; then sign in here.</string>
     <string name="sync_server_malformed">That isn\'t a server address.</string>
     <string name="sync_server_unreachable">Can\'t reach this server. Check the address and your connection.</string>
     <string name="sync_server_not_sync">Something answered at this address, but it isn\'t a Katari sync server.</string>
@@ -3973,28 +3775,22 @@
     <string name="sync_server_needs_update">This server is too old for this version of Katari. Whoever runs it needs to update it first.</string>
     <string name="sync_refused_credentials">The username or password is wrong.</string>
     <string name="sync_forgot_password_hint">Forgot your password? Only your server\'s admin can reset it: ask them for a reset code and use it below.</string>
-    <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
-    <string name="sync_refused_code">This code doesn\'t work; it may have expired or been used. A linked device\'s code lasts 2 minutes, an invite or reset code a day.</string>
+    <string name="sync_refused_code">This code doesn\'t work; it may have expired or been used. Get a new one where you got this one.</string>
     <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
-    <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
-    <string name="sync_refused_reset_code">This reset code doesn\'t work. It may have expired or been used; ask your server\'s admin for a new one.</string>
     <!-- %1$s says how long, such as "5 minutes" -->
     <string name="sync_refused_throttled">Too many attempts. Try again in %1$s.</string>
     <string name="sync_refused_username_taken">That username is taken. Choose another.</string>
     <string name="sync_refused_account_disabled">This account is disabled.</string>
     <string name="sync_refused_other">The server didn\'t let this device join.</string>
-    <string name="sync_join_unreachable">Can\'t reach the server. Try again.</string>
     <string name="sync_guide_no_server">No server yet? Running a sync server</string>
     <string name="sync_guide_update_server">How to update the server</string>
     <string name="sync_guide_admin_account">Setting up the admin account</string>
     <string name="sync_live">Live</string>
     <string name="sync_live_not_working">Live updates aren\'t working</string>
-    <string name="sync_files_too_large">Files too large for the server</string>
     <string name="sync_files_no_room">Your storage on the server is full</string>
     <string name="sync_files_no_room_text">Files that don\'t fit stay on this device, and progress keeps syncing. Delete backups on your account\'s page, or ask the server\'s admin for more room.</string>
     <string name="sync_files_missing_title">Covers or fonts not on the server</string>
-    <string name="sync_files_missing_text">The device that added them couldn\'t upload them, or the server lost them. Katari asks for them again a day later.</string>
-    <string name="sync_files_too_large_text">The server or its proxy refused these as too large. Katari offers them again daily, so raising the upload limit lets them through.</string>
+    <string name="sync_files_not_on_server_text">The server refused them as too large, or lost them. Katari offers them again daily; raising the proxy\'s upload limit lets large ones through.</string>
     <string name="sync_live_not_working_text">Changes from other devices come when you open the app and every few minutes. The server may need to let WebSockets through.</string>
     <string name="sync_not_a_code">This QR code isn\'t a Katari code.</string>
     <string name="sync_create_account_title">Create your account</string>
@@ -4030,7 +3826,6 @@
 
     <!-- Sync: linking another device -->
     <string name="sync_link_device">Link a device</string>
-    <string name="sync_link_device_summary">Show a code to scan on the new device</string>
     <string name="sync_link_instructions">Scan this with the new device, or type the server address and code there.</string>
     <!-- %1$s is the time left, such as 1:41 -->
     <string name="sync_link_expires">Expires in %1$s.</string>
@@ -4091,7 +3886,6 @@
     <string name="sync_choice_library">Library and reading progress</string>
     <string name="sync_choice_library_summary">Titles, chapters, read state, migrations and merges. Always synced</string>
     <string name="sync_choice_history">Reading history</string>
-    <string name="sync_choice_history_summary">When you last read or watched each chapter</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
     <string name="sync_choice_title_choices_summary">Reader, player, download, translation and chapter list choices for one title, with its added subtitles. Reader and player values sync only while their setting does.</string>
@@ -4099,7 +3893,6 @@
     <string name="installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>
     <string name="sync_choice_fonts">Imported fonts</string>
-    <string name="sync_choice_fonts_summary">Fonts added for the book reader</string>
     <string name="sync_choice_covers">Custom covers</string>
     <string name="sync_choice_upscalers">Upscaling models</string>
     <string name="sync_choice_upscalers_summary">Models added for upscaling</string>
@@ -4107,8 +3900,6 @@
     <string name="extension_settings">Extension settings</string>
     <string name="sync_choice_synced">Synced</string>
     <string name="sync_choice_off">Off · kept on this device</string>
-    <string name="sync_choice_device_default_off">Off · each device keeps its own</string>
-    <string name="sync_choice_device_default_on">Synced since you turned it on</string>
     <string name="sync_choice_group_device_default">This device by default</string>
     <!-- Settings changed together from a menu rather than Settings, synced or kept on the device as one -->
     <string name="sync_menu_library_sort">Library sort</string>
@@ -4118,11 +3909,7 @@
     <string name="sync_menu_sources">Source languages, pinned and hidden sources</string>
     <string name="sync_menu_saved_feeds">Saved feeds</string>
     <string name="sync_menu_upcoming_categories">Upcoming categories</string>
-    <string name="sync_menu_place_library">Set in the library menu</string>
     <string name="sync_menu_place_chapter_list">Saved with Set as default on a title\'s page</string>
-    <string name="sync_menu_place_updates">Set in the Updates filter</string>
-    <string name="sync_menu_place_sources">Set in Browse\'s source and extension filters</string>
-    <string name="sync_menu_place_feeds">Set in Feeds</string>
     <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
     <string name="sync_menu_place_migration">Set when you migrate a title</string>
     <string name="sync_menu_place_upcoming">Set in Upcoming\'s filter</string>
@@ -4134,30 +3921,16 @@
     <string name="sync_setting_place_player">Set in the player</string>
     <string name="sync_setting_place_translator">Set in the Translator</string>
     <string name="sync_setting_place_recent_languages">Kept as you pick languages</string>
-    <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
-    <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
     <string name="sync_choice_never_logins">Sign-ins, API keys, cookies and app lock</string>
     <string name="sync_choice_never_logins_summary">They belong to this device and its sign-in. Logins an extension keeps in its settings sync with Extension settings</string>
     <string name="sync_choice_never_device">Storage, network and screen</string>
     <string name="sync_choice_never_device_summary">Settings made for this device are marked so in Settings</string>
-    <string name="sync_bound_system">Follows this device's system</string>
-    <string name="sync_bound_installed">Depends on what's installed here</string>
-    <string name="sync_bound_security">Protects this device</string>
-    <string name="sync_bound_storage">Follows this device's storage</string>
-    <string name="sync_bound_network">Follows this device's network</string>
-    <string name="sync_bound_notifications">This device's notifications</string>
-    <string name="sync_bound_hardware">Made for this screen and hardware</string>
-    <string name="sync_bound_diagnostics">For this device's logs and reports</string>
-    <string name="sync_bound_downloads">Follows this device's downloads</string>
-    <string name="sync_bound_sync">How this device syncs</string>
-    <string name="sync_bound_app">This app's own state here</string>
     <string name="only_on_this_device">Only on this device</string>
     <string name="sync_profile_not_here">Not on this device</string>
     <string name="sync_profile_asking">Made on another device · waiting for your answer</string>
     <string name="sync_profile_default">Every device syncs its default profile</string>
     <string name="sync_profile_only_one">This device's only profile. To stop syncing it, disconnect this device.</string>
     <string name="sync_ask_new_profiles">Ask before a new profile comes here</string>
-    <string name="sync_ask_new_profiles_summary">A profile made on another device waits until you add it</string>
     <!-- %1$s is the profile's name -->
     <string name="sync_profile_remove_title">Remove %1$s from this device?</string>
     <!-- %1$s is the profile's name -->
@@ -4174,8 +3947,8 @@
     <!-- %1$s is a Settings area, such as "Readers" -->
     <string name="sync_area_again_title">Sync %1$s again?</string>
     <string name="sync_area_again_text">This device changed them while they weren't synced.</string>
-    <string name="sync_area_keep_account">Account's settings</string>
-    <string name="sync_area_keep_device">This device's settings</string>
+    <string name="sync_keep_account_settings">Account\'s settings</string>
+    <string name="sync_keep_device_settings">This device\'s settings</string>
     <string name="sync_action_sync">Sync</string>
     <string name="sync_mark_this_device">Stays on this device</string>
     <!-- A setting's sync choice, opened from the mark after its title -->
@@ -4223,7 +3996,6 @@
     <string name="sync_arrived_turned_off_for">Turned off for %1$s</string>
     <string name="sync_arrived_paused">Paused %1$s</string>
     <string name="sync_arrived_resumed">Resumed %1$s</string>
-    <string name="sync_arrived_showed">Showed %1$s</string>
     <string name="sync_arrived_reordered">Changed the order</string>
     <string name="sync_arrived_changed">Changed</string>
     <string name="sync_arrived_recap_title">%1$s (%2$s recap)</string>
@@ -4249,13 +4021,10 @@
     <string name="sync_device_keeps_own">%1$s keeps its own</string>
     <!-- %1$s is a Settings area, such as "Readers" -->
     <string name="sync_setting_area_off">%1$s settings aren\'t synced</string>
-    <string name="sync_setting_area_off_summary">They stay on this device</string>
     <!-- %1$s is what the setting goes with, such as "Statistics" or "Categories" -->
     <string name="sync_setting_with_data">Synced with %1$s</string>
     <!-- %1$s is what the setting goes with, such as "Statistics" or "Categories" -->
     <string name="sync_setting_with_data_off">Kept on this device with %1$s</string>
-    <string name="sync_setting_with_data_summary">Turned on and off with them</string>
-    <string name="sync_setting_menu_note">These settings sync or stay together.</string>
     <!-- Under the switch that syncs a setting, opened where a title has its own value of it, such as a series' subtitle look -->
     <string name="sync_setting_title_value_note">What you choose for one title follows this too.</string>
     <!-- %1$s is a Settings area, such as "Readers" -->
@@ -4265,7 +4034,6 @@
     <string name="sync_setting_again_text">This device changed it while it wasn\'t synced.</string>
     <string name="sync_setting_keep_account">Account\'s value</string>
     <string name="sync_setting_keep_device">This device\'s value</string>
-    <string name="sync_view_note">Each switch here says whether its setting syncs on this device.</string>
     <string name="sync_disconnect">Disconnect this device</string>
     <string name="sync_account_page">Your account on the web</string>
     <string name="sync_account_page_summary">Password, devices, synced data and activity</string>
@@ -4284,7 +4052,6 @@
     <string name="sync_ended_text">It no longer syncs with %1$s. Everything stays on this device, which works on its own again.</string>
     <string name="sync_action_sign_in_again">Sign in again</string>
     <string name="sync_server_reset_text">Your account is gone from it. Sign in with the account or invite its admin gives you, and this device fills the server in again.</string>
-    <string name="sync_server_too_old_text">Whoever runs it updates it, and syncing resumes by itself. Until then, everything stays on this device.</string>
     <string name="sync_server_behind_text">Until whoever runs it updates it, some things, such as local titles, stay on this device. Everything else syncs.</string>
     <string name="sync_action_continue_choosing">Continue setting up</string>
     <string name="sync_action_answer_questions">Review and answer</string>
@@ -4299,8 +4066,6 @@
     <string name="sync_first_sync_same_as">Same as %1$s</string>
     <string name="sync_first_sync_add_new">Add as new</string>
     <!-- %1$s says how the profile joins the account, %2$s how many titles its library holds -->
-    <string name="sync_first_sync_settings_account">Account\'s settings</string>
-    <string name="sync_first_sync_settings_device">This device\'s settings</string>
     <string name="sync_first_sync_device_settings">Settings tied to this device (screen, storage, network) are never replaced.</string>
     <string name="sync_action_start_sync">Start sync</string>
     <string name="sync_first_sync_unavailable">Can\'t reach the server to compare profiles. Try again when you\'re online.</string>

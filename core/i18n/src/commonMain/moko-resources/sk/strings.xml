@@ -146,7 +146,6 @@
     <string name="username">Užívateľské meno</string>
     <string name="password">Heslo</string>
     <string name="unknown_error">Neznáma chyba</string>
-    <string name="updating_category">Aktualizuje sa kategória</string>
     <string name="local_source">Lokálny zdroj</string>
     <string name="other_source">Ostatné</string>
     <string name="action_global_search_hint">Globálne vyhľadávanie…</string>
@@ -262,7 +261,6 @@
     <string name="today">Dnes</string>
     <string name="restrictions">Obmedzenia: %s</string>
     <string name="pref_library_update_refresh_metadata">Automatický obnoviť metadata</string>
-    <string name="pref_library_update_refresh_metadata_summary">Pri aktualizácii knižnice skontrolujte nový obal a podrobnosti</string>
     <string name="pref_category_display">Zobraziť</string>
     <string name="update_72hour">Každé 3 dni</string>
     <string name="update_already_running">Aktualizácia už prebieha</string>
@@ -289,7 +287,6 @@
     <string name="label_network">Sieť</string>
     <string name="whats_new">Čo je nové</string>
     <string name="licenses">Licencia Open Source</string>
-    <string name="error_sharing_cover">Chyba pri zdieľaní obalu</string>
     <string name="loader_not_implemented_error">Zdroj sa nenašiel</string>
     <string name="empty_screen">No, toto je trápne</string>
     <string name="information_webview_required">WebView je potrebné pre Katari</string>
@@ -319,7 +316,6 @@
     <string name="tapping_inverted_none">Žiadne</string>
     <string name="none">Žiadne</string>
     <string name="include">Zahrnúť: %s</string>
-    <string name="pref_create_folder_per_manga_summary">Vytvára priečinky podľa názvu mangy</string>
     <string name="edge_nav">Okraj</string>
     <string name="right_and_left_nav">Vpravo a vľavo</string>
     <string name="nav_zone_left">Vľavo</string>
@@ -340,7 +336,6 @@
     <string name="source_empty_screen">Nenašiel sa žiadny zdroj</string>
     <string name="channel_progress">Priebeh</string>
     <string name="pref_clear_history">Vymazať históriu</string>
-    <string name="error_saving_cover">Chyba pri ukladaní obalu</string>
     <string name="action_set_as_default">Nastaviť ako predvolené</string>
     <string name="pref_category_reading_mode">Režim čítania</string>
     <string name="updating_library">Aktualizácia knižnice</string>
@@ -375,7 +370,6 @@
     <string name="disabled_nav">Zakázané</string>
     <string name="pref_remove_exclude_categories">Vylúčené kategórie</string>
     <string name="label_downloaded_only">Iba stiahnuté</string>
-    <string name="downloaded_only_summary">Filtruje všetku mangu vo vašej knižnici</string>
     <string name="source_unsupported">Zdroj nie je podporovaný</string>
     <string name="not_installed">Nenainštalované</string>
     <string name="share_page_info">%1$s: %2$s, strana %3$d</string>
@@ -412,7 +406,6 @@
     <string name="chapter_settings_updated">Aktualizované predvolené nastavenia kapitol</string>
     <string name="pref_inverted_colors">Inverzný</string>
     <string name="theme_lavender">Levanduľa</string>
-    <string name="pref_download_new_categories_details">Mangy vo vylúčených kategóriách nebudú stiahnuté, aj keď sú tiež v zahrnutých kategóriách.</string>
     <string name="database_clean">Čistenie databázy</string>
     <string name="pref_clear_webview_data">Vymazanie údajov WebView</string>
     <string name="webview_data_deleted">Údaje WebView boli vymazané</string>
@@ -468,7 +461,6 @@
     <string name="pref_onboarding_guide">Príručka na úvod</string>
     <string name="onboarding_storage_folder_info">Vyberte priečinok, kde %1$s bude ukladať stiahnuté kapitoly, zálohy a ďalšie.\n\nOdporúčame použiť samostatný priečinok špecificky pre túto aplikáciu.</string>
     <string name="onboarding_storage_selected_folder">Vybraný priečinok: %s</string>
-    <string name="onboarding_storage_help_info">Aktualizujete zo staršej verzie, a nie ste si istí, čo vybrať? Viac informácií nájdete v príručke úložiska.</string>
     <string name="onboarding_storage_help_action">Príručka úložiska</string>
     <string name="onboarding_permission_install_apps_description">Na inštaláciu rozšírení zdrojov.</string>
     <string name="onboarding_permission_notifications">Povolenie posielania notifikácii</string>
@@ -480,8 +472,6 @@
     <string name="onboarding_permission_analytics_description">Posielať anonymizované dáta o používaní aplikácie vývojárom pre zlepšenie zážitku.</string>
     <string name="onboarding_permission_action_grant">Povoliť</string>
     <string name="upcoming_guide">Príručka pre nadchádzajúce</string>
-    <string name="pref_reader_summary">Režim čítania, displej, navigácia</string>
-    <string name="pref_backup_summary">Manuálne &amp; automatické zálohy, miesto v úložisku</string>
     <string name="theme_monochrome">Monochromatická</string>
     <string name="pref_relative_format">Relatívne časové značky</string>
     <string name="pref_relative_format_summary">\"%1$s\" namiesto \"%2$s\"</string>

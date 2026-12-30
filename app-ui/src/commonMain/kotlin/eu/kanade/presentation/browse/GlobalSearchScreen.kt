@@ -90,9 +90,12 @@ fun GlobalSearchScreen(
         },
     ) { paddingValues ->
         if (state.pinnedFilterHasNoSources) {
-            val shownTypeLabel = state.shownType?.entryTypePresentation()?.noPinnedSourcesLabel
             EmptyScreen(
-                stringRes = shownTypeLabel ?: MR.strings.no_pinned_sources,
+                stringRes = if (state.shownType == null) {
+                    MR.strings.no_pinned_sources
+                } else {
+                    MR.strings.no_pinned_sources_of_type
+                },
                 modifier = Modifier.padding(paddingValues),
                 actions = listOf(
                     EmptyScreenAction(

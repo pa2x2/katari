@@ -16,10 +16,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.ceil
 
 /**
- * How a device was joining an account, which decides how a refusal of what it sent is worded. [CODE] is a typed or
- * scanned code looked up before anyone knows whether it is a link code or an invite.
+ * How a device was joining an account, which decides how a refusal of what it sent is worded. [CODE] is a link code, an
+ * invite or a reset code.
  */
-enum class JoinPath { PASSWORD, CODE, LINK_CODE, INVITE, RESET_CODE }
+enum class JoinPath { PASSWORD, CODE }
 
 /**
  * Why joining failed, in words (D027, D031, D061); null for a result that isn't a failure. Every refusal says why,
@@ -29,16 +29,13 @@ enum class JoinPath { PASSWORD, CODE, LINK_CODE, INVITE, RESET_CODE }
 fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result) {
     is JoinResult.Joined -> null
     is JoinResult.ServerNotReady -> serverCheckProblemText(result.check)
-    JoinResult.Unreachable -> stringResource(MR.strings.sync_join_unreachable)
+    JoinResult.Unreachable -> stringResource(MR.strings.sync_server_unreachable)
     JoinResult.NoSecretStore -> stringResource(MR.strings.sync_no_keyring)
     is JoinResult.Refused -> when (val reason = result.reason) {
         Refusal.NotAccepted, Refusal.TokenNotAccepted -> stringResource(
             when (path) {
                 JoinPath.PASSWORD -> MR.strings.sync_refused_credentials
                 JoinPath.CODE -> MR.strings.sync_refused_code
-                JoinPath.LINK_CODE -> MR.strings.sync_refused_link_code
-                JoinPath.INVITE -> MR.strings.sync_refused_invite
-                JoinPath.RESET_CODE -> MR.strings.sync_refused_reset_code
             },
         )
         is Refusal.Throttled -> {

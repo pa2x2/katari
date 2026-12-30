@@ -42,9 +42,9 @@ internal fun SettingsAgain.answer(winner: SettingsWinner): String {
     return stringResource(
         when (winner) {
             SettingsWinner.ACCOUNT ->
-                if (one) MR.strings.sync_setting_keep_account else MR.strings.sync_area_keep_account
+                if (one) MR.strings.sync_setting_keep_account else MR.strings.sync_keep_account_settings
             SettingsWinner.DEVICE ->
-                if (one) MR.strings.sync_setting_keep_device else MR.strings.sync_area_keep_device
+                if (one) MR.strings.sync_setting_keep_device else MR.strings.sync_keep_device_settings
         },
     )
 }

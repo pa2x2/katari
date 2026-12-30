@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.onboarding
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,11 +12,11 @@ import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Folder
 import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
-import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.theme.ContentTone
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
@@ -37,7 +36,6 @@ internal class StorageStep(
     override fun heading() = GuidePageHeading(
         icon = MaterialSymbols.Rounded.Folder,
         heading = stringResource(MR.strings.pref_storage),
-        subtitle = stringResource(MR.strings.onboarding_storage_subtitle),
     )
 
     override val isComplete: Boolean
@@ -52,47 +50,33 @@ internal class StorageStep(
         val pickedLocation = collectPickedStorageDirectory(storagePreferences)
         val pickedLocationPath = pickedLocation?.let { storageLocationDisplayPath(it) }
 
-        Column {
-            RowGroup(
-                rows = listOf {
-                    ControlRow {
-                        Text(
-                            stringResource(
-                                MR.strings.onboarding_storage_folder_info,
-                                stringResource(MR.strings.app_name),
-                            ),
-                        )
-                        if (pickedLocationPath != null) {
-                            Text(stringResource(MR.strings.onboarding_storage_selected_folder, pickedLocationPath))
-                        }
-                        refused?.let { Text(it, tone = ContentTone.Error) }
-                        Button(
-                            label = stringResource(MR.strings.onboarding_storage_action_select),
-                            onClick = pickStorageLocation,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+        RowGroup(
+            rows = listOf {
+                ControlRow {
+                    Text(
+                        stringResource(
+                            MR.strings.onboarding_storage_folder_info,
+                            stringResource(MR.strings.app_name),
+                        ),
+                    )
+                    if (pickedLocationPath != null) {
+                        Text(stringResource(MR.strings.onboarding_storage_selected_folder, pickedLocationPath))
                     }
-                },
-            )
-            RowGroupGap()
-            RowGroup(
-                rows = listOf {
-                    ControlRow {
-                        Text(
-                            stringResource(
-                                MR.strings.onboarding_storage_help_info,
-                                stringResource(MR.strings.app_name),
-                            ),
-                        )
-                        Button(
-                            label = stringResource(MR.strings.onboarding_storage_help_action),
-                            onClick = { handler.openUri(SettingsDataScreen.HELP_URL) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                },
-            )
-        }
+                    refused?.let { Text(it, tone = ContentTone.Error) }
+                    Button(
+                        label = stringResource(MR.strings.onboarding_storage_action_select),
+                        onClick = pickStorageLocation,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(
+                        label = stringResource(MR.strings.onboarding_storage_help_action),
+                        onClick = { handler.openUri(SettingsDataScreen.HELP_URL) },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = ButtonStyle.Tonal,
+                    )
+                }
+            },
+        )
 
         LaunchedEffect(pickedLocation) {
             _isComplete = pickedLocation != null

@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">双击放大</string>
     <string name="pref_double_tap_anim_speed">双击动画速度</string>
     <string name="pref_dump_crash_logs">导出崩溃日志</string>
-    <string name="pref_security_summary">应用锁 • 隐私界面</string>
     <string name="pref_viewer_nav">点按区域</string>
     <string name="pref_read_with_tapping_inverted">反转点按区域</string>
     <string name="pref_show_navigation_mode">点按区域提示</string>

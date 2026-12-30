@@ -134,7 +134,6 @@
     <string name="username">Nùmene impreadore</string>
     <string name="password">Crae de intrada</string>
     <string name="unknown_error">Errore disconnotu</string>
-    <string name="updating_category">Agiornende sa categoria</string>
     <string name="local_source">Fonte locale</string>
     <string name="other_source">Àteru</string>
     <string name="action_global_search_hint">Chirca globale…</string>
@@ -251,11 +250,9 @@
     <string name="backup_in_progress">Sa còpia de seguresa est giai in cursu</string>
     <string name="restore_duration">%1$02d min e %2$02d seg</string>
     <string name="local_source_help_guide">Ghia a sas fontes locales</string>
-    <string name="downloaded_only_summary">Filtrat totu sos elementos in sa biblioteca tua</string>
     <string name="gray_background">Murru</string>
     <string name="pref_refresh_library_covers">Annoa sas coberteddas de sa biblioteca</string>
     <string name="label_data">Datos</string>
-    <string name="pref_library_update_refresh_metadata_summary">Verìfica si b\'est una cobertedda noa o bi sunt detàllios noos cando agiornas sa biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Annoa automaticamente sos metadatos</string>
     <string name="action_migrate">Tràmuda</string>
     <string name="action_display_comfortable_grid">Grìllia discansosa</string>
@@ -321,13 +318,11 @@
     <string name="exclude">Esclude: %s</string>
     <string name="include">Include: %s</string>
     <string name="none">Perunu</string>
-    <string name="pref_download_new_categories_details">Sos elementos in sas categorias esclùdidas non s\'ant a iscarrigare nemmancu si sunt fintzas in categorias inclùdidas.</string>
     <string name="pref_category_auto_download">Iscarrigamentu automàticu</string>
     <string name="clipboard_copy_error">Còpia in punta de billete fallida</string>
     <string name="rotation_landscape">Orizontale</string>
     <string name="rotation_portrait">Verticale</string>
     <string name="rotation_type">Rotatzione</string>
-    <string name="pref_create_folder_per_manga_summary">Creat cartellas in base a su tìtulu de sos elementos</string>
     <string name="pref_create_folder_per_manga">Sarva sas pàginas in cartellas separadas</string>
     <string name="pref_reader_actions">Atziones</string>
     <string name="pref_grayscale">Iscala de murros</string>
@@ -343,8 +338,6 @@
     <string name="off">Istudadu</string>
     <string name="on">Allutu</string>
     <string name="restrictions">Restritziones: %s</string>
-    <string name="error_sharing_cover">B\'at àpidu un\'errore cumpartende sa cobertedda</string>
-    <string name="error_saving_cover">B\'at àpidu un\'errore sarvende sa cobertedda</string>
     <string name="cover_saved">Cobertedda sarvada</string>
     <string name="manga_cover">Cobertedda</string>
     <string name="information_empty_category_dialog">Non tenes galu peruna categoria.</string>
@@ -429,8 +422,6 @@
     <string name="popular">Populare</string>
     <string name="action_search_hint">Chirca…</string>
     <string name="crash_screen_restart_application">Torra a allùghere s\'aplicatzione</string>
-    <string name="pref_reader_summary">Modalidade de leghidura, aspetu, navigatzione</string>
-    <string name="pref_backup_summary">Còpias de seguresa manuales e globales</string>
     <string name="crash_screen_title">Oops!</string>
     <string name="invalid_location">Positzione non vàlida: %s</string>
     <string name="unknown_title">Tìtulu disconnotu</string>
@@ -504,7 +495,6 @@
     <string name="onboarding_action_skip">Brinca</string>
     <string name="onboarding_storage_folder_info">Seletziona una cartella in ue %1$s at a archiviare sos capìtulos iscarrigados, sas còpias de seguresa e àteru. \n \nSi cussìgiat una cartella dedicada.</string>
     <string name="onboarding_storage_selected_folder">Cartella seletzionada: %s</string>
-    <string name="onboarding_storage_help_info">Ses agiornende dae una versione betza e non ses seguru de ite seletzionare? Abbista·ti sa ghia a s\'archiviatzione pro àteras informatziones.</string>
     <string name="onboarding_storage_help_action">Ghia a s\'archiviatzione</string>
     <string name="onboarding_permission_action_grant">Fruni</string>
     <string name="theme_nord">Nord</string>

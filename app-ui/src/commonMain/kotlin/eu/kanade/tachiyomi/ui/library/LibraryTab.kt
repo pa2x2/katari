@@ -246,7 +246,7 @@ data object LibraryTab : Tab {
                                 opener.open(randomItem.entry)
                             } else {
                                 snackbarHostState.showSnackbar(
-                                    context.stringResource(MR.strings.information_no_entries_found),
+                                    context.stringResource(MR.strings.no_results_found),
                                 )
                             }
                         }

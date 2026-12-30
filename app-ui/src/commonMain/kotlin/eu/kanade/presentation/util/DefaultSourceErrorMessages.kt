@@ -67,9 +67,9 @@ class DefaultSourceErrorMessages(
         is EntryCatalogueNoResultsException -> stringResource(MR.strings.no_results_found)
         is SourceNotInstalledException -> stringResource(MR.strings.loader_not_implemented_error)
         is SignInRequiredException -> stringResource(MR.strings.action_sign_in)
-        is ScriptException.Stalled -> stringResource(MR.strings.exception_source_stopped)
+        is ScriptException.Stalled, is ScriptException.OutOfMemory ->
+            stringResource(MR.strings.exception_source_stopped)
         is ScriptException.TimedOut -> stringResource(MR.strings.exception_source_timed_out)
-        is ScriptException.OutOfMemory -> stringResource(MR.strings.exception_source_out_of_memory)
         is ScriptException.LoadFailed -> stringResource(MR.strings.exception_source_load_failed)
         is ExtensionCodeException -> stringResource(MR.strings.exception_source_code_failed, error.errorType)
         else -> null

@@ -56,15 +56,7 @@ internal fun chosenApartGroup(
         } else {
             key !in choices.settingsOff
         }
-        val state = stringResource(
-            when {
-                mark.scope == PreferenceScope.DEVICE_BY_DEFAULT && on -> MR.strings.sync_choice_device_default_on
-                mark.scope == PreferenceScope.DEVICE_BY_DEFAULT -> MR.strings.sync_choice_device_default_off
-                on -> MR.strings.sync_choice_synced
-                else -> MR.strings.sync_choice_off
-            },
-        )
-        val row = chosenRow(title, detail(area.title(), state), on, choices.syncs(area)) {
+        val row = chosenRow(title, detail(area.title(), syncedSummary(on)), on, choices.syncs(area)) {
             actions.syncSetting(key, title, it)
         }
         Triple(area.ordinal, title, row)
@@ -73,8 +65,7 @@ internal fun chosenApartGroup(
         val area = PreferenceScopes.areaOf(menu)
         val title = menu.title()
         val on = choices.syncs(menu)
-        val state = stringResource(if (on) MR.strings.sync_choice_synced else MR.strings.sync_choice_off)
-        val row = chosenRow(title, detail(area.title(), state), on, choices.syncs(area)) {
+        val row = chosenRow(title, detail(area.title(), syncedSummary(on)), on, choices.syncs(area)) {
             actions.syncMenu(menu, it)
         }
         Triple(area.ordinal, title, row)

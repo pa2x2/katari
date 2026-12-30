@@ -144,7 +144,6 @@
     <string name="cache_delete_error">清除時發生錯誤</string>
     <string name="cookies_cleared">已清除 Cookie</string>
     <string name="username">使用者名稱</string>
-    <string name="updating_category">正在更新類別</string>
     <string name="action_global_search_hint">全域搜尋…</string>
     <string name="snack_add_to_library">將作品收藏至書櫃？</string>
     <string name="channel_common">一般</string>
@@ -198,7 +197,6 @@
     <string name="theme_system">系統</string>
     <string name="theme_dark">深色</string>
     <string name="pref_date_format">日期格式</string>
-    <string name="downloaded_only_summary">將套用至你書櫃中的作品</string>
     <string name="label_downloaded_only">僅限下載內容</string>
     <string name="licenses">開放原始碼授權</string>
     <string name="website">網站</string>
@@ -230,7 +228,6 @@
     <string name="information_webview_required">應用程式運作需要 WebView</string>
     <string name="action_select_inverse">反向選擇</string>
     <string name="pref_library_update_refresh_metadata">自動重新整理中繼資料</string>
-    <string name="pref_library_update_refresh_metadata_summary">更新書櫃時一併檢查封面與簡介是否有更動</string>
     <string name="pref_refresh_library_covers">重新整理書櫃中的封面</string>
     <string name="ext_updates_pending">等待更新中</string>
     <string name="pinned_sources">已釘選</string>
@@ -326,9 +323,7 @@
     <string name="include">包含：%s</string>
     <string name="none">無</string>
     <string name="clipboard_copy_error">無法複製到剪貼簿</string>
-    <string name="pref_download_new_categories_details">類別同時屬於「排除」及「包含」的作品，將不會自動下載</string>
     <string name="pref_create_folder_per_manga">儲存頁面至個別資料夾</string>
-    <string name="pref_create_folder_per_manga_summary">根據作品標題建立資料夾</string>
     <string name="pref_show_navigation_mode_summary">開始閱讀時，短暫浮現輕觸區域</string>
     <string name="cancel_all_for_series">取消此作品</string>
     <string name="automatic_background">自動</string>
@@ -344,8 +339,6 @@
     <string name="local_filter_order_by">排序</string>
     <string name="local_invalid_format">無效的章節格式</string>
     <string name="information_empty_category_dialog">你目前沒有任何類別</string>
-    <string name="error_sharing_cover">分享封面時發生錯誤</string>
-    <string name="error_saving_cover">儲存封面時發生錯誤</string>
     <string name="cover_saved">已儲存封面</string>
     <string name="manga_cover">封面</string>
     <string name="action_start_downloading_now">立刻開始下載</string>
@@ -428,8 +421,6 @@
     <string name="updates_last_update_info">書櫃更新於：%s</string>
     <string name="popular">熱門</string>
     <string name="action_search_hint">搜尋…</string>
-    <string name="pref_reader_summary">閱讀模式、檢視、導覽</string>
-    <string name="pref_backup_summary">手動與自動備份、儲存空間</string>
     <string name="crash_screen_restart_application">重新啟動應用程式</string>
     <string name="crash_screen_title">哎呀！</string>
     <string name="invalid_location">無效的位置：%s</string>
@@ -504,7 +495,6 @@
     <string name="onboarding_permission_action_grant">授予</string>
     <string name="manga_interval_custom_amount">自訂更新頻率：</string>
     <string name="onboarding_storage_help_action">儲存空間指南</string>
-    <string name="onboarding_storage_help_info">從舊版升級而不確定該如何選擇嗎？請參閱儲存空間指南以取得更多資訊</string>
     <string name="theme_nord">北風</string>
     <string name="manga_interval_expected_update_soon">即將</string>
     <string name="pref_webtoon_disable_zoom_out">停用縮小</string>
@@ -559,7 +549,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">遷移日期</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">遷移後刪除目前項目的下載</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">額外關鍵字 (可選)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">新增額外關鍵字以縮小搜尋結果範圍</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">隱藏不符的項目</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">這些選項速度緩慢且具危險性，可能導致來源方的限制</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">進階搜尋模式</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">遷移 (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">找不到替代項目</string>
     <string name="migrationListScreen.latestChapterLabel">最新：%1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">未知</string>
     <string name="migrationListScreen.searchManuallyActionLabel">手動搜尋</string>
     <string name="migrationListScreen.skipActionLabel">不要遷移</string>
     <string name="migrationListScreen.migrateNowActionLabel">立即遷移</string>
@@ -579,7 +567,6 @@
     <string name="pref_disallow_non_ascii_filenames">禁止使用非 ASCII 檔名</string>
     <string name="pref_download_concurrent_sources">同時下載的來源數目</string>
     <string name="pref_download_concurrent_pages">同時下載的頁數</string>
-    <string name="pref_download_concurrent_pages_summary">每個來源同時下載的頁數</string>
     <string name="action_webview_close_tab">關閉頁籤</string>
     <string name="download_bookmarked">已新增書籤</string>
     <string name="extensionStores">擴充套件商店</string>
@@ -594,8 +581,6 @@
     <string name="downloading_with_progress">正在下載… (%d%%)</string>
     <string name="pref_vertical_navigator">在以下模式使用垂直章節導航器：</string>
     <string name="pref_vertical_navigator_height">垂直導航器高度</string>
-    <string name="pref_filter_update_categories_details">類別同時屬於「排除」及「包含」的更新將不會顯示。</string>
-    <string name="pref_filter_upcoming_categories_details">類別同時屬於「排除」及「包含」的作品將不會顯示。</string>
     <string name="app_migrating_title">完成更新</string>
     <string name="app_migrating_summary">正在準備更新後的相關設定。這可能需要幾分鐘的時間，請保持應用程式開啟。</string>
     <string name="pref_allowed_content_warnings">允許的內容警告</string>

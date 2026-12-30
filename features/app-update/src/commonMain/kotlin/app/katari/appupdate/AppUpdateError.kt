@@ -7,10 +7,11 @@ package app.katari.appupdate
 sealed interface AppUpdateError {
     data object GithubUnreachable : AppUpdateError
 
-    /** GitHub allows 60 anonymous API calls an hour per IP address. */
-    data object GithubRateLimited : AppUpdateError
-    data class GithubStatus(val code: Int) : AppUpdateError
-    data object GithubUnexpected : AppUpdateError
+    /**
+     * GitHub answered with something other than what was asked for: over its limit of 60 anonymous API calls an hour per
+     * IP address, during trouble of its own, or with a list the app can't read, which has no [httpStatus].
+     */
+    data class GithubUnexpected(val httpStatus: Int? = null) : AppUpdateError
 
     data class DownloadFailed(val detail: String?) : AppUpdateError
 

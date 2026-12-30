@@ -29,10 +29,10 @@ internal fun StopSyncingDialog(onStop: () -> Unit, onDismissRequest: () -> Unit)
 internal fun NothingUsesServerDialog(server: String, onDisconnect: () -> Unit, onDismissRequest: () -> Unit) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.sync_nothing_uses_title, server),
+        title = stringResource(MR.strings.sync_disconnect_title),
         confirm = DialogAction(stringResource(MR.strings.sync_action_disconnect), onDisconnect, destructive = true),
         dismiss = DialogAction(stringResource(MR.strings.sync_action_stay_signed_in), onDismissRequest),
     ) {
-        Text(stringResource(MR.strings.sync_nothing_uses_text))
+        Text(stringResource(MR.strings.sync_disconnect_not_syncing_text, server))
     }
 }

@@ -239,12 +239,10 @@ private fun TranslatorPicker(
                     selected = if (sourcePicker) state.explicitSourceLanguage else state.explicitTargetLanguage,
                     onSelect = if (sourcePicker) onSelectSource else onSelectTarget,
                     onRetry = onRetryLanguageSupport,
-                    engineName = state.engines.firstOrNull { it.engine.id == state.activeEngine }?.engine?.engineName,
                     modifier = Modifier.weight(1f, fill = false),
                     defaultOption = if (sourcePicker) {
                         TranslationLanguageDefaultOption(
                             label = stringResource(MR.strings.translator_detect_language),
-                            supporting = stringResource(MR.strings.translator_detect_language_summary),
                             selected = state.sourceLanguage == TranslationSourceLanguageSelection.Automatic,
                         )
                     } else {

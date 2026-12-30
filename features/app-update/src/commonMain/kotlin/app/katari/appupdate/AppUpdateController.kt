@@ -197,7 +197,7 @@ class AppUpdateController(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.WARN, e) { "App update check failed" }
-                val error = (e as? AppUpdateException)?.error ?: AppUpdateError.GithubUnexpected
+                val error = (e as? AppUpdateException)?.error ?: AppUpdateError.GithubUnexpected()
                 // GitHub answers the same until the refused release is replaced, so asking again soon only repeats it.
                 if (error == AppUpdateError.Unsigned) {
                     preferences.lastCheckedAt.set(System.currentTimeMillis())

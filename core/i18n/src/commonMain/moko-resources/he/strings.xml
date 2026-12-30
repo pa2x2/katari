@@ -49,7 +49,6 @@
     <string name="other_source">אחר</string>
     <string name="local_source">מאנגה מקומית</string>
     <string name="no_results_found">לא נמצאו תוצאות</string>
-    <string name="updating_category">מעדכן קטגוריה</string>
     <string name="unknown_error">שגיאה לא ידועה</string>
     <string name="password">סיסמה</string>
     <string name="username">שם משתמש</string>
@@ -218,7 +217,6 @@
     <string name="action_pin">נעץ</string>
     <string name="secure_screen">מסך מאובטח</string>
     <string name="theme_system">עקוב אחר המערכת</string>
-    <string name="pref_library_update_refresh_metadata_summary">בדוק אם יש כריכה ופרטים חדשים בעת עדכון הספרייה</string>
     <string name="action_sort_count">כמות הפריטים הכוללת</string>
     <string name="action_search_settings">חיפוש בהגדרות</string>
     <string name="action_select_inverse">היפוך הבחירה</string>
@@ -286,7 +284,6 @@
     <string name="pref_low">נמוך</string>
     <string name="pref_lowest">הכי נמוך</string>
     <string name="pref_remove_exclude_categories">קטגוריות מוחרגות</string>
-    <string name="pref_download_new_categories_details">פריט הנמצא בקטגוריית מנועי ההורדות לא יעודכן גם אם הוא נכלל בקטגוריה אחרת שכן נכללת (בהורדות).</string>
     <string name="edge_nav">גבול</string>
     <string name="l_nav">עשוי בצורת L</string>
     <string name="nav_zone_left">שמאל</string>
@@ -304,15 +301,12 @@
     <string name="pref_reader_actions">פעולות</string>
     <string name="automatic_background">אוטומטי</string>
     <string name="disabled">מנוע</string>
-    <string name="pref_create_folder_per_manga_summary">צור תיקיות בהתאם לכותרת הפריטים</string>
     <string name="tabs_header">לשוניות</string>
     <string name="action_global_search_query">חפש את \"%1$s\" גלובלית</string>
     <string name="licensed">מורשה, בעל רישיון</string>
     <string name="publishing_finished">הפרסום הסתיים</string>
     <string name="clipboard_copy_error">ההעתקה נכשלה</string>
     <string name="cover_saved">הכריכה נשמרה</string>
-    <string name="error_saving_cover">שגיאה בשמירת הכריכה</string>
-    <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
     <string name="action_set_as_default">קבע כברירת המחדל</string>
     <string name="manga_cover">כריכה</string>
     <string name="manga_info_expand">יותר</string>
@@ -339,7 +333,6 @@
     <string name="local_filter_order_by">סדר ע\"י</string>
     <string name="date">תאריך</string>
     <string name="pref_incognito_mode">מצב פרטי</string>
-    <string name="downloaded_only_summary">סינון כל הפריטים בספרייה שלך</string>
     <string name="website">אתר</string>
     <string name="label_data">מידע</string>
     <string name="error_saving_picture">שגיאה בשמירת התמונה</string>
@@ -402,7 +395,6 @@
     <string name="exception_http">HTTP %d, בדוק באתר ב-WebView</string>
     <string name="exception_offline">אין חיבור אינטרנט</string>
     <string name="action_update_category">עדכון הקטגוריה</string>
-    <string name="pref_reader_summary">מצב קריאה, תצוגה, ניווט</string>
     <string name="action_copy_to_clipboard">העתקה</string>
     <string name="chapter_settings_updated">הגדרות פרק דיפולטי עודכנו</string>
     <string name="action_not_now">לא עכשיו</string>
@@ -410,7 +402,6 @@
     <string name="delete_downloaded">מחיקת פרקים שהורדו</string>
     <string name="theme_lavender">לבנדר</string>
     <string name="appwidget_updates_description">צפה בפריטי הספריה העדכניים ביותר</string>
-    <string name="pref_backup_summary">מדריך וגיבויים אוטומטיים</string>
     <string name="action_ok">בסדר</string>
     <string name="updates_last_update_info">ספריה עודכנה לאחרונה ב: %s</string>
     <string name="pref_navigate_pan">שטח תמונה רחבה</string>
@@ -505,7 +496,6 @@
     <string name="upcoming_guide">מדריך עדכונים צפויים</string>
     <string name="upcoming_calendar_next">החודש הבא</string>
     <string name="upcoming_calendar_prev">החודש שעבר</string>
-    <string name="pref_filter_upcoming_categories_details">פריטים בקטגוריות מוחרגות לא יוצגו, גם אם הם מופיעים בקטגוריות נבחרות.</string>
     <string name="unlock_app_title">פתיחת %s</string>
     <string name="clear_database_text">פעולה זו תסיר פריטים ממסד הנתונים</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">מאגר תוספים זה כבר קיים במערכת</string>

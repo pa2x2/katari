@@ -74,7 +74,6 @@
     <string name="all">Todas</string>
     <string name="default_category_summary">Preguntar sempre</string>
     <string name="default_category">Categoría por defecto</string>
-    <string name="pref_library_update_refresh_metadata_summary">Procurar novas portadas e detalles cando se actualice a biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Refrescar os metadatos automaticamente</string>
     <string name="charging">Durante a carga</string>
     <string name="pref_library_update_restriction">Restricións do dispositivo para as actualizacións automáticas</string>
@@ -204,7 +203,6 @@
     <string name="tapping_inverted_vertical">Vertical</string>
     <string name="tapping_inverted_both">Ambos</string>
     <string name="pref_create_folder_per_manga">Gardar as páxinas en cartafoles separados</string>
-    <string name="pref_create_folder_per_manga_summary">Crea cartafoles segundo o título dos elementos</string>
     <string name="rotation_portrait">Vertical</string>
     <string name="rotation_landscape">Horizontal</string>
     <string name="website">Páxina web</string>
@@ -238,13 +236,9 @@
     <string name="pref_dual_page_invert_summary">Se a separación das páxinas anchas non coincide coa dirección de lectura</string>
     <string name="pref_hide_threshold">Sensibilidade para ocultar o menú ao desprazarse</string>
     <string name="username">Nome de usuario</string>
-    <string name="error_saving_cover">Erro ao gardar a portada</string>
     <string name="invalid_location">Localización non válida: %s</string>
-    <string name="pref_download_new_categories_details">Os elementos das categorías excluídas non se descargarán, aínda se están en categorías incluídas.</string>
     <string name="pref_low">Baixa</string>
     <string name="creating_backup">Creando a copia de seguridade</string>
-    <string name="pref_reader_summary">Modo de lectura, aparencia e navegación</string>
-    <string name="pref_backup_summary">Copias de seguridade manuais e automáticas</string>
     <string name="ext_update_all">Actualizar todo</string>
     <string name="version">Versión</string>
     <string name="pref_show_navigation_mode_summary">Mostrar brevemente ao abrir o lector</string>
@@ -264,7 +258,6 @@
     <string name="label_network">Rede</string>
     <string name="password">Contrasinal</string>
     <string name="backup_in_progress">Xa se está facendo unha copia de seguridade</string>
-    <string name="error_sharing_cover">Error ao compartir a portada</string>
     <string name="cache_delete_error">Produciuse un erro ao borrar</string>
     <string name="multi_lang">Varios idiomas</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
@@ -281,7 +274,6 @@
     <string name="pref_refresh_library_covers">Actualizar as portadas da biblioteca</string>
     <string name="pref_dns_over_https">DNS por HTTPS (DoH)</string>
     <string name="update_72hour">Cada 3 días</string>
-    <string name="downloaded_only_summary">Filtra tódolos elementos da túa biblioteca</string>
     <string name="snack_add_to_library">Engadir á biblioteca?</string>
     <string name="description_placeholder">Sen descripción</string>
     <string name="restore_miui_warning">É posible que as opcións de copia de seguridade e de restauración non funcionen correctamente se a \"Optimización de MIUI\" está desactivada.</string>
@@ -365,7 +357,6 @@
     <string name="pref_reset_viewer_flags">Restablecer os axustes do lector en cada serie</string>
     <string name="pref_verbose_logging_summary">Amosar rexistros detallados no rexistro do sistema (diminúe o rendemento da aplicación)</string>
     <string name="whats_new">Novidades</string>
-    <string name="updating_category">Actualizando a categoría</string>
     <string name="unknown_error">Erro descoñecido</string>
     <string name="also_set_chapter_settings_for_library">Aplicar tamén a tódolos elementos da miña biblioteca</string>
     <string name="show_title">Título da fonte</string>
@@ -463,7 +454,6 @@
     <string name="exception_offline">Sen conexión a Internet</string>
     <string name="action_next">Seguinte</string>
     <string name="onboarding_storage_help_action">Guía de almacenamento</string>
-    <string name="onboarding_storage_help_info">Actualizaches dende unha versión máis antiga e non sabes que elixir? Bótalle unha ollada á guía de almacenamento.</string>
     <string name="theme_nord">Nórdico</string>
     <string name="pref_relative_format">Marcas de tempo relativas</string>
     <string name="pref_storage_location">Ubicación do almacenamento</string>

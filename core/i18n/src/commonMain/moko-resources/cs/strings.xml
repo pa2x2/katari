@@ -154,7 +154,6 @@
     <string name="pref_clear_database_summary">Smazat historii položek, které nejsou uloženy ve vaší knihovně</string>
     <string name="clear_database_completed">Položky byly smazány</string>
     <string name="version">Verze</string>
-    <string name="updating_category">Aktualizuji kategorie</string>
     <string name="local_source">Lokální zdroj</string>
     <string name="other_source">Ostatní</string>
     <string name="latest">Nejnovější</string>
@@ -251,7 +250,6 @@
     <string name="tapping_inverted_vertical">Vertikální</string>
     <string name="tapping_inverted_horizontal">Horizontální</string>
     <string name="tapping_inverted_none">Žádné</string>
-    <string name="pref_library_update_refresh_metadata_summary">Kontrolovat dostupnost nových přebalů a detailů při aktualizaci knihovny</string>
     <string name="pref_library_update_refresh_metadata">Automaticky obnovovat metadata</string>
     <string name="secure_screen_summary">Secure screen skryje obsah aplikace při přepínání aplikací a blokuje tvorbu snímků obrazovky</string>
     <string name="secure_screen">Chráněná obrazovka</string>
@@ -301,8 +299,6 @@
     <string name="pref_show_reading_mode_summary">Při otevření čtečky krátce zobrazí aktuální režim</string>
     <string name="ext_updates_pending">Čekajících aktualizací</string>
     <string name="file_picker_error">Nebyla nalezena žádná aplikace pro výběr souborů</string>
-    <string name="downloaded_only_summary">Filtruje všechnu položky ve vaší knihovně</string>
-    <string name="pref_download_new_categories_details">Položky ve vynechaných kategoriích nebudou staženy, i kdyby byly také v zahrnutých kategoriích.</string>
     <string name="pref_category_auto_download">Automatické stahování</string>
     <string name="pref_webtoon_side_padding">Boční odsazení</string>
     <string name="pref_skip_filtered_chapters">Přeskakovat filtrované kapitoly</string>
@@ -323,7 +319,6 @@
     <string name="rotation_landscape">Na šířku</string>
     <string name="rotation_portrait">Na výšku</string>
     <string name="rotation_type">Otáčení</string>
-    <string name="pref_create_folder_per_manga_summary">Vytváří složky podle názvu položky</string>
     <string name="pref_create_folder_per_manga">Uložit stránky do samostatných složek</string>
     <string name="pref_reader_actions">Akce</string>
     <string name="nav_zone_right">Vpravo</string>
@@ -340,8 +335,6 @@
     <string name="local_invalid_format">Neplatný formát kapitoly</string>
     <string name="chapter_not_found">Kapitola nenalezena</string>
     <string name="restrictions">Omezení: %s</string>
-    <string name="error_sharing_cover">Při sdílení přebalu došlo k chybě</string>
-    <string name="error_saving_cover">Při ukládání přebalu došlo k chybě</string>
     <string name="cover_saved">Přebal uložen</string>
     <string name="manga_cover">Přebal</string>
     <string name="off">Vypnuto</string>
@@ -428,9 +421,7 @@
     <string name="updates_last_update_info">Poslední aktualizace knihovny: %s</string>
     <string name="popular">Populární</string>
     <string name="action_search_hint">Vyhledat…</string>
-    <string name="pref_reader_summary">Režim čtení, displej, navigace</string>
     <string name="crash_screen_restart_application">Restartujte aplikaci</string>
-    <string name="pref_backup_summary">Ruční a automatické zálohování, místo v úložišti</string>
     <string name="crash_screen_title">Ups!</string>
     <string name="invalid_location">Neplatné umístění: %s</string>
     <string name="unknown_title">Neznámý titul</string>
@@ -506,7 +497,6 @@
     <string name="onboarding_storage_help_action">Průvodce uložištěm</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Brzy</string>
-    <string name="onboarding_storage_help_info">Aktualizujete ze starší verze a nevíte, co vybrat? Další informace naleznete v průvodci úložištěm.</string>
     <string name="action_add_anyway">Přesto přidat</string>
     <string name="pref_webtoon_disable_zoom_out">Zakázat oddálení</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
@@ -554,7 +544,6 @@
     <string name="pref_download_concurrent_sources">Souběžné stahování zdrojů</string>
     <string name="pref_download_concurrent_pages">Souběžné stahování stránek</string>
     <string name="action_webview_close_tab">Zavřít okno</string>
-    <string name="pref_download_concurrent_pages_summary">Souběžně stahované stránky na zdroj</string>
     <string name="migrationConfigScreen.selectNoneLabel">Vybrat žádné</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Vybrat povolené zdroje</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Vybrat připnuté zdroje</string>
@@ -565,7 +554,6 @@
     <string name="migrationListScreenTitleWithProgress">Migrace (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Nebyly nalezeny žádné alternativy</string>
     <string name="migrationListScreen.latestChapterLabel">Poslední: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Neznámý</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Vyhledat manuálně</string>
     <string name="migrationListScreen.skipActionLabel">Nemigrovat</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrovat nyní</string>
@@ -576,7 +564,6 @@
     <string name="migrationConfigScreen.selectedHeader">Vybrané</string>
     <string name="migrationConfigScreen.availableHeader">Dostupné</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Dodatečná klíčová slova (volitelné)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Pomáhá zúžit výsledky vyhledávání přidáním dalších klíčových slov</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Skrýt položky bez shody</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Tyto možnosti jsou pomalé, nebezpečné a mohou vést k omezení ze strany zdrojů</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Pokročilý režim vyhledávání</string>
@@ -594,8 +581,6 @@
     <string name="pref_vertical_navigator_height">Vertikální výška navigátoru</string>
     <string name="theme_tokyonight">Tokijská noc</string>
     <string name="downloading_with_progress">Stahování… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">Aktualizace v kategoriích, které byly vyloučeny, se nezobrazí, i když se zároveň nacházejí v některé ze zahrnutých kategorií.</string>
-    <string name="pref_filter_upcoming_categories_details">Položky ve vyloučených kategoriích se nezobrazují, i když patří také do některé ze zahrnutých kategorií.</string>
     <string name="app_migrating_title">Dokončuji aktualizaci</string>
     <string name="app_migrating_summary">Připravuji vše po aktualizaci. Může to trvat několik minut, proto nechte aplikaci otevřenou.</string>
     <string name="pref_allowed_content_warnings">Povolená varování o obsahu</string>

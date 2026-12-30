@@ -17,10 +17,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun FilterChipSection(
     title: String,
-    summary: String,
     showsAll: Boolean,
     onShowAll: () -> Unit,
     modifier: Modifier = Modifier,
+    summary: String? = null,
     chips: @Composable () -> Unit,
 ) {
     Column(modifier = modifier) {

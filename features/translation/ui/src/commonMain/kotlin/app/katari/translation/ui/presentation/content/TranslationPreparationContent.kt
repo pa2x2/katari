@@ -126,7 +126,6 @@ internal fun PreparationContent(
                 TranslationLanguageSuggestionChips(
                     languages = suggestions.languages,
                     label = { it.displayName() },
-                    moreLabel = stringResource(MR.strings.translation_language_other),
                     onSelect = onSelectSource,
                     onMore = { onExternalAction(TranslationSessionExternalAction.ChooseSourceLanguage) },
                 )
@@ -293,7 +292,6 @@ private fun TargetSuggestions(
     TranslationLanguageSuggestionChips(
         languages = suggestions.languages,
         label = { language -> language.languageName().let { it.nativeName ?: it.name } },
-        moreLabel = stringResource(MR.strings.translation_language_more),
         onSelect = onSelectTarget,
         onMore = { onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) },
     )
@@ -308,13 +306,12 @@ private fun TranslationUnavailableReason.UnsupportedLanguagePair.suggestionsMess
         stringResource(MR.strings.translation_unsupported_shown_pair_engine_suggestions, engineName)
     pairShown -> stringResource(MR.strings.translation_unsupported_shown_pair_suggestions)
     engineName != null -> stringResource(
-        MR.strings.translation_unsupported_pair_engine_suggestions,
+        MR.strings.translation_engine_unsupported_pair,
         engineName,
         source.displayName(),
         target.displayName(),
     )
-    else ->
-        stringResource(MR.strings.translation_unsupported_pair_suggestions, source.displayName(), target.displayName())
+    else -> message()
 }
 
 // A two-line text button: the engine's name over who provides it, or why this build leaves it out.

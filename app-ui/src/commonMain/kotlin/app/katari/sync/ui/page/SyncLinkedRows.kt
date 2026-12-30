@@ -83,14 +83,9 @@ internal fun linkedPreferences(
     addAll(attentionRows(headline, link.server, link.accountName, actions))
     arrived.unseen().takeIf { it.isNotEmpty() }?.let { add(unseenArrivedRow(it, actions)) }
     if (status.live == LiveUpdatesState.NOT_WORKING) add(liveUpdatesNotWorkingRow())
-    if (status.files.refusedAsTooLarge > 0) {
-        add(filesNotOnServerRow(MR.strings.sync_files_too_large, MR.strings.sync_files_too_large_text))
-    }
+    if (status.files.refusedAsTooLarge > 0 || status.files.missingOnServer > 0) add(filesNotOnServerRow())
     if (status.files.waitingForRoom > 0) {
         add(storageFullRow(link.server))
-    }
-    if (status.files.missingOnServer > 0) {
-        add(filesNotOnServerRow(MR.strings.sync_files_missing_title, MR.strings.sync_files_missing_text))
     }
     profilesNotSynced.filter { it.state == ProfileSyncState.ASKING }.forEach { add(arrivingProfileRow(it, actions)) }
     if (missingExtensions.isNotEmpty()) add(missingExtensionsRow(missingExtensions, actions))
@@ -213,13 +208,13 @@ private fun liveUpdatesNotWorkingRow(): Preference.PreferenceItem<*, *> {
  * proxy, which names its upload limit.
  */
 @Composable
-private fun filesNotOnServerRow(title: StringResource, text: StringResource): Preference.PreferenceItem<*, *> {
-    val shownTitle = stringResource(title)
+private fun filesNotOnServerRow(): Preference.PreferenceItem<*, *> {
+    val title = stringResource(MR.strings.sync_files_missing_title)
     val openGuide = rememberOpenSyncGuide()
-    return Preference.PreferenceItem.CustomPreference(title = shownTitle) {
+    return Preference.PreferenceItem.CustomPreference(title = title) {
         TextPreferenceWidget(
-            title = shownTitle,
-            subtitle = stringResource(text),
+            title = title,
+            subtitle = stringResource(MR.strings.sync_files_not_on_server_text),
             icon = MaterialSymbols.Rounded.SyncProblem,
             onPreferenceClick = { openGuide(PROXY_GUIDE) },
         )
@@ -298,7 +293,7 @@ internal fun attentionRows(
             attentionRow(stringResource(platformPresentation.syncTokenUnreadableAction), actions.syncNow),
             Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncTokenUnreadableHelp)),
         )
-        is SyncHeadline.ServerTooOld -> serverUpdateRows(MR.strings.sync_server_too_old_text)
+        is SyncHeadline.ServerTooOld -> serverUpdateRows(MR.strings.sync_server_needs_update)
         is SyncHeadline.ServerIsBehind -> serverUpdateRows(MR.strings.sync_server_behind_text)
         SyncHeadline.AppTooOld -> listOfNotNull(
             LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->

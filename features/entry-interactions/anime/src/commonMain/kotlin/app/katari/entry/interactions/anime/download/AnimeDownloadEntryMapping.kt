@@ -94,17 +94,9 @@ internal fun AnimeDownloadFailure.toEntryDownloadFailure(sourceId: Long): EntryD
     val resource = when (reason) {
         AnimeDownloadFailure.Reason.SOURCE_NOT_FOUND -> MR.strings.download_notifier_source_not_available
         AnimeDownloadFailure.Reason.EPISODE_NOT_FOUND -> MR.strings.episode_not_found
-        AnimeDownloadFailure.Reason.PREFERENCES_NOT_SUPPORTED -> MR.strings.download_notifier_preferences_not_supported
-        AnimeDownloadFailure.Reason.DUB_NOT_AVAILABLE -> MR.strings.download_notifier_dub_not_available
         AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE -> MR.strings.download_notifier_stream_not_available
-        AnimeDownloadFailure.Reason.SUBTITLE_NOT_AVAILABLE -> MR.strings.download_notifier_subtitle_not_available
-        AnimeDownloadFailure.Reason.QUALITY_NOT_AVAILABLE -> MR.strings.download_notifier_quality_not_available
-        AnimeDownloadFailure.Reason.STREAM_EXPIRED -> MR.strings.download_notifier_stream_expired
-        AnimeDownloadFailure.Reason.UNSUPPORTED_STREAM -> MR.strings.download_notifier_unsupported_stream
         AnimeDownloadFailure.Reason.TORRENT_ONLY -> MR.strings.anime_problem_torrent_only
-        AnimeDownloadFailure.Reason.LIVE_STREAM -> MR.strings.download_notifier_live_stream
-        AnimeDownloadFailure.Reason.COPY_PROTECTED -> MR.strings.download_notifier_copy_protected
-        AnimeDownloadFailure.Reason.INSUFFICIENT_STORAGE -> MR.strings.download_notifier_insufficient_storage
+        AnimeDownloadFailure.Reason.NOT_DOWNLOADABLE -> MR.strings.download_notifier_not_downloadable
         AnimeDownloadFailure.Reason.RAISED -> error?.let { return EntryDownloadFailure.Raised(it, sourceId) }
             ?: MR.strings.download_notifier_unknown_error
     }

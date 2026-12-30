@@ -34,7 +34,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun VideoPlayerEpisodeChangeError(
     episodeName: String,
     title: String,
-    explanation: String,
+    explanation: String?,
     onDismiss: () -> Unit,
     onOpenWebView: (() -> Unit)?,
     onRetry: () -> Unit,
@@ -58,7 +58,9 @@ internal fun VideoPlayerEpisodeChangeError(
                     role = TextRole.SectionTitle,
                 )
                 Text(text = title, role = TextRole.Supporting)
-                Text(text = explanation, role = TextRole.Supporting, tone = ContentTone.Secondary)
+                if (explanation != null) {
+                    Text(text = explanation, role = TextRole.Supporting, tone = ContentTone.Secondary)
+                }
             }
         }
         FlowRow(

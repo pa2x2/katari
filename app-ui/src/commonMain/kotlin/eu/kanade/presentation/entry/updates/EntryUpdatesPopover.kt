@@ -115,7 +115,7 @@ fun EntryUpdatesPopover(
                                 title = stringResource(option.titleRes),
                                 selected = option == mode,
                                 onClick = { onModeSelected(option) },
-                                subtitle = stringResource(option.summaryRes),
+                                subtitle = option.summaryRes?.let { stringResource(it) },
                             )
                         }
                     }
@@ -170,7 +170,7 @@ private val EntryRuleMode.titleRes
 private val EntryRuleMode.summaryRes
     get() = when (this) {
         EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow_summary
-        EntryRuleMode.ALWAYS -> MR.strings.entry_updates_mode_always_summary
+        EntryRuleMode.ALWAYS -> null
         EntryRuleMode.NEVER -> MR.strings.entry_updates_mode_never_summary
     }
 
@@ -184,7 +184,10 @@ private fun decisionText(status: EntryUpdateStatus?, categories: Map<Long, Categ
         EntryUpdateOutcome.SKIPPED -> if (reason != null && category != null) {
             stringResource(MR.strings.entry_updates_why_skipped_category, stringResource(reason.labelRes), category)
         } else {
-            stringResource(MR.strings.entry_updates_why_skipped, reason?.let { stringResource(it.labelRes) }.orEmpty())
+            stringResource(
+                MR.strings.entry_updates_why_not_checked,
+                reason?.let { stringResource(it.labelRes) }.orEmpty(),
+            )
         }
         EntryUpdateOutcome.NOT_CHECKED -> if (reason == EntryUpdateDecisionReason.CATEGORY_OFF && category != null) {
             stringResource(MR.strings.entry_updates_why_category_off, category)

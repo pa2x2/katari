@@ -11,13 +11,10 @@ import tachiyomi.i18n.platform.stringResource
 fun LibraryUpdateProgress.label(context: PlatformContext): String {
     val scopeLabel = scopeName?.let { context.stringResource(MR.strings.updating_named, it) }
         ?: context.stringResource(
-            when (scope) {
-                LibraryUpdateScope.Library -> MR.strings.updating_library
-                LibraryUpdateScope.Category -> MR.strings.updating_category
-                LibraryUpdateScope.Source -> MR.strings.updating_extension
-                LibraryUpdateScope.Type -> MR.strings.updating_type
-                LibraryUpdateScope.Group -> MR.strings.updating_group
-                LibraryUpdateScope.Selection -> MR.strings.updating_selection
+            if (scope == LibraryUpdateScope.Selection) {
+                MR.strings.updating_selection
+            } else {
+                MR.strings.updating_library
             },
         )
     return listOfNotNull(

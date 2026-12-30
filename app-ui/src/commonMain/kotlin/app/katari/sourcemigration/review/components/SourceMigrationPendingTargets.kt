@@ -76,10 +76,6 @@ internal fun SourceMigrationMissingTarget(onClick: () -> Unit, modifier: Modifie
             text = stringResource(MR.strings.sourceMigrationReview_chooseReplacement),
             role = TextRole.ItemTitle,
         )
-        Text(
-            text = stringResource(MR.strings.sourceMigrationReview_noAutomaticMatch),
-            role = TextRole.Supporting,
-        )
     }
 }
 

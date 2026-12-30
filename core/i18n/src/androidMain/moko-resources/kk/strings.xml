@@ -6,7 +6,6 @@
     <string name="information_empty_category">Санаттарыңыз жоқ. Жаңа санат жасау үшін және кітапханаңызды ұйымдастыру үшін қосу батырмасын басыңыз.</string>
     <string name="pref_double_tap_anim_speed">Қосарлы түрту анимация жылдамдығы</string>
     <string name="pref_dump_crash_logs">Қателер тіркеулерімен бөлісу</string>
-    <string name="pref_security_summary">Қолданбаны бұғаттау, экранды қорғау</string>
     <string name="pref_viewer_nav">Басу аймағы</string>
     <string name="pref_read_with_tapping_inverted">Басу аймағын терістету</string>
     <string name="pref_show_navigation_mode">Түрту аймақтарының қабаттасуын көрсету</string>

@@ -143,7 +143,6 @@
     <string name="action_search_settings">Keresési beállítások</string>
     <string name="action_sort_date_added">Hozzáadás dátuma</string>
     <string name="ext_updates_pending">Függőben lévő frissítések</string>
-    <string name="pref_library_update_refresh_metadata_summary">Új borító és részletek keresése a könyvtár frissítésekor</string>
     <string name="pref_library_update_refresh_metadata">Metaadatokat frissítse automatikusan</string>
     <string name="pref_category_display">Megjelenés</string>
     <string name="pref_show_reading_mode_summary">Rövid ideig mutassa a jelenlegi módot az olvasó megnyitásakor</string>
@@ -191,7 +190,6 @@
     <string name="source_not_installed">Forrás nincs telepítve: %1$s</string>
     <string name="ongoing">Folyamatban van</string>
     <string name="last_used_source">Utoljára használt</string>
-    <string name="updating_category">Kategóriák frissítése</string>
     <string name="unknown_error">Ismeretlen hiba</string>
     <string name="password">Jelszó</string>
     <string name="username">Felhasználónév</string>
@@ -205,7 +203,6 @@
     <string name="exclude">Tiltott: %s</string>
     <string name="include">Kedvelt: %s</string>
     <string name="none">Semmi</string>
-    <string name="pref_download_new_categories_details">Elemek a tiltott kategóriákban nem lesznek letöltve, még akkor se, ha a kedvelt kategóriában is vannak.</string>
     <string name="secure_screen">Biztonságos képernyő</string>
     <string name="lock_when_idle">Zárás tétlen állapotban</string>
     <string name="lock_with_biometrics">Biometrikus zár</string>
@@ -280,7 +277,6 @@
     <string name="vertical_plus_viewer">Hosszú szalag lyukakkal</string>
     <string name="automatic_background">Automatikus</string>
     <string name="gray_background">Szürke</string>
-    <string name="pref_create_folder_per_manga_summary">Mappák létrehozása elemek címe szerint</string>
     <string name="pref_create_folder_per_manga">Mentse a lapokat külön mappákba</string>
     <string name="pref_reader_actions">Műveletek</string>
     <string name="tapping_inverted_none">Egyik sem</string>
@@ -353,7 +349,6 @@
     <string name="cover_saved">Fedlap elmentve</string>
     <string name="chapter_settings">Fejezet beállítások</string>
     <string name="confirm_set_chapter_settings">Biztos, hogy ezeket a beállításokat alapértelmezettként akarod elmenteni?</string>
-    <string name="error_saving_cover">Hiba fedlap mentése közben</string>
     <string name="also_set_chapter_settings_for_library">Könyvtárban lévő tartalmakra is</string>
     <string name="pref_clear_history">Előzmények törlése</string>
     <string name="clear_history_completed">Előzmények törölve</string>
@@ -385,8 +380,6 @@
     <string name="empty_screen">Hát, ez kínos</string>
     <string name="pref_incognito_mode">Inkognitó mód</string>
     <string name="notification_incognito_text">Inkognitó mód kikapcsolása</string>
-    <string name="downloaded_only_summary">Szűri a könyvtár összes tartalmát</string>
-    <string name="error_sharing_cover">Hiba a fedlap megosztása közben</string>
     <string name="action_close">Bezár</string>
     <string name="rotation_reverse_portrait">Fordított álló</string>
     <string name="paused">Megállítva</string>
@@ -430,10 +423,8 @@
     <string name="updates_last_update_info">Könyvtár utoljára frissítve: %s</string>
     <string name="invalid_location">Hibás hely: %s</string>
     <string name="download_ahead">Letöltés előre</string>
-    <string name="pref_reader_summary">Olvasó mód, kijelző, navigáció</string>
     <string name="theme_tidalwave">Szökőár</string>
     <string name="action_not_now">Ne most</string>
-    <string name="pref_backup_summary">Manuális és automatikus biztonsági mentés</string>
     <string name="multi_lang">Több</string>
     <string name="action_copy_to_clipboard">Másolás a vágólapra</string>
     <string name="action_update_category">Kategória frissítése</string>
@@ -487,7 +478,6 @@
     <string name="onboarding_storage_folder_info">Válasszon ki egy mappát, ahol a(z) %1$s a fejezetek letöltéseit, biztonsági mentéseket és egyebeket tárolja. \n \nAjánlott egy külön mappa használata.</string>
     <string name="onboarding_storage_selected_folder">Kiválasztott mappa: %s</string>
     <string name="onboarding_storage_action_select">Válasszon ki egy mappát</string>
-    <string name="onboarding_storage_help_info">Régebbi verzióról frissít, és nem tudja, mit válasszon? További információkért olvassa el a tárolási útmutatót.</string>
     <string name="onboarding_storage_help_action">Tárolási útmutató</string>
     <string name="onboarding_permission_install_apps">Alkalmazások telepítésének engedélyezése</string>
     <string name="onboarding_permission_install_apps_description">A forrásbővítmények telepítéséhez.</string>

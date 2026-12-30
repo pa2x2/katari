@@ -55,7 +55,6 @@ data class PlatformPresentation(
     val chapterWorkOnlyOnUnmeteredLabel: StringResource,
     val waitsForUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredLabel: StringResource,
-    val loadAheadOnlyOnUnmeteredSummary: StringResource,
     val syncFilesOnMeteredLabel: StringResource,
     val syncFilesOnMeteredSummary: StringResource?,
     val syncChangesOnMeteredLabel: StringResource,
@@ -83,7 +82,6 @@ data class PlatformPresentation(
     val syncTokenUnreadableAction: StringResource,
     /** Says once what the mark after a setting's title is, and how its sync choice opens: pressed, or right-clicked. */
     val syncMarkHint: StringResource,
-    val securitySettingsSummary: StringResource,
     val monthlyRecapSummary: StringResource,
     /** Names the parts of a page that turn it or show the menu when pressed. */
     val pageZonesLabel: StringResource,
@@ -142,6 +140,6 @@ data class PlatformPresentation(
 )
 
 /** How a Settings entry for a page of its own shows in the list of settings. */
-data class SettingsEntryPresentation(val title: StringResource, val summary: StringResource, val icon: ImageVector)
+data class SettingsEntryPresentation(val title: StringResource, val icon: ImageVector)
 
 expect val platformPresentation: PlatformPresentation

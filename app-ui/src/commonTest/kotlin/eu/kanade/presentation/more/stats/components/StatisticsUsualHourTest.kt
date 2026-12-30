@@ -3,7 +3,7 @@ package eu.kanade.presentation.more.stats.components
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class StatisticsPartOfDayTest {
+class StatisticsUsualHourTest {
 
     @Test
     fun `a peak across the edge of two parts of the day is named by its busiest hour`() {

@@ -22,7 +22,6 @@
     <string name="name">Vardas</string>
     <string name="default_category_summary">Visada klausti</string>
     <string name="default_category">Numatyta kategorija</string>
-    <string name="pref_library_update_refresh_metadata_summary">Tikrinti naujus viršelius ir informaciją kai biblioteka naujinama</string>
     <string name="pref_library_update_refresh_metadata">Automatiškai naujinti metaduomenis</string>
     <string name="restrictions">Ribojimai: %s</string>
     <string name="charging">Kai krovimas pajungtas</string>
@@ -176,7 +175,6 @@
     <string name="tapping_inverted_vertical">Vertikalus</string>
     <string name="pref_reader_actions">Veiksmai</string>
     <string name="pref_create_folder_per_manga">Išsaugoti puslapius atskiruose aplankuose</string>
-    <string name="pref_create_folder_per_manga_summary">Sukuria aplankus pagal įrašo pavadinimą</string>
     <string name="background_color">Fono spalva</string>
     <string name="nav_zone_prev">Ankstesnis</string>
     <string name="gray_background">Pilka</string>
@@ -254,7 +252,6 @@
     <string name="pref_create_backup">Kurti atsarginę kopiją</string>
     <string name="pref_restore_backup">Atkurti atsarginę kopiją</string>
     <string name="pref_remove_exclude_categories">Neįtrauktos kategorijos</string>
-    <string name="pref_download_new_categories_details">Įrašai neįtrauktose kategorijose nebus atsisiųsti, net jei jie taip pat yra įtraukti į kategorijas.</string>
     <string name="transition_pages_loading">Įkeliami puslapiai…</string>
     <string name="transition_no_next">Kito skyriaus nėra</string>
     <string name="recent_manga_time">Sk. %1$s - %2$s</string>
@@ -364,11 +361,9 @@
     <string name="completed">Užbaigta</string>
     <string name="check_for_updates">Ieškoti programos atnaujinimų</string>
     <string name="in_library">Bibliotekoje</string>
-    <string name="error_saving_cover">Išsaugant viršelį įvyko klaida</string>
     <string name="password">Slaptažodis</string>
     <string name="sort_by_source">Pagal šaltinį</string>
     <string name="date">Data</string>
-    <string name="updating_category">Kategorijos atnaujinimas</string>
     <string name="no_results_found">Rezultatų nerasta</string>
     <string name="ongoing">Vykdoma</string>
     <string name="manga_cover">Viršelis</string>
@@ -398,14 +393,12 @@
     <string name="licenses">Atvirojo kodo licencijos</string>
     <string name="label_downloaded_only">Rodyti tik atsisiųstus</string>
     <string name="notification_incognito_text">Išjungti inkognito režimą</string>
-    <string name="downloaded_only_summary">Filtruoja visus įrašus jūsų bibliotekoje</string>
     <string name="username">Vartotojo vardas</string>
     <string name="local_filter_order_by">Rūšiuoti pagal</string>
     <string name="add_to_library">Pridėti į biblioteką</string>
     <string name="manga_info_collapse">Mažiau</string>
     <string name="download_unread">Dar neskaitytus</string>
     <string name="custom_cover">Individualus viršelis</string>
-    <string name="error_sharing_cover">Įvyko klaida bendrinant viršelį</string>
     <string name="chapter_settings">Skyriaus nustatymai</string>
     <string name="confirm_set_chapter_settings">Ar tikrai norite išsaugoti šiuos nustatymus kaip numatytuosius?</string>
     <string name="unread">Neskaityta</string>
@@ -425,8 +418,6 @@
     <string name="update_already_running">Atnaujinimas jau vykdomas</string>
     <string name="updates_last_update_info">Biblioteka paskutinį kartą atnaujinta: %s</string>
     <string name="download_ahead">Atsisiųsti į priekį</string>
-    <string name="pref_backup_summary">Rankinės ir automatinės atsarginės kopijos</string>
-    <string name="pref_reader_summary">Skaitymo režimas, rodymas, navigacija</string>
     <string name="multi_lang">Kelių kalbų</string>
     <string name="invalid_location">Netinkama vieta: %s</string>
     <string name="error_user_agent_string_invalid">Netinkama naudotojo agento eilutė</string>

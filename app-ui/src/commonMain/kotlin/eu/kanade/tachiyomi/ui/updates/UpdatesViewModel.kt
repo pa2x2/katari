@@ -214,20 +214,19 @@ class UpdatesViewModel(
     private val otherDeviceUpdate: StateFlow<OtherDeviceLibraryUpdate?> = newerOtherDeviceUpdate.subscribe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val pausedSourceNames: StateFlow<List<String>> = PausedLibrarySources(
+    private val pausedSourceCount: StateFlow<Int> = PausedLibrarySources(
         sourcePauses = LibrarySourcePauses(libraryPreferences),
         sourceRepository = sourceRepository,
-        sourceManager = sourceManager,
     )
-        .subscribe()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .subscribeCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val libraryUpdateStatus: StateFlow<UpdatesLibraryUpdateStatus> = combine(
         libraryUpdate,
         resultsSoFar,
         latestUpdateSummary,
         otherDeviceUpdate,
-        pausedSourceNames,
+        pausedSourceCount,
     ) { update, results, latest, otherDevice, pausedSources ->
         UpdatesLibraryUpdateStatus(
             update = update,
@@ -248,7 +247,7 @@ class UpdatesViewModel(
                 lastUpdated = 0L,
                 failed = 0,
                 otherDevice = null,
-                pausedSources = emptyList(),
+                pausedSources = 0,
                 hasReport = false,
             ),
         )

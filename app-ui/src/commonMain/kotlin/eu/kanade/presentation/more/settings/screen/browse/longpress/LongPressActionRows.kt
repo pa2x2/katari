@@ -15,7 +15,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun LongPressActionRow(
     action: CustomPreferences.BrowseLongPressAction,
-    supportingText: String,
+    supportingText: String?,
     modifier: Modifier = Modifier,
     handle: (@Composable () -> Unit)? = null,
 ) {
@@ -33,12 +33,11 @@ internal fun LongPressActionsExplanation() {
 }
 
 @Composable
-internal fun defaultActionSupportingText(action: CustomPreferences.BrowseLongPressAction): String {
+internal fun defaultActionSupportingText(action: CustomPreferences.BrowseLongPressAction): String? {
     return when (action) {
-        CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION ->
-            stringResource(MR.strings.pref_browse_long_press_action_library_available)
-        CustomPreferences.BrowseLongPressAction.PREVIEW ->
-            stringResource(MR.strings.pref_browse_long_press_action_preview_available)
+        CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
+        CustomPreferences.BrowseLongPressAction.PREVIEW,
+        -> null
         CustomPreferences.BrowseLongPressAction.IMMERSIVE ->
             stringResource(MR.strings.pref_browse_long_press_action_immersive_support_info)
         CustomPreferences.BrowseLongPressAction.OPEN_SERIES ->
@@ -50,19 +49,14 @@ internal fun defaultActionSupportingText(action: CustomPreferences.BrowseLongPre
 internal fun sourceActionSupportingText(
     action: CustomPreferences.BrowseLongPressAction,
     immersiveAvailable: Boolean,
-): String {
+): String? {
     return when (action) {
-        CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION ->
-            stringResource(MR.strings.pref_browse_long_press_action_library_available)
-        CustomPreferences.BrowseLongPressAction.PREVIEW ->
-            stringResource(MR.strings.pref_browse_long_press_action_preview_available)
-        CustomPreferences.BrowseLongPressAction.IMMERSIVE -> stringResource(
-            if (immersiveAvailable) {
-                MR.strings.pref_browse_long_press_action_immersive_supported
-            } else {
-                MR.strings.pref_browse_long_press_action_immersive_unsupported
-            },
-        )
+        CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
+        CustomPreferences.BrowseLongPressAction.PREVIEW,
+        -> null
+        CustomPreferences.BrowseLongPressAction.IMMERSIVE ->
+            stringResource(MR.strings.pref_browse_long_press_action_immersive_unsupported)
+                .takeUnless { immersiveAvailable }
         CustomPreferences.BrowseLongPressAction.OPEN_SERIES ->
             stringResource(MR.strings.pref_browse_long_press_action_details_available)
     }

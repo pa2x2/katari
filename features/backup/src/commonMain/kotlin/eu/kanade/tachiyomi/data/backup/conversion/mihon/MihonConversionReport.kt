@@ -107,5 +107,5 @@ internal class MihonConversionReport(private val merges: MihonMerges) {
         MR.strings.backup_conversion_server_settings
             .takeIf { suwayomiServerSettings != null || suwayomiUserSettings != null },
         MR.strings.backup_conversion_client_settings.takeIf { suwayomiMeta.isNotEmpty() },
-    ).map { Item(Name.Part(it), MR.strings.backup_conversion_app_own_setting) }
+    ).map { Item(Name.Part(it), MR.strings.backup_conversion_no_counterpart) }
 }

@@ -37,8 +37,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** What one page of a [GuideScreen] is about: the art, heading and line above its content. */
 @Immutable
-class GuidePageHeading(val art: PageArt, val heading: String, val subtitle: String) {
-    constructor(icon: ImageVector, heading: String, subtitle: String) : this(PageArt.Symbol(icon), heading, subtitle)
+class GuidePageHeading(val art: PageArt, val heading: String, val subtitle: String? = null) {
+    constructor(icon: ImageVector, heading: String, subtitle: String? = null) :
+        this(PageArt.Symbol(icon), heading, subtitle)
 }
 
 /**

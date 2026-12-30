@@ -148,8 +148,8 @@ internal class AniyomiConversionReport(private val merges: MihonMerges) {
     /** Animetail's audio language for the show, which Katari has no setting for (D071), or null where it's the app's. */
     private fun AniyomiAnime.audioLanguageItem(title: String): Item? = when (audioLanguage) {
         "" -> null
-        ANIMETAIL_ORIGINAL_AUDIO -> Item(title, MR.strings.backup_conversion_audio_original)
-        else -> Item("$title ($audioLanguage)", MR.strings.backup_conversion_audio_language)
+        ANIMETAIL_ORIGINAL_AUDIO -> Item(title, MR.strings.backup_conversion_audio_picked)
+        else -> Item("$title ($audioLanguage)", MR.strings.backup_conversion_audio_picked)
     }
 
     // Manga and anime sources can share ids, so the type tells their entries apart

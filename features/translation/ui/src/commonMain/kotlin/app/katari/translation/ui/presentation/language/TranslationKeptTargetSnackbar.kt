@@ -28,8 +28,8 @@ internal fun TranslationKeptTargetSnackbar(
         coordinator.newlyKeptTargets.collect { keptTarget = it }
     }
     val language = keptTarget ?: return
-    val message = stringResource(MR.strings.translation_language_series_target_chosen, language.displayName())
-    val actionLabel = stringResource(MR.strings.translation_language_use_for_all)
+    val message = stringResource(MR.strings.translation_language_series_scope, language.displayName())
+    val actionLabel = stringResource(MR.strings.translation_language_use_for_all_series)
     LaunchedEffect(language, hostState) {
         val picked = hostState.showSnackbar(
             message = message,

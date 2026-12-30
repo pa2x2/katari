@@ -43,17 +43,15 @@ internal fun RestoreIntoSection(into: RestoreInto, onClick: () -> Unit) {
         rows = listOf {
             SettingsRow(
                 title = if (into.intoNewProfile) {
-                    stringResource(MR.strings.restore_into_new_profile_named, into.newProfileName)
+                    stringResource(MR.strings.restore_into_new_profile)
                 } else {
                     into.inUse.name
                 },
-                subtitle = stringResource(
-                    if (into.intoNewProfile) {
-                        MR.strings.restore_into_made_on_restore
-                    } else {
-                        MR.strings.restore_into_profile_in_use
-                    },
-                ),
+                subtitle = if (into.intoNewProfile) {
+                    stringResource(MR.strings.restore_into_named, into.newProfileName)
+                } else {
+                    stringResource(MR.strings.restore_into_profile_in_use)
+                },
                 leading = {
                     ProfileAvatar(
                         colorSeed = if (into.intoNewProfile) into.newProfileColorSeed else into.inUse.colorSeed,

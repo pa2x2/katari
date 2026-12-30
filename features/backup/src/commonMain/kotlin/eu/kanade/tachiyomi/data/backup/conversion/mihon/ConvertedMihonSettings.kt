@@ -41,8 +41,7 @@ internal fun convertMihonSettings(backedUp: List<BackupPreference>): ConvertedSe
             else -> {
                 val renamed = MihonSettings.renamed(preference)
                 if (renamed == null) {
-                    // A key no table knows, named by its key (D048, D118)
-                    leaveBehind(key, MR.strings.backup_conversion_unknown_setting)
+                    leftBehind += Item(Name.UnknownSetting(key), MR.strings.backup_conversion_no_counterpart)
                 } else {
                     preferences += renamed
                     val note = preference.tabletUiModeNote()

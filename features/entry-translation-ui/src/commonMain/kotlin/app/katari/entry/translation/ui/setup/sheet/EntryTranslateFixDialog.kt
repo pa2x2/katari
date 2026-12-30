@@ -15,9 +15,9 @@ import app.katari.translation.ui.picker.language.translationLanguageOptions
 import app.katari.translation.ui.presentation.TranslationPickerSheet
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.chapter_translation_page_language
 import tachiyomi.i18n.chapter_translation_target_required
 import tachiyomi.i18n.models_read_text_for_translation
+import tachiyomi.i18n.text_recognition_language_required
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** [fix] as it was started for [requirement] of the chapters of [entries]. */
@@ -36,7 +36,7 @@ internal fun EntryTranslateFixDialog(
 ) {
     when (val fix = pending.fix) {
         is EntryTranslateFix.ChoosePageLanguage -> LanguagePicker(
-            title = stringResource(MR.strings.chapter_translation_page_language),
+            title = stringResource(MR.strings.text_recognition_language_required),
             options = remember(fix) { languageNames(fix.languages) },
             onSelect = { controller.choosePageLanguage(pending.entries, it) },
             onDone = onDone,

@@ -130,7 +130,6 @@
     <string name="information_empty_library">Votre bibliothèque est vide</string>
     <string name="download_notifier_downloader_title">Téléchargement</string>
     <string name="sort_by_source">Par source</string>
-    <string name="updating_category">Mise à jour de la catégorie</string>
     <string name="action_undo">Annuler</string>
     <string name="categories">Catégories</string>
     <string name="manga">Séries de la bibliothèque</string>
@@ -251,10 +250,8 @@
     <string name="restore_duration">%1$02d min, %2$02d s</string>
     <string name="information_webview_required">WebView est requis pour le fonctionnement l\'application</string>
     <string name="local_source_help_guide">Guide des sources locales</string>
-    <string name="downloaded_only_summary">Filtrer toutes les séries dans la bibliothèque</string>
     <string name="gray_background">Gris</string>
     <string name="pref_refresh_library_covers">Actualiser les couvertures de la bibliothèque</string>
-    <string name="pref_library_update_refresh_metadata_summary">Vérifier s\'il y a une nouvelle couverture ou synopsis lors des mises à jour de la bibliothèque</string>
     <string name="label_data">Donnée</string>
     <string name="pref_library_update_refresh_metadata">Actualiser automatiquement les métadonnées</string>
     <string name="action_migrate">Migrer</string>
@@ -321,13 +318,11 @@
     <string name="exclude">Exclure : %s</string>
     <string name="include">Inclure : %s</string>
     <string name="none">Aucun(e)</string>
-    <string name="pref_download_new_categories_details">Les séries des catégories exclues ne seront pas mis à jour même si elles appartiennent également à des catégories incluses.</string>
     <string name="pref_category_auto_download">Téléchargement automatique</string>
     <string name="clipboard_copy_error">Échec de la copie dans le presse-papiers</string>
     <string name="rotation_landscape">Paysage</string>
     <string name="rotation_portrait">Portrait</string>
     <string name="notification_incognito_text">Désactiver le mode incognito</string>
-    <string name="pref_create_folder_per_manga_summary">Crée des dossiers en fonction du titre des séries</string>
     <string name="pref_create_folder_per_manga">Enregistrer les pages dans des dossiers séparés</string>
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_grayscale">Niveaux de gris</string>
@@ -341,8 +336,6 @@
     <string name="automatic_background">Auto</string>
     <string name="restrictions">Restrictions : %s</string>
     <string name="cancel_all_for_series">Tout annuler pour cette série</string>
-    <string name="error_sharing_cover">Erreur de partage de couverture</string>
-    <string name="error_saving_cover">Erreur lors de l\'enregistrement de la couverture</string>
     <string name="cover_saved">Couverture enregistrée</string>
     <string name="manga_cover">Couverture</string>
     <string name="off">Désactivé</string>
@@ -429,9 +422,7 @@
     <string name="updates_last_update_info">Dernière mise à jour de la bibliothèque le : %s</string>
     <string name="action_search_hint">Recherche…</string>
     <string name="crash_screen_title">Oups !</string>
-    <string name="pref_backup_summary">Sauvegardes manuelles et automatiques</string>
     <string name="crash_screen_restart_application">Redémarrer l\'application</string>
-    <string name="pref_reader_summary">Mode de lecture, affichage, navigation</string>
     <string name="invalid_location">Emplacement invalide : %s</string>
     <string name="error_user_agent_string_invalid">Chaîne d\'agent utilisateur invalide</string>
     <string name="unknown_title">Titre inconnu</string>
@@ -488,7 +479,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Utilisation de la batterie en arrière-plan</string>
     <string name="onboarding_permission_install_apps_description">Pour installer des extensions de source.</string>
     <string name="onboarding_permission_install_apps">Permission d\'installer des applications</string>
-    <string name="onboarding_storage_help_info">Mise à jour depuis une ancienne version et pas sûr de quoi choisir ? Consultez le guide de stockage pour plus d\'informations.</string>
     <string name="onboarding_storage_help_action">Guide de stockage</string>
     <string name="onboarding_permission_notifications_description">Soyez notifié des mises à jour de la bibliothèque et autre.</string>
     <string name="pref_onboarding_guide">Guide de premier lancement</string>
@@ -560,7 +550,6 @@
     <string name="action_continue">Continue</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Donnée à migrer</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Mots-clés supplémentaires (facultatif)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Aide à affiner les résultats de recherche en ajoutant des mots-clés supplémentaires</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Ces options sont lentes et dangereuses, elles peuvent conduire à des restrictions de la part des sources</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Mode de recherche avancé</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Décompose le titre en mots-clés pour une recherche plus large</string>
@@ -569,7 +558,6 @@
     <string name="migrationListScreenTitleWithProgress">Migration (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Aucune alternative trouvée</string>
     <string name="migrationListScreen.latestChapterLabel">Dernier : %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Inconnu</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Rechercher manuellement</string>
     <string name="migrationListScreen.skipActionLabel">Ne pas migrer</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrer maintenant</string>
@@ -580,7 +568,6 @@
     <string name="pref_disallow_non_ascii_filenames">Interdire les noms de fichiers non ASCII</string>
     <string name="pref_download_concurrent_sources">Téléchargements simultanés de sources</string>
     <string name="pref_download_concurrent_pages">Téléchargements simultanés de pages</string>
-    <string name="pref_download_concurrent_pages_summary">Pages téléchargées simultanément par source</string>
     <string name="extensionStores">Magasin d\'extensions</string>
     <string name="action.addExtensionStore">Ajouter un magasin d\'extension</string>
     <string name="extensionStoresScreen.emptyLabel">Vous n\'avez pas encore ajouté de magasin d\'extension</string>

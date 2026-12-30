@@ -131,7 +131,6 @@ class SettingsAdvancedScreen : SearchableSettings() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_invalidate_download_cache),
-                    subtitle = stringResource(MR.strings.pref_invalidate_download_cache_summary),
                     onClick = {
                         val _ = graph.entryDownloadMaintenanceFeature.invalidateCaches()
                         messages.show(MR.strings.download_cache_invalidated)

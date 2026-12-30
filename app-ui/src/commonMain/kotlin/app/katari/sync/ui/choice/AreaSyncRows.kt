@@ -14,7 +14,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * An area's page: its switch, then its [settings] in three groups: those it syncs, with its menus' settings, those that
- * stay on each device unless chosen, and those that only work here, each with why. A setting's switch rests while the area doesn't sync.
+ * stay on each device unless chosen, and those that only work here. A setting's switch rests while the area doesn't sync.
  */
 @Composable
 internal fun areaSyncPreferences(
@@ -60,17 +60,13 @@ internal fun areaSyncPreferences(
     }
     val chosenRows = byScope[PreferenceScope.DEVICE_BY_DEFAULT].orEmpty().map { setting ->
         val on = setting.key in choices.settingsOn
-        val state = stringResource(
-            if (on) MR.strings.sync_choice_device_default_on else MR.strings.sync_choice_device_default_off,
-        )
-        settingRow(setting, subtitle(setting, state), on, synced, onSyncSetting)
+        settingRow(setting, subtitle(setting, syncedSummary(on)), on, synced, onSyncSetting)
     }
     val deviceRows = byScope[PreferenceScope.DEVICE].orEmpty().map { setting ->
-        val reason = setting.mark.bound?.reason()
         Preference.PreferenceItem.CustomPreference(title = setting.title) {
             TextPreferenceWidget(
                 title = setting.title,
-                subtitle = subtitle(setting, reason),
+                subtitle = subtitle(setting, null),
                 widget = { LockedMark() },
                 enabled = false,
             )
@@ -78,8 +74,6 @@ internal fun areaSyncPreferences(
     }
     return listOfNotNull(
         areaRow,
-        Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_choice_area_off_note))
-            .takeUnless { synced },
         group(stringResource(MR.strings.sync_what_syncs_title), syncedRows + menuRows),
         group(stringResource(MR.strings.sync_choice_group_device_default), chosenRows),
         group(stringResource(MR.strings.only_on_this_device), deviceRows),

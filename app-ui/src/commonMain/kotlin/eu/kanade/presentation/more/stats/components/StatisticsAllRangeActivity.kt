@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import tachiyomi.i18n.*
@@ -23,10 +21,5 @@ internal fun AllRangeEmptyActivity() {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(text = stringResource(MR.strings.statistics_no_activity), role = TextRole.Label)
-        Text(
-            text = stringResource(MR.strings.statistics_all_activity_empty_hint),
-            modifier = Modifier.padding(top = KatariTheme.spacing.s),
-            role = TextRole.Supporting,
-        )
     }
 }

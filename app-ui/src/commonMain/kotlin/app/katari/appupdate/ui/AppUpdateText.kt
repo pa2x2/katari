@@ -12,16 +12,16 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun AppUpdateError.message(): String = when (this) {
     AppUpdateError.GithubUnreachable -> stringResource(MR.strings.app_update_error_github_unreachable)
-    AppUpdateError.GithubRateLimited -> stringResource(MR.strings.app_update_error_github_rate_limited)
-    is AppUpdateError.GithubStatus -> stringResource(MR.strings.app_update_error_github_status, code)
-    AppUpdateError.GithubUnexpected -> stringResource(MR.strings.app_update_error_github_unexpected)
+    is AppUpdateError.GithubUnexpected -> listOfNotNull(
+        stringResource(MR.strings.app_update_error_github_unexpected),
+        httpStatus?.let { "HTTP $it" },
+    ).joinToString(" ")
     is AppUpdateError.DownloadFailed -> detail?.let { stringResource(MR.strings.app_update_error_download_detail, it) }
         ?: stringResource(MR.strings.app_update_error_download)
-    AppUpdateError.Damaged -> stringResource(MR.strings.app_update_error_damaged)
+    AppUpdateError.Damaged -> stringResource(MR.strings.app_update_error_download)
     AppUpdateError.SignatureMismatch -> stringResource(MR.strings.app_update_error_signature)
-    AppUpdateError.NotNewer -> stringResource(MR.strings.app_update_error_not_newer)
     AppUpdateError.InsufficientStorage -> stringResource(MR.strings.app_update_error_storage)
-    AppUpdateError.Incompatible -> stringResource(MR.strings.app_update_error_incompatible)
+    AppUpdateError.NotNewer, AppUpdateError.Incompatible -> stringResource(MR.strings.app_update_error_install)
     is AppUpdateError.InstallFailed -> detail?.let { stringResource(MR.strings.app_update_error_install_detail, it) }
         ?: stringResource(MR.strings.app_update_error_install)
     is AppUpdateError.NotReplaceable -> stringResource(MR.strings.app_update_error_not_replaceable, path)

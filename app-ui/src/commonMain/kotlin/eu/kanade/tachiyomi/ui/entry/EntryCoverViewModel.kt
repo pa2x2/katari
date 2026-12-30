@@ -101,12 +101,7 @@ class EntryCoverViewModel(
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
                 snackbarHostState.showSnackbar(
-                    context.stringResource(
-                        when (page) {
-                            EntryCoverPage.Cover -> MR.strings.error_saving_cover
-                            EntryCoverPage.Art -> MR.strings.error_saving_picture
-                        },
-                    ),
+                    context.stringResource(MR.strings.error_saving_picture),
                     withDismissAction = true,
                 )
             }
@@ -121,12 +116,7 @@ class EntryCoverViewModel(
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
                 snackbarHostState.showSnackbar(
-                    context.stringResource(
-                        when (page) {
-                            EntryCoverPage.Cover -> MR.strings.error_sharing_cover
-                            EntryCoverPage.Art -> MR.strings.error_sharing_picture
-                        },
-                    ),
+                    context.stringResource(MR.strings.error_sharing_picture),
                     withDismissAction = true,
                 )
             }

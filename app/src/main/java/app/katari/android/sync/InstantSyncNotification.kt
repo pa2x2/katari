@@ -48,7 +48,6 @@ class InstantSyncNotification(
             setSmallIcon(R.drawable.ic_katari)
             setContentTitle(application.stringResource(PlatformStrings.sync_instant_title))
             setContentText(application.stringResource(state))
-            setSubText(application.stringResource(PlatformStrings.sync_instant_hide_hint))
             setOngoing(true)
             setOnlyAlertOnce(true)
             setShowWhen(false)

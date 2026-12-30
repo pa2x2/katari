@@ -32,7 +32,7 @@ internal fun problemTitle(problem: VideoPlayerProblem, missing: MissingSourceFix
  * What [problem]'s screen says under its title, naming only buttons the screen has: what the source needs of the person
  * first, in its own words where it wrote some; how to use [choice] when another stream may play, listing the
  * [failedServers] when another server is the choice; else what [action] or the source's settings fix; else the cause's
- * own explanation. A missing source says what its fix does ([missing]).
+ * own explanation, if it has one. A missing source says what its fix does ([missing]).
  */
 @Composable
 internal fun problemExplanation(
@@ -41,7 +41,7 @@ internal fun problemExplanation(
     failedServers: List<String> = emptyList(),
     action: VideoProblemAction? = null,
     missing: MissingSourceFix? = null,
-): String {
+): String? {
     val fix = problem.fix
     val inSourceWords = (fix as? SourceFix.Settings)?.message ?: problem.sourceMessage
     return when {
@@ -59,7 +59,7 @@ internal fun problemExplanation(
             }
         action is VideoProblemAction.OpenEntry -> stringResource(MR.strings.anime_problem_not_found_episode_list)
         fix is SourceFix.Settings -> stringResource(MR.strings.anime_problem_torrent_only_source_settings)
-        else -> stringResource(problem.explanation)
+        else -> problem.explanation?.let { stringResource(it) }
     }
 }
 

@@ -8,9 +8,7 @@
     <string name="pref_double_tap_zoom">I-double tap para mag-zoom</string>
     <string name="pref_double_tap_anim_speed">Bilis ng animasyon sa pagdoble-pindot</string>
     <string name="pref_load_ahead_only_over_wifi">Mag-load lang sa Wi-Fi</string>
-    <string name="pref_load_ahead_only_over_wifi_summary">Makatitipid sa mobile data sa pag-load lang ng mga pahinang malapit sa kasalukuyan mong binabasa</string>
     <string name="pref_dump_crash_logs">Magbahagi ng mga crash log</string>
-    <string name="pref_security_summary">Pag-lock sa app, bantayan ang screen</string>
     <string name="pref_viewer_nav">Mga tap zone</string>
     <string name="pref_read_with_tapping_inverted">Baligtarin ang mga tap zone</string>
     <string name="pref_show_navigation_mode">Ipakita ang mga overlay ng tap zone</string>

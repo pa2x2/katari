@@ -230,7 +230,6 @@ private fun SaveToRow(
                     title = stringResource(MR.strings.backup_to_file),
                     icon = MaterialSymbols.Rounded.Description,
                     onClick = { pick(null) },
-                    subtitle = stringResource(MR.strings.backup_to_file_summary),
                 ).takeIf { offersFile },
             ),
             onDismissRequest = { open = false },

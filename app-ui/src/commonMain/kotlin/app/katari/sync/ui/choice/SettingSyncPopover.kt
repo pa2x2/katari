@@ -168,15 +168,12 @@ private fun RowGroupScope.stateRows(state: SyncMarkState, mark: SyncMark, model:
                     onCheckedChange = { model.syncMenu(state.menu, it) },
                 )
             }
-            noteRow(
-                if (mark.isOfTitle) MR.strings.sync_setting_title_value_note else MR.strings.sync_setting_menu_note,
-            )
+            if (mark.isOfTitle) noteRow(MR.strings.sync_setting_title_value_note)
         }
         is SettingSyncState.AreaOff -> {
             row {
                 SettingsRow(
                     title = state.summary(),
-                    subtitle = stringResource(MR.strings.sync_setting_area_off_summary),
                     icon = MaterialSymbols.Rounded.CloudOff,
                 )
             }
@@ -191,14 +188,12 @@ private fun RowGroupScope.stateRows(state: SyncMarkState, mark: SyncMark, model:
         is SettingSyncState.WithData -> row {
             SettingsRow(
                 title = state.summary(),
-                subtitle = stringResource(MR.strings.sync_setting_with_data_summary),
                 icon = state.group.icon,
             )
         }
         is SettingSyncState.DeviceOnly -> row {
             SettingsRow(
-                title = stringResource(MR.strings.sync_mark_this_device),
-                subtitle = state.summary(),
+                title = state.summary(),
                 icon = MaterialSymbols.Rounded.Lock,
             )
         }

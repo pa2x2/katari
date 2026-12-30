@@ -6,7 +6,6 @@
     <string name="information_empty_category">Neturite jokių kategorijų. Paspauskite pliuso simbolį, kad sukurtumėte kategoriją jūsų bibliotekos organizavimui.</string>
     <string name="pref_double_tap_anim_speed">Dvigubo paspaudimo animacijos greitis</string>
     <string name="pref_dump_crash_logs">Išmeskite strigčių žurnalus</string>
-    <string name="pref_security_summary">Programos užraktas, saugus ekranas</string>
     <string name="pref_viewer_nav">Paspaudimų išdėstymas</string>
     <string name="pref_read_with_tapping_inverted">Invertuoti paspaudimo zonas</string>
     <string name="pref_show_navigation_mode">Rodyti lietimui jautrias zonas</string>

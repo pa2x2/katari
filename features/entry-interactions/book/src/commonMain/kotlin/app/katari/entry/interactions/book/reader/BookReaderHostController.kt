@@ -77,7 +77,7 @@ internal class BookReaderHostController(
             state = BookReaderHostState.Unavailable(
                 failure = BookFailure(
                     reason = BookFailureReason.CONTENT_UNAVAILABLE,
-                    message = context.stringResource(MR.strings.book_reader_invalid_request),
+                    message = context.stringResource(MR.strings.book_document_chapter_unavailable),
                 ),
             )
             return

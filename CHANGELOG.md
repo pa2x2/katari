@@ -6,8 +6,11 @@
 
 ### Changed
 
+- **Settings:** The main settings list shows the names of its pages without descriptions, and keeps the lines that report something, such as the sync status.
+
 ### Improved
 
+- **Settings:** Settings and choices whose names say enough have no description below them.
 - **Migration:** *Cancel* stops a migration of one title while it runs.
 - **App:** Text in a search field stays clear of the rounded end when there is little room.
 - **App:** The wave of a progress bar stands still while the bar fills, and moves only while the amount isn't known.

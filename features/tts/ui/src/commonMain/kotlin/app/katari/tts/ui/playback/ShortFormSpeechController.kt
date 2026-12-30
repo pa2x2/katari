@@ -10,6 +10,7 @@ import app.katari.tts.api.preparation.TtsPreparation
 import app.katari.tts.api.request.TtsLanguageSelection
 import app.katari.tts.api.request.TtsRequest
 import app.katari.tts.ui.engine.engineExplanation
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tachiyomi.i18n.*
 
 enum class ShortFormSpeechPhase {
     Idle,
@@ -54,7 +56,8 @@ sealed interface ShortFormSpeechFailure {
     val explanation: String?
         get() = null
 
-    data object LanguageUnavailable : ShortFormSpeechFailure
+    /** The language of the text couldn't be told, so no voice could be picked for it. */
+    data object LanguageUndetermined : ShortFormSpeechFailure
 
     data object ConfigurationRequired : ShortFormSpeechFailure
 
@@ -62,6 +65,15 @@ sealed interface ShortFormSpeechFailure {
 
     data class PlaybackFailed(override val explanation: String?) : ShortFormSpeechFailure
 }
+
+/** What a surface says about the failure where it has no [explanation][ShortFormSpeechFailure.explanation]. */
+val ShortFormSpeechFailure.message: StringResource
+    get() = when (this) {
+        ShortFormSpeechFailure.LanguageUndetermined -> MR.strings.tts_language_undetermined
+        ShortFormSpeechFailure.ConfigurationRequired -> MR.strings.tts_configuration_required
+        is ShortFormSpeechFailure.Unavailable -> MR.strings.tts_unavailable
+        is ShortFormSpeechFailure.PlaybackFailed -> MR.strings.tts_playback_failed
+    }
 
 class ShortFormSpeechController<Owner : Any>(
     private val feature: TtsFeature,
@@ -223,7 +235,7 @@ class ShortFormSpeechController<Owner : Any>(
 }
 
 private fun TtsPreparation.failure(): ShortFormSpeechFailure = when (this) {
-    is TtsPreparation.LanguageChoiceRequired -> ShortFormSpeechFailure.LanguageUnavailable
+    is TtsPreparation.LanguageChoiceRequired -> ShortFormSpeechFailure.LanguageUndetermined
     is TtsPreparation.EngineChoiceRequired,
     is TtsPreparation.ProviderDisclosureRequired,
     is TtsPreparation.SystemSetupRequired,

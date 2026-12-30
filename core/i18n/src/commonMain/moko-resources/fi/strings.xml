@@ -158,7 +158,6 @@
     <string name="username">Käyttäjätunnus</string>
     <string name="password">Salasana</string>
     <string name="unknown_error">Tuntematon virhe</string>
-    <string name="updating_category">Päivitetään kategoriaa</string>
     <string name="action_global_search_hint">Globaali haku…</string>
     <string name="source_not_installed">Lähdettä ei ole asennettu: %1$s</string>
     <string name="display_mode_chapter">Luku %1$s</string>
@@ -251,11 +250,9 @@
     <string name="last_used_source">Viimeksi käytetty</string>
     <string name="local_source_help_guide">Paikallinen lähdeopas</string>
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
-    <string name="downloaded_only_summary">Suodattaa kaikki sarjat kirjastossasi</string>
     <string name="gray_background">Harmaa</string>
     <string name="pref_refresh_library_covers">Päivitä kirjaston manga-kannet</string>
     <string name="label_data">Tiedot</string>
-    <string name="pref_library_update_refresh_metadata_summary">Tarkista uusi kansi ja tiedot päivitettäessä kirjastoa</string>
     <string name="pref_library_update_refresh_metadata">Päivitä metatiedot automaattisesti</string>
     <string name="action_migrate">Siirrä</string>
     <string name="action_display_comfortable_grid">Mukava ruudukko</string>
@@ -321,12 +318,10 @@
     <string name="exclude">Lukuun ottamatta: %s</string>
     <string name="include">Sisällytä: %s</string>
     <string name="none">Ei mitään</string>
-    <string name="pref_download_new_categories_details">Poissuljettuihin kategorioihin kuuluvia mangoja ei ladata, vaikka ne olisivat myös sisällytetyissä kategorioissa.</string>
     <string name="pref_category_auto_download">Automaattinen lataus</string>
     <string name="clipboard_copy_error">Kopiointi leikepöydälle epäonnistui</string>
     <string name="rotation_landscape">Vaakatasossa</string>
     <string name="rotation_portrait">Pystysuunnassa</string>
-    <string name="pref_create_folder_per_manga_summary">Luo kansioita manga-otsikon mukaan</string>
     <string name="pref_create_folder_per_manga">Tallenna sivut erillisiin kansioihin</string>
     <string name="pref_reader_actions">Toiminnot</string>
     <string name="rotation_type">Kierron tyyppi</string>
@@ -414,10 +409,8 @@
     <string name="pref_reset_viewer_flags_error">Lukijan asetuksia ei voitu poistaa</string>
     <string name="local_filter_order_by">Järjestä</string>
     <string name="manga_cover">Kansikuva</string>
-    <string name="error_sharing_cover">Virhe jakaessa kansikuvaa</string>
     <string name="pref_verbose_logging">Yksityiskohtainen kirjaaminen</string>
     <string name="cover_saved">Kansikuva tallennettu</string>
-    <string name="error_saving_cover">Virhe tallentaessa kansikuvaa</string>
     <string name="pref_verbose_logging_summary">Kirjoittaa yksityiskohtaiset lokit järjestelmälokiin (heikentää sovelluksen suorituskykyä)</string>
     <string name="selected">Valitut</string>
     <string name="scanlator">Skanlaattori</string>
@@ -442,8 +435,6 @@
     <string name="action_not_now">Ei nyt</string>
     <string name="internal_error">Sisäinen virhe: Lisätietoja saat kaatumisen lokitiedoista</string>
     <string name="onboarding_permission_ignore_battery_opts">Akun käyttö taustalla</string>
-    <string name="pref_reader_summary">Lukutila, näyttö, navigointi</string>
-    <string name="pref_backup_summary">Manuaaliset ja automaattiset varmuuskopiot, tallennustila</string>
     <string name="theme_nord">Pohjoismainen</string>
     <string name="pref_relative_format">Suhteelliset aikaleimat</string>
     <string name="pref_relative_format_summary">Käytä muotoa \"%1$s\", kuin muotoa \"%2$s\"</string>

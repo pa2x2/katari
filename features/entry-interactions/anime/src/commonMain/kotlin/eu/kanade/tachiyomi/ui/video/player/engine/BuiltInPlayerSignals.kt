@@ -13,9 +13,7 @@ import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
 internal fun VideoTracks.mpvSignal(): EngineSwitchReason? = when {
     groups.any { group -> group.kind == TrackKind.Text && group.tracks.any { it.selected && it.isStyledSubtitle } } ->
         EngineSwitchReason.StyledSubtitles
-    undecodable(TrackKind.Video) -> EngineSwitchReason.UnsupportedVideo
-    undecodable(TrackKind.Audio) -> EngineSwitchReason.UnsupportedAudio
-    undecodable(TrackKind.Text) -> EngineSwitchReason.UnsupportedSubtitles
+    listOf(TrackKind.Video, TrackKind.Audio, TrackKind.Text).any(::undecodable) -> EngineSwitchReason.Unsupported
     else -> null
 }
 
@@ -29,8 +27,8 @@ internal fun pickedTrackSignal(
     subtitleKey: String?,
     subtitles: List<VideoPlayerSubtitleOption>,
 ): EngineSwitchReason? = when {
-    audio.any { it.needsMpv && it.key == audioKey } -> EngineSwitchReason.UnsupportedAudio
-    subtitles.any { it.needsMpv && it.key == subtitleKey } -> EngineSwitchReason.UnsupportedSubtitles
+    audio.any { it.needsMpv && it.key == audioKey } ||
+        subtitles.any { it.needsMpv && it.key == subtitleKey } -> EngineSwitchReason.Unsupported
     else -> null
 }
 

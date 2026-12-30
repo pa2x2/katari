@@ -86,7 +86,6 @@
     <string name="exception_http">Http %d, வெப்வியூவில் வலைத்தளத்தைப் பாருங்கள்</string>
     <string name="exception_offline">இணைய இணைப்பு இல்லை</string>
     <string name="exception_unknown_host">%s ஐ அடைய முடியவில்லை</string>
-    <string name="pref_create_folder_per_manga_summary">உள்ளீடுகளின் தலைப்புக்கு ஏற்ப கோப்புறைகளை உருவாக்குகிறது</string>
     <string name="action_filter_interval_custom">தனிப்பயனாக்கப்பட்ட புதுப்பிப்பு அதிர்வெண்</string>
     <string name="action_sort_date_added">தேதி சேர்க்கப்பட்டது</string>
     <string name="action_select_all">அனைத்தையும் தெரிவுசெய்</string>
@@ -166,7 +165,6 @@
     <string name="onboarding_storage_folder_info">%1$s அத்தியாய பதிவிறக்கங்கள், காப்புப்பிரதிகள் மற்றும் பலவற்றை சேமிக்கும் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்.\n\n ஒரு பிரத்யேக கோப்புறை பரிந்துரைக்கப்படுகிறது.</string>
     <string name="onboarding_storage_selected_folder">தேர்ந்தெடுக்கப்பட்ட கோப்புறை: %s</string>
     <string name="onboarding_storage_action_select">ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="onboarding_storage_help_info">பழைய பதிப்பிலிருந்து புதுப்பித்தல் மற்றும் எதைத் தேர்ந்தெடுப்பது என்று தெரியவில்லையா? மேலும் தகவலுக்கு சேமிப்பக வழிகாட்டியைப் பார்க்கவும்.</string>
     <string name="onboarding_permission_notifications">அறிவிப்பு இசைவு</string>
     <string name="onboarding_permission_notifications_description">நூலக புதுப்பிப்புகள் மற்றும் பலவற்றிற்கு அறிவிக்கப்படுங்கள்.</string>
     <string name="onboarding_permission_ignore_battery_opts">பின்னணி பேட்டரி பயன்பாடு</string>
@@ -178,8 +176,6 @@
     <string name="onboarding_permission_install_apps">பயன்பாடுகளின் அனுமதியை நிறுவவும்</string>
     <string name="onboarding_permission_install_apps_description">மூல நீட்டிப்புகளை நிறுவ.</string>
     <string name="onboarding_permission_action_grant">மானியம்</string>
-    <string name="pref_reader_summary">படித்தல் பயன்முறை, காட்சி, வழிசெலுத்தல்</string>
-    <string name="pref_backup_summary">கையேடு மற்றும் தானியங்கி காப்புப்பிரதிகள், சேமிப்பு இடம்</string>
     <string name="pref_category_theme">கருப்பொருள்</string>
     <string name="pref_app_theme">பயன்பாட்டு கருப்பொருள்</string>
     <string name="theme_system">மண்டலம்</string>
@@ -232,7 +228,6 @@
     <string name="charging">கட்டணம் வசூலிக்கும்போது</string>
     <string name="restrictions">கட்டுப்பாடுகள்: %s</string>
     <string name="pref_library_update_refresh_metadata">மெட்டாடேட்டாவை தானாக புதுப்பிக்கவும்</string>
-    <string name="pref_library_update_refresh_metadata_summary">நூலகத்தைப் புதுப்பிக்கும்போது புதிய கவர் மற்றும் விவரங்களைச் சரிபார்க்கவும்</string>
     <string name="default_category">இயல்புநிலை வகை</string>
     <string name="default_category_summary">எப்போதும் கேளுங்கள்</string>
     <string name="all">அனைத்தும்</string>
@@ -359,7 +354,6 @@
     <string name="pref_low">குறைந்த</string>
     <string name="pref_lowest">மிகக் குறைந்த</string>
     <string name="pref_webtoon_disable_zoom_out">சூம் அவுட் முடக்கு</string>
-    <string name="pref_download_new_categories_details">விலக்கப்பட்ட வகைகளில் உள்ளீடுகள் சேர்க்கப்பட்ட வகைகளில் இருந்தாலும் பதிவிறக்கம் செய்யப்படாது.</string>
     <string name="download_ahead">மேலே பதிவிறக்கவும்</string>
     <string name="pref_hide_in_library_items">ஏற்கனவே நூலகத்தில் உள்ளீடுகளை மறைக்கவும்</string>
     <string name="pref_storage_location">சேமிப்பக இடம்</string>
@@ -409,11 +403,9 @@
     <string name="label_downloaded_only">பதிவிறக்கம் மட்டுமே</string>
     <string name="pref_incognito_mode">மறைநிலை பயன்முறை</string>
     <string name="notification_incognito_text">மறைநிலை பயன்முறையை முடக்கு</string>
-    <string name="downloaded_only_summary">உங்கள் நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளையும் வடிகட்டுகிறது</string>
     <string name="username">பயனர்பெயர்</string>
     <string name="password">கடவுச்சொல்</string>
     <string name="unknown_error">தெரியாத பிழை</string>
-    <string name="updating_category">வகை புதுப்பித்தல்</string>
     <string name="tabs_header">தாவல்கள்</string>
     <string name="no_results_found">முடிவுகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="local_source">உள்ளக மூல</string>
@@ -454,8 +446,6 @@
     <string name="custom_cover">தனிப்பயன் கவர்</string>
     <string name="manga_cover">கவர்</string>
     <string name="cover_saved">கவர் சேமிக்கப்பட்டது</string>
-    <string name="error_saving_cover">கவர் சேமிக்கும் பிழை</string>
-    <string name="error_sharing_cover">பிழை பகிர்வு கவர்</string>
     <string name="chapter_settings">அத்தியாயம் அமைப்புகள்</string>
     <string name="confirm_set_chapter_settings">இந்த அமைப்புகளை இயல்புநிலையாக சேமிக்க விரும்புகிறீர்களா?</string>
     <string name="also_set_chapter_settings_for_library">எனது நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளுக்கும் பொருந்தும்</string>
@@ -551,7 +541,6 @@
     <string name="theme_monochrome">ஒரே வண்ணமுடைய</string>
     <string name="library_exported">நூலகம் ஏற்றுமதி செய்யப்பட்டது</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">கூடுதல் முக்கிய வார்த்தைகள் (விரும்பினால்)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">கூடுதல் சொற்களைச் சேர்ப்பதன் மூலம் தேடல் முடிவுகளை குறைக்க உதவுகிறது</string>
     <string name="migrationListScreen.noMatchFoundText">மாற்று வழிகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="migrationListScreen.skipActionLabel">குடியேற வேண்டாம்</string>
     <string name="migrationListScreen.migrateNowActionLabel">இப்போது குடியேறவும்</string>
@@ -566,7 +555,6 @@
     <string name="migrationListScreenTitle">குடிபெயர்வு</string>
     <string name="migrationListScreenTitleWithProgress">இடம்பெயர்வு (%1$d/%2$d)</string>
     <string name="migrationListScreen.latestChapterLabel">சமீபத்திய: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">தெரியவில்லை</string>
     <string name="migrationListScreen.searchManuallyActionLabel">கைமுறையாக தேடுங்கள்</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">இடம்பெயர தரவு</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">போட்டி இல்லாமல் உள்ளீடுகளை மறைக்கவும்</string>
@@ -580,7 +568,6 @@
     <string name="pref_disallow_non_ascii_filenames">ASCII அல்லாத கோப்பு பெயர்களை அனுமதிக்க வேண்டாம்</string>
     <string name="pref_download_concurrent_sources">ஒரே நேரத்தில் மூல பதிவிறக்கங்கள்</string>
     <string name="pref_download_concurrent_pages">ஒரே நேரத்தில் பக்க பதிவிறக்கங்கள்</string>
-    <string name="pref_download_concurrent_pages_summary">ஒவ்வொரு மூலத்திற்கும் ஒரே நேரத்தில் பதிவிறக்கம் செய்யப்பட்ட பக்கங்கள்</string>
     <string name="download_bookmarked">புத்தகக்குறி செய்யப்பட்டது</string>
     <string name="pref_hardware_bitmap_threshold">தனிப்பயன் வன்பொருள் பிட்மேப் வாசல்</string>
     <string name="pref_hardware_bitmap_threshold_default">இயல்புநிலை (%d)</string>

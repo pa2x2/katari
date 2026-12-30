@@ -72,7 +72,7 @@ internal fun <C, M> ColumnScope.VideoPlayerMatchSearchList(
                 LoadingScreen(Modifier.padding(vertical = KatariTheme.spacing.xl))
             }
             VideoPlayerMatchSearchState.Failed -> item(key = STATUS_ITEM) {
-                VideoPlayerMatchFailedRow(content.searchFailed) { onSearch(query, true) }
+                VideoPlayerMatchFailedRow { onSearch(query, true) }
             }
             is VideoPlayerMatchSearchState.Results -> if (search.found.isEmpty()) {
                 item(key = STATUS_ITEM) { NoResults() }

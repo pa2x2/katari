@@ -34,10 +34,7 @@ internal fun VideoPlayerMatchTimesCard(
     val markers = (times as? VideoPlayerMatchTimes.Found)?.markers.orEmpty()
     RowGroupItem(position = RowGroupPosition.of(0, 1)) {
         when (times) {
-            VideoPlayerMatchTimes.Unreachable -> VideoPlayerMatchFailedRow(
-                title = stringResource(MR.strings.anime_intro_times_unreachable),
-                onRetry = onRetry,
-            )
+            VideoPlayerMatchTimes.Unreachable -> VideoPlayerMatchFailedRow(onRetry)
             VideoPlayerMatchTimes.NotAsked -> SettingsRow(title = title)
             else -> SettingsRow(
                 title = title,

@@ -89,7 +89,6 @@
     <string name="all">Усе</string>
     <string name="default_category_summary">Запытваць</string>
     <string name="default_category">Катэгорыя па змаўчанні</string>
-    <string name="pref_library_update_refresh_metadata_summary">Правераць наяўнасць новай вокладкі і дэталяў пры абнаўленні бібліятэкі</string>
     <string name="pref_library_update_refresh_metadata">Аўтаабнаўленне метададзеных</string>
     <string name="restrictions">Абмежаванні: %s</string>
     <string name="charging">Падчас зарадкі</string>
@@ -169,7 +168,6 @@
     <string name="gray_background">Шэры</string>
     <string name="white_background">Белы</string>
     <string name="background_color">Колер фону</string>
-    <string name="pref_create_folder_per_manga_summary">Ствараць тэчкі ў адпаведнасці з назвай твора</string>
     <string name="pref_create_folder_per_manga">Захоўваць старонкі ў асобныя тэчкі</string>
     <string name="pref_reader_actions">Дзеянні</string>
     <string name="tapping_inverted_both">Па абедзвум</string>
@@ -219,7 +217,6 @@
     <string name="confirm_lock_change">Аўтэнтыфікуйцеся, каб падтвердзіць змену</string>
     <string name="label_default">Па змаўчанні</string>
     <string name="information_empty_library">Ваша бібліятэка пустая</string>
-    <string name="pref_download_new_categories_details">Творы з выключаных катэгорый не будуць спампоўвацца, нават калі яны ёсць у іншых катэгорыях.</string>
     <string name="pref_category_auto_download">Аўтаспампоўка</string>
     <string name="disabled">Адключана</string>
     <string name="pref_lowest">Найніжэйшая</string>
@@ -294,7 +291,6 @@
     <string name="onboarding_storage_folder_info">Абярыце тэчку, дзе %1$s будзе захоўваць спампаваныя раздзелы, рэзервовыя копіі ды іншае.\n\nРэкамендуецца абраць асобную тэчку.</string>
     <string name="onboarding_storage_selected_folder">Выбраная тэчка: %s</string>
     <string name="onboarding_storage_action_select">Абраць тэчку</string>
-    <string name="onboarding_storage_help_info">Абнаўляецеся са старой версіі і не ведаеце, што выбраць? Звярніцеся да дапаможніка па сховішчы для дадатковых зведак.</string>
     <string name="onboarding_storage_help_action">Дапаможнік па сховішчы</string>
     <string name="onboarding_permission_install_apps">Дазвол на ўсталёўку праграм</string>
     <string name="onboarding_permission_install_apps_description">Для ўсталёўкі пашырэнняў крыніц.</string>
@@ -306,8 +302,6 @@
     <string name="onboarding_permission_analytics">Дазволіць аналітыку</string>
     <string name="onboarding_permission_analytics_description">Ананімна дасылаць даныя выкарыстання праграмы для паляпшэння яе функцый.</string>
     <string name="onboarding_permission_action_grant">Надаць</string>
-    <string name="pref_reader_summary">Рэжым чытання, адлюстраванне, навігацыя</string>
-    <string name="pref_backup_summary">Ручныя і аўтаматычныя рэзервоўкі, сховішча</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_monochrome">Манахром</string>
     <string name="theme_nord">Nord</string>
@@ -346,7 +340,6 @@
     <string name="download_ahead">Спампоўваць наперад</string>
     <string name="pref_download_concurrent_sources">Паралельныя спампоўкі з крыніц</string>
     <string name="pref_download_concurrent_pages">Паралельныя спампоўкі старонак</string>
-    <string name="pref_download_concurrent_pages_summary">Адначасовых спамповак старонак на крыніцу</string>
     <string name="pref_hide_in_library_items">Хаваць творы, якія ўжо ёсць у бібліятэцы</string>
     <string name="pref_storage_location">Месца сховішча</string>
     <string name="pref_create_backup">Зарэзерваваць</string>
@@ -408,11 +401,9 @@
     <string name="label_downloaded_only">Толькі спампаваныя</string>
     <string name="pref_incognito_mode">Рэжым інкогніта</string>
     <string name="notification_incognito_text">Адключыць рэжым інкогніта</string>
-    <string name="downloaded_only_summary">Фільтруе ўсе творы ў вашай бібліятэцы</string>
     <string name="username">Імя карыстальніка</string>
     <string name="password">Пароль</string>
     <string name="unknown_error">Невядомая памылка</string>
-    <string name="updating_category">Абнаўленне катэгорыі</string>
     <string name="tabs_header">Укладкі</string>
     <string name="no_results_found">Нічога не знойдзена</string>
     <string name="local_source">Лакальная крыніца</string>
@@ -464,8 +455,6 @@
     <string name="custom_cover">Уласная вокладка</string>
     <string name="manga_cover">Вокладка</string>
     <string name="cover_saved">Вокладка захавана</string>
-    <string name="error_saving_cover">Памылка пры захаванні вокладкі</string>
-    <string name="error_sharing_cover">Памылка адпраўлення вокладкі</string>
     <string name="chapter_settings">Налады раздзела</string>
     <string name="confirm_set_chapter_settings">Дакладна захаваць гэтыя налады як прадвызначаныя?</string>
     <string name="also_set_chapter_settings_for_library">Таксама ўжыць для ўсёй маёй бібліятэкі</string>
@@ -565,7 +554,6 @@
     <string name="migrationConfigScreen.dataToMigrateHeader">Даныя для мігравання</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Выдаліць спампоўкі бягучага твора пасля міграцыі</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Дадатковыя ключавыя словы (неабавязкова)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Дапамагае звузіць пошук праз дадатковыя ключавыя словы</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Хаваць творы без супадзенняў</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Гэтыя параметры марудныя, небяспечныя і могуць прывесці да блакіровак</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Пашыраны глыбокі пошук</string>
@@ -575,7 +563,6 @@
     <string name="migrationListScreenTitleWithProgress">Міграцыя (%1$d/%2$d)</string>
     <string name="migrationListScreen.noMatchFoundText">Альтэрнаціў не знойдзена</string>
     <string name="migrationListScreen.latestChapterLabel">Апошні: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Невядома</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Шукаць уручную</string>
     <string name="migrationListScreen.skipActionLabel">Не міграваць</string>
     <string name="migrationListScreen.migrateNowActionLabel">Міграваць зараз</string>
@@ -587,14 +574,12 @@
     <string name="extensionStoresScreen.addStore.processing">Апрацоўка…</string>
     <string name="extensionStores">Крамы пашырэнняў</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL маніфеста крамы</string>
-    <string name="pref_filter_upcoming_categories_details">Творы з выключаных катэгорый хаваюцца, нават калі яны ўваходзяць у дазволеныя катэгорыі.</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Ці дадаць краму пашырэнняў ніжэй?</string>
     <string name="action.addExtensionStore">Дадаць краму пашырэнняў</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Размясціць вертыкальную навігацыю злева</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Гэтая крама пашырэнняў ужо дададзена</string>
     <string name="pref_vertical_navigator_height">Вышыня вертыкальнай навігацыі</string>
-    <string name="pref_filter_update_categories_details">Абнаўленні з выключаных катэгорый хаваюцца, нават калі творы ўваходзяць у дазволеныя катэгорыі.</string>
     <string name="extensionStoresScreen.emptyLabel">Вы яшчэ не дадавалі крам пашырэнняў</string>
     <string name="pref_hardware_bitmap_threshold">Уласная мяжа апаратнага растравання</string>
     <string name="pref_hardware_bitmap_threshold_default">Па змаўчанні (%d)</string>

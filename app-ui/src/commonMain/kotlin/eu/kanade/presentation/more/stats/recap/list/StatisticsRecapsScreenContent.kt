@@ -69,10 +69,7 @@ fun StatisticsRecapsScreenContent(
 private fun YearRecapBanner(year: StatisticsRecapPeriod.Year, isNew: Boolean, onOpen: () -> Unit) {
     StoryBanner(onClick = onOpen) {
         Icon(MaterialSymbols.Rounded.AutoStories, contentDescription = null, tone = ContentTone.Primary)
-        Column(Modifier.weight(1f)) {
-            Text(text = recapPeriodTitle(year), role = TextRole.SectionTitle)
-            Text(text = stringResource(MR.strings.statistics_recap_banner_text), role = TextRole.Supporting)
-        }
+        Text(text = recapPeriodTitle(year), modifier = Modifier.weight(1f), role = TextRole.SectionTitle)
         if (isNew) Badge(text = stringResource(MR.strings.statistics_recap_new), tone = BadgeTone.Primary)
     }
 }

@@ -24,7 +24,6 @@ import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.platform.presentation.platformPresentation
 import app.katari.sync.client.part.DataGroup
-import app.katari.sync.client.setting.scope.DeviceBound
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.setting.scope.SettingsArea
 import dev.icerock.moko.resources.StringResource
@@ -51,14 +50,14 @@ internal fun DataGroup.title(): String = stringResource(
 /** What belongs to a data group whose name doesn't tell it. */
 internal val DataGroup.summaryRes: StringResource?
     get() = when (this) {
-        DataGroup.HISTORY -> MR.strings.sync_choice_history_summary
         DataGroup.STATISTICS -> MR.strings.sync_choice_statistics_summary
         DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices_summary
         DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions_summary
-        DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
         DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
         DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
-        DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS, DataGroup.LOCAL_SOURCE -> null
+        DataGroup.HISTORY, DataGroup.EXTENSION_REPOSITORIES, DataGroup.FONTS, DataGroup.COVERS,
+        DataGroup.LOCAL_SOURCE,
+        -> null
     }
 
 internal val DataGroup.icon: ImageVector
@@ -135,41 +134,23 @@ internal fun MenuSettings.title(): String = stringResource(
     },
 )
 
-/** Where a menu's settings are changed: outside Settings, or the group of the Settings row that opens them. */
+/**
+ * Where a menu's settings are changed when its name doesn't tell: outside Settings, or the group of the Settings row
+ * that opens them.
+ */
 @Composable
-internal fun MenuSettings.place(): String = stringResource(
-    when (this) {
-        MenuSettings.LIBRARY_SORT, MenuSettings.LIBRARY_FILTERS -> MR.strings.sync_menu_place_library
-        MenuSettings.CHAPTER_LIST_DEFAULTS -> MR.strings.sync_menu_place_chapter_list
-        MenuSettings.UPDATES_FILTERS -> MR.strings.sync_menu_place_updates
-        MenuSettings.SOURCES -> MR.strings.sync_menu_place_sources
-        MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_place_feeds
-        MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.sync_menu_place_subtitle_look
-        MenuSettings.HOME_SCREEN_TABS -> MR.strings.pref_category_home_screen
-        MenuSettings.LONG_PRESS_PRIORITY, MenuSettings.SINGLE_TITLES -> MR.strings.pref_behavior
-        MenuSettings.CONTENT_WARNINGS -> MR.strings.label_extensions
-        MenuSettings.MIGRATION_OPTIONS -> MR.strings.sync_menu_place_migration
-        MenuSettings.UPCOMING_CATEGORIES -> MR.strings.sync_menu_place_upcoming
-    },
-)
-
-/** Why a setting only works on the device it was made on. */
-@Composable
-internal fun DeviceBound.reason(): String = stringResource(
-    when (this) {
-        DeviceBound.SYSTEM -> MR.strings.sync_bound_system
-        DeviceBound.INSTALLED -> MR.strings.sync_bound_installed
-        DeviceBound.SECURITY -> MR.strings.sync_bound_security
-        DeviceBound.STORAGE -> MR.strings.sync_bound_storage
-        DeviceBound.NETWORK -> MR.strings.sync_bound_network
-        DeviceBound.NOTIFICATIONS -> MR.strings.sync_bound_notifications
-        DeviceBound.HARDWARE -> MR.strings.sync_bound_hardware
-        DeviceBound.DIAGNOSTICS -> MR.strings.sync_bound_diagnostics
-        DeviceBound.DOWNLOADS -> MR.strings.sync_bound_downloads
-        DeviceBound.SYNC -> MR.strings.sync_bound_sync
-        DeviceBound.APP -> MR.strings.sync_bound_app
-    },
-)
+internal fun MenuSettings.place(): String? = when (this) {
+    MenuSettings.LIBRARY_SORT, MenuSettings.LIBRARY_FILTERS, MenuSettings.UPDATES_FILTERS, MenuSettings.SOURCES,
+    MenuSettings.SAVED_FEEDS,
+    -> null
+    MenuSettings.CHAPTER_LIST_DEFAULTS -> MR.strings.sync_menu_place_chapter_list
+    MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.sync_menu_place_subtitle_look
+    MenuSettings.HOME_SCREEN_TABS -> MR.strings.pref_category_home_screen
+    MenuSettings.LONG_PRESS_PRIORITY, MenuSettings.SINGLE_TITLES -> MR.strings.pref_behavior
+    MenuSettings.CONTENT_WARNINGS -> MR.strings.label_extensions
+    MenuSettings.MIGRATION_OPTIONS -> MR.strings.sync_menu_place_migration
+    MenuSettings.UPCOMING_CATEGORIES -> MR.strings.sync_menu_place_upcoming
+}?.let { stringResource(it) }
 
 /** How a switch that syncs what this device otherwise keeps reads under its title. */
 @Composable
@@ -179,19 +160,12 @@ internal fun syncedSummary(on: Boolean): String =
 /** How a setting's sync state reads under its title. */
 @Composable
 internal fun SettingSyncState.summary(): String = when (this) {
-    is SettingSyncState.Switch -> stringResource(
-        when {
-            syncedByDefault && on -> MR.strings.sync_choice_synced
-            syncedByDefault -> MR.strings.sync_choice_off
-            on -> MR.strings.sync_choice_device_default_on
-            else -> MR.strings.sync_choice_device_default_off
-        },
-    )
+    is SettingSyncState.Switch -> syncedSummary(on)
     is SettingSyncState.Menu -> syncedSummary(on)
     is SettingSyncState.AreaOff -> stringResource(MR.strings.sync_setting_area_off, area.title())
     is SettingSyncState.WithData -> stringResource(
         if (synced) MR.strings.sync_setting_with_data else MR.strings.sync_setting_with_data_off,
         group.title(),
     )
-    is SettingSyncState.DeviceOnly -> bound.reason()
+    is SettingSyncState.DeviceOnly -> stringResource(MR.strings.sync_mark_this_device)
 }

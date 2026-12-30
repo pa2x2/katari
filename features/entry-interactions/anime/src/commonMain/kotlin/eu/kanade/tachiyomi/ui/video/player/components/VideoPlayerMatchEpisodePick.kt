@@ -68,7 +68,7 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
                 LoadingScreen(Modifier.padding(vertical = KatariTheme.spacing.xl))
             }
             VideoPlayerMatchOpened.Failed -> {
-                item(key = STATUS_ITEM) { VideoPlayerMatchFailedRow(content.openFailed, onRetry) }
+                item(key = STATUS_ITEM) { VideoPlayerMatchFailedRow(onRetry) }
                 item(key = SEARCH_ITEM) {
                     RowGroupAction(label = stringResource(MR.strings.action_search), onClick = onSearch)
                 }

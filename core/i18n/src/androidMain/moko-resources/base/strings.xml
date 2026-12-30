@@ -29,7 +29,6 @@
     <string name="statistics_recap_tap_to_start">Tap to start</string>
     <string name="pref_anime_seek_step_summary">%s · seek buttons and double tap</string>
     <string name="pref_load_ahead_only_over_wifi">Load ahead only on Wi-Fi</string>
-    <string name="pref_load_ahead_only_over_wifi_summary">Saves mobile data by loading only the pages near the one you\'re reading</string>
     <string name="pref_chapter_work_only_over_wifi">Only on Wi-Fi</string>
     <string name="sync_changes_on_mobile_data">Use mobile data for changes</string>
     <string name="sync_changes_on_mobile_data_summary">When off, changes wait for Wi-Fi. Opening a title still checks its progress</string>
@@ -44,7 +43,6 @@
     <string name="sync_instant_connected">Connected</string>
     <string name="sync_instant_connecting">Connecting…</string>
     <string name="sync_instant_waiting_for_network">Waiting for a network</string>
-    <string name="sync_instant_hide_hint">Sync keeps working with this notification hidden</string>
     <string name="sync_instant_hide">Hide notification</string>
     <string name="sync_instant_setup">Katari stays connected while closed, so your other devices\' changes arrive at once. This shows a notification and needs battery optimization turned off.</string>
     <string name="sync_instant_turn_on">Turn on</string>
@@ -59,7 +57,6 @@
     <string name="sync_action_read_sign_in_again">Try again</string>
     <string name="sync_status_token_unreadable">Can\'t read this device\'s sync sign-in right now</string>
     <string name="sync_token_unreadable_help">Katari keeps its sync sign-in in the Android Keystore, which didn\'t answer. Sync retries by itself; restarting the device may help if it keeps failing.</string>
-    <string name="pref_security_summary">App lock, secure screen</string>
     <string name="statistics_monthly_recap_summary">A notification after each month with its recap to see and share</string>
     <string name="pref_viewer_nav">Tap zones</string>
     <string name="pref_read_with_tapping_inverted">Invert tap zones</string>

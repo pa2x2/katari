@@ -49,17 +49,10 @@ internal class FinishStep(private val startedFromBackup: Boolean) : OnboardingSt
             } else if (offer.unchecked) {
                 pluralStringResource(MR.plurals.onboarding_finish_stores_unreadable, offer.titles, offer.titles)
             } else {
-                val plural = when (offer.from) {
-                    LibraryOrigin.Account -> if (offer.libraryArriving) {
-                        MR.plurals.onboarding_finish_arriving_missing
-                    } else {
-                        MR.plurals.onboarding_finish_account_missing
-                    }
-                    LibraryOrigin.Backup -> if (offer.libraryArriving) {
-                        MR.plurals.onboarding_finish_restoring_missing
-                    } else {
-                        MR.plurals.onboarding_finish_restored_missing
-                    }
+                val plural = if (offer.libraryArriving) {
+                    MR.plurals.onboarding_finish_missing_so_far
+                } else {
+                    MR.plurals.onboarding_finish_missing
                 }
                 pluralStringResource(plural, offer.titles, offer.titles)
             },
@@ -109,18 +102,15 @@ internal class FinishStep(private val startedFromBackup: Boolean) : OnboardingSt
 }
 
 /**
- * [titles] of the library [from] an account or a backup need extensions this device can install or trust, or, when
+ * [titles] of the library an account or a backup brought need extensions this device can install or trust, or, when
  * [unchecked], extensions a store that couldn't be read may list (D113); [libraryArriving] while a first sync still
  * downloads the library or the restore still runs, so the count still climbs.
  */
 private class ExtensionsOffer(
     val titles: Int,
-    val from: LibraryOrigin,
     val libraryArriving: Boolean,
     val unchecked: Boolean,
 )
-
-private enum class LibraryOrigin { Account, Backup }
 
 /**
  * What the page offers a linked device, or one whose guide started from a backup, Katari's or another app's; null
@@ -141,8 +131,8 @@ private fun extensionsOffer(startedFromBackup: Boolean): ExtensionsOffer? {
     val titles = if (isUnchecked) uncheckedTitles else installableTitles
     return when {
         titles == 0 -> null
-        linked -> ExtensionsOffer(titles, LibraryOrigin.Account, libraryArriving = arriving == true, isUnchecked)
-        startedFromBackup -> ExtensionsOffer(titles, LibraryOrigin.Backup, libraryArriving = restoring, isUnchecked)
+        linked -> ExtensionsOffer(titles, libraryArriving = arriving == true, isUnchecked)
+        startedFromBackup -> ExtensionsOffer(titles, libraryArriving = restoring, isUnchecked)
         else -> null
     }
 }

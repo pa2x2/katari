@@ -83,7 +83,6 @@
     <string name="username">Nombre de usuario</string>
     <string name="password">Contraseña</string>
     <string name="unknown_error">Error desconocido</string>
-    <string name="updating_category">Actualizando categoría</string>
     <string name="ongoing">En publicación</string>
     <string name="unknown">Desconocido</string>
     <string name="licensed">Con licencia</string>
@@ -251,11 +250,9 @@
     <string name="last_used_source">Usado recientemente</string>
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="local_source_help_guide">Guía de fuente local</string>
-    <string name="downloaded_only_summary">Filtra todos los elementos de tu biblioteca para ver solo los que estén disponibles sin conexión</string>
     <string name="gray_background">Gris</string>
     <string name="pref_refresh_library_covers">Actualizar las portadas de la biblioteca</string>
     <string name="label_data">Datos</string>
-    <string name="pref_library_update_refresh_metadata_summary">Comprueba si hay una nueva portada, información y descripción al actualizar la biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Actualizar automáticamente los metadatos</string>
     <string name="action_display_comfortable_grid">Cuadrícula amplia</string>
     <string name="action_migrate">Migrar</string>
@@ -310,7 +307,6 @@
     <string name="right_and_left_nav">Derecha e izquierda</string>
     <string name="clipboard_copy_error">No se pudo copiar al portapapeles</string>
     <string name="pref_dns_over_https">DNS sobre HTTPS (DoH)</string>
-    <string name="pref_download_new_categories_details">Los elementos de las categorías excluidas no se descargarán, aunque sí estén en alguna categoría con descargas.</string>
     <string name="pref_category_auto_download">Descarga automática</string>
     <string name="rotation_landscape">En horizontal</string>
     <string name="rotation_portrait">En vertical</string>
@@ -327,7 +323,6 @@
     <string name="none">Ninguna</string>
     <string name="action_display_show_number_of_items">Mostrar el número de elementos</string>
     <string name="rotation_type">Tipo de rotación</string>
-    <string name="pref_create_folder_per_manga_summary">Crea carpetas según el título de la obra</string>
     <string name="pref_create_folder_per_manga">Guardar las páginas en carpetas independientes</string>
     <string name="pref_reader_actions">Acciones</string>
     <string name="pref_grayscale">Escala de grises</string>
@@ -347,8 +342,6 @@
     <string name="information_empty_category_dialog">Todavía no existen categorías.</string>
     <string name="source_unsupported">Fuente no soportada</string>
     <string name="unread">Sin leer</string>
-    <string name="error_sharing_cover">Hubo un error al compartir la portada</string>
-    <string name="error_saving_cover">Hubo un error al guardar la portada</string>
     <string name="cover_saved">Se ha guardado la portada</string>
     <string name="manga_cover">Portada</string>
     <string name="date">Fecha</string>
@@ -428,8 +421,6 @@
     <string name="popular">Populares</string>
     <string name="multi_lang">Varios idiomas</string>
     <string name="action_search_hint">Buscar…</string>
-    <string name="pref_reader_summary">Modos de lectura, apariencia y navegación</string>
-    <string name="pref_backup_summary">Copias de seguridad manuales y automáticas, almacenamiento</string>
     <string name="crash_screen_title">¡Vaya!</string>
     <string name="crash_screen_restart_application">Reiniciar la aplicación</string>
     <string name="unknown_title">Título desconocido</string>
@@ -503,7 +494,6 @@
     <string name="onboarding_permission_notifications_description">Recibe notificaciones cuando aparece contenido nuevo en tu biblioteca y otras cosas.</string>
     <string name="onboarding_permission_action_grant">Conceder</string>
     <string name="manga_interval_custom_amount">Frecuencia de actualización personalizada:</string>
-    <string name="onboarding_storage_help_info">¿Acabas de actualizar desde una versión más antigua y no sabes qué hacer? Échale un vistazo a la guía de almacenamiento.</string>
     <string name="onboarding_storage_help_action">Guía de almacenamiento</string>
     <string name="theme_nord">Norteño</string>
     <string name="manga_interval_expected_update_soon">Pronto</string>
@@ -560,12 +550,10 @@
     <string name="migrationConfigScreen.enhancedOptionsWarning">Los ajustes de aquí abajo pueden hacer que funcione más lento y te bloqueen de forma temporal las fuentes en línea</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Datos que migrar</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Otras claves de búsqueda (opcional)</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Afina la búsqueda añadiendo más claves</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Ocultar los títulos que no coincidan</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Modo de búsqueda avanzada</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Amplía la búsqueda al buscar las palabras del título por separado, sin ser una coincidencia exacta</string>
     <string name="migrationListScreen.latestChapterLabel">Último: %1$s</string>
-    <string name="migrationListScreen.unknownLatestChapter">Desconocido</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Búsqueda manual</string>
     <string name="migrationListScreen.skipActionLabel">No migrar</string>
     <string name="migrationListScreen.copyNowActionLabel">Copiar ahora</string>
@@ -579,7 +567,6 @@
     <string name="pref_disallow_non_ascii_filenames">Prohibir los nombres de archivo que no sean ASCII</string>
     <string name="pref_download_concurrent_sources">Descarga simultánea desde fuentes</string>
     <string name="pref_download_concurrent_pages">Descarga simultánea de páginas</string>
-    <string name="pref_download_concurrent_pages_summary">Cantidad de páginas a descargar simultáneamente desde cada fuente remota</string>
     <string name="action_webview_close_tab">Cerrar pestaña</string>
     <string name="download_bookmarked">Favoritos</string>
     <string name="extensionStores">Listados de extensiones</string>

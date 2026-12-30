@@ -135,7 +135,6 @@
     <string name="username">Brukernavn</string>
     <string name="password">Passord</string>
     <string name="unknown_error">Ukjent feil</string>
-    <string name="updating_category">Oppdaterer kategori</string>
     <string name="local_source">Lokal kilde</string>
     <string name="other_source">Andre</string>
     <string name="action_global_search_hint">Globalt søk…</string>
@@ -250,7 +249,6 @@
     <string name="tapping_inverted_none">Ingen</string>
     <string name="loader_not_implemented_error">Kilden ikke funnet</string>
     <string name="local_source_help_guide">Lokal kildeguide</string>
-    <string name="downloaded_only_summary">Filtrerer alle oppføringer i biblioteket ditt</string>
     <string name="check_for_updates">Se etter oppdateringer</string>
     <string name="label_data">Data</string>
     <string name="requires_app_restart">Krever omstart for å tre i kraft</string>
@@ -264,7 +262,6 @@
     <string name="restoring_backup_error">Gjenoppretting av sikkerhetskopi mislyktes</string>
     <string name="backup_in_progress">Sikkerhetskopiering allerede underveis</string>
     <string name="pref_cutout_short">Vis innhold i utklippsområde</string>
-    <string name="pref_library_update_refresh_metadata_summary">Se etter nye omslag og detaljer ved oppdatering av bibliotek</string>
     <string name="pref_library_update_refresh_metadata">Gjenoppfrisk metadata automatisk</string>
     <string name="pref_category_display">Skjerm</string>
     <string name="pref_category_theme">Drakt</string>
@@ -321,13 +318,11 @@
     <string name="action_display_show_number_of_items">Vis antall gjenstander</string>
     <string name="exclude">Eksluder: %s</string>
     <string name="include">Inkluder: %s</string>
-    <string name="pref_download_new_categories_details">Oppføringer i utelukkede kategorier vil ikke bli nedlastet selv om de også er i inkluderte kategorier.</string>
     <string name="pref_category_auto_download">Last ned automatisk</string>
     <string name="clipboard_copy_error">Kunne ikke kopiere til utklippstavlen</string>
     <string name="rotation_landscape">Liggende</string>
     <string name="rotation_portrait">Stående</string>
     <string name="rotation_type">Rotasjon</string>
-    <string name="pref_create_folder_per_manga_summary">Oppretter mapper i henhold til oppføringenes tittel</string>
     <string name="pref_create_folder_per_manga">Lagre sider i egne mapper</string>
     <string name="pref_reader_actions">Handlinger</string>
     <string name="pref_dark_theme_pure_black">Helt svart</string>
@@ -335,8 +330,6 @@
     <string name="information_empty_category_dialog">Du har ingen kategorier enda.</string>
     <string name="source_unsupported">Kilde støttes ikke</string>
     <string name="unread">Ulest</string>
-    <string name="error_sharing_cover">Klarte ikke å dele omslag</string>
-    <string name="error_saving_cover">Klarte ikke å lagre omslag</string>
     <string name="cover_saved">Omslag lagret</string>
     <string name="manga_cover">Omslag</string>
     <string name="date">Dato</string>
@@ -405,7 +398,6 @@
     <string name="pref_clear_webview_data">Slett WebView data</string>
     <string name="webview_data_deleted">WebView data slettet</string>
     <string name="empty_screen">Vel, dette er pinlig</string>
-    <string name="pref_backup_summary">Manuelle &amp; automatiske sikkerhetskopier</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="network_not_metered">Bare på nettverk uten datamåling</string>
     <string name="unknown_title">Ukjent tittel</string>
@@ -430,7 +422,6 @@
     <string name="appwidget_updates_description">Se de nylig oppdaterte biblotekoppføringene dine</string>
     <string name="appwidget_unavailable_locked">Moduler er ikke tilgjengelig når applås er aktivert</string>
     <string name="pref_user_agent_string">Standard streng for brukeragent</string>
-    <string name="pref_reader_summary">Lesemodus, skjerm, navigasjon</string>
     <string name="update_already_running">En oppdatering kjører allerede</string>
     <string name="updates_last_update_info">Bibliotek sist oppdatert: %s</string>
     <string name="source_empty_screen">Ingen kilde funnet</string>
@@ -503,7 +494,6 @@
     <string name="onboarding_permission_install_apps_description">For å installere kildeutvidelser.</string>
     <string name="onboarding_permission_notifications_description">Få varsler for oppdateringer i biblioteket og mer.</string>
     <string name="onboarding_permission_action_grant">Tillat</string>
-    <string name="onboarding_storage_help_info">Oppdaterer du fra en eldre versjon og er usikker på hva du skal velge? Sjekk lagringsguiden for mer informasjon.</string>
     <string name="onboarding_storage_help_action">Lagringsguiden</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Snart</string>

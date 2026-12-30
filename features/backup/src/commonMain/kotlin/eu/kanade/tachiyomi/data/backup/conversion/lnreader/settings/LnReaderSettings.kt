@@ -102,8 +102,7 @@ internal class LnReaderSettings(val stored: LnReaderStoredSettings) {
                 HANDLED_WITH_NOVELS.any(key::startsWith) -> Unit
                 LnReaderSettingKeys.IGNORED_PREFIXES.any(key::startsWith) -> Unit
                 key in LnReaderSettingKeys.NO_COUNTERPART -> leaveBehind(key)
-                // A key of a version the table doesn't know, which the report names by its key (D048)
-                else -> leftBehind += Item(Name.Text(key), MR.strings.backup_conversion_unknown_setting)
+                else -> leftBehind += Item(Name.UnknownSetting(key), MR.strings.backup_conversion_no_counterpart)
             }
         }
         return ConvertedSettings(preferences, carried, leftBehind)

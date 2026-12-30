@@ -8,15 +8,16 @@ import androidx.compose.ui.Modifier
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.chip.SuggestionChip
 import app.katari.presentation.kit.theme.KatariTheme
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * One-tap languages that let a waiting translation continue, followed by [moreLabel] for the full picker.
+ * One-tap languages that let a waiting translation continue, followed by one for the full picker.
  */
 @Composable
 internal fun TranslationLanguageSuggestionChips(
     languages: List<LanguageTag>,
     label: (LanguageTag) -> String,
-    moreLabel: String,
     onSelect: (LanguageTag) -> Unit,
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -28,6 +29,6 @@ internal fun TranslationLanguageSuggestionChips(
         languages.forEach { language ->
             SuggestionChip(label = label(language), onClick = { onSelect(language) })
         }
-        SuggestionChip(label = moreLabel, onClick = onMore)
+        SuggestionChip(label = stringResource(MR.strings.translation_language_more), onClick = onMore)
     }
 }

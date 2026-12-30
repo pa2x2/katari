@@ -171,7 +171,6 @@
     <string name="all">Lahat</string>
     <string name="default_category_summary">Palaging tanungin</string>
     <string name="default_category">Default na kategorya</string>
-    <string name="pref_library_update_refresh_metadata_summary">Maghanap ng mga bagong pabalat at detalye kapag nag-a-update ng aklatan</string>
     <string name="pref_library_update_refresh_metadata">Awtomatikong i-refresh ang metadata</string>
     <string name="charging">Kapag naka-charge</string>
     <string name="pref_library_update_restriction">Awtomatikong ina-update ang mga paghihigpit sa device</string>
@@ -258,11 +257,9 @@
     <string name="local_source">Lokal na source</string>
     <string name="no_results_found">Walang nakitang resulta</string>
     <string name="tabs_header">Mga Tab</string>
-    <string name="updating_category">Ina-update ang kategorya</string>
     <string name="unknown_error">Di matukoy na error</string>
     <string name="password">Password</string>
     <string name="username">Username (pangalan)</string>
-    <string name="downloaded_only_summary">Isasala ang lahat ng mga entry sa iyong akalatan</string>
     <string name="label_downloaded_only">Mga na-download lang</string>
     <string name="check_for_updates">Maghanap ng update</string>
     <string name="licenses">Mga lisensiyang open-source</string>
@@ -321,7 +318,6 @@
     <string name="pref_dual_page_invert_summary">Kung sakaling hindi sumasakto sa direksyon ng pagbabasa ang paghahati sa malalapad na pahina</string>
     <string name="pref_dual_page_invert">Baligtarin ang paghahati sa pahina</string>
     <string name="pref_dns_over_https">DNS kesa HTTPS (DoH)</string>
-    <string name="pref_download_new_categories_details">Ang mga entry sa mga ibinukod na kategorya ay hindi mada-download kahit na sila ay kasama rin sa mga kategoryang kasama.</string>
     <string name="pref_category_auto_download">Awtomatikong pag-download</string>
     <string name="nav_zone_right">Kanan</string>
     <string name="nav_zone_left">Kaliwa</string>
@@ -334,7 +330,6 @@
     <string name="clipboard_copy_error">Bigong makopya sa clipboard</string>
     <string name="rotation_landscape">Pahiga</string>
     <string name="rotation_portrait">Patayo</string>
-    <string name="pref_create_folder_per_manga_summary">Gumagawa ng mga folder ayon sa pamagat ng entry</string>
     <string name="pref_create_folder_per_manga">I-save ang mga pahina sa magkakaibang folder</string>
     <string name="pref_reader_actions">Gawain</string>
     <string name="rotation_type">Pag-ikot</string>
@@ -349,8 +344,6 @@
     <string name="chapter_not_found">Hindi makita ang kabanata</string>
     <string name="source_unsupported">Di suportado ang source</string>
     <string name="unread">Di nabasa</string>
-    <string name="error_sharing_cover">Error sa pagbabahagi ng pabalat</string>
-    <string name="error_saving_cover">Error sa pag-save ng pabalat</string>
     <string name="cover_saved">Na-save na ang pabalat</string>
     <string name="manga_cover">Pabalat</string>
     <string name="off">Naka-off</string>
@@ -445,8 +438,6 @@
     <string name="updates_last_update_info">Huling update sa aklatan: %s</string>
     <string name="popular">Sikat</string>
     <string name="action_search_hint">Maghanap…</string>
-    <string name="pref_reader_summary">Paraan ng pagbasa, pagpapakita, nabigasyon</string>
-    <string name="pref_backup_summary">Mano-mano at awtomatikong pag-backup, espasyo sa storage</string>
     <string name="crash_screen_title">Ay Naku!</string>
     <string name="crash_screen_restart_application">Buksan muli ang app</string>
     <string name="invalid_location">Di-wastong lokasyon: %s</string>
@@ -519,7 +510,6 @@
     <string name="onboarding_permission_install_apps_description">Para mag-install ng mga extension ng source.</string>
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
-    <string name="onboarding_storage_help_info">Nag-a-update mula sa isang mas lumang bersyon at hindi sigurado kung ano ang pipiliin? Sumangguni sa gabay sa storage para sa higit pang impormasyon.</string>
     <string name="onboarding_storage_help_action">Gabay sa storage</string>
     <string name="manga_interval_custom_amount">Custom na frequency sa pag-update:</string>
     <string name="theme_nord">Nord</string>
@@ -578,7 +568,6 @@
     <string name="migrationConfigScreen.enhancedOptionsWarning">Ang mga opsyong ito ay mabagal at mapanganib at maaaring humantong sa mga paghihigpit mula sa mga source</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Datos na ilipat</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Tanggalin ang mga download ng kasalukuyang entry pagkatapos ng paglipat</string>
-    <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Tumutulong na paliitin ang mga resulta ng paghahanap sa pamamagitan ng pagdaragdag ng mga karagdagang keyword</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Itago ang mga entry kung walang katugma</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Karagdagan na mode ng paghahanap</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Hinahati-hati ang pamagat sa mga keyword para sa mas malawak na paghahanap</string>
@@ -591,13 +580,11 @@
     <string name="migrationListScreen.migrateNowActionLabel">Lumipat na</string>
     <string name="migrationListScreen.copyNowActionLabel">Kopyahin na</string>
     <string name="migrationListScreen.exitDialogTitle">Ihinto ang paglilipat?</string>
-    <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
     <string name="action_stop">Ihinto</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
     <string name="pref_download_concurrent_sources">Kasabay na pag-download ng source</string>
     <string name="pref_download_concurrent_pages">Kasabay na pag-download ng pahina</string>
-    <string name="pref_download_concurrent_pages_summary">Mga pahina na nai-download nang sabay-sabay kada source</string>
     <string name="action_webview_close_tab">Isara ang tab</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="migrationConfigScreen.availableHeader">Maaaring Magamit</string>
@@ -613,8 +600,6 @@
     <string name="pref_vertical_navigator">Gamitin ang vertical na navigator sa</string>
     <string name="pref_vertical_navigator_height">Taas ng vertical na navigator</string>
     <string name="downloading_with_progress">Dina-download… (%d%%)</string>
-    <string name="pref_filter_update_categories_details">Hindi ipapakita ang mga update sa mga nakabukod na kategorya, kahit kabilang pa ang mga ito sa mga napiling kategorya.</string>
-    <string name="pref_filter_upcoming_categories_details">Hindi ipapakita ang mga update sa mga nakabukod na kategorya, kahit kabilang pa ang mga ito sa mga napiling kategorya.</string>
     <string name="theme_tokyonight">Tokyo sa Gabi</string>
     <string name="pref_hardware_bitmap_threshold_summary">Kung naglo-load ang reader ng isang blangkong imahe ay unti-unting bawasan ang threshold.\nNapili: %s</string>
     <string name="pref_hardware_bitmap_threshold">Custom na threshold sa hardware bitmap</string>

@@ -62,9 +62,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 data class ServerSetupTexts(
     val title: String,
-    val description: String,
     val apiKeyLabel: String,
     val failure: @Composable (ServerSetupResult.Unusable) -> ProviderSetupStatus.Failure,
+    val description: String? = null,
 )
 
 /** A well-known endpoint the user can fill in with one tap. */
@@ -262,7 +262,6 @@ private fun ServerSetupPreview(
         ServerSetupScreen(
             texts = ServerSetupTexts(
                 title = "Translation server setup",
-                description = "Translation through a server you choose.",
                 apiKeyLabel = "API key (optional)",
                 failure = { it.status("LibreTranslate") },
             ),

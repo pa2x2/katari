@@ -175,11 +175,11 @@ private fun SettingsGroups(
             ) { item ->
                 val onClick = { onItemClick(item) }
                 item.row?.invoke(onClick) ?: run {
-                    val subtitle = item.formatSubtitle()
+                    val state = item.state()
                     TextPreferenceWidget(
                         title = stringResource(item.titleRes),
-                        subtitle = subtitle?.text,
-                        subtitleTone = subtitle?.tone ?: ContentTone.Inherit,
+                        subtitle = state?.text,
+                        subtitleTone = state?.tone ?: ContentTone.Inherit,
                         icon = item.icon,
                         opensPage = true,
                         onPreferenceClick = onClick,
@@ -209,15 +209,14 @@ private fun Navigator.navigate(screen: VoyagerScreen, twoPane: Boolean) {
 internal fun firstSettingsPage(graph: AppUiGraph): VoyagerScreen =
     itemGroups().asSequence().flatMap { it.items }.first { it.isOffered(graph) }.screen
 
-/** The pages the settings list offers, with what it says about them. */
+/** The pages the settings list offers. */
 internal fun listedSettingsPages(graph: AppUiGraph): List<ListedSettingsPage> =
     itemGroups().flatMap { it.items }
         .filter { it.isOffered(graph) }
-        .map { ListedSettingsPage(it.titleRes, it.subtitleRes, it.screen) }
+        .map { ListedSettingsPage(it.titleRes, it.screen) }
 
 internal data class ListedSettingsPage(
     val titleRes: StringResource,
-    val summaryRes: StringResource?,
     val screen: VoyagerScreen,
 )
 
@@ -225,9 +224,8 @@ private data class ItemGroup(val titleRes: StringResource, val items: List<Item>
 
 private data class Item(
     val titleRes: StringResource,
-    val subtitleRes: StringResource? = null,
-    /** The subtitle, in a tone while the page needs looking into, such as a failed backup on Data and storage's. */
-    val formatSubtitle: @Composable () -> TonedSpan? = { subtitleRes?.let { TonedSpan(stringResource(it)) } },
+    /** How things stand on the page, for its subtitle, such as a failed backup on Data and storage's; null for none. */
+    val state: @Composable () -> TonedSpan? = { null },
     val icon: ImageVector,
     val screen: VoyagerScreen,
     /** The whole row, for a page whose row is shared with another list, as Sync's is with More's. */
@@ -242,43 +240,36 @@ private fun itemGroups() = listOf(
         listOf(
             Item(
                 titleRes = MR.strings.pref_category_readers,
-                subtitleRes = MR.strings.pref_reader_summary,
                 icon = MaterialSymbols.AutoMirroredRounded.ChromeReaderMode,
                 screen = SettingsReaderScreen(),
             ),
             Item(
                 titleRes = MR.strings.pref_category_players,
-                subtitleRes = MR.strings.pref_player_summary,
                 icon = MaterialSymbols.Rounded.PlayCircle,
                 screen = SettingsPlayerScreen(),
             ),
             Item(
                 titleRes = MR.strings.translation_title,
-                subtitleRes = MR.strings.translation_settings_summary,
                 icon = MaterialSymbols.Rounded.Translate,
                 screen = SettingsTranslationScreen(),
             ),
             Item(
                 titleRes = MR.strings.tts_title,
-                subtitleRes = MR.strings.tts_settings_summary,
                 icon = MaterialSymbols.Rounded.RecordVoiceOver,
                 screen = SettingsTtsScreen(),
             ),
             Item(
                 titleRes = MR.strings.text_recognition_title,
-                subtitleRes = MR.strings.text_recognition_settings_summary,
                 icon = MaterialSymbols.Rounded.DocumentScanner,
                 screen = SettingsTextRecognitionScreen(),
             ),
             Item(
                 titleRes = MR.strings.image_enhancement_title,
-                subtitleRes = MR.strings.image_enhancement_settings_summary,
                 icon = MaterialSymbols.Rounded.AutoAwesome,
                 screen = SettingsImageEnhancementScreen(),
             ),
             Item(
                 titleRes = MR.strings.video_enhancement_title,
-                subtitleRes = MR.strings.video_enhancement_settings_summary,
                 icon = MaterialSymbols.Rounded.Hd,
                 screen = SettingsVideoEnhancementScreen(),
             ),
@@ -289,25 +280,21 @@ private fun itemGroups() = listOf(
         listOf(
             Item(
                 titleRes = MR.strings.label_library,
-                subtitleRes = MR.strings.pref_library_summary_unified,
                 icon = MaterialSymbols.Rounded.CollectionsBookmark,
                 screen = SettingsLibraryScreen(),
             ),
             Item(
                 titleRes = MR.strings.library_updates,
-                subtitleRes = MR.strings.pref_library_updates_summary,
                 icon = MaterialSymbols.Rounded.Update,
                 screen = SettingsLibraryUpdatesScreen(),
             ),
             Item(
                 titleRes = MR.strings.downloads,
-                subtitleRes = MR.strings.pref_downloads_summary,
                 icon = MaterialSymbols.Rounded.Download,
                 screen = SettingsDownloadScreen(),
             ),
             Item(
                 titleRes = MR.strings.browse,
-                subtitleRes = MR.strings.pref_browse_summary,
                 icon = MaterialSymbols.Rounded.Explore,
                 screen = SettingsBrowseScreen(),
             ),
@@ -318,10 +305,7 @@ private fun itemGroups() = listOf(
         listOf(
             Item(
                 titleRes = MR.strings.label_data_storage,
-                subtitleRes = MR.strings.pref_backup_summary,
-                formatSubtitle = {
-                    rememberAutomaticBackupsAttention() ?: TonedSpan(stringResource(MR.strings.pref_backup_summary))
-                },
+                state = { rememberAutomaticBackupsAttention() },
                 icon = MaterialSymbols.Rounded.Storage,
                 screen = SettingsDataScreen(),
             ),
@@ -333,13 +317,11 @@ private fun itemGroups() = listOf(
             ),
             Item(
                 titleRes = MR.strings.profiles_title,
-                subtitleRes = MR.strings.profiles_manage,
                 icon = MaterialSymbols.Rounded.AccountCircle,
                 screen = SettingsProfilesScreen(),
             ),
             Item(
                 titleRes = MR.strings.pref_category_security,
-                subtitleRes = platformPresentation.securitySettingsSummary,
                 icon = MaterialSymbols.Rounded.Security,
                 screen = SettingsSecurityScreen(),
             ),
@@ -350,39 +332,34 @@ private fun itemGroups() = listOf(
         listOfNotNull(
             Item(
                 titleRes = MR.strings.pref_category_general,
-                subtitleRes = MR.strings.pref_general_summary,
                 icon = MaterialSymbols.Rounded.Settings,
                 screen = SettingsGeneralScreen(),
             ),
             Item(
                 titleRes = MR.strings.pref_category_appearance,
-                subtitleRes = MR.strings.pref_appearance_layout_summary,
                 icon = MaterialSymbols.Rounded.Palette,
                 screen = SettingsAppearanceScreen(),
             ),
             platformPresentation.touchpadSettings?.let { entry ->
                 Item(
                     titleRes = entry.title,
-                    subtitleRes = entry.summary,
                     icon = entry.icon,
                     screen = SettingsTouchpadScreen(),
                 )
             },
             Item(
                 titleRes = MR.strings.pref_category_notifications,
-                subtitleRes = MR.strings.pref_notifications_summary,
                 icon = MaterialSymbols.Rounded.Notifications,
                 screen = SettingsNotificationsScreen(),
             ),
             Item(
                 titleRes = MR.strings.pref_category_advanced,
-                subtitleRes = MR.strings.pref_advanced_logs_network_summary,
                 icon = MaterialSymbols.Rounded.Code,
                 screen = SettingsAdvancedScreen(),
             ),
             Item(
                 titleRes = MR.strings.pref_category_about,
-                formatSubtitle = {
+                state = {
                     TonedSpan(
                         "${stringResource(MR.strings.app_name)} ${LocalAppUiGraph.current.appBuild.versionText()}",
                     )

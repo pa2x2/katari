@@ -55,7 +55,6 @@ data class StatisticsSessionSummary(
 data class StatisticsEarlierActivityDetails(
     val totals: List<StatisticsEarlierActivity>,
     val topEntries: List<StatisticsTopEntry>,
-    val trackingStartedAtEpochMillis: Long?,
 )
 
 data class StatisticsActivitySnapshot(

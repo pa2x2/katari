@@ -13,13 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** One line per source an extension doesn't provide, naming what does. */
 @Composable
 internal fun sourceConflictLines(conflicts: List<SourceConflict>): List<String> {
-    return conflicts.map { conflict ->
-        val source = conflict.sourceLabel()
-        when (val providedBy = conflict.providedBy) {
-            null -> stringResource(MR.strings.ext_source_conflict_id_taken, source)
-            else -> stringResource(MR.strings.ext_source_conflict_provided_by, source, providedBy)
-        }
-    }
+    return conflicts.map { stringResource(MR.strings.name_value, it.sourceLabel(), it.reason()) }
 }
 
 /** A source an extension has but another provides, with the action that makes this extension provide it instead. */
@@ -32,10 +26,7 @@ internal fun ExtensionSourceConflictRow(
     SettingsRow(
         title = conflict.sourceLabel(),
         modifier = modifier,
-        subtitle = when (val providedBy = conflict.providedBy) {
-            null -> stringResource(MR.strings.ext_source_id_taken)
-            else -> stringResource(MR.strings.ext_source_provided_by, providedBy)
-        },
+        subtitle = conflict.reason(),
         trailing = conflict.sourceKey?.let { sourceKey ->
             {
                 Button(
@@ -47,6 +38,11 @@ internal fun ExtensionSourceConflictRow(
         },
     )
 }
+
+@Composable
+private fun SourceConflict.reason(): String = providedBy
+    ?.let { stringResource(MR.strings.ext_source_provided_by, it) }
+    ?: stringResource(MR.strings.ext_source_id_taken)
 
 private fun SourceConflict.sourceLabel(): String =
     LocaleHelper.getSourceLanguageName(sourceLang)?.let { "$sourceName (${it.name})" } ?: sourceName

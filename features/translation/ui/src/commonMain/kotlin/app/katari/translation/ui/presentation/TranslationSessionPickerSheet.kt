@@ -96,7 +96,6 @@ private fun ColumnScope.TranslationSessionLanguagePicker(
         selected = coordinator.selectedLanguage(picker),
         onSelect = coordinator::selectLanguage,
         onRetry = coordinator::retryLanguageSupport,
-        engineName = engineStates.firstOrNull { it.engine.id == engine }?.engine?.engineName,
         modifier = Modifier
             .weight(1f, fill = false)
             .padding(top = KatariTheme.spacing.s),

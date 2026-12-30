@@ -1,6 +1,6 @@
 package app.katari.sync.client.setting.scope
 
-/** Why a setting only works on the device it was set on, which the screens that list it say. */
+/** Why a setting only works on the device it was set on. */
 enum class DeviceBound {
     /** It depends on what this device's system offers, such as dynamic colour or the per-app language. */
     SYSTEM,

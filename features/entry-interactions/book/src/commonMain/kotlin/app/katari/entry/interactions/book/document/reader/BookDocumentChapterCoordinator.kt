@@ -438,7 +438,9 @@ internal class BookDocumentChapterCoordinator(
         val restoredSections = session.toDocumentSections(retainedSessions.locator(session.chapter.id)) ?: run {
             setLoadState(
                 session.chapter,
-                BookDocumentChapterLoadState.Failed(context.stringResource(MR.strings.book_document_incompatible)),
+                BookDocumentChapterLoadState.Failed(
+                    context.stringResource(MR.strings.book_document_chapter_unavailable),
+                ),
                 selected = explicitSelection,
             )
             return

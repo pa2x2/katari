@@ -28,14 +28,13 @@ import tachiyomi.i18n.series_not_moved_retry
 import tachiyomi.i18n.series_not_moved_to
 import tachiyomi.i18n.sourceMigration_discoveryProgress
 import tachiyomi.i18n.sourceMigration_findingReplacements
+import tachiyomi.i18n.sourceMigration_migrating
 import tachiyomi.i18n.sourceMigration_notification_completeText
 import tachiyomi.i18n.sourceMigration_notification_completeTitle
-import tachiyomi.i18n.sourceMigration_notification_discoveryStarting
 import tachiyomi.i18n.sourceMigration_notification_executionProgress
-import tachiyomi.i18n.sourceMigration_notification_executionStarting
-import tachiyomi.i18n.sourceMigration_notification_executionTitle
 import tachiyomi.i18n.sourceMigration_notification_reviewReadyText
 import tachiyomi.i18n.sourceMigration_notification_reviewReadyTitle
+import tachiyomi.i18n.sourceMigration_preparing
 
 /**
  * A migration session's notifications: the progress of finding replacements and of migrating, which can pause it and
@@ -57,18 +56,18 @@ class SourceMigrationNotifier(
         if (total > 0) {
             context.stringResource(MR.strings.sourceMigration_discoveryProgress, completed, total)
         } else {
-            context.stringResource(MR.strings.sourceMigration_notification_discoveryStarting)
+            context.stringResource(MR.strings.sourceMigration_preparing)
         },
         NotificationProgress(completed.coerceAtLeast(0), total.coerceAtLeast(0)),
     ) { scheduler.value.pauseDiscovery(sessionId) }
 
     fun executionProgress(sessionId: SourceMigrationSessionId, completed: Int, total: Int) = progress(
         sessionId,
-        MR.strings.sourceMigration_notification_executionTitle,
+        MR.strings.sourceMigration_migrating,
         if (total > 0) {
             context.stringResource(MR.strings.sourceMigration_notification_executionProgress, completed, total)
         } else {
-            context.stringResource(MR.strings.sourceMigration_notification_executionStarting)
+            context.stringResource(MR.strings.sourceMigration_preparing)
         },
         NotificationProgress(completed.coerceAtLeast(0), total.coerceAtLeast(0)),
     ) { scheduler.value.pauseExecution(sessionId) }

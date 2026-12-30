@@ -8,9 +8,9 @@ import tachiyomi.i18n.context.stringResource
 sealed interface MpvAddonInstallError {
     /** GitHub couldn't be reached, which is usually being offline. */
     data object Unreachable : MpvAddonInstallError
-    data object RateLimited : MpvAddonInstallError
-    data class GithubStatus(val code: Int) : MpvAddonInstallError
-    data object GithubUnexpected : MpvAddonInstallError
+
+    /** GitHub answered with something other than its releases; a list the app can't read has no [httpStatus]. */
+    data class GithubUnexpected(val httpStatus: Int? = null) : MpvAddonInstallError
 
     /** No published add-on fits this Katari's glue level, version and ABI. */
     data object NoRelease : MpvAddonInstallError
@@ -26,20 +26,19 @@ sealed interface MpvAddonInstallError {
 
 fun MpvAddonInstallError.describe(context: Context): String = when (this) {
     MpvAddonInstallError.Unreachable -> context.stringResource(MR.strings.app_update_error_github_unreachable)
-    MpvAddonInstallError.RateLimited -> context.stringResource(MR.strings.app_update_error_github_rate_limited)
-    is MpvAddonInstallError.GithubStatus -> context.stringResource(MR.strings.app_update_error_github_status, code)
-    MpvAddonInstallError.GithubUnexpected -> context.stringResource(MR.strings.app_update_error_github_unexpected)
+    is MpvAddonInstallError.GithubUnexpected -> listOfNotNull(
+        context.stringResource(MR.strings.app_update_error_github_unexpected),
+        httpStatus?.let { "HTTP $it" },
+    ).joinToString(" ")
     MpvAddonInstallError.NoRelease -> context.stringResource(MR.strings.mpv_addon_error_no_release)
     is MpvAddonInstallError.DownloadFailed ->
         detail
             ?.let { context.stringResource(MR.strings.app_update_error_download_detail, it) }
             ?: context.stringResource(MR.strings.app_update_error_download)
-    MpvAddonInstallError.Damaged -> context.stringResource(MR.strings.app_update_error_damaged)
-    MpvAddonInstallError.SignatureMismatch -> context.stringResource(MR.strings.mpv_addon_error_signature)
+    MpvAddonInstallError.Damaged -> context.stringResource(MR.strings.app_update_error_download)
+    MpvAddonInstallError.SignatureMismatch -> context.stringResource(MR.strings.mpv_addon_foreign_signer)
     MpvAddonInstallError.InsufficientStorage -> context.stringResource(MR.strings.mpv_addon_error_storage)
     MpvAddonInstallError.Incompatible -> context.stringResource(MR.strings.mpv_addon_error_incompatible)
     is MpvAddonInstallError.InstallFailed ->
-        detail
-            ?.let { context.stringResource(MR.strings.mpv_addon_error_install_detail, it) }
-            ?: context.stringResource(MR.strings.mpv_addon_error_install)
+        listOfNotNull(context.stringResource(MR.strings.mpv_addon_error_install), detail).joinToString(" ")
 }

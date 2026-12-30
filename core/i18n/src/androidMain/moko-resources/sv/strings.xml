@@ -8,7 +8,6 @@
     <string name="pref_double_tap_zoom">Dubbeltryck för att zooma</string>
     <string name="pref_double_tap_anim_speed">Animationshastighet för dubbelklick</string>
     <string name="pref_dump_crash_logs">Dela kraschloggar</string>
-    <string name="pref_security_summary">Applikationslås, säkerhetsskärm</string>
     <string name="pref_viewer_nav">Tryckzoner</string>
     <string name="pref_read_with_tapping_inverted">Invertera tryckzoner</string>
     <string name="pref_show_navigation_mode">Visa överlägg för tryckzoner</string>
