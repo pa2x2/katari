@@ -13,12 +13,14 @@ import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.whileRedrawn
+import dev.icerock.moko.resources.StringResource
+import tachiyomi.i18n.*
 import java.util.regex.Pattern
 
 /** Restarts the app, which asks for a profile on every cold start once there is more than one, and picks [name]. */
 internal fun openProfile(name: String) {
     restart()
-    find(By.text("Select profile"))
+    find(byText(MR.strings.profiles_choose_profile))
     tap(By.descStartsWith(name))
     find(homeTab(HomeTab.Library))
 }
@@ -58,15 +60,15 @@ internal fun openEntry(title: String) {
 }
 
 /** Opens [section] of the settings of the profile in use. */
-internal fun openSettings(section: String) {
+internal fun openSettings(section: StringResource) {
     openTab(HomeTab.More)
     // Settings ends More's list, under the dock or below the screen, and taps scroll to it only after their wait.
-    scrollTo(By.text("Settings"))
-    tap(By.text("Settings"))
+    scrollTo(byText(MR.strings.label_settings))
+    tap(byText(MR.strings.label_settings))
     // More lists some sections too, such as Data and storage, and stays on screen while Settings slides in over it. Its
     // dock shows whatever More's list is scrolled to, and Settings has none.
     awaitGone(By.res(FLOATING_DOCK))
-    scrollTo(By.text(section))
-    tap(By.text(section))
+    scrollTo(byText(section))
+    tap(byText(section))
     settle()
 }

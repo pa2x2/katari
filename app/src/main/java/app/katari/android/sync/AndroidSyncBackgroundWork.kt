@@ -15,8 +15,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.workDataOf
+import app.katari.android.network.requireWifi
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.BACKOFF
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_ON_WIFI_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LOCAL_TITLES_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
@@ -82,6 +84,16 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
         application.workManager.enqueueUniqueWork(HAND_OFF_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
+    override fun handOffOnWifi() {
+        val request = OneTimeWorkRequestBuilder<SyncJob>()
+            .setConstraints(onWifi())
+            .setInputData(workDataOf(SyncJob.KIND to SyncJob.HAND_OFF))
+            .setBackoffCriteria(BACKOFF)
+            .addTag(HAND_OFF_ON_WIFI_WORK_NAME)
+            .build()
+        application.workManager.enqueueUniqueWork(HAND_OFF_ON_WIFI_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+    }
+
     override fun retry() {
         val request = OneTimeWorkRequestBuilder<SyncJob>()
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
@@ -104,13 +116,12 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
 
     /**
      * A Wi-Fi network, as the run tells it apart ([app.katari.core.platform.network.NetworkState.countsAsWifi]):
-     * Wi-Fi the system calls metered, such as a phone's hotspot, counts, and Ethernet doesn't, where a run would only
-     * wait for Wi-Fi and end the work.
+     * Wi-Fi the system calls metered, such as a phone's hotspot, counts, as does Ethernet.
      */
     private fun onWifi(): Constraints {
         val wifi = NetworkRequest.Builder()
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .apply { requireWifi() }
             .build()
         // The network type stands in only below Android 9, which the app doesn't run on
         return Constraints.Builder().setRequiredNetworkRequest(wifi, NetworkType.UNMETERED).build()

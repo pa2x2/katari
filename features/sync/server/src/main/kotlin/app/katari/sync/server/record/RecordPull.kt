@@ -96,6 +96,7 @@ class RecordPull(
                 server = storage.identityOf(accountId),
                 nextChain = checkNotNull(storage.chainAt(accountId, nextCursor)).toHexString(),
                 keepsSyncedUpTo = true,
+                handsOutKinds = true,
             ),
         )
     }

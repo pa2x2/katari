@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.isUnreadAt
 import tachiyomi.domain.entry.service.showsMergedMembersReversed
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
@@ -102,7 +103,7 @@ class EntryMergeModel(
                     MergedTitle(
                         member = member,
                         chapterCount = chapters.size,
-                        unreadCount = chapters.count { !it.chapter.read },
+                        unreadCount = chapters.count { it.chapter.isUnreadAt(loaded.lockTime) },
                     )
                 }.toImmutableList(),
             )

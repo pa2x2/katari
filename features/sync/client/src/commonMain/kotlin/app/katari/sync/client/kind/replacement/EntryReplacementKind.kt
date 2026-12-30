@@ -14,12 +14,12 @@ import app.katari.sync.client.capture.CaptureTrigger.Field
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.kind.entry.EntryKind
-import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordOfKind
 import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.records.RecordKeys
@@ -56,6 +56,10 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
     }
 
     fun key(from: String): String = RecordKeys.derive(name, from)
+
+    override fun wholeOf(payload: EntryReplacementPayload) = RecordOfKind(EntryKind, payload.from)
+
+    override fun alsoPartOf(payload: EntryReplacementPayload) = RecordOfKind(EntryKind, payload.replacement.value.to)
 
     override val capture = listOf(
         // The target's library state as the migration found it: the app records the operation before changing entries
@@ -182,7 +186,7 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
             Replacement.Cause.MIGRATION ->
                 moveActivity(writes, payload.from, toId, before = returnedAt?.physicalMillis ?: Long.MAX_VALUE)
         }
-        ReplacedEntryEdits(writes).carryAll(payload.from)
+        writes.replacedEntries.carryAll(payload.from)
         return ApplyOutcome.Applied(null)
     }
 
@@ -195,6 +199,7 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
     private suspend fun moveRows(writes: LocalWrites, from: String, toId: Long) {
         val fromId = otherLocalEntry(writes, from, toId) ?: return
         val queries = writes.database.sync_applyQueries
+        queries.moveClashingChapterActivity(toEntryId = toId, fromEntryId = fromId).await()
         val progressChapters = queries.progressChapterLinks(fromId).awaitAsList()
         queries.detachProgressChapters(fromId)
         queries.moveChapterGroups(toEntryId = toId, fromEntryId = fromId).await()

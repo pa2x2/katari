@@ -81,7 +81,11 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     modifier = itemMotion(),
                 )
             }
-            is UpdatesUiModel.Item -> RowGroupItem(position = position, modifier = itemMotion()) {
+            is UpdatesUiModel.Item -> RowGroupItem(
+                position = position,
+                modifier = itemMotion(),
+                done = model.item.update.consumed,
+            ) {
                 UnifiedUpdatesUiItem(
                     item = model.item,
                     selectionMode = selectionMode,
@@ -97,6 +101,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                 position = position,
                 modifier = itemMotion(),
                 continuesAbove = true,
+                done = model.item.update.consumed,
             ) {
                 UnifiedUpdatesUiItem(
                     item = model.item,
@@ -111,7 +116,11 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     showMemberTitle = model.group in groupsSpanningMembers,
                 )
             }
-            is UpdatesUiModel.Group -> RowGroupItem(position = position, modifier = itemMotion()) {
+            is UpdatesUiModel.Group -> RowGroupItem(
+                position = position,
+                modifier = itemMotion(),
+                done = model.items.all { it.update.consumed },
+            ) {
                 UpdatesGroupUiItem(
                     group = model,
                     selectionMode = selectionMode,
@@ -184,6 +193,7 @@ internal fun UnifiedUpdatesUiItem(
                 ?.let { update.entryType.partialProgressLabel(it) }
             val chapterState = ChapterState(
                 read = update.consumed,
+                started = update.started,
                 bookmark = update.update.bookmark,
                 labels = update.entryType.entryTypePresentation().chapterStateLabels(),
             )

@@ -104,6 +104,15 @@ internal class SqliteRecordStore(private val database: SyncServerDatabase) : Rec
             records.inGroup(accountId, group, after, limit.toLong(), ::StoredRow).executeAsList().withFiles(accountId)
         }
 
+    override fun liveOfKinds(
+        accountId: Long,
+        kinds: Collection<String>,
+        after: Long,
+        limit: Int,
+    ): List<SequencedRecord> = database.transactionWithResult {
+        records.liveOfKinds(accountId, kinds, after, limit.toLong(), ::StoredRow).executeAsList().withFiles(accountId)
+    }
+
     private fun List<StoredRow>.withFiles(accountId: Long): List<SequencedRecord> {
         val filesByKey = if (isEmpty()) {
             emptyMap()

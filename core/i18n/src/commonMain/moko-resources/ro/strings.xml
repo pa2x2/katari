@@ -144,7 +144,6 @@
     <string name="unknown">Necunoscut</string>
     <string name="licensed">Licențiat</string>
     <string name="remove_from_library">Elimină din bibliotecă</string>
-    <string name="copied_to_clipboard">Copiat în clipboard: \n%1$s</string>
     <string name="source_not_installed">Sursa nu este instalată:%1$s</string>
     <string name="display_mode_chapter">Capitolul %1$s</string>
     <string name="error">Eroare</string>

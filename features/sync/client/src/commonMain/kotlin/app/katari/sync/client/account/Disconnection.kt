@@ -3,6 +3,7 @@ package app.katari.sync.client.account
 import app.katari.sync.client.capture.SyncCapture
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.connection.SyncStop
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.handoff.EntryHandOff
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClients
@@ -29,6 +30,7 @@ class Disconnection(
     private val handOff: EntryHandOff,
     private val devices: DeviceDirectory,
     private val clients: SyncServerClients,
+    private val heldFiles: HeldFiles,
 ) {
     internal suspend fun leave(reason: SyncStop?) {
         end(reason, tellServerLater = false)
@@ -42,6 +44,7 @@ class Disconnection(
         capture.stop()
         connection.stopSyncing()
         handOff.forget()
+        heldFiles.forgetKept()
     }
 
     /** The person disconnected the device: it leaves, and tells its server so now or once it can ([tellServer]). */
@@ -89,5 +92,6 @@ class Disconnection(
         connection.forget(reason, tellServerLater)
         handOff.forget()
         devices.forget()
+        heldFiles.forgetKept()
     }
 }

@@ -206,7 +206,6 @@
     <string name="display_mode_chapter">Poglavlje %1$s</string>
     <string name="snack_add_to_library">Dodati u biblioteku?</string>
     <string name="source_not_installed">Izvor nije instaliran: %1$s</string>
-    <string name="copied_to_clipboard">Kopirano u međuspremnik: \n%1$s</string>
     <string name="manga_info_collapse">Manje</string>
     <string name="manga_info_expand">Više</string>
     <string name="remove_from_library">Ukloni iz biblioteke</string>

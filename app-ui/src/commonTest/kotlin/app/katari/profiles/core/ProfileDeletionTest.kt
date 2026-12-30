@@ -1,7 +1,6 @@
 package app.katari.profiles.core
 
 import app.katari.entry.interactions.lifecycle.removal.EntryDestructiveRemovalFeature
-import app.katari.entry.interactions.lifecycle.removal.EntryDestructiveRemovalResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -44,8 +43,7 @@ class ProfileDeletionTest {
 
     @Test
     fun `deletion preserves profile when destructive removal fails transactionally`() = runTest {
-        coEvery { destructiveRemoval.remove(entries) } returns
-            EntryDestructiveRemovalResult.Failed(entries, IllegalStateException("removal failed"))
+        coEvery { destructiveRemoval.removeRows(entries) } throws IllegalStateException("removal failed")
 
         assertThrows<IllegalStateException> {
             deletion().delete(profileId)

@@ -57,6 +57,7 @@ import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.arrival.ChapterAhead
 import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadQuestion
@@ -250,12 +251,21 @@ internal class ReaderViewModel(
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
 
     val chapterFiles = ReaderChapterFiles(downloadManager, chapterArrivals)
+    private val chapterAhead = ChapterAhead(viewModelScope, chapterArrivals)
 
     /** Asked before a chapter the person opens downloads on a network that costs them. */
     val downloadQuestion = ChapterDownloadQuestion()
 
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
+
+    private val mutableCurrentPage = MutableStateFlow(-1)
+
+    /**
+     * The number of the page being read, or -1 before one shows. It is apart from [state] because it changes while the
+     * pages scroll, where recomposing everything that shows the rest of the state drops frames.
+     */
+    val currentPage = mutableCurrentPage.asStateFlow()
 
     private val mutableSettingsBindings = MutableStateFlow<MangaReaderSettingsBindings?>(null)
     val settingsBindings = mutableSettingsBindings.asStateFlow()
@@ -670,7 +680,13 @@ internal class ReaderViewModel(
                         message = "Requested chapter of id $chapterId not found in chapter list",
                         canRetry = false,
                     )
-                val _ = loadChapter(activeLoader, requestedChapter, downloadQuestion, onStep = ::showStartupStep)
+                val _ = loadChapter(
+                    activeLoader,
+                    requestedChapter,
+                    downloadQuestion,
+                    atSavedPlace = true,
+                    onStep = ::showStartupStep,
+                )
                 mutableState.update { it.copy(startupState = ReaderStartupState.Ready) }
             } catch (e: Throwable) {
                 if (e is CancellationException) {
@@ -693,7 +709,8 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Loads the given [chapter] with this [loader] and updates the currently active chapters.
+     * Loads the given [chapter] with this [loader] and updates the currently active chapters. [atSavedPlace] opens it
+     * where it is saved once it has loaded, as progress from another device can arrive while it loads.
      * Callers must handle errors.
      */
     private suspend fun loadChapter(
@@ -701,9 +718,14 @@ internal class ReaderViewModel(
         chapter: ReaderChapter,
         consent: ChapterDownloadConsent,
         pageIndex: Int? = null,
+        atSavedPlace: Boolean = false,
         onStep: (ReaderStartupStep) -> Unit = {},
     ): ViewerChapters {
         loader.loadChapter(chapter, consent, onStep)
+        if (atSavedPlace) {
+            chapter.savedPage = savedPage(chapter)
+            chapter.requestedPage = chapter.savedPage
+        }
 
         if (initialPageIndexPending && chapterPageIndex >= 0) {
             chapter.requestedPage = chapterPageIndex
@@ -923,6 +945,7 @@ internal class ReaderViewModel(
         recordChapterProgress(selectedChapter, page, lastShown, jumped)
 
         if (selectedChapter == getCurrentChapter()) {
+            bringNextChapter()
             prepareNextChapterIfNeeded((lastShown.index + 1).toDouble() / pages.size)
         } else {
             logcat { "Setting ${selectedChapter.chapter.url} as active" }
@@ -931,13 +954,19 @@ internal class ReaderViewModel(
     }
 
     private fun currentChapterProgression(): Double {
-        val currentPage = state.value.currentPage
+        val page = currentPage.value
         val totalPages = state.value.totalPages
-        return if (currentPage > 0 && totalPages > 0) {
-            currentPage.toDouble() / totalPages
+        return if (page > 0 && totalPages > 0) {
+            page.toDouble() / totalPages
         } else {
             0.0
         }
+    }
+
+    private fun bringNextChapter() {
+        val next = state.value.viewerChapters?.next ?: return
+        val chapter = next.chapter.toDomainChapter()?.toEntryChapter() ?: return
+        chapterAhead.bring(chapter) { next.manga ?: manga }
     }
 
     private fun prepareNextChapterIfNeeded(progression: Double) {
@@ -980,7 +1009,7 @@ internal class ReaderViewModel(
     private fun showChapterPage(readerChapter: ReaderChapter, page: Page) {
         val pageIndex = page.index
 
-        mutableState.update { it.copy(currentPage = pageIndex + 1) }
+        mutableCurrentPage.value = pageIndex + 1
         readerChapter.requestedPage = pageIndex
         chapterPageIndex = pageIndex
     }
@@ -1011,7 +1040,6 @@ internal class ReaderViewModel(
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgress?.chapter != readerChapter) saveChapterProgress()
         if (reading == PageReading.LOOKED_BACK || page.status is Page.State.Error) return
-        pendingProgressSave?.cancel()
 
         val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
         if (reading == PageReading.END && page.status == Page.State.Ready) {
@@ -1027,6 +1055,8 @@ internal class ReaderViewModel(
                 }
             }
         }
+        if (!readingTracker.readingMoved) return
+        pendingProgressSave?.cancel()
         readerChapter.savedPage = if (readerChapter.chapter.read) 0 else page.index
         pendingProgress = progress
         pendingProgressSave = viewModelScope.launch {
@@ -1181,11 +1211,13 @@ internal class ReaderViewModel(
         if (chapter == getCurrentChapter()) return null
         // Read afresh, as the table of contents names the stored place, which another device may have moved
         saveChapterProgress()
-        chapter.savedPage = progressWrites.withLock {
-            withIOContext { entryProgressRepository.getByChapterIds(listOf(chapterId)) }
-        }.firstOrNull().savedPage
+        chapter.savedPage = savedPage(chapter)
         return jumpTo(chapter, chapter.savedPage)
     }
+
+    private suspend fun savedPage(chapter: ReaderChapter): Int = progressWrites.withLock {
+        withIOContext { entryProgressRepository.getByChapterIds(listOfNotNull(chapter.chapter.id)) }
+    }.firstOrNull().savedPage
 
     private suspend fun jumpTo(chapter: ReaderChapter, pageIndex: Int): Int? =
         jumpHistory.rememberSuccessfulJump {
@@ -1220,7 +1252,9 @@ internal class ReaderViewModel(
         val entryIds = chapterList.mapNotNullTo(mutableSetOf()) { it.chapter.manga_id }
         viewModelScope.launch {
             progressOffers.offers(entryIds).collect { offer ->
-                val shown = readerProgressOffer(offer, chapterList, getCurrentChapter(), state.value.currentPage - 1)
+                // One that arrives before the first page shows is compared with that page
+                val page = currentPage.first { it > 0 }
+                val shown = readerProgressOffer(offer, chapterList, getCurrentChapter(), page - 1)
                     ?: return@collect
                 mutableState.update { it.copy(progressOffer = shown) }
             }
@@ -1640,7 +1674,6 @@ internal class ReaderViewModel(
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,
-        val currentPage: Int = -1,
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,

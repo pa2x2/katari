@@ -2,6 +2,8 @@ package app.katari.sync.client.apply
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.merge.movedBackSince
+import app.katari.sync.client.merge.movedTo
 import app.katari.sync.client.part.OffParts
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.SyncedKind
@@ -19,20 +21,29 @@ import app.katari.sync.records.payload.Tombstone
 internal class MovedRecordEdits(private val writes: LocalWrites, private val parts: OffParts) {
 
     /**
-     * The key of the record that replaced the one [local] and [incoming] are copies of, when one of them is its
+     * The key of the record that replaced the one [local] and [incoming] are copies of, at [key], when one of them is its
      * deletion in favour of it and the other holds edits, and the replacement isn't here yet: the record waits for
-     * it, so the edits stay until they have somewhere to go.
+     * it, so the edits stay until they have somewhere to go. Nor is it here while it is still deleted in favour of
+     * [key], as its row moved from there before.
      */
-    suspend fun <P : Any> waitsFor(kind: SyncedKind<P>, local: RecordState?, incoming: RecordState): String? {
+    suspend fun <P : Any> waitsFor(
+        kind: SyncedKind<P>,
+        key: String,
+        local: RecordState?,
+        incoming: RecordState,
+    ): String? {
         val crossing = crossing(kind, local, incoming) ?: return null
-        return (writes.database.standing(crossing.replacement) as? Standing.Missing)?.key
+        return when (val standing = writes.database.standing(crossing.replacement)) {
+            is Standing.Missing -> standing.key
+            is Standing.Live -> crossing.replacement.takeIf { standing.key == key }
+            Standing.Gone -> null
+        }
     }
 
     /**
      * [merged], or the record kept deleted when it holds edits made where the row was, after the move, by a device that
-     * hadn't heard of it. The deletion is stamped when the move was made, so those edits would make the record live
-     * again, and with it the row at its old key on every device; it is stamped anew instead, after them, and the edits
-     * go where the row moved ([carry]).
+     * hadn't heard of it. Those edits would make the record live again, and with it the row at its old key on every
+     * device; it is deleted with them instead ([movedTo]), and the edits go where the row moved ([carry]).
      */
     suspend fun <P : Any> settled(
         kind: SyncedKind<P>,
@@ -42,12 +53,12 @@ internal class MovedRecordEdits(private val writes: LocalWrites, private val par
     ): RecordState {
         if (merged !is RecordState.Live) return merged
         val crossing = crossing(kind, local, incoming) ?: return merged
-        val target = writes.database.standing(crossing.replacement) as? Standing.Live ?: return merged
+        if (writes.database.standing(crossing.replacement) !is Standing.Live) return merged
         val edits = kind.decode(crossing.edits.bytes)
-        if (!kind.editedBeforeHeardOfMove(edits, kind.decode(target.record.payload))) return merged
-        return RecordState.Deleted(
-            Tombstone(writes.newEdit(), replacedBy = crossing.replacement, last = crossing.edits.bytes),
-        )
+        if (kind.movedBackSince(edits, crossing.deletion)) return merged
+        val deleted = crossing.deletion.last.takeIf { it.isNotEmpty() }?.let(kind::decode)
+        val last = deleted?.let { kind.encode(kind.merge(it, edits), crossing.edits.bytes) } ?: crossing.edits.bytes
+        return RecordState.Deleted(kind.movedTo(crossing.replacement, last))
     }
 
     /** Carries to the replacement the edits of [local] or [incoming] that [merged], the two merged, deleted. */
@@ -63,7 +74,7 @@ internal class MovedRecordEdits(private val writes: LocalWrites, private val par
     /**
      * Moves to [key] the live record of the same entry that held the row [ref] under another key, when writing [key]
      * took the row over: another device's refresh moved the row, and this device moves the record as its own refresh
-     * would. The old key is deleted in favour of [key] after every edit made here at it, which [key] takes on.
+     * would. The old key is deleted in favour of [key] with every edit made here at it, which [key] takes on.
      */
     suspend fun <P : Any> takeOver(kind: SyncedKind<P>, key: String, ref: String) {
         val moveInto = kind.moveInto ?: return
@@ -75,7 +86,7 @@ internal class MovedRecordEdits(private val writes: LocalWrites, private val par
         val replacement = kind.decode(target.payload)
         if (kind.entryKeyOf(edits) != kind.entryKeyOf(replacement)) return
 
-        val tombstone = RecordState.Deleted(Tombstone(writes.newEdit(), replacedBy = key, last = held.payload)).bytes
+        val tombstone = RecordState.Deleted(kind.movedTo(key, last = held.payload)).bytes
         queries.storeLocalChange(
             recordKey = held.record_key,
             kind = kind.name,
@@ -98,8 +109,8 @@ internal class MovedRecordEdits(private val writes: LocalWrites, private val par
             local is RecordState.Live && incoming is RecordState.Deleted -> incoming to local
             else -> return null
         }
-        return deleted.tombstone.replacedBy?.let { Crossing(it, edits) }
+        return deleted.tombstone.replacedBy?.let { Crossing(it, deleted.tombstone, edits) }
     }
 
-    private class Crossing(val replacement: String, val edits: RecordState.Live)
+    private class Crossing(val replacement: String, val deletion: Tombstone, val edits: RecordState.Live)
 }

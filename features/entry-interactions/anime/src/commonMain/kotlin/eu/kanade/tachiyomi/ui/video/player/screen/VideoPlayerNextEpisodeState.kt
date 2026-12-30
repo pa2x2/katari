@@ -19,11 +19,15 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 private const val NEXT_EPISODE_PRELOAD_BEFORE_END_MS = 5_000L
+
+// Late enough that an episode only looked into doesn't download the one after it, early enough for a whole video file
+private const val NEXT_EPISODE_FILE_FROM = 0.5f
 private const val NEXT_EPISODE_COUNTDOWN_DURATION_MS = 8_000L
 private const val NEXT_EPISODE_COUNTDOWN_TICK_MS = 33L
 
 /**
- * What follows an episode's end. The next episode, when there is one, is preloaded near the end, the end screen offers it with an auto-play countdown,
+ * What follows an episode's end. The next episode, when there is one, comes from the sync server from half-way on where
+ * only that has its file, and is preloaded near the end; the end screen offers it with an auto-play countdown,
  * and the system's picture-in-picture window, which has no end screen, plays it straight away when auto-play is on.
  * Neither path asks twice: the view model turns a request away while another episode opens.
  */
@@ -68,6 +72,11 @@ internal class VideoPlayerNextEpisodeState(
             autoPlayNext &&
             !ui.settingsVisible &&
             !ui.episodesDrawerVisible
+        val pastHalf = ui.playbackSnapshot.durationMs > 0L &&
+            ui.playbackSnapshot.positionMs >= ui.playbackSnapshot.durationMs * NEXT_EPISODE_FILE_FROM
+        LaunchedEffect(pastHalf, current.nextChapterId) {
+            if (pastHalf && nextEpisodeAvailable) viewModel.bringNextEpisode()
+        }
         LaunchedEffect(nearEpisodeEnd, nextEpisodeAvailable) {
             if (!nearEpisodeEnd) return@LaunchedEffect
             if (nextEpisodeAvailable) viewModel.preloadNextEpisode() else viewModel.singleTitle.loadRelated()

@@ -169,7 +169,6 @@
     <string name="double_tap_anim_speed_0">এনিমেশন নেই</string>
     <string name="double_tap_anim_speed_normal">সাধারণ</string>
     <string name="double_tap_anim_speed_fast">দ্রুত</string>
-    <string name="copied_to_clipboard">ক্লিপবোর্ডে কপি হয়েছে: \n%1$s</string>
     <string name="migration_dialog_what_to_include">যোগ করার জন্য উপাত্ত নির্বাচন করুন</string>
     <string name="action_copy">অনুলিপি</string>
     <string name="pager_viewer">পেজড</string>

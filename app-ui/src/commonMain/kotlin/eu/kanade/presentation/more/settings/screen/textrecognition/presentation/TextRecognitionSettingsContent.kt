@@ -13,14 +13,14 @@ import app.katari.model.artifacts.ui.usage.StoredModels
 import app.katari.model.compute.ui.ModelComputeDialog
 import app.katari.model.compute.ui.ModelComputeViewModel
 import app.katari.model.compute.ui.modelComputeSummary
-import app.katari.presentation.kit.navigation.AppBar
-import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.text.recognition.ui.settings.TextRecognitionPlaygroundState
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.presentation.more.settings.SettingsPageScaffold
 import eu.kanade.presentation.more.settings.screen.models.storedModelsSummary
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
 import eu.kanade.presentation.more.settings.widget.draft.rememberSettingsDraftLeaveGuard
@@ -58,14 +58,10 @@ internal fun TextRecognitionSettingsContent(
         onLeave = onBack,
     )
 
-    Scaffold(
-        topBar = {
-            AppBar(
-                title = stringResource(MR.strings.text_recognition_title),
-                navigateUp = onBack?.let { navigateUp },
-                actions = { GuideButton(page = "translation/#text-recognition") },
-            )
-        },
+    SettingsPageScaffold(
+        titleContent = { AppBarTitle(stringResource(MR.strings.text_recognition_title)) },
+        navigateUp = onBack?.let { navigateUp },
+        actions = { GuideButton(page = "translation/#text-recognition") },
         bottomBar = {
             SettingsDraftSaveBar(
                 visible = state.hasUnsavedProfileChanges,

@@ -71,6 +71,11 @@ class QuestionNames(
                     deletedOn = question.deleted.made().on,
                     changedOn = question.changed.made().on,
                 )
+                is Question.LargeRemoval -> NamedQuestion.LargeRemoval(
+                    question = question,
+                    profileName = question.profileUuid?.let { profiles.getProfileByUuid(it) }?.name,
+                    removedOn = question.removed.made().on,
+                )
             }
         }
     }

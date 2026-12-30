@@ -425,7 +425,6 @@
     <string name="appwidget_unavailable_locked">Биометриялық бұғаттау қосылып тұрғанда виджет қолжетімді емес</string>
     <string name="custom_filter">Жеке сүзгі</string>
     <string name="manga_info_expand">Көбірек</string>
-    <string name="copied_to_clipboard">Буферге көшірілді: \n%1$s</string>
     <string name="clipboard_copy_error">Буферге көшірілмеді</string>
     <string name="source_not_installed">Дереккөз орнатылмаған: %1$s</string>
     <string name="snack_add_to_library">Кітапханаға қосайық па?</string>

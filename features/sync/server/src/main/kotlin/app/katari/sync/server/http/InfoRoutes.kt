@@ -19,6 +19,7 @@ internal fun Route.infoRoutes(services: SyncServices) {
                 instanceId = services.storage.instanceId,
                 protocolVersions = SupportedProtocolVersions,
                 needsSetup = services.firstAdminSetup.setupCode != null,
+                time = services.clock.now().toEpochMilliseconds(),
             ),
         )
     }

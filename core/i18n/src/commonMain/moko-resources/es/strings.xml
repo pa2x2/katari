@@ -174,7 +174,6 @@
     <string name="transition_no_previous">No hay ningún capítulo anterior</string>
     <string name="action_copy">Copiar</string>
     <string name="double_tap_anim_speed_0">Sin animación</string>
-    <string name="copied_to_clipboard">Copiado en portapapeles: \n«%1$s»</string>
     <string name="source_not_installed">Fuente no instalada: %1$s</string>
     <string name="transition_finished">Finalizado:</string>
     <string name="transition_current">Actual:</string>

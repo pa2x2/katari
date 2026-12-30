@@ -38,13 +38,25 @@ internal fun RestoreReachSection(createdAt: Long, rollBack: Boolean, onRollBackC
     )
 }
 
-/** The second ask before an account rollback, saying what every device loses. */
+/**
+ * The second ask before an account rollback, saying what every device loses, and what stays there for not syncing here
+ * ([keptHere]).
+ */
 @Composable
-internal fun RollBackConfirmDialog(createdAt: Long, onConfirm: () -> Unit, onDismissRequest: () -> Unit) {
+internal fun RollBackConfirmDialog(
+    createdAt: Long,
+    keptHere: List<String>,
+    onConfirm: () -> Unit,
+    onDismissRequest: () -> Unit,
+) {
     val openGuide = rememberOpenSyncGuide()
     ConfirmDialog(
         title = stringResource(MR.strings.sync_rollback_confirm_title),
-        text = stringResource(MR.strings.sync_rollback_confirm_text, rememberBackupTimeText(createdAt)),
+        text = listOfNotNull(
+            stringResource(MR.strings.sync_rollback_confirm_text, rememberBackupTimeText(createdAt)),
+            keptHere.takeIf { it.isNotEmpty() }
+                ?.let { stringResource(MR.strings.sync_rollback_confirm_kept, it.joinToString()) },
+        ).joinToString("\n\n"),
         confirmLabel = stringResource(MR.strings.sync_action_roll_back),
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,

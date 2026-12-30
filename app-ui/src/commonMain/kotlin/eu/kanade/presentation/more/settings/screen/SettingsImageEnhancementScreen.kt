@@ -84,7 +84,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                 models = models,
                 adding = adding,
                 onOpen = userModels::open,
-                onAdd = modelPicker::launch,
+                onAdd = modelPicker.launch,
             ),
             serversGroup(
                 servers = servers,

@@ -13,7 +13,17 @@ interface AppInstallation {
     /** The command that starts the app, without arguments; null where the system doesn't tell this process's. */
     fun launch(): List<String>?
 
-    /** How the installation updates itself; null where it doesn't, as a development build or a build tool's run. */
+    /**
+     * The command that starts a process helping this run, without arguments, which works even once an update has
+     * replaced the app's files; null where the system doesn't tell this process's. It may start the updated version,
+     * so what a helper and the app tell each other has to stay readable to both.
+     */
+    fun helperLaunch(): List<String>?
+
+    /**
+     * How the installation updates itself; null where it doesn't, as a development build, a build tool's run or one a
+     * package manager updates.
+     */
     val update: InstallationUpdate?
 
     /**

@@ -353,7 +353,6 @@
     <string name="migration_dialog_what_to_include">समावेश गर्न डेटा चयन गर्नुहोस्</string>
     <string name="recent_manga_time">अध्याय. %1$s - %2$s</string>
     <string name="action_copy">प्रतिलिपि</string>
-    <string name="copied_to_clipboard">क्लिपबोर्डमा प्रतिलिपि गर्नुहोस्: \n%1$s</string>
     <string name="clipboard_copy_error">क्लिपबोर्डमा प्रतिलिपि गर्न असफल</string>
     <string name="cover_updated">आवरण अपडेट भयो</string>
     <string name="share_page_info">%1$s: %2$s, पृष्ठ %3$d</string>

@@ -50,6 +50,8 @@ internal class JavascriptBridges {
 
     private fun invoke(target: Any, method: Method, values: JsonArray) {
         val arguments = method.parameterTypes.zip(values) { type, value -> value.toArgument(type) }
+        // Pages reach the objects of an extension's private classes too.
+        method.isAccessible = true
         try {
             method.invoke(target, *arguments.toTypedArray())
         } catch (e: InvocationTargetException) {

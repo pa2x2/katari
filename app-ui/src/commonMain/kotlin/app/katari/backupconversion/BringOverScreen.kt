@@ -105,6 +105,9 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                 }
             }
         }
+        // A report goes out as a file, attached on GitHub
+        val report = model::report.takeIf { saveIssue.isAvailable }
+        val ask = model::ask.takeIf { saveIssue.isAvailable }
         val restore = { uri: DocumentUri ->
             scope.launch {
                 if (restoreRunner.isRunning()) {
@@ -126,8 +129,10 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                 val conversion = state.conversion
                 val file = state.file
                 when {
-                    file == null || state.finding is Finding.Unreadable -> listOf(
-                        ScreenAction(stringResource(MR.strings.backup_conversion_choose_file), chooseFile),
+                    file == null || state.finding is Finding.Unreadable -> listOfNotNull(
+                        chooseFile?.let {
+                            ScreenAction(stringResource(MR.strings.backup_conversion_choose_file), it)
+                        },
                     )
                     state.finding == Finding.Katari -> listOf(
                         ScreenAction(stringResource(MR.strings.action_restore), { val _ = restore(file.uri) }),
@@ -135,7 +140,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                     conversion is Conversion.Done -> {
                         // Nothing came over: there is nothing to restore or keep (D107)
                         val anything = conversion.backup.report.rows.isNotEmpty()
-                        listOf(
+                        listOfNotNull(
                             ScreenAction(
                                 label = stringResource(MR.strings.backup_conversion_save),
                                 onClick = {
@@ -145,7 +150,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                                 },
                                 style = ButtonStyle.Tonal,
                                 enabled = anything,
-                            ),
+                            ).takeIf { saveFile.isAvailable },
                             ScreenAction(
                                 label = stringResource(MR.strings.action_restore),
                                 onClick = { val _ = restore(conversion.backup.uri) },
@@ -174,8 +179,8 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                         onChooseFile = chooseFile,
                         onChangeApp = { changingApp = true },
                         onPickApp = model::pickApp,
-                        onReport = model::report,
-                        onAsk = model::ask,
+                        onReport = report,
+                        onAsk = ask,
                     )
                     (state.conversion as? Conversion.Done)?.let {
                         val newer = !it.backup.newer.isEmpty || it.backup.report.unknownSettings.isNotEmpty()
@@ -187,8 +192,8 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                                         state.app?.name.orEmpty(),
                                     ),
                                     tone = NoticeTone.Info,
-                                    actionLabel = stringResource(MR.strings.backup_conversion_report),
-                                    onAction = model::report,
+                                    actionLabel = report?.let { stringResource(MR.strings.backup_conversion_report) },
+                                    onAction = report ?: {},
                                 )
                             }
                             item(key = "newer-gap") { RowGroupGap() }
@@ -250,11 +255,11 @@ private fun LazyListScope.startItems(apps: List<BackupApp>) {
 /** The chosen file, the app it was detected as, and what stands before converting it. */
 private fun LazyListScope.fileItems(
     state: BringOverViewModel.State,
-    onChooseFile: () -> Unit,
+    onChooseFile: (() -> Unit)?,
     onChangeApp: () -> Unit,
     onPickApp: (BackupApp) -> Unit,
-    onReport: () -> Unit,
-    onAsk: () -> Unit,
+    onReport: (() -> Unit)?,
+    onAsk: (() -> Unit)?,
 ) {
     val file = state.file ?: return
     val finding = state.finding
@@ -295,8 +300,8 @@ private fun LazyListScope.fileItems(
             NoticeCard(
                 text = stringResource(MR.strings.backup_conversion_unsupported),
                 tone = NoticeTone.Warning,
-                actionLabel = stringResource(MR.strings.backup_conversion_ask),
-                onAction = onAsk,
+                actionLabel = onAsk?.let { stringResource(MR.strings.backup_conversion_ask) },
+                onAction = onAsk ?: {},
             )
         }
         finding is Finding.Unreadable -> item(key = "unreadable") {
@@ -323,16 +328,16 @@ private fun LazyListScope.fileItems(
             NoticeCard(
                 text = stringResource(MR.strings.backup_conversion_failed, conversion.error.message.orEmpty()),
                 tone = NoticeTone.Warning,
-                actionLabel = stringResource(MR.strings.backup_conversion_report),
-                onAction = onReport,
+                actionLabel = onReport?.let { stringResource(MR.strings.backup_conversion_report) },
+                onAction = onReport ?: {},
             )
         }
         Conversion.NewerApp -> item(key = "failed") {
             NoticeCard(
                 text = stringResource(MR.strings.backup_conversion_newer_backup, state.app?.name.orEmpty()),
                 tone = NoticeTone.Warning,
-                actionLabel = stringResource(MR.strings.backup_conversion_report),
-                onAction = onReport,
+                actionLabel = onReport?.let { stringResource(MR.strings.backup_conversion_report) },
+                onAction = onReport ?: {},
             )
         }
         is Conversion.NotAppBackup -> item(key = "failed") {

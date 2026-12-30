@@ -47,6 +47,13 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <p>While you sync, you also <a href="/docs/sync/#restore">choose whether it reaches your other devices</a>.</p>
     </Topic>
 
+    <Topic id="before-changes" title="Undo a restore, a deleted profile or a first sync">
+      <p>
+        Katari makes a backup by itself before each of these, and before it removes many titles that another device removed. To go back, pick
+        <strong>Made before big changes</strong> under <strong>Restore backup</strong>. Each device keeps its own.
+      </p>
+    </Topic>
+
     <Topic id="mihon" title="Restore a backup from Mihon or another app">
       <p>
         It has to be converted first. Pick it here and Katari offers to do it.
@@ -76,6 +83,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         </tr>
         <tr><td>Trust in extensions</td> <td>Trust those again that don't come from a restored store.</td></tr>
         <tr><td>Translation servers and API keys</td> <td>Enter them again.</td></tr>
+        <tr>
+          <td>Covers, fonts, subtitles and upscalers you added</td>
+          <td>Add them again. On a device that <a href="/docs/sync/#what-syncs">syncs</a>, they come from your account.</td>
+        </tr>
         <tr><td>Text recognition models</td> <td>Katari offers to download them when a page needs one.</td></tr>
         <tr><td>Sign-ins on a site in WebView</td> <td>Sign in on the site again.</td></tr>
       </tbody>

@@ -4,6 +4,9 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.SyncKinds
+import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.merge.movedTo
+import app.katari.sync.client.merge.returned
 import app.katari.sync.client.part.OffParts
 import app.katari.sync.client.part.ViewerSettingPreferences
 import app.katari.sync.client.preference.SyncPreferences
@@ -20,7 +23,6 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.records.payload.Stamped
 import app.katari.sync.records.payload.Tombstone
 import dev.zacsweers.metro.Inject
-import kotlinx.serialization.protobuf.ProtoBuf
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 
@@ -53,9 +55,10 @@ class OutboxDrain(
      * Drains up to [limit] outbox rows in one transaction and returns how many it drained; 0 once it is empty.
      *
      * A record that holds a drained row under a key the row no longer has lets go of the row, or, when [replacing],
-     * is removed without being marked deleted. A device returning to its account with its records replaces them so:
+     * is removed without being marked deleted. A device recording its rows for its first sync replaces them so:
      * a profile paired by name with an account profile of another identity changes every key under it, and the
-     * device must neither push its records under the old keys nor carry their contents over to the new ones (D066).
+     * device must neither push its records under the old keys nor carry what it synced in them over to the new ones
+     * (D066). A record never synced, as of a restore while the pairing waited to be confirmed, hands its edit times on.
      * Pairing never gives a profile an identity another of the device's profiles had, so no row takes a key another
      * row's record still holds.
      */
@@ -107,6 +110,9 @@ class OutboxDrain(
         private val records = LinkedHashMap<String, Touched>()
         private val read = HashSet<Pair<String, LocalRef>>()
 
+        /** The records of the rows drained that were deleted, which no longer hold them. */
+        private val deletedRecords = HashMap<Pair<String, LocalRef>, String>()
+
         /** Records an edit of the row [ref] locates and returns the record it holds, when it holds one now. */
         suspend fun <P : Any> touch(
             kind: SyncedKind<P>,
@@ -116,7 +122,10 @@ class OutboxDrain(
             stamp: HybridTimestamp?,
         ): Present<P>? {
             if (deletedRecordKey != null) {
-                record(deletedRecordKey, kind).add(fields, stamp)
+                if (!kind.wentWithOwner(reads, ref)) {
+                    record(deletedRecordKey, kind).add(fields, stamp)
+                    deletedRecords[kind.name to ref] = deletedRecordKey
+                }
                 return null
             }
             if (read.add(kind.name to ref)) kind.rejoin(reads, ref)
@@ -128,9 +137,10 @@ class OutboxDrain(
                     }
                 }
                 LocalRead.Missing -> {
-                    database.sync_recordsQueries.getByLocalRef(kind.name, ref.json)
-                        .awaitAsOneOrNull()
-                        ?.let { record(it.record_key, kind).add(fields, stamp) }
+                    val holder = database.sync_recordsQueries.getByLocalRef(kind.name, ref.json).awaitAsOneOrNull()
+                    // One deleted, made again and deleted again, as a merge undone twice, went when it last did
+                    val key = holder?.record_key ?: deletedRecords[kind.name to ref]
+                    key?.let { record(it, kind).add(fields, stamp) }
                     null
                 }
                 LocalRead.NotSynced -> null
@@ -206,9 +216,23 @@ private suspend fun <P : Any> Database.storePresent(
     replacing: Boolean,
 ) {
     val kind = present.kind
-    val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()?.takeUnless { it.deleted }
-    val previous = stored?.let { kind.decode(it.payload) }
-    val payload = present.found.build(previous, stamps)
+    val held = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+    val stored = held?.takeUnless { it.deleted }
+    val neverSynced = if (stored == null && replacing) {
+        sync_recordsQueries.getByLocalRef(kind.name, present.ref.json)
+            .awaitAsOneOrNull()
+            ?.takeUnless { it.synced }
+    } else {
+        null
+    }
+    val previous = (stored?.payload ?: neverSynced?.payload)?.let(kind::decode)
+    val built = present.found.build(previous, stamps)
+    val deletion = held?.let { RecordState.of(it.deleted, it.payload) as? RecordState.Deleted }
+    val payload = if (deletion != null && present.found.replaces != null) {
+        kind.returned(built, deletion.tombstone)
+    } else {
+        built
+    }
     // A row is held by one record at most, so when this one holds it no other is left to let it go
     val holdsRow = stored?.local_ref == present.ref.json
     if (!holdsRow) {
@@ -219,7 +243,7 @@ private suspend fun <P : Any> Database.storePresent(
             // what it was keyed by then
             present.found.replaces?.let { replaced ->
                 val old = sync_recordsQueries.getByKey(replaced).awaitAsOne()
-                storeTombstone(replaced, kind, old.payload, stamps.latest ?: Stamped.UNKNOWN_EDIT, key, parts)
+                storeTombstone(replaced, kind, kind.movedTo(key, last = old.payload), parts)
             }
             sync_recordsQueries.detachLocalRef(kind.name, present.ref.json, key)
         }
@@ -253,11 +277,13 @@ private suspend fun <P : Any> Database.storeAbsent(
     if (stored.deleted) return
     when (kind.absence) {
         SyncedKind.Absence.TOMBSTONE ->
-            storeTombstone(key, kind, stored.payload, stamps.latest ?: Stamped.UNKNOWN_EDIT, replacedBy = null, parts)
-        SyncedKind.Absence.REMOVED_FLAG -> {
+            storeTombstone(key, kind, Tombstone(stamps.latest ?: Stamped.UNKNOWN_EDIT, last = stored.payload), parts)
+        SyncedKind.Absence.REMOVED_FLAG, SyncedKind.Absence.KEEP -> {
             val previous = kind.decode(stored.payload)
-            val removed = kind.removed(previous, stamps)
-            if (removed == previous && stored.local_ref == null) return
+            // A row that went with its whole profile here says nothing about the record
+            kind.profileOf(previous)?.let { profilesQueries.getProfileByUuid(it).awaitAsOneOrNull() ?: return }
+            val removed = kind.withoutRow(previous, stamps)
+            if (removed == previous && (stored.local_ref == null || kind.absence == SyncedKind.Absence.KEEP)) return
             sync_recordsQueries.storeLocalChange(
                 recordKey = key,
                 kind = kind.name,
@@ -270,21 +296,16 @@ private suspend fun <P : Any> Database.storeAbsent(
             )
             if (parts.isOff(kind, removed)) sync_recordsQueries.holdBack(key)
         }
-        SyncedKind.Absence.KEEP -> Unit
     }
 }
 
-/** Marks [key], whose payload was [last], deleted at [deletedAt], in favour of [replacedBy] when it names one. */
 private suspend fun <P : Any> Database.storeTombstone(
     key: String,
     kind: SyncedKind<P>,
-    last: ByteArray,
-    deletedAt: HybridTimestamp,
-    replacedBy: String?,
+    deletion: Tombstone,
     parts: OffParts,
 ) {
-    val tombstone =
-        ProtoBuf.encodeToByteArray(Tombstone.serializer(), Tombstone(deletedAt, replacedBy = replacedBy, last = last))
+    val tombstone = RecordState.Deleted(deletion).bytes
     sync_recordsQueries.storeLocalChange(
         recordKey = key,
         kind = kind.name,
@@ -295,5 +316,5 @@ private suspend fun <P : Any> Database.storeTombstone(
         changeId = newChangeId(),
         recordGroup = RecordGroups.of(kind.name, key, deleted = true, tombstone),
     )
-    if (parts.isOff(kind, kind.decode(last))) sync_recordsQueries.holdBack(key)
+    if (parts.isOff(kind, kind.decode(deletion.last))) sync_recordsQueries.holdBack(key)
 }

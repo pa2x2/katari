@@ -33,9 +33,11 @@ import java.awt.Window
  * calls [onDoubleClick].
  */
 internal fun Modifier.movesWindow(window: Window, onDoubleClick: () -> Unit): Modifier = pointerInput(window) {
-    var lastClickEndMs = Long.MIN_VALUE
+    var lastClickEndMs: Long? = null
     awaitEachGesture {
         val down = awaitFirstDown()
+        val clickedBeforeMs = lastClickEndMs
+        lastClickEndMs = null
         if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
         val pointerStart = pointerOnScreen() ?: return@awaitEachGesture
         val windowStart = window.location
@@ -55,13 +57,13 @@ internal fun Modifier.movesWindow(window: Window, onDoubleClick: () -> Unit): Mo
                 change.consume()
             }
         }
-        lastClickEndMs = when {
-            moved -> Long.MIN_VALUE
-            down.uptimeMillis - lastClickEndMs <= viewConfiguration.doubleTapTimeoutMillis -> {
-                onDoubleClick()
-                Long.MIN_VALUE
-            }
-            else -> endMs
+        if (moved) return@awaitEachGesture
+        if (clickedBeforeMs != null &&
+            down.uptimeMillis - clickedBeforeMs <= viewConfiguration.doubleTapTimeoutMillis
+        ) {
+            onDoubleClick()
+        } else {
+            lastClickEndMs = endMs
         }
     }
 }

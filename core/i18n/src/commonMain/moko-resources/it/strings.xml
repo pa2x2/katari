@@ -169,7 +169,6 @@
     <string name="action_global_search_hint">Ricerca globale…</string>
     <string name="latest">Ultimi</string>
     <string name="browse">Sfoglia</string>
-    <string name="copied_to_clipboard">Copiato negli appunti: \n%1$s</string>
     <string name="source_not_installed">Fonte non installata: %1$s</string>
     <string name="migration_dialog_what_to_include">Seleziona i dati da includere</string>
     <string name="action_copy">Copia</string>

@@ -160,7 +160,6 @@
     <string name="unknown_error">Tuntematon virhe</string>
     <string name="updating_category">Päivitetään kategoriaa</string>
     <string name="action_global_search_hint">Globaali haku…</string>
-    <string name="copied_to_clipboard">Kopioitu leikepöydälle \n%1$s</string>
     <string name="source_not_installed">Lähdettä ei ole asennettu: %1$s</string>
     <string name="display_mode_chapter">Luku %1$s</string>
     <string name="error">Virhe</string>

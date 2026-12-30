@@ -5,10 +5,15 @@ import android.webkit.WebView
 import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageKey
+import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageScreen
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPageSettings
 import app.katari.core.common.web.ExtensionPageTouch
 import app.katari.core.common.web.ExtensionPages
+import app.katari.core.common.web.WebOriginRules
 import app.katari.extension.compat.AndroidCompatEnvironment
+import app.katari.extension.compat.ExtensionDialogState
 import app.katari.extension.compat.ExtensionDialogs
 import app.katari.extension.compat.SharedPreferencesFiles
 import app.katari.extension.compat.ShownDialog
@@ -70,19 +75,16 @@ class ForgottenPagesTest {
         },
         webPages = pages,
         dialogs = object : ExtensionDialogs {
-            override fun show(
-                page: ExtensionPage,
-                title: CharSequence?,
-                cancelable: Boolean,
-                canceledOnTouchOutside: Boolean,
-                onCloseRequest: Runnable,
-            ): ShownDialog = error("No dialogs in this test")
+            override fun show(dialog: ExtensionDialogState): ShownDialog =
+                error("No dialogs in this test")
         },
         packageName = "app.katari.test",
         versionName = "1",
         versionCode = 1,
         showToast = {},
         isNightMode = { false },
+        okLabel = { "OK" },
+        cancelLabel = { "Cancel" },
     )
 
     // Holds each page's events until it is closed, as the host's pages do
@@ -93,6 +95,10 @@ class ForgottenPagesTest {
         override val chromiumVersion = "150.0.0.0"
 
         override val defaultUserAgent = "Test"
+
+        override fun addHeader(name: String, value: String, origins: WebOriginRules) = Unit
+
+        override fun clearHeader(name: String, value: String) = Unit
 
         override fun open(settings: ExtensionPageSettings, events: ExtensionPageEvents): ExtensionPage {
             this.events += events
@@ -109,9 +115,15 @@ class ForgottenPagesTest {
 
                 override fun removeBridge(name: String) = Unit
 
-                override fun addStartScript(script: String) = Unit
+                override fun addScript(script: ExtensionPageScript) = Unit
+
+                override fun addListener(listener: ExtensionPageListener) = Unit
 
                 override fun resize(width: Int, height: Int) = Unit
+
+                override fun draw(screen: ExtensionPageScreen) = Unit
+
+                override fun stopDrawing(screen: ExtensionPageScreen) = Unit
 
                 override fun touch(touch: ExtensionPageTouch) = Unit
 

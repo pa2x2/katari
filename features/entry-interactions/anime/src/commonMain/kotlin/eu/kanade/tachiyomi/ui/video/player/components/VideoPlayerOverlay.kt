@@ -50,6 +50,7 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
 import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
 import app.katari.entry.viewer.settings.tools.ViewerToolPlace
+import app.katari.presentation.kit.control.MediaTimelineKeys
 import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
@@ -58,6 +59,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerEpisodeListEntry
+import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
@@ -134,6 +136,7 @@ internal fun VideoPlayerOverlay(
     onScrubStarted: () -> Unit,
     onScrubPositionChange: (Long) -> Unit,
     onScrubFinished: () -> Unit,
+    onScrubStep: (direction: VideoPlayerSeekDirection, held: Boolean) -> Unit,
     showsRemainingTime: Boolean,
     onToggleRemainingTime: () -> Unit,
     markerBoundariesMs: List<Long>,
@@ -146,6 +149,7 @@ internal fun VideoPlayerOverlay(
     skipOffer: VideoPlayerSkipOffer?,
     /** Whether [skipOffer]'s button is up, though it gives way to arranging the tools and to the timeline's preview. */
     skipShown: Boolean,
+    skipTakesFocus: Boolean,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     /**
@@ -198,6 +202,7 @@ internal fun VideoPlayerOverlay(
                 skipVisible = skipVisible,
                 skipOffer = skipOffer,
                 skipCountdown = skipCountdown,
+                skipTakesFocus = skipTakesFocus,
                 onSkip = onSkip,
                 bars = bars,
                 onPointerOverControlsChange = onPointerOverControlsChange,
@@ -256,6 +261,19 @@ internal fun VideoPlayerOverlay(
                                 onHover = onTimelineHover,
                                 hoverPositionMs = timelineHoverMs,
                                 partAt = partAt,
+                                keys = MediaTimelineKeys(
+                                    onStep = { forward, held ->
+                                        onScrubStep(
+                                            if (forward) {
+                                                VideoPlayerSeekDirection.Forward
+                                            } else {
+                                                VideoPlayerSeekDirection.Backward
+                                            },
+                                            held,
+                                        )
+                                    },
+                                    onPress = onTogglePlayback,
+                                ),
                                 modifier = slot,
                             )
                         },
@@ -377,6 +395,7 @@ private fun BoxScope.VideoPlayerControls(
     skipVisible: Boolean,
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
+    skipTakesFocus: Boolean,
     onSkip: () -> Unit,
     bars: ViewerBarsFocus,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
@@ -505,6 +524,7 @@ private fun BoxScope.VideoPlayerControls(
                         offer = offer,
                         countdown = skipCountdown,
                         onClick = onSkip,
+                        takesFocus = skipTakesFocus,
                         bars = bars,
                         modifier = Modifier
                             .padding(bottom = skipLift)

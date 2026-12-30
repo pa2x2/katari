@@ -23,9 +23,9 @@ import java.io.IOException
 /**
  * An extension's episodes as Katari playback: its hosters become servers and its videos streams. A video gets its link
  * only once picked when that takes work: an extensions-lib 14 video whose link is on its own page, or one from an
- * extension that finishes links in `resolveVideo`. Streams served by the extension's own loopback server are pointed at
- * it. What an episode lists stays cached for a few minutes, so switching servers or resolving a stream doesn't ask the
- * site again.
+ * extension that finishes links in `resolveVideo`. Links the extension serves itself, through its own
+ * loopback server or as `okhttp://` streams, are pointed at what serves them. What an episode lists stays cached for a
+ * few minutes, so switching servers or resolving a stream doesn't ask the site again.
  */
 internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable {
 
@@ -33,13 +33,14 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
     private val hasHosters = source.hasHosters
     private val resolvesVideos = source.resolvesVideos
     private val loopbackServer = AniyomiLoopbackServer(source)
+    private val streamHost = AniyomiStreamHost(source)
     private val episodes = object : LinkedHashMap<String, CachedEpisode>(CACHED_EPISODES, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedEpisode>) = size > CACHED_EPISODES
     }
 
     private val sourceHeaders get() = (source as? AnimeHttpSource)?.headers
 
-    // Set once the source is unloaded, after which nothing it lists can play: its loopback server is stopped
+    // Set once the source is unloaded, after which nothing it lists can play: what serves its own links is stopped
     @Volatile
     private var closed = false
 
@@ -47,7 +48,7 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
         val servers = cachedOrListed(episode)
         val pick = servers.open(selection.serverKey, EAGER_SERVERS_DEADLINE_MS)
         val videos = pick?.videos.orEmpty()
-        val streams = streamsOf(videos, sourceHeaders, ::isDeferred).map { it.onLoopbackServer() }
+        val streams = streamsOf(videos, sourceHeaders, ::isDeferred).map { it.servedByExtension() }
         EntryMedia.Playback(
             PlaybackDescriptor(
                 selection = PlaybackSelection(
@@ -68,13 +69,14 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
         val video = cached(episode)?.video(stream.key)
             ?: cachedOrListed(episode).also { val _ = it.open(null, EAGER_SERVERS_DEADLINE_MS) }.video(stream.key)
             ?: throw IOException("Stream '${stream.key}' is no longer listed")
-        withLink(video).toVideoStream(stream.key, sourceHeaders).onLoopbackServer()
+        withLink(video).toVideoStream(stream.key, sourceHeaders).servedByExtension()
     }
 
     override fun close() {
         closed = true
         scope.cancel()
         loopbackServer.close()
+        streamHost.close()
     }
 
     /** [answer], failed when the source is unloaded before or while it is made, as its links may lead nowhere. */
@@ -97,6 +99,8 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
         }
         return linked
     }
+
+    private fun VideoStream.servedByExtension(): VideoStream = onLoopbackServer().mapUrls(streamHost::link)
 
     private fun VideoStream.onLoopbackServer(): VideoStream {
         if (!usesLoopbackServer) return this

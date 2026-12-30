@@ -11,24 +11,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import app.katari.entry.ui.cover.toLibraryGridCoverType
-import app.katari.entry.ui.grid.EntryFacingItem
 import app.katari.entry.ui.grid.EntrySpineItem
 import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.ShelfBooks
 import app.katari.presentation.kit.layout.ShelfGrid
-import app.katari.presentation.kit.layout.facingBookSpan
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
-import eu.kanade.tachiyomi.ui.library.inShelfOrder
-import eu.kanade.tachiyomi.ui.library.lastRead
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
@@ -36,7 +29,7 @@ import tachiyomi.domain.library.model.LibraryPinnedDisplayStyle
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** A page of the library as books on shelves. The one read last faces out, first on its shelf. */
+/** A page of the library as books on shelves. */
 @Composable
 internal fun LibraryShelf(
     items: List<LibraryItem>,
@@ -52,28 +45,20 @@ internal fun LibraryShelf(
     end: (@Composable () -> Unit)?,
 ) {
     val gridState = rememberLazyGridState()
-    val facing = remember(items) { items.lastRead() }
-    val (pinned, others) = remember(items) { items.inShelfOrder().partition(LibraryItem::isPinned) }
-    val facingSpan = facing?.let {
-        facingBookSpan(sizing.size, it.sourceItemOrientation.toLibraryGridCoverType().ratio)
-    } ?: 1
+    val (pinned, others) = remember(items) { items.partition(LibraryItem::isPinned) }
     BindScrollToTop(scrollToTopTarget, gridState) { gridState.animateScrollToItem(0) }
     StartNewOrderAtTop(order) { gridState.requestScrollToItem(0) }
 
     val book: @Composable (LibraryItem, Modifier) -> Unit = { item, modifier ->
-        if (item == facing) {
-            LibraryFacingBook(
-                item = item,
-                selection = selection,
-                clicks = clicks,
-                onClickContinueReading = onClickContinueReading,
-                isContinueReadingAvailable = isContinueReadingAvailable,
-                displaySettings = displaySettings,
-                modifier = modifier,
-            )
-        } else {
-            LibrarySpine(item, selection, clicks, displaySettings, modifier)
-        }
+        LibrarySpine(
+            item = item,
+            selection = selection,
+            clicks = clicks,
+            onClickContinueReading = onClickContinueReading,
+            isContinueReadingAvailable = isContinueReadingAvailable,
+            displaySettings = displaySettings,
+            modifier = modifier,
+        )
     }
 
     ShelfGrid(
@@ -84,12 +69,11 @@ internal fun LibraryShelf(
         fastScroll = true,
     ) {
         if (pinned.isNotEmpty()) {
-            pinnedBooks(pinned, displaySettings.pinnedDisplayStyle, facing, facingSpan, book)
+            pinnedBooks(pinned, displaySettings.pinnedDisplayStyle, book)
         }
         items(
             count = others.size,
             key = { others[it].key.toString() },
-            span = { GridItemSpan(if (others[it] == facing) minOf(facingSpan, maxLineSpan) else 1) },
             contentType = { ShelfBooks },
         ) { index ->
             book(others[index], itemMotion(fades = false))
@@ -102,8 +86,6 @@ internal fun LibraryShelf(
 private fun LazyGridScope.pinnedBooks(
     books: List<LibraryItem>,
     style: LibraryPinnedDisplayStyle,
-    facing: LibraryItem?,
-    facingSpan: Int,
     book: @Composable (LibraryItem, Modifier) -> Unit,
 ) {
     item(key = LIBRARY_PINNED_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "library_pinned_header") {
@@ -129,7 +111,6 @@ private fun LazyGridScope.pinnedBooks(
         LibraryPinnedDisplayStyle.TonalGroup -> items(
             count = books.size,
             key = { libraryPinnedItemKey(books[it]) },
-            span = { GridItemSpan(if (books[it] == facing) minOf(facingSpan, maxLineSpan) else 1) },
             contentType = { ShelfBooks },
         ) { index ->
             book(books[index], itemMotion(fades = false).pinned())
@@ -151,6 +132,8 @@ internal fun LibrarySpine(
     item: LibraryItem,
     selection: Set<LibraryItemKey>,
     clicks: LibraryItemClicks,
+    onClickContinueReading: ((LibraryItem) -> Unit)?,
+    isContinueReadingAvailable: (LibraryItem) -> Boolean,
     displaySettings: LibraryDisplaySettings,
     modifier: Modifier = Modifier,
 ) {
@@ -161,34 +144,9 @@ internal fun LibrarySpine(
         onLongClick = { clicks.onLongClick(item) },
         modifier = modifier.libraryItemPointer(item, selection, clicks),
         isSelected = item.key in selection,
-        foot = librarySpineFoot(item, displaySettings),
-    )
-}
-
-@Composable
-private fun LibraryFacingBook(
-    item: LibraryItem,
-    selection: Set<LibraryItemKey>,
-    clicks: LibraryItemClicks,
-    onClickContinueReading: ((LibraryItem) -> Unit)?,
-    isContinueReadingAvailable: (LibraryItem) -> Boolean,
-    displaySettings: LibraryDisplaySettings,
-    modifier: Modifier = Modifier,
-) {
-    val wide = item.sourceItemOrientation == EntryItemOrientation.HORIZONTAL
-    EntryFacingItem(
-        coverData = item.entry.asEntryCover(),
-        title = item.title,
-        onClick = { clicks.onClick(item) },
-        onLongClick = { clicks.onLongClick(item) },
-        modifier = modifier.libraryItemPointer(item, selection, clicks),
-        isSelected = item.key in selection,
         selectionMode = selection.isNotEmpty(),
-        coverType = item.sourceItemOrientation.toLibraryGridCoverType(),
-        coverContentScale = if (wide) ContentScale.Fit else ContentScale.Crop,
-        coverBadgeStart = { LibraryItemProgressBadges(item, displaySettings) },
-        coverBadgeEnd = { LibraryItemOriginBadges(item, displaySettings) },
-        continueReadingProgress = item.progressFraction.takeIf { item.hasInProgress },
+        foot = librarySpineFoot(item, displaySettings),
         onClickContinueReading = continueReadingAction(item, onClickContinueReading, isContinueReadingAvailable),
+        continueReadingProgress = item.progressFraction.takeIf { item.hasInProgress },
     )
 }

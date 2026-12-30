@@ -36,6 +36,9 @@ class PdfDocument private constructor(
     /** Null when the page is damaged. */
     fun page(index: Int): PdfPage? = reading { readPage(it, index) }
 
+    /** The width and height of the page as it is shown, in points, without reading the page; null when it can't be. */
+    fun pageSize(index: Int): FloatArray? = reading { pageSize(it, index) }
+
     /**
      * The picture at [pictureIndex] of the page's [PdfPage.pictures], in its own resolution or smaller to keep its sides
      * within [maxSide]; null when it can't be drawn.
@@ -45,6 +48,15 @@ class PdfDocument private constructor(
 
     /** The page as it looks printed, as large as fits within [maxSide]; null when it can't be drawn. */
     fun pageImage(index: Int, maxSide: Int): PdfPictureImage? = reading { renderPage(it, index, maxSide) }
+
+    /**
+     * Draws the page over the pixels of [argb], which are [width] by [height] without premultiplied alpha, stretched to
+     * fill them; false when it can't be drawn.
+     */
+    fun drawPage(index: Int, argb: IntArray, width: Int, height: Int, annotations: Boolean): Boolean {
+        require(argb.size == width * height) { "${argb.size} pixels are not $width by $height" }
+        return reading { drawPage(it, index, argb, width, height, annotations) }
+    }
 
     override fun close() = pdfium {
         if (handle != 0L) {
@@ -64,12 +76,14 @@ class PdfDocument private constructor(
 
     companion object {
         /** Throws a [PdfOpenException] when [file] can't be read. */
+        @Throws(PdfOpenException::class)
         fun open(file: File): PdfDocument = pdfium {
             PdfDocument(opened(openDocument(file.absolutePath.encodeToByteArray())))
         }
 
         /** The same for the file behind [descriptor], which can be closed afterwards. */
-        internal fun open(descriptor: Int): PdfDocument = pdfium {
+        @Throws(PdfOpenException::class)
+        fun open(descriptor: Int): PdfDocument = pdfium {
             val file = openDescriptor(descriptor)
             if (file == 0L) throw PdfOpenException.Unreadable()
             try {

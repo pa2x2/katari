@@ -417,7 +417,6 @@
     <string name="manga_info_expand">অধিক</string>
     <string name="manga_info_collapse">সংক্ষেপ</string>
     <string name="copied_to_clipboard_plain">ক্লিপব\'ৰ্ডলৈ কপি কৰা হৈছে</string>
-    <string name="copied_to_clipboard">ক্লিপব\'ৰ্ডলৈ কপি কৰা হৈছে:\n%1$s</string>
     <string name="clipboard_copy_error">ক্লিপব\'ৰ্ডলৈ কপি কৰিবলৈ বিফল</string>
     <string name="source_not_installed">উৎস ইন্সটল কৰা নাই: %1$s</string>
     <string name="snack_add_to_library">পুথিভঁৰাললৈ যোগ কৰিব নেকি?</string>

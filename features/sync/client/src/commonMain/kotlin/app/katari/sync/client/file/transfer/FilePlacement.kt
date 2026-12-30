@@ -4,8 +4,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.file.local.FileOwner
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.local.OwnedFiles
-import app.katari.sync.client.file.local.contentOf
 import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.file.local.fileCategoryOf
 import app.katari.sync.client.file.local.stored
@@ -23,8 +23,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
 /**
- * Brings each synced file in place to what its record names, after the records are applied: a file another owner here
- * already holds is copied, any other is downloaded, checked against its hash and then put in place, and a file no
+ * Brings each synced file in place to what its record names, after the records are applied: a file this device already
+ * holds ([HeldFiles]) is copied, any other is downloaded, checked against its hash and then put in place, and a file no
  * longer named is removed. Records never wait for this; until its file is here an entry shows the source's cover, and
  * a font or an upscaling model isn't in the list.
  *
@@ -38,6 +38,7 @@ import kotlin.time.Duration.Companion.days
 class FilePlacement(
     private val handler: DatabaseHandler,
     private val files: OwnedFiles,
+    private val held: HeldFiles,
     private val rule: FileTransferRule,
     private val downloads: FileDownloads,
     private val preferences: SyncPreferences,
@@ -65,11 +66,11 @@ class FilePlacement(
     private suspend fun place(client: SyncServerClient, reference: FileReference, rows: List<Sync_local_files>) {
         val owners = rows.map { FileOwner.of(reference.category, LocalRef(it.owner)) }
         val copied = files.locked {
-            val source = heldHere(reference) ?: return@locked false
+            val source = with(held) { find(reference) } ?: return@locked false
             owners.forEach { owner -> placeIfUnchanged(owner, reference, source) }
             true
         }
-        if (copied) return
+        if (copied) return held.forgetKept(reference)
         val now = Clock.System.now().toEpochMilliseconds()
         if (rows.all { it.unavailable_since?.let { since -> now - since < RETRY_UNAVAILABLE } == true }) return
         if (!rule.allowsNow()) return
@@ -79,17 +80,6 @@ class FilePlacement(
         if (result != DownloadResult.DOWNLOADED) {
             logcat(LogPriority.WARN) { "Synced file ${reference.sha256} not placed: $result" }
             handler.await { sync_filesQueries.markUnavailable(now, reference.category.stored, reference.sha256) }
-        }
-    }
-
-    /** A file in place here that holds [reference] now, checked by its content. */
-    private suspend fun OwnedFiles.Locked.heldHere(reference: FileReference): File? {
-        val holders = handler.await {
-            sync_filesQueries.placedAs(reference.category.stored, reference.sha256).awaitAsList()
-        }
-        return holders.firstNotNullOfOrNull { row ->
-            file(FileOwner.of(reference.category, LocalRef(row.owner)))
-                ?.takeIf { contentOf(it).sha256 == reference.sha256 }
         }
     }
 

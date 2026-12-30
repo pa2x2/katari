@@ -8,13 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import app.katari.presentation.kit.button.ResumeButton
+import app.katari.presentation.kit.button.ResumeButtonSize
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.SpineBadge
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.SelectionMark
 import app.katari.presentation.kit.layout.ShelfBooks
 import app.katari.presentation.kit.layout.ShelfGrid
-import app.katari.presentation.kit.layout.facingBookSpan
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.layout.rememberCoverSizing
 import app.katari.presentation.kit.navigation.AppBar
@@ -38,18 +39,23 @@ internal val ShelfStories = listOf(
 
 @Composable
 private fun Shelves(size: CoverSize) {
-    val facingSpan = facingBookSpan(size, COVER_RATIO)
     Scaffold(topBar = { AppBar("Library") }) { padding ->
         ShelfGrid(
             sizing = rememberCoverSizing(size) {},
             contentPadding = padding + PaddingValues(KatariTheme.spacing.s),
         ) {
-            heading("The one read last facing out, one picked, counts")
-            item(span = { GridItemSpan(minOf(facingSpan, maxLineSpan)) }, contentType = ShelfBooks) {
-                ShelfBook("Frieren", {}, facingRatio = COVER_RATIO) { SampleCover(1) }
-            }
+            heading("Counts, one picked, then with something to resume")
             items(COUNTS.size, contentType = { ShelfBooks }) { index ->
                 Book(SHELF_TITLES[index], index, selected = index == 2, count = COUNTS[index])
+            }
+            items(SHELF_TITLES.size, contentType = { ShelfBooks }) { index ->
+                Book(
+                    title = SHELF_TITLES[index],
+                    seed = index,
+                    count = COUNTS.getOrNull(index),
+                    resumes = true,
+                    progress = 0.35f.takeIf { index % 2 == 0 },
+                )
             }
             heading("Without a picture, then with one still to come")
             items(SHELF_TITLES.size, contentType = { ShelfBooks }) { index ->
@@ -79,6 +85,8 @@ private fun Book(
     faded: Boolean = false,
     cover: SpineCover = SpineCover.Picture,
     count: String? = null,
+    resumes: Boolean = false,
+    progress: Float? = null,
 ) {
     ShelfBook(title, {}, selected = selected) {
         BookSpine(
@@ -93,6 +101,11 @@ private fun Book(
                     }
                     )
                 else -> null
+            },
+            action = if (resumes) {
+                { ResumeButton(ResumeButtonSize.Small, {}, "Resume", progress = progress) }
+            } else {
+                null
             },
         ) { filter ->
             if (cover == SpineCover.Picture) {
@@ -123,5 +136,3 @@ private val SHELF_TITLES = listOf(
     "SPY×FAMILY",
 )
 private val COUNTS = listOf("3", "12", "7", "1135", "1123.5", "22–24")
-
-private const val COVER_RATIO = 2f / 3f

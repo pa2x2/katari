@@ -189,7 +189,6 @@
     <string name="other_source">기타</string>
     <string name="browse">찾아보기</string>
     <string name="licensed">정식 발매</string>
-    <string name="copied_to_clipboard">클립보드에 복사됨: \n%1$s</string>
     <string name="show_title">소스 제목</string>
     <string name="completed">완결</string>
     <string name="error_category_exists">같은 이름을 가진 카테고리가 이미 존재합니다!</string>

@@ -28,6 +28,7 @@ import app.katari.presentation.kit.content.drawWebPageCanvas
 import app.katari.presentation.kit.feedback.PointerTooltip
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import java.awt.Cursor
+import java.awt.Point
 
 /**
  * [page] drawn into the screen: the picture Chromium paints at the window's density over the web's white canvas, its
@@ -93,14 +94,16 @@ internal fun ChromiumSurface(
     }
 }
 
-internal fun DrawScope.drawPage(frame: PageFrame) {
+/** Draws the page from [origin] on, in its CSS pixels. */
+internal fun DrawScope.drawPage(frame: PageFrame, origin: Point = Point()) {
     val view = frame.viewImage ?: return
     drawWebPageCanvas()
-    drawImage(view)
+    val scale = frame.size.scale
+    fun at(x: Int, y: Int) = Offset(((x - origin.x) * scale).toFloat(), ((y - origin.y) * scale).toFloat())
+    drawImage(view, topLeft = at(0, 0))
     val bounds = frame.popupBounds ?: return
     val popup = frame.popupImage ?: return
-    val scale = frame.size.scale
-    drawImage(popup, topLeft = Offset((bounds.x * scale).toFloat(), (bounds.y * scale).toFloat()))
+    drawImage(popup, topLeft = at(bounds.x, bounds.y))
 }
 
 /** What the surface knows of its own layout and the pointer over it, which nothing redraws on. */

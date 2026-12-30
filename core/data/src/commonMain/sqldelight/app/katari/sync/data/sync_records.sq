@@ -72,6 +72,12 @@ SELECT record_key, local_ref
 FROM sync_records
 WHERE record_key IN :recordKeys AND deleted = 0;
 
+-- The live records of :kind no row here holds, such as those of titles in a profile that isn't on this device.
+liveWithoutRow:
+SELECT record_key, payload
+FROM sync_records
+WHERE kind = :kind AND deleted = 0 AND local_ref IS NULL;
+
 -- The payloads of the live records among :recordKeys.
 livePayloads:
 SELECT record_key, payload
@@ -108,7 +114,7 @@ WHERE change_id IS NOT NULL AND held_back = 0;
 
 -- A record whose newest server copy this app can't read is not pushed: the server would take this app's older
 -- format over the newer one. It waits in sync_pending until an update can read it. So does one that failed to apply,
--- whose copy here may lack what the server's holds. Changes of :kind come a page at a time in the order they were
+-- whose copy here may lack what the server's holds, and one whose removal elsewhere waits to go ahead here. Changes of :kind come a page at a time in the order they were
 -- stored, after the row :afterRow, so a push reaches every one even when the first are refused. The index is named:
 -- SQLite can't tell it from idx_sync_records_kind, over which a page reads every held-back record of the kind first.
 pendingOfKindAfter:
@@ -119,7 +125,7 @@ WHERE change_id IS NOT NULL
 AND kind = :kind
 AND held_back = 0
 AND rowid > :afterRow
-AND record_key NOT IN (SELECT record_key FROM sync_pending WHERE reason IN ('unreadable', 'failed'))
+AND record_key NOT IN (SELECT record_key FROM sync_pending WHERE reason IN ('unreadable', 'failed', 'removal', 'removal-asked'))
 ORDER BY rowid
 LIMIT :limit;
 
@@ -129,7 +135,7 @@ pendingCount:
 SELECT count(*) - (
     SELECT count(*)
     FROM sync_pending P
-    WHERE P.reason IN ('unreadable', 'failed')
+    WHERE P.reason IN ('unreadable', 'failed', 'removal', 'removal-asked')
     AND EXISTS (
         SELECT 1 FROM sync_records R WHERE R.record_key = P.record_key AND R.change_id IS NOT NULL AND R.held_back = 0
     )
@@ -193,6 +199,12 @@ FROM sync_records
 WHERE record_group IS :recordGroup
 ORDER BY record_key;
 
+-- The same record with its edits dated anew, a change to push.
+setPayload:
+UPDATE sync_records
+SET payload = :payload, change_id = :changeId
+WHERE record_key = :recordKey;
+
 holdBack:
 UPDATE sync_records
 SET held_back = 1
@@ -204,9 +216,15 @@ SELECT record_key, kind, deleted, payload
 FROM sync_records
 WHERE change_id IS NOT NULL AND held_back = 0;
 
+-- Every change the server doesn't have, those held back too, with its copy of each record.
+unsentChanges:
+SELECT kind, deleted, payload, base_payload
+FROM sync_records
+WHERE change_id IS NOT NULL;
+
 -- The records held back, for letting go of those whose part this device syncs again.
 heldBack:
-SELECT record_key, kind, deleted, payload, change_id, base_payload, local_ref
+SELECT record_key, kind, deleted, payload, synced, change_id, base_payload, local_ref
 FROM sync_records
 WHERE held_back = 1;
 
@@ -248,6 +266,19 @@ SELECT record_key, payload
 FROM sync_records
 WHERE record_group IS :recordGroup AND kind = :kind AND deleted = 0
 ORDER BY record_key;
+
+-- The live records in :recordGroup changed here since the server last had them, with its copy.
+unsentInGroup:
+SELECT kind, payload, base_payload
+FROM sync_records
+WHERE record_group IS :recordGroup AND deleted = 0 AND change_id IS NOT NULL;
+
+-- The moves of titles to another profile that hold the row they were read from, as a local ref, and sync.
+movesMadeHere:
+SELECT record_key, payload
+FROM sync_records
+WHERE kind = 'entry.replacement' AND deleted = 0 AND held_back = 0 AND local_ref LIKE '["move"%'
+ORDER BY rowid;
 
 -- Records stored before groups were kept here, a batch at a time for their groups to be filled in.
 ungrouped:

@@ -72,6 +72,7 @@ private fun UpstreamFailure.toPlaybackError(details: String?): VideoPlayerError 
     } else {
         ErrorCode.ConnectionFailed.error(details, cause)
     }
+    is UpstreamFailure.Extension -> ErrorCode.IoUnspecified.error(details, cause)
     is UpstreamFailure.Local -> when (cause) {
         is FileNotFoundException -> ErrorCode.FileNotFound
         is SecurityException -> ErrorCode.NoPermission

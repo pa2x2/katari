@@ -18,6 +18,7 @@ import app.katari.android.launch.launchOrToast
 import app.katari.android.launch.notificationSettingsIntent
 import app.katari.android.permission.rememberPermissionPrompt
 import dev.zacsweers.metro.Inject
+import eu.kanade.presentation.more.settings.screen.general.UnrestrictedBackground
 import eu.kanade.tachiyomi.util.system.powerManager
 import tachiyomi.i18n.*
 
@@ -81,20 +82,22 @@ class AndroidOnboardingPermissions : OnboardingPermissions {
                     ),
                 )
             }
-            add(
-                PermissionRequest(
-                    title = MR.strings.onboarding_permission_ignore_battery_opts,
-                    description = MR.strings.onboarding_permission_ignore_battery_opts_description,
-                    granted = batteryGranted,
-                    request = {
-                        @SuppressLint("BatteryLife")
-                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                            data = "package:${context.packageName}".toUri()
-                        }
-                        batteryPermissionRequester.launchOrToast(context, intent)
-                    },
-                ),
-            )
+            if (UnrestrictedBackground.isOffered(context)) {
+                add(
+                    PermissionRequest(
+                        title = MR.strings.onboarding_permission_ignore_battery_opts,
+                        description = MR.strings.onboarding_permission_ignore_battery_opts_description,
+                        granted = batteryGranted,
+                        request = {
+                            @SuppressLint("BatteryLife")
+                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = "package:${context.packageName}".toUri()
+                            }
+                            batteryPermissionRequester.launchOrToast(context, intent)
+                        },
+                    ),
+                )
+            }
         }
     }
 }

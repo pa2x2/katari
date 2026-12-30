@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
@@ -31,7 +33,7 @@ import kotlinx.coroutines.launch
 class PortalNetworkConnectivity(scope: CoroutineScope) : NetworkConnectivity {
     override val tellsWifiApart = false
 
-    private val state = callbackFlow {
+    private val reads = callbackFlow {
         val monitor = PortalGdbus.monitor()
         send(read())
         if (monitor != null) {
@@ -42,14 +44,16 @@ class PortalNetworkConnectivity(scope: CoroutineScope) : NetworkConnectivity {
         awaitClose { monitor?.stop() }
     }
         .flowOn(Dispatchers.IO)
-        .distinctUntilChanged()
         // Started for the first collector and stopped after the last, so a new one never gets a stale state.
         .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
 
-    override fun state(): Flow<NetworkState> = state
+    override fun state(): Flow<NetworkState> = reads.distinctUntilChanged()
+
+    // The portal signals every change of the system's routes, and doesn't say which network carries them
+    override fun switches(): Flow<Unit> = reads.drop(1).map { }
 
     // What a collector last got, or else a read of its own, which waits for the portal's answer
-    override fun current(): NetworkState = state.replayCache.firstOrNull() ?: read()
+    override fun current(): NetworkState = reads.replayCache.firstOrNull() ?: read()
 
     private fun read(): NetworkState {
         PortalGdbus.call("$INTERFACE.GetStatus", timeoutSeconds = READ_TIMEOUT_SECONDS)?.let { status ->

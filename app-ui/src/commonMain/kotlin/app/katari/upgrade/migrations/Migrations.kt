@@ -32,4 +32,7 @@ val migrations: List<Migration>
         MpvShaderCacheMigration(),
         MergeRepairMigration(),
         SyncMenuChoicesMigration(),
+        SwitchedProfilesMigration(),
+        MergedCategoriesMigration(),
+        ProfileMovesMigration(),
     )

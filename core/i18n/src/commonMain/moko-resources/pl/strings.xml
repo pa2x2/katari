@@ -165,7 +165,6 @@
     <string name="double_tap_anim_speed_normal">Normalna</string>
     <string name="double_tap_anim_speed_fast">Szybka</string>
     <string name="label_migration">Migracja</string>
-    <string name="copied_to_clipboard">Skopiowano do schowka: \n %1$s</string>
     <string name="action_copy">Kopiuj</string>
     <string name="label_extension_info">Szczegóły rozszerzenia</string>
     <string name="action_update">Aktualizuj</string>

@@ -55,6 +55,7 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
             },
         ) { contentPadding ->
             val items = if (host != null) {
+                SourcePreferenceFailureMessages(sourceId, host)
                 val revision by host.revision.collectAsState()
                 remember(host, revision) { sourcePreferenceItems(host.sections()) }
             } else {

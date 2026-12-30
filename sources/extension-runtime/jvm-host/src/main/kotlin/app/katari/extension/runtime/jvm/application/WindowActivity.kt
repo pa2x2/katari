@@ -11,8 +11,10 @@ import android.app.ActivityThread
  * none in the foreground.
  */
 class WindowActivity(private val application: ExtensionApplication) {
-    // On the main looper's thread
-    private var activity: Activity? = null
+    /** Null while no window is open. Set on the main looper's thread. */
+    @Volatile
+    var activity: Activity? = null
+        private set
 
     fun onWindowOpened() {
         MainLooperThread.execute {

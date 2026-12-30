@@ -41,6 +41,8 @@ data class SyncConnectionState(
      */
     val leftDevice: DeviceId?,
     val leftServer: HttpUrl?,
+    /** The machine [device] was registered on ([app.katari.core.common.platform.ThisDevice.machineId]), if known. */
+    val machine: String?,
 ) {
     /** Whether the device belongs to an account, signed in and registered, whether or not it syncs. */
     val isLinked: Boolean get() = device != null && server != null
@@ -66,6 +68,7 @@ data class SyncConnectionState(
             messagesHandled = row.messages_handled,
             leftDevice = row.left_device_id?.let(::DeviceId),
             leftServer = row.left_server_url?.toHttpUrlOrNull(),
+            machine = row.machine_id,
         )
     }
 }

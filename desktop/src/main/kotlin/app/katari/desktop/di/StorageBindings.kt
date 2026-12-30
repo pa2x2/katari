@@ -69,7 +69,9 @@ interface StorageBindings {
             storageFiles: StorageFileResolver,
             mediaScanner: MediaScanner,
             storagePreferences: StoragePreferences,
+            folderProvider: DesktopStorageFolderProvider,
             @AppCoroutineScope scope: CoroutineScope,
-        ): StorageManager = StorageManager(storageFiles, mediaScanner, storagePreferences, scope)
+        ): StorageManager =
+            StorageManager(storageFiles, mediaScanner, storagePreferences, folderProvider.ownFolder, scope)
     }
 }

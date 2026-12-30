@@ -2,21 +2,11 @@
  * The 1200×630 picture chat apps and social sites show for a link to the site: the tagline beside the home page's
  * shots, with Pon greeting beside the name, drawn by satori from plain element objects and rasterized by resvg.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { Resvg } from "@resvg/resvg-js";
-import satori from "satori";
-import display from "@fontsource/murecho/files/murecho-latin-800-normal.woff?inline";
+import { existsSync } from "node:fs";
 import { offeredPlatforms } from "../download/desktop-release.ts";
 import pon from "../../../assets/mascot/head/hello.svg?raw";
 import logo from "../site/katari.svg?raw";
-
-/**
- * A capture as a data URL. Read from disk rather than imported: importing a capture marks its full-size original as
- * used, and the build would then ship it beside the resized copies the pages show. The build runs from the site's root.
- */
-const capturePath = (name: string) => resolve("src/captures", name);
-const capture = (name: string) => `data:image/png;base64,${readFileSync(capturePath(name)).toString("base64")}`;
+import { capture, capturePath, drawPng, element } from "./drawing.ts";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -25,17 +15,7 @@ const FIELD = "#18253f";
 const INK = "#f4f1e8";
 const INK_WIDTH = 4;
 
-interface Element {
-  type: string;
-  props: Record<string, unknown> & { style?: Record<string, unknown> };
-}
-
 const svgSource = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-
-const element = (type: string, style: Record<string, unknown>, children?: unknown, extra: object = {}): Element => ({
-  type,
-  props: { style, children, ...extra },
-});
 
 const phone = (src: string, width: number, style: Record<string, unknown>) =>
   element(
@@ -96,7 +76,6 @@ export async function renderPreviewCard(): Promise<Uint8Array<ArrayBuffer>> {
       height: HEIGHT,
       background: FIELD,
       color: INK,
-      fontFamily: "Murecho",
       position: "relative",
       overflow: "hidden",
     },
@@ -115,10 +94,5 @@ export async function renderPreviewCard(): Promise<Uint8Array<ArrayBuffer>> {
       ...shots(),
     ],
   );
-  const svg = await satori(card as unknown as Parameters<typeof satori>[0], {
-    width: WIDTH,
-    height: HEIGHT,
-    fonts: [{ name: "Murecho", data: Buffer.from(display.split(",")[1]!, "base64"), weight: 800, style: "normal" }],
-  });
-  return new Uint8Array(new Resvg(svg).render().asPng());
+  return drawPng(card, { width: WIDTH, height: HEIGHT });
 }

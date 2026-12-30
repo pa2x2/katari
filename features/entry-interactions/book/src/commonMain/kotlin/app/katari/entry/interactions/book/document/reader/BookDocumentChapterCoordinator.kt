@@ -54,6 +54,7 @@ internal class BookDocumentChapterCoordinator(
     private val onSessionActivated: (OpenedBookReaderSession) -> Unit,
 ) : AutoCloseable {
     private val chapterLoadJobs = mutableMapOf<Long, Job>()
+    private val chapterAhead = sessionFactory.chapterAhead(scope)
     private val completionTracker = BookDocumentCompletionTracker<Long>()
     private val chapterSelectionRequests = mutableSetOf<Long>()
     private var persistLocationJob: Job? = null
@@ -381,6 +382,7 @@ internal class BookDocumentChapterCoordinator(
             delay(LOCATION_PERSIST_DEBOUNCE_MILLIS)
             session.saveLocation(locator)
         }
+        state.window.next?.let { next -> chapterAhead.bring(next) { sessionFactory.ownerOf(next) } }
         prepareNextChapterIfNeeded(publicationProgression.toDouble())
     }
 

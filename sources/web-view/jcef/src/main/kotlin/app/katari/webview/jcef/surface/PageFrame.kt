@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
-import com.jetbrains.cef.SharedMemoryCache
 import org.cef.browser.CefBrowser
 import org.cef.callback.CefDragData
 import org.cef.handler.CefNativeRenderHandler
@@ -14,7 +13,6 @@ import org.cef.misc.CefRange
 import java.awt.Cursor
 import java.awt.Point
 import java.awt.Rectangle
-import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.swing.SwingUtilities
 import kotlin.math.ceil
@@ -26,12 +24,15 @@ import kotlin.math.ceil
  * [popupBounds]. What it tells of the page's text caret goes to [caret], which a browser nobody types into has none of.
  * Chromium calls in on threads of its own; what the surface reads is Compose state, set on the main thread.
  */
-internal class PageFrame(private val caret: PageCaret? = null) :
+internal class PageFrame(
+    private val caret: PageCaret? = null,
+    initialSize: ViewSize = ViewSize(width = 1, height = 1, scale = 1.0),
+) :
     CefRenderHandlerAdapter(),
     CefNativeRenderHandler {
     private val view = FramePixels()
     private val popup = FramePixels()
-    private val sharedMemory = SharedMemoryCache()
+    private val memory = PaintMemory()
 
     /** The page as Chromium last painted it, at its size in device pixels; null before the first paint. */
     var viewImage by mutableStateOf<ImageBitmap?>(null)
@@ -50,8 +51,7 @@ internal class PageFrame(private val caret: PageCaret? = null) :
         private set
 
     @Volatile
-    var size = ViewSize(width = 1, height = 1, scale = 1.0)
-        private set
+    var size = initialSize
 
     private val paintPending = AtomicBoolean()
 
@@ -60,24 +60,18 @@ internal class PageFrame(private val caret: PageCaret? = null) :
 
     /** Takes the surface's [widthPx] by [heightPx] at [scale] pixels per CSS pixel; what changed, if anything. */
     fun resize(widthPx: Int, heightPx: Int, scale: Double): ViewChange? {
-        // Rounded up, so the page covers the surface; the pixel it may overhang is clipped
-        val next = ViewSize(
-            width = ceil(widthPx / scale).toInt().coerceAtLeast(1),
-            height = ceil(heightPx / scale).toInt().coerceAtLeast(1),
-            scale = scale,
-        )
         val previous = size
+        val next = ViewSize.covering(widthPx, heightPx, scale)
         if (next == previous) return null
         size = next
         return if (next.scale != previous.scale) ViewChange.SCALE else ViewChange.SIZE
     }
 
-    override fun getViewRect(browser: CefBrowser): Rectangle = Rectangle(0, 0, size.width, size.height)
+    override fun getViewRect(browser: CefBrowser): Rectangle = size.bounds
 
     // The page is all the screen Chromium knows of, so it places its popups within the page, where they are drawn
     override fun getScreenInfo(browser: CefBrowser, screenInfo: CefScreenInfo): Boolean {
-        val bounds = getViewRect(browser)
-        screenInfo.Set(size.scale, COLOR_DEPTH, COLOR_DEPTH_PER_COMPONENT, false, bounds, bounds)
+        size.describe(screenInfo)
         return true
     }
 
@@ -100,7 +94,6 @@ internal class PageFrame(private val caret: PageCaret? = null) :
         onMainThread { popupBounds = bounds }
     }
 
-    // Chromium's server paints into memory it shares with the app, under a lock the app takes too, and names the memory
     override fun onPaintWithSharedMem(
         browser: CefBrowser,
         popup: Boolean,
@@ -110,18 +103,9 @@ internal class PageFrame(private val caret: PageCaret? = null) :
         width: Int,
         height: Int,
     ) {
-        val memory = sharedMemory.get(sharedMemName, sharedMemHandle).apply {
-            setWidth(width)
-            setHeight(height)
-            setDirtyRectsCount(dirtyRectsCount)
-        }
-        memory.lock()
-        try {
-            val dirty = memory.wrapRects().order(ByteOrder.nativeOrder()).asIntBuffer()
-            val dirtyRects = Array(dirtyRectsCount) { Rectangle(dirty.get(), dirty.get(), dirty.get(), dirty.get()) }
-            (if (popup) this.popup else view).write(memory.wrapRaster(), width, height, dirtyRects)
-        } finally {
-            memory.unlock()
+        val painted = if (popup) this.popup else view
+        memory.read(sharedMemName, sharedMemHandle, width, height, dirtyRectsCount) { pixels, dirty ->
+            painted.write(pixels, width, height, dirty)
         }
         // Chromium may paint again before the main thread takes the last paint; it then takes both at once
         if (paintPending.compareAndSet(false, true)) {
@@ -143,7 +127,6 @@ internal class PageFrame(private val caret: PageCaret? = null) :
         popup.releaseImage()
     }
 
-    // The shared memory is closed as JCEF lets go of it
     override fun disposeNativeResources() = Unit
 
     override fun onCursorChange(browser: CefBrowser, cursorType: Int): Boolean {
@@ -164,14 +147,30 @@ internal class PageFrame(private val caret: PageCaret? = null) :
     override fun startDragging(browser: CefBrowser, dragData: CefDragData, mask: Int, x: Int, y: Int): Boolean = false
 
     private fun onMainThread(block: () -> Unit) = SwingUtilities.invokeLater(block)
-
-    private companion object {
-        const val COLOR_DEPTH = 32
-        const val COLOR_DEPTH_PER_COMPONENT = 8
-    }
 }
 
 /** The page's size in CSS pixels, and the device pixels per CSS pixel it is painted at. */
-internal data class ViewSize(val width: Int, val height: Int, val scale: Double)
+internal data class ViewSize(val width: Int, val height: Int, val scale: Double) {
+    val bounds: Rectangle
+        get() = Rectangle(0, 0, width, height)
+
+    /** Sets [screenInfo] to a screen that holds the page and nothing else. */
+    fun describe(screenInfo: CefScreenInfo) {
+        screenInfo.Set(scale, COLOR_DEPTH, COLOR_DEPTH_PER_COMPONENT, false, bounds, bounds)
+    }
+
+    companion object {
+        private const val COLOR_DEPTH = 32
+        private const val COLOR_DEPTH_PER_COMPONENT = 8
+
+        /** A page as large as a surface of [widthPx] by [heightPx]. */
+        fun covering(widthPx: Int, heightPx: Int, scale: Double) = ViewSize(
+            // Rounded up, so the page covers the surface; the pixel it may overhang is clipped
+            width = ceil(widthPx / scale).toInt().coerceAtLeast(1),
+            height = ceil(heightPx / scale).toInt().coerceAtLeast(1),
+            scale = scale,
+        )
+    }
+}
 
 internal enum class ViewChange { SIZE, SCALE }

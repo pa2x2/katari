@@ -61,9 +61,9 @@ fun SegmentedRing(
 /** A wave along the piece under way: its length in pixels, and how far it has travelled, in wavelengths. */
 private class RingWave(val length: Float, val phase: Float)
 
-/** Fills the inside of a [SegmentedRing] of the same size, up to its pieces' inner edge. */
-internal fun DrawScope.drawSegmentedRingInside(color: Color) {
-    drawCircle(color = color, radius = size.minDimension * (RING_RADIUS - RING_WIDTH / 2))
+/** A disc as wide as a [SegmentedRing] of the same size. */
+internal fun DrawScope.drawSegmentedRingDisc(color: Color) {
+    drawCircle(color = color, radius = size.minDimension * (RING_RADIUS + RING_WIDTH / 2))
 }
 
 /** How far the wave has travelled along the piece under way, in wavelengths, from 0 to 1 and over again. */

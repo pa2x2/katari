@@ -41,7 +41,7 @@ class LocalTitleUploads(
     suspend fun put(file: FileReference, source: UploadSource): Boolean {
         if (!rule.allowsLocalTitlesNow()) return false
         return try {
-            val client = server.client() ?: return false
+            val client = server.client()?.takeIf { it.takes(FileCategory.LOCAL_TITLE) } ?: return false
             client.claimFiles(listOf(file)).missing.isEmpty() || client.uploadFile(file, source) == UploadResult.STORED
         } catch (e: SyncFailure) {
             logcat(LogPriority.INFO, e) { "The cover of a local title waits for the server" }
@@ -51,13 +51,16 @@ class LocalTitleUploads(
 
     /**
      * Sends the files of [title] the server lacks, calling [onSent] as records of them are ready to push. Those it
-     * doesn't take are left, and told in [progress]. Returns false when it stopped before it tried each of them, the
-     * network being no longer one to send files on.
+     * doesn't take are left, and told in [progress]. Returns the files it tried, or null when it stopped before it
+     * tried each of them, the network being no longer one to send files on. A large title's files get their records a
+     * batch at a time, so more can be waiting by the time these are sent.
      */
-    suspend fun send(title: LocalTitleId, onSent: () -> Unit): Boolean {
+    suspend fun send(title: LocalTitleId, onSent: () -> Unit): Set<UnsentFile>? {
         // Tried again as with a server that can't be reached: a token that can't be read now can be a moment later
         val client = server.client() ?: throw SyncFailure.Unreachable(IOException("No token to call the server with"))
-        val unsent = handler.awaitList { sync_local_sourceQueries.unsent(title.type, title.folder) }
+        // Tried again as well: whoever runs the server may update it any time
+        if (!client.takes(FileCategory.LOCAL_TITLE)) throw SyncFailure.Unreachable(IOException("The server is too old"))
+        val unsent = unsent(title)
         val here = title.entryType?.let { folders.value.readFolder(it, title.folder) }?.files.orEmpty()
             .associateBy { it.path }
         val withoutRoom = ArrayList<UnsentFile>()
@@ -71,7 +74,7 @@ class LocalTitleUploads(
             onSent()
         }
         lacking.forEach { file ->
-            if (!rule.allowsLocalTitlesNow()) return false
+            if (!rule.allowsLocalTitlesNow()) return null
             val source = here[file.path] ?: return@forEach
             if (file.size > room) {
                 withoutRoom += file
@@ -100,8 +103,12 @@ class LocalTitleUploads(
             bytes = (withoutRoom + tooLarge).sumOf { it.size },
         )
         progress.hold(title, held.takeIf { it.bytes > 0 })
-        return true
+        return unsent.toSet()
     }
+
+    /** The files of [title] here that no device has finished sending. */
+    suspend fun unsent(title: LocalTitleId): List<UnsentFile> =
+        handler.awaitList { sync_local_sourceQueries.unsent(title.type, title.folder) }
 
     /** The titles left with a file the server had no room for and has now. Asks once, however many titles wait. */
     suspend fun fittingNow(): Set<LocalTitleId> {

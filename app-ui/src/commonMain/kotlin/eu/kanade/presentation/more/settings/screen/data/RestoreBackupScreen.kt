@@ -43,10 +43,17 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.core.Profile
+import app.katari.profiles.core.ProfileIdentity
 import app.katari.profiles.core.ProfileManager
+import app.katari.profiles.core.matchProfiles
 import app.katari.profiles.core.unusedName
 import app.katari.profiles.ui.components.ProfileCheckRow
+import app.katari.sync.client.part.ChoiceSet
+import app.katari.sync.client.part.ProfileSync
+import app.katari.sync.client.part.ProfileSyncStates
+import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.status.SyncStatus
+import app.katari.sync.ui.choice.keptToThisDevice
 import app.katari.sync.ui.status.SyncStatusState
 import app.katari.ui.di.AppUiScope
 import app.katari.ui.di.LocalAppUiGraph
@@ -69,8 +76,11 @@ import eu.kanade.tachiyomi.data.backup.storage.BackupDocument
 import eu.kanade.tachiyomi.data.backup.storage.BackupReadProgress
 import eu.kanade.tachiyomi.extension.missing.CantInstall
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
@@ -225,22 +235,34 @@ class RestoreBackupScreen(
                 if (state.canRestore && !state.options.rollBackAccount) {
                     item {
                         BackupSection(
-                            rows = RestoreOptions.options.map { option ->
-                                @Composable {
-                                    CheckRow(
-                                        title = stringResource(option.label),
-                                        subtitle = stringResource(option.effect)
-                                            .takeIf { !option.replaces || state.replacesSettings },
-                                        subtitleTone = if (option.replaces) {
-                                            ContentTone.Warning
-                                        } else {
-                                            ContentTone.Inherit
-                                        },
-                                        checked = option.getter(state.options),
-                                        onCheckedChange = {
-                                            model.toggle(option.setter, it)
-                                        },
-                                    )
+                            rows = buildList<@Composable () -> Unit> {
+                                RestoreOptions.options.forEach { option ->
+                                    add {
+                                        CheckRow(
+                                            title = stringResource(option.label),
+                                            subtitle = stringResource(option.effect)
+                                                .takeIf { !option.replaces || state.replacesSettings },
+                                            subtitleTone = if (option.replaces) {
+                                                ContentTone.Warning
+                                            } else {
+                                                ContentTone.Inherit
+                                            },
+                                            checked = option.getter(state.options),
+                                            onCheckedChange = {
+                                                model.toggle(option.setter, it)
+                                            },
+                                        )
+                                    }
+                                }
+                                if (state.syncLinked) {
+                                    add {
+                                        CheckRow(
+                                            title = stringResource(MR.strings.restore_bring_back_removed),
+                                            subtitle = stringResource(MR.strings.restore_bring_back_removed_text),
+                                            checked = state.options.bringBackRemoved,
+                                            onCheckedChange = model::setBringBackRemoved,
+                                        )
+                                    }
                                 }
                             },
                         )
@@ -280,8 +302,11 @@ class RestoreBackupScreen(
         }
 
         if (confirmRollBack) {
+            val choices by model.choices.collectAsState()
+            val profilesNotSynced by model.profilesNotSynced.collectAsState()
             RollBackConfirmDialog(
                 createdAt = state.createdAt,
+                keptHere = keptToThisDevice(choices, profilesNotSynced),
                 onConfirm = {
                     confirmRollBack = false
                     restore()
@@ -385,6 +410,8 @@ internal class RestoreBackupViewModel(
     private val profileManager: ProfileManager,
     private val onboardingPreferences: OnboardingPreferences,
     syncStatus: SyncStatusState,
+    syncPreferences: SyncPreferences,
+    profileStates: ProfileSyncStates,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -398,6 +425,13 @@ internal class RestoreBackupViewModel(
         field = MutableStateFlow<RestoreBackupViewModel.State>(State())
 
     val deviceProfiles: StateFlow<List<Profile>> = profileManager.profiles
+
+    val choices: StateFlow<ChoiceSet> =
+        syncPreferences.choicesChanges().stateIn(viewModelScope, SharingStarted.Eagerly, syncPreferences.choices())
+
+    val profilesNotSynced: StateFlow<List<String>> = profileStates.profiles()
+        .map { profiles -> profiles.filterNot { it.state.syncs }.map(ProfileSync::name) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
         viewModelScope.launchIO {
@@ -424,6 +458,10 @@ internal class RestoreBackupViewModel(
                 selectedProfileUuids = it.profiles.mapTo(mutableSetOf(), RestoreProfile::uuid),
             )
         }
+    }
+
+    fun setBringBackRemoved(bringBack: Boolean) {
+        state.update { it.copy(options = it.options.copy(bringBackRemoved = bringBack)) }
     }
 
     fun toggle(setter: (RestoreOptions, Boolean) -> RestoreOptions, enabled: Boolean) {
@@ -530,8 +568,12 @@ internal class RestoreBackupViewModel(
         }
 
         val deviceProfilesByUuid = profileManager.profiles.value.associateBy { it.uuid }
+        val profilesHere = matchProfiles(
+            results.profiles.map { ProfileIdentity(it.uuid, it.name) },
+            deviceProfilesByUuid.values.map { ProfileIdentity(it.uuid, it.name) },
+        )
         val profiles = results.profiles.map { backupProfile ->
-            val deviceProfile = deviceProfilesByUuid[backupProfile.uuid]
+            val deviceProfile = profilesHere[backupProfile.uuid]?.let(deviceProfilesByUuid::getValue)
             RestoreProfile(
                 uuid = backupProfile.uuid,
                 name = backupProfile.name,

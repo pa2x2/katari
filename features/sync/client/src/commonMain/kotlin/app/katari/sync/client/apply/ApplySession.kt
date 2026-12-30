@@ -4,13 +4,19 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.arrival.ArrivalNotes
+import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.kind.SyncKinds
 import app.katari.sync.client.kind.activity.ActivitySessionKind
+import app.katari.sync.client.kind.category.CategoryKind
+import app.katari.sync.client.kind.category.returnTitles
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.profile.ProfileKind
+import app.katari.sync.client.kind.profile.accountProfile
 import app.katari.sync.client.kind.question.QuestionDetection
+import app.katari.sync.client.kind.question.QuestionKind
+import app.katari.sync.client.kind.question.deletionInQuestion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.kind.replacement.carry.ReplacedEntryEdits
 import app.katari.sync.client.merge.RecordState
@@ -22,6 +28,7 @@ import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhere
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordFiles
 import app.katari.sync.client.record.RecordGroups
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.record.newChangeId
@@ -32,9 +39,11 @@ import app.katari.sync.data.Sync_pending
 import app.katari.sync.protocol.clock.HybridLogicalClock
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.library.ProfilePayload
 import app.katari.sync.records.localtitle.LocalTitleId
 import app.katari.sync.records.payload.Tombstone
 import app.katari.sync.records.payload.newestEdit
@@ -68,7 +77,7 @@ import tachiyomi.domain.source.identity.SourceIdScheme
 internal class ApplySession(
     override val database: Database,
     override val settings: SettingWrites,
-    override val profileDeletion: LocalProfileDeletion,
+    private val profileDeletion: LocalProfileDeletion,
     override val migrationRules: MigrationCarryRules,
     override val activeProfileId: Long,
     private val parts: OffParts,
@@ -83,11 +92,18 @@ internal class ApplySession(
     override val isArriving get() = arrivals != null
     private val resolving = HashSet<String>()
     private val questions = QuestionDetection(this)
+    override val replacedEntries = ReplacedEntryEdits(this, parts)
     private val movedEdits = MovedRecordEdits(this, parts)
     private val afterRecords = LinkedHashMap<String, AfterRecords>()
     private val readHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val markedHere = LinkedHashMap<Long, LinkedHashSet<Long>>()
     private val localTitles = HashMap<Long, LocalTitleId?>()
+
+    /** The profiles deleted here, each with what deletes its files and settings once the transaction has committed. */
+    val deletedProfiles = LinkedHashMap<Long, suspend () -> Unit>()
+
+    /** The records whose removal of something here goes ahead. */
+    private val removing = HashSet<String>()
 
     /** The newest edit taken in, which this device's later edits must be stamped after. */
     var newestSeen: HybridTimestamp? = null
@@ -100,6 +116,29 @@ internal class ApplySession(
         if (kind == null || !kind.reads(envelope.kindVersion)) return hold(record, HoldReason.UNREADABLE)
         receive(kind, record)
     }
+
+    /** Takes in [record], held because it removes something here ([HoldReason.REMOVAL]), which now goes. */
+    suspend fun receiveRemoval(record: SequencedRecord) {
+        removing += record.record.key
+        receive(record)
+    }
+
+    /**
+     * Keeps what [record], held as [receiveRemoval]'s is, would remove here, and brings it back on every device: this
+     * device's copy counts as edited now, after the removal, which is then merged under it.
+     */
+    suspend fun keepRemoved(record: SequencedRecord) {
+        val envelope = record.record
+        val kind = SyncKinds.named(envelope.kind) ?: return
+        val stored = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
+            ?.takeUnless { it.deleted } ?: return
+        kind.newestEdit(RecordState.of(envelope.deleted, envelope.payload))?.let(::see)
+        keep(kind, envelope.key, stored.payload)
+        receive(record)
+    }
+
+    private suspend fun <P : Any> keep(kind: SyncedKind<P>, key: String, payload: ByteArray) =
+        change(kind, key, kind.kept(kind.decode(payload), newEdit()))
 
     /**
      * Applies again what waits for a reason that may have passed: an update, the clock, a reference, a profile. A
@@ -134,10 +173,9 @@ internal class ApplySession(
             val incoming = RecordState.of(envelope.deleted, envelope.payload)
             // Decoded once for every check and write below, which a first sync does for each of a library's records
             val received = (incoming as? RecordState.Live)?.let { kind.decode(it.bytes) }
-            val off = if (received != null) {
-                parts.isOff(kind, received)
-            } else {
-                parts.isOff(kind, envelope.deleted, envelope.payload)
+            val off = when (incoming) {
+                is RecordState.Live -> parts.isOff(kind, checkNotNull(received))
+                is RecordState.Deleted -> parts.isOff(kind, envelope.key, incoming)
             }
             if (off) return hold(record, HoldReason.TURNED_OFF)
             val edited = if (received != null) newestEdit(kind.serializer, received) else kind.newestEdit(incoming)
@@ -149,13 +187,16 @@ internal class ApplySession(
 
             val earlier = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
             val earlierState = earlier?.let { RecordState.of(it.deleted, it.payload) }
-            movedEdits.waitsFor(kind, earlierState, incoming)?.let { replacement ->
+            movedEdits.waitsFor(kind, envelope.key, earlierState, incoming)?.let { replacement ->
                 return hold(record, HoldReason.PARENT, waitsFor = replacement)
             }
             questions.detect(kind, envelope.key, earlier, incoming)
             val stored = database.sync_recordsQueries.getByKey(envelope.key).awaitAsOneOrNull()
             val local = stored?.let { RecordState.of(it.deleted, it.payload) }
             val merged = movedEdits.settled(kind, local, incoming, local?.let { kind.merge(it, incoming) } ?: incoming)
+            if (stored?.local_ref != null && envelope.key !in removing && removes(kind, received, local, merged)) {
+                return hold(record, HoldReason.REMOVAL)
+            }
             // A record new here is the incoming copy itself
             val holdsLocalEdits = merged !== incoming && !kind.sameRecord(merged, incoming)
             val payload = if (holdsLocalEdits) merged.bytes else envelope.payload
@@ -191,7 +232,8 @@ internal class ApplySession(
             }
             settle(kind, envelope.key, outcome, stored?.local_ref, record)
             if (outcome is ApplyOutcome.Applied && mergedPayload != null) {
-                ReplacedEntryEdits(this).carry(kind, envelope.key, mergedPayload)
+                val before = (local as? RecordState.Live)?.let { kind.decode(it.bytes) }
+                replacedEntries.carry(kind, envelope.key, mergedPayload, before)
             }
             movedEdits.carry(kind, local, incoming, merged)
         } catch (e: Exception) {
@@ -199,8 +241,29 @@ internal class ApplySession(
         }
     }
 
+    /**
+     * Whether [merged], with [received] merged into [local], takes away something here: a title out of the library or
+     * out of a merge, or a whole profile.
+     */
+    private suspend fun <P : Any> removes(
+        kind: SyncedKind<P>,
+        received: P?,
+        local: RecordState?,
+        merged: RecordState,
+    ): Boolean = when {
+        local !is RecordState.Live -> false
+        // One changed here since is asked about by its question, and stays meanwhile
+        kind === ProfileKind ->
+            merged is RecordState.Deleted &&
+                !database.deletionInQuestion(ProfileKind.decode(local.bytes).uuid)
+        merged !is RecordState.Live || received == null -> false
+        else ->
+            kind.isRemoved(received) && kind.isRemoved(kind.decode(merged.bytes)) &&
+                !kind.isRemoved(kind.decode(local.bytes))
+    }
+
     private suspend fun <P : Any> carry(kind: SyncedKind<P>, key: String, state: RecordState.Live) {
-        ReplacedEntryEdits(this).carry(kind, key, kind.decode(state.bytes))
+        replacedEntries.carry(kind, key, kind.decode(state.bytes))
     }
 
     override suspend fun reapply(key: String) {
@@ -214,8 +277,11 @@ internal class ApplySession(
         try {
             val state = RecordState.of(stored.deleted, stored.payload)
             if (parts.isOff(kind, stored.deleted, stored.payload)) {
-                held?.let {
-                    hold(ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), it.record), HoldReason.TURNED_OFF)
+                if (held != null) {
+                    hold(ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record), HoldReason.TURNED_OFF)
+                } else if (stored.local_ref == null) {
+                    // Of a profile back on this device, whose rows of this part are written once the part syncs
+                    hold(storedCopy(key), HoldReason.TURNED_OFF)
                 }
                 return null
             }
@@ -232,6 +298,43 @@ internal class ApplySession(
             throw failure(key, FailedStage.WRITING, e)
         }
     }
+
+    override suspend fun reapplyProfile(uuid: String) {
+        val live = ArrayList<Pair<Int, String>>()
+        forEachRecordOf(uuid) { kind, key, state ->
+            if (state is RecordState.Live) live += SyncKinds.rank(kind.name) to key
+        }
+        live.sortBy { (rank, _) -> rank }
+        live.forEach { (_, key) -> reapply(key) }
+    }
+
+    override suspend fun newestEditIn(uuid: String): HybridTimestamp? {
+        var newest: HybridTimestamp? = null
+        forEachRecordOf(uuid) { kind, _, state ->
+            if (kind === ProfileKind || state !is RecordState.Live) return@forEachRecordOf
+            newest = listOfNotNull(newest, kind.newestEdit(state)).maxOrNull()
+        }
+        return newest
+    }
+
+    override suspend fun insertProfile(payload: ProfilePayload) {
+        database.sync_applyQueries.insertProfile(
+            // The settings of a profile deleted in this transaction go by its ID after it
+            above = deletedProfiles.keys.maxOrNull() ?: 0,
+            uuid = payload.uuid,
+            name = payload.name.value,
+            colorSeed = payload.colorSeed.value,
+            position = payload.position.value,
+            isArchived = payload.archived.value,
+        )
+    }
+
+    override suspend fun deleteProfile(profileId: Long) {
+        database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
+        deletedProfiles[profileId] = profileDeletion.deleteRows(profileId)
+    }
+
+    override suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? = parts.profileOf(kind, payload)
 
     override fun afterRecords(id: String, cause: String, action: suspend () -> Unit) {
         afterRecords.putIfAbsent(id, AfterRecords(cause, action))
@@ -298,7 +401,7 @@ internal class ApplySession(
             is ApplyOutcome.Applied -> {
                 outcome.ref?.let { movedEdits.takeOver(kind, key, it.json) }
                 link(kind, key, outcome.ref?.json)
-                database.sync_pendingQueries.release(key)
+                releaseStored(key)
                 retryWaitingFor(key)
             }
             is ApplyOutcome.Superseded -> {
@@ -314,7 +417,7 @@ internal class ApplySession(
                     recordGroup = RecordGroups.of(kind.name, key, deleted = true, tombstone),
                 )
                 link(kind, key, null)
-                database.sync_pendingQueries.release(key)
+                releaseStored(key)
                 retryWaitingFor(key)
             }
             is ApplyOutcome.WaitsFor -> {
@@ -323,13 +426,20 @@ internal class ApplySession(
             }
             is ApplyOutcome.Held -> {
                 link(kind, key, previousRef)
-                if (outcome.reason == HoldReason.FAILED) {
-                    hold(record ?: storedCopy(key), HoldReason.FAILED)
-                } else {
-                    record?.let { hold(it, outcome.reason) }
-                }
+                hold(record ?: storedCopy(key), outcome.reason)
             }
         }
+    }
+
+    /**
+     * Releases what is held for the record [key] unless it is newer than the copy stored here, which was written
+     * without it: a title the first of its chapters brings, or a setting taken back, still has that one to take in.
+     */
+    private suspend fun releaseStored(key: String) {
+        val held = database.sync_pendingQueries.get(key).awaitAsOneOrNull() ?: return
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+        val sequence = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record).sequence
+        if (stored == null || stored.based_on >= sequence) database.sync_pendingQueries.release(key)
     }
 
     private suspend fun link(kind: SyncedKind<*>, key: String, ref: String?) {
@@ -342,7 +452,7 @@ internal class ApplySession(
     }
 
     /**
-     * The record [key] as this device stores it, for holding aside one that failed when written for another record:
+     * The record [key] as this device stores it, for holding aside one that couldn't be written for another record:
      * as stored, at the server copy it is based on, so trying it again writes it from the store.
      */
     private suspend fun storedCopy(key: String): SequencedRecord {
@@ -372,7 +482,7 @@ internal class ApplySession(
             is RecordState.Live -> writeLive(kind, key, kind.decode(state.bytes))
             is RecordState.Deleted -> {
                 val last = state.tombstone.last.takeIf { it.isNotEmpty() }?.let(kind::decode)
-                if (last != null && ReplacedEntryEdits(this).movedAway(kind, last)) {
+                if (last != null && replacedEntries.movedAway(kind, last)) {
                     ApplyOutcome.Applied(null)
                 } else {
                     kind.applyDeletion(this, key, storedRef?.let(::LocalRef))
@@ -382,10 +492,7 @@ internal class ApplySession(
     }
 
     private suspend fun <P : Any> writeLive(kind: SyncedKind<P>, key: String, payload: P): ApplyOutcome =
-        if (ReplacedEntryEdits(
-                this,
-            ).movedAway(kind, payload)
-        ) {
+        if (replacedEntries.movedAway(kind, payload)) {
             ApplyOutcome.Applied(null)
         } else {
             kind.apply(this, key, payload)
@@ -517,14 +624,14 @@ internal class ApplySession(
         val storedState = stored?.let { RecordState.of(it.deleted, it.payload) }
         val merged = storedState?.let { kind.merge(it, restored) } ?: restored
         val changed = storedState == null || !kind.sameRecord(merged, storedState)
-        if (!changed && kind.sameRecord(merged, restored)) return
         val ref = stored?.local_ref ?: localRef
+        // A profile taken off this device let go of its rows, so even a record the restore doesn't change takes its row
+        val takesRow = ref != null && stored?.local_ref == null
+        if (!changed && !takesRow && kind.sameRecord(merged, restored)) return
         if (changed) {
             // A row is held by one record at most: the record it held before, such as a deleted profile's whose id a
             // new profile took, lets it go
-            if (ref != null && stored?.local_ref == null) {
-                database.sync_recordsQueries.detachLocalRef(kind.name, ref, key)
-            }
+            if (takesRow) database.sync_recordsQueries.detachLocalRef(kind.name, checkNotNull(ref), key)
             database.sync_recordsQueries.storeLocalChange(
                 recordKey = key,
                 kind = kind.name,
@@ -547,22 +654,56 @@ internal class ApplySession(
     /**
      * Brings the records here in line with what this device chose to sync: the changes of parts it stopped syncing
      * are held back from pushing, those of parts it syncs again are let go, and the records that arrived for those
-     * parts while they were off are taken in, merged by edit time like any others.
+     * parts while they were off are taken in, merged by edit time like any others. What the person had in a part and
+     * deleted here while it was off goes on in the account, so it comes back here ([SyncedKind.deletionTakesData]).
      */
     suspend fun followChoices() {
         holdBackOffChanges()
         val records = database.sync_recordsQueries
+        val undone = ArrayList<Undone>()
         records.heldBack().awaitAsList().forEach { held ->
             val kind = SyncKinds.named(held.kind)
-            if (kind == null || !parts.isOff(kind, held.deleted, held.payload)) records.letGo(held.record_key)
+            if (kind != null && parts.isOff(kind, held.deleted, held.payload)) return@forEach
+            records.letGo(held.record_key)
+            if (kind != null && held.synced) {
+                undoDeletion(kind, held.record_key, held.deleted, held.payload)?.let(undone::add)
+            }
         }
-        database.sync_pendingQueries.turnedOff().awaitAsList().forEach { held ->
+        // A title before its chapters, which would bring it back as it was before what is held for it
+        database.sync_pendingQueries.turnedOff().awaitAsList().sortedBy { SyncKinds.rank(it.kind) }.forEach { held ->
             val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record)
             val kind = SyncKinds.named(record.record.kind)
             if (kind != null && parts.isOff(kind, record.record.deleted, record.record.payload)) return@forEach
-            database.sync_pendingQueries.release(held.record_key)
-            receive(record)
+            retry(held)
         }
+        undone.sortedBy { SyncKinds.rank(it.kind.name) }.forEach { reapply(it.key) }
+        val categories = undone.filter { it.kind === CategoryKind }.associate { it.key to it.deletedAt }
+        if (categories.isNotEmpty()) returnTitles(categories)
+    }
+
+    /**
+     * Makes the record [key] what it was before this device deleted it, for a kind whose deletion takes something the
+     * person had; null for any other, and for a deletion that only moved the row to another record.
+     */
+    private suspend fun <P : Any> undoDeletion(
+        kind: SyncedKind<P>,
+        key: String,
+        deleted: Boolean,
+        bytes: ByteArray,
+    ): Undone? {
+        val tombstone = (RecordState.of(deleted, bytes) as? RecordState.Deleted)?.tombstone ?: return null
+        if (!kind.deletionTakesData || tombstone.replacedBy != null || tombstone.last.isEmpty()) return null
+        database.sync_recordsQueries.storeLocalChange(
+            recordKey = key,
+            kind = kind.name,
+            localRef = null,
+            kindVersion = kind.version.toLong(),
+            payload = tombstone.last,
+            deleted = false,
+            changeId = newChangeId(),
+            recordGroup = RecordGroups.of(kind, key, kind.decode(tombstone.last)),
+        )
+        return Undone(kind, key, tombstone.deletedAt)
     }
 
     /** Holds back the changes waiting to be pushed that belong to parts this device doesn't sync. */
@@ -575,37 +716,74 @@ internal class ApplySession(
     }
 
     /**
-     * Removes the account profile [uuid], which this device stopped syncing, from this device as deleting it here
-     * does, but with no deletion to push: the rows go inside this write, whose capture is dropped, and the profile's
-     * records stay, let go of their rows, so [restoreProfile] can write them again.
+     * Removes the profile [uuid], which this device stopped syncing, from this device as deleting it here does, but
+     * with no deletion to push: the rows go inside this write, whose capture is dropped, and the profile's records
+     * stay, let go of their rows, so [takeInProfile] can write them again. One the account doesn't have stays, as it
+     * would be gone for good.
      */
     suspend fun removeProfile(uuid: String) {
         val profileId = database.sync_applyQueries.profileId(uuid).awaitAsOneOrNull() ?: return
+        if (database.accountProfile(uuid) == null) return
         check(profileId != activeProfileId) { "The open profile can't leave this device" }
-        forEachRecordOf(uuid) { key, _ -> database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key) }
-        database.sync_filesQueries.releaseProfile(fontOwnerPrefix = "[$profileId,%", profileId = profileId)
-        profileDeletion.delete(profileId)
+        forEachRecordOf(uuid) { _, key, _ ->
+            database.sync_recordsQueries.setLocalRef(localRef = null, recordKey = key)
+        }
+        deleteProfile(profileId)
     }
 
-    /** Takes in the records of the profile [uuid] the person said comes here ([OffParts.admit]). */
-    fun admitProfile(uuid: String) = parts.admit(uuid)
-
-    /** Writes every record of the profile [uuid] here again, once this device syncs the profile. */
-    suspend fun restoreProfile(uuid: String) {
-        reapply(ProfileKind.key(uuid))
-        forEachRecordOf(uuid) { key, deleted -> if (!deleted) reapply(key) }
+    /** What was changed in the profile [uuid] here that the server doesn't have. */
+    suspend fun unsentOf(uuid: String): UnsentOfProfile {
+        var changes = 0
+        val files = LinkedHashSet<FileReference>()
+        database.sync_recordsQueries.unsentChanges().awaitAsList().forEach { change ->
+            val kind = SyncKinds.named(change.kind) ?: return@forEach
+            if (parts.profileOf(kind, change.deleted, change.payload) != uuid) return@forEach
+            changes++
+            val sent = change.base_payload?.let { RecordFiles.of(change.kind, deleted = false, it) }.orEmpty()
+            files += RecordFiles.of(change.kind, change.deleted, change.payload) - sent.toSet()
+        }
+        return UnsentOfProfile(changes, files)
     }
 
     /**
-     * Calls [action] with every record of the profile [uuid]: those it holds outside its titles, then each of its
+     * Takes in what the account has of the profile [uuid], which this device syncs from now on: one that stayed here
+     * merges with it as any records do, and one that was taken off this device ([removeProfile]) is written again
+     * [whole], from the records it left. One that was deleted on another device meanwhile is asked about, rather than
+     * deleted here by being switched on.
+     */
+    suspend fun takeInProfile(uuid: String, whole: Boolean) {
+        val key = ProfileKind.key(uuid)
+        val isHere = database.sync_applyQueries.profileId(uuid).awaitAsOneOrNull() != null
+        val stored = database.sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
+        parts.admit(uuid)
+        if (isHere) heldDeletion(key)?.let { questions.profileSwitchedOn(uuid, it.deletedAt) }
+        followChoices()
+        if (stored != null && whole) {
+            reapply(key)
+            reapplyProfile(uuid)
+        }
+    }
+
+    /** The deletion of the record [key] that arrived while this device didn't sync its part of the account. */
+    private suspend fun heldDeletion(key: String): Tombstone? {
+        val held = database.sync_pendingQueries.get(key).awaitAsOneOrNull() ?: return null
+        val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record).record
+        return (RecordState.of(record.deleted, record.payload) as? RecordState.Deleted)?.tombstone
+    }
+
+    /**
+     * Calls [action] with every record of the profile [uuid], questions about it aside: those it holds outside its titles, then each of its
      * titles followed by the records in the title's group. Titles' groups hold most of an account's records, so reading
      * only this profile's spares decoding every other profile's chapters and progress.
      */
-    private suspend fun forEachRecordOf(uuid: String, action: suspend (key: String, deleted: Boolean) -> Unit) {
+    private suspend fun forEachRecordOf(
+        uuid: String,
+        action: suspend (kind: SyncedKind<*>, key: String, state: RecordState) -> Unit,
+    ) {
         val records = database.sync_recordsQueries
         suspend fun visit(key: String, kindName: String, deleted: Boolean, payload: ByteArray) {
-            val kind = SyncKinds.named(kindName) ?: return
-            if (parts.profileOf(kind, deleted, payload) == uuid) action(key, deleted)
+            val kind = SyncKinds.named(kindName)?.takeUnless { it is QuestionKind } ?: return
+            if (parts.profileOf(kind, deleted, payload) == uuid) action(kind, key, RecordState.of(deleted, payload))
         }
         var after = ""
         while (true) {
@@ -618,7 +796,7 @@ internal class ApplySession(
             val page = records.kindPageAfter(EntryKind.name, afterRow, PAGE).awaitAsList()
             page.forEach { title ->
                 if (parts.profileOf(EntryKind, title.deleted, title.payload) != uuid) return@forEach
-                action(title.record_key, title.deleted)
+                action(EntryKind, title.record_key, RecordState.of(title.deleted, title.payload))
                 records.inGroup(RecordGroups.entry(title.record_key)).awaitAsList()
                     .filter { it.record_key != title.record_key }
                     .forEach { visit(it.record_key, it.kind, it.deleted, it.payload) }
@@ -628,13 +806,18 @@ internal class ApplySession(
     }
 
     /**
-     * Drops the changes this device made to [area]'s settings while it didn't sync them, for the account's settings,
-     * which the records held for the area bring when [followChoices] takes them in.
+     * Settles, for [area]'s settings this device syncs again, whose win where it changed them meanwhile: [keep]'s. The
+     * account's are those the records held for the area bring when [followChoices] takes them in.
      */
-    suspend fun keepAccountSettings(area: SettingsArea) = keepAccountSettings { it.settingsArea == area }
+    suspend fun keepSettings(keep: SettingsWinner, area: SettingsArea) = keepSettings(keep) { it.settingsArea == area }
 
-    /** [keepAccountSettings] for the preferences [keys], in every profile. */
-    suspend fun keepAccountSettings(keys: Set<String>) = keepAccountSettings { it.key in keys }
+    /** [keepSettings] for the preferences [keys], in every profile. */
+    suspend fun keepSettings(keep: SettingsWinner, keys: Set<String>) = keepSettings(keep) { it.key in keys }
+
+    private suspend fun keepSettings(keep: SettingsWinner, matching: (Setting) -> Boolean) = when (keep) {
+        SettingsWinner.ACCOUNT -> keepAccountSettings(matching)
+        SettingsWinner.DEVICE -> keepDeviceSettings(matching)
+    }
 
     /**
      * Drops the changes held back of the settings [matching] picks that this device syncs now. A setting the account
@@ -654,6 +837,21 @@ internal class ApplySession(
                 database.sync_pendingQueries.get(held.record_key).awaitAsOneOrNull() != null ->
                     records.forget(held.record_key)
             }
+        }
+    }
+
+    /** Counts the changes held back of the settings [matching] picks that this device syncs now as made now. */
+    private suspend fun keepDeviceSettings(matching: (Setting) -> Boolean) {
+        database.sync_recordsQueries.heldBack().awaitAsList().forEach { held ->
+            val kind = SyncKinds.named(held.kind) ?: return@forEach
+            val setting = kind.settingOf(held.deleted, held.payload)
+            if (held.change_id == null || setting == null || !matching(setting)) return@forEach
+            if (parts.isOff(kind, held.deleted, held.payload)) return@forEach
+            database.sync_pendingQueries.get(held.record_key).awaitAsOneOrNull()?.let { pending ->
+                val account = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), pending.record).record
+                kind.newestEdit(RecordState.of(account.deleted, account.payload))?.let(::see)
+            }
+            keep(kind, held.record_key, held.payload)
         }
     }
 
@@ -716,6 +914,12 @@ private fun <P : Any> SyncedKind<P>.newestEdit(state: RecordState): HybridTimest
     is RecordState.Live -> newestEdit(serializer, decode(state.bytes))
     is RecordState.Deleted -> state.tombstone.deletedAt
 }
+
+/** How many [changes] made in a profile the server doesn't have, and the [files] they name that it may lack. */
+internal class UnsentOfProfile(val changes: Int, val files: Set<FileReference>)
+
+/** The record [key] this device deleted at [deletedAt], live again. */
+private class Undone(val kind: SyncedKind<*>, val key: String, val deletedAt: HybridTimestamp)
 
 /** Which setting a record is: its Settings area, and the preference key for an app preference. */
 private class Setting(val settingsArea: SettingsArea, val key: String?)

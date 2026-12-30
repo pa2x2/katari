@@ -170,7 +170,6 @@
     <string name="double_tap_anim_speed_0">لا مؤثرات</string>
     <string name="double_tap_anim_speed_normal">طبيعي</string>
     <string name="double_tap_anim_speed_fast">سريع</string>
-    <string name="copied_to_clipboard">نُسخ إلى الحافظة: \n%1$s</string>
     <string name="source_not_installed">المصدر غير مثبت: %1$s</string>
     <string name="migration_dialog_what_to_include">اختر بيانات لتضمينها</string>
     <string name="action_copy">نسخ</string>

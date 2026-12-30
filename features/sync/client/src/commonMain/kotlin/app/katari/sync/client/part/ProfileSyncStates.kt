@@ -1,18 +1,24 @@
 package app.katari.sync.client.part
 
-import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.kind.profile.ProfileKind
+import app.katari.sync.client.kind.profile.accountProfile
 import app.katari.sync.client.preference.SyncPreferences
-import app.katari.sync.protocol.record.SequencedRecord
-import app.katari.sync.records.library.ProfilePayload
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.data.DatabaseHandler
 
-/** Whether this device syncs a profile, or waits for the person to say whether it comes here. */
-enum class ProfileSyncState { SYNCED, OFF, ASKING }
+/**
+ * Whether this device syncs a profile, or waits for the person to say whether it comes here. One [ARRIVING] syncs too,
+ * once what the account has of it is taken in.
+ */
+enum class ProfileSyncState(val syncs: Boolean) {
+    SYNCED(syncs = true),
+    ARRIVING(syncs = true),
+    OFF(syncs = false),
+    ASKING(syncs = false),
+}
 
 /** A profile of this device or of the account, and whether this device syncs it. */
 data class ProfileSync(
@@ -20,8 +26,9 @@ data class ProfileSync(
     val name: String,
     val colorSeed: Long,
     val state: ProfileSyncState,
-    /** Whether the profile is on this device; an account profile switched off, or one asking, isn't. */
     val isHere: Boolean,
+    /** Whether the account has it too, so it can leave this device and come back. */
+    val inAccount: Boolean,
 ) {
     /** Whether it is the profile every device starts with, which every device syncs. */
     val isDefault: Boolean get() = uuid == ProfileKind.DEFAULT_UUID
@@ -32,32 +39,35 @@ data class ProfileSync(
 class ProfileSyncStates(private val handler: DatabaseHandler, private val preferences: SyncPreferences) {
     fun profiles(): Flow<List<ProfileSync>> = combine(
         handler.subscribeToList { sync_local_rowsQueries.profiles() },
+        // A profile's first push is what puts it in the account
+        handler.subscribeToList { sync_recordsQueries.byKind(ProfileKind.name) }.distinctUntilChanged(),
         preferences.profilesOff.changes(),
         preferences.profilesAsking.changes(),
-    ) { local, off, asking ->
-        val here = local.map { profile ->
-            val state = if (profile.uuid in off) ProfileSyncState.OFF else ProfileSyncState.SYNCED
-            ProfileSync(profile.uuid, profile.name, profile.color_seed, state, isHere = true)
+        preferences.profilesArriving.changes(),
+    ) { local, _, off, asking, arriving ->
+        fun state(uuid: String) = when (uuid) {
+            in asking -> ProfileSyncState.ASKING
+            in off -> ProfileSyncState.OFF
+            in arriving -> ProfileSyncState.ARRIVING
+            else -> ProfileSyncState.SYNCED
         }
-        val away = (off + asking - local.mapTo(HashSet()) { it.uuid }).mapNotNull { uuid ->
-            val state = if (uuid in asking) ProfileSyncState.ASKING else ProfileSyncState.OFF
-            accountProfile(uuid)?.let { ProfileSync(uuid, it.name.value, it.colorSeed.value, state, isHere = false) }
+        handler.await {
+            val here = local.map { profile ->
+                ProfileSync(
+                    uuid = profile.uuid,
+                    name = profile.name,
+                    colorSeed = profile.color_seed,
+                    state = state(profile.uuid),
+                    isHere = true,
+                    inAccount = accountProfile(profile.uuid) != null,
+                )
+            }
+            val away = (off + asking + arriving - local.mapTo(HashSet()) { it.uuid }).mapNotNull { uuid ->
+                accountProfile(uuid)?.let {
+                    ProfileSync(uuid, it.name.value, it.colorSeed.value, state(uuid), isHere = false, inAccount = true)
+                }
+            }
+            here + away
         }
-        here + away
-    }
-
-    /** The account's record of the profile [uuid], stored or held; null once the account deleted it. */
-    private suspend fun accountProfile(uuid: String): ProfilePayload? = handler.await {
-        val key = ProfileKind.key(uuid)
-        val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull()
-        val (deleted, payload) = if (stored != null) {
-            stored.deleted to stored.payload
-        } else {
-            val held = sync_pendingQueries.get(key).awaitAsOneOrNull() ?: return@await null
-            val envelope = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record).record
-            if (!ProfileKind.reads(envelope.kindVersion)) return@await null
-            envelope.deleted to envelope.payload
-        }
-        if (deleted) null else ProfileKind.decode(payload)
-    }
+    }.distinctUntilChanged()
 }

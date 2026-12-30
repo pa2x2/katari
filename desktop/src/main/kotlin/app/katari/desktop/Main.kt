@@ -10,6 +10,7 @@ import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.data.database.isFromNewerVersion
 import app.katari.desktop.application.AppRelaunch
 import app.katari.desktop.application.DesktopBuildInfo
+import app.katari.desktop.application.classdata.FirstArchiveBuild
 import app.katari.desktop.application.installation.systemAppInstallation
 import app.katari.desktop.application.instance.InstanceClaim
 import app.katari.desktop.application.instance.SingleInstance
@@ -49,6 +50,7 @@ fun main(arguments: Array<String>) {
     SignInCheckProcess.configurationIn(arguments)?.let { configuration ->
         SignInCheckProcess.run(systemSignInCheck(operatingSystem), configuration)
     }
+    if (FirstArchiveBuild.isRequestedIn(arguments)) FirstArchiveBuild.run()
     val directories = systemDesktopDirectories(operatingSystem)
     val crashReport = CrashReportArgument.reportIn(arguments)
     val graph = if (crashReport == null) {
@@ -133,12 +135,11 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
         KatariWindow(graph, laterLaunches = instance.requests) {
             HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
                 graph.windowAnimePlayer.Host(navigator)
-                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController)
+                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController, navigator)
             }
             // They wait in the destinations until the home has started, as a later launch's do
             LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }
-            // Once the window is up: the watch posts to the window thread, which would start AWT before the display
-            // backend
+            // Once the window is up, whose first frame always takes long
             LaunchedEffect(Unit) { WindowThreadFreezes.watch() }
         }
     }

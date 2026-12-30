@@ -5,13 +5,12 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.chip.AssistChip
-import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarTitle
-import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.session.TranslationSessionController
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.presentation.more.settings.SettingsPageScaffold
 import eu.kanade.presentation.more.settings.screen.translation.state.TranslationEngineChoice
 import eu.kanade.presentation.more.settings.screen.translation.state.TranslationPreviewState
 import eu.kanade.presentation.more.settings.widget.ProfileSpecificChip
@@ -32,19 +31,15 @@ internal fun TranslationSettingsContent(
     onTextChange: (String) -> Unit,
     onExternalAction: (TranslationSessionExternalAction) -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            AppBar(
-                titleContent = {
-                    AppBarTitle(
-                        title = stringResource(MR.strings.translation_title),
-                        titleSuffix = { ProfileSpecificChip() },
-                    )
-                },
-                navigateUp = onBack,
-                actions = { GuideButton(page = "translation/") },
+    SettingsPageScaffold(
+        titleContent = {
+            AppBarTitle(
+                title = stringResource(MR.strings.translation_title),
+                titleSuffix = { ProfileSpecificChip() },
             )
         },
+        navigateUp = onBack,
+        actions = { GuideButton(page = "translation/") },
     ) { contentPadding ->
         PreferenceScreen(
             items = translationSettingsPreferences(

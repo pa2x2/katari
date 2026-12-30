@@ -1,5 +1,6 @@
 package app.katari.extension.runtime.jvm.loading
 
+import app.katari.extension.runtime.jvm.diagnostics.PlatformGaps
 import eu.kanade.tachiyomi.source.failure.isExtensionCodeError
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -10,7 +11,8 @@ import tachiyomi.core.common.util.system.logcat
  * it, so it is logged and the thread, often one of the coroutine pool's that the app shares, goes on; the app's next
  * call into the extension meets the same error and fails with it shown.
  *
- * Only the errors [isExtensionCodeError] names count, and only with a frame of an extension's class on the stack.
+ * Only the errors [isExtensionCodeError] names and those [PlatformGaps] recognises count, and only with a frame of an
+ * extension's class on the stack.
  * Anything else goes to [next], the app's crash handling.
  */
 class ExtensionUncaughtErrors private constructor(
@@ -18,7 +20,7 @@ class ExtensionUncaughtErrors private constructor(
 ) : Thread.UncaughtExceptionHandler {
 
     override fun uncaughtException(thread: Thread, error: Throwable) {
-        if (isExtensionCodeError(error) && error.ranExtensionCode()) {
+        if ((isExtensionCodeError(error) || PlatformGaps.missingMember(error) != null) && error.ranExtensionCode()) {
             logcat(LogPriority.ERROR, error) { "An extension's background work failed on ${thread.name}" }
             return
         }

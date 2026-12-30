@@ -46,6 +46,21 @@ class BackupTransfersTest {
     }
 
     @Test
+    fun `a backup made after the device's clock was put right stays over those made while it was ahead`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val phone = server.device(account)
+            val _ = server.backUp(account, phone, madeAt = 100, keep = 2)
+            val ahead = server.backUp(account, phone, madeAt = 101, keep = 2)
+            val right = server.backUp(account, phone, madeAt = 5, keep = 2)
+
+            server.services.backups.list(account).map { it.id } shouldContainExactly listOf(ahead.id, right.id)
+        }
+    }
+
+    @Test
     fun `an account never lists, downloads or deletes another account's backups`(@TempDir dataDirectory: Path) {
         TestServer(dataDirectory).use { server ->
             val owner = server.account("owner")

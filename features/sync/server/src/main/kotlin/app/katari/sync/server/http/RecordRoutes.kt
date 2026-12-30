@@ -2,6 +2,7 @@ package app.katari.sync.server.http
 
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.protocol.pull.GroupRequest
+import app.katari.sync.protocol.pull.KindsRequest
 import app.katari.sync.protocol.pull.PullRequest
 import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.server.SyncServices
@@ -32,7 +33,12 @@ internal fun Route.recordRoutes(services: SyncServices) {
     post(SyncHttp.GROUP) {
         val request = call.receiveProto<GroupRequest>(services.config.maxRequestBytes)
         RequestChecks.check(request)
-        call.respondProto(storage { services.groups.of(call.device.accountId, request, call.protocolVersion) })
+        call.respondProto(storage { services.ahead.group(call.device.accountId, request, call.protocolVersion) })
+    }
+    post(SyncHttp.KINDS) {
+        val request = call.receiveProto<KindsRequest>(services.config.maxRequestBytes)
+        RequestChecks.check(request)
+        call.respondProto(storage { services.ahead.kinds(call.device.accountId, request, call.protocolVersion) })
     }
     get(SyncHttp.SNAPSHOT) {
         call.respondProto(storage { services.snapshot.of(call.device.accountId) })

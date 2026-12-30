@@ -67,6 +67,11 @@ internal object PdfiumNative {
     @JvmStatic
     external fun destinationPoint(destination: Long): FloatArray
 
+    /** The width and height a page is shown with, without loading it; null when it can't be read. */
+    @JvmStatic
+    external fun pageSize(document: Long, index: Int): FloatArray?
+
+    /** Reads the page's text and pictures too. */
     @JvmStatic
     external fun openPage(document: Long, index: Int): Long
 
@@ -131,9 +136,16 @@ internal object PdfiumNative {
     @JvmStatic
     external fun renderPicture(document: Long, page: Long, index: Int, maxSide: Int): Long
 
-    /** The whole page as a picture. */
+    /** Draws the page over the pixels of [argb], stretched to fill them; false when it can't. */
     @JvmStatic
-    external fun renderPage(page: Long, maxSide: Int): Long
+    external fun drawPage(
+        document: Long,
+        index: Int,
+        argb: IntArray,
+        width: Int,
+        height: Int,
+        annotations: Boolean,
+    ): Boolean
 
     @JvmStatic
     external fun destroyPicture(picture: Long)

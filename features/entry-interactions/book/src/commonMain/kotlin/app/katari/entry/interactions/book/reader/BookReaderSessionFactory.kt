@@ -27,6 +27,7 @@ import app.katari.entry.interactions.book.state.hasPartialBookProgress
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.runtime.usage.waitingOnSource
+import app.katari.entry.interactions.viewer.arrival.ChapterAhead
 import app.katari.entry.interactions.viewer.arrival.ChapterArrivals
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadConsent
 import app.katari.entry.interactions.viewer.arrival.ChapterDownloadNeededException
@@ -36,6 +37,7 @@ import eu.kanade.tachiyomi.source.entry.ArtworkSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
@@ -89,6 +91,10 @@ internal class BookReaderSessionFactory(
             is BookReaderPrepareResult.Success -> openPrepared(prepared.request, processorId, onProgress)
         }
     }
+
+    fun chapterAhead(scope: CoroutineScope) = ChapterAhead(scope, arrivals)
+
+    suspend fun ownerOf(chapter: EntryChapter): Entry? = entryRepository.getEntryById(chapter.entryId)
 
     /**
      * Opens the chapter only from its download, never asking the source, as searching a book's downloaded chapters

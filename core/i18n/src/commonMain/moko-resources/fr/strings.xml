@@ -165,7 +165,6 @@
     <string name="double_tap_anim_speed_0">Sans animation</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
     <string name="double_tap_anim_speed_fast">Rapide</string>
-    <string name="copied_to_clipboard">%1$s \na été copié dans le presse papier</string>
     <string name="source_not_installed">Sources non installées : %1$s</string>
     <string name="migration_dialog_what_to_include">Sélectionner les données à inclure</string>
     <string name="label_migration">Migrer</string>

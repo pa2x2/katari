@@ -378,7 +378,7 @@
     <string name="requires_app_restart">प्रभावयितुम् अनुप्रयोगस्य पुनःप्रारम्भः आवश्यकः</string>
     <string name="decode_image_error">चित्रस्य आरोहणं न अशक्नोत्</string>
     <string name="clipboard_copy_error">अंशफलकान्ते प्रतिलेखनम् अनुत्तीर्णम्</string>
-    <string name="copied_to_clipboard">प्रतिलेखः अंशफलकान्ते कृतः - \n%1$s</string>
+    <string name="copied_to_clipboard_plain">प्रतिलेखः अंशफलकान्ते कृतः</string>
     <string name="file_picker_error">सञ्चिकाग्राही अनुप्रयोगः न लभ्यः</string>
     <string name="no_pinned_sources">अग्रिमस्थकृतमूलानि तव न सन्ति</string>
     <string name="information_webview_required">टाचीयोमेः कृते वेब्-व्यू-तन्त्रांशः अपेक्षितः</string>

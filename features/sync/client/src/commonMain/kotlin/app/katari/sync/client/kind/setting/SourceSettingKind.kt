@@ -14,7 +14,9 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.client.setting.value.SettingValue
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * Settings sources keep for a profile, one record per key, keyed by profile uuid, the source's own ID and the key.
@@ -59,6 +61,10 @@ object SourceSettingKind : SyncedKind<SourceSettingPayload>(
             )
         }
     }
+
+    override fun kept(payload: SourceSettingPayload, at: HybridTimestamp) =
+        payload.copy(value = Stamped(payload.value.value, at))
+
     override fun merge(local: SourceSettingPayload, incoming: SourceSettingPayload) =
         local.copy(value = latest(local.value, incoming.value))
 

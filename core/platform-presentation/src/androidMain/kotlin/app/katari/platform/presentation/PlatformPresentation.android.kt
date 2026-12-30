@@ -78,7 +78,6 @@ actual val platformPresentation = PlatformPresentation(
     unmeteredNetworkIcon = PlatformSymbols.Rounded.Wifi,
     touchpadSettings = null,
     otherAppExtensionsNote = PlatformStrings.onboarding_other_app_extensions,
-    signInPageQrNote = null,
     subtitleAccountPasswordNote = PlatformStrings.subtitle_account_password_note,
     subtitleAccountUnavailableNote = null,
     addTranslationLanguageHint = PlatformStrings.translation_add_language_hint,

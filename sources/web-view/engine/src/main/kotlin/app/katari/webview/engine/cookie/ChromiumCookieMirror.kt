@@ -44,6 +44,9 @@ class ChromiumCookieMirror(private val store: DesktopCookieStore) {
     // Guarded by lock; set while Chromium runs
     private var chromium: ChromiumCookieManager? = null
     private val mirrored = MirroredCookies()
+
+    // One job for each Chromium
+    @Volatile
     private var following: Job? = null
 
     /**
@@ -109,12 +112,10 @@ class ChromiumCookieMirror(private val store: DesktopCookieStore) {
      * store keeps what Chromium last handed back.
      */
     fun forget() {
-        scope.launch {
-            lock.withLock {
-                following?.cancel()
-                chromium = null
-            }
-        }
+        val ended = following
+        ended?.cancel()
+        // The next Chromium may be attached before a read of this one gives way
+        scope.launch { lock.withLock { if (following === ended) chromium = null } }
     }
 
     private suspend fun detachChromium() {

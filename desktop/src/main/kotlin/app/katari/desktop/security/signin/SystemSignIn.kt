@@ -1,6 +1,6 @@
 package app.katari.desktop.security.signin
 
-import app.katari.desktop.application.thisProcessLaunch
+import app.katari.desktop.application.installation.AppInstallation
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -23,7 +23,7 @@ import java.io.IOException
  */
 @SingleIn(AppScope::class)
 @Inject
-class SystemSignIn(private val check: SystemSignInCheck) {
+class SystemSignIn(private val check: SystemSignInCheck, private val installation: AppInstallation) {
     /** The account the check is for: the one running the app. */
     val account: String = System.getProperty("user.name")
 
@@ -38,7 +38,7 @@ class SystemSignIn(private val check: SystemSignInCheck) {
     /** Starts a check, in a process of its own (see [SignInCheckProcess]); null where none can start. */
     fun start(): SignInCheckRun? {
         val configuration = configuration ?: return null
-        val launch = thisProcessLaunch() ?: return null
+        val launch = installation.helperLaunch() ?: return null
         return try {
             val process = ProcessBuilder(launch + SignInCheckProcess.argument(configuration))
                 .redirectError(ProcessBuilder.Redirect.INHERIT)

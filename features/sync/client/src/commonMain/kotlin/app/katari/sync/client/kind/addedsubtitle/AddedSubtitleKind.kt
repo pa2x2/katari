@@ -83,6 +83,10 @@ object AddedSubtitleKind : SyncedKind<AddedSubtitlePayload>(
     override fun merge(local: AddedSubtitlePayload, incoming: AddedSubtitlePayload) =
         local.copy(file = latest(local.file, incoming.file))
 
+    override val deletionTakesData = true
+
+    override fun fileSetAt(payload: AddedSubtitlePayload) = payload.file.at
+
     override val files: (AddedSubtitlePayload) -> List<FileReference> = { payload ->
         listOfNotNull(payload.file.value?.reference(FileCategory.SUBTITLE))
     }

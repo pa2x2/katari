@@ -6,6 +6,7 @@ import app.katari.icons.materialsymbols.rounded.Archive
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.Edit
+import app.katari.icons.materialsymbols.rounded.PersonRemove
 import app.katari.icons.materialsymbols.rounded.Unarchive
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeGroup
@@ -24,7 +25,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * A profile in profile management: its avatar, marked active, default, archived or locked, with its actions in a menu.
- * The default profile's menu greys out archiving and deleting; [onDelete] is null where nothing can be deleted. While
+ * The default profile's menu greys out archiving and deleting; [onDelete] is null where it can't be deleted from here,
+ * and [onRemoveHere] where it can't leave this device while its account keeps it. While
  * this device syncs, [syncs] says whether it syncs this profile, which [onSyncChange] changes; null for the default
  * profile, which every device syncs.
  */
@@ -37,6 +39,7 @@ fun ProfileRow(
     onRename: () -> Unit,
     onArchive: () -> Unit,
     onSyncChange: (Boolean) -> Unit,
+    onRemoveHere: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
     val isDefault = profile.id == ProfileConstants.DEFAULT_PROFILE_ID
@@ -101,8 +104,18 @@ fun ProfileRow(
                         supportingLabel = notForDefault,
                     )
                 }
+                if (onRemoveHere != null || onDelete != null) DropdownMenuDivider()
+                if (onRemoveHere != null) {
+                    DropdownMenuItem(
+                        label = stringResource(MR.strings.profiles_remove_here),
+                        onClick = {
+                            close()
+                            onRemoveHere()
+                        },
+                        icon = MaterialSymbols.Rounded.PersonRemove,
+                    )
+                }
                 if (onDelete != null) {
-                    DropdownMenuDivider()
                     DropdownMenuItem(
                         label = stringResource(MR.strings.action_delete),
                         onClick = {

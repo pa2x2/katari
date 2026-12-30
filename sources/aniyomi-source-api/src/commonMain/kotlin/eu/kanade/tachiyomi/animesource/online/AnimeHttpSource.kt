@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.AnimesPage
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.HttpServer
+import eu.kanade.tachiyomi.animesource.model.MPVStreamable
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
@@ -143,6 +144,12 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
 
     /** A server the host starts before playing videos that point at [HttpServer.PLACEHOLDER_URL]. */
     open fun createHttpServer(): HttpServer? = null
+
+    /**
+     * Opens the `okhttp://` links this source hands out; null when it hands out none. Extensions look this method up by
+     * reflection to tell whether the host opens such links.
+     */
+    open fun createMPVStreamFactory(): ((String) -> MPVStreamable)? = null
 
     open suspend fun getVideoThumbnails(video: Video): ThumbnailInfo? = null
 

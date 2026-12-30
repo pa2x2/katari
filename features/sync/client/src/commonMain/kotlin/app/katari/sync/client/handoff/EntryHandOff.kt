@@ -10,6 +10,7 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
 import app.katari.sync.client.record.RecordGroups
+import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.setting.read.SettingReads
 import app.katari.sync.protocol.clock.HybridTimestamp
@@ -31,19 +32,24 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * Picking up where another device left off (D052, D053). A run fetches the entries it was asked about ahead of
- * everything else ([fetchFirst]), by their record group, and every record a run applies is watched for progress
- * another device made that is newer than what this device held: [arrivals] reports it, and [checks] says for each
- * entry asked about whether the check is still running, found something, or couldn't reach the server.
+ * everything else ([fetchFirst]) and those opened while it goes on beside it ([fetchOpened]), by their record group,
+ * and every record a run applies is watched for progress another device made that is newer than what this device held:
+ * [arrivals] reports it, and [checks] says for each entry asked about whether the check is still running, found
+ * something, or couldn't reach the server.
  *
- * Resume works at once (D052), so a check is given [CHECK_LIMIT]: one still running then, behind a run that is slow
- * or a server that never answers, is told as unreachable, and turns into what the fetch finds if it gets there later.
+ * Resume works at once (D052), so a check is given [CHECK_LIMIT]: one still running then, behind a server that is slow
+ * or never answers, is told as unreachable, and turns into what the fetch finds if it gets there later.
  * The run itself keeps its ordinary timeouts.
  */
 @Inject
@@ -148,6 +154,24 @@ class EntryHandOff(
             val found = watching(client, device, records) { incoming.applyAhead(records) }
             checkStates.update { it + (entryId to HandOffCheck.Checked(found.firstOrNull { it.entryId == entryId })) }
         }
+    }
+
+    /**
+     * Fetches each entry as its check starts, for as long as this is collected: a run that takes minutes, such as a
+     * first download, doesn't leave an entry opened meanwhile to the run after it. A server that stops answering ends
+     * those checks and not the run, whose own calls find that out.
+     */
+    internal suspend fun fetchOpened(client: SyncServerClient, device: DeviceId, position: suspend () -> Long) {
+        checkStates.map { states -> states.filterValues { it == HandOffCheck.Checking }.keys }
+            .distinctUntilChanged()
+            .collect { entryIds ->
+                try {
+                    if (entryIds.isNotEmpty()) fetchFirst(client, device, entryIds, after = position())
+                } catch (e: SyncFailure) {
+                    logcat(LogPriority.INFO, e) { "Entries opened during a sync run not fetched" }
+                    unreachable(entryIds)
+                }
+            }
     }
 
     /**

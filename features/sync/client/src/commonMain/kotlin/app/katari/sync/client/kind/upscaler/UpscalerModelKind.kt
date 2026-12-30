@@ -45,6 +45,10 @@ object UpscalerModelKind : SyncedKind<UpscalerModelPayload>(
     override fun merge(local: UpscalerModelPayload, incoming: UpscalerModelPayload) =
         local.copy(file = latest(local.file, incoming.file))
 
+    override val deletionTakesData = true
+
+    override fun fileSetAt(payload: UpscalerModelPayload) = payload.file.at
+
     override val files: (UpscalerModelPayload) -> List<FileReference> = { payload ->
         listOf(payload.file.value.reference(FileCategory.UPSCALER))
     }

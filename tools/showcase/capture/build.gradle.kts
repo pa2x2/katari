@@ -34,6 +34,8 @@ androidComponents {
 }
 
 dependencies {
+    // The strings scenes find the app's controls by
+    implementation(projects.core.i18n)
     implementation(libs.androidx.test.junit)
     implementation(libs.androidx.test.runner)
     implementation(libs.androidx.test.uiautomator)

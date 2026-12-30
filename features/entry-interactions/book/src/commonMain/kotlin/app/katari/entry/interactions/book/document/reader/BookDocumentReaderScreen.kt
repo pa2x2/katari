@@ -491,7 +491,10 @@ internal fun BookDocumentReaderScreen(
                         retainBars = true,
                         modifier = Modifier
                             .fillMaxSize()
-                            .bookDocumentKeyCommands(keys, enabled = bars.held && !searching),
+                            .bookDocumentKeyCommands(
+                                keys = keys,
+                                enabled = bars.held && !bars.arrowsLeaveContent && !searching,
+                            ),
                         persistentBottomContent = {
                             Box(Modifier.hiddenUnderChrome(state.chromeVisible)) {
                                 progressIndicator()

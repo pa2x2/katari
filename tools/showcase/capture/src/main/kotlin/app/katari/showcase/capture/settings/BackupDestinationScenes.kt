@@ -9,10 +9,13 @@ import app.katari.showcase.capture.ShowcaseDevice.clearNotifications
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openSettings
+import app.katari.showcase.capture.wording
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * Where automatic backups go, on the phone signed in to the sync group's server, once it has sent the server a backup.
@@ -23,20 +26,19 @@ class BackupDestinationScenes {
     @Test
     fun destinations() {
         openProfile("Personal")
-        openSettings("Data and storage")
-        tap(By.text("Automatic backups"))
-        tap(By.text("Sync server"))
-        tap(By.text("Back up now"))
-        find(By.textStartsWith("Last backup:"), BACKUP_TIMEOUT_MS)
-        clearNotifications(BACKUP_CREATED)
+        openSettings(MR.strings.label_data_storage)
+        tap(byText(MR.strings.pref_automatic_backups))
+        tap(byText(MR.strings.backup_destination_sync_server))
+        tap(byText(MR.strings.action_back_up_now))
+        find(By.textStartsWith(wording(MR.strings.backup_last_at, "")), BACKUP_TIMEOUT_MS)
+        clearNotifications(wording(MR.strings.backup_created))
         device.pressBack()
-        find(By.text("Save to"))
+        find(byText(MR.strings.backup_save_to))
         capture("backup-destinations")
     }
 
     private companion object {
         // The backup holds both profiles' libraries, and a CI runner's emulator is slow at it.
         const val BACKUP_TIMEOUT_MS = 2 * 60_000L
-        const val BACKUP_CREATED = "Backup created"
     }
 }

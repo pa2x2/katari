@@ -4,7 +4,6 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.domain.profile.ProfileSeedPreferences
 import app.katari.profiles.core.ProfileStore
-import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.outbox.recordEditsMadeNow
 import app.katari.sync.client.preference.SyncPreferences
@@ -42,7 +41,6 @@ import tachiyomi.data.DatabaseHandler
 @Inject
 class FirstSync(
     private val handler: DatabaseHandler,
-    private val writing: SyncWriting,
     private val settings: SettingReads,
     private val profileStore: ProfileStore,
     private val preferences: SyncPreferences,
@@ -92,13 +90,17 @@ class FirstSync(
         val librarySizes = handler.await {
             sync_first_syncQueries.librarySizes().awaitAsList().associate { it.profile_id to it.size }
         }
-        return proposePairings(localProfiles(), account, librarySizes)
+        return proposePairings(localProfiles(), account, librarySizes, preferences.profilesOff.get())
     }
 
     /**
      * Makes each profile in [choices] the account profile it was paired with, and records the settings of those that
      * keep the device's as edits made now. The default profile's choice covers the settings shared by all profiles.
      * A profile added as new keeps its own identity; one kept only here is one this device doesn't sync.
+     *
+     * Edits made since the device signed in, as while the question waited, stay in the outbox until the rows are
+     * recorded ([ExistingRows]): recorded before this, those of a paired profile would reach the account under the
+     * identity it had here, as a second profile of its name.
      */
     suspend fun pair(choices: List<ProfileChoice>) {
         val local = localProfiles().associateBy { it.id }
@@ -126,14 +128,13 @@ class FirstSync(
                 preferences.profilesOff -= uuid
             }
         }
-        val keeps = keepsRecords()
-        // Writing drains the edits not recorded yet first, under the identities they were made under
-        writing.write {
+        preferences.choicesFollowed.set(false)
+        handler.await(inTransaction = true) {
             paired.filter { local.getValue(it.profileId).uuid != it.accountUuid }.forEach { choice ->
                 sync_applyQueries.setProfileUuid(uuid = checkNotNull(choice.accountUuid), profileId = choice.profileId)
-                // A kept record of the profile would bring its old identity back; its rows' records go when recorded
+                // Its record would bring its old identity back; its rows' records are replaced as they are recorded
                 val previous = local.getValue(choice.profileId).uuid
-                if (keeps) sync_recordsQueries.deleteByLocalRef(ProfileKind.name, ProfileKind.ref(previous).json)
+                sync_recordsQueries.deleteByLocalRef(ProfileKind.name, ProfileKind.ref(previous).json)
             }
         }
         val edits = paired.filter { it.settings == SettingsWinner.DEVICE }.flatMap { choice ->

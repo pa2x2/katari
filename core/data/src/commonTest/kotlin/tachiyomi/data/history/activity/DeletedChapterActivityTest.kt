@@ -13,7 +13,7 @@ import tachiyomi.data.createDatabase
 class DeletedChapterActivityTest {
 
     @Test
-    fun `chapters read in one session and deleted one by one leave one segment holding all their time`() = runTest {
+    fun `the time read in a chapter stays its own once it is deleted, and in one segment for one URL`() = runTest {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         try {
             Database.Schema.awaitCreate(driver)
@@ -34,18 +34,20 @@ class DeletedChapterActivityTest {
                     ('session', 13, '2026-11-23', 'UTC', 500, 700, 200),
                     ('session', 13, '2026-11-24', 'UTC', 700, 750, 50)
                 """,
-                // Two chapters on their own, as a refresh removes them, then the third
+                // The source lists the second chapter at the first one's URL once that is gone, then drops it as well
                 "DELETE FROM chapters WHERE _id = 11",
+                "UPDATE chapters SET url = '/1' WHERE _id = 12",
                 "DELETE FROM chapters WHERE _id = 12",
                 "DELETE FROM chapters WHERE _id = 13",
             ).forEach { driver.await(null, it, 0) }
             val database = createDatabase(driver)
 
             database.activityQueries.getActivitySegmentsByEntryIds(listOf(1L)).awaitAsList().map {
-                listOf(it.chapter_id, it.local_date, it.started_at, it.ended_at, it.duration)
+                listOf(it.chapter_id, it.chapter_url, it.local_date, it.started_at, it.ended_at, it.duration)
             } shouldBe listOf(
-                listOf(null, "2026-11-23", 100L, 700L, 400L),
-                listOf(null, "2026-11-24", 700L, 750L, 50L),
+                listOf(null, "/1", "2026-11-23", 100L, 400L, 200L),
+                listOf(null, "/3", "2026-11-23", 500L, 700L, 200L),
+                listOf(null, "/3", "2026-11-24", 700L, 750L, 50L),
             )
         } finally {
             driver.close()

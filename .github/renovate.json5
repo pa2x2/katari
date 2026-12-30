@@ -217,7 +217,7 @@
       commitMessagePrefix: 'ci:',
       groupName: 'Renovate',
       // Renovate publishes several versions a day, so without a schedule each run finds a newer one past the minimum age.
-      schedule: ['* 0-5 * * 1'],
+      schedule: ['* 0-5 * * 1,3,5'],
     },
     {
       matchFileNames: ['website/**'],
@@ -320,6 +320,12 @@
     {
       matchDepNames: ['io.github.pa2x2:*'],
       groupName: 'pa2x2 forks',
+    },
+    {
+      // The age guards against someone else's bad release. Matches the forks' repositories, so it has to stay below the
+      // rules that name them.
+      matchPackageNames: ['pa2x2/*'],
+      minimumReleaseAge: null,
     },
     {
       // gradle/verification-metadata.xml pins these by the sums each release publishes.

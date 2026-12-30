@@ -17,7 +17,9 @@ import androidx.preference.PreferenceManager
 import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
+import app.katari.android.tv.TvScreenMargins
 import app.katari.android.work.RetiredWorkerFactory
+import app.katari.core.common.device.isTv
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
 import app.katari.extension.runtime.injekt.MetroInjektRegistrar
@@ -120,6 +122,7 @@ class App :
         registerActivityLifecycleCallbacks(presence)
         scope.launch { graph.activeProfileLock.holdAfterAbsence(presence.isAway) }
         graph.appLockPrompt.install(this, scope)
+        if (isTv) registerActivityLifecycleCallbacks(TvScreenMargins)
         scope.launch(Dispatchers.Main) {
             graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }
         }

@@ -83,7 +83,9 @@ internal class TestSyncServer(
         val later = object : Clock {
             override fun now(): Instant = Clock.System.now() + UnreferencedFileRetention.GRACE * 2
         }
-        UnreferencedFileRetention(services.storage, services.content, later).sweep()
+        for (clock in listOf(Clock.System, later)) {
+            val _ = UnreferencedFileRetention(services.storage, services.content, clock).sweep()
+        }
     }
 
     /**

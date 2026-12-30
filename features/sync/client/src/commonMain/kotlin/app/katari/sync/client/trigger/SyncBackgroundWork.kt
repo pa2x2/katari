@@ -31,6 +31,13 @@ interface SyncBackgroundWork {
     fun handOff()
 
     /**
+     * Runs [SyncBackgroundRun.handOff] once the device is on Wi-Fi: on another network, the server couldn't be reached,
+     * as one at home can't be from outside, and by the time the person is back [handOff]'s own retries can be hours
+     * apart. Only where a closed app stops running; replaces work for it already waiting.
+     */
+    fun handOffOnWifi()
+
+    /**
      * Runs [SyncBackgroundRun.retry] as soon as there is a network, as work that runs again with a growing backoff
      * until a run gets through. Work for it already waiting or retrying carries on instead, keeping its backoff:
      * replacing it would start it over at once after each run that leaves work.
@@ -67,6 +74,7 @@ interface SyncBackgroundWork {
         // Work queued under these names stays queued across app updates, so they never change
         const val PERIODIC_WORK_NAME = "SyncPeriodic"
         const val HAND_OFF_WORK_NAME = "SyncHandOff"
+        const val HAND_OFF_ON_WIFI_WORK_NAME = "SyncHandOffOnWifi"
         const val RETRY_WORK_NAME = "SyncRetry"
         const val LONG_RUN_WORK_NAME = "SyncLongRun"
         const val LOCAL_TITLES_WORK_NAME = "SyncLocalTitles"

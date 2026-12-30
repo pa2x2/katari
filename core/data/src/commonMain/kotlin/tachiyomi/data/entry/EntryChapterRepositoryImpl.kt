@@ -23,6 +23,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryChapterSummary
 import tachiyomi.domain.entry.model.RenamedChapter
+import tachiyomi.domain.entry.model.ScheduledUnlock
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -390,12 +391,7 @@ class EntryChapterRepositoryImpl(
         }
     }
 
-    override fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>> {
-        return handler.subscribeToList { chaptersQueries.libraryUnlockTimes() }
-            .map { rows -> rows.groupBy(keySelector = { it.profile_id }, valueTransform = { it.unlock_at }) }
-    }
-
-    override suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long> {
-        return handler.awaitList { chaptersQueries.entriesUnlockedSinceChecked(profileId, now) }
+    override fun subscribeLibraryScheduledUnlocks(): Flow<List<ScheduledUnlock>> {
+        return handler.subscribeToList { chaptersQueries.libraryScheduledUnlocks(::ScheduledUnlock) }
     }
 }

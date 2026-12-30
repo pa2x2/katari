@@ -51,7 +51,7 @@ internal fun ImageEnhancementSettings(
                 status = status,
                 enhancing = if (enhancingPage) stringResource(MR.strings.image_enhancement_enhancing_page) else null,
                 onDownload = enhancement::download,
-                onAddModel = picker::launch,
+                onAddModel = picker.launch,
                 onSetUp = { scope.launch { enhancement.catalog.openServerSetup(it) } },
                 hold = hold,
                 onResolve = enhancement.holds::resolve,

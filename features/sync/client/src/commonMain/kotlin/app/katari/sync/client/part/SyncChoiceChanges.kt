@@ -1,16 +1,15 @@
 package app.katari.sync.client.part
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
-import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplySession
 import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.file.capture.FileCapture
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.firstsync.ExistingRows
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.kind.profile.ProfileKind
-import app.katari.sync.client.outbox.recordEditsMadeNow
 import app.katari.sync.client.outbox.recordUnstamped
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
@@ -23,14 +22,17 @@ import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 import app.katari.sync.protocol.file.FileCategory
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
+import kotlinx.coroutines.withTimeoutOrNull
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.minusAssign
 import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.data.DatabaseHandler
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Changes what this device syncs. A choice is saved first, so every drain and apply after it follows it; then the
- * records here are brought in line with it ([ApplySession.followChoices]) and a sync run pushes what was let go. A
+ * records here are brought in line with it ([ChoiceFollowing]) and a sync run pushes what was let go. A
  * device that isn't linked only saves the choice, which its first sync follows.
  */
 @Inject
@@ -42,11 +44,15 @@ class SyncChoiceChanges(
     private val connection: SyncConnection,
     private val runs: SyncRuns,
     private val fileCapture: FileCapture,
+    private val heldFiles: HeldFiles,
     private val existingRows: ExistingRows,
+    private val profileArrivals: ProfileArrivals,
+    private val following: ChoiceFollowing,
+    private val backupBeforeChange: BackupBeforeChange,
 ) {
     /**
-     * Turns syncing [group] on or off. Turned on, the files of a group of files that changed here meanwhile are
-     * recorded as changed now ([FileCapture.rescan]), and what the device recorded of local titles before it could sync
+     * Turns syncing [group] on or off. Turned on, a file changed here meanwhile goes to the account when it is
+     * newer than the one there ([FileCapture.rescan]), and what the device recorded of local titles before it could sync
      * them joins, filling in what the account lacks ([ExistingRows]).
      */
     suspend fun syncData(group: DataGroup, on: Boolean) {
@@ -66,42 +72,53 @@ class SyncChoiceChanges(
     }
 
     /**
-     * Whether the profile [uuid] left this device with its records stored, which switching it on writes here again. A
-     * profile only this device had is here already, and the records of one it never had wait to be taken in.
-     */
-    private suspend fun leftThisDevice(uuid: String): Boolean = handler.await {
-        sync_applyQueries.profileId(uuid).awaitAsOneOrNull() == null &&
-            sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull() != null
-    }
-
-    /**
-     * Whether switching the profile [uuid] off takes it off this device: it is the account's, where it stays, rather
-     * than one only this device has, which stays here unsynced.
-     */
-    suspend fun leavesThisDevice(uuid: String): Boolean = handler.await {
-        sync_recordsQueries.getByKey(ProfileKind.key(uuid)).awaitAsOneOrNull()?.synced == true
-    }
-
-    /**
      * Turns syncing the profile [uuid] on or off, which also answers whether a profile made on another device comes
-     * here. An account profile switched off leaves this device ([leavesThisDevice]), so it must not be the open one;
-     * switched on again, it comes back as the account has it. Every device syncs its default profile.
+     * here. Switched off, a profile that is here stays as it is and each side keeps its changes; switched on, the two
+     * merge. Every device syncs its default profile.
      */
     suspend fun syncProfile(uuid: String, on: Boolean) {
-        require(uuid != ProfileKind.DEFAULT_UUID) { "Every device syncs its default profile" }
-        val leaves = !on && leavesThisDevice(uuid)
-        // Asked before the choice is followed, which may bring the profile's own record in first
-        val comesBack = on && leftThisDevice(uuid)
-        change(
-            before = { session ->
-                if (leaves) session.removeProfile(uuid)
-                if (on) session.admitProfile(uuid)
-            },
-            after = { if (comesBack) it.restoreProfile(uuid) },
-        ) {
-            preferences.profilesAsking -= uuid
-            preferences.profilesOff.include(uuid, !on)
+        if (!on) return stopSyncingProfile(uuid)
+        if (connection.state().syncs) {
+            profileArrivals.bring(uuid) { saveProfile(uuid, on = true) }
+            runs.request()
+        } else {
+            saveProfile(uuid, on = true)
         }
+    }
+
+    /**
+     * Takes the profile [uuid], which must not be the open one, off this device, where it no longer syncs. It stays in
+     * the account, and [syncProfile] brings it back, with what couldn't be sent before ([changesNotSent]).
+     */
+    suspend fun removeProfileHere(uuid: String) {
+        if (connection.state().syncs) {
+            val _ = withTimeoutOrNull(SENDING_TAKES_AT_MOST) { sendChanges(uuid) }
+            fileCapture.flush()
+            heldFiles.keep(writing.write { it.unsentOf(uuid) }.files)
+        }
+        val _ = backupBeforeChange.make(uuid)
+        stopSyncingProfile(uuid) { it.removeProfile(uuid) }
+    }
+
+    /** How many changes made in the profile [uuid] here the server doesn't have, once those that can be are sent. */
+    suspend fun changesNotSent(uuid: String): Int {
+        sendChanges(uuid)
+        return writing.write { it.unsentOf(uuid) }.changes
+    }
+
+    private suspend fun sendChanges(uuid: String) {
+        if (!preferences.choices().syncsProfile(uuid)) return
+        val _ = runs.runAndWait()
+    }
+
+    private suspend fun stopSyncingProfile(uuid: String, before: suspend (ApplySession) -> Unit = {}) =
+        change(before = before) { saveProfile(uuid, on = false) }
+
+    private fun saveProfile(uuid: String, on: Boolean) {
+        require(uuid != ProfileKind.DEFAULT_UUID) { "Every device syncs its default profile" }
+        preferences.profilesOff.include(uuid, !on)
+        preferences.profilesAsking -= uuid
+        if (!on) preferences.profilesArriving -= uuid
     }
 
     /**
@@ -123,21 +140,11 @@ class SyncChoiceChanges(
 
     /**
      * Turns syncing [area] on or off. Turned on, the settings the device changed meanwhile give way to the account's,
-     * or, when [keep] is [SettingsWinner.DEVICE], are recorded as changed now, so they win over the account's here
-     * and on every other device.
+     * or, when [keep] is [SettingsWinner.DEVICE], count as changed now, so they win over the account's here and on
+     * every other device.
      */
-    suspend fun syncArea(area: SettingsArea, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
-        if (on && keep == SettingsWinner.DEVICE) {
-            handler.recordEditsMadeNow(
-                settingRecords(withSources = area == SettingsArea.EXTENSION_SETTINGS) {
-                    PreferenceScopes.markOf(it)?.area == area
-                },
-            )
-        }
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(area) }) {
-            preferences.areasOff.include(area.name, !on)
-        }
-    }
+    suspend fun syncArea(area: SettingsArea, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) =
+        change(before = { if (on) it.keepSettings(keep, area) }) { preferences.areasOff.include(area.name, !on) }
 
     /**
      * Keeps one setting of an area that syncs out of it, or brings it back; a setting that stays on each device by
@@ -147,9 +154,7 @@ class SyncChoiceChanges(
     suspend fun syncSetting(key: String, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
         val scope = PreferenceScopes.markOf(key)?.scope
         require(scope == PreferenceScope.PERSON || scope == PreferenceScope.DEVICE_BY_DEFAULT) { "$key never syncs" }
-        val keys = setOf(key)
-        if (on) bringIn(keys, keep)
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(keys) }) {
+        syncSettings(setOf(key), on, keep) {
             if (scope == PreferenceScope.PERSON) {
                 preferences.settingsOff.include(key, !on)
             } else {
@@ -160,31 +165,26 @@ class SyncChoiceChanges(
 
     /** [syncSetting] for every setting of [menu], which sync or stay together. */
     suspend fun syncMenu(menu: MenuSettings, on: Boolean, keep: SettingsWinner = SettingsWinner.ACCOUNT) {
-        val keys = PreferenceScopes.keysOf(menu)
-        if (on) bringIn(keys, keep)
-        change(before = { if (on && keep == SettingsWinner.ACCOUNT) it.keepAccountSettings(keys) }) {
-            preferences.menusOff.include(menu.name, !on)
-        }
+        syncSettings(PreferenceScopes.keysOf(menu), on, keep) { preferences.menusOff.include(menu.name, !on) }
     }
 
-    /** Records the settings [keys] being brought in, to win over the account's or only to fill in what it lacks. */
-    private suspend fun bringIn(keys: Set<String>, keep: SettingsWinner) {
-        val records = settingRecords(withSources = false) { it in keys }
-        when (keep) {
-            SettingsWinner.DEVICE -> handler.recordEditsMadeNow(records)
-            SettingsWinner.ACCOUNT -> handler.recordUnstamped(records)
-        }
+    /** Saves with [save] whether the settings [keys] sync; brought in, those the account lacks are recorded for it. */
+    private suspend fun syncSettings(keys: Set<String>, on: Boolean, keep: SettingsWinner, save: () -> Unit) {
+        if (on) handler.recordUnstamped(settingRecords(keys))
+        change(before = { if (on) it.keepSettings(keep, keys) }, save = save)
     }
 
-    /** The settings of every profile this device syncs that [including] picks, as [settingRecords] are. */
-    private suspend fun settingRecords(
-        withSources: Boolean,
-        including: (key: String) -> Boolean,
-    ): List<Pair<String, LocalRef>> {
+    /** The records of the settings [keys] in every profile this device syncs. */
+    private suspend fun settingRecords(keys: Set<String>): List<Pair<String, LocalRef>> {
         val choices = preferences.choices()
         val profiles = handler.await { sync_local_rowsQueries.profiles().awaitAsList() }
         return profiles.filter { choices.syncsProfile(it.uuid) }.flatMap { profile ->
-            settings.settingRecords(profile._id, profile.uuid == ProfileKind.DEFAULT_UUID, including, withSources)
+            settings.settingRecords(
+                profile._id,
+                isDefaultProfile = profile.uuid == ProfileKind.DEFAULT_UUID,
+                including = { it in keys },
+                withSources = false,
+            )
         }
     }
 
@@ -198,15 +198,13 @@ class SyncChoiceChanges(
         then: suspend () -> Unit = {},
         save: () -> Unit,
     ) {
-        save()
-        if (!connection.state().syncs) return
-        writing.write { session ->
-            before(session)
-            session.followChoices()
-            after(session)
-        }
-        then()
+        if (!connection.state().syncs) return save()
+        following.change(before, after, then, save)
         runs.request()
+    }
+
+    private companion object {
+        val SENDING_TAKES_AT_MOST = 30.seconds
     }
 }
 

@@ -382,7 +382,6 @@
     <string name="cover_updated">Vāks atjaunināts</string>
     <string name="not_installed">Nav instalēts</string>
     <string name="source_not_installed">Avots nav instalēts: %1$s</string>
-    <string name="copied_to_clipboard">Kopēts uz starpliktuvi: \n%1$s</string>
     <string name="error_saving_cover">Kļūda saglabājot vāku</string>
     <string name="chapters_numbered">Nodaļas %1$s</string>
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>

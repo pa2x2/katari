@@ -1,11 +1,15 @@
 package app.katari.extension.compat.webkit
 
+import android.net.http.SslError
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
+import android.view.View
 import android.webkit.ConsoleMessage
+import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -13,19 +17,24 @@ import android.webkit.WebViewClient
 import app.katari.core.common.web.ExtensionPage
 import app.katari.core.common.web.ExtensionPageEvents
 import app.katari.core.common.web.ExtensionPageEvents.ConsoleLevel
+import app.katari.core.common.web.ExtensionPageListener
+import app.katari.core.common.web.ExtensionPageMessage
 import app.katari.core.common.web.ExtensionPageRequest
 import app.katari.core.common.web.ExtensionPageResponse
+import app.katari.core.common.web.ExtensionPageScript
 import app.katari.core.common.web.ExtensionPages
 import app.katari.extension.compat.AndroidCompatEnvironment
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
 
 /**
  * What an extension's [WebView] is on desktop: one of the host's hidden pages ([AndroidCompatEnvironment.webPages]),
- * drawn only while a dialog shows it ([AndroidCompatEnvironment.dialogs]), sending the view's settings' user agent from
- * all its frames and sharing the app's cookies.
+ * drawn only while a dialog ([AndroidCompatEnvironment.dialogs]) or a virtual display shows it, sending the view's
+ * settings' user agent from all its frames and sharing the app's cookies.
  *
  * Threads are Android's: every [WebViewClient] and [WebChromeClient] callback and every script's value comes on the
  * main looper's thread, the one Android's web views belong to, except [WebViewClient.shouldInterceptRequest], which
@@ -34,12 +43,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * the host's `Dispatchers.Main`, which Android extensions take for the main looper, is the desktop's event thread.
  *
  * Once destroyed, or once its renderer is gone, the view does nothing more and tells nothing more, as Android's;
- * destroy returns once the cookies its page set are in the app's store, where Android's web view keeps them all along.
+ * destroy returns once the cookies its page set are in the app's store, where Android's web view keeps them all along,
+ * or at once where a client destroys a view while it is asked about a load.
  * A view its extension forgets without destroying it closes its page when collected ([ForgottenPages]).
  */
 class WebViewPage private constructor(private val view: WebView, pages: ExtensionPages) {
     private val settings = PageWebSettings(pages.defaultUserAgent) { settings -> page.apply(settings) }
     private val bridges = JavascriptBridges()
+    private val listeners = ConcurrentHashMap<ExtensionPageListener, (WebView, ExtensionPageMessage) -> Unit>()
     private val closed = AtomicBoolean(false)
     private val page: ExtensionPage = pages.open(settings.toPageSettings(), Events(WeakReference(this)))
     private val activity = ForgottenPages.track(view, page)
@@ -77,7 +88,7 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
 
     fun getUrl(): String? = url
 
-    // Chromium tells of no redirect, so the page's address is the one it was asked for
+    // The page keeps no redirect it followed, so the page's address is the one it was asked for
     fun getOriginalUrl(): String? = url
 
     fun getTitle(): String? = title
@@ -109,8 +120,8 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     }
 
     /**
-     * The page is drawn only while a dialog shows it, so the state the page's calls so far made is taken for drawn
-     * once the page has taken them: [callback] comes after a script queued behind them has run.
+     * The page is drawn only while a dialog or a virtual display shows it, so the state the page's calls so far made is
+     * taken for drawn once the page has taken them: [callback] comes after a script queued behind them has run.
      */
     fun postVisualStateCallback(requestId: Long, callback: WebView.VisualStateCallback) {
         if (!isUsable("postVisualStateCallback")) return
@@ -128,12 +139,42 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         page.removeBridge(name)
     }
 
+    fun addScript(script: ExtensionPageScript) {
+        if (isUsable("addScript")) page.addScript(script)
+    }
+
+    /** Has [onMessage] get the messages posted to [listener], on the main looper's thread. */
+    fun addListener(listener: ExtensionPageListener, onMessage: (WebView, ExtensionPageMessage) -> Unit) {
+        if (!isUsable("addWebMessageListener")) return
+        listeners[listener] = onMessage
+        page.addListener(listener)
+    }
+
     /** Hands the page the touches [event] makes; false where it makes none, or once the view is destroyed. */
     fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (!isUsable("dispatchTouchEvent")) return false
         val touches = pageTouches(event, view.resources.displayMetrics.density)
         touches.forEach(page::touch)
         return touches.isNotEmpty()
+    }
+
+    /** Lays the page out at the view's new size, in its pixels; without one, the page keeps the size it had. */
+    fun resize(width: Int, height: Int) {
+        if (width <= 0 || height <= 0 || !isUsable("layout")) return
+        val density = view.resources.displayMetrics.density
+        page.resize((width / density).roundToInt(), (height / density).roundToInt())
+    }
+
+    /** The view takes on the size a dialog laid its page out at, in CSS pixels. */
+    fun onLaidOutInDialog(width: Int, height: Int) {
+        val density = view.resources.displayMetrics.density
+        val right = view.left + (width * density).roundToInt()
+        val bottom = view.top + (height * density).roundToInt()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(right - view.left, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(bottom - view.top, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(view.left, view.top, right, bottom)
     }
 
     fun stopLoading() {
@@ -151,7 +192,7 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     private fun close() {
         if (!closed.compareAndSet(false, true)) return
         ForgottenPages.untrack(page)
-        page.close()
+        LoadQuestions.answerDuring(page::close)
     }
 
     private fun isUsable(call: String): Boolean {
@@ -180,11 +221,33 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
     }
 
     private fun onLoadFailed(request: ExtensionPageRequest, errorCode: Int, description: String) {
+        val certificateProblem = certificateProblem(errorCode)
+        if (certificateProblem != null) {
+            // Once its client cancels, Android's web view tells only that the load finished
+            val handler = SslErrorHandler(Looper.getMainLooper())
+            viewClient.onReceivedSslError(view, handler, SslError(certificateProblem, request.url))
+            return
+        }
         viewClient.onReceivedError(
             view,
             PageResourceRequest(request),
             PageResourceError(webViewErrorCode(errorCode), description),
         )
+    }
+
+    private fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse) {
+        viewClient.onReceivedHttpError(view, PageResourceRequest(request), response.toWebResourceResponse())
+    }
+
+    // On Chromium's thread, which every page waits for, so only a client that overrides loads is asked
+    private fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean {
+        val client = viewClient
+        if (!client.overridesUrlLoading()) return false
+        val refuses = LoadQuestions.ask {
+            !closed.get() && client.shouldOverrideUrlLoading(view, PageResourceRequest(request, isRedirect, hasGesture))
+        }
+        // A view its client destroyed loads nothing more, whatever the client answers
+        return refuses || closed.get()
     }
 
     private fun onConsoleMessage(level: ConsoleLevel, message: String, sourceId: String, lineNumber: Int) {
@@ -213,7 +276,15 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             viewClient.shouldInterceptRequest(view, PageResourceRequest(request))
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "A web view's client failed answering ${request.url}" }
-            null
+            return null
+        }
+        when {
+            response == null -> onMainLooper(WeakReference(this)) { viewClient.onLoadResource(view, request.url) }
+            // Android's web view tells of an answer without data as a load that failed too
+            response.data == null -> onMainLooper(WeakReference(this)) {
+                val error = PageResourceError(WebViewClient.ERROR_UNKNOWN, "There was a network error.")
+                viewClient.onReceivedError(view, PageResourceRequest(request), error)
+            }
         }
         return response?.toPageResponse()
     }
@@ -236,6 +307,12 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             onMainLooper(owner) { onLoadFailed(request, errorCode, description) }
         }
 
+        override fun onHttpError(request: ExtensionPageRequest, response: ExtensionPageResponse) =
+            onMainLooper(owner) { onHttpError(request, response) }
+
+        override fun refusesLoad(request: ExtensionPageRequest, isRedirect: Boolean, hasGesture: Boolean): Boolean =
+            owner.get()?.refusesLoad(request, isRedirect, hasGesture) == true
+
         override fun interceptRequest(request: ExtensionPageRequest): ExtensionPageResponse? =
             owner.get()?.interceptRequest(request)
 
@@ -246,6 +323,10 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
             val page = owner.get()?.takeUnless { it.closed.get() } ?: return
             page.activity.used()
             page.bridges.call(name, method, arguments)
+        }
+
+        override fun onMessage(message: ExtensionPageMessage) = onMainLooper(owner) {
+            listeners[message.listener]?.invoke(view, message)
         }
 
         override fun onPageGone(crashed: Boolean) = onMainLooper(owner) { onPageGone(crashed) }
@@ -261,8 +342,6 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         private const val STARTED_PROGRESS = 10
         private const val FINISHED_PROGRESS = 100
 
-        private val mainLooper by lazy { Handler(Looper.getMainLooper()) }
-
         /**
          * The page behind a new [view]. Where the host has no pages, the view fails as the SDK's stub of it does, which
          * the host reports as a source needing Android's `WebView`.
@@ -275,11 +354,24 @@ class WebViewPage private constructor(private val view: WebView, pages: Extensio
         }
 
         private fun onMainLooper(owner: WeakReference<WebViewPage>, block: WebViewPage.() -> Unit) {
-            mainLooper.post {
-                val page = owner.get()?.takeUnless { it.closed.get() } ?: return@post
+            onMainLooper {
+                val page = owner.get()?.takeUnless { it.closed.get() } ?: return@onMainLooper
                 page.activity.used()
                 page.block()
             }
         }
     }
+}
+
+private fun WebViewClient.overridesUrlLoading(): Boolean =
+    listOf(WebResourceRequest::class.java, String::class.java).any { address ->
+        val method = javaClass.getMethod("shouldOverrideUrlLoading", WebView::class.java, address)
+        method.declaringClass != WebViewClient::class.java
+    }
+
+private val mainLooper by lazy { Handler(Looper.getMainLooper()) }
+
+/** Runs [block] on the thread Android's web views belong to. */
+internal fun onMainLooper(block: () -> Unit) {
+    val _ = mainLooper.post(block)
 }

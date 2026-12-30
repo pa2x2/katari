@@ -36,3 +36,6 @@ internal actual fun DialogBackHandler(enabled: Boolean, onBack: () -> Unit) {
         onBackCompleted = onBack,
     )
 }
+
+@Composable
+internal actual fun DialogWindowTvMargins() = Unit

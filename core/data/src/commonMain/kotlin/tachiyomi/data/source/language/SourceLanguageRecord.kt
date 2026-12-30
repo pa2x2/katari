@@ -2,6 +2,7 @@ package tachiyomi.data.source.language
 
 import app.cash.sqldelight.async.coroutines.await
 import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import dev.zacsweers.metro.AppScope
@@ -50,6 +51,8 @@ class SourceLanguageRecord(
 
     private suspend fun record(profileId: Long, languages: Set<String>) {
         handler.await(inTransaction = true) {
+            // Deleted since its languages were read, it can't be named by a row any more
+            profilesQueries.getProfileById(profileId).awaitAsOneOrNull() ?: return@await
             val recorded = source_languagesQueries.getByProfile(profileId).awaitAsList().toSet()
             if (recorded == languages) return@await
             (recorded - languages).forEach { source_languagesQueries.delete(profileId, it) }

@@ -2,9 +2,12 @@ package android.text;
 
 
 import android.graphics.drawable.Drawable;
+import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
+import org.jsoup.select.NodeVisitor;
 import org.xml.sax.XMLReader;
 
 /**
@@ -19,12 +22,62 @@ public class Html {
 
     public static final int FROM_HTML_MODE_LEGACY = 0x00000000;
 
+    private static final Set<String> PARAGRAPHS =
+            Set.of("p", "ul", "li", "div", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6");
+
     public static Spanned fromHtml(String source) {
         return fromHtml(source, FROM_HTML_MODE_LEGACY);
     }
 
     public static Spanned fromHtml(String source, int flags) {
-        return new FakeSpanned(Jsoup.clean(source, Safelist.none()));
+        StringBuilder text = new StringBuilder();
+        Jsoup.parseBodyFragment(source).body().traverse(new NodeVisitor() {
+            @Override
+            public void head(@NotNull Node node, int depth) {
+                if (node instanceof TextNode) {
+                    appendCollapsed(text, ((TextNode) node).getWholeText());
+                } else if (isParagraph(node)) {
+                    startParagraph(text);
+                }
+            }
+
+            @Override
+            public void tail(@NotNull Node node, int depth) {
+                if (node.nameIs("br")) {
+                    text.append('\n');
+                } else if (isParagraph(node)) {
+                    startParagraph(text);
+                }
+            }
+        });
+        return new SpannableString(text);
+    }
+
+    private static boolean isParagraph(Node node) {
+        return PARAGRAPHS.contains(node.nodeName());
+    }
+
+    // A blank line sets a paragraph apart, unless one is there or it is the first
+    private static void startParagraph(StringBuilder text) {
+        if (text.length() == 0) return;
+        while (text.length() < 2 || text.charAt(text.length() - 1) != '\n' || text.charAt(text.length() - 2) != '\n') {
+            text.append('\n');
+        }
+    }
+
+    private static void appendCollapsed(StringBuilder text, String characters) {
+        for (int i = 0; i < characters.length(); i++) {
+            char c = characters.charAt(i);
+            if (!isCollapsible(c)) {
+                text.append(c);
+            } else if (text.length() > 0 && !isCollapsible(text.charAt(text.length() - 1))) {
+                text.append(' ');
+            }
+        }
+    }
+
+    private static boolean isCollapsible(char c) {
+        return c == ' ' || c == '\n';
     }
 
     public static Spanned fromHtml(String source, Html.ImageGetter imageGetter, Html.TagHandler tagHandler) {
@@ -57,60 +110,5 @@ public class Html {
 
     public interface ImageGetter {
         Drawable getDrawable(String var1);
-    }
-
-    private static class FakeSpanned implements Spanned {
-
-        String string;
-
-        public FakeSpanned(String string) {
-            this.string = string;
-        }
-
-        @Override
-        public <T> T[] getSpans(int i, int i1, Class<T> aClass) {
-            return null;
-        }
-
-        @Override
-        public int getSpanStart(Object o) {
-            return 0;
-        }
-
-        @Override
-        public int getSpanEnd(Object o) {
-            return 0;
-        }
-
-        @Override
-        public int getSpanFlags(Object o) {
-            return 0;
-        }
-
-        @Override
-        public int nextSpanTransition(int i, int i1, Class aClass) {
-            return 0;
-        }
-
-        @Override
-        public int length() {
-            return 0;
-        }
-
-        @Override
-        public char charAt(int index) {
-            return 0;
-        }
-
-        @Override
-        public CharSequence subSequence(int start, int end) {
-            return null;
-        }
-
-        @NotNull
-        @Override
-        public String toString() {
-            return string;
-        }
     }
 }

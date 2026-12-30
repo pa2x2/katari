@@ -19,6 +19,7 @@ import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.firstsync.FirstSync
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
+import app.katari.sync.client.kind.replacement.carry.ProfileMoveCarrying
 import app.katari.sync.client.localsource.row.LocalRowTriggers
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.ViewerSettingPreferences
@@ -27,6 +28,8 @@ import app.katari.sync.client.question.Questions
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhere
 import app.katari.sync.client.readelsewhere.ChaptersReadElsewhereListener
 import app.katari.sync.client.record.PendingChanges
+import app.katari.sync.client.removal.ArrivedRemovals
+import app.katari.sync.client.restore.RollbackRows
 import app.katari.sync.client.setting.capture.SettingsCapture
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
@@ -86,10 +89,12 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
 
     // What the app's deletion does to the database and preferences; the test devices own no files
     private val profileDeletion = object : LocalProfileDeletion {
-        override suspend fun delete(profileId: Long) {
+        override suspend fun deleteRows(profileId: Long): suspend () -> Unit {
             ProfileDatabase(handler).deleteProfile(profileId)
-            preferences.profiles.deleteProfileState(profileId)
-            preferences.sourceFiles.deleteProfile(profileId)
+            return {
+                preferences.profiles.deleteProfileState(profileId)
+                preferences.sourceFiles.deleteProfile(profileId)
+            }
         }
     }
 
@@ -101,6 +106,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     /** The app version this device runs, which a test changes to stand for an update. */
     @Volatile
     var appVersion = "test"
+    private val machineId = file.nameWithoutExtension
 
     private val thisDevice = object : ThisDevice {
         override fun platformName() = file.nameWithoutExtension
@@ -108,6 +114,8 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         override val platform = "Linux"
 
         override val appVersion get() = this@SyncTestDevice.appVersion
+
+        override val machineId get() = this@SyncTestDevice.machineId
     }
 
     /** What sync told the app's listeners of chapters it made read here. */
@@ -129,9 +137,12 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     ) { setOf(ChaptersReadElsewhereListener { readElsewhere += it }) }
     val incoming = IncomingRecords(writing)
     val pending = PendingChanges(handler)
-    val questions = Questions(handler, writing)
+    val removals = ArrivedRemovals(handler, writing)
+    val moves = ProfileMoveCarrying(handler, writing)
+    val questions = Questions(handler, writing, removals, backupBeforeChange = { true })
     val held = HeldRecords(handler)
-    val firstSync = FirstSync(handler, writing, preferences.reads, preferences.profiles, syncPreferences)
+    val rollback = RollbackRows(driver, handler, profileDeletion)
+    val firstSync = FirstSync(handler, preferences.reads, preferences.profiles, syncPreferences)
 
     suspend fun startSync(deviceId: Long) {
         handler.await { sync_stateQueries.setServer(serverUrl = "https://sync.test", deviceId = deviceId) }
@@ -160,6 +171,7 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
         do {
             val drained = drain.drain()
         } while (drained > 0)
+        moves.carryMovesMadeHere()
     }
 
     override fun close() {

@@ -23,6 +23,7 @@ class ClassListTest {
                 "app/A id: 1",
                 "extension/Source id: 2 super: 0 source: /cache/extension.jar",
                 "@lambda-proxy app/A run ()V",
+                "@cp app/A 1 4",
             ),
         )
         // A run still recording, its last line written in part
@@ -32,6 +33,7 @@ class ClassListTest {
                 "app/B id: 1",
                 "app/A id: 2",
                 "@lambda-proxy app/A run ()V",
+                "@cp app/A 4 7",
                 "@cp app/B 2 5",
             ) + "app/C id: 3 su",
         )
@@ -44,6 +46,7 @@ class ClassListTest {
             "app/A id: 1",
             "@lambda-proxy app/A run ()V",
             "app/B id: 2",
+            "@cp app/A 1 4 7",
             "@cp app/B 2 5",
         )
     }

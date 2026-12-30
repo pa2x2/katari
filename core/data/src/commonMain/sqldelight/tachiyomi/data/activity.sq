@@ -24,6 +24,9 @@ CREATE TABLE activity_segments(
     started_at INTEGER NOT NULL,
     ended_at INTEGER NOT NULL,
     duration INTEGER NOT NULL,
+    -- The URL of the chapter once its row went, by which the time stays known as read in it, and finds it again if it
+    -- comes back; NULL while chapter_id names it. Both are NULL for chapters that went before this was kept.
+    chapter_url TEXT,
     PRIMARY KEY(session_id, chapter_id, local_date, time_zone_id),
     FOREIGN KEY(session_id) REFERENCES activity_sessions(session_id) ON DELETE CASCADE,
     FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE SET NULL,
@@ -43,13 +46,17 @@ ON activity_segments(chapter_id);
 -- The key lets a session hold several segments without a chapter for one day and time zone, as SQLite never counts
 -- NULLs as equal; sync reads a segment by its key and needs it to be one row.
 CREATE UNIQUE INDEX idx_activity_segments_without_chapter
-ON activity_segments(session_id, local_date, time_zone_id)
+ON activity_segments(session_id, local_date, time_zone_id, coalesce(chapter_url, ''))
 WHERE chapter_id IS NULL;
 
--- The time read in a chapter that goes stays the session's: each of its segments joins the session's segment without
--- a chapter for that day and time zone, the way a segment grows while its session goes on. The foreign key's SET NULL
--- alone would leave two such segments for one key once a second chapter read on that day goes.
-CREATE TRIGGER activity_segments_chapter_deleted
+CREATE INDEX idx_activity_segments_chapter_url
+ON activity_segments(chapter_url)
+WHERE chapter_url IS NOT NULL;
+
+-- The time read in a chapter that goes stays the session's, under the chapter's URL. Where the session has time under
+-- that URL already, for a chapter that went before this one moved to its URL, the two are one segment, the way a
+-- segment grows while its session goes on. The foreign keys' SET NULL alone would lose which chapter it was.
+CREATE TRIGGER activity_chapter_deleted
 BEFORE DELETE ON chapters
 FOR EACH ROW
 BEGIN
@@ -80,6 +87,7 @@ BEGIN
             AND GONE.time_zone_id = activity_segments.time_zone_id
         )
     WHERE chapter_id IS NULL
+    AND chapter_url = old.url
     AND EXISTS (
         SELECT 1
         FROM activity_segments GONE
@@ -94,13 +102,32 @@ BEGIN
         SELECT 1
         FROM activity_segments KEPT
         WHERE KEPT.chapter_id IS NULL
+        AND KEPT.chapter_url = old.url
         AND KEPT.session_id = activity_segments.session_id
         AND KEPT.local_date = activity_segments.local_date
         AND KEPT.time_zone_id = activity_segments.time_zone_id
     );
     UPDATE activity_segments
-    SET chapter_id = NULL
+    SET chapter_id = NULL, chapter_url = old.url
     WHERE chapter_id = old._id;
+    UPDATE activity_completion_events
+    SET chapter_id = NULL, chapter_url = old.url
+    WHERE chapter_id = old._id;
+END;
+
+-- A chapter its source lists again, or an account or backup brings back, has what was read in it before.
+CREATE TRIGGER activity_chapter_returned
+AFTER INSERT ON chapters
+FOR EACH ROW
+BEGIN
+    UPDATE activity_segments
+    SET chapter_id = new._id, chapter_url = NULL
+    WHERE chapter_url = new.url
+    AND session_id IN (SELECT session_id FROM activity_sessions WHERE entry_id = new.entry_id);
+    UPDATE activity_completion_events
+    SET chapter_id = new._id, chapter_url = NULL
+    WHERE chapter_url = new.url
+    AND entry_id = new.entry_id;
 END;
 
 CREATE TABLE activity_completion_events(
@@ -112,6 +139,8 @@ CREATE TABLE activity_completion_events(
     local_date TEXT NOT NULL,
     time_zone_id TEXT NOT NULL,
     cause TEXT NOT NULL,
+    -- As activity_segments has it.
+    chapter_url TEXT,
     FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
     FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE SET NULL,
     FOREIGN KEY(session_id) REFERENCES activity_sessions(session_id) ON DELETE SET NULL,
@@ -124,6 +153,10 @@ CREATE TABLE activity_completion_events(
 
 CREATE INDEX idx_activity_completion_entry_time
 ON activity_completion_events(entry_id, occurred_at);
+
+CREATE INDEX idx_activity_completion_chapter_url
+ON activity_completion_events(chapter_url)
+WHERE chapter_url IS NOT NULL;
 
 CREATE INDEX idx_activity_completion_local_date
 ON activity_completion_events(local_date, entry_id);
@@ -233,7 +266,8 @@ INSERT OR IGNORE INTO activity_completion_events(
     occurred_at,
     local_date,
     time_zone_id,
-    cause
+    cause,
+    chapter_url
 )
 VALUES (
     :eventId,
@@ -243,7 +277,8 @@ VALUES (
     :occurredAt,
     :localDate,
     :timeZoneId,
-    :cause
+    :cause,
+    :chapterUrl
 );
 
 getActivitySegmentsByEntryIds:
@@ -255,7 +290,8 @@ SELECT
     S.time_zone_id,
     S.started_at,
     S.ended_at,
-    S.duration
+    S.duration,
+    S.chapter_url
 FROM activity_segments S
 JOIN activity_sessions A ON A.session_id = S.session_id
 WHERE A.entry_id IN :entryIds
@@ -282,7 +318,8 @@ SELECT
     occurred_at,
     local_date,
     time_zone_id,
-    cause
+    cause,
+    chapter_url
 FROM activity_completion_events
 WHERE entry_id IN :entryIds
 ORDER BY entry_id, occurred_at;
@@ -520,6 +557,7 @@ SET
     duration = max(duration, :duration)
 WHERE session_id = :sessionId
 AND chapter_id IS :chapterId
+AND chapter_url IS :chapterUrl
 AND local_date = :localDate
 AND time_zone_id = :timeZoneId;
 
@@ -531,7 +569,8 @@ INSERT INTO activity_segments(
     time_zone_id,
     started_at,
     ended_at,
-    duration
+    duration,
+    chapter_url
 )
 SELECT
     :sessionId,
@@ -540,12 +579,14 @@ SELECT
     :timeZoneId,
     :startedAt,
     :endedAt,
-    :duration
+    :duration,
+    :chapterUrl
 WHERE NOT EXISTS (
     SELECT 1
     FROM activity_segments
     WHERE session_id = :sessionId
     AND chapter_id IS :chapterId
+    AND chapter_url IS :chapterUrl
     AND local_date = :localDate
     AND time_zone_id = :timeZoneId
 );

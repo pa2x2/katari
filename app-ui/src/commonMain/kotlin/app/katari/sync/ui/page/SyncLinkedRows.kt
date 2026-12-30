@@ -44,8 +44,7 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.sync.ui.guide.serverFixLabel
 import app.katari.sync.ui.instant.InstantSyncSetup
-import app.katari.sync.ui.link.linkCodeEntryIcon
-import app.katari.sync.ui.link.linkCodeEntryLabel
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.stopsSync
@@ -182,7 +181,9 @@ private fun statusCard(
 
 /** Whether the status card's headline names the server, as "Can't reach 127.0.0.1" does. */
 private fun SyncHeadline.namesServer(): Boolean = when (this) {
-    is SyncHeadline.Unreachable, is SyncHeadline.UnreachableLong, is SyncHeadline.ServerTooOld -> true
+    is SyncHeadline.Unreachable, is SyncHeadline.UnreachableLong, is SyncHeadline.ServerTooOld,
+    is SyncHeadline.ServerIsBehind,
+    -> true
     is SyncHeadline.AccountDisabled -> server != null
     is SyncHeadline.Unsent -> unreachableServer != null
     else -> false
@@ -265,30 +266,24 @@ internal fun attentionRows(
     accountName: String?,
     actions: SyncPageActions,
 ): List<Preference.PreferenceItem<*, *>> {
-    val row: @Composable (String, () -> Unit) -> Preference.PreferenceItem<*, *> = { title, onClick ->
-        Preference.PreferenceItem.CustomPreference(title = title) {
-            TextPreferenceWidget(
-                title = title,
-                icon = MaterialSymbols.Rounded.SyncProblem,
-                onPreferenceClick = onClick,
-            )
-        }
-    }
     val signInAgain = { actions.signIn(server.shownAddress, accountName) }
     return when (headline) {
         SyncHeadline.ChoicesWaiting ->
-            listOf(row(stringResource(MR.strings.sync_action_continue_choosing), actions.openChoices))
+            listOf(attentionRow(stringResource(MR.strings.sync_action_continue_choosing), actions.openChoices))
         is SyncHeadline.Questions ->
-            listOf(row(stringResource(MR.strings.sync_action_answer_questions), actions.openQuestions))
-        SyncHeadline.SignInAgain -> listOf(row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain))
+            listOf(attentionRow(stringResource(MR.strings.sync_action_answer_questions), actions.openQuestions))
+        SyncHeadline.SignInAgain -> listOf(
+            attentionRow(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
+        )
         // Worded for whoever reads it, not only the person who runs the server: either signs in once an account
         // exists again, or takes an invite where codes go
         SyncHeadline.ServerReset -> listOf(
             Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_reset_text)),
-            row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
-            stringResource(linkCodeEntryLabel).let { title ->
+            attentionRow(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
+            rememberLinkCodeEntry().let { entry ->
+                val title = stringResource(entry.label)
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
+                    TextPreferenceWidget(title = title, icon = entry.icon, onPreferenceClick = {
                         actions.enterCode(server.shownAddress)
                     })
                 }
@@ -300,16 +295,11 @@ internal fun attentionRows(
         // Reads it again as Sync now does, which may ask to unlock a keyring the person turned down; runs in the
         // background never ask again
         SyncHeadline.TokenUnreadable -> listOf(
-            row(stringResource(platformPresentation.syncTokenUnreadableAction), actions.syncNow),
+            attentionRow(stringResource(platformPresentation.syncTokenUnreadableAction), actions.syncNow),
             Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncTokenUnreadableHelp)),
         )
-        is SyncHeadline.ServerTooOld -> {
-            val openGuide = rememberOpenSyncGuide()
-            listOf(
-                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_too_old_text)),
-                row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) },
-            )
-        }
+        is SyncHeadline.ServerTooOld -> serverUpdateRows(MR.strings.sync_server_too_old_text)
+        is SyncHeadline.ServerIsBehind -> serverUpdateRows(MR.strings.sync_server_behind_text)
         SyncHeadline.AppTooOld -> listOfNotNull(
             LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->
                 Preference.PreferenceItem.CustomPreference(title = "check-for-updates") { checkRow() }
@@ -321,6 +311,25 @@ internal fun attentionRows(
         else -> emptyList()
     }
 }
+
+@Composable
+private fun serverUpdateRows(text: StringResource): List<Preference.PreferenceItem<*, *>> {
+    val openGuide = rememberOpenSyncGuide()
+    return listOf(
+        Preference.PreferenceItem.InfoPreference(stringResource(text)),
+        attentionRow(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) },
+    )
+}
+
+@Composable
+private fun attentionRow(title: String, onClick: () -> Unit): Preference.PreferenceItem<*, *> =
+    Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            icon = MaterialSymbols.Rounded.SyncProblem,
+            onPreferenceClick = onClick,
+        )
+    }
 
 /** A profile made on another device, asking whether it comes to this one. */
 @Composable

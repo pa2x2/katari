@@ -17,8 +17,7 @@ import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
-import app.katari.sync.ui.link.linkCodeEntryIcon
-import app.katari.sync.ui.link.linkCodeEntryLabel
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
@@ -113,11 +112,12 @@ internal fun endedPreferences(link: SyncStatus.Link.Ended, actions: SyncPageActi
 // In the first-run guide's order: most devices join an account another device already syncs with
 @Composable
 private fun WaysIn(actions: SyncPageActions, server: String?) {
+    val linkCodeEntry = rememberLinkCodeEntry()
     PageActions(
         main = PageAction(
-            label = stringResource(linkCodeEntryLabel),
+            label = stringResource(linkCodeEntry.label),
             onClick = { actions.enterCode(server) },
-            icon = linkCodeEntryIcon,
+            icon = linkCodeEntry.icon,
         ),
         others = listOf(
             PageAction(

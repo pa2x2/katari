@@ -24,7 +24,7 @@ import app.katari.sync.ui.choice.settingRows
 import app.katari.sync.ui.firstsync.FirstSyncScreen
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.link.LinkDeviceDialog
-import app.katari.sync.ui.link.linkCodeEntryScreen
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.localsource.LocalSourceSyncScreen
 import app.katari.sync.ui.localsource.LocalSourceSyncViewModel
 import app.katari.sync.ui.question.SyncQuestionsScreen
@@ -33,6 +33,7 @@ import app.katari.sync.ui.serveruse.ServerUseViewModel
 import app.katari.sync.ui.signin.SyncJoinOrigin
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.rememberSyncHeadline
+import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -63,6 +64,8 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
     @Composable
     override fun getPreferences(): List<Preference> {
         val graph = LocalAppUiGraph.current
+        // The page has its options only once this device is linked
+        if (rememberSyncStatus()?.link !is SyncStatus.Link.Linked) return emptyList()
         return listOf(syncOptionsGroup(graph.syncPreferences))
     }
 
@@ -111,9 +114,10 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
             useModel.acted()
         }
 
+        val linkCodeEntry = rememberLinkCodeEntry()
         val actions = SyncPageActions(
             signIn = { server, account -> navigator.push(SyncSignInScreen(server, account)) },
-            enterCode = { address -> navigator.push(linkCodeEntryScreen(address)) },
+            enterCode = { address -> navigator.push(linkCodeEntry.screen(address)) },
             syncNow = model::syncNow,
             openChoices = { navigator.push(FirstSyncScreen()) },
             openQuestions = { navigator.push(SyncQuestionsScreen()) },

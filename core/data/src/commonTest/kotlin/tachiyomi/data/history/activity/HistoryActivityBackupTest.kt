@@ -64,6 +64,7 @@ class HistoryActivityBackupTest {
                 segments = listOf(
                     HistoryActivitySegmentSnapshot(
                         chapterId = null,
+                        chapterUrl = null,
                         localDate = "2026-08-23",
                         timeZoneId = "UTC",
                         startedAtEpochMillis = 1_000L,
@@ -77,6 +78,7 @@ class HistoryActivityBackupTest {
             HistoryCompletionSnapshot(
                 eventId = "stable-completion",
                 chapterId = null,
+                chapterUrl = null,
                 sessionId = "stable-session",
                 occurredAtEpochMillis = 2_000L,
                 localDate = "2026-08-23",

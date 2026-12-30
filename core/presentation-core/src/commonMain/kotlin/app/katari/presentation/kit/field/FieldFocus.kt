@@ -27,9 +27,11 @@ import kotlinx.coroutines.flow.collectLatest
  */
 @Composable
 fun Modifier.showSoftKeyboard(show: Boolean): Modifier {
+    // Read even when not showing: a saved value left unread would answer for the next field opened in this place, which
+    // then wouldn't take focus
+    var openKeyboard by rememberSaveable(show) { mutableStateOf(show) }
     if (!show) return this
     val focusRequester = remember { FocusRequester() }
-    var openKeyboard by rememberSaveable { mutableStateOf(show) }
     LaunchedEffect(focusRequester) {
         if (openKeyboard) {
             focusRequester.requestFocus()

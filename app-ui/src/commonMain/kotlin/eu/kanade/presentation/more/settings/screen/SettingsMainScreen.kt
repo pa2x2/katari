@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalFocusManager
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import app.katari.icons.materialsymbols.rounded.AccountCircle
@@ -58,8 +57,6 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.more.settings.LocalSettingsHighlights
-import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.versionText
 import eu.kanade.presentation.more.settings.screen.data.automatic.rememberAutomaticBackupsAttention
@@ -94,9 +91,7 @@ internal val LocalSettingsSearchQuery = staticCompositionLocalOf<MutableState<St
 internal fun SettingsMainList(twoPane: Boolean) {
     val navigator = LocalNavigator.currentOrThrow
     val backPress = LocalBackPress.currentOrThrow
-    val focusManager = LocalFocusManager.current
     val query = LocalSettingsSearchQuery.current
-    val highlights = LocalSettingsHighlights.current
     val graph = LocalAppUiGraph.current
     val groups = remember(graph) {
         itemGroups()
@@ -137,16 +132,12 @@ internal fun SettingsMainList(twoPane: Boolean) {
                     )
                 }
                 val listPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
-                val searching by remember(query) { derivedStateOf { query.value.isNotEmpty() } }
+                val searching by remember(query) { derivedStateOf { query.value.isNotBlank() } }
                 if (searching) {
                     SettingsSearchResults(
                         searchKey = { query.value },
                         contentPadding = listPadding,
-                        onItemClick = { result ->
-                            focusManager.clearFocus()
-                            result.row?.let { row -> highlights.request(SettingsHighlight(result.route, row)) }
-                            navigator.navigate(result.route, twoPane)
-                        },
+                        onOpenPage = { navigator.navigate(it, twoPane) },
                     )
                 } else {
                     SettingsGroups(

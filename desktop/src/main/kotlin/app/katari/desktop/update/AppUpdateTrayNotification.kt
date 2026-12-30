@@ -21,7 +21,7 @@ import tachiyomi.i18n.localized.stringResource
 
 /**
  * Tells of an update whose prompt opened while the window is hidden in the tray, where nobody sees the prompt. Clicking
- * it brings the window forward with the prompt. Once a run for each version: a version the user has seen the prompt of,
+ * it brings the window forward with the prompt, or with the open viewer, after which the prompt shows. Once a run for each version: a version the user has seen the prompt of,
  * or been told of, isn't told of again when the window hides once more or a later check finds it again. The
  * notification goes away once the window shows or the prompt closes.
  */

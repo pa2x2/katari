@@ -8,6 +8,7 @@ import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.mascot.PonPose
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.more.settings.screen.data.canChooseBackupFile
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -39,6 +40,7 @@ internal class WelcomeStep(
         val appName = stringResource(MR.strings.app_name)
         val converter = LocalAppUiGraph.current.backupConverter
         val formats = remember(converter) { converter.formats }
+        val choosesFile = canChooseBackupFile()
         RowGroup {
             row {
                 ChoiceRow(
@@ -56,17 +58,19 @@ internal class WelcomeStep(
                     onClick = { onStartChange(OnboardingStart.Backup) },
                 )
             }
-            row {
-                ChoiceRow(
-                    title = stringResource(MR.strings.onboarding_other_app_title),
-                    subtitle = pluralStringResource(
-                        MR.plurals.backup_conversion_entry_summary,
-                        formats.size,
-                        formats.joinToString { it.appName },
-                    ),
-                    selected = start == OnboardingStart.OtherApp,
-                    onClick = { onStartChange(OnboardingStart.OtherApp) },
-                )
+            if (choosesFile) {
+                row {
+                    ChoiceRow(
+                        title = stringResource(MR.strings.onboarding_other_app_title),
+                        subtitle = pluralStringResource(
+                            MR.plurals.backup_conversion_entry_summary,
+                            formats.size,
+                            formats.joinToString { it.appName },
+                        ),
+                        selected = start == OnboardingStart.OtherApp,
+                        onClick = { onStartChange(OnboardingStart.OtherApp) },
+                    )
+                }
             }
             row {
                 ChoiceRow(

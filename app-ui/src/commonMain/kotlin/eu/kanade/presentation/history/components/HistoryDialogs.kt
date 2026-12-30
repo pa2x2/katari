@@ -43,6 +43,8 @@ fun HistoryRemoveDialog(
 
 @Composable
 fun HistoryClearDialog(
+    historySyncs: Boolean,
+    statisticsSync: Boolean,
     onDismissRequest: () -> Unit,
     onClear: (clearStatistics: Boolean) -> Unit,
 ) {
@@ -70,6 +72,9 @@ fun HistoryClearDialog(
                 checked = clearStatistics,
                 onCheckedChange = { clearStatistics = it },
             )
+            if (historySyncs || (clearStatistics && statisticsSync)) {
+                Text(text = stringResource(MR.strings.happens_on_linked_devices))
+            }
         }
     }
 }
@@ -79,6 +84,8 @@ fun HistoryClearDialog(
 private fun HistoryClearDialogPreview() {
     KatariPreviewTheme {
         HistoryClearDialog(
+            historySyncs = true,
+            statisticsSync = true,
             onDismissRequest = {},
             onClear = {},
         )

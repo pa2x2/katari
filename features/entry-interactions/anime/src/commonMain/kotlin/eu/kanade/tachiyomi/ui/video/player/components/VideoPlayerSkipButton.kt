@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -17,7 +20,6 @@ import app.katari.icons.materialsymbols.roundedfilled.SkipNext
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.ViewerBarsFocus
-import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.surface.OverlayCountdownPill
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -32,27 +34,32 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Skips the intro, recap, credits or preview playing, or moves on to the next episode when only those are left. With a
- * [countdown] the button fills before skipping by itself and can be stopped.
+ * [countdown] the button fills before skipping by itself and can be stopped. While it [takesFocus], Enter presses it
+ * from when it shows until the keyboard moves on.
  */
 @Composable
 internal fun VideoPlayerSkipButton(
     offer: VideoPlayerSkipOffer,
     countdown: VideoPlayerSkipCountdown?,
     onClick: () -> Unit,
+    takesFocus: Boolean,
     bars: ViewerBarsFocus,
     modifier: Modifier = Modifier,
 ) {
-    // Where keys work the player, the button takes focus when it shows, so Enter presses it until Tab moves on. It
-    // doesn't take the frame from a control the person went to, or hold the controls up as that would.
+    // It doesn't take the frame from a control the person went to, or hold the controls up as that would
     val focus = remember { FocusRequester() }
-    val takesFocus = LocalKeyboardShortcuts.current != null
+    var tookFocus by remember { mutableStateOf(false) }
     LaunchedEffect(takesFocus) {
         if (takesFocus && !bars.held) {
             focus.requestFocus()
             bars.release()
+            tookFocus = true
+        } else if (tookFocus) {
+            bars.takeBack()
+            tookFocus = false
         }
     }
-    val pill = (if (takesFocus) modifier.focusRequester(focus) else modifier).mediaControl()
+    val pill = modifier.focusRequester(focus).mediaControl()
     if (countdown == null) {
         OverlayPill(modifier = pill, style = OverlayStyle.Raised, onClick = onClick) {
             SkipLabel(offer)

@@ -55,6 +55,9 @@ class AppEntryProfileMoveHost(
                 val conflict = conflicts[source.id]
                 when {
                     mapping.destinationEntryId != source.id -> {
+                        // Deleting the row alone would be taken for clearing it as cache, and keep the title in this
+                        // profile's Library on every device this one syncs with
+                        entriesQueries.setFavoriteForProfile(false, plan.sourceProfileId, source.id)
                         entriesQueries.deleteById(plan.sourceProfileId, source.id)
                         assignDestinationCategory(plan, mapping.destinationEntryId)
                         entriesQueries.setFavoriteForProfile(

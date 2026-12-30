@@ -87,7 +87,7 @@ private fun BookDocumentReaderFontDialog(
         neutral = DialogAction(
             label = stringResource(MR.strings.book_document_reader_font_import),
             onClick = { if (!importPicker.launch()) messages.show(MR.strings.file_picker_error) },
-        ),
+        ).takeIf { importPicker.isAvailable },
     ) { font ->
         FontChoiceRow(
             title = names.getValue(font),

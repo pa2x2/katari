@@ -1,14 +1,13 @@
 package eu.kanade.presentation.more.settings.screen.tts.presentation
 
 import androidx.compose.runtime.Composable
-import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarTitle
-import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.tts.api.provider.TtsParameterSupport
 import app.katari.tts.api.provider.TtsProviderDisclosure
 import app.katari.tts.ui.settings.TtsSettingsState
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.presentation.more.settings.SettingsPageScaffold
 import eu.kanade.presentation.more.settings.widget.ProfileSpecificChip
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
 import eu.kanade.presentation.more.settings.widget.draft.rememberSettingsDraftLeaveGuard
@@ -43,18 +42,14 @@ internal fun TtsSettingsContent(
     val speedSupport = state.selectedEngineState?.capabilities?.speechRate as? TtsParameterSupport.Supported
     val pitchSupport = state.selectedEngineState?.capabilities?.pitch as? TtsParameterSupport.Supported
 
-    Scaffold(
-        topBar = {
-            AppBar(
-                titleContent = {
-                    AppBarTitle(
-                        title = stringResource(MR.strings.tts_title),
-                        titleSuffix = { ProfileSpecificChip() },
-                    )
-                },
-                navigateUp = onBack?.let { navigateUp },
+    SettingsPageScaffold(
+        titleContent = {
+            AppBarTitle(
+                title = stringResource(MR.strings.tts_title),
+                titleSuffix = { ProfileSpecificChip() },
             )
         },
+        navigateUp = onBack?.let { navigateUp },
         bottomBar = {
             SettingsDraftSaveBar(
                 visible = state.hasUnsavedProfileChanges,

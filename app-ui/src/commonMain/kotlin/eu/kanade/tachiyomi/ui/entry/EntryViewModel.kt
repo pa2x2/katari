@@ -119,6 +119,7 @@ import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
+import kotlin.math.ceil
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -427,7 +428,9 @@ class EntryViewModel(
                 .distinctUntilChanged()
                 .collectLatest { unlockAt ->
                     if (unlockAt == null) return@collectLatest
-                    delay((unlockAt - Clock.System.now().toEpochMilliseconds()).milliseconds)
+                    // Continue's query tells the time in whole seconds, so it reads the chapter as locked until the next one
+                    val opensAt = ceil(unlockAt / 1000.0).toLong() * 1000
+                    delay((opensAt - Clock.System.now().toEpochMilliseconds()).milliseconds)
                     updateSuccessState {
                         it.copy(lockTime = Clock.System.now().toEpochMilliseconds()).rebuildChapterPresentation()
                     }
@@ -446,6 +449,8 @@ class EntryViewModel(
                         entry = successState.entry,
                         memberIds = successState.memberIds,
                         downloadedOnly = successState.downloadedOnly,
+                        scanlatorFilterState = successState.scanlatorFilterState,
+                        languages = successState.languages,
                         chapters = successState.chapters.map { item ->
                             ContinueTargetChapter(
                                 id = item.chapter.id,
@@ -474,8 +479,12 @@ class EntryViewModel(
                 }
                 .collectLatest { chapterId ->
                     updateSuccessState {
-                        if (it.continueTargetChapterId == chapterId) return@updateSuccessState it
-                        it.copy(continueTargetChapterId = chapterId).rebuildChapterPresentation()
+                        val currentChapterId = chapterId ?: it.chapterToWaitAt()?.id
+                        if (it.continueTargetChapterId == chapterId && it.currentChapterId == currentChapterId) {
+                            return@updateSuccessState it
+                        }
+                        it.copy(continueTargetChapterId = chapterId, currentChapterId = currentChapterId)
+                            .rebuildChapterPresentation()
                     }
                 }
         }
@@ -907,6 +916,8 @@ class EntryViewModel(
         val entry: Entry,
         val memberIds: List<Long>,
         val downloadedOnly: Boolean,
+        val scanlatorFilterState: EntryScanlatorFilterStateResult,
+        val languages: EntryLanguages,
         val chapters: List<ContinueTargetChapter>,
     )
 
@@ -961,6 +972,11 @@ class EntryViewModel(
             val isFromSource: Boolean,
             val chapters: List<EntryChapterList.Item>,
             val continueTargetChapterId: Long? = null,
+            /**
+             * The chapter whose member and group open expanded: the continue target, or [chapterToWaitAt] when there is
+             * none. Null until the target is known, so no section opens only to close again.
+             */
+            val currentChapterId: Long? = null,
             val childProgressLabels: Map<Long, EntryChildProgressLabel> = emptyMap(),
             /** Until the labels first load, whether reading has started is unknown. */
             val childProgressLoaded: Boolean = false,
@@ -990,12 +1006,12 @@ class EntryViewModel(
                 reading = MergedReading(mergeKind, readingMemberId, language = readingLanguage),
                 memberTitleById = memberTitleById,
                 memberSourceNameById = memberSourceNameById,
-                expandedMemberIds = memberExpansion.shown(chapters.memberOf(continueTargetChapterId)),
+                expandedMemberIds = memberExpansion.shown(chapters.memberOf(currentChapterId)),
                 expandedVersionIds = expandedVersionIds,
                 memberFailures = memberFailures.withFixes(refreshFailures),
                 chapterGroups = chapterGroups,
                 groupExpansion = groupExpansion,
-                continueTargetChapterId = continueTargetChapterId,
+                currentChapterId = currentChapterId,
                 childListFeature = childListFeature,
                 scanlatorFilterFeature = scanlatorFilterFeature,
                 scanlatorFilterState = scanlatorFilterState,
@@ -1067,6 +1083,21 @@ class EntryViewModel(
                     reading.copy(language = chapter.language ?: reading.language),
                     childListFeature,
                 )
+
+            /**
+             * Where reading stands while Continue has nothing to open: the listed chapter after the last one read, such
+             * as one still locked, or the last chapter once all are read.
+             */
+            fun chapterToWaitAt(): EntryChapter? {
+                val order = childListFeature.readingOrder(
+                    entry = entry,
+                    chapters = processedChapters.map(EntryChapterList.Item::chapter),
+                    memberIds = memberIds,
+                    reading = reading,
+                )
+                val ordered = (order as? EntryChildOrderResult.Available)?.chapters.orEmpty()
+                return ordered.getOrNull(ordered.indexOfLast(EntryChapter::read) + 1) ?: ordered.lastOrNull()
+            }
 
             val unfilteredChapters: List<EntryChapter>
                 get() = chapterPresentation.unfilteredChapters
@@ -1155,16 +1186,16 @@ class EntryViewModel(
             val downloadSourceIds: Set<Long>
                 get() = chapterPresentation.sourceIds
 
-            /** The merged member holding the chapter to continue with, which opens expanded. */
+            /** The merged member holding [currentChapterId], which opens expanded. */
             val currentMemberId: Long?
-                get() = chapters.memberOf(continueTargetChapterId)
+                get() = chapters.memberOf(currentChapterId)
 
             val expandedMemberIds: Set<Long>
                 get() = memberExpansion.shown(currentMemberId)
 
-            /** The group holding the chapter to continue with, which opens expanded. */
+            /** The group holding [currentChapterId], which opens expanded. */
             val currentGroupId: ChapterGroupId?
-                get() = continueTargetChapterId?.let(::groupOf)
+                get() = currentChapterId?.let(::groupOf)
 
             val expandedGroupIds: Set<ChapterGroupId>
                 get() = groupExpansion.shown(currentGroupId)
@@ -1186,7 +1217,7 @@ class EntryViewModel(
                         memberFailures = memberFailures.withFixes(refreshFailures),
                         chapterGroups = chapterGroups,
                         groupExpansion = groupExpansion,
-                        continueTargetChapterId = continueTargetChapterId,
+                        currentChapterId = currentChapterId,
                         childListFeature = childListFeature,
                         scanlatorFilterFeature = scanlatorFilterFeature,
                         scanlatorFilterState = scanlatorFilterState,

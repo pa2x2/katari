@@ -62,7 +62,11 @@ private fun ExtensionFamilyFacts(family: ExtensionFamilySupport) {
         ) {
             FactLabel(stringResource(MR.strings.ext_compatibility_versions))
             family.libVersionRanges.forEach { range ->
-                Pill(text = range, container = SurfaceContainer.PrimaryContainer, role = TextRole.Badge)
+                Pill(
+                    text = libVersionRangeText(range),
+                    container = SurfaceContainer.PrimaryContainer,
+                    role = TextRole.Badge,
+                )
             }
         }
     }

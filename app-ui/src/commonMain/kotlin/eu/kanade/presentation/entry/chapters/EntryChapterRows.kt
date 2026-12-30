@@ -145,7 +145,10 @@ internal fun LazyListScope.entryChapterRows(
             is EntryChapterList.HiddenCount -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
                 ChapterGapMarker(entry.type.entryTypePresentation().hiddenChildCountPlural, item.count)
             }
-            is EntryChapterList.Item -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
+            is EntryChapterList.Item -> RowGroupItem(
+                position = positions[index] ?: RowGroupPosition.Alone,
+                done = item.chapter.read,
+            ) {
                 val versionRow = versionRows[item.id]
                 // An unfolded copy opens itself; selecting stays with the chapters' own rows
                 val unfolded = versionRow?.unfolded == true

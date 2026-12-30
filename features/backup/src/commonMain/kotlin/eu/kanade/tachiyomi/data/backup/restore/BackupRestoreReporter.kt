@@ -7,7 +7,8 @@ interface BackupRestoreReporter {
 
     /**
      * [time] is how long the restore took in milliseconds. The errors are listed in the file [file] in the directory
-     * [path] when [errorCount] isn't 0.
+     * [path] when [errorCount] isn't 0. [leftOutProfileNames] and [leftOutTitles] were removed after the backup on a
+     * device of the sync account, so they aren't here.
      */
     fun onRestoreComplete(
         time: Long,
@@ -16,6 +17,8 @@ interface BackupRestoreReporter {
         file: String?,
         sync: Boolean,
         restoredProfileNames: List<String>,
+        leftOutProfileNames: List<String>,
+        leftOutTitles: Int,
     )
 
     fun onRestoreCanceled()

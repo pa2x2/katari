@@ -24,32 +24,17 @@ import android.annotation.SuppressLint;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.Log;
-import java.awt.RenderingHints;
-import java.awt.font.LineBreakMeasurer;
-import java.awt.font.FontRenderContext;
-import java.awt.font.TextAttribute;
-import java.awt.font.TextLayout;
-import java.text.AttributedString;
+import app.katari.extension.compat.graphics.PaintText;
+import app.katari.extension.compat.graphics.StyledRun;
+import java.text.Bidi;
+import java.util.Arrays;
+import java.util.List;
 
 import com.android.internal.util.ArrayUtils;
 import com.android.internal.util.GrowingArrayUtils;
 
 
 public class StaticLayout extends Layout {
-    /*
-     * The break iteration is done in native code. The protocol for using the native code is as
-     * follows.
-     *
-     * First, call nInit to setup native line breaker object. Then, for each paragraph, do the
-     * following:
-     *
-     *   - Create MeasuredParagraph by MeasuredParagraph.buildForStaticLayout which measures in
-     *     native.
-     *   - Run LineBreaker.computeLineBreaks() to obtain line breaks for the paragraph.
-     *
-     * After all paragraphs, call finish() to release expensive buffers.
-     */
-
     static final String TAG = "StaticLayout";
 
     public final static class Builder {
@@ -81,15 +66,6 @@ public class StaticLayout extends Layout {
             b.mJustificationMode = Layout.JUSTIFICATION_MODE_NONE;
             b.mMinimumFontMetrics = null;
             return b;
-        }
-
-        // release any expensive state
-        /* package */ void finish() {
-            mText = null;
-            mPaint = null;
-            mLeftIndents = null;
-            mRightIndents = null;
-            mMinimumFontMetrics = null;
         }
 
         public Builder setText(CharSequence source) {
@@ -228,7 +204,7 @@ public class StaticLayout extends Layout {
 
         @NonNull
         public StaticLayout build() {
-            StaticLayout result = new StaticLayout(this, mIncludePad, mEllipsize != null
+            StaticLayout result = new StaticLayout(this, mEllipsize != null
                     ? COLUMNS_ELLIPSIZE : COLUMNS_NORMAL);
             return result;
         }
@@ -257,8 +233,6 @@ public class StaticLayout extends Layout {
         private boolean mShiftDrawingOffsetForStartOverhang;
         private boolean mCalculateBounds;
         @Nullable private Paint.FontMetrics mMinimumFontMetrics;
-
-        private final Paint.FontMetricsInt mFontMetricsInt = new Paint.FontMetricsInt();
     }
 
     private StaticLayout() {
@@ -335,11 +309,11 @@ public class StaticLayout extends Layout {
                 .setIncludePad(includepad)
                 .setEllipsize(ellipsize)
                 .setEllipsizedWidth(ellipsizedWidth)
-                .setMaxLines(maxLines), includepad,
+                .setMaxLines(maxLines),
                 ellipsize != null ? COLUMNS_ELLIPSIZE : COLUMNS_NORMAL);
     }
 
-    private StaticLayout(Builder b, boolean trackPadding, int columnSize) {
+    private StaticLayout(Builder b, int columnSize) {
         super((b.mEllipsize == null) ? b.mText : (b.mText instanceof Spanned)
                     ? new SpannedEllipsizer(b.mText) : new Ellipsizer(b.mText),
                 b.mPaint, b.mWidth, b.mAlignment, b.mTextDir, b.mSpacingMult, b.mSpacingAdd,
@@ -365,38 +339,125 @@ public class StaticLayout extends Layout {
         mLeftIndents = b.mLeftIndents;
         mRightIndents = b.mRightIndents;
 
-        String str = b.mText.subSequence(b.mStart, b.mEnd).toString();
-        AttributedString text = getPaint().getTypeface().createWithFallback(str);
-        FontRenderContext frc = new FontRenderContext(null, RenderingHints.VALUE_TEXT_ANTIALIAS_DEFAULT, RenderingHints.VALUE_FRACTIONALMETRICS_DEFAULT);
-        LineBreakMeasurer measurer = new LineBreakMeasurer(text.getIterator(), frc);
-        // TODO: directions
+        generate(b);
+    }
 
-        float y = 0;
-        while (measurer.getPosition() < str.length()) {
-            int off = mLineCount * mColumns;
-            int want = off + mColumns + TOP;
-            if (want >= mLines.length) {
-                final int[] grow = ArrayUtils.newUnpaddedIntArray(GrowingArrayUtils.growSize(want));
-                System.arraycopy(mLines, 0, grow, 0, mLines.length);
-                mLines = grow;
-            }
-
-            int pos = measurer.getPosition();
-            TextLayout l = measurer.nextLayout(getWidth());
-            mLines[off + START] = pos;
-            mLines[off + TOP] = (int) y;
-            mLines[off + DESCENT] = (int) (l.getDescent() + l.getLeading());
-            mLines[off + EXTRA] = (int) l.getLeading();
-            mLines[off + DIR] |= Layout.DIR_LEFT_TO_RIGHT << DIR_SHIFT;
-
-            y += l.getAscent();
-            y += l.getDescent() + l.getLeading();
-
-            mLines[off + mColumns + START] = measurer.getPosition();
-            mLines[off + mColumns + TOP] = (int) y;
-
-            mLineCount += 1;
+    private void generate(Builder b) {
+        CharSequence source = b.mText;
+        for (int start = b.mStart; start < b.mEnd; ) {
+            int newLine = TextUtils.indexOf(source, CHAR_NEW_LINE, start, b.mEnd);
+            int textEnd = newLine < 0 ? b.mEnd : newLine;
+            int end = newLine < 0 ? b.mEnd : newLine + 1;
+            addParagraph(b, source.subSequence(start, textEnd), start, end);
+            start = end;
         }
+        if (b.mEnd == b.mStart || source.charAt(b.mEnd - 1) == CHAR_NEW_LINE) {
+            addLine(b, b.mEnd, b.mEnd, b.mPaint.getFontMetricsInt(), DIR_LEFT_TO_RIGHT, DIRS_ALL_LEFT_TO_RIGHT);
+        }
+    }
+
+    // The paragraph's text leaves out the new line that ends it, which start and end cover
+    private void addParagraph(Builder b, CharSequence text, int start, int end) {
+        if (text.length() == 0) {
+            addLine(b, start, end, b.mPaint.getFontMetricsInt(), DIR_LEFT_TO_RIGHT, DIRS_ALL_LEFT_TO_RIGHT);
+            return;
+        }
+        String paragraph = text.toString();
+        // The direction its first strong character has, the only heuristic there is here
+        Bidi bidi = new Bidi(paragraph, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT);
+        int dir = bidi.baseIsLeftToRight() ? DIR_LEFT_TO_RIGHT : DIR_RIGHT_TO_LEFT;
+        List<StyledRun> runs = PaintText.runs(text, 0, text.length(), b.mPaint, false);
+        int lineStart = 0;
+        for (int lineEnd : PaintText.lineEnds(paragraph, runs, b.mWidth)) {
+            Directions directions = directions(bidi.createLineBidi(lineStart, lineEnd));
+            addLine(b, start + lineStart, lineEnd == paragraph.length() ? end : start + lineEnd,
+                    lineMetrics(runs, lineStart, lineEnd), dir, directions);
+            lineStart = lineEnd;
+        }
+    }
+
+    private static Paint.FontMetricsInt lineMetrics(List<StyledRun> runs, int lineStart, int lineEnd) {
+        Paint.FontMetricsInt line = new Paint.FontMetricsInt();
+        for (StyledRun run : runs) {
+            if (run.getStart() >= lineEnd || run.getEnd() <= lineStart) continue;
+            Paint.FontMetricsInt metrics = run.getPaint().getFontMetricsInt();
+            line.top = Math.min(line.top, metrics.top);
+            line.ascent = Math.min(line.ascent, metrics.ascent);
+            line.descent = Math.max(line.descent, metrics.descent);
+            line.bottom = Math.max(line.bottom, metrics.bottom);
+        }
+        return line;
+    }
+
+    // A line's runs of one direction, from left to right
+    private static Directions directions(Bidi line) {
+        // A line of only numbers in a paragraph from right to left still starts at its right
+        if (line.isLeftToRight() && line.baseIsLeftToRight()) return DIRS_ALL_LEFT_TO_RIGHT;
+        if (line.isRightToLeft()) return DIRS_ALL_RIGHT_TO_LEFT;
+        int count = line.getRunCount();
+        byte[] levels = new byte[count];
+        Integer[] order = new Integer[count];
+        for (int i = 0; i < count; i++) {
+            levels[i] = (byte) line.getRunLevel(i);
+            order[i] = i;
+        }
+        Bidi.reorderVisually(levels, 0, order, 0, count);
+        int[] runs = new int[count * 2];
+        for (int i = 0; i < count; i++) {
+            int run = order[i];
+            int start = line.getRunStart(run);
+            runs[i * 2] = start;
+            runs[i * 2 + 1] = (line.getRunLimit(run) - start) | (line.getRunLevel(run) << RUN_LEVEL_SHIFT);
+        }
+        return new Directions(runs);
+    }
+
+    private void addLine(Builder b, int start, int end, Paint.FontMetricsInt fm, int dir, Directions directions) {
+        int line = mLineCount;
+        int off = line * mColumns;
+        int want = off + mColumns + TOP;
+        if (want >= mLines.length) {
+            final int[] grow = ArrayUtils.newUnpaddedIntArray(GrowingArrayUtils.growSize(want));
+            System.arraycopy(mLines, 0, grow, 0, mLines.length);
+            mLines = grow;
+        }
+        if (line >= mLineDirections.length) {
+            mLineDirections = Arrays.copyOf(mLineDirections, GrowingArrayUtils.growSize(line));
+        }
+
+        int above = fm.ascent;
+        int below = fm.descent;
+        if (line == 0) {
+            mTopPadding = fm.top - above;
+            if (b.mIncludePad) {
+                above = fm.top;
+            }
+        }
+        boolean lastLine = end == b.mEnd && (start == end || b.mText.charAt(end - 1) != CHAR_NEW_LINE);
+        if (lastLine) {
+            mBottomPadding = fm.bottom - below;
+            if (b.mIncludePad) {
+                below = fm.bottom;
+            }
+        }
+        int extra = 0;
+        if (!lastLine || b.mAddLastLineLineSpacing) {
+            double spacing = (below - above) * (b.mSpacingMult - 1) + b.mSpacingAdd;
+            extra = spacing >= 0 ? (int) (spacing + EXTRA_ROUNDING) : -(int) (-spacing + EXTRA_ROUNDING);
+        }
+
+        int top = mLines[off + TOP];
+        mLines[off + START] = start | dir << DIR_SHIFT;
+        mLines[off + DESCENT] = below + extra;
+        mLines[off + EXTRA] = extra;
+        mLines[off + mColumns + START] = end;
+        mLines[off + mColumns + TOP] = top + below - above + extra;
+        mLineDirections[line] = directions;
+        if (line + 1 == mMaximumVisibleLineCount) {
+            // As tall as the last visible line is without the space to the next
+            mMaxLineHeight = top + (b.mIncludePad ? fm.bottom : below) - above;
+        }
+        mLineCount++;
     }
 
     // Override the base class so we can directly access our members,
@@ -461,11 +522,7 @@ public class StaticLayout extends Layout {
 
     @Override
     public final Directions getLineDirections(int line) {
-        if (line > getLineCount()) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        return new Directions(null);
-        // return mLineDirections[line];
+        return mLineDirections[line];
     }
 
     @Override
@@ -577,8 +634,6 @@ public class StaticLayout extends Layout {
     private int mColumns;
     private RectF mDrawingBounds = null;  // lazy calculation.
 
-    private boolean mEllipsized;
-
     private int mMaxLineHeight = DEFAULT_MAX_LINE_HEIGHT;
 
     private static final int COLUMNS_NORMAL = 5;
@@ -605,24 +660,11 @@ public class StaticLayout extends Layout {
     private static final int START_HYPHEN_MASK = 0x18; // 0b11000
     private static final int END_HYPHEN_MASK = 0x7;  // 0b00111
 
-    private static final float TAB_INCREMENT = 20; // same as Layout, but that's private
-
     private static final char CHAR_NEW_LINE = '\n';
 
     private static final double EXTRA_ROUNDING = 0.5;
 
     private static final int DEFAULT_MAX_LINE_HEIGHT = -1;
-
-    // Unused, here because of gray list private API accesses.
-    /*package*/ static class LineBreaks {
-        private static final int INITIAL_SIZE = 16;
-        public int[] breaks = new int[INITIAL_SIZE];
-        public float[] widths = new float[INITIAL_SIZE];
-        public float[] ascents = new float[INITIAL_SIZE];
-        public float[] descents = new float[INITIAL_SIZE];
-        public int[] flags = new int[INITIAL_SIZE]; // hasTab
-        // breaks, widths, and flags should all have the same length
-    }
 
     @Nullable private int[] mLeftIndents;
     @Nullable private int[] mRightIndents;

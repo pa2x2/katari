@@ -7,8 +7,11 @@ import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.byDescription
+import app.katari.showcase.capture.byText
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 @RunWith(AndroidJUnit4::class)
 class PlayerScenes {
@@ -18,12 +21,12 @@ class PlayerScenes {
     /** The player's settings over the same frame, with another quality picked and waiting to be applied. */
     @Test
     fun settings() = onSintelShot {
-        tap(By.desc("Settings"))
+        tap(byDescription(MR.strings.label_settings))
         // The panel opens at Playback; the qualities are on the Source tab's own page.
-        tap(By.text("Source"))
-        tap(By.text("Change source"))
+        tap(byText(MR.strings.viewer_settings_source))
+        tap(byText(MR.strings.anime_playback_change_source))
         tap(By.text(OTHER_QUALITY))
-        find(By.text("Apply"))
+        find(byText(MR.strings.action_apply))
         capture("player-settings")
     }
 

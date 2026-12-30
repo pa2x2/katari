@@ -16,10 +16,11 @@ data class ProgressPayload(
     @ProtoNumber(6) val completed: Stamped<Boolean>,
     /**
      * The key of the record the position was kept under before its resource moved here, as a refresh found its chapter
-     * at a new URL; null for one that never moved. A device holding edits made there tells by it the position moved
-     * back from those it must move along.
+     * at a new URL; null for one that never moved.
      */
     @ProtoNumber(7) val movedFrom: String? = null,
+    /** How often it moved so, by devices that count it. */
+    @ProtoNumber(8) val moves: Int = 0,
 )
 
 /**

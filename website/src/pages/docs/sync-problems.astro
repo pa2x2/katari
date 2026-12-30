@@ -148,8 +148,8 @@ import Topic from "../../guide/Topic.astro";
           <tr>
             <td>The server <strong>needs a server update</strong></td>
             <td>
-              They <a href="/docs/sync-server/#update">update the server</a>. Syncing then goes on by itself, or at once with
-              <strong>Check again</strong>.
+              They <a href="/docs/sync-server/#update">update the server</a>. Until then, what it is too old for stays on this device, and
+              then syncs by itself.
             </td>
           </tr>
           <tr>
@@ -202,8 +202,7 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="questions" title="Katari says a question needs your answer">
     <p>
-      The same thing was changed on two devices, and only you know which is right. Select <strong>Review and answer</strong> on the Sync
-      page. Katari keeps both until you do.
+      Only you know what should happen. Select <strong>Review and answer</strong> on the Sync page. Nothing is lost until you do.
     </p>
     <Options>
       <Option name="Migrated on two devices">
@@ -212,8 +211,11 @@ import Topic from "../../guide/Topic.astro";
       <Option name="Notes edited on two devices">
         The later notes show for now. Choose <strong>Keep these</strong> for one version, or <strong>Keep both</strong>.
       </Option>
+      <Option name="Many titles were removed">
+        Another device took them out of your library. <strong>Keep titles</strong> brings them back on every device.
+      </Option>
       <Option name="A profile was deleted">
-        One device deleted a profile while another still used it. Choose <strong>Keep profile</strong>, or delete it.
+        One device deleted a profile that has many titles, or that another device still used. Choose <strong>Keep profile</strong>, or delete it.
       </Option>
     </Options>
   </Task>

@@ -13,6 +13,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.focus.ViewerBarsFocus
+import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -55,6 +56,7 @@ internal fun VideoPlayerControlsLayer(
     chapters: List<VideoPlayerChapter>,
     skipOffer: VideoPlayerSkipOffer?,
     skipShown: Boolean,
+    skipStandsOut: Boolean,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
@@ -204,6 +206,7 @@ internal fun VideoPlayerControlsLayer(
             onScrubStarted = scrub::start,
             onScrubPositionChange = scrub::moveTo,
             onScrubFinished = scrub::finish,
+            onScrubStep = actions.scrubStep,
             showsRemainingTime = host.visit.showsRemainingTime,
             onToggleRemainingTime = {
                 host.visit.showsRemainingTime = !host.visit.showsRemainingTime
@@ -218,6 +221,9 @@ internal fun VideoPlayerControlsLayer(
             }.takeIf { chapters.isNotEmpty() },
             skipOffer = skipOffer,
             skipShown = skipShown,
+            // Where keys work the player, Enter presses it until Tab moves on. A remote's OK also plays and pauses, so
+            // it has it only while the button stands out.
+            skipTakesFocus = LocalKeyboardShortcuts.current != null || (host.input.byRemote && skipStandsOut),
             skipCountdown = skipCountdown,
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->

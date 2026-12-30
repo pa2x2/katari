@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import app.katari.icons.custommaterialsymbols.CustomMaterialSymbols
 import app.katari.icons.custommaterialsymbols.rounded.DownloadArrow
 import app.katari.icons.custommaterialsymbols.rounded.DownloadCheck
-import app.katari.icons.custommaterialsymbols.rounded.DownloadCircle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Delete
@@ -46,10 +46,12 @@ import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.DropdownMenuProblem
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.SegmentedRing
-import app.katari.presentation.kit.progress.drawSegmentedRingInside
+import app.katari.presentation.kit.progress.drawSegmentedRingDisc
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.DimmedContent
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.color
 
 enum class DownloadIndicatorState {
@@ -103,11 +105,11 @@ class DownloadIndicatorMenuItem(
  * actions, such as downloading on another device. A failed download's menu starts with why it failed
  * ([failureReasonProvider]), which a mouse over the icon shows too.
  *
- * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
- * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece and
- * waving, while a queued group's pieces stay still. The glyph inside tells what a tap does, as a single chapter's does.
- * A group with some chapters downloaded can delete them from its menu. What stays on the device for good shows as
- * downloaded and only opens a menu for [menuItems].
+ * A group of chapters gives [downloadedShareProvider], and until all of them are downloaded its ring is a
+ * [SegmentedRing]: one piece per chapter, the downloaded ones lit, failed ones in the error colour, and the one
+ * downloading filling its own piece and waving, while a queued group's pieces stay still. The glyph inside tells what a
+ * tap does, as a single chapter's does. A group with some chapters downloaded can delete them from its menu. What stays
+ * on the device for good shows as downloaded and only opens a menu for [menuItems].
  *
  * [downloadProgressProvider] gives 0–100 for the chapter being downloaded, and a single chapter shows a spinner at 0.
  * A group gives the sum over its chapters being downloaded.
@@ -214,7 +216,6 @@ private fun DownloadIndicatorContent(
         )
         DownloadIndicatorState.DOWNLOADED, DownloadIndicatorState.KEPT -> DownloadedIndicator(
             enabled = enabled,
-            chapters = downloadedShare?.total ?: 1,
             deleteText = deleteText.takeIf { downloadState == DownloadIndicatorState.DOWNLOADED },
             downloadedContentDescription = downloadedContentDescription,
             menuItems = menuItems,
@@ -264,26 +265,17 @@ private fun NotDownloadedIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (downloadedShare == null) {
-            Icon(
-                imageVector = CustomMaterialSymbols.Rounded.DownloadCircle,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(IndicatorSize),
-                tone = ContentTone.Secondary,
-            )
-        } else {
-            SegmentedRing(
-                total = downloadedShare.total,
-                done = downloadedShare.downloaded.toFloat(),
-                modifier = Modifier.size(IndicatorSize),
-            )
-            Icon(
-                imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(IndicatorSize),
-                tone = ContentTone.Secondary,
-            )
-        }
+        SegmentedRing(
+            total = downloadedShare?.total ?: 1,
+            done = downloadedShare?.downloaded?.toFloat() ?: 0f,
+            modifier = Modifier.size(IndicatorSize),
+        )
+        Icon(
+            imageVector = CustomMaterialSymbols.Rounded.DownloadArrow,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(IndicatorSize),
+            tone = ContentTone.Secondary,
+        )
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
                 label = startNowText,
@@ -440,13 +432,12 @@ private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadP
 }
 
 /**
- * A check inside a fully lit ring over a soft fill, for a single chapter and a group alike, so a group reads as the
+ * A check on a solid disc inside a fully lit ring, for a single chapter and a group alike, so a group reads as the
  * same mark cut into its [chapters] rather than as a different icon.
  */
 @Composable
 private fun DownloadedIndicator(
     enabled: Boolean,
-    chapters: Int,
     deleteText: String?,
     downloadedContentDescription: String,
     menuItems: List<DownloadIndicatorMenuItem>,
@@ -473,17 +464,17 @@ private fun DownloadedIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        val fill = ContentTone.Secondary.color().copy(alpha = DOWNLOADED_FILL_ALPHA)
+        val fill = ContentTone.Secondary.color()
         Canvas(modifier = Modifier.size(IndicatorSize)) {
-            drawSegmentedRingInside(fill)
+            drawSegmentedRingDisc(fill)
         }
-        SegmentedRing(total = chapters, done = chapters.toFloat(), modifier = Modifier.size(IndicatorSize))
-        Icon(
-            imageVector = CustomMaterialSymbols.Rounded.DownloadCheck,
-            contentDescription = downloadedContentDescription,
-            modifier = Modifier.size(IndicatorSize),
-            tone = ContentTone.Secondary,
-        )
+        CompositionLocalProvider(LocalContentColor provides KatariTheme.colors.surface) {
+            Icon(
+                imageVector = CustomMaterialSymbols.Rounded.DownloadCheck,
+                contentDescription = downloadedContentDescription,
+                modifier = Modifier.size(IndicatorSize),
+            )
+        }
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             MenuItems(menuItems, onDismiss = { isMenuExpanded = false })
             if (deleteText != null) {
@@ -617,7 +608,6 @@ private val WavyIndicatorPadding = 1.dp
 private val IndicatorWavelength = 7.dp
 private const val INDICATOR_AMPLITUDE = 0.6f
 private const val TRACK_ALPHA = 0.25f
-private const val DOWNLOADED_FILL_ALPHA = 0.24f
 
 private val WavyIndicatorModifier = Modifier
     .size(IndicatorSize)

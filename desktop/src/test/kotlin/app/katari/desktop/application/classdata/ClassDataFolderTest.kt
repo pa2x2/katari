@@ -7,6 +7,7 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 class ClassDataFolderTest {
@@ -61,11 +62,26 @@ class ClassDataFolderTest {
         folder.needsBuild(folder.collectSessions { false }) shouldBe true
     }
 
-    private fun record(processId: Long, vararg classes: String, resolved: Boolean = false) {
+    // Without them every update starts over from nothing: the first screens opened after it freeze the window again,
+    // which only shows as slowness. The build that ran last is still running as its update builds the archive, and what
+    // it recorded of classes the new build no longer has, or of its own lambdas, isn't true of the new build
+    @Test
+    fun `a new build starts with the classes the running previous build recorded`() {
+        record(processId = 1, "app/Kept", "app/Gone", resolved = true)
+        val _ = folder.collectSessions { false }
+        record(processId = 2, "app/Later", extra = "@lambda-proxy app/Later run ()V\n")
+
+        val next = directory.resolve("next").also { it.resolve("sessions").createDirectories() }
+        ClassDataFolder(next).takeOverPreviousBuild { it != "app/Gone" }
+
+        next.resolve("collected.classlist").readText() shouldBe "app/Kept id: 0\napp/Later id: 1\n@cp app/Kept 1 2\n"
+    }
+
+    private fun record(processId: Long, vararg classes: String, resolved: Boolean = false, extra: String = "") {
         val sessions = build.resolve("sessions").createDirectories()
         val names = classes.withIndex().joinToString("") { (id, name) -> "$name id: $id\n" }
         val entries = if (resolved) classes.joinToString("") { "@cp $it 1 2\n" } else ""
-        sessions.resolve("pid$processId.classlist").writeText(names + entries)
+        sessions.resolve("pid$processId.classlist").writeText(names + entries + extra)
     }
 
     private fun sessions() = build.resolve("sessions").listDirectoryEntries()

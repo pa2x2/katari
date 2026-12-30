@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.view.View
+import app.katari.core.common.device.isTv
 
 /**
  * Returns true if current context is in night mode
@@ -21,5 +22,5 @@ fun View.hasDisplayCutout(): Boolean {
 }
 
 fun Context.isNavigationBarNeedsScrim(): Boolean {
-    return InternalResourceHelper.getBoolean(this, "config_navBarNeedsScrim", true)
+    return !isTv && InternalResourceHelper.getBoolean(this, "config_navBarNeedsScrim", true)
 }

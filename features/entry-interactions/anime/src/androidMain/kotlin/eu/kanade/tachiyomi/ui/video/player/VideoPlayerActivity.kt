@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.media.session.ViewerScreenNames
@@ -39,6 +40,7 @@ import eu.kanade.tachiyomi.ui.video.player.background.VideoPlayerBackgroundPlayb
 import eu.kanade.tachiyomi.ui.video.player.brightness.WindowBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.InstalledMpvAddonEngine
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
+import eu.kanade.tachiyomi.ui.video.player.gesture.RemoteVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.gesture.TouchVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.pip.ActivityPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
@@ -87,6 +89,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             )
         }
     }
+    private val byRemote by lazy { isTv }
+    private val remote by lazy { if (byRemote) RemoteVideoPlayerInput() else null }
     private val pictureInPicture by lazy { ActivityPictureInPicture(this) { playback.player } }
     private val background by lazy { VideoPlayerBackgroundPlayback(this) }
     private val brightness by lazy {
@@ -171,7 +175,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             settings = settings,
             visit = visit,
             playback = playback,
-            input = TouchVideoPlayerInput,
+            input = remote ?: TouchVideoPlayerInput,
             seekPreviewSurface = TextureSeekPreviewSurface,
             pictureInPicture = pictureInPicture,
             mediaControls = background,
@@ -186,8 +190,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             brightness = brightness,
             pictureEnhancement = dependencies.pictureEnhancement,
             extraDimInSettings = false,
-            orientation = ActivityOrientationRequests(this),
-            locksControls = true,
+            orientation = if (byRemote) null else ActivityOrientationRequests(this),
+            locksControls = !byRemote,
             clipboard = dependencies.textClipboard,
             webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
@@ -256,7 +260,8 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     }
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        val handled = super.dispatchKeyEvent(event)
+        // Compose would take the arrows to find something to focus before the player could
+        val handled = remote?.onKey(event) == true || super.dispatchKeyEvent(event)
         if (
             event.action == android.view.KeyEvent.ACTION_UP &&
             (

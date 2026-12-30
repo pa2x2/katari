@@ -46,7 +46,11 @@ class StorageLocationDestination(
     private fun placeIn(state: StorageLocationState): BackupDestinationPlace {
         val folder = if (state == StorageLocationState.Ready) storageManager.getAutomaticBackupsDirectory() else null
         return if (folder != null) {
-            BackupDestinationPlace.Ready(folder.displayablePath, link = folder.uri)
+            // A device without a folder picker has no file manager to open the folder in either
+            BackupDestinationPlace.Ready(
+                folder.displayablePath,
+                link = folder.uri.takeIf { storageManager.canPickLocation },
+            )
         } else {
             BackupDestinationPlace.NeedsSetup(
                 reason = problemOf(state),
@@ -82,8 +86,11 @@ class StorageLocationDestination(
             file.delete()
             throw e
         }
-        // Only once the new one is complete, so a failed backup never costs an old one
-        ownBackups(folder).drop(keep.coerceAtLeast(1)).forEach { it.file.delete() }
+        // Only once the new one is complete, so a failed backup never costs an old one. Those made while the clock was
+        // ahead go first, as they would push out every one after them
+        val now = System.currentTimeMillis()
+        val (ahead, before) = ownBackups(folder).filter { it.name != file.name }.partition { it.lastModified > now }
+        (before + ahead).drop(keep.coerceAtLeast(1) - 1).forEach { it.file.delete() }
     }
 
     override suspend fun backups(): List<StoredBackup> = withContext(Dispatchers.IO) {

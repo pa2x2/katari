@@ -20,4 +20,6 @@ data class PullPage(
     @ProtoNumber(5) val nextChain: String = "",
     /** The server takes [PullRequest.syncedUpTo], so the device may ask for the next page while it applies this one. */
     @ProtoNumber(6) val keepsSyncedUpTo: Boolean = false,
+    /** The server answers a [KindsRequest]. */
+    @ProtoNumber(7) val handsOutKinds: Boolean = false,
 )

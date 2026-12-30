@@ -339,6 +339,9 @@ class LibraryUpdateNotifier(
         )
     }
 
+    /** Takes away what tells of new chapters of [visibleEntryId], as once they were read. */
+    fun withdrawUpdates(visibleEntryId: Long) = notifications.withdraw(entryKey(visibleEntryId))
+
     private suspend fun cover(entry: Entry): Image? {
         val request = ImageRequest.Builder(imageContext)
             .data(entry)

@@ -156,7 +156,7 @@
     <string name="unknown">Neznámy</string>
     <string name="licensed">Licencovaný</string>
     <string name="remove_from_library">Odstrániť z knižnice</string>
-    <string name="copied_to_clipboard">Skopírované do schránky: \n%1$s</string>
+    <string name="copied_to_clipboard_plain">Skopírované do schránky</string>
     <string name="source_not_installed">Zdroj nie je nainštalovaný: %1$s</string>
     <string name="display_mode_chapter">Kapitola %1$s</string>
     <string name="error">Chyba</string>

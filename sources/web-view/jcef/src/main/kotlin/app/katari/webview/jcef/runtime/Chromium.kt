@@ -69,6 +69,7 @@ internal object Chromium {
         CefApp.setDefaultInstance(app)
         app.setDisconnectionCallback(lost)
         app.onInitialization {
+            guardQueueThread()
             watchServer(app)
             started.complete(app)
         }
@@ -80,11 +81,21 @@ internal object Chromium {
     private fun watchServer(app: CefApp) {
         ProcessHandle.current().children().filter { it.isServerProcess() }.forEach { server ->
             server.onExit().thenRun {
-                try {
-                    // The app registers no scheme handlers, so there are none to clear
-                    app.clearSchemeHandlerFactories()
-                } catch (_: IllegalStateException) {
-                    // The server's end, which JCEF has reported by now
+                // The app registers no scheme handlers, so there are none to clear
+                val _ = whileServerRuns { app.clearSchemeHandlerFactories() }
+            }
+        }
+    }
+
+    // JCEF's own thread that passes on the calls it queues lets the failure of one that finds the server gone through,
+    // which would end the app as any exception no thread catches does
+    private fun guardQueueThread() {
+        Thread.getAllStackTraces().keys.filter { it.name == QUEUE_THREAD }.forEach { thread ->
+            thread.setUncaughtExceptionHandler { _, e ->
+                if (e is IllegalStateException) {
+                    logcat(LogPriority.WARN, e) { "Chromium's server ended with calls queued" }
+                } else {
+                    Thread.getDefaultUncaughtExceptionHandler()?.uncaughtException(thread, e)
                 }
             }
         }
@@ -132,6 +143,8 @@ internal object Chromium {
     const val SERVER_EXECUTABLE = "cef_server"
 
     private const val LOG_FILE = "chromium.log"
+
+    private const val QUEUE_THREAD = "CefBgThread"
 
     private val POLL_INTERVAL = 20.milliseconds
 }

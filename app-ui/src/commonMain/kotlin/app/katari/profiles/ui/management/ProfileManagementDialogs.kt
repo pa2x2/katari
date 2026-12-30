@@ -1,8 +1,11 @@
 package app.katari.profiles.ui.management
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PersonRemove
@@ -11,33 +14,39 @@ import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.feedback.LocalAppMessages
+import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
 import app.katari.profiles.ui.components.ProfileNameDialog
 import app.katari.profiles.ui.switcher.ProfileSwitchAway
 import app.katari.profiles.ui.switcher.profileSwitchAway
+import app.katari.sync.ui.guide.SyncGuide
+import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 sealed interface ProfileManagementDialog {
     data object Create : ProfileManagementDialog
     data class Rename(val profile: Profile) : ProfileManagementDialog
     data class Archive(val profile: Profile) : ProfileManagementDialog
-    data class Delete(val profile: Profile) : ProfileManagementDialog
+
+    /** Takes [profile] off this device; the account and its other devices keep it. */
+    data class RemoveHere(val profile: Profile) : ProfileManagementDialog
+
+    /** Deletes [profile], [everywhere] saying whether sync deletes it on the account's other devices too. */
+    data class Delete(val profile: Profile, val everywhere: Boolean) : ProfileManagementDialog
 }
 
-/**
- * Shows [dialog] and carries out what it confirms; [onDismissRequest] closes it, also after a confirmed change. While
- * [syncLinked], deleting a profile says it goes from every linked device too, as sync deletes it there.
- */
+/** Shows [dialog] and carries out what it confirms; [onDismissRequest] closes it, also after a confirmed change. */
 @Composable
 fun ProfileManagementDialogs(
     dialog: ProfileManagementDialog?,
     profiles: List<Profile>,
     profileManager: ProfileManager,
-    syncLinked: Boolean,
     onDismissRequest: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -87,7 +96,9 @@ fun ProfileManagementDialogs(
                 },
             )
         }
-        is ProfileManagementDialog.Delete -> DeleteProfileDialog(dialog.profile, leaving, syncLinked, onDismissRequest)
+        is ProfileManagementDialog.RemoveHere -> RemoveProfileHereDialog(dialog.profile, leaving, onDismissRequest)
+        is ProfileManagementDialog.Delete ->
+            DeleteProfileDialog(dialog.profile, dialog.everywhere, leaving, onDismissRequest)
     }
 }
 
@@ -95,16 +106,15 @@ fun ProfileManagementDialogs(
 @Composable
 private fun DeleteProfileDialog(
     profile: Profile,
+    everywhere: Boolean,
     leaving: ProfileLeavingViewModel,
-    syncLinked: Boolean,
     onDismissRequest: () -> Unit,
 ) {
     val switchAway = profileSwitchAway(profile.uuid)
-    val deleting by leaving.deleting.collectAsState()
-    val messages = LocalAppMessages.current
-    val failedText = stringResource(MR.strings.internal_error)
+    val deleting by leaving.removing.collectAsState()
+    val onFinished = closingWhenFinished(onDismissRequest)
     val text = stringResource(
-        if (syncLinked) MR.strings.profiles_delete_text_synced else MR.strings.profiles_delete_text,
+        if (everywhere) MR.strings.profiles_delete_text_synced else MR.strings.profiles_delete_text,
     )
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -113,10 +123,7 @@ private fun DeleteProfileDialog(
         confirm = DialogAction(
             label = stringResource(MR.strings.action_delete),
             onClick = {
-                leaving.delete(profile, switchAway?.switch) { failed ->
-                    onDismissRequest()
-                    if (failed) messages.show(failedText)
-                }
+                leaving.delete(profile, switchAway?.switch, onFinished)
             },
             destructive = true,
             loading = deleting,
@@ -136,6 +143,55 @@ private fun DeleteProfileDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {
         Text(text.withSwitch(switchAway))
+    }
+}
+
+@Composable
+private fun RemoveProfileHereDialog(
+    profile: Profile,
+    leaving: ProfileLeavingViewModel,
+    onDismissRequest: () -> Unit,
+) {
+    val switchAway = profileSwitchAway(profile.uuid)
+    val removing by leaving.removing.collectAsState()
+    val onFinished = closingWhenFinished(onDismissRequest)
+    val unsent by produceState<ProfileLeavingViewModel.UnsentChanges?>(null, profile.uuid) {
+        value = leaving.unsentOf(profile)
+    }
+    val openGuide = rememberOpenSyncGuide()
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        title = stringResource(MR.strings.sync_profile_remove_title, profile.name),
+        icon = MaterialSymbols.Rounded.PersonRemove,
+        confirm = DialogAction(
+            label = stringResource(MR.strings.action_remove),
+            onClick = { leaving.removeHere(profile, switchAway?.switch, onFinished) },
+            destructive = true,
+            loading = removing,
+        ),
+        dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
+        learnMore = { openGuide("${SyncGuide.CHOOSING_WHAT_SYNCS}#remove-profile") },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
+            unsent?.let {
+                Text(
+                    pluralStringResource(MR.plurals.sync_unsent_warning, it.count, it.count, it.server),
+                    tone = ContentTone.Warning,
+                )
+            }
+            Text(stringResource(MR.strings.sync_profile_remove_text, profile.name).withSwitch(switchAway))
+        }
+    }
+}
+
+/** Closes the dialog once the profile is gone, or with a message when that failed. */
+@Composable
+private fun closingWhenFinished(onDismissRequest: () -> Unit): (failed: Boolean) -> Unit {
+    val messages = LocalAppMessages.current
+    val failedText = stringResource(MR.strings.internal_error)
+    return { failed ->
+        onDismissRequest()
+        if (failed) messages.show(failedText)
     }
 }
 

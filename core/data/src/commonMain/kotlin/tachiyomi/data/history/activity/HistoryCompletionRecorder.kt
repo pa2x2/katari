@@ -29,6 +29,7 @@ class HistoryCompletionRecorder(
                     localDate = update.localDate,
                     timeZoneId = update.timeZoneId,
                     cause = update.cause.storageValue,
+                    chapterUrl = null,
                 )
             }
         }

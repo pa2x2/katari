@@ -6,6 +6,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
+import tachiyomi.domain.work.WorkOutcome
 
 /**
  * Every library update, of every profile, waits its turn in one queue, so profiles never update at the same time and
@@ -31,10 +32,10 @@ interface LibraryUpdateQueue {
     suspend fun startAutomatic(profileId: Long)
 
     /**
-     * Queues a check of [profileId]'s library series with a chapter scheduled at its source that opened since they were
-     * last checked, unless none did or that profile already has an update running or waiting.
+     * Queues a check of [profileId]'s library series due one for a chapter scheduled at its source. While that profile
+     * has an update running or waiting, which may not cover them, it asks to be run again later instead.
      */
-    suspend fun startUnlockCheck(profileId: Long)
+    suspend fun startUnlockCheck(profileId: Long): WorkOutcome
 
     /** Stops the update of the active profile, running or waiting; the next one in the queue goes ahead. */
     suspend fun stop()

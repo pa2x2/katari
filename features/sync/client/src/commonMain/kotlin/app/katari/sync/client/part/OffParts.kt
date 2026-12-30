@@ -53,14 +53,22 @@ internal class OffParts(
             return true
         }
         if (choices.profilesOff.isEmpty() && !choices.askBeforeNewProfiles) return false
-        val profile = profileOf(kind, payload) ?: return false
-        return !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)
+        val other = kind.alsoPartOf(payload)?.let { entryKeyOf(it) }?.let { entry(it) }
+        return listOfNotNull(profileOf(kind, payload), other?.profileUuid).any { profile ->
+            !choices.syncsProfile(profile) || profile in asked || asksAbout(profile)
+        }
     }
 
     /** [isOff] for a record as stored or received; a deletion by the payload it last had, which tells its parts. */
     suspend fun isOff(kind: SyncedKind<*>, deleted: Boolean, bytes: ByteArray): Boolean {
         val payload = lastPayload(RecordState.of(deleted, bytes)) ?: return false
         return decodedIsOff(kind, payload)
+    }
+
+    /** [isOff] for the deletion of [key] as received, by this device's own copy where it doesn't hold what it deletes. */
+    suspend fun <P : Any> isOff(kind: SyncedKind<P>, key: String, deletion: RecordState.Deleted): Boolean {
+        val payload = lastPayload(deletion)?.let(kind::decode) ?: lastPayloadOf(kind, key) ?: return false
+        return isOff(kind, payload)
     }
 
     /** The profile a record as stored is in, when it is in one. */
@@ -74,7 +82,7 @@ internal class OffParts(
     private suspend fun <P : Any> decodedProfileOf(kind: SyncedKind<P>, bytes: ByteArray) =
         profileOf(kind, kind.decode(bytes))
 
-    private suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? =
+    suspend fun <P : Any> profileOf(kind: SyncedKind<P>, payload: P): String? =
         kind.profileOf(payload) ?: entryOf(kind, payload)?.profileUuid
 
     /** The entry the record belongs to; null for a record of none, or of one that isn't here. */
@@ -83,8 +91,12 @@ internal class OffParts(
         return entryKey?.let { entry(it) }
     }
 
-    private suspend fun <P : Any> entryKeyOf(whole: RecordOfKind<P>): String? = entryKeysOfWholes[whole.key]
-        ?: lastPayloadOf(whole.kind, whole.key)?.let(whole.kind::entryKeyOf)?.also { entryKeysOfWholes[whole.key] = it }
+    private suspend fun <P : Any> entryKeyOf(whole: RecordOfKind<P>): String? = when {
+        whole.kind === EntryKind -> whole.key
+        else -> entryKeysOfWholes[whole.key]
+            ?: lastPayloadOf(whole.kind, whole.key)?.let(whole.kind::entryKeyOf)
+                ?.also { entryKeysOfWholes[whole.key] = it }
+    }
 
     private suspend fun asksAbout(profile: String): Boolean {
         if (!choices.askBeforeNewProfiles || profile == ProfileKind.DEFAULT_UUID || profile in known) return false

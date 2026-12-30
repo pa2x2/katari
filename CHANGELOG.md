@@ -14,6 +14,92 @@
 
 ### Fixed
 
+## [3.18.0] - 2026-12-30
+
+### Highlights
+
+- **Sync:** Katari asks before many titles go because another device removed them, and fixes many cases where progress or titles got lost.
+- **Backups:** Katari backs up your data before big changes, and a restore can bring back what was removed since.
+- **Settings:** Search finds a setting by words in any order, forgives typos, and works within a page.
+
+### Added
+
+- **Library:** With *Continue button* on, every book in *Shelf* that has something to continue shows the button.
+- **Browse:** Animiru and Aniyomi extensions built with the release candidate of extensions-lib 18 are supported.
+- **Sync:** Katari asks before many titles, or a profile with many, go from this device because another one removed them.
+- **Backups:** Katari makes a backup before a restore, a profile's deletion, a first sync and large removals, under *Made before big changes*.
+- **Backups:** On a device that syncs, *Bring back what was removed since* makes a restore return titles and profiles removed after the backup.
+- **Settings:** Settings pages that fill the window have a search button, which lists what it finds on that page before other settings.
+
+### Changed
+
+- **Library:** *Shelf* shows the title read last as a spine in its sorted place, instead of its cover at the front.
+- **Sync:** A profile you stop syncing stays on the device, unless you use *Remove from this device*.
+- **Sync:** Categories, extension repositories and fonts you delete while this device keeps them to itself come back once they sync again, instead of being deleted everywhere.
+
+### Improved
+
+- **Library:** The type badge on covers has a neutral colour, so that the unread count stands out.
+- **Updates:** Titles of unread updates are bold, and read ones fade into the page, cover included.
+- **Browse:** Searching a source's filter options lists similar words only when none match exactly.
+- **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
+- **Entry page:** Titles of unread chapters and episodes are bold, and read ones fade into the page, picture included.
+- **Entry page:** The dot of a chapter or episode you have started is half full.
+- **Downloads:** The mark of a downloaded chapter or episode is a filled circle, and the ring of one that isn't is fainter.
+- **Video player:** With a keyboard, the arrow keys reach the timeline, where left and right seek.
+- **Sync:** A new device gets all your titles and their categories first, before chapters and history, with sync server 1.7.0 or later.
+- **Sync:** A title you open during a long sync gets its chapters and progress at once, instead of after the sync.
+- **Sync:** A server older than the app, but at least 1.2.0, no longer stops sync: only what the server doesn't support waits, and *Sync* says so.
+- **Sync:** *Library* shows how far a new device's first download is, and offers *Use mobile data* when it waits for Wi-Fi.
+- **Sync:** Changes that couldn't reach your server over mobile data sync as soon as Wi-Fi is back, instead of at the next scheduled try.
+- **Sync:** The next chapter or episode downloads while you read or watch when only your server has it, unless the network is metered.
+- **Sync:** Clearing history or resetting per-series reader settings says when it happens on every linked device too.
+- **Settings:** Search finds a setting by words in any order, including the name of its page, and ignores accents and hyphens.
+- **Settings:** Search forgives a typo or two when nothing matches what you typed exactly.
+- **App:** Copying text on Android 12 or older shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
+- **App:** An update that can't be downloaded because the storage is full says so.
+
+### Performance
+
+- **Sync:** Local titles with thousands of files upload several times faster.
+
+### Fixed
+
+- **Updates:** A chapter or episode its source opens later than planned no longer waits for the next library update.
+- **Browse:** The settings of a source that fails to take a change show the error instead of closing Katari.
+- **Browse:** Source languages you chose are no longer reset when you add your first extension store.
+- **Entry page:** The unread count above a season, volume or merged title leaves out locked chapters.
+- **Entry page:** A merged title no longer shows as new on a date that is still to come.
+- **Entry page:** *Start* and *Resume* no longer show when every unread chapter or unwatched episode is locked.
+- **Entry page:** A custom cover stays as it was when a new one can't be saved whole, such as when storage is full.
+- **Comic reader:** Long strip pages no longer go blank for a moment when you quickly scroll back, or read on after jumping to an earlier page.
+- **Comic & Book readers:** Progress from another device that arrives while a chapter opens is no longer missed.
+- **Video player:** In mpv, videos that some sites disguise as pictures no longer fail to start.
+- **Video player:** A video left paused no longer replaces a newer position from another device.
+- **Video player:** *Play* at the end of an episode starts it over, instead of leaving it paused at the start.
+- **Video player:** Going back from *Subtitle settings* closes them, instead of the player.
+- **Sync:** Local titles of more than 100 files upload in one go, instead of stopping for up to an hour partway.
+- **Sync:** A change that waits for Wi-Fi no longer keeps sync running.
+- **Sync:** Titles and merges that a profile lost when its sync was turned off and on again come back.
+- **Sync:** *Roll back the whole account* no longer empties what the backup doesn't hold, or your devices when it fails.
+- **Sync:** Categories of the same name from two devices keep all their titles on every device.
+- **Sync:** A title moved to another profile keeps its history and choices on your other devices.
+- **Sync:** Progress made offline reaches a title's new place when another device moved or migrated it meanwhile.
+- **Sync:** Progress is no longer lost when a source changes its chapters' addresses and then changes them back, or lists a chapter again.
+- **Sync:** *Keep profile* brings a profile back with its merged titles and all its reading time.
+- **Sync:** A profile you keep to one device stays off the account when you sign in again or the server starts over.
+- **Sync:** A setting you sync again takes the latest value of the side you pick, your account's or this device's.
+- **Sync:** Turning *Custom covers* back on no longer replaces newer covers with older ones, or removes covers whose file is missing here.
+- **Sync:** Reading or watching while *Before the first sync* waits for your answers no longer makes a second profile of the same name.
+- **Sync:** Changes made while a device's clock was ahead reach your other devices once it is right, with sync server 1.7.0 or later.
+- **Sync:** The time left on a *Link a device* code no longer skips seconds as it counts down.
+- **Backups:** A profile in a backup restores into the one of the same name on this device, instead of becoming a second one.
+- **Backups:** *Backups to keep* no longer deletes the newest backup when the clock was wrong before.
+- **Settings:** Search opens the right one of two settings with the same name on a page, such as *Split wide pages*.
+- **Settings:** Search finds *Sync*, and its options on a device that syncs.
+- **Notifications:** The notification of new chapters goes away once you read them, here or on another device.
+- **App:** Downloads, sync and library updates limited to Wi-Fi also run over a network cable, instead of waiting for Wi-Fi.
+
 ## [3.17.0] - 2026-12-29
 
 ### Highlights
@@ -2172,7 +2258,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.17.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.18.0...HEAD
+[3.18.0]: https://github.com/pa2x2/katari/releases/tag/v3.18.0
 [3.17.0]: https://github.com/pa2x2/katari/releases/tag/v3.17.0
 [3.16.0]: https://github.com/pa2x2/katari/releases/tag/v3.16.0
 [3.15.2]: https://github.com/pa2x2/katari/releases/tag/v3.15.2

@@ -26,6 +26,7 @@ fun LockScreen(content: @Composable () -> Unit) {
             fitsSystemWindows = false,
         ),
     ) {
+        DialogWindowTvMargins()
         Box(modifier = Modifier.fillMaxSize()) {
             ApartFromScreen {
                 CompositionLocalProvider(LocalDockOnScreen provides DockClearance.None) {

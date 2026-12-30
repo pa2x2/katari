@@ -44,12 +44,12 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The backups one destination holds, by the device that made them where it keeps several devices' (D014): this
+ * The backups one holder has, such as a destination, by the device that made them where it keeps several devices' (D014): this
  * device's first, then the others', the removed ones' and the uploaded ones. A backup restores when picked; its menu
  * saves a copy as a file or deletes it. Opened from Restore backup or the destination's page, whose count follows what
  * is deleted here ([BackupListsPage]).
  */
-class DestinationBackupsScreen(private val destinationId: String) : Screen(), RestorePath {
+class DestinationBackupsScreen(private val holderId: String) : Screen(), RestorePath {
 
     @Composable
     override fun Content() {
@@ -57,12 +57,11 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
         val navigator = LocalNavigator.currentOrThrow
         val messages = rememberScreenMessages()
         val scope = rememberCoroutineScope()
-        val destination = remember(graph) { graph.backupDestinations[destinationId] } ?: return
-        val page = remember(graph) { graph.backupDestinationPages.firstOrNull { it.destinationId == destinationId } }
+        val holder = remember(graph) { graph.backupDestinations.holder(holderId) } ?: return
         val model = rememberStoredBackupsViewModel()
         val loads by model.loads.collectAsState()
         val fetching by model.fetching.collectAsState()
-        LaunchedEffect(model) { model.load(destinationId) }
+        LaunchedEffect(model) { model.load(holderId) }
 
         var copying by remember { mutableStateOf<StoredBackup?>(null) }
         var deleting by remember { mutableStateOf<StoredBackup?>(null) }
@@ -76,7 +75,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    logcat(LogPriority.WARN, e) { "A backup of $destinationId couldn't be used" }
+                    logcat(LogPriority.WARN, e) { "A backup of $holderId couldn't be used" }
                     messages.show(listOfNotNull(failed, e.message).joinToString(": "), long = true)
                 }
             }
@@ -89,7 +88,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
             copying = null
             if (pick != null) {
                 act {
-                    model.saveCopy(destinationId, backup, pick.uri)
+                    model.saveCopy(holderId, backup, pick.uri)
                     messages.show(MR.strings.restore_copy_saved)
                 }
             }
@@ -98,18 +97,18 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(destination.name),
+                    title = stringResource(holder.name),
                     navigateUp = navigator::pop,
                 )
             },
         ) { contentPadding ->
-            when (val load = loads[destinationId]) {
+            when (val load = loads[holderId]) {
                 is BackupListLoad.Failed -> ProblemContent(
                     message = stringResource(MR.strings.restore_list_failed, load.message),
                     actions = listOf(
                         ProblemAction(
                             label = stringResource(MR.strings.action_retry),
-                            onClick = { model.reload(destinationId) },
+                            onClick = { model.reload(holderId) },
                             icon = MaterialSymbols.Rounded.Refresh,
                         ),
                     ),
@@ -136,7 +135,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                                             onRestore = {
                                                 act {
                                                     navigator.push(
-                                                        RestoreBackupScreen(model.fetch(destinationId, backup)),
+                                                        RestoreBackupScreen(model.fetch(holderId, backup)),
                                                     )
                                                 }
                                             },
@@ -146,7 +145,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                                                     copying = null
                                                     messages.show(MR.strings.file_picker_error)
                                                 }
-                                            },
+                                            }.takeIf { saveCopy.isAvailable },
                                             onDelete = { deleting = backup },
                                         )
                                     }
@@ -154,7 +153,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                             )
                         }
                     }
-                    page?.backupsNote?.let { note ->
+                    holder.backupsNote?.let { note ->
                         item { RowGroupNote(stringResource(note), showIcon = true) }
                     }
                 }
@@ -165,11 +164,11 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
         deleting?.let { backup ->
             ConfirmDialog(
                 title = stringResource(MR.strings.restore_delete_title),
-                text = stringResource(MR.strings.restore_delete_text, stringResource(destination.name)),
+                text = stringResource(MR.strings.restore_delete_text, stringResource(holder.name)),
                 confirmLabel = stringResource(MR.strings.action_delete),
                 onConfirm = {
                     deleting = null
-                    act { model.delete(destinationId, backup) }
+                    act { model.delete(holderId, backup) }
                 },
                 onDismissRequest = { deleting = null },
                 destructive = true,

@@ -17,10 +17,11 @@ internal data class ExtensionFamily(
     val library: String,
     /**
      * As the file writes them for people to read: single versions, and consecutive ones as a range (`5.0–5.2`). A version
-     * is `major.minor`, or `major` alone for libraries numbered that way. Patch versions are never listed.
+     * is `major.minor`, or `major` alone for libraries numbered that way. Patch versions are never listed. One that is
+     * only out as a pre-release says so (`18-rc1`, `1.7 (pre-release)`) until the app is checked against its release.
      */
-    val versionRanges: List<String>,
-    /** Every version in [versionRanges], one by one. */
+    val versionRanges: List<VersionRange>,
+    /** Every version in [versionRanges], one by one and without pre-release marks. */
     val versions: List<String>,
 )
 
@@ -37,7 +38,8 @@ internal fun readExtensionFamilies(file: File): List<ExtensionFamily> {
         val ranges = (family["versions"] as? List<*>)?.map { entry ->
             (entry as? String)?.let(VersionRange::parse)
                 ?: throw GradleException(
-                    "Family '$id' in ${file.name} lists $entry, which isn't major, major.minor or a range of them " +
+                    "Family '$id' in ${file.name} lists $entry, which isn't major, major.minor, one of them " +
+                        "marked as a pre-release, such as 18-rc1 or '1.7 (pre-release)', or a range of them " +
                         "within one major version, such as 5.0–5.2 with an en dash",
                 )
         }
@@ -49,7 +51,7 @@ internal fun readExtensionFamilies(file: File): List<ExtensionFamily> {
             id = id,
             name = text("name"),
             library = text("library"),
-            versionRanges = ranges.map { it.toString() },
+            versionRanges = ranges,
             versions = ranges.flatMap { it.versions },
         )
     }.also { list ->

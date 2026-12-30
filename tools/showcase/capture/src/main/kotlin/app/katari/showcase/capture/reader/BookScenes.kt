@@ -15,10 +15,15 @@ import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.ShowcaseDevice.tapToHide
 import app.katari.showcase.capture.ShowcaseDevice.tapToShow
+import app.katari.showcase.capture.byDescription
+import app.katari.showcase.capture.byText
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
+import app.katari.showcase.capture.wording
+import dev.icerock.moko.resources.StringResource
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 import java.util.regex.Pattern
 
 /** The book reader at the seeded position in Sherlock Holmes: its reading themes, its settings and a selection. */
@@ -27,11 +32,11 @@ class BookScenes {
     @Test
     fun themes() {
         openBook()
-        for (theme in listOf("Paper", "Dusk")) {
+        for ((name, theme) in STILL_THEMES) {
             chooseTheme(theme)
-            capture("book-${theme.lowercase()}")
+            capture("book-$name")
         }
-        chooseTheme("App theme")
+        chooseTheme(MR.strings.pref_app_theme)
     }
 
     /** The settings' Appearance tab, with the themes, over the page. */
@@ -40,8 +45,8 @@ class BookScenes {
         openBook()
         tapToShow(0.5f, 0.5f, READER_BARS)
         tap(READER_BARS)
-        tap(By.text("Appearance"))
-        find(By.text("Paper"))
+        tap(byText(MR.strings.pref_category_appearance))
+        find(byText(MR.strings.book_document_reader_theme_paper))
         capture("book-appearance")
     }
 
@@ -59,23 +64,23 @@ class BookScenes {
             endX = paragraph.right - 1,
             endY = paragraph.bottom - paragraph.height() / 4,
         )
-        find(By.text("Listen"))
+        find(byText(MR.strings.book_reader_selection_listen))
         capture("book-selection")
     }
 
     private fun openBook() {
         openProfile("Personal")
         openEntry("The Adventures of Sherlock Holmes")
-        tap(By.textContains("% read"))
+        tap(readShare())
         // The reader's footer shows the bare percentage; the entry screen's button that opened it says "% read".
         find(By.text(READER_PROGRESS))
     }
 
-    private fun chooseTheme(theme: String) {
+    private fun chooseTheme(theme: StringResource) {
         tapToShow(0.5f, 0.5f, READER_BARS)
         tap(READER_BARS)
-        tap(By.text("Appearance"))
-        tap(By.text(theme))
+        tap(byText(MR.strings.pref_category_appearance))
+        tap(byText(theme))
         device.pressBack()
         settle()
         // Closing the settings leaves the reader's bars showing.
@@ -83,11 +88,21 @@ class BookScenes {
     }
 
     private companion object {
+        /** The reading themes with a still of their own, by the end of its name. */
+        val STILL_THEMES = mapOf(
+            "paper" to MR.strings.book_document_reader_theme_paper,
+            "dusk" to MR.strings.book_document_reader_theme_dusk,
+        )
+
         val READER_PROGRESS: Pattern = Pattern.compile("""\d+%""")
 
         // The reader's settings button, on screen only while its bars are.
-        val READER_BARS: BySelector = By.desc("Settings")
+        val READER_BARS: BySelector = byDescription(MR.strings.label_settings)
 
         const val SELECTED_PARAGRAPH = "“That is our signal,”"
     }
 }
+
+/** The share of a book read so far, whatever the figure, as its entry's screen words it. */
+internal fun readShare(): BySelector =
+    By.textContains(wording(MR.strings.book_chapter_progress, 0).removePrefix("0"))

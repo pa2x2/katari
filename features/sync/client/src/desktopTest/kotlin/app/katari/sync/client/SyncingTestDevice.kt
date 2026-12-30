@@ -26,6 +26,7 @@ import app.katari.sync.client.downloadrequest.DownloadRequestRetry
 import app.katari.sync.client.downloadrequest.DownloadRequestSending
 import app.katari.sync.client.downloadrequest.ReceivedDownloadRequest
 import app.katari.sync.client.extension.OtherDeviceExtensions
+import app.katari.sync.client.file.local.HeldFiles
 import app.katari.sync.client.file.transfer.FileDownloads
 import app.katari.sync.client.file.transfer.FilePlacement
 import app.katari.sync.client.file.transfer.FileTransferRule
@@ -70,7 +71,10 @@ import app.katari.sync.client.message.MessageHandler
 import app.katari.sync.client.message.MessageHandlers
 import app.katari.sync.client.message.MessageInbox
 import app.katari.sync.client.message.MessageOutbox
+import app.katari.sync.client.outbox.ClockCorrection
+import app.katari.sync.client.part.ChoiceFollowing
 import app.katari.sync.client.part.DeviceChoices
+import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.part.SyncChoiceChanges
 import app.katari.sync.client.record.ChangeTransferRule
 import app.katari.sync.client.record.UngroupedRecords
@@ -94,12 +98,16 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.message.DeviceMessage
 import app.katari.sync.protocol.message.MessageBody
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -122,13 +130,23 @@ internal class SyncingTestDevice(
     val local = SyncTestDevice(file)
     val network = Network()
     val work = RecordedBackgroundWork()
-    private val clients = SyncServerClients { http }
-    val connection = SyncConnection(local.handler, tokens)
+    val clients = SyncServerClients { http }
+    private val thisDevice = object : ThisDevice {
+        override fun platformName() = file.nameWithoutExtension
+
+        override val platform = "Linux"
+
+        override val appVersion get() = local.appVersion
+
+        override val machineId = file.nameWithoutExtension
+    }
+    val connection = SyncConnection(local.handler, tokens, thisDevice)
     private val capture = SyncCapture(local.handler, local.settingsCapture, local.fileCapture)
     val directory = DeviceDirectory(local.handler)
     val deviceChoices = DeviceChoices(local.handler, local.writing, local.syncPreferences, directory)
     val handOff = EntryHandOff(local.handler, local.incoming, local.preferences.reads, local.syncPreferences, directory)
-    private val disconnection = Disconnection(capture, connection, handOff, directory, clients)
+    private val heldFiles = HeldFiles(local.handler, local.ownedFiles, local.files.directories)
+    private val disconnection = Disconnection(capture, connection, handOff, directory, clients, heldFiles)
     val lastReadDevices = LastReadDevices(local.handler, connection, directory)
     val otherDeviceLibraryUpdates = OtherDeviceLibraryUpdates(local.handler, connection, directory)
     private val resync = FullResync(local.handler, local.writing)
@@ -140,13 +158,14 @@ internal class SyncingTestDevice(
         ExistingFiles(local.handler, local.ownedFiles, local.syncPreferences),
         ExistingSettings(local.handler, local.preferences.reads, local.drain),
         resync,
+        backupBeforeChange = { true },
     )
     val preferences = local.syncPreferences
     val otherDeviceExtensions = OtherDeviceExtensions(local.handler, connection, directory, preferences)
     private val continuity = ServerContinuity(local.handler, connection)
     private val fileRule = FileTransferRule(network, preferences)
     private val changeRule = ChangeTransferRule(network, preferences)
-    private val uploads = FileUploads(local.handler, local.ownedFiles, fileRule)
+    private val uploads = FileUploads(local.handler, local.ownedFiles, heldFiles, fileRule, preferences)
 
     /** The text of each note another device sent here, as its handler took it. */
     val notes: MutableList<String> = Collections.synchronizedList(mutableListOf())
@@ -174,18 +193,13 @@ internal class SyncingTestDevice(
             ),
         ),
     )
-    private val thisDevice = object : ThisDevice {
-        override fun platformName() = file.nameWithoutExtension
-
-        override val platform = "Linux"
-
-        override val appVersion get() = local.appVersion
-    }
     val naming = DeviceNaming(thisDevice, DeviceName(local.preferences.profiles, thisDevice), messageHandlers)
     val steps = SyncSteps()
     private val messageOutbox = MessageOutbox(local.handler)
 
     private val messageInbox = MessageInbox(connection, messageHandlers)
+    val profileArrivals = ProfileArrivals(local.handler, preferences, local.writing)
+    private val choiceFollowing = ChoiceFollowing(preferences, local.writing, local.fileCapture)
     val runs = SyncRuns(
         SyncPass(
             connection, clients, network, preferences, firstSync, resync,
@@ -197,13 +211,14 @@ internal class SyncingTestDevice(
                 uploads,
                 local.incoming,
             ),
-            local.incoming, local.pending, local.settingsCapture,
+            local.incoming, local.removals, local.pending, local.settingsCapture,
             local.fileCapture, local.drain,
             LocalTitleRows(local.handler, local.writing, connection, preferences, local.preferences.reads),
             uploads,
             FilePlacement(
                 local.handler,
                 local.ownedFiles,
+                heldFiles,
                 fileRule,
                 FileDownloads(local.files.directories),
                 preferences,
@@ -217,13 +232,25 @@ internal class SyncingTestDevice(
             changeRule,
             fileRule,
             deviceChoices,
+            profileArrivals,
+            choiceFollowing,
+            local.moves,
             directory,
+            local.rollback,
+            ClockCorrection(local.handler, local.writing),
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
         steps,
     )
-    val restoreStamping =
-        RestoreStamping(local.handler, local.writing, local.settingsCapture, local.preferences.reads, runs)
+    val restoreStamping = RestoreStamping(
+        local.handler,
+        local.writing,
+        local.settingsCapture,
+        local.preferences.reads,
+        runs,
+        local.drain,
+        local.rollback,
+    )
     val messaging = DeviceMessaging(connection, messageOutbox, runs)
     val downloadRequestSending = DownloadRequestSending(messaging, syncedEntries)
     val choiceChanges = SyncChoiceChanges(
@@ -234,7 +261,11 @@ internal class SyncingTestDevice(
         connection,
         runs,
         local.fileCapture,
+        heldFiles,
         existingRows,
+        profileArrivals,
+        choiceFollowing,
+        backupBeforeChange = { true },
     )
 
     val folders get() = local.titleFolders
@@ -388,6 +419,7 @@ internal class SyncingTestDevice(
     )
     val status = SyncStatusFlow(
         connection,
+        clients,
         runs,
         network,
         local.pending,
@@ -417,7 +449,7 @@ internal class SyncingTestDevice(
     suspend fun sendLocalTitles() {
         val titles = libraryTitles.all().filter { it.isSent }.map { it.id }
         titles.forEach { val _ = titleCheck.check(it, deviceId(), onRecorded = {}) }
-        titles.forEach { localUploads.send(it, onSent = {}) shouldBe true }
+        titles.forEach { localUploads.send(it, onSent = {}) shouldNotBe null }
         sync() shouldBe SyncOutcome.SYNCED
     }
 
@@ -497,6 +529,8 @@ internal class SyncingTestDevice(
 
         override fun state() = state
 
+        override fun switches(): Flow<Unit> = state.drop(1).map { }
+
         override fun current() = state.value
 
         override val tellsWifiApart = true
@@ -514,6 +548,8 @@ internal class SyncingTestDevice(
         }
 
         override fun handOff() = Unit
+
+        override fun handOffOnWifi() = Unit
 
         override fun retry() = Unit
 

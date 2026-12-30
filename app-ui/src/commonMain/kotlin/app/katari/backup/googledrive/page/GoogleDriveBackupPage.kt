@@ -41,7 +41,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 class GoogleDriveBackupPage : BackupDestinationPage {
     override val destinationId: String = GoogleDriveDestination.ID
     override val note = null
-    override val backupsNote = MR.strings.google_drive_backups_note
 
     @Composable
     override fun placeItems(place: BackupDestinationPlace?): List<Preference.PreferenceItem<*, *>> {

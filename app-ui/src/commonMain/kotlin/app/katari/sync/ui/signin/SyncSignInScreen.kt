@@ -44,9 +44,7 @@ import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.address.AddressCheck
 import app.katari.sync.ui.guide.ServerFixAction
-import app.katari.sync.ui.link.linkCodeEntryIcon
-import app.katari.sync.ui.link.linkCodeEntryLabel
-import app.katari.sync.ui.link.linkCodeEntryScreen
+import app.katari.sync.ui.link.rememberLinkCodeEntry
 import app.katari.sync.ui.status.rememberSyncStatus
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -150,10 +148,11 @@ class SyncSignInScreen(
                     if ((failed.result as? JoinResult.Refused)?.reason == Refusal.NotAccepted) {
                         item { RowGroupNote(stringResource(MR.strings.sync_forgot_password_hint)) }
                         item {
+                            val linkCodeEntry = rememberLinkCodeEntry()
                             RowGroupAction(
-                                label = stringResource(linkCodeEntryLabel),
-                                onClick = { navigator.push(linkCodeEntryScreen(address.text.toString())) },
-                                icon = linkCodeEntryIcon,
+                                label = stringResource(linkCodeEntry.label),
+                                onClick = { navigator.push(linkCodeEntry.screen(address.text.toString())) },
+                                icon = linkCodeEntry.icon,
                             )
                         }
                     }

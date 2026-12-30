@@ -144,7 +144,6 @@
     <string name="unknown">Невідомо</string>
     <string name="licensed">Ліцензовано</string>
     <string name="remove_from_library">Видалити з бібліотеки</string>
-    <string name="copied_to_clipboard">Скопійовано до буферу \n%1$s</string>
     <string name="source_not_installed">Джерело не встановлено: %1$s</string>
     <string name="display_mode_chapter">Розділ %1$s</string>
     <string name="error">Помилка</string>

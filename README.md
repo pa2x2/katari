@@ -11,17 +11,20 @@
 
 ### Every kind of story. One library.
 
-Comics, books, and video in one app.
+Comics, books, and video in one app, for Android 12+ and Linux.
 
 [![Download for Android](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=semver&filter=v*&label=Android&style=for-the-badge&logo=android&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#android)
 [![Download for Linux](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=desktop-v*&label=Linux&style=for-the-badge&logo=linux&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#linux)
 [![Run a sync server](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=sync-server-v*&label=Server&style=for-the-badge&logo=docker&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#sync-server)
 [![Website](https://img.shields.io/badge/Website-katari.kvit.cc-1f6feb?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMS45OSAyQzYuNDcgMiAyIDYuNDggMiAxMnM0LjQ3IDEwIDkuOTkgMTBDMTcuNTIgMjIgMjIgMTcuNTIgMjIgMTJTMTcuNTIgMiAxMS45OSAyem02LjkzIDZoLTIuOTVhMTUuNjUgMTUuNjUgMCAwIDAtMS4zOC0zLjU2QTguMDMgOC4wMyAwIDAgMSAxOC45MiA4ek0xMiA0LjA0Yy44MyAxLjIgMS40OCAyLjUzIDEuOTEgMy45NmgtMy44MmMuNDMtMS40MyAxLjA4LTIuNzYgMS45MS0zLjk2ek00LjI2IDE0QzQuMSAxMy4zNiA0IDEyLjY5IDQgMTJzLjEtMS4zNi4yNi0yaDMuMzhjLS4wOC42Ni0uMTQgMS4zMi0uMTQgMnMuMDYgMS4zNC4xNCAySDQuMjZ6bS44MiAyaDIuOTVjLjMyIDEuMjUuNzggMi40NSAxLjM4IDMuNTZBNy45OSA3Ljk5IDAgMCAxIDUuMDggMTZ6bTIuOTUtOEg1LjA4YTcuOTkgNy45OSAwIDAgMSA0LjMzLTMuNTZBMTUuNjUgMTUuNjUgMCAwIDAgOC4wMyA4ek0xMiAxOS45NmMtLjgzLTEuMi0xLjQ4LTIuNTMtMS45MS0zLjk2aDMuODJjLS40MyAxLjQzLTEuMDggMi43Ni0xLjkxIDMuOTZ6TTE0LjM0IDE0SDkuNjZjLS4wOS0uNjYtLjE2LTEuMzItLjE2LTJzLjA3LTEuMzUuMTYtMmg0LjY4Yy4wOS42NS4xNiAxLjMyLjE2IDJzLS4wNyAxLjM0LS4xNiAyem0uMjUgNS41NmMuNi0xLjExIDEuMDYtMi4zMSAxLjM4LTMuNTZoMi45NWE4LjAzIDguMDMgMCAwIDEtNC4zMyAzLjU2ek0xNi4zNiAxNGMuMDgtLjY2LjE0LTEuMzIuMTQtMnMtLjA2LTEuMzQtLjE0LTJoMy4zOGMuMTYuNjQuMjYgMS4zMS4yNiAycy0uMSAxLjM2LS4yNiAyaC0zLjM4eiIvPjwvc3ZnPg==)](https://katari.kvit.cc/)
 
-<img src="https://raw.githubusercontent.com/pa2x2/katari/assets/library.png" alt="A Katari library holding comics, books, and films" width="300" />
-
-![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)
-[![License](https://img.shields.io/github/license/pa2x2/katari)](./LICENSE)
+<!-- Drawn from the newest screenshots by website/src/social/readme-panels.ts. -->
+<a href="https://katari.kvit.cc/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://katari.kvit.cc/readme-dark.png" />
+    <img src="https://katari.kvit.cc/readme-light.png" alt="Katari's library on Linux, a comic page, a book, and a film in the player" width="838" />
+  </picture>
+</a>
 
 </div>
 
@@ -40,8 +43,8 @@ Katari doesn't come with any extensions. It loads extensions built with these li
 | Extensions | Built with | Versions |
 | --- | --- | --- |
 | Katari extensions | Entry SDK | 5.0–5.3 |
-| Mihon and Tachiyomi extensions | extensions-lib | 1.6–1.7 |
-| Aniyomi extensions | extensions-lib | 14, 16–17 |
+| Mihon and Tachiyomi extensions | extensions-lib | 1.6, 1.7 (pre-release) |
+| Animiru and Aniyomi extensions | extensions-lib | 14, 16–17, 18-rc1 |
 | LNReader plugins | lnreader-plugins | 3.0 |
 
 <!-- extension-compatibility:end -->

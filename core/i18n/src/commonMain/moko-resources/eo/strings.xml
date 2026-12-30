@@ -205,7 +205,6 @@
     <string name="snack_add_to_library">Ĉu aldoni mangaon al biblioteko?</string>
     <string name="source_not_installed">Fonto ne instalita: %1$s</string>
     <string name="clipboard_copy_error">Malsukcesis kopii al tondujo</string>
-    <string name="copied_to_clipboard">Kopiita al tondujo: \n%1$s</string>
     <string name="manga_info_collapse">Malpli</string>
     <string name="manga_info_expand">Pli</string>
     <string name="remove_from_library">Forigi el biblioteko</string>

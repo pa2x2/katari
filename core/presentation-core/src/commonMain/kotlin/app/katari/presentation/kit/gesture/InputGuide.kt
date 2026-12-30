@@ -22,6 +22,8 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.FocusRootScope
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.ContentTone
@@ -40,7 +42,7 @@ data class InputGuideHint(
 /**
  * What a viewer's touch, mouse or keys do, shown over a media viewer such as a player or a reader the first time it
  * opens: [hints] side by side, and Got it under them, kept clear of the window's edges by [safeArea]. Any click or tap
- * dismisses it.
+ * dismisses it, and the keyboard stays on Got it until then.
  */
 @Composable
 fun InputGuide(
@@ -50,35 +52,38 @@ fun InputGuide(
     safeArea: Modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
 ) {
     val spacing = KatariTheme.spacing
-    Box(
-        modifier = modifier
-            .background(SurfaceContainer.MediaShade)
-            .clickable(
-                interactionSource = remember {
-                    MutableInteractionSource()
-                },
-                indication = null,
-                onClick = onDismiss,
-            )
-            .then(safeArea),
-    ) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .padding(horizontal = spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(spacing.l),
+    FocusRootScope(overlay = true, closed = true) {
+        Box(
+            modifier = modifier
+                .background(SurfaceContainer.MediaShade)
+                .clickable(
+                    interactionSource = remember {
+                        MutableInteractionSource()
+                    },
+                    indication = null,
+                    onClick = onDismiss,
+                )
+                .then(safeArea),
         ) {
-            hints.forEach { hint -> GuideHint(hint, Modifier.weight(1f)) }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.l),
+                horizontalArrangement = Arrangement.spacedBy(spacing.l),
+            ) {
+                hints.forEach { hint -> GuideHint(hint, Modifier.weight(1f)) }
+            }
+            Button(
+                label = stringResource(MR.strings.action_got_it),
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = spacing.xl)
+                    .firstKeyLandsHere(),
+                style = ButtonStyle.Tonal,
+            )
         }
-        Button(
-            label = stringResource(MR.strings.action_got_it),
-            onClick = onDismiss,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = spacing.xl),
-            style = ButtonStyle.Tonal,
-        )
     }
 }
 

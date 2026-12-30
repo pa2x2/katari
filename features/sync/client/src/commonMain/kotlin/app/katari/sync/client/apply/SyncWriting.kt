@@ -7,6 +7,7 @@ import app.katari.sync.client.arrival.ArrivalNotes
 import app.katari.sync.client.arrival.ArrivedBatches
 import app.katari.sync.client.connection.SyncStage
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
+import app.katari.sync.client.kind.profile.removeDeletedProfiles
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.outbox.OutboxDrain
 import app.katari.sync.client.part.OffParts
@@ -50,6 +51,9 @@ class SyncWriting(
     private val arrivedBatches: ArrivedBatches,
     private val readElsewhereListeners: () -> Set<ChaptersReadElsewhereListener>,
 ) {
+    /** Records the edits made until now by what the device chose to sync until now, before it chooses otherwise. */
+    internal suspend fun recordEdits() = write { }
+
     internal suspend fun <T> write(block: suspend Database.(ApplySession) -> T): T =
         write(failing = emptyMap(), arriving = false, block)
 
@@ -59,14 +63,17 @@ class SyncWriting(
      * it was; the transaction then runs again with that record held aside as far as it got, until one completes. Each
      * attempt holds one more record aside, or holds one held after storing it before storing it instead, so it ends.
      *
-     * It applies records that arrived, so once the device syncs as usual ([SyncStage.READY]) the settings they change
-     * from other devices are noted ([ArrivalNotes]) and told once committed ([ArrivedBatches]).
+     * Where it applies records that arrived ([arriving]), once the device syncs as usual ([SyncStage.READY]) the settings
+     * they change from other devices are noted ([ArrivalNotes]) and told once committed ([ArrivedBatches]).
      */
-    internal suspend fun <T> writeHoldingFailures(block: suspend Database.(ApplySession) -> T): T {
+    internal suspend fun <T> writeHoldingFailures(
+        arriving: Boolean = true,
+        block: suspend Database.(ApplySession) -> T,
+    ): T {
         val failing = HashMap<String, FailedStage>()
         while (true) {
             try {
-                return write(failing, arriving = true, block)
+                return write(failing, arriving, block)
             } catch (e: RecordApplyFailure) {
                 val before = failing[e.key]
                 if (before == FailedStage.STORING || before == e.stage) throw e
@@ -82,6 +89,7 @@ class SyncWriting(
         block: suspend Database.(ApplySession) -> T,
     ): T {
         var read = emptyList<ChaptersReadElsewhere>()
+        var deletedProfiles = emptyList<suspend () -> Unit>()
         var arrivals: ArrivalNotes? = null
         val result = handler.await(inTransaction = true) {
             do {
@@ -114,10 +122,16 @@ class SyncWriting(
                     (seen.physicalMillis == clock.seen_physical && seen.counter > clock.seen_counter)
                 if (isNewer) sync_clockQueries.setSeen(seen.physicalMillis, seen.counter.toLong())
             }
-            sync_outboxQueries.deleteAfter(capturedBefore)
+            // Deleting no rows still tells the outbox's listeners it changed, and that starts a run: while a change
+            // waits, such as for Wi-Fi to upload its file, each run would start the next one
+            if (sync_outboxQueries.lastSeq().awaitAsOne() > capturedBefore) {
+                sync_outboxQueries.deleteAfter(capturedBefore)
+            }
             read = session.chaptersRead
+            deletedProfiles = session.deletedProfiles.values.toList()
             written
         }
+        removeDeletedProfiles(deletedProfiles)
         // Told only once committed, so listeners act on rows that stay
         if (read.isNotEmpty()) tellReadElsewhere(read)
         arrivals?.takeIf { it.noted }?.let { arrivedBatches.tell(it.batch) }

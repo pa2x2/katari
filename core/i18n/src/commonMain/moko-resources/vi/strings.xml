@@ -169,7 +169,6 @@
     <string name="action_global_search_hint">Tìm kiếm toàn bộ…</string>
     <string name="latest">Mới nhất</string>
     <string name="browse">Duyệt</string>
-    <string name="copied_to_clipboard">Đã sao chép vào bảng tạm: \n%1$s</string>
     <string name="source_not_installed">Nguồn truyện chưa được cài đặt: %1$s</string>
     <string name="transition_finished">Đã đọc xong:</string>
     <string name="transition_current">Đang đọc:</string>

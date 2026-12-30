@@ -896,7 +896,7 @@
         <item quantity="other">%d changes not sent yet</item>
     </plurals>
     <!-- %1$d is how many changes, %2$s the server's address -->
-    <plurals name="sync_disconnect_unsent">
+    <plurals name="sync_unsent_warning">
         <item quantity="one">%1$d change made here hasn\'t reached %2$s yet. Your other devices won\'t get it.</item>
         <item quantity="other">%1$d changes made here haven\'t reached %2$s yet. Your other devices won\'t get them.</item>
     </plurals>
@@ -963,6 +963,20 @@
     <plurals name="sync_questions_waiting">
         <item quantity="one">%d question needs your answer</item>
         <item quantity="other">%d questions need your answer</item>
+    </plurals>
+    <plurals name="sync_question_removal_title">
+        <item quantity="one">%d title was removed</item>
+        <item quantity="other">%d titles were removed</item>
+    </plurals>
+    <!-- %1$d is how many titles are in the profile, %2$s the device that deleted it -->
+    <plurals name="sync_question_profile_removal_text">
+        <item quantity="one">Deleted on %2$s with %1$d title. It stays here until you answer. Keeping it brings it back on every device.</item>
+        <item quantity="other">Deleted on %2$s with %1$d titles. It stays here until you answer. Keeping it brings it back on every device.</item>
+    </plurals>
+    <!-- Shown with Undo before the titles go -->
+    <plurals name="sync_question_removal_done">
+        <item quantity="one">%d title removed</item>
+        <item quantity="other">%d titles removed</item>
     </plurals>
     <plurals name="sync_minutes">
         <item quantity="one">%d minute</item>

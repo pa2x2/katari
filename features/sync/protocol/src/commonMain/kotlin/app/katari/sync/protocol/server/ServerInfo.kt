@@ -17,4 +17,6 @@ data class ServerInfo(
      * page, at the same address, with the setup code from the server's log, so the app sends the person there.
      */
     @ProtoNumber(3) val needsSetup: Boolean = false,
+    /** The server's clock as it answered, in epoch milliseconds; null from a server too old to tell. */
+    @ProtoNumber(4) val time: Long? = null,
 )

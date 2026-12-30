@@ -47,6 +47,9 @@ interface RecordStore {
      */
     fun group(accountId: Long, group: String, after: Long, limit: Int): List<SequencedRecord>
 
+    /** The live copies of [kinds] with sequences past [after], in sequence order, at most [limit]. */
+    fun liveOfKinds(accountId: Long, kinds: Collection<String>, after: Long, limit: Int): List<SequencedRecord>
+
     /**
      * The live copies of a [kind] the server reads itself, in sequence order. Only those are found without going
      * through all of the account's records (`records_read_index`).

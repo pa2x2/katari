@@ -242,10 +242,12 @@ internal fun VideoPlayerWatchScreen(
     }
     val togglePlayback: (Boolean) -> Unit = { showControls ->
         registerControllerInteraction(showControls)
+        // Before the seek, which has a player that ended mean to play again
+        val pauses = currentPlayer.state.value.meansToPlay
         if (ui.playbackSnapshot.playbackEnded) {
             currentPlayer.seekTo(0L)
         }
-        if (currentPlayer.state.value.meansToPlay) {
+        if (pauses) {
             currentPlayer.pause()
         } else {
             currentPlayer.play()
@@ -300,11 +302,12 @@ internal fun VideoPlayerWatchScreen(
     val skipCountdown = markerSkip.countdownFor(markerSkipMode, skipOffer)
     // A marker's first seconds, or its countdown, show the button by itself; after that it comes and goes with the
     // controls, Unlock included, as the lock guards against stray touches, not against skipping.
+    val skipStandsOut = skipOffer?.prominent == true || skipCountdown != null
     val skipShown = skipOffer != null &&
         !ui.startupOverlayVisible &&
         !endScreenVisible &&
         !hidePlayerChrome &&
-        (skipOffer.prominent || skipCountdown != null || ui.controlsVisible)
+        (skipStandsOut || ui.controlsVisible)
     val takeSkip = { offer: VideoPlayerSkipOffer, leavesEpisode: Boolean ->
         if (leavesEpisode) leaveForNextEpisode(true) else seekToPosition(offer.targetMs)
     }
@@ -442,6 +445,11 @@ internal fun VideoPlayerWatchScreen(
     )
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
+    // The video stands still for what it offers instead of itself
+    val answerAwaited = endScreenVisible ||
+        problemShown ||
+        current.episodeChange is VideoPlayerViewModel.EpisodeChange.Failed
+
     // Ahead of what opens over the picture, such as the settings, so Escape closes that first
     val bars = rememberViewerBarsFocus(
         visible = ui.controlsVisible && !problemShown,
@@ -453,11 +461,15 @@ internal fun VideoPlayerWatchScreen(
     VideoPlayerControlsAutoHide(
         ui = ui,
         controlsPinned = controlsPinned ||
-            bars.held ||
+            (bars.held && (answerAwaited || !host.input.byRemote)) ||
             tools.arranging ||
             tools.menuOpen ||
             host.input.usesScreenReader(),
+        delayMs = if (host.input.byRemote) REMOTE_CONTROLS_AUTO_HIDE_DELAY_MS else CONTROLS_AUTO_HIDE_DELAY_MS,
     )
+    LaunchedEffect(answerAwaited) {
+        if (answerAwaited && host.input.byRemote) bars.goToOffer()
+    }
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)
@@ -508,6 +520,8 @@ internal fun VideoPlayerWatchScreen(
             registerControllerInteraction(false)
             seekInDirection(direction, false)
         },
+        scrubStep = { direction, held -> scrub.step(direction, seekStepSeconds, held) },
+        finishScrub = scrub::finish,
         toggleFullScreen = {
             host.fullScreen?.toggle()
             registerControllerInteraction(false)
@@ -536,7 +550,10 @@ internal fun VideoPlayerWatchScreen(
         controlsPinned = controlsPinned,
         seekGestureModeActive = shouldHideChromeForSeekFeedback,
         skipOffered = skipOffer != null,
+        skipStandsOut = skipShown && skipStandsOut,
         seekStepSeconds = seekStepSeconds,
+        bars = bars,
+        covered = answerAwaited || tools.arranging || isInPictureInPictureMode,
     )
     LaunchedEffect(isInPictureInPictureMode) {
         if (isInPictureInPictureMode) {
@@ -680,6 +697,7 @@ internal fun VideoPlayerWatchScreen(
             chapters = chapters,
             skipOffer = skipOffer,
             skipShown = skipShown,
+            skipStandsOut = skipStandsOut,
             skipCountdown = skipCountdown,
             onSkip = skip,
             tools = tools,

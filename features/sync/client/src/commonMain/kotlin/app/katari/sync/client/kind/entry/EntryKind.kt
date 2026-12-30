@@ -27,6 +27,7 @@ import app.katari.sync.client.merge.latest
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.payload.SourceReference
+import app.katari.sync.client.record.FieldStamps
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
@@ -232,8 +233,24 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             .ifEmpty { local.links.ifEmpty { incoming.links } },
     )
 
+    override fun isRemoved(payload: EntryPayload) = !payload.favorite.value
+
+    override fun kept(payload: EntryPayload, at: HybridTimestamp) = payload.copy(
+        favorite = Stamped(payload.favorite.value, at),
+        dateAdded = Stamped(payload.dateAdded.value, at),
+        libraryPinned = Stamped(payload.libraryPinned.value, at),
+    )
+
+    /** Only titles outside the Library have their rows deleted, so one whose place there changed right before left it. */
+    override fun withoutRow(previous: EntryPayload, stamps: FieldStamps): EntryPayload {
+        val left = stamps.editedAt(5)?.takeIf { previous.favorite.value } ?: return previous
+        return previous.copy(favorite = Stamped(false, left))
+    }
+
     override fun syncsOn(choices: ChoiceSet, payload: EntryPayload) =
         payload.source != LOCAL_SOURCE_REFERENCE || choices.syncs(DataGroup.LOCAL_SOURCE)
+
+    override fun fileSetAt(payload: EntryPayload) = payload.customCover.at
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
         listOfNotNull(payload.customCover.value?.reference(FileCategory.COVER))

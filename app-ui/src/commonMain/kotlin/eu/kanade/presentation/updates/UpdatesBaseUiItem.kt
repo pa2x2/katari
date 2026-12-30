@@ -13,13 +13,15 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
+import app.katari.presentation.kit.list.chapterTitle
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverData
 
 /**
  * An update's row: the entry's cover and title over a line of details from [subtitle], with an optional [trailing]
- * control. Read updates are dimmed; [subtitle] receives the tone its text takes for that.
+ * control. An unread update's title is heavier, and read ones are
+ * dimmed with their cover; [subtitle] receives the tone its text takes for that.
  *
  * A [nested] row lists one update of an expanded group under the group's row: it leaves the cover and title to the
  * group and starts [subtitle] where the group's title starts, so the group reads as one entry.
@@ -88,6 +90,7 @@ fun UpdatesBaseUiItem(
         },
         coverSlot = if (preview != null) CoverRowSlot.Still else CoverRowSlot.Book,
         nested = nested,
+        done = read,
         modifier = modifier,
         selected = selected,
         onClick = onClick,
@@ -99,7 +102,7 @@ fun UpdatesBaseUiItem(
     ) {
         if (!nested) {
             Text(
-                text = title,
+                text = chapterTitle(title, read, TextRole.ItemTitle),
                 role = TextRole.ItemTitle,
                 tone = textTone,
                 maxLines = 1,

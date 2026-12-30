@@ -9,6 +9,8 @@ import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.sync.client.part.DataGroup
+import app.katari.sync.ui.choice.rememberOpenProfileSyncs
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -105,7 +107,10 @@ data object HistoryTab : Tab {
                 )
             }
             is HistoryViewModel.Dialog.DeleteAll -> {
+                val syncs = rememberOpenProfileSyncs()
                 HistoryClearDialog(
+                    historySyncs = syncs(DataGroup.HISTORY),
+                    statisticsSync = syncs(DataGroup.STATISTICS),
                     onDismissRequest = onDismissRequest,
                     onClear = viewModel::clearHistory,
                 )

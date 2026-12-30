@@ -12,6 +12,7 @@ import app.katari.appupdate.check.UpdateAsset
 import app.katari.appupdate.download.UpdateDownloader
 import app.katari.desktop.application.AppRestart
 import app.katari.desktop.application.DesktopBuildInfo
+import app.katari.desktop.application.classdata.ClassDataArchive
 import app.katari.desktop.application.installation.AppInstallation
 import app.katari.desktop.application.installation.InstallationUpdate
 import app.katari.desktop.release.DesktopRelease
@@ -37,6 +38,7 @@ class DesktopAppUpdatePlatform(
     private val releases: GithubReleaseSource,
     private val restart: AppRestart,
     private val installation: AppInstallation,
+    private val classData: ClassDataArchive,
 ) : AppUpdatePlatform {
 
     private val downloader = UpdateDownloader(directories.cache.resolve("app-update").toFile(), network)
@@ -48,6 +50,8 @@ class DesktopAppUpdatePlatform(
     override val installedVersion: String = DesktopBuildInfo.VERSION_NAME
 
     override val updatesItself: Boolean get() = installation.update != null
+
+    override val closesToInstall: Boolean = false
 
     /** The update's package with its signed digest, from [prepare]. */
     @Volatile
@@ -98,11 +102,13 @@ class DesktopAppUpdatePlatform(
 
     override fun canInstall(): Boolean = true
 
-    override suspend fun install(update: AvailableUpdate): InstallResult = withIOContext {
-        val file = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
-        installationUpdate().replace(file)
-        InstallResult.RestartToFinish
-    }
+    override suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult =
+        withIOContext {
+            val file = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
+            installationUpdate().replace(file)
+            installation.launch()?.let { classData.buildForUpdate(it, onProgress) }
+            InstallResult.RestartToFinish
+        }
 
     override fun restart() = restart.request()
 

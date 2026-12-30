@@ -152,7 +152,6 @@
     <string name="unknown">未知</string>
     <string name="licensed">版权屏蔽</string>
     <string name="remove_from_library">移出书架</string>
-    <string name="copied_to_clipboard">已复制到剪贴板： \n「%1$s」</string>
     <string name="source_not_installed">未安装图源：%1$s</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
     <string name="error">出错</string>

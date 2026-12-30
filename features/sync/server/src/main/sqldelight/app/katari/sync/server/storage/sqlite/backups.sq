@@ -36,12 +36,13 @@ ORDER BY b.made_at DESC, b._id DESC;
 exists:
 SELECT count(*) > 0 FROM backups WHERE account_id = :accountId AND _id = :id;
 
--- A device's backups past its newest :keep, the ones a new backup makes room by deleting.
+-- A device's backups past its newest :keep, the ones a new backup makes room by deleting. Newest by arrival: backups
+-- made while the device's clock was ahead would push out every one after them.
 pastNewest:
 SELECT _id
 FROM backups
 WHERE account_id = :accountId AND device_id = :deviceId
-ORDER BY made_at DESC, _id DESC
+ORDER BY _id DESC
 LIMIT -1 OFFSET :keep;
 
 delete:

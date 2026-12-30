@@ -2,7 +2,6 @@ package app.katari.sync.ui.notice
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.sync.client.connection.SyncStop
-import app.katari.sync.client.question.Question
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.SyncStatusState
@@ -61,8 +60,8 @@ class SyncNotices(
     }
 
     private fun notice(previous: SyncStatus, status: SyncStatus) {
-        val asked = previous.questions.mapTo(HashSet()) { it.subject() }
-        val arrived = status.questions.filter { it.subject() !in asked }
+        val asked = previous.questions.mapTo(HashSet()) { it.subject }
+        val arrived = status.questions.filter { it.subject !in asked }
         when {
             status.questions.isEmpty() && previous.questions.isNotEmpty() -> notifications.withdrawQuestions()
             arrived.isNotEmpty() && !inFront -> notifications.showQuestions(status.questions.size)
@@ -76,13 +75,6 @@ class SyncNotices(
                 notifications.showStopped(stop, status.link.server())
             }
         }
-    }
-
-    // A question stays the same one while devices add to it, such as another migration target
-    private fun Question.subject(): Any = when (this) {
-        is Question.Migration -> this::class to from
-        is Question.Notes -> this::class to entryKey
-        is Question.ProfileDeletion -> this::class to profileUuid
     }
 
     // The stops the person has to act on or know of; an app or server too old for the other resolves with an update
@@ -101,6 +93,6 @@ class SyncNotices(
     }
 
     private companion object {
-        val TOLD_STOPS = setOf(SyncStop.SIGN_IN_AGAIN, SyncStop.SERVER_RESET, SyncStop.ACCOUNT_DISABLED)
+        val TOLD_STOPS = SyncStop.entries - SyncStop.REMOVED
     }
 }

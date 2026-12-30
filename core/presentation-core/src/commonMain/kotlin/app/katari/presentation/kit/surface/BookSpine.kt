@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import app.katari.presentation.kit.content.SpineTitle
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.layout.LocalBookHeight
 import app.katari.presentation.kit.layout.ShelfMetrics
+import app.katari.presentation.kit.layout.booksHoldFootAndAction
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.readableOn
 
@@ -43,7 +45,9 @@ enum class SpineCover {
 /**
  * The back of a book on a shelf: its [title] from top to bottom over [picture], which is drawn with the colour filter it
  * is given and fills the spine. A title too long for two lines is cut, and shows whole under a mouse. [foot] is what
- * stands under the title, such as a [app.katari.presentation.kit.content.SpineBadge]. A [faded] one recedes, such as a
+ * stands under the title, such as a [app.katari.presentation.kit.content.SpineBadge], and [action] what can be done with
+ * the book, such as a small [app.katari.presentation.kit.button.ResumeButton], below that. Books too short for both and a
+ * readable title have the action alone. A [faded] one recedes, such as a
  * title of a source's catalog that is in the library already. Books differ a little in height, each always by the same.
  * A spine still to come is a [BlankSpine].
  */
@@ -54,6 +58,7 @@ fun BookSpine(
     modifier: Modifier = Modifier,
     faded: Boolean = false,
     foot: (@Composable () -> Unit)? = null,
+    action: (@Composable () -> Unit)? = null,
     picture: @Composable BoxScope.(ColorFilter?) -> Unit = {},
 ) {
     val colors = KatariTheme.colors
@@ -94,8 +99,16 @@ fun BookSpine(
                     bottom = KatariTheme.spacing.xs,
                 ),
             )
-            if (foot != null) {
-                Box(Modifier.padding(bottom = KatariTheme.spacing.s)) { foot() }
+            val footShown = foot?.takeIf { action == null || booksHoldFootAndAction() }
+            if (footShown != null || action != null) {
+                Column(
+                    modifier = Modifier.padding(bottom = KatariTheme.spacing.s),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+                ) {
+                    footShown?.invoke()
+                    action?.invoke()
+                }
             }
         }
         if (cut) {
@@ -112,7 +125,7 @@ fun BookSpine(
  */
 @Composable
 fun BlankSpine(index: Int, modifier: Modifier = Modifier) {
-    Box(modifier.placeOnShelf(ShelfMetrics.spine), contentAlignment = Alignment.BottomCenter) {
+    Box(modifier.placeOnShelf(), contentAlignment = Alignment.BottomCenter) {
         Box(
             Modifier
                 .fillMaxWidth()

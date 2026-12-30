@@ -45,6 +45,16 @@ class AndroidNetworkConnectivity(private val context: Context) : NetworkConnecti
         awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
     }
 
+    override fun switches(): Flow<Unit> = callbackFlow {
+        val callback = object : NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                trySend(Unit)
+            }
+        }
+        connectivityManager.registerDefaultNetworkCallback(callback)
+        awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
+    }
+
     override fun current(): NetworkState = connectivityManager.run { stateOf(getNetworkCapabilities(activeNetwork)) }
 
     private fun stateOf(capabilities: NetworkCapabilities?) = NetworkState(
@@ -56,6 +66,6 @@ class AndroidNetworkConnectivity(private val context: Context) : NetworkConnecti
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED),
         isMetered = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) != true,
-        countsAsWifi = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ?: false,
+        countsAsWifi = capabilities?.countsAsWifi ?: false,
     )
 }

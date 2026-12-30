@@ -64,7 +64,7 @@ fun <T> EntryReaderNavigationSheet(
                 currentRow = selectedIndex.takeIf { it in rows.indices },
                 contentPadding = PaddingValues(bottom = KatariTheme.spacing.m),
             ) {
-                rowGroupItems(rows.indices.toList()) { index ->
+                rowGroupItems(rows.indices.toList(), done = { rows[it].read == true }) { index ->
                     val row = rows[index]
                     val selected = index == selectedIndex
                     ChapterRow(

@@ -5,7 +5,8 @@ import java.io.DataOutputStream
 
 /**
  * How the app and its sign-in check process talk over the process's standard streams: the check sends each
- * [SignInCheckEvent] as it happens, and the app answers each [SignInCheckEvent.Question] with one answer.
+ * [SignInCheckEvent] as it happens, and the app answers each [SignInCheckEvent.Question] with one answer. After an
+ * upgrade under a running app the check is a later version than the app, so both must go on reading what this one writes.
  */
 internal object SignInCheckProtocol {
     fun writeEvent(output: DataOutputStream, event: SignInCheckEvent) {

@@ -4,14 +4,17 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
+import app.katari.sync.client.merge.RowPlace
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.part.ViewerSettingPreferences
 import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileReference
 import app.katari.sync.records.RecordFormat
+import app.katari.sync.records.payload.newestEdit
 import kotlinx.serialization.KSerializer
 
 /**
@@ -59,11 +62,20 @@ abstract class SyncedKind<P : Any>(
     internal open suspend fun rejoin(reads: LocalReads, ref: LocalRef) = Unit
 
     /**
+     * Whether the deleted row [ref] went as part of deleting its owner although the app deleted it first, while the
+     * owner was still there for the capture to see ([CaptureTrigger.owners]). Its record then stays as it is.
+     */
+    internal open suspend fun wentWithOwner(reads: LocalReads, ref: LocalRef): Boolean = false
+
+    /**
      * The payload holding both [local]'s and [incoming]'s edits of one record (D017). Every device must reach the same
      * payload from the same edits whatever order they come in, so it is commutative, associative and idempotent. The
      * fields a key is computed from are equal in both.
      */
     internal abstract fun merge(local: P, incoming: P): P
+
+    /** When the edit was made that keeps a record holding [payload] from a deletion elsewhere before it. */
+    internal open fun keptBy(payload: P): HybridTimestamp? = newestEdit(serializer, payload)
 
     /**
      * Writes [payload], the record [key] as merged with another device's copy, to this device's rows: inserting the
@@ -87,12 +99,14 @@ abstract class SyncedKind<P : Any>(
      */
     internal open val moveInto: ((edits: P, replacement: P) -> P)? = null
 
+    /** How the row of [payload] came to its key, for a kind that has [moveInto]. */
+    internal open fun placeOf(payload: P): RowPlace? = null
+
     /**
-     * Whether [payload], a live copy of a record deleted in favour of [replacement] as its row moved, holds edits made
-     * where the row was by a device that hadn't heard of the move, rather than the row moved back there. False for a
-     * kind that can't tell them apart: such a copy stays live until the device that made it hears of the move.
+     * [payload] with its newest edit made at [at], for a kind that has [moveInto]
+     * ([app.katari.sync.client.merge.returned]).
      */
-    internal open fun editedBeforeHeardOfMove(payload: P, replacement: P): Boolean = false
+    internal open fun editedAt(payload: P, at: HybridTimestamp): P = payload
 
     /**
      * The live record that holds the row [ref] under a key other than [key], the row's now: the record the row was
@@ -108,10 +122,17 @@ abstract class SyncedKind<P : Any>(
     internal open fun entryKeyOf(payload: P): String? = null
 
     /**
-     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to; null for any
-     * other. Without it such a record would sync whatever this device chose for its entry's part of the account.
+     * The record [payload] is a part of, for a kind that names that rather than the entry both belong to, or the entry
+     * itself, for a kind whose records stay with it when another entry replaces it; null for any other. Without it such
+     * a record would sync whatever this device chose for its entry's part of the account.
      */
     internal open fun wholeOf(payload: P): RecordOfKind<*>? = null
+
+    /**
+     * Another record [payload] is as much a part of as of [wholeOf], such as where a replacement leads: it syncs only
+     * where both do, as one of them without the other leaves the entry in neither place.
+     */
+    internal open fun alsoPartOf(payload: P): RecordOfKind<*>? = null
 
     /** The data group whose switch this kind follows; null for one that always syncs, or follows something else. */
     internal open val dataGroup: DataGroup? = null
@@ -144,9 +165,27 @@ abstract class SyncedKind<P : Any>(
      */
     internal open val files: ((P) -> List<FileReference>)? = null
 
-    /** For [Absence.REMOVED_FLAG]: [previous] marked removed. */
-    internal open fun removed(previous: P, stamps: FieldStamps): P =
-        throw UnsupportedOperationException("$name records are not memberships")
+    /** When the file [payload] names was set, for a kind with a file of its own ([files]). */
+    internal open fun fileSetAt(payload: P): HybridTimestamp? = null
+
+    /**
+     * Whether deleting a row takes something the person had, such as a category, rather than setting a choice back to
+     * none. What this device deletes of such a kind while it doesn't sync it is kept in the account, and comes back
+     * once it syncs the kind again.
+     */
+    internal open val deletionTakesData: Boolean = false
+
+    /**
+     * [previous] once its row is gone, for a record that isn't deleted with it: marked removed for
+     * [Absence.REMOVED_FLAG], and for [Absence.KEEP] with what [stamps] tell of edits the row took with it.
+     */
+    internal open fun withoutRow(previous: P, stamps: FieldStamps): P = previous
+
+    /** Whether the person took away what [payload] stands for while its record stays, such as a title's place in the Library. */
+    internal open fun isRemoved(payload: P): Boolean = false
+
+    /** [payload] as an edit made at [at], for one a removal would take ([isRemoved]) or a setting to win over others. */
+    internal open fun kept(payload: P, at: HybridTimestamp): P = payload
 
     enum class Absence {
         /** Deleted, as a tombstone envelope. */

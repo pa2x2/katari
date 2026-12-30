@@ -7,6 +7,7 @@ import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.compose.desktop.application.dsl.JvmApplication
+import java.lang.module.ModuleFinder
 
 /**
  * Starts [task] on the pinned JetBrains Runtime, made ready first, through the launcher Gradle's `JavaExec` lets a build
@@ -30,11 +31,15 @@ fun Project.launchOnJetBrainsRuntime(task: TaskProvider<out JavaExec>) {
  * which this runtime isn't, so the AppImage is packed without them.
  */
 internal fun Project.runOnJetBrainsRuntime(application: JvmApplication) {
-    if (runsOnSystemJdk) return
+    if (runsOnSystemJdk) {
+        // Gradle may run on a JetBrains Runtime too; other JDKs lack the module the options name
+        if (ModuleFinder.ofSystem().find("jcef").isPresent) application.jvmArgs += JCEF_JVM_OPTIONS
+        return
+    }
     val runtime = jetBrainsRuntime().pinned
     val provision = provisionJavaRuntime(runtime)
     application.javaHome = runtime.home.absolutePath
-    application.jvmArgs += JCEF_NATIVE_ACCESS
+    application.jvmArgs += JCEF_JVM_OPTIONS
     val launcher = pinnedJavaRuntimeLauncher(runtime)
     tasks.withType<JavaExec>().configureEach {
         dependsOn(provision)
@@ -42,8 +47,10 @@ internal fun Project.runOnJetBrainsRuntime(application: JvmApplication) {
     }
 }
 
-/**
- * The JVM option that lets the runtime's JCEF load Chromium: JCEF is a module of the runtime, so the app's own grant to
- * the class path doesn't cover it.
- */
-internal const val JCEF_NATIVE_ACCESS = "--enable-native-access=jcef"
+/** What the app's JVM grants the runtime's JCEF, and the app of it. */
+internal val JCEF_JVM_OPTIONS = listOf(
+    // Lets it load Chromium: it is a module of the runtime, so the app's own grant to the class path doesn't cover it
+    "--enable-native-access=jcef",
+    // The browser's own class, whose DevTools calls the app matches with their answers (JcefDevToolsSession)
+    "--add-exports=jcef/com.jetbrains.cef.remote.browser=ALL-UNNAMED",
+)

@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.workDataOf
+import app.katari.android.network.requireWifi
 import app.katari.library.update.planning.LibraryUpdateSchedulePeriod
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
@@ -67,23 +68,23 @@ class AndroidLibraryUpdateSchedule(
         )
     }
 
-    override suspend fun scheduleUnlockCheck(profileId: Long, unlockAt: Long?) {
+    override suspend fun scheduleUnlockCheck(profileId: Long, checkAt: Long?) {
         val workManager = application.workManager
         val tag = unlockCheckWorkName(profileId)
         val now = System.currentTimeMillis()
         // Only checks still ahead give way: one whose time has come may be starting, and cancelling it would lose it.
         workManager.getWorkInfosByTag(tag).await()
             .filter { info ->
-                val at = info.unlockAt()
-                !info.state.isFinished && (at == null || (at > now && at != unlockAt))
+                val at = info.checkAt()
+                !info.state.isFinished && (at == null || (at > now && at != checkAt))
             }
             .forEach { workManager.cancelWorkById(it.id) }
-        if (unlockAt == null) return
+        if (checkAt == null) return
         val request = OneTimeWorkRequestBuilder<LibraryAutoUpdateTrigger>()
             .addTag(tag)
-            .addTag("$UNLOCK_AT_TAG_PREFIX$unlockAt")
+            .addTag("$CHECK_AT_TAG_PREFIX$checkAt")
             .setConstraints(deviceRestrictions(profileId))
-            .setInitialDelay((unlockAt - System.currentTimeMillis()).coerceAtLeast(0L), TimeUnit.MILLISECONDS)
+            .setInitialDelay((checkAt - System.currentTimeMillis()).coerceAtLeast(0L), TimeUnit.MILLISECONDS)
             .setInputData(
                 workDataOf(
                     LibraryAutoUpdateTrigger.KEY_PROFILE to profileId,
@@ -91,11 +92,11 @@ class AndroidLibraryUpdateSchedule(
                 ),
             )
             .build()
-        workManager.enqueueUniqueWork("$tag-$unlockAt", ExistingWorkPolicy.KEEP, request).result.await()
+        workManager.enqueueUniqueWork("$tag-$checkAt", ExistingWorkPolicy.KEEP, request).result.await()
     }
 
-    private fun WorkInfo.unlockAt(): Long? = tags.firstNotNullOfOrNull { tag ->
-        tag.removePrefix(UNLOCK_AT_TAG_PREFIX).takeIf { it != tag }?.toLongOrNull()
+    private fun WorkInfo.checkAt(): Long? = tags.firstNotNullOfOrNull { tag ->
+        tag.removePrefix(CHECK_AT_TAG_PREFIX).takeIf { it != tag }?.toLongOrNull()
     }
 
     override suspend fun scheduleActiveProfile(prefInterval: Int?) {
@@ -136,7 +137,7 @@ class AndroidLibraryUpdateSchedule(
         val networkRequest = NetworkRequest.Builder().apply {
             removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             if (DEVICE_ONLY_ON_WIFI in restrictions) {
-                addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                requireWifi()
             }
             if (DEVICE_NETWORK_NOT_METERED in restrictions) {
                 addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
@@ -155,7 +156,7 @@ class AndroidLibraryUpdateSchedule(
         /** The single schedule of versions before schedules were kept per profile. */
         const val LEGACY_WORK_NAME = "LibraryUpdate-auto"
 
-        /** Followed by the unlock time an unlock check was scheduled for. */
-        const val UNLOCK_AT_TAG_PREFIX = "LibraryUpdate-unlock-at-"
+        /** Followed by the time an unlock check was scheduled for. */
+        const val CHECK_AT_TAG_PREFIX = "LibraryUpdate-unlock-at-"
     }
 }

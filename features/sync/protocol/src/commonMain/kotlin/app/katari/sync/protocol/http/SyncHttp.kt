@@ -66,6 +66,9 @@ object SyncHttp {
     /** POST [app.katari.sync.protocol.pull.GroupRequest]: [app.katari.sync.protocol.pull.GroupRecords]. */
     const val GROUP: String = "/api/records/group"
 
+    /** POST [app.katari.sync.protocol.pull.KindsRequest]: [app.katari.sync.protocol.pull.KindsPage]. */
+    const val KINDS: String = "/api/records/kinds"
+
     /**
      * POST [app.katari.sync.protocol.message.SendMessageRequest]:
      * [app.katari.sync.protocol.message.SendMessageResponse].

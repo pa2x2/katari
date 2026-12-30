@@ -47,9 +47,9 @@ internal class VideoPlayerScreenHost(
      * its brightness is.
      */
     val extraDimInSettings: Boolean,
-    /** Null where the window doesn't turn, as on desktop, which leaves out the rotate button. */
+    /** Null where the window doesn't turn, as on desktop and a TV, which leaves out the rotate button. */
     val orientation: VideoPlayerOrientationRequests?,
-    /** Whether the controls can be locked against stray touches; desktop has nothing to lock them against (D008). */
+    /** Whether the controls can be locked against stray touches; desktop and a TV have none to lock them against. */
     val locksControls: Boolean,
     val clipboard: TextClipboard,
     /** What the episode's web menu offers, which leaves out what the platform can't do, such as sharing on desktop. */

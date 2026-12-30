@@ -19,6 +19,7 @@ import app.katari.showcase.capture.ShowcaseDevice.tapUntil
 import app.katari.showcase.capture.homeTab
 import org.junit.Test
 import org.junit.runner.RunWith
+import tachiyomi.i18n.*
 
 /**
  * Brings a fresh install to the seeded state through the app's own screens, since extension trust and the storage
@@ -30,10 +31,10 @@ class SeedRestore {
     @Test
     fun restoreSeed() {
         launch()
-        tapUntil(homeTab(HomeTab.Browse), Until.hasObject(By.text("Extensions")))
-        tapUntil(By.text("Extensions"), Until.hasObject(By.desc("Trust")))
-        tapUntil(By.desc("Trust"), Until.hasObject(By.text("Trust")))
-        tap(By.text("Trust"))
+        tapUntil(homeTab(HomeTab.Browse), Until.hasObject(byText(MR.strings.label_extensions)))
+        tapUntil(byText(MR.strings.label_extensions), Until.hasObject(byDescription(MR.strings.ext_trust)))
+        tapUntil(byDescription(MR.strings.ext_trust), Until.hasObject(byText(MR.strings.ext_trust)))
+        tap(byText(MR.strings.ext_trust))
         chooseStorageLocation()
 
         shell(
@@ -42,7 +43,7 @@ class SeedRestore {
         )
         startRestore()
         awaitRestoreCompleted()
-        clearNotifications(RESTORE_COMPLETED)
+        clearNotifications(wording(MR.strings.restore_completed))
     }
 
     /**
@@ -52,8 +53,8 @@ class SeedRestore {
      */
     private fun chooseStorageLocation() {
         shell("mkdir -p $STORAGE_PATH")
-        openSettings("Data and storage")
-        tap(By.text("Storage location"))
+        openSettings(MR.strings.label_data_storage)
+        tap(byText(MR.strings.pref_storage_location))
         // The system's folder picker opens on the shared storage's top, where the folder is listed. The app's own
         // screens name Katari too, so the folder is tapped only once the picker shows.
         find(By.textStartsWith("Files on "))
@@ -69,8 +70,12 @@ class SeedRestore {
      * closes the screen, which tells a tap that took; the app keeps a restore already running.
      */
     private fun startRestore() {
-        find(By.text(RESTORE_SCREEN_TITLE))
-        tapUntil(By.text("Restore"), Until.gone(By.text(RESTORE_SCREEN_TITLE)), START_TIMEOUT_MS)
+        find(byText(MR.strings.pref_restore_backup))
+        tapUntil(
+            byText(MR.strings.action_restore),
+            Until.gone(byText(MR.strings.pref_restore_backup)),
+            START_TIMEOUT_MS,
+        )
     }
 
     /**
@@ -78,17 +83,16 @@ class SeedRestore {
      * others are still being written. Only the notification it posts at the very end marks it finished.
      */
     private fun awaitRestoreCompleted() {
+        val completed = wording(MR.strings.restore_completed)
         val deadline = SystemClock.uptimeMillis() + RESTORE_TIMEOUT_MS
-        while (!shell("dumpsys notification --noredact").contains(RESTORE_COMPLETED)) {
+        while (!shell("dumpsys notification --noredact").contains(completed)) {
             if (SystemClock.uptimeMillis() > deadline) fail("The restore never completed")
             SystemClock.sleep(1_000)
         }
     }
 
     private companion object {
-        const val RESTORE_SCREEN_TITLE = "Restore backup"
         const val START_TIMEOUT_MS = 60_000L
-        const val RESTORE_COMPLETED = "Restore completed"
         const val RESTORE_TIMEOUT_MS = 180_000L
         const val STORAGE_FOLDER = "Katari"
         const val STORAGE_PATH = "/storage/emulated/0/$STORAGE_FOLDER"

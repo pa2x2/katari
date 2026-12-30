@@ -10,13 +10,13 @@
       "id": "tachiyomi",
       "name": "Mihon and Tachiyomi extensions",
       "library": "extensions-lib",
-      "versions": ["1.6–1.7"]
+      "versions": ["1.6", "1.7 (pre-release)"]
     },
     {
       "id": "aniyomi",
-      "name": "Aniyomi extensions",
+      "name": "Animiru and Aniyomi extensions",
       "library": "extensions-lib",
-      "versions": ["14", "16–17"]
+      "versions": ["14", "16–17", "18-rc1"]
     },
     {
       "id": "lnreader",

@@ -15,7 +15,9 @@ import app.katari.sync.client.setting.read.LocalPreference
 import app.katari.sync.client.setting.scope.PreferenceScope
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.value.encodeSetting
+import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.records.RecordKeys
+import app.katari.sync.records.payload.Stamped
 
 /**
  * Preferences of one [scope] of the store all profiles share, one record per key for the whole account. Local ref:
@@ -51,6 +53,9 @@ sealed class SharedSettings(name: String, private val scope: PreferenceScope) :
             )
         }
     }
+
+    override fun kept(payload: SharedSettingPayload, at: HybridTimestamp) =
+        payload.copy(value = Stamped(payload.value.value, at))
 
     override fun merge(local: SharedSettingPayload, incoming: SharedSettingPayload) =
         local.copy(value = latest(local.value, incoming.value))

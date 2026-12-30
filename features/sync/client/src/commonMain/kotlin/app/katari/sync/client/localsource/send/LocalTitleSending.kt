@@ -125,8 +125,9 @@ class LocalTitleSending(
                 continue
             }
             try {
-                val wentThrough = uploads.send(LocalTitleId(next.type, next.folder), onSent)
-                if (wentThrough) {
+                val title = LocalTitleId(next.type, next.folder)
+                val tried = uploads.send(title, onSent)
+                if (tried != null && tried.containsAll(uploads.unsent(title))) {
                     unsentTitles().find { it.type == next.type && it.folder == next.folder }
                         ?.let { left[it] = now() + TRY_AGAIN.inWholeMilliseconds }
                 }

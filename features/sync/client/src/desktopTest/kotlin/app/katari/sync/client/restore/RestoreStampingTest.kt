@@ -26,7 +26,7 @@ class RestoreStampingTest {
     fun `a restore fills in what is older than the backup and leaves what another device changed since`(): Unit =
         runBlocking {
             restoringOnA { a, backupCreatedAt ->
-                a.restoreStamping.restoreOnThisDevice(backupCreatedAt) {
+                val _ = a.restoreStamping.restoreOnThisDevice(backupCreatedAt, bringBackRemoved = false) {
                     a.writeBackup()
                     // Writes ask for runs; one taking the restore's writes as edits made now would win over B's
                     a.runs.request(SyncRequest(onlyIfChanged = true))
@@ -39,7 +39,7 @@ class RestoreStampingTest {
     fun `a restore that fails partway records what it wrote as made when the backup was`(): Unit = runBlocking {
         restoringOnA { a, backupCreatedAt ->
             shouldThrow<IllegalStateException> {
-                a.restoreStamping.restoreOnThisDevice(backupCreatedAt) {
+                val _ = a.restoreStamping.restoreOnThisDevice(backupCreatedAt, bringBackRemoved = false) {
                     a.writeBackup()
                     error("The backup ends early")
                 }
@@ -81,7 +81,8 @@ class RestoreStampingTest {
                     a.sql(
                         "INSERT INTO profiles(_id, uuid, name, color_seed, position) VALUES (2, 'home', 'Home', 1, 1)",
                     )
-                    a.restoreStamping.restoreOnThisDevice(Clock.System.now().toEpochMilliseconds()) {
+                    val now = Clock.System.now().toEpochMilliseconds()
+                    val _ = a.restoreStamping.restoreOnThisDevice(now, bringBackRemoved = false) {
                         a.displayMode(profileId = 2).set("grid")
                     }
                     a.sync() shouldBe SyncOutcome.SYNCED
@@ -94,6 +95,65 @@ class RestoreStampingTest {
             }
         }
     }
+
+    @Test
+    fun `a title and a profile removed since the backup stay removed, or come back everywhere when asked`(): Unit =
+        runBlocking {
+            TestSyncServer(directory).use { server ->
+                val account = server.account("reader")
+                SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                    SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                        suspend fun writeBackup() {
+                            a.sql(
+                                """
+                                INSERT INTO profiles(_id, uuid, name, color_seed, position)
+                                SELECT 2, 'work', 'Work', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE _id = 2)
+                                """,
+                                "INSERT OR IGNORE INTO source_identities(local_key, id_scheme, external_id) " +
+                                    "VALUES (-2, 'aniyomi', 777)",
+                                """
+                                INSERT INTO entries(_id, source, url, title, favorite, type, notes)
+                                VALUES (1, -2, '/show', 'Show', 1, 'anime', 'Backed up')
+                                ON CONFLICT DO UPDATE SET favorite = 1, notes = 'Backed up'
+                                """,
+                            )
+                        }
+                        writeBackup()
+                        a.join(server, account)
+                        a.sync() shouldBe SyncOutcome.SYNCED
+                        b.join(server, account)
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        delay(5)
+                        val backupCreatedAt = Clock.System.now().toEpochMilliseconds()
+                        delay(5)
+                        b.sql(
+                            "UPDATE entries SET favorite = 0, notes = 'Changed since'",
+                            "DELETE FROM profiles WHERE _id = 2",
+                        )
+                        b.sync() shouldBe SyncOutcome.SYNCED
+                        a.sync() shouldBe SyncOutcome.SYNCED
+
+                        suspend fun restore(bringBackRemoved: Boolean): Int {
+                            val leftOut = a.restoreStamping.restoreOnThisDevice(backupCreatedAt, bringBackRemoved) {
+                                writeBackup()
+                            }
+                            a.sync() shouldBe SyncOutcome.SYNCED
+                            b.sync() shouldBe SyncOutcome.SYNCED
+                            return leftOut
+                        }
+                        suspend fun SyncingTestDevice.state() =
+                            local.rows("SELECT notes || '|' || favorite FROM entries") +
+                                local.rows("SELECT uuid FROM profiles")
+
+                        restore(bringBackRemoved = false) shouldBe 1
+                        listOf(a, b).forEach { it.state() shouldBe listOf("Changed since|0", "default") }
+
+                        restore(bringBackRemoved = true) shouldBe 0
+                        listOf(a, b).forEach { it.state() shouldBe listOf("Changed since|1", "default", "work") }
+                    }
+                }
+            }
+        }
 
     /**
      * Syncs A and B, changes both after a backup of A, runs [restore] on A and checks that only what is older than the

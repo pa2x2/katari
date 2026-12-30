@@ -34,8 +34,6 @@ import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.LockClock
 import app.katari.icons.materialsymbols.rounded.MusicNote
 import app.katari.icons.materialsymbols.rounded.Warning
-import app.katari.icons.materialsymbols.roundedfilled.Bookmark
-import app.katari.icons.materialsymbols.roundedfilled.Circle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.content.Badge
@@ -68,7 +66,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * A chapter, episode or table-of-contents entry: its title, marked when unread or bookmarked, over one line of details
- * joined by dots, with an optional [trailing] control such as a download button. Read entries are dimmed.
+ * joined by dots, with an optional [trailing] control such as a download button. Unread titles are heavier, and read
+ * entries are dimmed with their still. The [RowGroupItem] around a read one is `done`.
  *
  * The [number] leads the details, bold until the chapter is read, for a [title] that doesn't say it itself.
  *
@@ -108,7 +107,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * end, such as "Part I" and "Part II".
  *
  * @param read null when the entry has no read state of its own, which shows neither the unread mark nor dimming.
- * @param progress where reading stopped.
+ * @param progress where reading stopped, which makes an unread entry a started one.
  * @param progressFraction how much of it was watched or read (0..1), as a bar under the details, such as an episode
  * stopped part way; null shows no bar.
  * @param preview draws the still with the modifier it is given, which sizes and clips it.
@@ -166,7 +165,8 @@ fun ChapterRow(
                             contentDescription = stringResource(MR.strings.action_details),
                             modifier = Modifier
                                 .padding(end = spacing.xs)
-                                .height(LibraryMetrics.rowStill.height),
+                                .height(LibraryMetrics.rowStill.height)
+                                .donePicture(read == true),
                             aspectRatio = previewAspectRatio,
                             frameAspectRatio = previewSlotAspectRatio,
                         )
@@ -177,7 +177,12 @@ fun ChapterRow(
                         // The marks stay beside the title's first line when it takes more
                         val firstLine = Modifier.height(TextRole.Body.lineHeight)
                         // A locked chapter isn't counted as unread, so it isn't marked as one
-                        val state = ChapterState(read.takeIf { lock == null }, bookmark, stateLabels)
+                        val state = ChapterState(
+                            read = read.takeIf { lock == null },
+                            started = progress != null || progressFraction != null,
+                            bookmark = bookmark,
+                            labels = stateLabels,
+                        )
                         if (state.read == false || bookmark) {
                             Row(
                                 modifier = firstLine,
@@ -188,7 +193,7 @@ fun ChapterRow(
                             }
                         }
                         Text(
-                            text = title,
+                            text = chapterTitle(title, state.read, TextRole.Body),
                             modifier = Modifier.weight(1f, fill = false).saysChapterState(title, state),
                             role = TextRole.Body,
                             tone = if (read == true) ContentTone.Done else ContentTone.Inherit,

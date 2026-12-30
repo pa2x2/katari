@@ -26,6 +26,14 @@ internal class ChapterReadingTracker {
     private var reading = PageReading.PLACE
 
     /**
+     * Whether the last pages shown moved reading on: not when the reader opened at the chapter's saved place, or
+     * showed the same pages anew. Saved then, the place would pass for the newest reading and win over reading done
+     * on another device since.
+     */
+    var readingMoved = false
+        private set
+
+    /**
      * Follows the reader to the pages from [first] to [last] of [chapterId], two while a spread shows, and says what
      * that means. [endPage] is the chapter's last page and [savedPage] its saved place, 0 for none; all are page
      * indexes. [turnedBackInto] says the reader came from a later chapter by turning pages, and [jumped] that the
@@ -42,7 +50,10 @@ internal class ChapterReadingTracker {
     ): PageReading {
         val sameChapter = chapterId == this.chapterId
         // The same page again, as when pages are grouped anew, is no progress
-        if (sameChapter && last == lastShown) return reading
+        if (sameChapter && last == lastShown) {
+            readingMoved = false
+            return reading
+        }
 
         val lookedBack = if (sameChapter) reading == PageReading.LOOKED_BACK && !jumped else turnedBackInto
         // A place saved on the last page was jumped to, as reading up to it finishes the chapter
@@ -56,6 +67,9 @@ internal class ChapterReadingTracker {
             readUpToHere -> PageReading.END
             else -> PageReading.PLACE_AT_END
         }
+        // A chapter turned into with nothing saved starts at its first page, and that is reading on
+        val openedAtSavedPlace = !sameChapter && savedPage in first..last && (this.chapterId == null || savedPage > 0)
+        readingMoved = !openedAtSavedPlace
         this.chapterId = chapterId
         lastShown = last
         return reading

@@ -1,7 +1,9 @@
 package app.katari.desktop.sync
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.common.platform.ThisDevice
+import app.katari.desktop.dbus.linuxMachineId
 import app.katari.ui.buildinfo.AppBuild
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.about.versionText
@@ -22,6 +24,13 @@ class DesktopThisDevice(
     override val platform: String get() = operatingSystem.displayName
 
     override val appVersion: String get() = build.versionText()
+
+    @OptIn(LinuxApi::class)
+    override val machineId: String? by lazy {
+        when (operatingSystem) {
+            DesktopOperatingSystem.LINUX -> linuxMachineId()
+        }
+    }
 
     private fun hostName(): String? {
         System.getenv("HOSTNAME")?.takeIf(String::isNotBlank)?.let { return it }

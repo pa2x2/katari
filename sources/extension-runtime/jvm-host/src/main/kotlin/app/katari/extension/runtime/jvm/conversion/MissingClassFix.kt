@@ -36,7 +36,8 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
     private fun fix(owner: String, method: MethodNode) {
         // ART skips a catch whose class it can't resolve
         method.tryCatchBlocks.removeIf { block -> block.type?.let(hierarchy::isMissing) == true }
-        val frames = Analyzer(TypeTracking(hierarchy)).analyze(owner, method)
+        // The sizes in dex2jar's classes can be too small: ASM computes them from frames, which those classes don't have
+        val frames = Analyzer(TypeTracking(hierarchy)).analyzeAndComputeMaxs(owner, method)
         val instructions = method.instructions.toArray()
         val spillStart = method.maxLocals
         instructions.forEachIndexed { index, instruction ->

@@ -28,6 +28,7 @@ import tachiyomi.i18n.action_sign_in
 import tachiyomi.i18n.backup_destination_google_drive
 import tachiyomi.i18n.backup_destination_not_set_up
 import tachiyomi.i18n.google_drive_access_removed
+import tachiyomi.i18n.google_drive_backups_note
 import java.io.IOException
 import java.time.Instant
 
@@ -46,6 +47,7 @@ class GoogleDriveDestination(
     override val id: String = ID
     override val name = MR.strings.backup_destination_google_drive
     override val icon = MaterialSymbols.Rounded.AddToDrive
+    override val backupsNote = MR.strings.google_drive_backups_note
     override val needsNetwork: Boolean = true
 
     override fun place(): Flow<BackupDestinationPlace> = account.state.map { state ->
@@ -80,9 +82,10 @@ class GoogleDriveDestination(
             DriveProperties.MANUAL to details.isManual.toString(),
         )
         val _ = api.upload(backup.file, fileNames.newFileName(), deviceFolder, properties)
-        // Only once the new one is in, so a failed backup never costs an old one
+        // Only once the new one is in, so a failed backup never costs an old one. By Drive's time: backups made while
+        // this device's clock was ahead would push out every one after them
         api.list(backupsQuery(installation))
-            .sortedByDescending { it.madeAt() }
+            .sortedByDescending { it.createdTime }
             .drop(keep.coerceAtLeast(1))
             .forEach { api.delete(it.id) }
     }

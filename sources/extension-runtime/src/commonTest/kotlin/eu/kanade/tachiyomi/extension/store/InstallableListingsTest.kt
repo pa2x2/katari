@@ -37,8 +37,8 @@ class InstallableListingsTest {
             availableExtension(name = "Future Entry 5.4", libVersionName = "5.4.0"),
             availableExtension(name = "Aniyomi 14", libVersionName = "14", sourceIdScheme = SourceIdScheme.ANIYOMI),
             availableExtension(
-                name = "Future Aniyomi 18",
-                libVersionName = "18",
+                name = "Future Aniyomi 19",
+                libVersionName = "19",
                 sourceIdScheme = SourceIdScheme.ANIYOMI,
             ),
         )

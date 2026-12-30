@@ -50,23 +50,20 @@ class SyncQuestionsScreen : Screen() {
 
         LaunchedEffect(model) { model.allAnswered.collect { navigator.pop() } }
 
-        // The deletion is written once the message goes without Undo, or once the screen is left while it shows
-        val deleteProfile: (NamedQuestion.ProfileDeletion) -> Unit = { question ->
-            model.startDeletion(question)
+        // The removal is written once the message goes without Undo, or once the screen is left while it shows
+        val remove: (NamedQuestion, String) -> Unit = { question, message ->
+            model.startRemoval(question)
             scope.launch {
                 var undone = false
                 try {
                     snackbarHostState.dismissCurrent()
                     undone = snackbarHostState.showSnackbar(
-                        message = context.stringResource(
-                            MR.strings.sync_question_profile_deleted,
-                            question.profileName ?: context.stringResource(MR.strings.sync_unknown_profile),
-                        ),
+                        message = message,
                         actionLabel = context.stringResource(MR.strings.action_undo),
                         duration = SnackbarDuration.Long,
                     )
                 } finally {
-                    if (undone) model.undoDeletion(question) else model.deleteProfile(question)
+                    if (undone) model.undoRemoval(question) else model.remove(question)
                 }
             }
         }
@@ -102,8 +99,13 @@ class SyncQuestionsScreen : Screen() {
                                     )
                                     is NamedQuestion.ProfileDeletion -> ProfileDeletionQuestionCard(
                                         question = question,
-                                        onDelete = { deleteProfile(question) },
+                                        onDelete = { remove(question, it) },
                                         onKeep = { model.keepProfile(question) },
+                                    )
+                                    is NamedQuestion.LargeRemoval -> LargeRemovalQuestionCard(
+                                        question = question,
+                                        onRemove = { remove(question, it) },
+                                        onKeep = { model.keepRemoved(question) },
                                     )
                                 }
                             }

@@ -1,17 +1,21 @@
 package app.katari.sync.client.kind.question
 
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.capture.CaptureTrigger
+import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.profile.ProfileKind
 import app.katari.sync.client.kind.profile.restoreDeletedProfile
 import app.katari.sync.client.merge.latest
 import app.katari.sync.client.record.LocalRead
 import app.katari.sync.client.record.LocalReads
 import app.katari.sync.client.record.LocalRef
+import app.katari.sync.client.record.RecordOfKind
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.records.RecordKeys
 import kotlinx.serialization.KSerializer
+import tachiyomi.data.Database
 
 /**
  * A kind of question, keyed by what it asks about, so the devices that notice the same conflict raise the same record.
@@ -42,6 +46,8 @@ object MigrationQuestionKind : QuestionKind<MigrationQuestionPayload>(
     )
 
     override fun isOpen(payload: MigrationQuestionPayload) = payload.answer.at < payload.targets.at
+
+    override fun wholeOf(payload: MigrationQuestionPayload) = RecordOfKind(EntryKind, payload.from)
 }
 
 /** Notes on an entry edited on two devices at the same time. Subject: the entry's key. */
@@ -54,6 +60,13 @@ object NotesQuestionKind : QuestionKind<NotesQuestionPayload>("question.notes", 
     override fun isOpen(payload: NotesQuestionPayload) = payload.answer.at < payload.versions.at
 
     override fun entryKeyOf(payload: NotesQuestionPayload) = payload.entryKey
+}
+
+/** Whether the deletion of the profile [uuid] waits for the person's answer to its question. */
+internal suspend fun Database.deletionInQuestion(uuid: String): Boolean {
+    val key = ProfileDeletionQuestionKind.key(uuid)
+    val stored = sync_recordsQueries.getByKey(key).awaitAsOneOrNull() ?: return false
+    return ProfileDeletionQuestionKind.isOpen(ProfileDeletionQuestionKind.decode(stored.payload))
 }
 
 /**

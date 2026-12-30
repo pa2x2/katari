@@ -1,8 +1,10 @@
 package app.katari.sync.client.preference
 
 import app.katari.profiles.core.ProfileStore
+import app.katari.sync.client.part.ChoiceFollowing
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
+import app.katari.sync.client.part.ProfileArrivals
 import app.katari.sync.client.part.enumsNamed
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.client.setting.scope.PreferenceScope
@@ -78,11 +80,21 @@ class SyncPreferences(profileStore: ProfileStore) {
     /** Settings that stay on each device by default that this device syncs ([PreferenceScope.DEVICE_BY_DEFAULT]). */
     val settingsOn: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_settings_on"))
 
-    /** The uuids of profiles this device doesn't sync: its own kept here, or the account's not on it. */
+    /** The uuids of profiles this device doesn't sync: those kept to itself, and the account's not on it. */
     val profilesOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_profiles_off"))
 
     /** The uuids of profiles made on another device that wait for the person to say whether they come here. */
     val profilesAsking: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_profiles_asking"))
+
+    /** The uuids of profiles switched on whose records aren't all taken in yet ([ProfileArrivals]). */
+    val profilesArriving: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_profiles_arriving"))
+
+    /**
+     * Whether the records here are in line with what this device chose to sync ([ChoiceFollowing]). Never set by a
+     * version that didn't note it, so the first run of this one finishes what was cut off there.
+     */
+    val choicesFollowed: Preference<Boolean> =
+        store.getBoolean(Preference.appStateKey("sync_choices_followed"), false)
 
     /** Whether a profile made on another device asks before it arrives here. */
     val askBeforeNewProfiles: Preference<Boolean> =

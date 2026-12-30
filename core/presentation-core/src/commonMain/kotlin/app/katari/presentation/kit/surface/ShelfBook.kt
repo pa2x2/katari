@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.layout.LocalBookHeight
@@ -25,8 +24,7 @@ import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * A book standing on a shelf of a [app.katari.presentation.kit.layout.ShelfGrid], around a [BookSpine] or, with the
- * [facingRatio] of its width to its height, around a cover that faces out, such as the title read last. A [selected] one
+ * A book standing on a shelf of a [app.katari.presentation.kit.layout.ShelfGrid], around a [BookSpine]. A [selected] one
  * is pulled up from between its neighbours. A screen reader says [title] and then [status], such as that it is in the
  * library already, as a spine shows that only by its colours. Covers in a grid are in a [CoverCell].
  */
@@ -38,10 +36,8 @@ fun ShelfBook(
     selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     status: String? = null,
-    facingRatio: Float? = null,
     content: @Composable () -> Unit,
 ) {
-    val height = LocalBookHeight.current
     val lift by animateDpAsState(
         targetValue = if (selected) ShelfMetrics.raise else KatariTheme.sizes.none,
         animationSpec = KatariTheme.motion.moveSmall(),
@@ -50,7 +46,7 @@ fun ShelfBook(
         Box(
             modifier = modifier
                 .then(stage)
-                .placeOnShelf(if (facingRatio == null) ShelfMetrics.spine else height * facingRatio)
+                .placeOnShelf()
                 .offset { IntOffset(0, -lift.roundToPx()) },
             contentAlignment = Alignment.BottomStart,
         ) {
@@ -62,7 +58,7 @@ fun ShelfBook(
                     .secondaryClickAsLongClick(onLongClick)
                     .selectionWords(selected),
                 container = SurfaceContainer.None,
-                shape = if (facingRatio == null) KatariTheme.shapes.spine else KatariTheme.shapes.cover,
+                shape = KatariTheme.shapes.spine,
                 focusPlace = FocusPlaceKind.ListItem,
             ) {
                 Box {
@@ -80,12 +76,12 @@ fun ShelfBook(
 }
 
 /**
- * The room a book [width] wide takes, down to the bottom of the board it stands on. It stands at the start of what the
- * shelf gives it, as a book that faces out is narrower than the whole spines it takes the place of.
+ * The room a book takes, down to the bottom of the board it stands on. It stands at the start of what the shelf gives
+ * it, as a line's last column is wider than a spine.
  */
 @Composable
-internal fun Modifier.placeOnShelf(width: Dp): Modifier = this
+internal fun Modifier.placeOnShelf(): Modifier = this
     .wrapContentWidth(Alignment.Start)
-    .width(width)
+    .width(ShelfMetrics.spine)
     .height(ShelfMetrics.raise + LocalBookHeight.current + ShelfMetrics.underBooks)
     .padding(bottom = ShelfMetrics.underBooks)

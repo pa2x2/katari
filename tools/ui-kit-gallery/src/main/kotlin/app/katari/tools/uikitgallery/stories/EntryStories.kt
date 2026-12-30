@@ -42,6 +42,9 @@ import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.chapterTitle
 import app.katari.presentation.kit.list.coverChoiceItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -57,16 +60,20 @@ private const val LONG_TITLE =
     "Chapter II: The Internal Prosperity in the Age of the Antonines, and How It Came to Its End, Part II"
 
 internal val EntryStories = listOf(
-    specimens("chapter-rows", "Chapter rows", "ChapterRow", "ChapterMarks", "ChapterWorkMarks", "ChapterPreview") {
-        Specimen("Unread, read, bookmarked, part read, selected; the number under a title without it", bleeds = true) {
+    specimens(
+        "chapter-rows",
+        "Chapter rows",
+        "ChapterRow",
+        "ChapterMarks",
+        "chapterTitle",
+        "ChapterWorkMarks",
+        "ChapterPreview",
+    ) {
+        Specimen("Unread, bookmarked, started, selected; the number under a title without it", bleeds = true) {
             RowGroup {
                 row {
                     ChapterRow("The Dragon's Homecoming", false, false, {
                     }, number = "128", date = "Today", scanlator = "Evening Star")
-                }
-                row {
-                    ChapterRow("The Quiet Harbour", true, false, {
-                    }, number = "127", date = "14/12/2026", scanlator = "Evening Star")
                 }
                 row {
                     ChapterRow("Chapter 126", false, true, {
@@ -107,6 +114,26 @@ internal val EntryStories = listOf(
                 }
                 row { ChapterRow("Chapter 122, off", false, false, {}, date = "9/11/2026", enabled = false) }
             }
+        }
+        Specimen("New, started, then read, with and without a still or bookmark", bleeds = true) {
+            ReadRowGroup(
+                false to { ChapterRow("Chapter 130", false, false, {}, date = "Today") },
+                false to { ChapterRow("Chapter 129", false, false, {}, date = "Yesterday", progress = "Page 12") },
+                true to {
+                    ChapterRow("The Quiet Harbour", true, false, {
+                    }, number = "128", date = "14/12/2026", scanlator = "Evening Star")
+                },
+                true to { ChapterRow("Chapter 127", true, true, {}, date = "7/12/2026", hasMusic = true) },
+                true to {
+                    ChapterRow(
+                        "Episode 3", true, false, {}, date = "8/12/2026", duration = "24 min", kind = "Recap",
+                        summary = "A long journey north begins, and with it a story about what the hero left behind.",
+                        preview = { SampleArt(2, it) },
+                    )
+                },
+                true to { ChapterRow("Chapter 125, selected", true, false, {}, date = "30/11/2026", selected = true) },
+                false to { ChapterRow("Chapter 124", false, false, {}, date = "23/11/2026") },
+            )
         }
         Specimen("Locked, opening on a date, with a note, music and a language", bleeds = true) {
             RowGroup {
@@ -171,13 +198,6 @@ internal val EntryStories = listOf(
                         }, onPreviewClick = {},
                     )
                 }
-                row {
-                    ChapterRow(
-                        "Episode 3", true, false, {}, date = "8/12/2026", duration = "24 min", kind = "Recap",
-                        summary = "A long journey north begins, and with it a story about what the hero left behind.",
-                        preview = { SampleArt(2, it) },
-                    )
-                }
             }
         }
         Specimen("ChapterPreview with the entry's cover") {
@@ -187,14 +207,20 @@ internal val EntryStories = listOf(
         }
     },
     specimens("cover-rows", "Cover rows", "CoverRow", "DetailLine", "coverChoiceItems") {
-        Specimen("Book, wide and still slots; a row continuing the one above; selected; read", bleeds = true) {
+        Specimen("Unread, then read", bleeds = true) {
+            ReadRowGroup(
+                false to { SampleCoverRow(5) },
+                true to { SampleCoverRow(5, read = true) },
+                true to { SampleCoverRow(6, slot = CoverRowSlot.Still, read = true) },
+            )
+        }
+        Specimen("Book, wide and still slots; a row continuing the one above; selected", bleeds = true) {
             RowGroup {
                 row { SampleCoverRow(1) }
                 row { SampleCoverRow(1, covered = false) }
                 row { SampleCoverRow(2, slot = CoverRowSlot.Wide) }
                 row { SampleCoverRow(3, slot = CoverRowSlot.Still) }
                 row { SampleCoverRow(4, selected = true) }
-                row { SampleCoverRow(5, tone = ContentTone.Done) }
             }
         }
     },
@@ -252,31 +278,43 @@ private fun SampleCell(seed: Int, title: String) {
     }
 }
 
+/** Rows as one card, each with whether it is read, which the card's slices show too. */
+@Composable
+private fun ReadRowGroup(vararg rows: Pair<Boolean, @Composable () -> Unit>) {
+    Column {
+        rows.forEachIndexed { index, (read, row) ->
+            RowGroupItem(RowGroupPosition.of(index, rows.size), done = read, content = row)
+        }
+    }
+}
+
 @Composable
 private fun SampleCoverRow(
     seed: Int,
     covered: Boolean = true,
     slot: CoverRowSlot = CoverRowSlot.Book,
     selected: Boolean = false,
-    tone: ContentTone = ContentTone.Inherit,
+    read: Boolean = false,
 ) {
+    val tone = if (read) ContentTone.Done else ContentTone.Inherit
     CoverRow(
         cover = if (covered) ({ if (slot == CoverRowSlot.Still) SampleArt(seed) else SampleCover(seed) }) else null,
         coverSlot = slot,
         selected = selected,
+        done = read,
         onClick = {},
         trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
     ) {
         if (covered) {
             Text(
-                "The Apothecary Diaries",
+                chapterTitle("The Apothecary Diaries", read, TextRole.ItemTitle),
                 role = TextRole.ItemTitle,
                 tone = tone,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        val state = ChapterState(read = tone == ContentTone.Done, bookmark = false, ChapterStateLabels.reading)
+        val state = ChapterState(read, started = true, bookmark = false, ChapterStateLabels.reading)
         DetailLine("Vol. 9 · Chapter 71 – Honey, and what the blue roses hid", tone = tone, state = state, leading = {
             Icon(MaterialSymbols.AutoMirroredRounded.MenuBook, null, Modifier.size(KatariTheme.sizes.iconSmall))
             ChapterMarks(state)

@@ -30,15 +30,13 @@ import android.text.SpannedString;
 import android.text.TextUtils;
 import android.util.Log;
 
+import app.katari.extension.compat.graphics.PaintText;
+
+import java.awt.font.LineMetrics;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
-import java.awt.Font;
-import java.awt.font.TextAttribute;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 
 public class Paint {
@@ -55,7 +53,7 @@ public class Paint {
     private float           mCompatScaling;
     private float           mInvCompatScaling;
 
-    private LocaleList      mLocales;
+    private LocaleList      mLocales = LocaleList.getDefault();
     private String          mFontFeatureSettings;
     private String          mFontVariationSettings;
 
@@ -66,9 +64,19 @@ public class Paint {
 
     private int             mFlags;
     private Style           mStyle = Style.FILL;
-    private float           mStrokeWidth = 1.0f;
+    private float           mStrokeWidth;
+    private float           mStrokeMiter = DEFAULT_STROKE_MITER;
     private Cap             mStrokeCap = Cap.BUTT;
-    private Typeface        mTypeface = Typeface.DEFAULT;
+    private Join            mStrokeJoin = Join.MITER;
+    private Typeface        mTypeface;
+    private Align           mTextAlign = Align.LEFT;
+    private float           mTextSize = DEFAULT_TEXT_SIZE;
+    private float           mTextScaleX = 1.0f;
+    private float           mTextSkewX;
+    private float           mLetterSpacing;
+
+    private static final float DEFAULT_STROKE_MITER = 4.0f;
+    private static final float DEFAULT_TEXT_SIZE = 12.0f;
 
     private static final Object sCacheLock = new Object();
 
@@ -280,10 +288,16 @@ public class Paint {
         mShadowLayerColor = Color.pack(0);
 
         mStyle = Style.FILL;
-        mStrokeWidth = 1.0f;
+        mStrokeWidth = 0;
+        mStrokeMiter = DEFAULT_STROKE_MITER;
         mStrokeCap = Cap.BUTT;
-        mTypeface = Typeface.DEFAULT;
-        setFlags(ANTI_ALIAS_FLAG);
+        mStrokeJoin = Join.MITER;
+        mTypeface = null;
+        mTextAlign = Align.LEFT;
+        mTextSize = DEFAULT_TEXT_SIZE;
+        mTextScaleX = 1.0f;
+        mTextSkewX = 0;
+        mLetterSpacing = 0;
     }
 
     public void set(Paint src) {
@@ -318,8 +332,15 @@ public class Paint {
         mFlags = paint.mFlags;
         mStyle = paint.mStyle;
         mStrokeWidth = paint.mStrokeWidth;
+        mStrokeMiter = paint.mStrokeMiter;
         mStrokeCap = paint.mStrokeCap;
+        mStrokeJoin = paint.mStrokeJoin;
         mTypeface = paint.mTypeface;
+        mTextAlign = paint.mTextAlign;
+        mTextSize = paint.mTextSize;
+        mTextScaleX = paint.mTextScaleX;
+        mTextSkewX = paint.mTextSkewX;
+        mLetterSpacing = paint.mLetterSpacing;
     }
 
     /** @hide */
@@ -353,31 +374,10 @@ public class Paint {
 
     public void setFlags(@PaintFlag int flags) {
         mFlags = flags;
+    }
 
-        Map<TextAttribute, Object> fontAttributes = new HashMap<TextAttribute, Object>();
-        if ((flags & UNDERLINE_TEXT_FLAG) != 0) {
-            fontAttributes.put(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON);
-        } else {
-            fontAttributes.put(TextAttribute.UNDERLINE, -1);
-        }
-        if ((flags & STRIKE_THRU_TEXT_FLAG) != 0) {
-            fontAttributes.put(TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON);
-        } else {
-            fontAttributes.put(TextAttribute.STRIKETHROUGH, false);
-        }
-        if ((flags & FAKE_BOLD_TEXT_FLAG) != 0) {
-            fontAttributes.put(TextAttribute.WEIGHT, TextAttribute.WEIGHT_BOLD);
-        } else {
-            fontAttributes.put(TextAttribute.WEIGHT, TextAttribute.WEIGHT_REGULAR);
-        }
-
-        Map<TextAttribute, Object> atts = mTypeface.getAttributes();
-        Object weight = atts.getOrDefault(TextAttribute.WEIGHT, null);
-        if (weight instanceof Float) {
-            fontAttributes.put(TextAttribute.WEIGHT, weight);
-        }
-
-        mTypeface = mTypeface.deriveFont(fontAttributes);
+    private void setFlag(@PaintFlag int flag, boolean on) {
+        mFlags = on ? mFlags | flag : mFlags & ~flag;
     }
 
     public int getHinting() {
@@ -393,7 +393,7 @@ public class Paint {
     }
 
     public void setAntiAlias(boolean aa) {
-        setFlags(getFlags() | ANTI_ALIAS_FLAG);
+        setFlag(ANTI_ALIAS_FLAG, aa);
     }
 
     public final boolean isDither() {
@@ -401,7 +401,7 @@ public class Paint {
     }
 
     public void setDither(boolean dither) {
-        throw new RuntimeException("Stub!");
+        setFlag(DITHER_FLAG, dither);
     }
 
     public final boolean isLinearText() {
@@ -409,7 +409,7 @@ public class Paint {
     }
 
     public void setLinearText(boolean linearText) {
-        throw new RuntimeException("Stub!");
+        setFlag(LINEAR_TEXT_FLAG, linearText);
     }
 
     public final boolean isSubpixelText() {
@@ -417,7 +417,7 @@ public class Paint {
     }
 
     public void setSubpixelText(boolean subpixelText) {
-        throw new RuntimeException("Stub!");
+        setFlag(SUBPIXEL_TEXT_FLAG, subpixelText);
     }
 
     public final boolean isUnderlineText() {
@@ -433,7 +433,7 @@ public class Paint {
     }
 
     public void setUnderlineText(boolean underlineText) {
-        throw new RuntimeException("Stub!");
+        setFlag(UNDERLINE_TEXT_FLAG, underlineText);
     }
 
     public final boolean isStrikeThruText() {
@@ -449,7 +449,7 @@ public class Paint {
     }
 
     public void setStrikeThruText(boolean strikeThruText) {
-        throw new RuntimeException("Stub!");
+        setFlag(STRIKE_THRU_TEXT_FLAG, strikeThruText);
     }
 
     public final boolean isFakeBoldText() {
@@ -457,7 +457,7 @@ public class Paint {
     }
 
     public void setFakeBoldText(boolean fakeBoldText) {
-        throw new RuntimeException("Stub!");
+        setFlag(FAKE_BOLD_TEXT_FLAG, fakeBoldText);
     }
 
     public final boolean isFilterBitmap() {
@@ -465,7 +465,7 @@ public class Paint {
     }
 
     public void setFilterBitmap(boolean filter) {
-        throw new RuntimeException("Stub!");
+        setFlag(FILTER_BITMAP_FLAG, filter);
     }
 
     public Style getStyle() {
@@ -521,11 +521,11 @@ public class Paint {
     }
 
     public float getStrokeMiter() {
-        throw new RuntimeException("Stub!");
+        return mStrokeMiter;
     }
 
     public void setStrokeMiter(float miter) {
-        throw new RuntimeException("Stub!");
+        mStrokeMiter = miter;
     }
 
     public Cap getStrokeCap() {
@@ -537,11 +537,11 @@ public class Paint {
     }
 
     public Join getStrokeJoin() {
-        throw new RuntimeException("Stub!");
+        return mStrokeJoin;
     }
 
     public void setStrokeJoin(Join join) {
-        throw new RuntimeException("Stub!");
+        mStrokeJoin = join;
     }
 
     public boolean getFillPath(Path src, Path dst) {
@@ -612,12 +612,7 @@ public class Paint {
     }
 
     public Typeface setTypeface(Typeface typeface) {
-        Map<TextAttribute, Object> fontAttributes = new HashMap<TextAttribute, Object>();
-        fontAttributes.put(TextAttribute.WEIGHT, typeface.getJavaWeight());
-        mTypeface = typeface
-            .deriveFont(mTypeface.getFont().getStyle(), mTypeface.getFont().getSize())
-            .deriveFont(fontAttributes);
-        setFlags(mFlags);
+        mTypeface = typeface;
         return typeface;
     }
 
@@ -661,11 +656,11 @@ public class Paint {
     }
 
     public Align getTextAlign() {
-        throw new RuntimeException("Stub!");
+        return mTextAlign;
     }
 
     public void setTextAlign(Align align) {
-        throw new RuntimeException("Stub!");
+        mTextAlign = align;
     }
 
     @NonNull
@@ -697,35 +692,38 @@ public class Paint {
     }
 
     public float getTextSize() {
-        return mTypeface.getFont().getSize2D();
+        return mTextSize;
     }
 
     public void setTextSize(float textSize) {
-        mTypeface = mTypeface.deriveFont(textSize);
+        // Android ignores a size it can't draw
+        if (textSize >= 0) {
+            mTextSize = textSize;
+        }
     }
 
     public float getTextScaleX() {
-        throw new RuntimeException("Stub!");
+        return mTextScaleX;
     }
 
     public void setTextScaleX(float scaleX) {
-        throw new RuntimeException("Stub!");
+        mTextScaleX = scaleX;
     }
 
     public float getTextSkewX() {
-        throw new RuntimeException("Stub!");
+        return mTextSkewX;
     }
 
     public void setTextSkewX(float skewX) {
-        throw new RuntimeException("Stub!");
+        mTextSkewX = skewX;
     }
 
     public float getLetterSpacing() {
-        throw new RuntimeException("Stub!");
+        return mLetterSpacing;
     }
 
     public void setLetterSpacing(float letterSpacing) {
-        throw new RuntimeException("Stub!");
+        mLetterSpacing = letterSpacing;
     }
 
     public float getWordSpacing() {
@@ -780,11 +778,11 @@ public class Paint {
     }
 
     public float ascent() {
-        throw new RuntimeException("Stub!");
+        return -PaintText.metrics(this).getAscent();
     }
 
     public float descent() {
-        throw new RuntimeException("Stub!");
+        return PaintText.metrics(this).getDescent();
     }
 
     public static class FontMetrics {
@@ -834,14 +832,16 @@ public class Paint {
     }
 
     public float getFontMetrics(FontMetrics metrics) {
-        java.awt.Canvas c = new java.awt.Canvas();
-        java.awt.FontMetrics m = c.getFontMetrics(mTypeface.getFont());
-        metrics.top = m.getMaxDescent();
-        metrics.ascent = m.getAscent();
-        metrics.descent = m.getDescent();
-        metrics.bottom = m.getMaxAscent();
-        metrics.leading = m.getLeading();
-        return m.getLeading();
+        LineMetrics line = PaintText.metrics(this);
+        if (metrics != null) {
+            // Java doesn't tell how far a font's tallest glyphs reach
+            metrics.top = -line.getAscent();
+            metrics.ascent = -line.getAscent();
+            metrics.descent = line.getDescent();
+            metrics.bottom = line.getDescent();
+            metrics.leading = line.getLeading();
+        }
+        return line.getHeight();
     }
 
     public FontMetrics getFontMetrics() {
@@ -968,7 +968,9 @@ public class Paint {
     }
 
     public int getFontMetricsInt(FontMetricsInt fmi) {
-        throw new RuntimeException("Stub!");
+        FontMetricsInt metrics = fmi == null ? new FontMetricsInt() : fmi;
+        metrics.set(getFontMetrics());
+        return metrics.descent - metrics.ascent + metrics.leading;
     }
 
     public FontMetricsInt getFontMetricsInt() {
@@ -992,26 +994,7 @@ public class Paint {
         if ((index | count) < 0 || index + count > text.length) {
             throw new ArrayIndexOutOfBoundsException();
         }
-
-        if (text.length == 0 || count == 0) {
-            return 0f;
-        }
-        int oldFlag = getFlags();
-        setFlags(getFlags() | (TEXT_RUN_FLAG_LEFT_EDGE | TEXT_RUN_FLAG_RIGHT_EDGE));
-        try {
-
-            if (!mHasCompatScaling) {
-                throw new RuntimeException("Stub!");
-            }
-
-            final float oldSize = getTextSize();
-            setTextSize(oldSize * mCompatScaling);
-            throw new RuntimeException("Stub!");
-            // setTextSize(oldSize);
-            // return (float) Math.ceil(w * mInvCompatScaling);
-        } finally {
-            setFlags(oldFlag);
-        }
+        return measureText(new String(text, index, count));
     }
 
     public float measureText(String text, int start, int end) {
@@ -1021,24 +1004,7 @@ public class Paint {
         if ((start | end | (end - start) | (text.length() - end)) < 0) {
             throw new IndexOutOfBoundsException();
         }
-
-        if (text.length() == 0 || start == end) {
-            return 0f;
-        }
-        int oldFlag = getFlags();
-        setFlags(getFlags() | (TEXT_RUN_FLAG_LEFT_EDGE | TEXT_RUN_FLAG_RIGHT_EDGE));
-        try {
-            if (!mHasCompatScaling) {
-                throw new RuntimeException("Stub!");
-            }
-            final float oldSize = getTextSize();
-            setTextSize(oldSize * mCompatScaling);
-            throw new RuntimeException("Stub!");
-            // setTextSize(oldSize);
-            // return (float) Math.ceil(w * mInvCompatScaling);
-        } finally {
-            setFlags(oldFlag);
-        }
+        return (float) Math.ceil(PaintText.advance(text.substring(start, end), this));
     }
 
     public float measureText(String text) {
@@ -1052,26 +1018,7 @@ public class Paint {
         if (text == null) {
             throw new IllegalArgumentException("text cannot be null");
         }
-        if ((start | end | (end - start) | (text.length() - end)) < 0) {
-            throw new IndexOutOfBoundsException();
-        }
-
-        if (text.length() == 0 || start == end) {
-            return 0f;
-        }
-        if (text instanceof String) {
-            return measureText((String)text, start, end);
-        }
-        if (text instanceof SpannedString ||
-            text instanceof SpannableString) {
-            return measureText(text.toString(), start, end);
-        }
-
-        char[] buf = TemporaryBuffer.obtain(end - start);
-        TextUtils.getChars(text, start, end, buf, 0);
-        float result = measureText(buf, 0, end - start);
-        TemporaryBuffer.recycle(buf);
-        return result;
+        return measureText(text.toString(), start, end);
     }
 
     public int breakText(char[] text, int index, int count,
@@ -1388,7 +1335,7 @@ public class Paint {
     }
 
     public boolean hasGlyph(String string) {
-        throw new RuntimeException("Stub!");
+        return PaintText.hasGlyph(string, this);
     }
 
     public float getRunAdvance(char[] text, int start, int end, int contextStart, int contextEnd,

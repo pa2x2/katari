@@ -136,8 +136,8 @@ fun UpdateNotesSection(
 
 /** Where a download or install stands, under the notes. */
 sealed interface UpdateSheetDetail {
-    /** [fraction] is 0–1, or null while the size is unknown. */
-    data class Progress(val fraction: Float?) : UpdateSheetDetail
+    /** [fraction] is 0–1, or null while it is unknown; [text] says what is under way, and [note] what goes with it. */
+    data class Progress(val fraction: Float?, val text: String, val note: String? = null) : UpdateSheetDetail
     data class Note(val text: String) : UpdateSheetDetail
     data class Error(val text: String) : UpdateSheetDetail
 }
@@ -153,7 +153,8 @@ private fun Detail(detail: UpdateSheetDetail, modifier: Modifier = Modifier) {
                 progress = detail.fraction?.let { fraction -> { fraction } },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text(text = downloadingText(detail.fraction), role = TextRole.Body, tone = ContentTone.Secondary)
+            Text(text = detail.text, role = TextRole.Body, tone = ContentTone.Secondary)
+            detail.note?.let { Text(text = it, role = TextRole.Body, tone = ContentTone.Secondary) }
         }
         is UpdateSheetDetail.Note -> Text(
             text = detail.text,

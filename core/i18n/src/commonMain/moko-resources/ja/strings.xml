@@ -144,7 +144,6 @@
     <string name="unknown">不明</string>
     <string name="licensed">ライセンス済み</string>
     <string name="remove_from_library">ライブラリから削除</string>
-    <string name="copied_to_clipboard">次をクリップボードにコピーしました: \n%1$s</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
     <string name="error">エラー</string>
     <string name="show_title">ソースタイトル</string>

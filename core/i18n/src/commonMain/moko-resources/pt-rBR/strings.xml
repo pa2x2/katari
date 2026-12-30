@@ -177,7 +177,6 @@
     <string name="double_tap_anim_speed_0">Sem animação</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Rápida</string>
-    <string name="copied_to_clipboard">Copiado para a área de transferência: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Selecione os dados para incluir</string>
     <string name="action_copy">Copiar</string>
     <string name="source_not_installed">Fonte não instalada: %1$s</string>

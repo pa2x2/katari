@@ -157,7 +157,6 @@
     <string name="backup_created">Biztonsági mentés létrehozva</string>
     <string name="pinned_sources">Kitűzött</string>
     <string name="other_source">Egyéb</string>
-    <string name="copied_to_clipboard">Vágólapra másolva: \n%1$s</string>
     <string name="action_previous_page">Előző oldal</string>
     <string name="error">Hiba</string>
     <string name="website">Weboldal</string>

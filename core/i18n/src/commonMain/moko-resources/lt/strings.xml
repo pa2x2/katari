@@ -286,7 +286,6 @@
     <string name="display_mode_chapter">Skyrius %1$s</string>
     <string name="error">Klaida</string>
     <string name="unknown_error">Nežinoma klaida</string>
-    <string name="copied_to_clipboard">Nukopijuota į iškarpinę: \n%1$s</string>
     <string name="clipboard_copy_error">Nepavyko nukopijuoti į iškarpinę</string>
     <string name="show_chapter_number">Skyriaus numeris</string>
     <string name="show_title">Šaltinio pavadinimas</string>

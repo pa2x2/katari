@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.katari.presentation.kit.content.Icon
@@ -146,11 +148,14 @@ internal fun Dialog(
         }
     }
     if (half == null) {
+        val bars = windowBars()
         BasicAlertDialog(
             onDismissRequest = onDismissRequest,
             // The width is set here rather than as padding inside a full-width window, so a tap in the margin is
             // outside the dialog and dismisses it.
-            modifier = modifier.width(dialogWidth(window.size.width - sideBars(), maxWidth)),
+            modifier = modifier
+                .width(dialogWidth(window.size.width - bars.width, maxWidth))
+                .heightIn(max = window.size.height - bars.height),
             properties = kitDialogProperties(base = properties),
             content = panel,
         )
@@ -184,6 +189,10 @@ internal fun Dialog(
     }
 }
 
+/** The room around a dialog's content, for a dialog as wide as something in it needs. */
+internal val DialogPadding: Dp
+    @Composable get() = KatariTheme.spacing.xl
+
 @Composable
 private fun DialogPanel(
     title: String?,
@@ -199,7 +208,7 @@ private fun DialogPanel(
     val spacing = KatariTheme.spacing
     val onlyContent = onlyContentWhileTyping && typingLeavesLittleRoom()
     Surface(container = SurfaceContainer.High, shape = KatariTheme.shapes.extraLarge) {
-        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else spacing.xl)) {
+        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else DialogPadding)) {
             if (icon != null && !onlyContent) {
                 Icon(
                     imageVector = icon,
@@ -255,12 +264,15 @@ private fun DialogPanel(
 @Composable
 internal fun typingLeavesLittleRoom(): Boolean = isSoftKeyboardVisible() && currentWindowLayout().isShort
 
-/** How much of the window's width the system bars and a camera cutout take, which a dialog's own window leaves out. */
+/** How much of the window the system bars and a camera cutout take, which a dialog's own window leaves out. */
 @Composable
-private fun sideBars(): Dp {
+private fun windowBars(): DpSize {
     val direction = LocalLayoutDirection.current
     val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
-    return bars.calculateLeftPadding(direction) + bars.calculateRightPadding(direction)
+    return DpSize(
+        width = bars.calculateLeftPadding(direction) + bars.calculateRightPadding(direction),
+        height = bars.calculateTopPadding() + bars.calculateBottomPadding(),
+    )
 }
 
 /** The space less a margin on each side, up to [maxWidth]. */

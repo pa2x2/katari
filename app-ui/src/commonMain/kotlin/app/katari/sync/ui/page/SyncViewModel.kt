@@ -10,7 +10,6 @@ import app.katari.sync.client.connection.DeviceNaming
 import app.katari.sync.client.connection.DeviceTokenStore
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.ProfileSync
-import app.katari.sync.client.part.ProfileSyncState
 import app.katari.sync.client.part.ProfileSyncStates
 import app.katari.sync.client.part.SyncChoiceChanges
 import app.katari.sync.client.preference.SyncPreferences
@@ -63,7 +62,7 @@ class SyncViewModel(
 
     /** The profiles this device doesn't sync: kept to itself, or made on another device and waiting for an answer. */
     val profilesNotSynced: StateFlow<List<ProfileSync>> = profileStates.profiles()
-        .map { profiles -> profiles.filter { it.state != ProfileSyncState.SYNCED } }
+        .map { profiles -> profiles.filterNot { it.state.syncs } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // Whether the last listing since the page opened failed, which matters only while none was ever kept

@@ -7,15 +7,15 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationPicker
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.domain.backup.service.BackupPreferences
+import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.*
 
 /** The storage location's automatic backup folder, which moves with the storage location the person picks. */
 @Inject
 @ContributesIntoSet(AppScope::class)
-class StorageLocationPage : BackupDestinationPage {
+class StorageLocationPage(private val storageManager: StorageManager) : BackupDestinationPage {
     override val destinationId: String = BackupPreferences.STORAGE_LOCATION
     override val note = null
-    override val backupsNote = null
     override val setUpToRestoreHint = MR.strings.restore_storage_location_hint
 
     @Composable
@@ -25,7 +25,7 @@ class StorageLocationPage : BackupDestinationPage {
             place,
             MR.strings.backup_open_folder,
             opensPage = false,
-            onClick = rememberOpenPlace(),
+            onClick = rememberOpenPlace().takeIf { storageManager.canPickLocation },
         ),
     )
 

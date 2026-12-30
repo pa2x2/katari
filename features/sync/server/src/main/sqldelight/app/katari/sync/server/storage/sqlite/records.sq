@@ -74,6 +74,15 @@ WHERE account_id = :accountId AND record_group = :recordGroup AND record_group !
 ORDER BY sequence
 LIMIT :limit;
 
+-- Reads past the other kinds' rows in sequence order, as an index only for this would cost every push more than the
+-- once in a device's life it is asked.
+liveOfKinds:
+SELECT record_key, sequence, kind, kind_version, based_on, change_id, device_id, is_deleted, payload, record_group
+FROM records
+WHERE account_id = :accountId AND kind IN :kinds AND is_deleted = 0 AND sequence > :after
+ORDER BY sequence
+LIMIT :limit;
+
 liveOfKind:
 SELECT record_key, kind, kind_version, payload
 FROM records
