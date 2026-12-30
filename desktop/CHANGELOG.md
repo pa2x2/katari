@@ -20,6 +20,8 @@
 
 ### Improved
 
+- **Library:** The type badge on covers has a neutral colour, so that the unread count stands out.
+- **Updates:** Titles of unread updates are bold, and read ones fade into the page, cover included.
 - **App:** Copying text shows just *Copied to clipboard*, instead of adding a shortened piece of the text.
 - **App:** The update window opens again once the update is ready, if you closed it while it was downloading.
 - **App:** The update window no longer opens over a reader or the video player.
@@ -32,6 +34,9 @@
 - **Sync:** A next chapter or episode that only your server has downloads while you read or watch, unless the network is metered.
 - **Sync:** Clearing history or per-series reader settings says when it happens on every linked device too.
 - **Entry page:** Once you have read or watched everything available, the title, season or volume you're at is open, instead of all being closed.
+- **Entry page:** Titles of unread chapters and episodes are bold, and read ones fade into the page, picture included.
+- **Entry page:** The dot of a chapter or episode you have started is half full.
+- **Downloads:** The mark of a downloaded chapter or episode is a filled circle, and the ring of one that isn't is fainter.
 - **Settings:** Search finds a setting by words in any order, including the name of its page, and ignores accents and hyphens.
 - **Settings:** Search forgives a typo or two when nothing matches what you typed exactly.
 - **Browse:** Searching a source's filter options lists similar words only when none match exactly.

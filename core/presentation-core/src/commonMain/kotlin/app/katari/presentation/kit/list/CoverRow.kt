@@ -43,6 +43,9 @@ enum class CoverRowSlot { Book, Wide, Still }
  * lower than a touch target, so each one stays easy to hit. Without a [cover] its lines start where the cover rows'
  * lines do; with one, such as the chapter's still, it leads the row as on any other.
  *
+ * A [done] row, such as a read update, fades its cover. Its [lines] take the tone for what is done themselves, and the
+ * [RowGroupItem] around it is done too.
+ *
  * Entries to choose between by their cover, such as a migration's candidates or a title's possible duplicates, go
  * through [coverChoiceItems] instead.
  */
@@ -56,6 +59,7 @@ fun CoverRow(
     leading: (@Composable () -> Unit)? = null,
     coverSlot: CoverRowSlot = CoverRowSlot.Book,
     nested: Boolean = cover == null,
+    done: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     lines: @Composable ColumnScope.() -> Unit,
 ) {
@@ -90,7 +94,10 @@ fun CoverRow(
                             Spacer(Modifier.width(spacing.m))
                         }
                         if (cover != null) {
-                            Box(modifier = Modifier.size(coverSize), contentAlignment = Alignment.Center) { cover() }
+                            Box(
+                                modifier = Modifier.size(coverSize).donePicture(done),
+                                contentAlignment = Alignment.Center,
+                            ) { cover() }
                         }
                     }
                 }

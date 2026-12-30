@@ -185,18 +185,22 @@ private fun LazyListScope.videoPlayerEpisodeItems(
             is VideoPlayerEpisodeListEntry.Item -> {
                 val episode = entry.episode
                 val selected = episode.id == currentEpisodeId
+                val playbackState = playbackStateByEpisodeId[episode.id]
+                val watched = episode.read || playbackState?.completed == true
                 RowGroupItem(
                     position = positions[index] ?: RowGroupPosition.Alone,
                     selected = selected,
                     inSelectedCard = inCurrentCard[index],
+                    done = watched,
                 ) {
                     val lock = chapterLock(episode.access, lockTime).takeUnless { selected }
                     val onClick = if (lock == null) onEpisodeClick else onLockedEpisodeClick
                     VideoPlayerEpisodeRow(
                         episode = episode,
                         language = entry.language,
-                        playbackState = playbackStateByEpisodeId[episode.id],
-                        placeMs = playbackStateByEpisodeId[episode.id]?.placeIn(playbackStateByEpisodeId.values) ?: 0L,
+                        watched = watched,
+                        playbackState = playbackState,
+                        placeMs = playbackState?.placeIn(playbackStateByEpisodeId.values) ?: 0L,
                         opening = episode.id == openingEpisodeId,
                         enabled = openingEpisodeId == null && onClick != null,
                         lock = lock,
@@ -251,6 +255,7 @@ private fun List<VideoPlayerEpisodeListEntry>.withoutCollapsedSections(
 private fun VideoPlayerEpisodeRow(
     episode: EntryChapter,
     language: String?,
+    watched: Boolean,
     playbackState: EntryProgressState?,
     placeMs: Long,
     opening: Boolean,
@@ -263,7 +268,7 @@ private fun VideoPlayerEpisodeRow(
     ChapterRow(
         title = headline.title.ifBlank { episode.url },
         number = headline.number,
-        read = episode.read || playbackState?.completed == true,
+        read = watched,
         bookmark = episode.bookmark,
         stateLabels = ChapterStateLabels(
             read = stringResource(MR.strings.state_watched),

@@ -65,6 +65,8 @@ internal fun UpdatesGroupUiItem(
         subtitle = { tone ->
             val state = ChapterState(
                 read = items.all { it.update.consumed },
+                // One update not opened yet keeps the group new
+                started = items.none { !it.update.consumed && !it.update.started },
                 bookmark = false,
                 labels = entryType.entryTypePresentation().chapterStateLabels(),
             )

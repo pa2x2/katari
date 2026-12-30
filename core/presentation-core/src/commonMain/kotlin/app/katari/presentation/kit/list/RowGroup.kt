@@ -41,8 +41,9 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.sheet.LocalSheetColumns
+import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.HorizontalDivider
-import app.katari.presentation.kit.surface.OnSelectionFill
+import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.Tile
@@ -133,7 +134,8 @@ internal val RowGroupPosition.hasSliceBelow: Boolean
  * keep their own padding against the card's edge rather than the screen's. [selected] fills the slice, such as the open
  * category in a two-pane settings list, and [inSelectedCard] marks every slice of the card that holds such a row, whose
  * frame then takes the accent. A row that [continuesAbove] belongs to the row above it, such as one update of an
- * expanded group, so no divider separates them. A [lifted] row is held out of the card, such as while it is dragged to
+ * expanded group, so no divider separates them. A [done] row, such as a read chapter, loses the card's fill and sits on
+ * what is behind the card, so the rows still to do stand out. A [lifted] row is held out of the card, such as while it is dragged to
  * a new place: it becomes a raised card of its own.
  */
 @Composable
@@ -143,6 +145,7 @@ fun RowGroupItem(
     selected: Boolean = false,
     inSelectedCard: Boolean = false,
     continuesAbove: Boolean = false,
+    done: Boolean = false,
     lifted: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -167,6 +170,7 @@ fun RowGroupItem(
         container = when {
             selected -> SurfaceContainer.Selected
             lifted -> container.raised()
+            done -> SurfaceContainer.None
             else -> container
         },
         shape = shape,
@@ -397,6 +401,7 @@ private fun <T> RowGroupLines(
             modifier = Modifier,
             key = key,
             selected = { false },
+            done = { false },
             inSelectedCard = false,
             itemContent = content,
         )
@@ -487,7 +492,8 @@ private val IconTileSize = 40.dp
 
 /**
  * [items] as one row group card, each row a [RowGroupItem] slice in its place that animates as the list changes.
- * [selected] fills a row's slice, such as the open category in a two-pane settings list. In a [RowList] whose groups
+ * [selected] fills a row's slice, such as the open category in a two-pane settings list, and [done] takes its fill
+ * away, such as a read chapter's. In a [RowList] whose groups
  * wrap into columns ([RowListScope.groupColumns]), the rows fill the card line by line instead, each line one item of
  * the list that is as tall as its tallest row.
  */
@@ -496,6 +502,7 @@ fun <T> LazyListScope.rowGroupItems(
     key: ((T) -> Any)? = null,
     contentType: (T) -> Any? = { null },
     selected: (T) -> Boolean = { false },
+    done: (T) -> Boolean = { false },
     itemContent: @Composable (T) -> Unit,
 ) {
     val columns = (this as? RowListScope)?.groupColumns ?: 1
@@ -516,6 +523,7 @@ fun <T> LazyListScope.rowGroupItems(
                 modifier = itemMotion(),
                 key = key,
                 selected = selected,
+                done = done,
                 inSelectedCard = inSelectedCard,
                 itemContent = itemContent,
             )
@@ -532,6 +540,7 @@ fun <T> LazyListScope.rowGroupItems(
             modifier = itemMotion(),
             selected = selected(item),
             inSelectedCard = inSelectedCard,
+            done = done(item),
         ) {
             itemContent(item)
         }
@@ -553,6 +562,7 @@ private fun <T> RowGroupLine(
     modifier: Modifier,
     key: ((T) -> Any?)?,
     selected: (T) -> Boolean,
+    done: (T) -> Boolean,
     inSelectedCard: Boolean,
     itemContent: @Composable (T) -> Unit,
 ) {
@@ -565,6 +575,11 @@ private fun <T> RowGroupLine(
         bottomEnd = if (last || shortLineBelow > 0) large.bottomEnd else square,
     )
     val container = LocalRowGroupContainer.current
+    fun fillOf(item: T) = when {
+        selected(item) -> SurfaceContainer.Selected
+        done(item) -> SurfaceContainer.None
+        else -> container
+    }
     val focus = remember(line.size) { List(line.size) { RowFocus() } }
     // The focused cell's share of the card's corners
     val ringColumn = focus.indexOfFirst { it.focused }.coerceAtLeast(0)
@@ -594,7 +609,8 @@ private fun <T> RowGroupLine(
                     selectedCard = inSelectedCard,
                     openBottomFraction = shortLineBelow.toFloat() / columns,
                 ),
-            container = container,
+            // Each cell has a fill of its own, as a done one shows what is behind the card
+            container = SurfaceContainer.None,
             shape = shape,
         ) {
             Column {
@@ -602,7 +618,7 @@ private fun <T> RowGroupLine(
                 RowGroupLineCells(
                     count = line.size,
                     fill = { column ->
-                        Surface(container = if (selected(line[column])) SurfaceContainer.Selected else container) {}
+                        Surface(container = fillOf(line[column])) {}
                     },
                     cell = { column ->
                         val item = line[column]
@@ -612,7 +628,8 @@ private fun <T> RowGroupLine(
                                 LocalInRowGroup provides true,
                             ) {
                                 FocusFrameOnGroup(focus[column]) {
-                                    OnSelectionFill(selected(item)) { itemContent(item) }
+                                    val fill = fillOf(item)
+                                    OnContainerFill(fill) { ContentOn(fill) { itemContent(item) } }
                                 }
                             }
                         }

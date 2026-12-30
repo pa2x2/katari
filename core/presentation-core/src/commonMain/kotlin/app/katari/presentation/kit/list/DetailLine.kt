@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -26,7 +27,8 @@ import app.katari.presentation.kit.theme.TextRole
  * between the marks [leading] it, such as the entry type's picture and the unread dot, and what follows it in
  * [trailing], such as where reading stopped. The text ends in "…" where it doesn't fit; at large text sizes, which leave
  * room for little more than its first word, it takes a second line first. The marks stay beside its first line. [state]
- * is the chapter's, which screen readers hear after the text; the [ChapterMarks] in [leading] show it.
+ * is the chapter's, which screen readers hear after the text; the [ChapterMarks] in [leading] show it. In
+ * [TextRole.Body] the line is the row's title, such as in an expanded group, so an unread chapter's is heavier.
  */
 @Composable
 fun DetailLine(
@@ -52,7 +54,7 @@ fun DetailLine(
         if (text != null) {
             val said = if (state != null) Modifier.saysChapterState(text, state) else Modifier
             Text(
-                text = text,
+                text = if (role == TextRole.Body) chapterTitle(text, state?.read, role) else AnnotatedString(text),
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .alignBy { firstLineCentre }

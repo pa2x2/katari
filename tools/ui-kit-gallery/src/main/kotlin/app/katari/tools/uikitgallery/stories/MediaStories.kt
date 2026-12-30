@@ -301,7 +301,7 @@ internal val MediaStories = listOf(
         OverlayListDrawer(true, "Chapters", MaterialSymbols.AutoMirroredRounded.FormatListBulleted, "Close", {}) {
             RowList {
                 items(20) { index ->
-                    RowGroupItem(RowGroupPosition.of(index, 20), selected = index == 2) {
+                    RowGroupItem(RowGroupPosition.of(index, 20), selected = index == 2, done = index > 2) {
                         ChapterRow("Chapter ${40 - index}", index > 2, false, {}, date = "Today")
                     }
                 }

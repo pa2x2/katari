@@ -263,6 +263,8 @@ internal val ButtonStories = listOf(
                 SampleDownload(DownloadIndicatorState.NOT_DOWNLOADED, share = DownloadedShare(3, 8))
                 SampleDownload(DownloadIndicatorState.DOWNLOADING, share = DownloadedShare(5, 8, failed = 1))
                 SampleDownload(DownloadIndicatorState.DOWNLOADING, share = DownloadedShare(70, 220))
+                SampleDownload(DownloadIndicatorState.DOWNLOADED, share = DownloadedShare(8, 8))
+                SampleDownload(DownloadIndicatorState.DOWNLOADED, enabled = false)
             }
         }
         Specimen("FloatingChip and FloatingNote") {
