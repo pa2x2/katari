@@ -23,12 +23,12 @@ import kotlin.time.TimeSource
 /**
  * Keeps the archive of the app's classes that the JVM maps as the app starts, in place of loading, verifying and
  * linking them from the jars, which is most of what a start does before the window shows, and much of what a screen's
- * first opening does besides running its code for the first time. The AppImage's launcher has the JVM record the
+ * first opening does besides running its code for the first time. The app's launcher has the JVM record the
  * classes of each run and map the archive once there is one ([ClassDataFolder]). A while into a run, once its start
  * has settled, the app collects what its runs recorded and builds the archive from it ([ArchiveBuild]), and builds it
  * again once later runs have recorded enough it lacks, such as the classes of screens the earlier runs never opened. A
  * build the app's end cuts short starts over in a later run. An update has the new version build its first archive
- * before it starts ([FirstArchiveBuild]). Outside an AppImage nothing records or maps classes, and this does nothing.
+ * before it starts ([FirstArchiveBuild]). Without the launcher nothing records or maps classes, and this does nothing.
  */
 @Inject
 @SingleIn(AppScope::class)
