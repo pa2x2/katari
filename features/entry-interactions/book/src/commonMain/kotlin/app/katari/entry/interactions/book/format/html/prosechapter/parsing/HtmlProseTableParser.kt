@@ -8,11 +8,11 @@ import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentTableCell
 import app.katari.entry.interactions.book.document.model.BookDocumentTableCellScope
 import app.katari.entry.interactions.book.document.model.BookDocumentTableRow
+import app.katari.entry.interactions.book.document.model.MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN
 import app.katari.entry.interactions.book.document.model.layoutBookDocumentTable
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import org.jsoup.nodes.Element
 
+/** Returns false for a table without cells, and for one wider than a table block can be, whose cells the caller stacks. */
 internal fun HtmlProseBlockParser.addTableBlock(
     element: Element,
     style: BookDocumentStyle,
@@ -23,28 +23,21 @@ internal fun HtmlProseBlockParser.addTableBlock(
     if (rowElements.isEmpty()) return false
     val captionElement = element.children().firstOrNull { it.normalName() == "caption" }
     val caption = captionElement?.let { parseInline(it.childNodes()) }?.takeIf { it.text.isNotBlank() }
-    val parsedRows = rowElements.mapNotNull { row ->
+    val parsedRows = rowElements.mapIndexedNotNull { rowIndex, row ->
         val cells = row.children().filter { it.normalName() in setOf("td", "th") }.map { cell ->
-            val columnSpan = cell.attr("colspan").toIntOrNull()?.coerceAtLeast(1) ?: 1
-            val rowSpan = cell.attr("rowspan").toIntOrNull()?.coerceAtLeast(1) ?: 1
-            if (
-                columnSpan > HtmlProseChapterContract.MAX_TABLE_COLUMNS ||
-                rowSpan > HtmlProseChapterContract.MAX_TABLE_COLUMNS
-            ) {
-                throw HtmlProseLimitExceededException("HTML table span exceeds the supported limit")
-            }
+            val rowsLeft = minOf(rowElements.size - rowIndex, MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN)
             claimSemanticUnit()
             ParsedTableCell(
                 inline = parseInline(cell.childNodes()),
                 header = cell.normalName() == "th",
                 scope = cell.attr("scope").toTableScope(),
-                columnSpan = columnSpan,
-                rowSpan = rowSpan,
+                columnSpan = cell.span("colspan"),
+                rowSpan = cell.span("rowspan").coerceAtMost(rowsLeft),
                 fragments = cell.fragments(),
             )
         }
         cells.takeIf(List<ParsedTableCell>::isNotEmpty)?.let { ParsedTableRow(it, row.fragments()) }
-    }
+    }.withLastSpansInsideTable()
     if (parsedRows.isEmpty()) return false
 
     claimSemanticUnit()
@@ -88,13 +81,9 @@ internal fun HtmlProseBlockParser.addTableBlock(
         }
         BookDocumentTableRow(cells)
     }
+    val layout = rows.layoutBookDocumentTable() ?: return false
     canonical.append('\n')
     claimCanonicalText(canonical.length)
-    val layout = rows.layoutBookDocumentTable()
-        ?: throw HtmlProseLimitExceededException("HTML table cannot be represented within the supported grid")
-    if (layout.columnCount > HtmlProseChapterContract.MAX_TABLE_COLUMNS) {
-        throw HtmlProseLimitExceededException("HTML table contains too many columns")
-    }
     destination += HtmlProseParsedBlock(
         text = canonical.toString(),
         plainText = buildList {
@@ -124,6 +113,19 @@ private data class ParsedTableCell(
     val rowSpan: Int,
     val fragments: List<String>,
 )
+
+private fun Element.span(attribute: String): Int =
+    (attr(attribute).trim().toIntOrNull() ?: 1).coerceIn(1, MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN)
+
+/** Pages write a span larger than the table for "all columns", which would leave columns with nothing in them. */
+private fun List<ParsedTableRow>.withLastSpansInsideTable(): List<ParsedTableRow> {
+    val columns = maxOfOrNull { row -> row.cells.dropLast(1).sumOf { it.columnSpan } + 1 } ?: return this
+    return map { row ->
+        val last = row.cells.last()
+        val room = columns - row.cells.dropLast(1).sumOf { it.columnSpan }
+        if (last.columnSpan <= room) row else row.copy(cells = row.cells.dropLast(1) + last.copy(columnSpan = room))
+    }
+}
 
 private fun Element.nearestAncestor(tag: String): Element? {
     var current = parent()

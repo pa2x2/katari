@@ -184,7 +184,8 @@ internal class HtmlProseBlockParser(
                 preserveWhitespace = true,
             )
             "ol", "ul" -> addListBlock(element, style, inheritedFragments, destination)
-            "table" -> addTableBlock(element, style, inheritedFragments, destination)
+            "table" -> addTableBlock(element, style, inheritedFragments, destination) ||
+                addStackedChildren(element, style, noteContext, inheritedFragments, destination)
             "figure", "img" -> addFigureBlock(element, style, inheritedFragments, destination)
             "details" -> addDisclosureBlock(element, style, noteContext, inheritedFragments, destination)
             "hr" -> addThematicBreak(element, style, inheritedFragments, destination)
@@ -196,14 +197,7 @@ internal class HtmlProseBlockParser(
                 } else if (sideBySide != null) {
                     addSideBySideBlock(element, sideBySide, style, noteContext, inheritedFragments, destination)
                 } else {
-                    collectChildren(element, style, noteContext, destination)
-                    if (destination.size > size && inheritedFragments.isNotEmpty()) {
-                        val first = destination[size]
-                        destination[size] = first.copy(
-                            fragments = (inheritedFragments + first.fragments).distinct(),
-                            explicitId = first.explicitId ?: inheritedFragments.firstOrNull(),
-                        )
-                    }
+                    addStackedChildren(element, style, noteContext, inheritedFragments, destination)
                 }
                 destination.size > size
             }
@@ -211,6 +205,27 @@ internal class HtmlProseBlockParser(
         // The children of an element that stacks them have already taken the blank lines above it.
         if (added && !element.stacksChildren()) destination.spaceAbove(size)
         return added
+    }
+
+    @IgnorableReturnValue
+    private fun addStackedChildren(
+        element: Element,
+        style: BookDocumentStyle,
+        noteContext: Boolean,
+        inheritedFragments: List<String>,
+        destination: HtmlProseBlockFlow,
+    ): Boolean {
+        val start = destination.size
+        collectChildren(element, style, noteContext, destination)
+        if (destination.size == start) return false
+        if (inheritedFragments.isNotEmpty()) {
+            val first = destination[start]
+            destination[start] = first.copy(
+                fragments = (inheritedFragments + first.fragments).distinct(),
+                explicitId = first.explicitId ?: inheritedFragments.firstOrNull(),
+            )
+        }
+        return true
     }
 
     internal fun parseInline(nodes: List<Node>, preserveWhitespace: Boolean = false) =

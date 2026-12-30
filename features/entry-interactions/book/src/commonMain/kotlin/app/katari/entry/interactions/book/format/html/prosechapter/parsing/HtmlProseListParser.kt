@@ -7,7 +7,6 @@ import app.katari.entry.interactions.book.document.model.BookDocumentListItem
 import app.katari.entry.interactions.book.document.model.BookDocumentListMarkerStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import org.jsoup.nodes.Element
 
 internal fun HtmlProseBlockParser.addListBlock(
@@ -73,9 +72,6 @@ private fun HtmlProseBlockParser.collectListItems(
     depth: Int,
     destination: MutableList<ParsedListItem>,
 ) {
-    if (depth > HtmlProseChapterContract.MAX_LIST_DEPTH) {
-        throw HtmlProseLimitExceededException("HTML list nesting exceeds the supported depth")
-    }
     val ordered = list.normalName() == "ol"
     var ordinal = list.attr("start").toIntOrNull()?.coerceAtLeast(1) ?: 1
     list.children().filter { it.normalName() == "li" }.forEach { item ->
@@ -94,7 +90,7 @@ private fun HtmlProseBlockParser.collectListItems(
             )
         }
         item.children().filter { it.normalName() in setOf("ol", "ul") }.forEach { nested ->
-            collectListItems(nested, depth + 1, destination)
+            collectListItems(nested, minOf(depth + 1, HtmlProseChapterContract.MAX_LIST_DEPTH), destination)
         }
         ordinal = itemOrdinal + 1
     }

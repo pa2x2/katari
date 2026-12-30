@@ -27,6 +27,7 @@
 - **Book reader:** Blank lines between paragraphs show in web novel chapters that put them between spaced paragraphs.
 - **Book reader:** The space between paragraphs is as large as the chapter asks for.
 - **Book reader:** A dividing line with blank lines around it no longer goes missing.
+- **Book reader:** Books and chapters with very long style sheets, deeply nested pages or very wide tables open instead of failing.
 
 ## [1.15.0] - 2026-12-30
 

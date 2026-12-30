@@ -27,7 +27,8 @@ internal object HtmlProseSanitizer {
         }
         val parser = if (policy.xmlSyntax) Parser.xmlParser() else Parser.htmlParser()
         val document = ByteArrayInputStream(bytes).use { input -> Jsoup.parse(input, null, "", parser) }
-        validateShape(document)
+        requireSupportedSize(document)
+        document.flattenDeepElements()
 
         val documentStyleSheets = document.select("style").map {
             if (policy.xmlSyntax) it.wholeText() else it.data()
@@ -62,7 +63,6 @@ internal object HtmlProseSanitizer {
         preserveDocumentLanguage(document)
         inheritRootWritingMode(document, css)
         sanitizeElements(document.body(), policy)
-        validateShape(document.body())
         return document.body()
     }
 
@@ -191,19 +191,9 @@ internal object HtmlProseSanitizer {
         element.replaceWith(replacement)
     }
 
-    private fun validateShape(root: Element) {
-        val elements = root.getAllElements()
-        if (elements.size > HtmlProseChapterContract.MAX_DOM_NODES) {
+    private fun requireSupportedSize(root: Element) {
+        if (root.getAllElements().size > HtmlProseChapterContract.MAX_DOM_NODES) {
             throw HtmlProseLimitExceededException("HTML contains too many DOM nodes")
-        }
-        val stack = ArrayDeque<Pair<Node, Int>>()
-        stack.add(root to 0)
-        while (stack.isNotEmpty()) {
-            val (node, depth) = stack.removeLast()
-            if (depth > HtmlProseChapterContract.MAX_DOM_DEPTH) {
-                throw HtmlProseLimitExceededException("HTML nesting exceeds the supported depth")
-            }
-            node.childNodes().forEach { child -> stack.add(child to depth + 1) }
         }
     }
 }

@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.css
 
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.util.IdentityHashMap
@@ -50,11 +49,15 @@ internal class HtmlProseCss private constructor(
             inline.forEach { add(Cascaded(it, important = it.important)) }
         }.sortedBy { if (it.important) 1 else 0 } // stable: keeps origin, specificity and order within each level
 
-        val custom = LinkedHashMap(parent?.custom.orEmpty())
-        ordered.filter { it.declaration.property.startsWith("--") }.forEach { cascaded ->
-            custom[cascaded.declaration.property] = cascaded.declaration.value
+        val ownCustom = ordered.filter { it.declaration.property.startsWith("--") }
+        val custom = if (ownCustom.isEmpty()) {
+            parent?.custom.orEmpty()
+        } else {
+            LinkedHashMap(parent?.custom.orEmpty()).apply {
+                ownCustom.forEach { put(it.declaration.property, it.declaration.value) }
+                replaceAll { _, value -> resolveVariables(value, this, depth = 0) ?: "" }
+            }
         }
-        custom.replaceAll { _, value -> resolveVariables(value, custom, depth = 0) ?: "" }
 
         val longhands = LinkedHashMap<String, String>()
         ordered.forEach { cascaded ->
@@ -119,33 +122,15 @@ internal class HtmlProseCss private constructor(
     companion object {
         /**
          * Parses [bookStyleSheets] and then the document's [styleSheets], so the document wins ties. Each group has
-         * its own rule budget, so a book-wide sheet can't push a chapter's own styles over the limit.
+         * its own rule budget, so a book-wide sheet can't use up the room of a chapter's own styles.
          */
         fun parse(
             styleSheets: List<String>,
             viewport: CssViewport,
             bookStyleSheets: List<String> = emptyList(),
         ): HtmlProseCss {
-            val rules = mutableListOf<Rule>()
-            fun addRules(sheets: List<String>, limitMessage: String) {
-                var count = 0
-                sheets.forEach { css ->
-                    CssStyleSheetParser.parse(css).forEach { parsed ->
-                        if (parsed.media.isNotEmpty() && parsed.media.none { it.matches(viewport) }) return@forEach
-                        val declarations = CssDeclarations.parse(parsed.declarations)
-                        if (declarations.isEmpty()) return@forEach
-                        parsed.selectors.splitTopLevel(',').forEach { raw ->
-                            val selector = CssSelector.parse(raw) ?: return@forEach
-                            if (count++ >= HtmlProseChapterContract.MAX_CSS_RULES) {
-                                throw HtmlProseLimitExceededException(limitMessage)
-                            }
-                            rules += Rule(selector, declarations, rules.size)
-                        }
-                    }
-                }
-            }
-            addRules(bookStyleSheets, "The book's style sheet contains too many supported CSS rules")
-            addRules(styleSheets, "HTML contains too many supported CSS rules")
+            val rules = parseRules(bookStyleSheets, viewport, firstOrder = 0)
+                .let { it + parseRules(styleSheets, viewport, firstOrder = it.size) }
             val byId = mutableMapOf<String, MutableList<Rule>>()
             val byClass = mutableMapOf<String, MutableList<Rule>>()
             val byTag = mutableMapOf<String, MutableList<Rule>>()
@@ -161,6 +146,21 @@ internal class HtmlProseCss private constructor(
                 }
             }
             return HtmlProseCss(byId, byClass, byTag, universal)
+        }
+
+        private fun parseRules(sheets: List<String>, viewport: CssViewport, firstOrder: Int): List<Rule> {
+            val rules = mutableListOf<Rule>()
+            sheets.asSequence().flatMap(CssStyleSheetParser::parse).forEach { parsed ->
+                if (parsed.media.isNotEmpty() && parsed.media.none { it.matches(viewport) }) return@forEach
+                val declarations = CssDeclarations.parse(parsed.declarations)
+                if (declarations.isEmpty()) return@forEach
+                parsed.selectors.splitTopLevel(',').forEach { raw ->
+                    if (rules.size == HtmlProseChapterContract.MAX_CSS_RULES) return rules
+                    val selector = CssSelector.parse(raw) ?: return@forEach
+                    rules += Rule(selector, declarations, firstOrder + rules.size)
+                }
+            }
+            return rules
         }
 
         private const val MAX_VARIABLE_DEPTH = 16

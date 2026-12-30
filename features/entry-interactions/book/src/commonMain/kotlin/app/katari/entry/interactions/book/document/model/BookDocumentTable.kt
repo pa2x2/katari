@@ -133,7 +133,7 @@ private fun BooleanArray.firstAvailableRange(width: Int): Int? {
 }
 
 /** Maximum supported table width and individual cell span. */
-internal const val MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN = 24
+internal const val MAX_BOOK_DOCUMENT_TABLE_CELL_SPAN = 200
 
 /** Accessibility scope of a semantic table header. */
 @Serializable
