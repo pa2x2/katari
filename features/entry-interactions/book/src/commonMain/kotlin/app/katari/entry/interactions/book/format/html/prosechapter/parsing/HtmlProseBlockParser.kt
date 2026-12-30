@@ -4,7 +4,6 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
 import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
-import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.style.clearsFloats
 import app.katari.entry.interactions.book.format.html.prosechapter.style.documentBoxStyle
 import app.katari.entry.interactions.book.format.html.prosechapter.style.documentFloat
@@ -19,11 +18,12 @@ import org.jsoup.nodes.TextNode
 internal class HtmlProseBlockParser(
     private val context: HtmlProseParsingContext,
 ) {
+    /** Adds the blocks of [parent] to [destination]; blank lines after the last of them wait there for what follows. */
     fun collectChildren(
         parent: Element,
         inheritedStyle: BookDocumentStyle,
         noteContext: Boolean,
-        destination: MutableList<HtmlProseParsedBlock>,
+        destination: HtmlProseBlockFlow,
         excludedChildren: Set<Element> = emptySet(),
     ) {
         // The parent's margins belong to its box, not to the blocks of its loose text.
@@ -43,6 +43,7 @@ internal class HtmlProseBlockParser(
                 return
             }
             val fragments = pendingFragments.toList() + if (parentFragmentsAssigned) emptyList() else parent.fragments()
+            val start = destination.size
             addTextBlock(
                 nodes = inline.toList(),
                 element = parent,
@@ -53,6 +54,7 @@ internal class HtmlProseBlockParser(
                 inheritedFragments = fragments,
                 destination = destination,
             )
+            destination.spaceAbove(start)
             if (fragments.isNotEmpty()) parentFragmentsAssigned = true
             pendingFragments.clear()
             inline.clear()
@@ -62,16 +64,13 @@ internal class HtmlProseBlockParser(
         val paragraphBreaks = HtmlProseParagraphBreaks.of(children)
         children.forEach { node ->
             if (node in excludedChildren) return@forEach
+            if (paragraphBreaks.startsBreak(node)) {
+                flushInline()
+                destination.addBlankLines(paragraphBreaks.blankLinesAt(node), style)
+            }
             when {
-                paragraphBreaks.startsBreak(node) -> {
-                    val size = destination.size
-                    flushInline()
-                    if (destination.size > size) {
-                        destination[destination.lastIndex] =
-                            destination.last().withBlankLinesBelow(paragraphBreaks.blankLinesAt(node))
-                    }
-                }
-                paragraphBreaks.inBreak(node) -> Unit
+                paragraphBreaks.inBreak(node) ->
+                    (node as? Element)?.getAllElements()?.forEach { pendingFragments += it.fragments() }
                 node is TextNode -> inline.add(node)
                 node is Element && !node.isBlockElement() -> inline.add(node)
                 node is Element -> {
@@ -105,17 +104,21 @@ internal class HtmlProseBlockParser(
         inheritedStyle: BookDocumentStyle,
         noteContext: Boolean,
         inheritedFragments: List<String>,
-        destination: MutableList<HtmlProseParsedBlock>,
+        destination: HtmlProseBlockFlow,
     ): Boolean {
         val box = element.documentBoxStyle(container = element.isContainer())
         val elementStyle = inheritedStyle.resolvedFor(element)
         val style = if (box != null) elementStyle.withoutSpacing() else elementStyle
         val size = destination.size
+        val blankSpaceAbove = if (box != null) destination.takeBlankSpace() else null
         val added = addBlockElementContent(element, style, noteContext, inheritedFragments, destination)
+        if (!added && !element.stacksChildren()) destination.addBlankLines(element.blankLines(), elementStyle)
+        if (added && box != null) destination.spaceBelowLast()
         val floats = destination.applyFloat(size, element)
         // A float's width and side margins size its slot beside the text, so its box keeps only what it draws.
         val enclosing = if (floats) box?.insideFloat() else box
         if (enclosing != null) destination.enclose(size, HtmlProseParsedBox(enclosing))
+        if (blankSpaceAbove != null) destination.restoreAbove(size, blankSpaceAbove)
         return added
     }
 
@@ -124,7 +127,7 @@ internal class HtmlProseBlockParser(
         element: Element,
         inheritedStyle: BookDocumentStyle,
         noteContext: Boolean,
-        destination: MutableList<HtmlProseParsedBlock>,
+        destination: HtmlProseBlockFlow,
     ) {
         addBlockElement(element, inheritedStyle, noteContext, emptyList(), destination)
     }
@@ -134,9 +137,10 @@ internal class HtmlProseBlockParser(
         style: BookDocumentStyle,
         noteContext: Boolean,
         inheritedFragments: List<String>,
-        destination: MutableList<HtmlProseParsedBlock>,
+        destination: HtmlProseBlockFlow,
     ): Boolean {
-        return when (element.normalName()) {
+        val size = destination.size
+        val added = when (element.normalName()) {
             "h1", "h2", "h3", "h4", "h5", "h6" -> addTextAndImageBlocks(
                 element,
                 BookDocumentBlockRole(BookDocumentBlockKind.HEADING, level = element.normalName().drop(1).toInt()),
@@ -185,7 +189,6 @@ internal class HtmlProseBlockParser(
             "details" -> addDisclosureBlock(element, style, noteContext, inheritedFragments, destination)
             "hr" -> addThematicBreak(element, style, inheritedFragments, destination)
             else -> {
-                val size = destination.size
                 val unsupported = element.attr("data-katari-unsupported").takeIf(String::isNotBlank)
                 val sideBySide = element.sideBySideLayout()
                 if (unsupported != null) {
@@ -205,6 +208,9 @@ internal class HtmlProseBlockParser(
                 destination.size > size
             }
         }
+        // The children of an element that stacks them have already taken the blank lines above it.
+        if (added && !element.stacksChildren()) destination.spaceAbove(size)
+        return added
     }
 
     internal fun parseInline(nodes: List<Node>, preserveWhitespace: Boolean = false) =
@@ -219,8 +225,9 @@ internal class HtmlProseBlockParser(
         style: BookDocumentStyle,
         noteContext: Boolean,
         excludedChildren: Set<Element> = emptySet(),
-    ): List<HtmlProseParsedBlock> = buildList {
-        collectChildren(parent, style, noteContext, this, excludedChildren)
+    ): List<HtmlProseParsedBlock> = HtmlProseBlockFlow().also { flow ->
+        collectChildren(parent, style, noteContext, flow, excludedChildren)
+        flow.spaceBelowLast()
     }
 }
 
@@ -230,7 +237,7 @@ private fun Node.hasReadableText(): Boolean = when (this) {
     else -> childNodes().any(Node::hasReadableText)
 }
 
-private fun Element.isBlockElement(): Boolean = normalName() in setOf(
+internal fun Element.isBlockElement(): Boolean = normalName() in setOf(
     "address", "article", "aside", "blockquote", "caption", "dd", "details", "div", "dl", "dt",
     "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "img",
     "li", "main", "nav", "ol", "p", "pre", "section", "table", "tbody", "td", "tfoot", "th",
@@ -239,6 +246,10 @@ private fun Element.isBlockElement(): Boolean = normalName() in setOf(
 
 // Elements whose blocks come from their children, so their own margins only exist as a box around them.
 private fun Element.isContainer(): Boolean = normalName() !in LEAF_BLOCK_ELEMENTS && !hasAttr("data-katari-unsupported")
+
+/** Whether the blocks of [this] element's children go straight into the flow around it. */
+private fun Element.stacksChildren(): Boolean =
+    isContainer() && normalName() != "blockquote" && sideBySideLayout() == null
 
 private val LEAF_BLOCK_ELEMENTS = setOf(
     "h1", "h2", "h3", "h4", "h5", "h6", "p", "address", "dt", "dd", "figcaption", "caption", "pre", "ol", "ul",
@@ -261,24 +272,4 @@ private fun MutableList<HtmlProseParsedBlock>.applyFloat(start: Int, element: El
         this[start] = block.copy(style = block.style.copy(flow = block.style.flow.copy(clearsFloats = true)))
     }
     return float != null
-}
-
-/**
- * Puts the blocks added since [start] inside [box], and makes plain paragraphs in a box that draws something
- * callouts. A box is dropped when it would nest deeper than the document model allows.
- */
-private fun MutableList<HtmlProseParsedBlock>.enclose(start: Int, box: HtmlProseParsedBox) {
-    if (start == size) return
-    if (subList(start, size).any { it.boxes.size >= HtmlProseChapterContract.MAX_BOX_DEPTH }) return
-    for (index in start until size) {
-        val block = this[index]
-        this[index] = block.copy(
-            boxes = listOf(box) + block.boxes,
-            role = if (box.style.decorated && block.role.kind == BookDocumentBlockKind.PARAGRAPH) {
-                BookDocumentBlockRole(BookDocumentBlockKind.CALLOUT)
-            } else {
-                block.role
-            },
-        )
-    }
 }

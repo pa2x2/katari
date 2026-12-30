@@ -35,7 +35,7 @@ internal data class BookDocumentFlowStyle(
     }
 }
 
-private const val MAX_SPACING_EM = 8f
+internal const val MAX_SPACING_EM = 8f
 private const val MAX_INDENT_EM = 8f
 private const val MIN_LINE_HEIGHT_SCALE = 0.8f
 private const val MAX_LINE_HEIGHT_SCALE = 3f

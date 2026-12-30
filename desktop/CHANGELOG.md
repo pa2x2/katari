@@ -24,6 +24,9 @@
 - **Migration:** Clicks no longer reach the page behind while a title is migrating.
 - **Feeds:** The count of new items shows again for items that arrive while you are partway through earlier new ones.
 - **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
+- **Book reader:** Blank lines between paragraphs show in web novel chapters that put them between spaced paragraphs.
+- **Book reader:** The space between paragraphs is as large as the chapter asks for.
+- **Book reader:** A dividing line with blank lines around it no longer goes missing.
 
 ## [1.15.0] - 2026-12-30
 

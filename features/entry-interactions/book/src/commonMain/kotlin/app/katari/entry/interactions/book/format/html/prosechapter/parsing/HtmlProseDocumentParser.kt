@@ -26,7 +26,7 @@ internal class HtmlProseDocumentParser {
      */
     fun parse(resourceId: String, revision: String?, body: Element, language: String? = null): BookDocument {
         val context = HtmlProseParsingContext()
-        val parsed = mutableListOf<HtmlProseParsedBlock>()
+        val parsed = HtmlProseBlockFlow()
         val publicationStyle = BookDocumentStyle(flow = BookDocumentFlowStyle(languageTag = language))
         HtmlProseBlockParser(context).collectChildren(body, publicationStyle, false, parsed)
         val content = assembleContent(parsed)

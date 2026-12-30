@@ -63,8 +63,12 @@ fun documentTextStyle(
     textAlign = textAlign,
     hyphens = if (hyphenate) Hyphens.Auto else Hyphens.None,
     lineBreak = if (hyphenate) LineBreak.Paragraph else LineBreak.Unspecified,
-    lineHeightStyle = if (roomAboveLines) ROOM_ABOVE_LINES else null,
+    lineHeightStyle = if (roomAboveLines) ROOM_ABOVE_LINES else ROOM_AROUND_LINES,
 )
+
+// Every line keeps its extra height, half above and half below, as in CSS. Compose would drop it at a paragraph's first
+// and last lines, which draws paragraphs closer together than their margins say.
+private val ROOM_AROUND_LINES = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 private val ROOM_ABOVE_LINES = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.None)
 

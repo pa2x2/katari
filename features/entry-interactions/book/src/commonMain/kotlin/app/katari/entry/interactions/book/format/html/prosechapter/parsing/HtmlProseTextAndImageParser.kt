@@ -24,6 +24,7 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
         return addTextBlock(element.childNodes(), element, role, style, inheritedFragments, destination)
     }
     val start = destination.size
+    var blankLinesAbove = 0
     val blankLinesBelow = mutableMapOf<Int, Int>()
     val emittedImages = mutableSetOf<Element>()
     val inlineNodes = mutableListOf<Node>()
@@ -57,9 +58,13 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
     element.childNodes().forEach { node ->
         if (paragraphBreaks.startsBreak(node)) {
             flushText()
-            if (destination.size > start) blankLinesBelow[destination.lastIndex] = paragraphBreaks.blankLinesAt(node)
+            val lines = paragraphBreaks.blankLinesAt(node)
+            if (destination.size > start) blankLinesBelow[destination.lastIndex] = lines else blankLinesAbove = lines
         }
-        if (paragraphBreaks.inBreak(node)) return@forEach
+        if (paragraphBreaks.inBreak(node)) {
+            (node as? Element)?.getAllElements()?.forEach { pendingFragments += it.fragments() }
+            return@forEach
+        }
         val isolatedImages = (node as? Element)?.let { child ->
             when {
                 child.normalName() == "img" -> listOf(child)
@@ -87,6 +92,6 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
         added = addFigureBlock(image, style, ownedFragments(), destination) || added
         assignedElementFragments = true
     }
-    destination.spaceSplitElement(start, style, blankLinesBelow)
+    destination.spaceSplitElement(start, style, blankLinesAbove, blankLinesBelow)
     return added
 }

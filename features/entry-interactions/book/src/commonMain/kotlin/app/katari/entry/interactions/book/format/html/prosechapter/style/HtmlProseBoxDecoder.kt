@@ -7,6 +7,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentCorners
 import app.katari.entry.interactions.book.document.model.BookDocumentInsets
 import app.katari.entry.interactions.book.document.model.MARGIN_FRACTIONS
+import app.katari.entry.interactions.book.document.model.MAX_SPACING_EM
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
@@ -133,7 +134,6 @@ private const val THICK_BORDER_DP = 5f
 private const val MIN_BORDER_DP = 0.5f
 private const val MAX_BORDER_DP = 8f
 private const val MAX_RADIUS_DP = 200f
-private const val MAX_SPACING_EM = 8f
 private const val MIN_WIDTH_EM = 1f
 private const val MAX_WIDTH_EM = 200f
 private const val MIN_FRACTION = 0.05f

@@ -26,7 +26,7 @@ internal fun HtmlProseBlockParser.addSideBySideBlock(
 ): Boolean {
     val items = mutableListOf<Pair<List<HtmlProseParsedBlock>, BookDocumentItemSizing>>()
     element.childNodes().forEach { node ->
-        val blocks = mutableListOf<HtmlProseParsedBlock>()
+        val blocks = HtmlProseBlockFlow()
         when (node) {
             is Element -> addItemElement(node, style, noteContext, blocks)
             // Loose text is an anonymous item of its own.
