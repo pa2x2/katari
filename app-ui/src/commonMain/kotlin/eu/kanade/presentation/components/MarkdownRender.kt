@@ -46,7 +46,7 @@ import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.NoOpImageTransformerImpl
 import com.mikepenz.markdown.model.markdownAlertPadding
 import com.mikepenz.markdown.model.markdownAnnotator
-import com.mikepenz.markdown.model.rememberMarkdownState
+import com.mikepenz.markdown.model.parseMarkdown
 import org.intellij.markdown.MarkdownTokenTypes.Companion.HTML_TAG
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
@@ -81,7 +81,10 @@ fun MarkdownRender(
     /** Renders body text in the secondary content colour, for text that supports a screen, such as a description. */
     secondary: Boolean = false,
 ) {
-    val normalizedContent = remember(content) { normalizeMarkdownLineEndings(content) }
+    // Parsed in the background, the text would come in after what stands below it and push that down
+    val state = remember(content, flavour) {
+        parseMarkdown(content = normalizeMarkdownLineEndings(content), flavour = flavour)
+    }
     val style = markdownStyle(secondary)
     val padding = remember(listBlockSpacing, listItemSpacing) {
         getMarkdownPadding(listBlockSpacing, listItemSpacing)
@@ -89,13 +92,7 @@ fun MarkdownRender(
     val components = remember(listSectionSpacing) { getMarkdownComponents(listSectionSpacing) }
 
     Markdown(
-        markdownState = rememberMarkdownState(
-            content = normalizedContent,
-            flavour = flavour,
-            immediate = false,
-            // Without it, changed content shows nothing until it is parsed, which reads as a blink
-            retainState = true,
-        ),
+        state = state,
         annotator = annotator,
         colors = getMarkdownColors(style),
         typography = getMarkdownTypography(style),
