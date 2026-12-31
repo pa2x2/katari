@@ -45,7 +45,7 @@ import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.DropdownMenuProblem
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.SegmentedRing
-import app.katari.presentation.kit.progress.drawSegmentedRingDisc
+import app.katari.presentation.kit.progress.drawSegmentedDisc
 import app.katari.presentation.kit.progress.rememberProgressFill
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
@@ -105,11 +105,11 @@ class DownloadIndicatorMenuItem(
  * actions, such as downloading on another device. A failed download's menu starts with why it failed
  * ([failureReasonProvider]), which a mouse over the icon shows too.
  *
- * A group of chapters gives [downloadedShareProvider], and until all of them are downloaded its ring is a
- * [SegmentedRing]: one piece per chapter, the downloaded ones lit, failed ones in the error colour, and the one
- * downloading filling its own wavy piece, while a queued group's pieces stay smooth. The glyph inside tells what a
- * tap does, as a single chapter's does. A group with some chapters downloaded can delete them from its menu. What stays
- * on the device for good shows as downloaded and only opens a menu for [menuItems].
+ * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
+ * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own wavy
+ * piece, while a queued group's pieces stay smooth. The glyph inside tells what a tap does, as a single chapter's does.
+ * A group with some chapters downloaded can delete them from its menu. What stays on the device for good shows as
+ * downloaded and only opens a menu for [menuItems].
  *
  * [downloadProgressProvider] gives 0–100 for the chapter being downloaded, and a single chapter shows a spinner at 0.
  * A group gives the sum over its chapters being downloaded.
@@ -216,6 +216,7 @@ private fun DownloadIndicatorContent(
         )
         DownloadIndicatorState.DOWNLOADED, DownloadIndicatorState.KEPT -> DownloadedIndicator(
             enabled = enabled,
+            chapters = downloadedShare?.total ?: 1,
             deleteText = deleteText.takeIf { downloadState == DownloadIndicatorState.DOWNLOADED },
             downloadedContentDescription = downloadedContentDescription,
             menuItems = menuItems,
@@ -428,12 +429,13 @@ private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadP
 }
 
 /**
- * A check on a solid disc inside a fully lit ring, for a single chapter and a group alike, so a group reads as the
- * same mark cut into its [chapters] rather than as a different icon.
+ * A check on a solid disc, for a single chapter and a group alike, with a group's rim cut into its [chapters], so that
+ * it reads as the same mark in pieces rather than as a different icon.
  */
 @Composable
 private fun DownloadedIndicator(
     enabled: Boolean,
+    chapters: Int,
     deleteText: String?,
     downloadedContentDescription: String,
     menuItems: List<DownloadIndicatorMenuItem>,
@@ -462,7 +464,7 @@ private fun DownloadedIndicator(
     ) {
         val fill = ContentTone.Secondary.color()
         Canvas(modifier = Modifier.size(IndicatorSize)) {
-            drawSegmentedRingDisc(fill)
+            drawSegmentedDisc(chapters, fill)
         }
         CompositionLocalProvider(LocalContentColor provides KatariTheme.colors.surface) {
             Icon(

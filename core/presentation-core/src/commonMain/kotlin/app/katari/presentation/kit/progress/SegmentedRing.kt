@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -51,9 +52,35 @@ fun SegmentedRing(
     }
 }
 
-/** A disc as wide as a [SegmentedRing] of the same size. */
-internal fun DrawScope.drawSegmentedRingDisc(color: Color) {
-    drawCircle(color = color, radius = size.minDimension * (RING_RADIUS + RING_WIDTH / 2))
+/**
+ * A [SegmentedRing] of the same size with all of its [total] parts done and its inside filled. It is one shape, because
+ * a disc and a ring drawn apart show a seam where they meet, or a darker band where a see-through [color] overlaps.
+ */
+internal fun DrawScope.drawSegmentedDisc(total: Int, color: Color) {
+    val pieces = minOf(total, MAX_PIECES)
+    val radius = size.minDimension * RING_RADIUS
+    val halfWidth = size.minDimension * RING_WIDTH / 2
+    if (pieces <= 1) {
+        drawCircle(color, radius + halfWidth)
+        return
+    }
+    val step = 360f / pieces
+    val gap = pieceGap(pieces)
+    val outer = Rect(center, radius + halfWidth)
+    // Everything turns clockwise, so that what overlaps adds up instead of cancelling out
+    val path = Path()
+    path.addOval(Rect(center, radius - halfWidth), Path.Direction.Clockwise)
+    repeat(pieces) { index ->
+        val startAngle = -90f + index * step + gap / 2
+        val sweepAngle = step - gap
+        path.moveTo(center.x, center.y)
+        path.arcTo(outer, startAngle, sweepAngle, forceMoveTo = false)
+        path.close()
+        for (end in listOf(startAngle, startAngle + sweepAngle)) {
+            path.addOval(Rect(pointOnRing(radius, end), halfWidth), Path.Direction.Clockwise)
+        }
+    }
+    drawPath(path, color)
 }
 
 /**
@@ -99,7 +126,7 @@ private fun DrawScope.drawSegments(
         Stroke(width = litStroke.width * DIM_PIECE_WIDTH_RATIO, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val dimColor = color.copy(alpha = DIM_PIECE_ALPHA)
     val step = 360f / pieces
-    val gap = if (pieces == 1) 0f else minOf(MAX_PIECE_GAP_DEGREES, step * PIECE_GAP_RATIO)
+    val gap = pieceGap(pieces)
     val topLeft = Offset(center.x - radius, center.y - radius)
     val arcSize = Size(radius * 2, radius * 2)
     val amplitude = size.minDimension * WAVE_AMPLITUDE
@@ -118,10 +145,8 @@ private fun DrawScope.drawSegments(
             val distance = radius * angle.toRadians()
             val pointRadius =
                 radius + amplitude * sin(2 * PI.toFloat() * distance / wavelength)
-            val pointAngle = (startAngle + angle).toRadians()
-            val x = center.x + pointRadius * cos(pointAngle)
-            val y = center.y + pointRadius * sin(pointAngle)
-            if (sample == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            val point = pointOnRing(pointRadius, startAngle + angle)
+            if (sample == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
         }
         drawPath(path, pieceColor, style = stroke)
     }
@@ -136,6 +161,15 @@ private fun DrawScope.drawSegments(
             }
         }
     }
+}
+
+/** The angle between two neighbouring pieces' ends, before their round caps. */
+private fun pieceGap(pieces: Int) =
+    if (pieces == 1) 0f else minOf(MAX_PIECE_GAP_DEGREES, 360f / pieces * PIECE_GAP_RATIO)
+
+private fun DrawScope.pointOnRing(radius: Float, degrees: Float): Offset {
+    val angle = degrees.toRadians()
+    return Offset(center.x + radius * cos(angle), center.y + radius * sin(angle))
 }
 
 private fun Float.toRadians() = this * PI.toFloat() / 180f
