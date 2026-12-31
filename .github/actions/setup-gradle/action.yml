@@ -9,6 +9,10 @@ inputs:
     description: Whether to save nothing, whatever the branch
     required: false
     default: 'false'
+  save-gradle-home:
+    description: Whether to save the Gradle home. A job that doesn't starts from the newest one another job saved
+    required: false
+    default: 'true'
 
 runs:
   using: composite
@@ -36,7 +40,9 @@ runs:
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         cache-encryption-key: ${{ inputs.cache-encryption-key }}
-        cache-read-only: ${{ steps.cache.outputs.read-only }}
+        # A repository's caches hold 10 GB, and a job's Gradle home adds 0.5 to 1.6 GB each time a change rebuilds much of
+        # it. Were every job to save its own, GitHub would soon delete those the next runs need.
+        cache-read-only: ${{ steps.cache.outputs.read-only == 'true' || inputs.save-gradle-home != 'true' }}
         gradle-home-cache-excludes: caches/katari
 
     # After setup-gradle, which restores nothing into a Gradle home that already has caches. A job that unpacks no

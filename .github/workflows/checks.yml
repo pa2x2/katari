@@ -318,6 +318,7 @@ jobs:
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          save-gradle-home: false
 
       - name: Draw every component
         run: ./gradlew :tools:ui-kit-gallery:capture
