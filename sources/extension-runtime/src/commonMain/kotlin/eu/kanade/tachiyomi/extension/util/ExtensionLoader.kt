@@ -30,6 +30,8 @@ import tachiyomi.domain.source.identity.SourceIdentityRepository
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
+private const val EXTENSIONS_LOADED_AT_ONCE = 4
+
 /**
  * Class that handles the loading of the extensions. Supports two kinds of extensions:
  *
@@ -58,10 +60,16 @@ class ExtensionLoader(
     private val sourceIdentityRepository: SourceIdentityRepository,
 ) {
 
+    /**
+     * Loading is nearly all class loading, which more threads don't finish sooner. A thread for each extension keeps
+     * the main thread waiting for a processor so long that Android kills an app it started for background work.
+     */
+    private val loadDispatcher = Dispatchers.IO.limitedParallelism(EXTENSIONS_LOADED_AT_ONCE)
+
     internal fun getArchivePackage(file: File): ExtensionPackage? = packages.downloaded(file)
 
     /**
-     * Return a list of all the available extensions, apks and files, initialized concurrently.
+     * Return a list of all the available extensions, apks and files, initialized several at once.
      *
      * @param alreadyLoaded Extensions loaded by an earlier call. Any of these whose apk is unchanged
      * and which still passes every check is returned as is, so its sources keep working and its
@@ -69,7 +77,7 @@ class ExtensionLoader(
      */
     internal suspend fun loadExtensions(
         alreadyLoaded: Map<String, Extension.Loaded> = emptyMap(),
-    ): List<Extension.Installed> = withContext(Dispatchers.IO) {
+    ): List<Extension.Installed> = withContext(loadDispatcher) {
         val policy = ExtensionLoadPolicy.read(
             sourcePreferences,
             extensionStoreRepository.getAllAsFlow().first(),
@@ -108,7 +116,6 @@ class ExtensionLoader(
 
         val fileLoader = FileExtensionLoader(kinds, FileExtensionStorage(files), policy, trustExtension, keys)
 
-        // Load each extension concurrently and wait for completion
         val loadedExts = extPkgs
             .map {
                 async {

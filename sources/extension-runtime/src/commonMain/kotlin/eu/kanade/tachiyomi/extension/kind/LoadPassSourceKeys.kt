@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * their own ID. The registry is read once however many extensions ask, and only when one does; an identity it doesn't
  * hold yet is registered.
  *
- * Every extension loads at once, so known keys are read without a lock and only a registration takes one. Taking it
+ * Several extensions load at once, so known keys are read without a lock and only a registration takes one. Taking it
  * for every lookup made hundreds of sources wait their turn on a CPU busy loading classes, which at startup with
  * Yūzōnō's 250 extensions cost about a second.
  */
