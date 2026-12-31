@@ -9,6 +9,7 @@
 ### Changed
 
 - **Settings:** The main settings list, and settings whose names say enough, have no descriptions.
+- **Video player:** The volume buttons show the player's own volume bar, and a new press at full volume boosts it up to 150%.
 
 ### Improved
 

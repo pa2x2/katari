@@ -40,8 +40,8 @@ import eu.kanade.tachiyomi.ui.video.player.background.VideoPlayerBackgroundPlayb
 import eu.kanade.tachiyomi.ui.video.player.brightness.WindowBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.InstalledMpvAddonEngine
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
+import eu.kanade.tachiyomi.ui.video.player.gesture.HandheldVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.gesture.RemoteVideoPlayerInput
-import eu.kanade.tachiyomi.ui.video.player.gesture.TouchVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.pip.ActivityPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
@@ -90,7 +90,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         }
     }
     private val byRemote by lazy { isTv }
-    private val remote by lazy { if (byRemote) RemoteVideoPlayerInput() else null }
+    private val input by lazy { if (byRemote) RemoteVideoPlayerInput() else HandheldVideoPlayerInput(volume) }
     private val pictureInPicture by lazy { ActivityPictureInPicture(this) { playback.player } }
     private val background by lazy { VideoPlayerBackgroundPlayback(this) }
     private val brightness by lazy {
@@ -175,7 +175,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             settings = settings,
             visit = visit,
             playback = playback,
-            input = remote ?: TouchVideoPlayerInput,
+            input = input,
             seekPreviewSurface = TextureSeekPreviewSurface,
             pictureInPicture = pictureInPicture,
             mediaControls = background,
@@ -261,7 +261,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         // Compose would take the arrows to find something to focus before the player could
-        val handled = remote?.onKey(event) == true || super.dispatchKeyEvent(event)
+        val handled = input.onKey(event) || super.dispatchKeyEvent(event)
         if (
             event.action == android.view.KeyEvent.ACTION_UP &&
             (

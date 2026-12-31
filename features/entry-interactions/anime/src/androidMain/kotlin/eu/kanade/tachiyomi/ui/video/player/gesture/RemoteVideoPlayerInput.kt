@@ -16,7 +16,9 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerRemoteGuide
  * button that stands out, and held plays faster; Left and Right seek, and held move along the timeline; Up and Down go
  * to the controls, which have the keys from then until they hide.
  */
-internal class RemoteVideoPlayerInput : VideoPlayerInput by TouchVideoPlayerInput {
+internal class RemoteVideoPlayerInput :
+    KeyedVideoPlayerInput,
+    VideoPlayerInput by TouchVideoPlayerInput {
     override val byRemote = true
 
     private var target: VideoPlayerInputTarget? = null
@@ -47,8 +49,7 @@ internal class RemoteVideoPlayerInput : VideoPlayerInput by TouchVideoPlayerInpu
         VideoPlayerRemoteGuide(seekStepSeconds = seekStepSeconds, onDismiss = onDismiss, modifier = modifier)
     }
 
-    /** Takes [event] where it is for the picture; otherwise it is the screen's. */
-    fun onKey(event: KeyEvent): Boolean {
+    override fun onKey(event: KeyEvent): Boolean {
         val target = target ?: return false
         val down = event.action == KeyEvent.ACTION_DOWN
         return when {

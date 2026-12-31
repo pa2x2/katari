@@ -25,6 +25,9 @@ internal interface VideoPlayerInputTarget {
     /** Whether keys act on the picture: nothing is open over it or stopped the video, and no control is framed. */
     val pictureHasKeys: Boolean
 
+    /** Whether the volume and brightness meters would be seen now: they are drawn, and nothing lies over them. */
+    val levelsInView: Boolean
+
     /** True while a seek gesture's feedback is up, when single taps on either side seek again. */
     val seekGestureModeActive: Boolean
     val speedBoostEligible: Boolean
@@ -47,6 +50,9 @@ internal interface VideoPlayerInputTarget {
     fun sideGestureLevels(type: VideoPlayerSideGestureType): IntRange
 
     fun applySideGestureLevel(type: VideoPlayerSideGestureType, level: Int)
+
+    /** Shows the volume a moment, as a side gesture does, after something else has set it. */
+    fun showVolume()
 
     /** The video's shape, null until it has one. */
     val videoAspectRatio: Float?
