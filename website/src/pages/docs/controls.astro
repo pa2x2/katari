@@ -12,74 +12,83 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 <GuidePage manual="docs" slug="controls">
   <Task id="one-title" title="Change a setting for one title or for all">
     <ol>
-      <li>Open the settings. In a reader, tap the middle of the page, then <strong>Settings</strong>. In the player, select the settings button at the top.</li>
-      <li>Change what you like. It applies to the open title only, and a dot marks it.</li>
+      <li>
+        Open the settings. In a reader, tap the middle of the page, then select <strong>Settings</strong>. In the player, select the settings
+        button at the top.
+      </li>
+      <li>Change what you like. The change applies only to the title you have open, and a dot appears next to the setting.</li>
     </ol>
     <table class="terms">
       <thead>
         <tr><th>To</th> <th>Do this in the same settings</th></tr>
       </thead>
       <tbody>
-        <tr><td>Change every other title</td> <td>Use <Path>⋮ › Default reader settings</Path>, or <strong>Default player settings</strong> in the player.</td></tr>
-        <tr><td>Undo one setting</td> <td>Select <strong>Use your default</strong> at the end of its row.</td></tr>
-        <tr><td>Undo every setting of this title</td> <td>Use <Path>⋮ › Reset settings for this series</Path>.</td></tr>
+        <tr><td>Change the settings of all other titles</td> <td>Select <Path>⋮ › Default reader settings</Path>, or <strong>Default player settings</strong> in the player.</td></tr>
+        <tr><td>Undo one change</td> <td>Select <strong>Use your default</strong> at the end of the setting's row.</td></tr>
+        <tr><td>Undo all changes for this title</td> <td>Select <Path>⋮ › Reset settings for this series</Path>.</td></tr>
       </tbody>
     </table>
-    <p>A setting that reaches further says so under its name, such as <strong>For every manga</strong>.</p>
+    <p>
+      If a setting always applies to more than the open title, you'll see that below its name, for example <strong>For every manga</strong>.
+    </p>
   </Task>
 
   <Task id="turning-pages" title="Turn pages">
     <p>
-      Swipe, or scroll on Linux. To go further, drag the slider in the bottom bar. <strong>Return to previous position</strong>
-      brings you back.
+      Swipe to turn the page, or scroll on Linux. To go further, drag the slider in the bottom bar. To go back to where you were, select
+      <strong>Return to previous position</strong>.
     </p>
-    <p>If a book scrolls, first <a href="/docs/book-reader/#reading-mode">pick a paged mode</a>. These are in the reader's settings:</p>
+    <p>
+      If a book scrolls, first <a href="/docs/book-reader/#reading-mode">choose a paged mode</a>. You can change how pages turn in the reader's
+      settings:
+    </p>
     <Options>
       <Option name="Tap zones" tab="Controls">
-        To turn pages with a tap as well, pick where on the page it does that. <strong>Invert tap zones</strong> swaps the sides, and
-        with <strong>Disabled</strong> a tap only shows the menu. On Linux they are called Click zones.
+        The default is <strong>Disabled</strong>, so a tap only shows the menu. To turn pages by tapping too, choose which areas of the page
+        do that. <strong>Invert tap zones</strong> swaps the sides. On Linux, they're called Click zones.
       </Option>
-      <Option name="Volume keys" tab="Controls" platform="Android">Turns pages with the volume keys while the menus are hidden.</Option>
+      <Option name="Volume keys" tab="Controls" platform="Android">Lets you turn pages with the volume keys while the menus are hidden.</Option>
       <Option name="Page turn" tab="Reading">
-        How a page moves. <strong>Book</strong> lifts it like a printed page and follows your finger, in the two sideways modes.
-        <strong>Off</strong> changes pages without animation.
+        How the page moves. With <strong>Book</strong>, it lifts like a printed page and follows your finger, but only in the left-to-right and
+        right-to-left modes. With <strong>Off</strong>, pages change without animation.
       </Option>
       <Option name="Pages" tab="Reading">
-        Two pages show side by side when the screen is wide enough, such as on an unfolded phone. <strong>One page</strong> turns that off.
+        If the screen is wide enough, such as on an unfolded phone, you see two pages side by side. To see one at a time, choose
+        <strong>One page</strong>.
       </Option>
     </Options>
 
     <Topic id="e-ink" title="Read on an e-ink screen" platform="Android">
       <p>
-        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. Animations stop, and the screen refreshes on every page
-        to clear ghosting. <strong>Refresh every</strong> makes that less often.
+        Turn on <strong>E-ink screen</strong> under <Path>Settings › Readers</Path>. This turns off animations and refreshes the screen on every
+        page to clear ghosting. To refresh it less often, change <strong>Refresh every</strong>.
       </p>
     </Topic>
   </Task>
 
   <Task id="tools" title="Move the buttons">
     <ol>
-      <li>Press and hold a button in either bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
+      <li>Press and hold a button in the top or bottom bar, or right-click it on Linux. <strong>Arrange tools</strong> opens.</li>
       <li>Drag each button to the top bar, the bottom bar, <strong>In the menu</strong> or <strong>Not shown</strong>.</li>
     </ol>
     <p>
-      Each reader and the player keep an arrangement of their own, which applies to everything you open in it. <strong>Reset</strong> brings
-      back the first one.
+      The player and each of the readers have their own arrangement, which applies to everything you open there. To go back to the original
+      arrangement, select <strong>Reset</strong>.
     </p>
     <p>
-      <strong>Settings</strong> always stays in a bar, and buttons that don't fit move to the ⋮ menu. To read what each button is, turn on
-      <strong>Show tool names</strong>.
+      The <strong>Settings</strong> button always stays in one of the bars. Buttons that don't fit move to the ⋮ menu. To see what each button
+      is called, turn on <strong>Show tool names</strong>.
     </p>
   </Task>
 
   <Task id="keys" title="See the keyboard shortcuts" platform="Linux">
     <p>
-      Press <kbd>?</kbd> while you read or watch. The list shows every key that works there. In the rest of Katari,
-      <kbd>Ctrl</kbd> <kbd>/</kbd> opens it.
+      Press <kbd>?</kbd> while you read or watch to see every shortcut that works there. In the rest of Katari, press
+      <kbd>Ctrl</kbd> <kbd>/</kbd>.
     </p>
     <WideShots
       shots={[
-        { image: plannedCapture("desktop-keys.png"), alt: "The player listing every key it knows", caption: "Every key the player knows", device: "window" },
+        { image: plannedCapture("desktop-keys.png"), alt: "The list of keyboard shortcuts in the player", caption: "Shortcuts in the player", device: "window" },
       ]}
     />
   </Task>

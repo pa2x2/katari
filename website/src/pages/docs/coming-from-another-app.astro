@@ -16,7 +16,7 @@ const shots = (screen: string, alt: string) => ({
 
 <GuidePage manual="docs" slug="coming-from-another-app">
   <Task id="make-backup" title="Make a backup in the other app">
-    <p>Katari takes backups from these apps. The other app stays as it is.</p>
+    <p>Katari can open backups from the apps below. Nothing changes in the other app.</p>
     <table class="terms">
       <thead>
         <tr><th>App</th> <th>Where to create the backup</th></tr>
@@ -29,102 +29,104 @@ const shots = (screen: string, alt: string) => ({
         <tr><td>LNReader</td> <td><Path>More › Settings › Backup › Create backup</Path></td></tr>
       </tbody>
     </table>
-    <p>Before you create it, tick everything you want to keep.</p>
+    <p>Before you create the backup, make sure everything you want to keep is checked.</p>
   </Task>
 
-  <Task id="bring-over" title="Bring it over">
+  <Task id="bring-over" title="Bring your library over">
     <p>
-      During setup, pick <strong>Coming from another app</strong>. Later, select <Path>Settings › Data and storage › Bring over from
-      another app</Path>.
+      During setup, choose <strong>Coming from another app</strong>. If you've already finished setup, open <Path>Settings › Data and storage ›
+      Bring over from another app</Path>.
     </p>
     <Storyboard>
       <StoryboardScreen title="Choose the backup" shots={shots("choose", "A Mihon backup picked, with the app Katari found")}>
         <ol>
-          <li>Select <strong>Choose backup file</strong> and pick the backup.</li>
-          <li>Katari names the app that made it. If that's wrong, select <strong>Change</strong>.</li>
+          <li>Select <strong>Choose backup file</strong>, then choose the backup.</li>
+          <li>Katari shows which app made the backup. If that's wrong, select <strong>Change</strong>.</li>
           <li>Select <strong>Convert</strong>.</li>
         </ol>
       </StoryboardScreen>
       <StoryboardScreen title="Check what comes over" shots={shots("report", "What comes over from a Mihon backup, kind by kind")}>
         <ol>
-          <li>Look through <strong>What comes over</strong>. It lists each kind of data and how much of it comes over.</li>
+          <li>Look through <strong>What comes over</strong>. It shows how much of each kind of data Katari can bring over.</li>
         </ol>
       </StoryboardScreen>
       <StoryboardScreen title="See what's left behind" shots={shots("left", "App settings opened: what is left behind and why")}>
         <ol>
-          <li>Open a kind that isn't all green to see what stays behind, and why.</li>
+          <li>If a kind of data isn't all green, open it to see what won't be brought over, and why.</li>
         </ol>
       </StoryboardScreen>
       <StoryboardScreen title="Restore" shots={shots("restore", "Restore backup, into a new profile named after the other app")}>
         <ol>
-          <li>Select <strong>Restore</strong> and choose the profile: the one in use, or a new one named after the other app.</li>
-          <li>Choose what to bring back and select <strong>Restore</strong>.</li>
+          <li>Select <strong>Restore</strong> and choose a profile: the one you're using, or a new one named after the other app.</li>
+          <li>Choose what to restore, then select <strong>Restore</strong>.</li>
         </ol>
       </StoryboardScreen>
     </Storyboard>
     <p>
-      Restoring works the same as for one of <a href="/docs/backups-and-storage/#restore">Katari's own backups</a>.
+      The restore itself works the same way as with <a href="/docs/backups-and-storage/#restore">Katari's own backups</a>.
     </p>
 
     <Topic id="save-converted" title="Restore later or on another device">
       <p>
-        Before you select <strong>Restore</strong>, select <strong>Save as Katari backup</strong>. It keeps the converted file, which you can
-        restore like any Katari backup.
+        Before you select <strong>Restore</strong>, select <strong>Save as Katari backup</strong>. This saves the converted backup as a file
+        that you can restore like any other Katari backup.
       </p>
     </Topic>
   </Task>
 
   <Task id="downloads" title="Keep your downloads" platform="Android">
     <p>
-      When setup asks for a storage folder, pick the one Mihon used. Katari finds the chapters Mihon downloaded there. After setup, change it
-      under <Path>Settings › Data and storage › Storage location</Path>.
+      When you're asked for a storage folder during setup, choose the one Mihon used. Katari then finds the chapters you downloaded in Mihon.
+      If you've already finished setup, change the folder under <Path>Settings › Data and storage › Storage location</Path>.
     </p>
     <p>
-      Katari doesn't list Mihon's backups in that folder, so you still pick the backup yourself when you
-      <a href="#bring-over">bring it over</a>.
+      Mihon's backups in that folder don't appear in Katari's list of backups. You still need to choose the backup file yourself when you
+      <a href="#bring-over">bring your library over</a>.
     </p>
 
     <Topic id="missing-downloads" title="Some downloads are missing">
-      <p>Choose <Path>Settings › Advanced › Reindex downloads</Path>.</p>
+      <p>Select <Path>Settings › Advanced › Reindex downloads</Path>.</p>
     </Topic>
   </Task>
 
   <Task id="extensions" title="Install your extensions again">
     <p>
-      The other app's extension stores come over with the backup, so after the restore you can
-      <a href="/docs/extension-stores/#needed">install what your library needs</a>. If you restored during setup, its last page offers it too.
+      The backup also brings over the other app's extension stores. After the restore, you can
+      <a href="/docs/extension-stores/#needed">install the extensions your library needs</a> from them. If you restore during setup, you can
+      also do this on the last setup page.
     </p>
     <PlatformAnswers>
       <p slot="android">
-        Extensions installed for every app on the phone are there already. Those the other app installed privately need installing again.
+        Extensions that were installed for every app on the phone already work in Katari. You need to install the others again, because the
+        other app installed them only for itself.
       </p>
-      <p slot="linux">Extensions from the other app need installing again in Katari.</p>
+      <p slot="linux">You need to install the other app's extensions again in Katari.</p>
     </PlatformAnswers>
 
-    <Topic id="old-extensions" title="An extension shows under Not loaded">
+    <Topic id="old-extensions" title="An extension is listed under Not loaded">
       <p>
-        Very old extensions don't load until you update them. <a href="/docs/extension-compatibility/">Extension compatibility</a> lists the
-        versions Katari loads.
+        Very old extensions don't work until you update them. See <a href="/docs/extension-compatibility/">which versions Katari can load</a>.
       </p>
     </Topic>
   </Task>
 
-  <Task id="left-behind" title="What stays behind">
+  <Task id="left-behind" title="What isn't brought over">
     <table class="terms">
       <thead>
-        <tr><th>From</th> <th>Left behind</th></tr>
+        <tr><th>From</th> <th>Not brought over</th></tr>
       </thead>
       <tbody>
         <tr>
           <td>Every app</td>
           <td>
-            Tracker sign-ins and links, and settings Katari has no counterpart for. The report lists each setting by the other app's key for it.
+            Tracker sign-ins and links, and settings that Katari doesn't have. The report lists each of these settings by the key it has in the
+            other app.
           </td>
         </tr>
         <tr><td>Aniyomi</td> <td>Custom player buttons and the skip intro length</td></tr>
         <tr>
           <td>LNReader</td>
-          <td>Imported books. Saved covers and downloaded chapters too, but covers load again by themselves and chapters can be downloaded again.</td>
+          <td>Imported books, saved covers and downloaded chapters. Covers load again on their own, and you can download the chapters again.</td>
         </tr>
       </tbody>
     </table>

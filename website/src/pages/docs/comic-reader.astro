@@ -12,104 +12,113 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 <GuidePage manual="docs" slug="comic-reader">
   <Task
     id="reading-mode"
-    title="Pick a reading mode"
+    title="Choose a reading mode"
     shot={{
       image: plannedCapture("comic-menus.png"),
       alt: "The reader's menus over a comic page, with Reading mode in the bottom bar",
       caption: "The reader's menus",
     }}
   >
-    <p>A comic opens page by page, from right to left, as manga is printed. For a webtoon, or a comic that reads the other way, change the mode.</p>
+    <p>
+      By default, a comic opens page by page, from right to left, the way manga is printed. For a webtoon, or a comic that reads in the other
+      direction, change the reading mode.
+    </p>
     <ol>
-      <li>Tap the middle of the page, then <strong>Reading mode</strong> in the bottom bar.</li>
-      <li>Pick one of the three <strong>Paged</strong> modes for a printed comic, or <strong>Long strip</strong> for a webtoon.</li>
+      <li>Tap the middle of the page, then select <strong>Reading mode</strong> in the bottom bar.</li>
+      <li>Choose one of the three <strong>Paged</strong> modes for a printed comic, or <strong>Long strip</strong> for a webtoon.</li>
     </ol>
     <p>
-      The mode stays with this title. To change what a tap or a swipe does, see <a href="/docs/controls/#turning-pages">Turn pages</a>.
+      The mode is saved for this title only. To change what a tap or a swipe does, see <a href="/docs/controls/#turning-pages">Turn pages</a>.
     </p>
 
     <Fragment slot="topics">
     <Topic id="default-mode" title="Use one mode for every title">
       <p>
-        Set it under <Path>Settings › Readers › Manga reader › Default reading mode</Path>. Titles where you picked a mode yourself keep
-        theirs, as with <a href="/docs/controls/#one-title">every other setting</a>.
+        Choose it under <Path>Settings › Readers › Manga reader › Default reading mode</Path>. If you've chosen a mode for a title yourself,
+        that title keeps it. It's the same with <a href="/docs/controls/#one-title">every other setting</a>.
       </p>
     </Topic>
 
     <Topic id="suggested-mode" title="When a title opens in another mode">
       <p>
-        Some sources suggest a mode, such as Long strip for a webtoon. The title then opens in that mode, tagged <strong>source</strong>,
-        instead of your default. You can still pick another.
+        Some sources suggest a mode, such as Long strip for a webtoon. The title then opens in that mode instead of your default, and the mode
+        is marked <strong>source</strong>. You can still choose a different one.
       </p>
     </Topic>
     </Fragment>
   </Task>
 
   <Task id="fit" title="Fit pages to the screen">
-    <p>These are in the <strong>Appearance</strong> tab of the reader's settings:</p>
+    <p>These settings are in the <strong>Appearance</strong> tab of the reader's settings:</p>
     <Options>
       <Option name="Scale type">How a page fills the screen in the paged modes, such as <strong>Fit width</strong> or <strong>Original size</strong>.</Option>
-      <Option name="Side padding">Narrows the page in Long strip, which helps on a tablet or a computer.</Option>
+      <Option name="Side padding">Makes the page narrower in Long strip, which helps on a tablet or a computer.</Option>
     </Options>
 
     <Topic id="crop" title="Remove white borders">
-      <p>Turn on <strong>Crop borders</strong> in the same tab, or with its button in the bottom bar.</p>
+      <p>Turn on <strong>Crop borders</strong> in the same tab, or use its button in the bottom bar.</p>
     </Topic>
 
-    <Topic id="two-pages" title="A double page is split in the wrong place">
-      <p>With two pages side by side, <Path>⋮ › Shift pages</Path> moves the pairing by one page.</p>
+    <Topic id="two-pages" title="The two halves of a double page aren't shown together">
+      <p>If you read with two pages side by side, select <Path>⋮ › Shift pages</Path>. This shifts the pairs by one page.</p>
     </Topic>
 
     <Topic id="wide-pages" title="Read a double page on a narrow screen">
       <p>
-        <strong>Split wide pages</strong> shows its halves one after the other. <strong>Rotate wide pages to fit</strong> turns the whole
+        <strong>Split wide pages</strong> shows the two halves one after the other. <strong>Rotate wide pages to fit</strong> turns the whole
         page on its side.
       </p>
     </Topic>
 
-    <Topic id="double-tap-zoom" title="Stop the page zooming when you tap">
+    <Topic id="double-tap-zoom" title="Stop the page from zooming when you tap">
       <p>
-        Turn off <strong>Double tap to zoom</strong> in the <strong>Controls</strong> tab, called <strong>Double-click to zoom</strong> on
-        Linux. Pinching still zooms.
+        Turn off <strong>Double tap to zoom</strong> in the <strong>Controls</strong> tab. On Linux, it's called <strong>Double-click to
+        zoom</strong>. You can still zoom by pinching.
       </p>
     </Topic>
   </Task>
 
-  <Task id="filter" title="Dim or recolour pages">
+  <Task id="filter" title="Dim pages or change their colors">
     <p>
-      In the <strong>Appearance</strong> tab of the reader's settings, turn on <strong>Custom brightness</strong> to go below the screen's
-      dimmest, <strong>Custom color filter</strong> to lay a warm colour over the page, or <strong>Inverted</strong> to turn white pages
-      black.
+      Open the <strong>Appearance</strong> tab of the reader's settings. To make pages darker than the screen's lowest brightness, turn on
+      <strong>Custom brightness</strong>. <strong>Custom color filter</strong> puts a warm color over the page, and <strong>Inverted</strong>
+      turns white pages black.
     </p>
-    <p>Custom brightness can only be set for one title at a time.</p>
+    <p>Custom brightness has to be set for each title separately.</p>
   </Task>
 
   <Task id="auto-scroll" title="Scroll automatically">
-    <p>In Long strip:</p>
+    <p>In Long strip, the pages can scroll while you read:</p>
     <ol>
-      <li>In the <strong>Controls</strong> tab of the reader's settings, turn on <strong>Enable auto-scroll</strong>.</li>
-      <li>Start and stop it with its new button in the bottom bar.</li>
+      <li>
+        In the <strong>Controls</strong> tab of the reader's settings, turn on <strong>Enable auto-scroll</strong>. A new button appears in the
+        bottom bar.
+      </li>
+      <li>Use that button to start and stop scrolling.</li>
     </ol>
     <p>
-      <strong>Auto-scroll speed</strong>, below the switch, sets how fast it goes. On Android, volume down speeds it up while it
-      runs, and volume up slows it down.
+      To change how fast the pages scroll, set <strong>Auto-scroll speed</strong>, below the switch. On Android, the volume buttons also
+      work while the pages are scrolling: volume down speeds them up, and volume up slows them down.
     </p>
   </Task>
 
   <Task id="music" title="Play or mute chapter music">
     <p>
-      A note after a chapter's name means its source gives it music, which plays as you read. The music button in the bottom bar turns it off
-      for this title. <strong>Music volume</strong>, in the <strong>Reading</strong> tab, sets how loud it is.
+      A note icon after a chapter's name means that the source has music for that chapter. It plays while you read. To turn it off for this
+      title, select the music button in the bottom bar. To change how loud it is, set <strong>Music volume</strong> in the
+      <strong>Reading</strong> tab.
     </p>
-    <p>To read everything without music, turn off <strong>Chapter music</strong> under <Path>Settings › Readers › Manga reader</Path>.</p>
+    <p>To turn music off for every title, turn off <strong>Chapter music</strong> under <Path>Settings › Readers › Manga reader</Path>.</p>
   </Task>
 
-  <Task id="page-actions" title="Save, share or use a page as cover">
+  <Task id="page-actions" title="Save or share a page, or use it as the cover">
     <p>
-      Press and hold the page, or right-click it on Linux, and pick what to do with it. Linux has no <strong>Share</strong>, and offers
-      <strong>Save</strong> when the computer has a Pictures folder.
+      Press and hold the page, or right-click it on Linux, and select what you want to do. On Linux, there's no <strong>Share</strong>, and
+      <strong>Save</strong> appears only if the computer has a Pictures folder.
     </p>
-    <p>If holding does nothing, turn on <strong>Show actions on long tap</strong> in the <strong>Controls</strong> tab.</p>
+    <p>
+      If nothing happens when you press and hold, turn on <strong>Show actions on long tap</strong> in the <strong>Controls</strong> tab.
+    </p>
   </Task>
 
   <Task id="mouse-and-keys" title="Read with a mouse" platform="Linux">
@@ -118,19 +127,19 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <tr><th>Use</th> <th>To</th></tr>
       </thead>
       <tbody>
-        <tr><td>The wheel</td> <td>Move through the pages. It scrolls a zoomed page first</td></tr>
+        <tr><td>The wheel</td> <td>Move through the pages. If you've zoomed in, it scrolls the page first</td></tr>
         <tr><td>Double-click, or <kbd>Ctrl</kbd> with the wheel</td> <td>Zoom</td></tr>
-        <tr><td>Drag a page's outer corner</td> <td>Turn it, with <strong>Page turn</strong> set to <strong>Book</strong></td></tr>
+        <tr><td>Drag a page's outer corner</td> <td>Turn the page, if <strong>Page turn</strong> is set to <strong>Book</strong></td></tr>
         <tr><td>Right-click</td> <td>Save a page or use it as the cover</td></tr>
       </tbody>
     </table>
-    <p>To use the keyboard instead, <a href="/docs/controls/#keys">see its shortcuts</a>.</p>
+    <p>If you prefer the keyboard, <a href="/docs/controls/#keys">see its shortcuts</a>.</p>
     <WideShots
       shots={[
         {
           image: plannedCapture("desktop-comic-menu.png"),
           alt: "A comic page's right-click menu in Katari for Linux",
-          caption: "A page's right-click actions",
+          caption: "A page's right-click menu",
           device: "window",
         },
       ]}

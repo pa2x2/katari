@@ -14,32 +14,32 @@ interface Fact {
 const facts: Fact[] = [
   {
     title: "Content comes from extensions",
-    text: "Katari hosts nothing. You add extension stores, and those made for Mihon and other apps work too.",
+    text: "Katari itself doesn't host anything. You add extension stores yourself, and stores made for Mihon and other apps work too.",
     link: { label: "Extension compatibility", href: "/docs/extension-compatibility/" },
   },
   {
-    title: "No account",
-    text: "Your library, progress, history and settings stay on your device. Katari has no server of its own.",
+    title: "No account needed",
+    text: "Your library, progress, history and settings are stored on your device. Katari has no server of its own to send them to.",
     link: { label: "Privacy policy", href: "/privacy/" },
   },
   {
     title: "Open source",
-    text: "All of Katari's code is on GitHub, under the Apache License 2.0.",
+    text: "All of Katari's code is on GitHub under the Apache License 2.0.",
     link: { label: "Source code", href: REPOSITORY, external: true },
   },
   {
     title: "You choose what Katari sends",
-    text: "You can turn off every report, and analytics stay off until you turn them on. Katari FOSS sends none.",
+    text: "Analytics are off unless you turn them on, and you can turn off all other reports. Katari FOSS doesn't send any.",
     link: { label: "Privacy policy", href: "/privacy/" },
   },
   {
     title: "Sync on your own server",
-    text: "Sync is optional and runs through a server you host yourself, in Docker.",
+    text: "Sync is optional. If you want it, you run the server yourself, in Docker.",
     link: { label: "Running a sync server", href: "/docs/sync-server/" },
   },
   {
     title: "Translation on your device",
-    text: "On Android, with an on-device engine, nothing you translate leaves your device.",
+    text: "On Android, you can choose an engine that runs on the device itself. The text you translate then never leaves it.",
     link: { label: "Translation", href: "/docs/translation/" },
   },
 ];
@@ -47,7 +47,7 @@ const facts: Fact[] = [
 
 <section class="good-to-know" aria-labelledby="good-to-know-title">
   <h2 id="good-to-know-title">Good to know</h2>
-  <p class="intro">What Katari is, and what it leaves to you.</p>
+  <p class="intro">Where content comes from, whether you need an account, and where your data is kept.</p>
   <ul>
     {
       facts.map((fact) => (

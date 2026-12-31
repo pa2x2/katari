@@ -23,7 +23,7 @@ const description = `Download ${new Intl.ListFormat("en", { type: "conjunction" 
 
 // Which phones each processor type is for, in the words a reader can match against their phone.
 const abiHints: Record<string, string> = {
-  "arm64-v8a": "Most phones from recent years",
+  "arm64-v8a": "Most recent phones",
   "armeabi-v7a": "Older phones",
 };
 ---
@@ -31,7 +31,7 @@ const abiHints: Record<string, string> = {
 <Page title="Download · Katari" description={description}>
   <main id="content" class:list={{ both: desktop }} data-pagefind-body data-section="Download" data-pagefind-filter="section[data-section]">
     <h1>Download Katari</h1>
-    <p class="lead">The newest release, straight from GitHub. After installing, Katari keeps itself up to date.</p>
+    <p class="lead">The latest version, straight from GitHub. Once it's installed, Katari keeps itself up to date.</p>
     <p id="languages" class="languages">
       {appLanguages.map(({ tag, name }, index) => <>{index > 0 && " · "}<span lang={tag}>{name}</span></>)}
     </p>
@@ -39,21 +39,21 @@ const abiHints: Record<string, string> = {
     <div class="apps">
       <section id="android" aria-labelledby="android-title">
         <div class="picture tone">
-          <Shot image={library} alt="A library holding comics, books, and films in Katari for Android" sizes="6rem" />
+          <Shot image={library} alt="A library with comics, books, and films in Katari for Android" sizes="6rem" />
         </div>
         <h2 id="android-title">Android</h2>
         <p class="meta">For phones and tablets.</p>
         <DownloadButtons explained={false} />
         <p>
-          Most people want <strong>Katari</strong>. <strong>Katari FOSS</strong> has no Google services and sends
-          <a href="/privacy/#crash-logs-and-usage-data">no reports</a>.
+          Most people need <strong>Katari</strong>. <strong>Katari FOSS</strong> doesn't include Google services and doesn't send
+          <a href="/privacy/#crash-logs-and-usage-data">any reports</a>.
           {release && <a href={release.page} {...leavesSite()}>What's new in <span translate="no">{release.version}</span></a>}
         </p>
 
-        <h3 id="processor">Files for one processor type</h3>
+        <h3 id="processor">Files for one type of processor</h3>
         <p>
-          Smaller downloads that run on one type of processor only. If you're not sure which your phone has, use the buttons above: they run
-          on every phone.
+          These files are smaller, but each one works on only one type of processor. If you're not sure which type your phone has, use the
+          buttons above. Those files work on any phone.
         </p>
         {
           release && release.abis.length > 0 ? (
@@ -95,8 +95,8 @@ const abiHints: Record<string, string> = {
 
         <h3 id="mpv-addon">mpv add-on</h3>
         <p>
-          Optional. It lets Katari play formats and styled subtitles the built-in player can't. Katari can also install it for you and keeps
-          it up to date, as <a href="/docs/video/#mpv-addon">Watching video</a> explains.
+          This add-on is optional. With it, Katari can play formats and styled subtitles that the built-in player can't. Katari can also
+          install the add-on for you and keep it up to date. To find out how, see <a href="/docs/video/#mpv-addon">Watching video</a>.
         </p>
         <p class="files">
           {
@@ -146,11 +146,11 @@ const abiHints: Record<string, string> = {
         server && (
           <section id="sync-server" class="server" aria-labelledby="sync-server-title">
             <h2 id="sync-server-title">Sync server</h2>
-            <p class="meta">Keeps your library, progress and settings the same on all your devices. You run it yourself, in Docker.</p>
+            <p class="meta">Keeps your library, progress and settings the same on all your devices. You run the server yourself, in Docker.</p>
             <Snippet lang="shell" code={SYNC_SERVER_RUN} />
             <p class="meta"><span translate="no">{server.version}</span> from <span translate="no">{releaseDate(server.publishedAt, Astro.currentLocale)}</span>. Docker image for x86_64 and arm64.</p>
             <p>
-              <a href="/docs/sync-server/">Running a sync server</a> explains setting it up, HTTPS, adding people and updating.{" "}
+              To learn how to set it up with HTTPS, add people and update it, see <a href="/docs/sync-server/">Running a sync server</a>.{" "}
               <a href={server.page} {...leavesSite()}>What's new in <span translate="no">{server.version}</span></a>
             </p>
           </section>

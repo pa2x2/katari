@@ -11,36 +11,38 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 <GuidePage manual="docs" slug="book-reader">
   <Task id="text" title="Make the text bigger or change the font">
     <ol>
-      <li>Tap the middle of the page, then <strong>Settings</strong>, and open the <strong>Text</strong> tab.</li>
-      <li>Set <strong>Text size</strong>, from 80% to 200%.</li>
+      <li>Tap the middle of the page, select <strong>Settings</strong>, and open the <strong>Text</strong> tab.</li>
+      <li>Set <strong>Text size</strong> anywhere from 80% to 200%.</li>
     </ol>
     <p>
-      The font, the spacing and the margins are in the same tab. To add a font of your own, use <strong>Import font</strong> with a TTF or
-      OTF file.
+      The font, spacing and margins are in the same tab. To add your own font, select <strong>Import font</strong> and choose a TTF or OTF
+      file.
     </p>
     <p>
-      What you change stays with this book, until you <a href="/docs/controls/#one-title">change it for every book</a>. On Linux,
-      <kbd>Ctrl</kbd> with the wheel changes the text size too.
+      Your changes apply only to this book, unless you <a href="/docs/controls/#one-title">make them for every book</a>. On Linux, you can also
+      change the text size with <kbd>Ctrl</kbd> and the mouse wheel.
     </p>
 
-    <Topic id="book-look" title="Keep or drop the book's own look">
+    <Topic id="book-look" title="Keep or remove the book's own look">
       <p>
-        <strong>Book</strong> leaves a setting to the book itself, and most settings in the <strong>Text</strong> tab start there. Headings
-        keep the book's look whatever you pick, except for <strong>Text size</strong> and <strong>Margins</strong>.
+        By default, most settings in the <strong>Text</strong> tab are set to <strong>Book</strong>, which means that the book decides how it
+        looks. Headings keep the book's own look whatever you choose. Only <strong>Text size</strong> and <strong>Margins</strong> change them.
       </p>
       <p>
-        To drop the book's own colours, boxes and borders, turn off <strong>Publisher styles</strong> in the <strong>Appearance</strong> tab.
+        To remove the book's own colors, boxes and borders, turn off <strong>Publisher styles</strong> in the <strong>Appearance</strong> tab.
       </p>
     </Topic>
 
-    <Topic id="hyphenation" title="Stop words breaking at the end of a line">
-      <p>Turn off <strong>Hyphenation</strong>. It breaks long words with a hyphen, where the book's language allows it.</p>
+    <Topic id="hyphenation" title="Stop words from being split at the end of a line">
+      <p>
+        Turn off <strong>Hyphenation</strong>. When it's on, long words are split with a hyphen if the book's language allows it.
+      </p>
     </Topic>
 
     <Topic id="japanese" title="Vertical text and furigana">
       <p>
-        Set <strong>Writing</strong> to <strong>Vertical</strong> for columns that run top to bottom, starting on the right, as Japanese
-        novels are printed.
+        To read in columns that run from top to bottom and start on the right, as in printed Japanese novels, set <strong>Writing</strong> to
+        <strong>Vertical</strong>.
       </p>
       <p>To hide furigana and other small text that shows how words are read, turn off <strong>Show readings</strong>.</p>
     </Topic>
@@ -48,21 +50,22 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task
     id="appearance"
-    title="Read in dark mode or other colours"
+    title="Read in dark mode or other colors"
     shot={{ image: plannedCapture("book-appearance.png"), alt: "The Appearance tab with the themes", caption: "Appearance" }}
   >
     <p>
-      Tap the middle of the page, then <strong>Settings</strong>, and pick a <strong>Theme</strong> in the <strong>Appearance</strong> tab.
+      Tap the middle of the page, select <strong>Settings</strong>, and choose a <strong>Theme</strong> in the <strong>Appearance</strong> tab.
     </p>
     <p>
-      <strong>App theme</strong> follows the app, light or dark. <strong>Dusk</strong> and <strong>Black</strong> are always dark, and
-      <strong>Ink</strong> is for e-ink screens.
+      With <strong>App theme</strong>, the book is light or dark to match the rest of the app. <strong>Dusk</strong> and <strong>Black</strong>
+      are always dark, and <strong>Ink</strong> is for e-ink screens.
     </p>
 
     <Fragment slot="topics">
-    <Topic id="own-colours" title="Use your own colours">
+    <Topic id="own-colours" title="Use your own colors">
       <p>
-        <strong>New colours…</strong> saves a background and a text colour. To change or delete them later, press and hold them in the row.
+        Select <strong>New colours…</strong> to save a background color and a text color as a theme. To change or delete it later, press and
+        hold it in the list of themes.
       </p>
     </Topic>
     </Fragment>
@@ -70,10 +73,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="reading-mode" title="Scroll or turn pages">
     <p>
-      A book scrolls at first, unless its source suggests turning pages. To choose for yourself, show the menus with a tap in the middle and
-      select <strong>Reading mode</strong>. The <strong>Paged</strong> modes turn pages.
+      By default, you scroll through a book, unless its source suggests turning pages. To change this, tap the middle of the page and select
+      <strong>Reading mode</strong>. In the <strong>Paged</strong> modes, you turn pages.
     </p>
-    <p>To change how pages turn, or to see one page instead of two, see <a href="/docs/controls/#turning-pages">Turn pages</a>.</p>
+    <p>To change how pages turn, or to see one page at a time instead of two, see <a href="/docs/controls/#turning-pages">Turn pages</a>.</p>
     <WideShots
       shots={[
         {
@@ -87,20 +90,24 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
     <Topic id="go-to" title="Go to a chapter, page or percentage">
       <p>
-        Drag the slider in the bottom bar, or tap the position beside it to type a page or a percentage. <strong>Table of contents</strong>
-        lists the chapters and the book's own contents inside them.
+        Drag the slider in the bottom bar, or tap the position next to it and type a page or a percentage. To go to a chapter, open
+        <strong>Table of contents</strong>. It shows all chapters and, inside them, the sections from the book's own table of contents.
       </p>
     </Topic>
   </Task>
 
   <Task id="search" title="Search the book">
     <ol>
-      <li>Tap the search button at the top and type. The arrows go through the matches in the open chapter.</li>
-      <li>To look through the rest of the book, select <strong>Search all chapters</strong>. It covers the chapters you have downloaded.</li>
+      <li>Tap the search button at the top and type what you're looking for. Use the arrows to move between matches in the open chapter.</li>
+      <li>To search the rest of the book, select <strong>Search all chapters</strong>. This covers the chapters you've downloaded.</li>
     </ol>
-    <p>Capital letters and accents don't matter. In a book of one chapter, <strong>Show all matches</strong> lists every match instead.</p>
     <p>
-      Closing the search leaves you at the match. <strong>Return to previous position</strong> takes you back to where you were reading.
+      Capital letters and accents don't make a difference. If the book has only one chapter, there's a <strong>Show all matches</strong>
+      button instead, which lists every match.
+    </p>
+    <p>
+      When you close the search, you stay at the match. To go back to where you were reading, select <strong>Return to previous
+      position</strong>.
     </p>
   </Task>
 
@@ -110,24 +117,24 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     shot={{ image: plannedCapture("book-selection.png"), alt: "Copy, Listen and Translate on a selected passage", caption: "A selection" }}
   >
     <p>
-      Press and hold to select text, then pick <strong>Copy</strong>, <strong>Listen</strong> or <strong>Translate</strong>. On Linux, drag
+      Press and hold to select text, then select <strong>Copy</strong>, <strong>Listen</strong> or <strong>Translate</strong>. On Linux, drag
       over the text and right-click it.
     </p>
-    <p>Katari reads the selected text aloud, not whole chapters.</p>
+    <p>Katari can read aloud only the text you've selected, not whole chapters.</p>
 
     <Fragment slot="topics">
     <Topic id="voice" title="Change the voice">
-      <p>Pick the voice, speed and pitch under <Path>Settings › Text to speech</Path>.</p>
+      <p>Choose the voice, speed and pitch under <Path>Settings › Text to speech</Path>.</p>
       <p>
-        <PlatformLabel platform="Linux" lead />If nothing is heard, install the <code>speech-dispatcher</code> package and a voice such as
-        <code>espeak-ng</code>.
+        <PlatformLabel platform="Linux" lead />If you don't hear anything, install the <code>speech-dispatcher</code> package and a voice such
+        as <code>espeak-ng</code>.
       </p>
     </Topic>
 
-    <Topic id="auto-translate" title="Translate as soon as you select">
+    <Topic id="auto-translate" title="Translate text as soon as you select it">
       <p>
-        Turn on <strong>Translate selected text automatically</strong> in the <strong>Translation</strong> tab of the reader's settings. It
-        needs a <a href="/docs/translation/#engine">translation engine</a>.
+        Turn on <strong>Translate selected text automatically</strong> in the <strong>Translation</strong> tab of the reader's settings. You
+        also need a <a href="/docs/translation/#engine">translation engine</a>.
       </p>
     </Topic>
     </Fragment>
@@ -136,18 +143,18 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   <Task id="hide-text" title="Hide text that keeps repeating">
     <p>Some sources put the same notice or watermark in every chapter. To remove it:</p>
     <ol>
-      <li>Select the text, then <strong>Hide text…</strong> in the menu that opens.</li>
-      <li>Choose <strong>Hide</strong>, or <strong>Replace with</strong> and type the replacement.</li>
-      <li>Under <strong>Applies to</strong>, pick <strong>This series</strong> or <strong>This source</strong>, and confirm.</li>
+      <li>Select the text, then select <strong>Hide text…</strong> in the menu that opens.</li>
+      <li>Choose <strong>Hide</strong>. To put other text in its place, choose <strong>Replace with</strong> and type it.</li>
+      <li>Under <strong>Applies to</strong>, choose <strong>This series</strong> or <strong>This source</strong>, and confirm.</li>
     </ol>
-    <p>The chapter changes at once, and the message that follows has <strong>Undo</strong>.</p>
+    <p>The chapter changes right away. If you don't like the result, select <strong>Undo</strong> in the message that appears.</p>
 
     <Topic id="text-rules" title="Change or remove a rule">
       <p>
-        Every text you hide or replace becomes a rule under <Path>Settings › Readers › Book reader › Text rules</Path>. Turn it off, edit it,
-        or add one there that matches a <strong>Regular expression</strong>.
+        Each text you hide or replace is saved as a rule under <Path>Settings › Readers › Book reader › Text rules</Path>. There you can turn a
+        rule off, edit it, or add one that matches a <strong>Regular expression</strong>.
       </p>
-      <p>Rules belong to the profile, as do the fonts you import and the colours you save, so every book in it can use them.</p>
+      <p>Rules, imported fonts and saved colors belong to the profile, so you can use them in all of its books.</p>
     </Topic>
   </Task>
 </GuidePage>

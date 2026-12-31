@@ -30,33 +30,33 @@ volumes:
 <GuidePage manual="docs" slug="sync-server">
   <Task id="requirements" title="What you need">
     <ul>
-      <li>An x86_64 or arm64 machine with Docker that stays on, such as a home server, a NAS or a small VPS.</li>
+      <li>An x86_64 or arm64 machine that's always on and has Docker, such as a home server, a NAS or a small VPS.</li>
       <li>
-        Disk space, mostly for backups, and for your own files if your devices <a href="/docs/syncing-your-files/">sync them</a>, which can
-        be many gigabytes. Libraries and history take little.
+        Disk space. Libraries and history don't take up much, but backups need more. If you also
+        <a href="/docs/syncing-your-files/">sync your own files</a>, they can take up many gigabytes.
       </li>
       <li>
-        An <code>https://</code> address, if devices should sync away from home. Katari accepts <code>http://</code> only on your local
-        network.
+        An <code>https://</code> address, if you want your devices to sync away from home. Katari accepts <code>http://</code> only on your
+        local network.
       </li>
     </ul>
   </Task>
 
   <Task id="start" title="Start the server">
-    <p>With Docker, run:</p>
+    <p>If you use Docker, run:</p>
     <Snippet lang="shell" code={SYNC_SERVER_RUN} />
-    <p>Or with Docker Compose, save this file and run <code>docker compose up -d</code> beside it:</p>
+    <p>If you use Docker Compose, save this file and run <code>docker compose up -d</code> in the same folder:</p>
     <Snippet lang="yaml" file="compose.yaml" code={compose} />
     <p>
-      Then open <code>http://&lt;machine&gt;:8080</code> in a browser. The server keeps everything it holds in the
+      Then open <code>http://&lt;machine&gt;:8080</code> in a browser. All of the server's data is stored in the
       <code>katari-sync</code> volume.
     </p>
 
-    <Topic id="own-folder" title="Keep the data in a folder of your own">
-      <p>The server runs as user 1000 and stops if it can't write the folder, so give it the folder first:</p>
+    <Topic id="own-folder" title="Keep the data in your own folder">
+      <p>The server runs as user 1000 and stops if it can't write to the folder. Create the folder and give it to that user first:</p>
       <Snippet lang="shell" code="sudo mkdir -p /srv/katari-sync && sudo chown -R 1000:1000 /srv/katari-sync" />
       <p>
-        Then write <code>/srv/katari-sync:/data</code> instead of <code>katari-sync:/data</code>, here and in the other commands on this
+        Then use <code>/srv/katari-sync:/data</code> instead of <code>katari-sync:/data</code>, both here and in the other commands on this
         page.
       </p>
     </Topic>
@@ -65,34 +65,35 @@ volumes:
   <Task id="admin" title="Create the admin account">
     <ol>
       <li>
-        Read the setup code from the server's log. It is in the line <code>create the admin account with the setup code …</code>
+        Find the setup code in the server's log. It's in the line <code>create the admin account with the setup code …</code>
         <Snippet lang="shell" code="docker logs katari-sync" />
       </li>
-      <li>On the server's web page, enter the code under <strong lang="en">Set up this server</strong>, with a username and password.</li>
+      <li>On the server's web page, enter the code under <strong lang="en">Set up this server</strong> and choose a username and password.</li>
       <li>Select <strong lang="en">Create admin account</strong>.</li>
-      <li>Under <strong lang="en">Connect a device</strong>, get a code and <a href="/docs/sync/#link">add your first device</a> with it.</li>
+      <li>Under <strong lang="en">Connect a device</strong>, get a code and use it to <a href="/docs/sync/#link">add your first device</a>.</li>
     </ol>
-    <p>The admin account syncs like any other, and manages everyone else's. Until it exists, no device can sign in.</p>
+    <p>The admin account syncs like any other account and can also manage everyone else's. Until you create it, no device can sign in.</p>
   </Task>
 
-  <Task id="https" title="Reach it from outside your home">
+  <Task id="https" title="Reach the server from outside your home">
     <p>
-      Put a reverse proxy with a certificate in front of the server, which speaks plain HTTP itself. Caddy gets the certificate too:
+      The server itself uses plain HTTP, so you need to put a reverse proxy with a certificate in front of it. Caddy, for example, also gets
+      the certificate for you:
     </p>
     <Snippet lang="plaintext" file="Caddyfile" code={`sync.example.com {\n  reverse_proxy localhost:8080\n}`} />
     <p>
-      Then set <code>KATARI_SYNC_TRUSTED_PROXIES</code> to the number of proxies in front of the server, usually <code>1</code>, as one of
-      its <a href="#settings">settings</a>.
+      Then set <code>KATARI_SYNC_TRUSTED_PROXIES</code> to the number of proxies in front of the server, usually <code>1</code>. It's
+      one of the <a href="#settings">server settings</a>.
     </p>
     <Callout label="Only behind a proxy" tone="warning">
       <p>
-        Leave it at <code>0</code> when devices connect to the server directly. Otherwise anyone can fake the address they sign in from and
-        get past the limit on wrong passwords.
+        If devices connect to the server directly, leave this setting at <code>0</code>. Otherwise, anyone can fake the address they sign in
+        from and get around the limit on wrong passwords.
       </p>
     </Callout>
 
     <Topic id="nginx" title="With nginx">
-      <p>Put this in the <code>server</code> block that holds your certificate:</p>
+      <p>Add this to the <code>server</code> block that has your certificate:</p>
     <Snippet
       lang="nginx"
       file="nginx.conf"
@@ -108,18 +109,18 @@ volumes:
 }`}
     />
       <p>
-        If you change <code>KATARI_SYNC_MAX_BACKUP_BYTES</code>, set <code>client_max_body_size</code> to match. For both, <code>0</code>
-        means no limit.
+        If you change <code>KATARI_SYNC_MAX_BACKUP_BYTES</code>, set <code>client_max_body_size</code> to the same size. For both,
+        <code>0</code> means no limit.
       </p>
     </Topic>
 
     <Topic id="other-proxy" title="With another proxy">
       <p>Make sure the proxy:</p>
       <ul>
-        <li>passes the <code>Host</code> header on unchanged, because invites show that address</li>
+        <li>passes on the <code>Host</code> header unchanged, because invites show that address</li>
         <li>appends to <code>X-Forwarded-For</code> and sets <code>X-Forwarded-Proto</code></li>
-        <li>allows WebSocket upgrades. Without them, changes from other devices take minutes instead of seconds</li>
-        <li>accepts request bodies as large as <code>KATARI_SYNC_MAX_BACKUP_BYTES</code> allows, which is 512 MiB unless you change it</li>
+        <li>allows WebSocket upgrades, because without them changes from other devices take minutes to arrive instead of seconds</li>
+        <li>accepts request bodies as large as <code>KATARI_SYNC_MAX_BACKUP_BYTES</code> allows, which is 512 MiB by default</li>
       </ul>
     </Topic>
   </Task>
@@ -127,12 +128,13 @@ volumes:
   <Task id="accounts" title="Invite people">
     <ol>
       <li>On the web page, open <strong lang="en">Accounts</strong> and select <strong lang="en">Invite</strong>.</li>
-      <li>Note who it is for if you like, and select <strong lang="en">Make invite</strong>.</li>
-      <li>Send them the link from <strong lang="en">Copy link</strong>, or let them scan the QR code.</li>
+      <li>If you like, add a note about who it's for, then select <strong lang="en">Make invite</strong>.</li>
+      <li>Select <strong lang="en">Copy link</strong> and send the link to the person, or let them scan the QR code.</li>
     </ol>
     <p>
-      The link opens Katari, where they choose a username and password. <a href="/docs/sync/#invite">Join with an invite</a> shows their
-      side. An invite works once, for one day. To take one back, select <strong lang="en">Cancel</strong> beside it under <strong lang="en">Invites</strong>.
+      The link opens Katari, where they choose a username and password. To see what they need to do, read
+      <a href="/docs/sync/#invite">Join with an invite</a>. An invite works once and expires after one day. To cancel an invite, select
+      <strong lang="en">Cancel</strong> next to it under <strong lang="en">Invites</strong>.
     </p>
     <WideShots
       shots={[
@@ -146,9 +148,9 @@ volumes:
       ]}
     />
 
-    <Topic id="add-account" title="Make an account for someone">
+    <Topic id="add-account" title="Create an account for someone">
       <p>
-        Select <strong lang="en">Add account</strong>, choose a username and password, and pass them on. The next page also shows a code for their
+        Select <strong lang="en">Add account</strong>, choose a username and password, and give them to the person. The next page also shows a code for their
         first device, which works for two minutes. They can change the password later.
       </p>
     </Topic>
@@ -157,41 +159,43 @@ volumes:
       <p>Open the account under <strong lang="en">Accounts</strong>:</p>
       <Options>
         <Option name="Reset password">
-          Makes a code to pass on, which works once, for one day. They enter it
-          <a href="/docs/sync/#forgot-password">in Katari or on the web page</a> and choose a new password. The old one works until then.
+          Creates a code that you give to the person. It works once and expires after one day. They enter it
+          <a href="/docs/sync/#forgot-password">in Katari or on the web page</a> and choose a new password. Until then, the old password
+          still works.
         </Option>
         <Option name="Remove">Stops one of the account's devices, such as a lost phone, from syncing.</Option>
-        <Option name="Make admin">Lets the account manage the server's accounts.</Option>
-        <Option name="Disable">Stops its devices from syncing until you enable it again. Its data stays.</Option>
-        <Option name="Delete account">Deletes its synced data and files from the server. Its devices keep theirs.</Option>
+        <Option name="Make admin">Allows the account to manage all accounts on the server.</Option>
+        <Option name="Disable">Stops the account's devices from syncing until you enable it again. Its data is kept.</Option>
+        <Option name="Delete account">Deletes the account's synced data and files from the server. The data on its devices is kept.</Option>
       </Options>
     </Topic>
 
     <Topic id="storage-limit" title="Limit how much someone can store">
       <p>
-        Open the account under <strong lang="en">Accounts</strong>, enter a size in GB beside <strong lang="en">Limit storage</strong> and select
-        <strong lang="en">Save</strong>. Past the limit, the server refuses the account's files and backups, and its progress keeps syncing. Empty
-        the field to lift the limit. For your own account, ask another admin.
+        Open the account under <strong lang="en">Accounts</strong>, enter a size in GB next to <strong lang="en">Limit storage</strong> and select
+        <strong lang="en">Save</strong>. The server then refuses files and backups that go over the limit, but the account's
+        progress keeps syncing. To remove the limit, clear the field. If you want a limit for your own account, ask another admin to set it.
       </p>
       <p>
-        Even without a limit, the server refuses files once its disk has less than 100 MB left, so that everyone's progress keeps syncing.
+        Even without a limit, the server refuses files when its disk has less than 100 MB left. This way, everyone's progress can keep
+        syncing.
       </p>
     </Topic>
 
     <Topic id="my-account" title="What people can do themselves">
-      <p>Everyone can sign in to the web page. There they can:</p>
+      <p>Everyone who has an account can sign in to the web page. There, they can:</p>
       <ul>
         <li>
-          Under <strong lang="en">Local source</strong>, <a href="/docs/syncing-your-files/#on-the-web">add files of their own</a> for their devices,
-          and change those they have.
+          Under <strong lang="en">Local source</strong>, <a href="/docs/syncing-your-files/#on-the-web">add their own files</a> for their
+          devices and change the ones that are already there.
         </li>
         <li>
           Under <strong lang="en">My account</strong>, see their storage and activity, manage their backups, remove a device, and
           <a href="/docs/sync/#account">change their password or delete the account</a>.
         </li>
       </ul>
-      <p>The only admin has to make someone else an admin before deleting their own account.</p>
-      <p>An admin sees the same storage and activity on each account's page.</p>
+      <p>If you're the only admin, you have to make someone else an admin before you can delete your account.</p>
+      <p>Admins can see everyone's storage and activity too, on the page of each account.</p>
       <WideShots
         shots={[
           {
@@ -208,38 +212,40 @@ volumes:
 
   <Task id="import" title="Import files that are already on the machine">
     <p>
-      The server can copy your own files from a folder on its machine, so that they don't have to go through a browser. Only admins can
-      import, and the titles join their own account.
+      If your files are already on the machine that the server runs on, it can copy them from a folder there, so you don't have to add them
+      in a browser. Only admins can import files, and the titles are added to their own account.
     </p>
     <ol>
       <li>
-        Give each title a folder of its own, with its files sorted as in a <a href="/docs/local-source/#folder">folder on a device</a>.
+        Put each title in a folder of its own and organize its files as in a <a href="/docs/local-source/#folder">folder on a device</a>.
       </li>
       <li>
-        Mount the folder that holds them as <code>/import</code>. With Docker, start the container again with one option more:
+        Mount the folder that contains these folders as <code>/import</code>. If you use Docker, start the container again with one more
+        option:
         <Snippet
           lang="shell"
           code={`docker stop katari-sync && docker rm katari-sync
 ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:/import:ro")}`}
         />
-        With Docker Compose, add <code>- /srv/media:/import:ro</code> under <code>volumes</code> and run
+        If you use Docker Compose, add <code>- /srv/media:/import:ro</code> under <code>volumes</code> and run
         <code>docker compose up -d</code>.
       </li>
       <li>On the server's web page, open <strong lang="en">Local source</strong> and select <Path lang="en">Add titles › From the server's folder</Path>.</li>
       <li>
-        Tick the titles, turn on the devices that should have them in their library, and select <strong lang="en">Import</strong>. The server goes on
-        when you close the page.
+        Tick the titles you want, turn on the devices that should have them in their library, and select
+        <strong lang="en">Import</strong>. If you close the page, the import continues.
       </li>
     </ol>
     <p>
-      The files are copied and the folder stays as it is, so they take their space twice. To free it, delete them from the folder after
-      the import.
+      The files are copied and the originals stay in the folder, so they take up space twice. To free up that space, delete them from the
+      folder after the import.
     </p>
 
     <Topic id="import-again" title="Import new files later">
       <p>
-        The server doesn't watch the folder. When you have added files to it, open <strong lang="en">From the server's folder</strong> again. A title
-        it has already says how many files are new. Importing them keeps what you set on the title's page.
+        The server doesn't notice new files in the folder on its own. After you add some, open
+        <strong lang="en">From the server's folder</strong> again. If a title is already on the server, you see how many of its files are new.
+        Importing them doesn't change what you've set on the title's page.
       </p>
     </Topic>
 
@@ -251,79 +257,80 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
         <tbody>
           <tr>
             <td>The server can't read this folder</td>
-            <td>The server runs as user 1000. Let it read the files, such as with <code>sudo chmod -R o+rX /srv/media</code>.</td>
+            <td>The server runs as user 1000. Give it permission to read the files, for example with <code>sudo chmod -R o+rX /srv/media</code>.</td>
           </tr>
           <tr>
             <td>Nothing Katari can read</td>
-            <td>Check that the title's files are in this folder, and not each in one of its own beside it.</td>
+            <td>Check that the title's files are all in this folder, not each in a separate folder next to it.</td>
           </tr>
           <tr>
             <td>Its details.json can't be read</td>
-            <td>Correct the <a href="/docs/local-source/#details-file">details.json</a>, or delete it and fill in the title's page.</td>
+            <td>Correct the <a href="/docs/local-source/#details-file">details.json</a>, or delete it and fill in the details on the title's page.</td>
           </tr>
         </tbody>
       </table>
     </Topic>
 
-    <Topic id="import-type" title="A comic is taken for a book">
+    <Topic id="import-type" title="A comic is imported as a book">
       <p>
-        An EPUB can be either. Make a folder called <code>local</code>, as in Katari's own storage folder, and put the folders of your
-        comics in it. In the same way, <code>localbooks</code> holds only books and <code>localanime</code> only anime.
+        An EPUB can be a comic or a book. To have it imported as a comic, create a folder called <code>local</code>, as in Katari's own
+        storage folder, and put your comics' folders in it. In the same way, you can use <code>localbooks</code> for books and
+        <code>localanime</code> for anime.
       </p>
     </Topic>
   </Task>
 
   <Task id="update" title="Update the server">
-    <p>With Docker, get the new image and start the container again:</p>
+    <p>If you use Docker, download the new image and start the container again:</p>
     <Snippet
       lang="shell"
       code={`docker pull ${SYNC_SERVER_IMAGE}
 docker stop katari-sync && docker rm katari-sync
 ${SYNC_SERVER_RUN}`}
     />
-    <p>If you started it with other options, repeat those too. With Docker Compose:</p>
+    <p>If you started it with other options, add them here too. If you use Docker Compose, run:</p>
     <Snippet lang="shell" code="docker compose pull && docker compose up -d" />
     <p>
-      The web page's footer tells admins the running version and when a newer one is out. The
-      <a href={`${RELEASES}?q=sync-server&expanded=true`} {...leavesSite()}>server's releases</a> list what each changes.
+      In the footer of the web page, admins can see which version is running and whether a newer one is available. To find out what changed
+      in each version, see the <a href={`${RELEASES}?q=sync-server&expanded=true`} {...leavesSite()}>server's releases</a>.
     </p>
 
     <Topic id="needs-update" title="Katari says the server needs a server update">
       <p>
-        Someone's app is newer than the server supports. Update the server, and syncing goes on by itself. <strong lang="en">Accounts</strong> names
-        the devices it turned away in the last week.
+        This means someone has a newer version of Katari than the server supports. Update the server, and syncing resumes automatically.
+        Under <strong lang="en">Accounts</strong>, you can see which devices the server turned away in the last week.
       </p>
     </Topic>
 
     <Topic id="nightly" title="Run a nightly version">
       <p>
-        A nightly version has the server's latest changes ahead of their release. You need one if a nightly of the app asks for a newer
-        server than there is.
+        A nightly version has the latest changes to the server before they're released. You need one if a nightly version of the app asks for
+        a newer server than the latest release.
       </p>
       <ol>
         <li>
-          <a href="#backup">Back up the server</a>. A nightly may change the database so that the stable version can't open it any more.
+          <a href="#backup">Back up the server</a>. A nightly version may change the database so that the stable version can no longer open it.
         </li>
         <li>
-          Write <code>:nightly</code> instead of <code>:latest</code> in your <code>docker</code> commands or <code>compose.yaml</code>, and
-          update.
+          In your <code>docker</code> commands or <code>compose.yaml</code>, replace <code>:latest</code> with <code>:nightly</code>, then
+          update the server.
         </li>
       </ol>
       <p>
-        <code>:nightly</code> always is the newest version there is. Once that is a stable one, you can return to <code>:latest</code>. To
-        return earlier, <a href="#restore-in-place">restore your backup</a>.
+        <code>:nightly</code> always stands for the newest version, whether it's a nightly or a stable one. Once it's a stable version, you
+        can go back to <code>:latest</code>. If you want to go back before that, <a href="#restore-in-place">restore your backup</a>.
       </p>
     </Topic>
 
-    <Topic id="downgrade" title="Go back to the version before">
+    <Topic id="downgrade" title="Go back to the previous version">
       <p>
-        Some versions change the database so that older ones can't open it. Before that, the server saves a copy in
-        <code>/data/backups</code>, and keeps the last three.
+        Some versions change the database so that older ones can't open it. Before it makes such a change, the server saves a copy of the
+        database in <code>/data/backups</code>. It keeps the last three copies.
       </p>
       <ol>
         <li>
-          Stop the server and list the copies. Their names carry the version that wrote them, or <code>schema-</code> and a number for
-          versions before 1.2.0.
+          Stop the server and list the copies. Each copy's name includes the version that wrote it. Copies from versions before 1.2.0 have
+          <code>schema-</code> and a number instead.
           <Snippet
             lang="shell"
             code={`docker stop katari-sync && docker rm katari-sync
@@ -331,7 +338,8 @@ docker run --rm -v katari-sync:/data alpine ls /data/backups`}
           />
         </li>
         <li>
-          Remove what the newer version was still writing, then put the copy in place, with its name from the list:
+          Delete the files that the newer version was still writing to, then put the copy in place. In the second command, use the copy's
+          name from the list:
           <Snippet
             lang="shell"
             code={`docker run --rm -v katari-sync:/data alpine \\
@@ -341,16 +349,16 @@ docker run --rm --user 1000:1000 -v katari-sync:/data alpine \\
           />
         </li>
         <li>
-          <a href="#start">Start the server</a> with that version in place of <code>:latest</code>, such as
+          <a href="#start">Start the server</a> with the older version instead of <code>:latest</code>, for example
           <code>{SYNC_SERVER_IMAGE.replace(":latest", ":1.1.2")}</code>.
         </li>
       </ol>
-      <p>Devices send the server what they synced since the copy was made.</p>
+      <p>Your devices then send the server everything they've synced since the copy was made.</p>
     </Topic>
   </Task>
 
   <Task id="backup" title="Back up and restore the server">
-    <p>Stop the server while you copy its data, so the database is copied whole. This packs everything into one file in the current folder:</p>
+    <p>The server has to be stopped while you copy its data, or the copy of the database may be incomplete. These commands stop it, pack everything into one file in the current folder and start it again:</p>
     <Snippet
       lang="shell"
       code={`docker stop katari-sync
@@ -359,47 +367,49 @@ docker run --rm -v katari-sync:/data -v "$PWD":/backup alpine \\
 docker start katari-sync`}
     />
     <p>
-      Devices keep their own copies, so a lost server costs no one their library. A backup saves the accounts, the backups devices keep
-      there, and files that are on no device any more.
+      Every device has its own copy of the library, so nobody loses theirs if the server is lost. You need a backup for the rest: the accounts,
+      the backups that devices keep on the server, and files that are no longer on any device.
     </p>
 
     <Topic id="restore-server" title="Restore it on a new machine">
       <ol>
         <li>Copy <code>katari-sync.tar.gz</code> to the new machine and open a terminal in its folder.</li>
         <li>
-          Before you start the server there, unpack the file into the empty volume. Docker creates the volume:
+          Before you start the server there, unpack the file into an empty volume. Docker creates the volume for you:
           <Snippet
             lang="shell"
             code={`docker run --rm -v katari-sync:/data -v "$PWD":/backup alpine \\
   tar -xzf /backup/katari-sync.tar.gz -C /data`}
           />
         </li>
-        <li><a href="#start">Start the server</a>. It has its accounts again, so it asks for no setup code.</li>
+        <li><a href="#start">Start the server</a>. The accounts are already there, so it doesn't ask for a setup code.</li>
       </ol>
       <p>
-        Devices stay signed in and send the server what they synced after the backup. A device you linked after it has to sign in again.
+        Your devices stay signed in and send the server everything they've synced after the backup was made. If you linked a device after
+        that, it has to sign in again.
       </p>
     </Topic>
 
     <Topic id="restore-in-place" title="Restore it on the same machine">
       <Callout label="Deletes the server's data" tone="warning">
-        <p>These commands delete what the server holds now. Check that you have the backup file first.</p>
+        <p>These commands delete everything that's on the server now. Make sure you have the backup file first.</p>
       </Callout>
-      <p>Remove the container and its volume, then restore as on a new machine:</p>
+      <p>Remove the container and its volume, then restore the backup as you would on a new machine:</p>
       <Snippet
         lang="shell"
         code={`docker stop katari-sync && docker rm katari-sync
 docker volume rm katari-sync`}
       />
-      <p>If the data is in a folder of your own, empty the folder instead of removing a volume.</p>
+      <p>If you keep the data in your own folder, empty the folder instead of removing the volume.</p>
     </Topic>
 
     <Topic id="old-volume" title="The backup is empty">
       <p>
-        A <code>compose.yaml</code> without <code>name: katari-sync</code> under <code>volumes</code> keeps its data in a volume named after
-        the project, such as <code>myserver_katari-sync</code>. Find its name with <code>docker volume ls</code>.
+        This happens if your <code>compose.yaml</code> doesn't have <code>name: katari-sync</code> under <code>volumes</code>. The data is
+        then in a volume named after the project, such as <code>myserver_katari-sync</code>. To find its name, run
+        <code>docker volume ls</code>.
       </p>
-      <p>To move the data, add both names from <a href="#start">Start the server</a> to the file, then run:</p>
+      <p>To move the data, add the <code>container_name</code> and <code>name</code> lines from <a href="#start">Start the server</a> to the file, then run:</p>
       <Snippet
         lang="shell"
         code={`docker compose down
@@ -408,25 +418,25 @@ docker run --rm -v myserver_katari-sync:/from -v katari-sync:/to \\
   alpine cp -a /from/. /to/
 docker compose up -d`}
       />
-      <p>Once the server runs with your accounts, <code>docker volume rm myserver_katari-sync</code> removes the old volume.</p>
+      <p>Once the server is running with your accounts, you can remove the old volume with <code>docker volume rm myserver_katari-sync</code>.</p>
     </Topic>
   </Task>
 
   <Task id="move" title="Move the server to another machine or address">
     <ol>
-      <li><a href="#backup">Back it up</a>, but leave out <code>docker start</code>, so no device syncs with the old server any more.</li>
-      <li><a href="#restore-server">Restore it on the new machine</a>.</li>
+      <li><a href="#backup">Back up the server</a>, but leave out <code>docker start</code>, so that devices can no longer sync with the old one.</li>
+      <li><a href="#restore-server">Restore the backup on the new machine</a>.</li>
       <li>
-        If its address changed, enter the new one on each device under <Path>Settings › Sync › Server address</Path>. Devices stay signed
-        in.
+        If the server's address has changed, enter the new one on each device under <Path>Settings › Sync › Server address</Path>. The
+        devices stay signed in.
       </li>
     </ol>
 
-    <Topic id="reset" title="Start again from empty">
+    <Topic id="reset" title="Start over with an empty server">
       <p>
-        With an empty <code>/data</code>, set up the admin account and everyone's accounts again. Devices show
-        <strong>Your sync server was reset</strong> and keep their libraries. <strong>Sign in again</strong> on each one, or a new
-        invite entered there, fills the server in.
+        If you start the server with an empty <code>/data</code>, you have to create the admin account and everyone's accounts again. Devices
+        keep their libraries and show <strong>Your sync server was reset</strong>. When you select <strong>Sign in again</strong> on a
+        device or enter a new invite there, it sends its data to the server.
       </p>
     </Topic>
   </Task>
@@ -435,44 +445,45 @@ docker compose up -d`}
     <p>Reset the password from inside the container. The command prints a new one:</p>
     <Snippet lang="shell" code="docker exec katari-sync katari-sync-server reset-password <username>" />
     <p>
-      It also enables the account if it was disabled, and ends its web sign-ins. Its devices keep syncing. If you forgot the username too,
-      enter any, and the command lists the admin accounts.
+      The command also enables the account if it was disabled, and signs it out of the web page in every browser. Its devices keep syncing.
+      If you've forgotten the username too, enter any name, and the command lists the admin accounts.
     </p>
   </Task>
 
-  <Task id="health" title="Check that the server runs">
+  <Task id="health" title="Check that the server is running">
     <p>
-      Open <code>/health</code> at the server's address, such as <code>https://sync.example.com/health</code>. It answers <code>ok</code>
-      once the server can read its database. An uptime monitor such as Uptime Kuma can watch it, and <code>docker ps</code> shows the same
-      check.
+      Open <code>/health</code> at the server's address, such as <code>https://sync.example.com/health</code>. If the server is
+      running and can read its database, you see <code>ok</code>. You can have an uptime monitor such as Uptime Kuma check this address.
+      <code>docker ps</code> also shows the result of this check.
     </p>
     <p>
-      <code>docker logs katari-sync</code> says why the server stopped or turned a device away, and when accounts and devices were added or
-      removed.
+      To find out why the server stopped or turned a device away, run <code>docker logs katari-sync</code>. The log also shows when accounts
+      and devices were added or removed.
     </p>
   </Task>
 
   <Task id="settings" title="Server settings">
     <p>
-      Set them as environment variables, such as <code>-e KATARI_SYNC_TRUSTED_PROXIES=1</code> in <code>docker run</code>, or under
-      <code>environment</code> in <code>compose.yaml</code>. They apply when the server starts.
+      You change the server's settings with environment variables. Set them in <code>docker run</code>, for example with
+      <code>-e KATARI_SYNC_TRUSTED_PROXIES=1</code>, or under <code>environment</code> in <code>compose.yaml</code>. They take effect when
+      the server starts.
     </p>
     <table class="terms">
       <thead>
         <tr><th>Variable</th> <th>Default</th> <th>What it sets</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>KATARI_SYNC_PORT</code></td> <td data-label="Default"><code>8080</code></td> <td data-label="What it sets">The port it listens on.</td></tr>
-        <tr><td><code>KATARI_SYNC_HOST</code></td> <td data-label="Default"><code>0.0.0.0</code></td> <td data-label="What it sets">The address it listens on.</td></tr>
-        <tr><td><code>KATARI_SYNC_DATA_DIR</code></td> <td data-label="Default"><code>/data</code></td> <td data-label="What it sets">Where it keeps its database and files.</td></tr>
+        <tr><td><code>KATARI_SYNC_PORT</code></td> <td data-label="Default"><code>8080</code></td> <td data-label="What it sets">The port the server listens on.</td></tr>
+        <tr><td><code>KATARI_SYNC_HOST</code></td> <td data-label="Default"><code>0.0.0.0</code></td> <td data-label="What it sets">The address the server listens on.</td></tr>
+        <tr><td><code>KATARI_SYNC_DATA_DIR</code></td> <td data-label="Default"><code>/data</code></td> <td data-label="What it sets">Where the server keeps its database and files.</td></tr>
         <tr>
           <td><code>KATARI_SYNC_TRUSTED_PROXIES</code></td> <td data-label="Default"><code>0</code></td>
-          <td data-label="What it sets">How many reverse proxies are in front of it, from 0 to 10.</td>
+          <td data-label="What it sets">How many reverse proxies are in front of the server, from 0 to 10.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">no limit</td>
           <td data-label="What it sets">
-            The largest single file a device can upload, such as an episode of its Local source, in bytes. <code>0</code> means no limit.
+            The largest single file a device can upload, such as an episode in its Local source, in bytes. <code>0</code> means no limit.
           </td>
         </tr>
         <tr>
@@ -481,7 +492,7 @@ docker compose up -d`}
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_REQUEST_BYTES</code></td> <td data-label="Default">32 MiB</td>
-          <td data-label="What it sets">The largest request it reads, in bytes, at least 1 MiB.</td>
+          <td data-label="What it sets">The largest request the server accepts, in bytes. It must be at least 1 MiB.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_PULL_PAGE_SIZE</code></td> <td data-label="Default"><code>2000</code></td>
@@ -489,11 +500,11 @@ docker compose up -d`}
         </tr>
         <tr>
           <td><code>KATARI_SYNC_IMPORT_DIR</code></td> <td data-label="Default"><code>/import</code></td>
-          <td data-label="What it sets">The folder admins <a href="#import">import files</a> from.</td>
+          <td data-label="What it sets">The folder that admins can <a href="#import">import files</a> from.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_CHECK_FOR_UPDATES</code></td> <td data-label="Default"><code>true</code></td>
-          <td data-label="What it sets">Whether it asks GitHub once a day for a newer version, to tell admins.</td>
+          <td data-label="What it sets">Whether the server checks GitHub for a newer version once a day, so that it can tell admins.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_LOOK_UP_TITLES</code></td> <td data-label="Default"><code>true</code></td>
@@ -504,8 +515,8 @@ docker compose up -d`}
       </tbody>
     </table>
     <p>
-      If the server stops at once, its log names the variable it can't use. It warns about a misspelled <code>KATARI_SYNC_</code> variable
-      and ignores it.
+      If the server stops right after you start it, one of the variables may have a value it can't use. The log tells you which one. If the
+      name of a <code>KATARI_SYNC_</code> variable is misspelled, the server ignores it and adds a warning to the log.
     </p>
   </Task>
 </GuidePage>

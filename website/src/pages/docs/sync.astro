@@ -13,24 +13,24 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 <GuidePage manual="docs" slug="sync">
   <Task id="what-syncs" title="What syncs and what stays on the device">
     <p>
-      Sync goes through a server that you or someone you know runs, and you need an account on it. To set one up, see
-      <a href="/docs/sync-server/">Running a sync server</a>.
+      Your devices sync through a server that you or someone you know runs, and you need an account on it. If you want to set one up
+      yourself, see <a href="/docs/sync-server/">Running a sync server</a>.
     </p>
-    <p>These are the same on every device, and each keeps a full copy that works offline:</p>
+    <p>The following is the same on all your devices. Each device has a full copy, so it also works offline:</p>
     <ul>
       <li>your library, categories and merged entries</li>
       <li>read marks, reading progress, history and statistics</li>
       <li>profiles and most settings</li>
-      <li>extension stores, and covers, fonts, subtitles and upscalers you added</li>
+      <li>extension stores, and covers, fonts, subtitles and upscalers you've added</li>
     </ul>
-    <p>These stay on each device:</p>
+    <p>The following stays on each device:</p>
     <ul>
       <li>downloads</li>
-      <li>your own files in the Local source, until you <a href="/docs/syncing-your-files/">sync them</a></li>
+      <li>your own files in the Local source, unless you <a href="/docs/syncing-your-files/">sync them</a></li>
       <li>sign-ins to sites, API keys and the app lock</li>
       <li>screen, storage and network settings</li>
     </ul>
-    <p>To leave something out on one device, see <a href="/docs/choosing-what-syncs/">Choosing what syncs</a>.</p>
+    <p>If there's something you don't want to sync on one of your devices, see <a href="/docs/choosing-what-syncs/">Choosing what syncs</a>.</p>
   </Task>
 
   <Task
@@ -40,9 +40,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   >
     <ol>
       <li>Open <Path>Settings › Sync</Path> and select <strong>Sign in with server address</strong>.</li>
-      <li>Enter the server's address, such as <code>https://sync.example.com</code>.</li>
-      <li>Sign in with the username and password you got from whoever runs the server.</li>
-      <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>. The first sync starts.</li>
+      <li>Enter the server's address, for example <code>https://sync.example.com</code>.</li>
+      <li>Sign in with the username and password you got from the person who runs the server.</li>
+      <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>. The first sync then starts.</li>
     </ol>
     <p>The first download waits for Wi-Fi, unless you <a href="/docs/mobile-data/">let it use mobile data</a>.</p>
 
@@ -50,20 +50,20 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <Topic id="invite" title="Join with an invite">
       <PlatformAnswers>
         <p slot="android">
-          Open the invite's link. If you got a QR code, scan it with the camera app, or with <strong>Scan a code</strong> under
-          <Path>Settings › Sync</Path>. Then choose a username and password.
+          Open the invite link on your device. If you got a QR code instead, scan it with the camera app or with
+          <strong>Scan a code</strong> under <Path>Settings › Sync</Path>. Then choose a username and password.
         </p>
         <p slot="linux">
-          Select <strong>Enter a code</strong> under <Path>Settings › Sync</Path> and type the server address and the invite code, which the
-          invite's link shows. Then choose a username and password.
+          Open the invite link to see the server address and the invite code. In Katari, open <Path>Settings › Sync</Path>, select
+          <strong>Enter a code</strong> and type them in. Then choose a username and password.
         </p>
       </PlatformAnswers>
     </Topic>
 
     <Topic id="plain-http" title="The address starts with http://">
       <p>
-        That works only on your local network, and the address field says <strong>Not encrypted.</strong> Anywhere else you need the
-        server's <code>https://</code> address.
+        An address like this works only on your local network, and Katari notes that it's <strong>Not encrypted.</strong> To sync from
+        anywhere else, you need the server's <code>https://</code> address.
       </p>
     </Topic>
     </Fragment>
@@ -75,24 +75,25 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     shot={{ image: plannedCapture("sync-link-code.png"), alt: "Link a device showing a code to scan", caption: "Link a device" }}
   >
     <ol>
-      <li>On a device that already syncs, open <Path>Settings › Sync › Link a device</Path>. It shows a code that works for two minutes.</li>
-      <li>On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. On Linux, select <strong>Enter a code</strong> and type the server address and code.</li>
+      <li>On a device that already syncs, open <Path>Settings › Sync › Link a device</Path>. It shows a code, which works for two minutes.</li>
+      <li>On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. On Linux, select <strong>Enter a code</strong>, then type the server address and the code.</li>
       <li>Select <strong>Join</strong>.</li>
       <li>Under <strong>Use this server for</strong>, choose <strong>Sync and back up</strong>.</li>
     </ol>
-    <p>If scanning doesn't work, select <strong>Enter the code instead</strong>. Signing in with your username and password works too.</p>
+    <p>If you can't scan the code, select <strong>Enter the code instead</strong>. You can also sign in with your username and password.</p>
 
     <Fragment slot="topics">
-    <Topic id="link-from-web" title="No other device at hand">
+    <Topic id="link-from-web" title="You don't have another device at hand">
       <p>
-        If your only device broke, sign in to the server's web page. Under <strong lang="en">Connect a device</strong>, select
-        <strong lang="en">Show a code</strong>, and use that code on the new device.
+        If the only device you had no longer works, sign in to the server's web page. Under
+        <strong lang="en">Connect a device</strong>, select <strong lang="en">Show a code</strong>, then use that code on the new device.
       </p>
     </Topic>
 
-    <Topic id="link-in-setup" title="On a new install">
+    <Topic id="link-in-setup" title="Link a device while setting up Katari">
       <p>
-        In setup, pick <strong>I use Katari on another device</strong>. It asks for the code after storage and permissions.
+        When you set up Katari for the first time, choose <strong>I use Katari on another device</strong>. You're asked for the code
+        after the steps for storage and permissions.
       </p>
     </Topic>
     </Fragment>
@@ -100,21 +101,23 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="first-sync" title="When the new device already has a library">
     <p>
-      Katari merges the two libraries, with their read marks, history and progress. Where they differ, the account wins, so a title
-      you removed from the account is removed here too. Inside a chapter, the place you read last is kept.
+      Katari merges the library on the device with the one in your account, including read marks, history and progress. If the two
+      differ, the account's version is used. For example, a title you removed from the account is removed from this device too. Within a
+      chapter, Katari keeps the place where you read last.
     </p>
     <p>
-      <strong>Before the first sync</strong> lists the profiles on this device. The default profile joins the account's by itself. For any
-      other, choose:
+      The <strong>Before the first sync</strong> page lists the profiles on this device. The default profile is combined with the
+      account's default profile automatically. For each of the others, choose one of these:
     </p>
     <Options>
-      <Option name="Same as">Joins it to the account's profile of the same name.</Option>
-      <Option name="Add as new">Adds it to the account beside the others.</Option>
-      <Option name="Only on this device">Keeps it here without syncing.</Option>
+      <Option name="Same as">Combines it with the profile of the same name in your account.</Option>
+      <Option name="Add as new">Adds it to your account as a separate profile.</Option>
+      <Option name="Only on this device">Keeps it on this device and doesn't sync it.</Option>
     </Options>
     <p>
-      A profile that joins takes the account's settings. To keep the ones here, change <strong>Account's settings</strong> to
-      <strong>This device's settings</strong>. Screen, storage and network settings are never replaced.
+      A combined profile gets the account's settings. To keep the settings from this device instead, change
+      <strong>Account's settings</strong> to <strong>This device's settings</strong>. Screen, storage and network settings are never
+      replaced.
     </p>
   </Task>
 
@@ -128,97 +131,105 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     }}
   >
     <p>
-      Open the title and carry on. Katari checks your other devices first, so it opens where you stopped.
+      Open the title on the other device. Katari checks for newer progress from your other devices first, so you can continue where you
+      stopped.
     </p>
     <p>
-      If another device turns out to be further while you read or watch, a message such as <strong>Desktop is further</strong> names the
-      chapter and page. Select <strong>Go there</strong> to jump, or dismiss it to stay.
+      Sometimes newer progress arrives when you're already reading or watching. You then see a message such as
+      <strong>Desktop is further</strong>, with the chapter and page. Select <strong>Go there</strong> to jump to that place, or dismiss
+      the message to stay where you are.
     </p>
     <p>
-      History names the device you last read a title on when it wasn't this one.
-      <a href="/docs/sync-problems/#progress">Whose progress wins</a> explains what happens when two devices were offline.
+      If you last read a title on a different device, History shows which one. If you've read on two devices while they were offline, see
+      <a href="/docs/sync-problems/#progress">which progress is kept</a>.
     </p>
   </Task>
 
   <Task id="offline" title="Read offline or pause syncing">
     <p>
-      You don't have to do anything to read offline. Changes are saved on the device and sync once it reaches the server again.
+      You don't have to do anything about sync when you're offline. Your changes are saved on the device and sync as soon as it can reach
+      the server again.
     </p>
     <p>
-      To stop syncing for a while, turn on <strong>Pause syncing</strong> under <Path>Settings › Sync</Path>. Changes made here and on
-      your other devices then wait until you turn it off.
+      To stop syncing for a while, turn on <strong>Pause syncing</strong> under <Path>Settings › Sync</Path>. While it's
+      on, this device doesn't send its changes or receive those from your other devices. They sync when you turn it off again.
     </p>
   </Task>
 
   <Task id="download-elsewhere" title="Download on another device">
     <ol>
-      <li>Press and hold a chapter's download button, or right-click it on Linux.</li>
-      <li>Select <strong>Download on another device…</strong> and pick the device.</li>
+      <li>Press and hold a chapter's download button. On Linux, right-click it.</li>
+      <li>Select <strong>Download on another device…</strong> and choose the device.</li>
     </ol>
     <p>
-      With only one other device, the menu names it, such as <strong>Download on Desktop</strong>. For several chapters, select them and
-      open <strong>More</strong>, or use <strong>On another device…</strong> in the title's <strong>Download</strong> menu.
+      If you have only one other device, the menu shows its name, as in <strong>Download on Desktop</strong>. To download several
+      chapters, select them and open <strong>More</strong>, or use <strong>On another device…</strong> in the title's
+      <strong>Download</strong> menu.
     </p>
 
     <Topic id="download-elsewhere-fails" title="The other device doesn't download it">
       <ul>
-        <li>It was offline. The request waits for 7 days.</li>
-        <li>It doesn't have the source's extension, or the source no longer lists the chapter. A notification there says which.</li>
-        <li>It shows <strong>Needs a newer Katari</strong>. Update Katari on that device.</li>
+        <li>The device may be offline. The request waits up to 7 days for it to connect.</li>
+        <li>
+          The source's extension may not be installed on the device, or the source may no longer have the chapter. A notification on that
+          device tells you which.
+        </li>
+        <li>If the device is marked <strong>Needs a newer Katari</strong>, update Katari on it.</li>
       </ul>
     </Topic>
   </Task>
 
   <Task
     id="server-use"
-    title="Only back up, without syncing"
+    title="Use the server only for backups"
     shot={{ image: plannedCapture("sync-server-use.png"), alt: "Use this server for, with Sync and back up or Only back up", caption: "Use this server for" }}
   >
     <p>
-      When a device joins the account, choose <strong>Only back up</strong> under <strong>Use this server for</strong>. The server then
-      keeps this device's <a href="/docs/backups-and-storage/#automatic">automatic backups</a>, and nothing else is sent or downloaded.
-      Your other devices list it as <strong>Backups only</strong>.
+      When you connect a device to your account, choose <strong>Only back up</strong> under <strong>Use this server for</strong>. The
+      server then stores this device's <a href="/docs/backups-and-storage/#automatic">automatic backups</a>, and nothing else is sent or
+      downloaded. On your other devices, it's listed as <strong>Backups only</strong>.
     </p>
 
-    <Topic id="stop-syncing" title="Change it later">
+    <Topic id="stop-syncing" title="Turn syncing or backups on or off later">
       <p>
         On the Sync page, use the <strong>Sync</strong> and <strong>Backups</strong> switches under <strong>Use this server for</strong>.
-        With <strong>Sync</strong> off, the device keeps its library and settings. Turning it on again starts with a first sync, so for a
-        short break, <a href="#offline">pause syncing</a> instead.
+        If you turn off <strong>Sync</strong>, the device keeps its library and settings. When you turn it on again, the device goes
+        through a first sync, so for a short break it's better to <a href="#offline">pause syncing</a>.
       </p>
     </Topic>
   </Task>
 
   <Task id="restore" title="Restore a backup while syncing">
     <p>
-      Start <a href="/docs/backups-and-storage/#restore">the restore</a> as usual. On a device that syncs, Katari also asks
+      Start <a href="/docs/backups-and-storage/#restore">the restore</a> as usual. If the device syncs, you also choose
       <strong>How far the restore reaches</strong>:
     </p>
     <Options>
       <Option name="Restore on this device">
-        Fills in what is missing or older, here and on your other devices. What you changed after the backup stays as it is.
+        Adds what's missing and replaces what's older, on this device and on your other ones. Anything you changed after the backup was
+        made stays as it is.
       </Option>
       <Option name="Roll back the whole account">
-        Returns every device to the backup. Profiles it doesn't have, downloads and reading statistics stay.
+        Returns all your devices to what's in the backup. Profiles that aren't in the backup, downloads and reading statistics are kept.
       </Option>
     </Options>
     <Callout label="Rolling back loses changes" tone="warning">
       <p>
-        Libraries, progress, history and settings changed on any device after the backup are lost.
+        All changes to libraries, progress, history and settings that were made after the backup are lost, on every device.
       </p>
     </Callout>
 
-    <Topic id="bring-back" title="Get back something you removed">
+    <Topic id="bring-back" title="Restore something you removed">
       <p>
-        With <strong>Restore on this device</strong>, titles and profiles you removed after the backup stay removed, and Katari says how many
-        it left out. To have them back on every device, tick <strong>Bring back what was removed since</strong> before you start.
+        <strong>Restore on this device</strong> leaves out titles and profiles you removed after the backup was made, and Katari tells you
+        how many. To get them back on all your devices, select <strong>Bring back what was removed since</strong> before you start.
       </p>
     </Topic>
 
-    <Topic id="rollback-reach" title="A rollback left something as it was">
+    <Topic id="rollback-reach" title="A rollback didn't change everything">
       <p>
-        What the device you started it on <a href="/docs/choosing-what-syncs/">doesn't sync</a> stays as it is on the others. Katari names it
-        before you confirm.
+        If the device where you start the rollback <a href="/docs/choosing-what-syncs/">doesn't sync</a> something, that stays as it is on
+        your other devices. Katari tells you what it is before you confirm.
       </p>
     </Topic>
   </Task>
@@ -226,64 +237,70 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   <Task id="remove" title="Remove or disconnect a device">
     <p>
       To remove another device, such as a lost phone, find it under <strong>Devices</strong> on the Sync page and select
-      <strong>Remove</strong> in its <strong>⋮</strong> menu. It stops syncing but keeps what is on it, and has to be linked again to come back.
+      <strong>Remove</strong> in its <strong>⋮</strong> menu. The device stops syncing but keeps everything that's on it. To sync it again,
+      you have to link it again.
     </p>
 
-    <Topic id="remove-on-web" title="Sign out a lost phone from a browser">
+    <Topic id="remove-on-web" title="Remove a lost phone in a browser">
       <p>
-        With no other device at hand, sign in to the server's web page and remove it under <strong lang="en">My account</strong>.
+        If you don't have another device at hand, sign in to the server's web page and remove the phone under
+        <strong lang="en">My account</strong>.
       </p>
     </Topic>
 
     <Topic id="disconnect" title="Stop using sync on this device">
       <p>
-        Select <strong>Disconnect this device</strong> on the Sync page. Its library, history and settings stay, and so do your account,
-        your other devices and the backups on the server.
+        Select <strong>Disconnect this device</strong> on the Sync page. The library, history and settings stay on the device. Your
+        account, your other devices and the backups on the server aren't affected.
       </p>
       <p>
-        If changes made here haven't been sent yet, Katari warns you and says how to send them first.
+        If some changes from this device haven't been sent yet, Katari warns you and tells you how to send them first.
       </p>
     </Topic>
 
     <Topic id="rename" title="Rename this device">
       <p>
-        Under <strong>Devices</strong> on the Sync page, select <strong>Rename</strong> in its <strong>⋮</strong> menu. Your other devices show the new name, and its
-        <a href="/docs/backups-and-storage/#google-drive">Google Drive</a> backup folder takes it too.
+        Under <strong>Devices</strong> on the Sync page, select <strong>Rename</strong> in its <strong>⋮</strong> menu. The
+        new name appears on your other devices and is also given to this device's backup folder in
+        <a href="/docs/backups-and-storage/#google-drive">Google Drive</a>.
       </p>
     </Topic>
 
     <Topic id="server-moved" title="The server has a new address">
       <p>
-        Enter it under <Path>Settings › Sync › Server address</Path>. The device stays signed in when the same server answers there.
+        Enter the new address under <Path>Settings › Sync › Server address</Path>. If it leads to the same server, the device stays signed
+        in.
       </p>
     </Topic>
   </Task>
 
   <Task id="account" title="Change your password or delete your account">
     <ol>
-      <li>On the Sync page, select <strong>Your account on the web</strong>. The server's web page opens in the browser.</li>
+      <li>On the Sync page, select <strong>Your account on the web</strong>. The server's web page opens in your browser.</li>
       <li>Sign in and open <strong lang="en">My account</strong>.</li>
-      <li>Change your password, or delete your synced data or the whole account.</li>
+      <li>Change your password, or delete your synced data or your whole account.</li>
     </ol>
 
     <Topic id="forgot-password" title="Forgot your password">
       <p>
-        Ask whoever runs the server for a reset code. Under <Path>Settings › Sync</Path>, scan or type it like any other code, then choose a
-        new password. On the web page, it goes under <strong lang="en">Forgot your password?</strong>
+        Ask the person who runs the server for a reset code. Under <Path>Settings › Sync</Path>, scan or type the code as you would any
+        other, then choose a new password. This also works on the server's web page, under
+        <strong lang="en">Forgot your password?</strong>
       </p>
     </Topic>
 
     <Topic id="activity" title="See which device changed something">
       <p>
-        Under <strong lang="en">My account</strong>, open <strong lang="en">See activity</strong>. It lists what each device sent and received in the last 30
-        days, hour by hour, and when devices were linked or removed.
+        Under <strong lang="en">My account</strong>, open <strong lang="en">See activity</strong>. For the last
+        30 days, it shows what each device sent and received, hour by hour, and when devices were linked or removed.
       </p>
     </Topic>
 
-    <Topic id="web-backups" title="Get at your backups from a browser">
+    <Topic id="web-backups" title="Manage your backups in a browser">
       <p>
-        <strong lang="en">My account</strong> lists the backups your devices keep on the server, to download or delete.
-        <strong lang="en">Upload a backup</strong> adds a file that every device then offers under <strong>Restore backup</strong>.
+        <strong lang="en">My account</strong> lists the backups your devices keep on the server, and you can download or delete them there.
+        If you add a file with <strong lang="en">Upload a backup</strong>, it appears under <strong>Restore backup</strong> on all your
+        devices.
       </p>
     </Topic>
   </Task>

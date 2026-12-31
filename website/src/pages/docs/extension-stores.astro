@@ -11,47 +11,47 @@ import Topic from "../../guide/Topic.astro";
   <Task id="add" title="Add a store">
     <Callout label="Choose stores you trust" tone="warning">
       <p>
-        A malicious extension can read stored logins and run any code it likes, so add only stores you trust. Katari has no affiliation with
-        any store or source.
+        A malicious extension can read your saved logins and run any code it wants, so only add stores you trust. Katari isn't affiliated
+        with any store or source.
       </p>
     </Callout>
     <ol>
       <li>
-        Open <Path>Browse › Extensions</Path>, then <Path>⋮ › Extension stores</Path>. With no store yet, the empty list has an
-        <strong>Extension stores</strong> button too.
+        Open <Path>Browse › Extensions</Path>, then <Path>⋮ › Extension stores</Path>. If you haven't added a store yet, there's also an
+        <strong>Extension stores</strong> button on the empty list.
       </li>
       <li>Select <strong>Add</strong>.</li>
       <li>Paste the store's address into <strong>Store index URL</strong> and select <strong>Add</strong>.</li>
     </ol>
     <p>
-      Stores made for other apps, often called repositories or repos, are added the same way.
-      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads.
+      You can add stores made for other apps, often called repositories or repos, in the same way. To find out which of their extensions
+      work in Katari, see <a href="/docs/extension-compatibility/">Extension compatibility</a>.
     </p>
   </Task>
 
   <Task id="install" title="Install and update extensions" shot={{ image: extensions, alt: "An installed extension that supplies comics, video and books", caption: "Extensions" }}>
-    <p>To install an extension, open <Path>Browse › Extensions</Path> and select the download button beside it.</p>
+    <p>To install an extension, find it in <Path>Browse › Extensions</Path> and select the download button next to it.</p>
     <p>
-      Katari installs newer versions by itself where it can. An extension that needs you moves under <strong>Updates pending</strong>.
-      Select <strong>Update</strong> beside it, or <strong>Update all</strong>.
+      Katari updates extensions automatically when it can. The ones you need to update yourself are listed under
+      <strong>Updates pending</strong>. Select <strong>Update</strong> next to an extension, or <strong>Update all</strong>.
     </p>
     <p>
-      An extension can supply more than one kind of title. To see only the kinds you want, select the filter button and pick them under
-      <strong>Content types</strong>.
+      An extension can supply more than one kind of title. To list only extensions for the kinds you want, select the filter button and
+      choose them under <strong>Content types</strong>.
     </p>
     <Fragment slot="topics">
       <Topic id="needed" title="Install what your library needs">
         <p>
-          After a restore, or on a newly synced device, titles in your library can come from extensions that aren't installed. The Library
-          and the Extensions tab say how many titles need one.
+          After you restore a backup or start syncing on a new device, some titles in your library may need extensions that aren't installed
+          yet. The Library and Extensions tabs show how many titles are affected.
         </p>
-        <p>Select <strong>Review</strong> there. The list has up to three groups:</p>
+        <p>Select <strong>Review</strong> there. You'll see up to three groups:</p>
         <ul>
-          <li><strong>Ready to install</strong>: tick the ones you want, then select <strong>Install</strong>.</li>
-          <li><strong>Installed, not trusted here</strong>: select <strong>Trust</strong> beside the ones you trust.</li>
+          <li><strong>Ready to install</strong>: tick the extensions you want, then select <strong>Install</strong>.</li>
+          <li><strong>Installed, not trusted here</strong>: select <strong>Trust</strong> next to the extensions you trust.</li>
           <li>
-            <strong>Can't install here</strong>: each says why. If no store you added lists it, select it to open your stores and add one
-            that does.
+            <strong>Can't install here</strong>: the reason is shown for each extension. If none of your stores has it, select the extension
+            to open your stores, then add a store that does.
           </li>
         </ul>
       </Topic>
@@ -60,24 +60,24 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="trust" title="Trust an extension">
     <p>
-      Extensions from a store you added are trusted already. One you installed some other way shows as
-      <strong>Untrusted</strong> and doesn't run until you trust it: select the shield beside it, then <strong>Trust</strong>.
+      Extensions from the stores you've added are already trusted. An extension you installed some other way is marked
+      <strong>Untrusted</strong> and doesn't run until you trust it. To do that, select the shield next to it, then <strong>Trust</strong>.
     </p>
-    <p>That trust covers one version only, so Katari asks again after each update of such an extension.</p>
-    <Topic id="revoke" title="Take trust back">
+    <p>Your trust applies to that version only, so you're asked again each time the extension is updated.</p>
+    <Topic id="revoke" title="Stop trusting extensions">
       <p>
-        Choose <Path>Settings › Advanced › Revoke trusted extensions</Path>. It takes trust back from every extension you trusted by hand,
-        and from those whose store you deleted.
+        Select <Path>Settings › Advanced › Revoke trusted extensions</Path>. Katari then stops trusting every extension you trusted
+        yourself, as well as extensions from stores you've deleted.
       </p>
     </Topic>
   </Task>
 
   <Task id="remove" title="Remove a store">
     <ol>
-      <li>Open <Path>Browse › Extensions › ⋮ › Extension stores</Path> and select the delete button beside the store.</li>
-      <li>To remove the extensions you installed from it as well, tick <strong>Uninstall them too</strong>.</li>
+      <li>Open <Path>Browse › Extensions › ⋮ › Extension stores</Path> and select the delete button next to the store.</li>
+      <li>If you also want to remove the extensions you installed from it, tick <strong>Uninstall them too</strong>.</li>
       <li>Confirm.</li>
     </ol>
-    <p>Extensions you keep go on working, but they show as <strong>No updates</strong> and get none.</p>
+    <p>If you keep the extensions, they still work but don't get updates. They're marked <strong>No updates</strong>.</p>
   </Task>
 </GuidePage>

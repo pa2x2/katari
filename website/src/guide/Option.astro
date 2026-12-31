@@ -20,7 +20,7 @@ const { name, tab, first, platform } = Astro.props;
     {name}{platform && <PlatformLabel platform={platform} />}
     {/* On a phone the facts follow the name on its line. The en space sets them off and stays behind when one wraps. */}
     {tab && <>{"\u2002"}<span class="fact">{tab} tab</span></>}
-    {first && <>{"\u2002"}<span class="fact">At first: {first}</span></>}
+    {first && <>{"\u2002"}<span class="fact">By default: {first}</span></>}
   </dt>
   {" "}
   <dd><slot /></dd>

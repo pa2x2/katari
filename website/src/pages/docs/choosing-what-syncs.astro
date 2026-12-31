@@ -10,110 +10,116 @@ import Topic from "../../guide/Topic.astro";
 ---
 
 <GuidePage manual="docs" slug="choosing-what-syncs">
-  <Task id="kinds" title="Leave out a kind of data">
+  <Task id="kinds" title="Choose what this device syncs">
     <ol>
       <li>Open <Path>Settings › Sync › What syncs</Path>.</li>
-      <li>Turn off what this device should keep to itself.</li>
+      <li>Turn off anything you don't want to sync on this device.</li>
     </ol>
     <p>
-      Each kind of data has a switch, and so do the settings of each area. The choice is this device's alone.
+      There's a switch for each kind of data and for the settings of each part of the app. Your choices apply only to this device.
       <strong>Library and reading progress</strong> always syncs.
     </p>
 
     <Topic id="turn-on-again" title="Turn something on again">
       <p>
-        What you changed here and on your other devices meanwhile is combined. Categories, extension repositories, fonts and upscaling
-        models you deleted here come back, since your account still has them. Titles you removed from History leave it on your other
-        devices too.
+        When you turn something on again, the changes made in the meantime on this device and on your other ones are combined. Categories,
+        extension stores, fonts and upscaling models that you deleted on this device come back, because they're still in your account.
+        Titles you removed from History are removed from it on your other devices too.
       </p>
     </Topic>
 
     <Topic id="logins" title="Sign-ins and passwords">
       <p>
-        Sign-ins, API keys, cookies and the app lock never sync. A login that an extension keeps in its own settings does. To keep those
-        here, turn off <strong>Extension settings</strong>.
+        Sign-ins, API keys, cookies and the app lock never sync. However, some extensions keep your login in their own
+        settings, which do sync. To keep those logins on this device, turn off <strong>Extension settings</strong>.
       </p>
     </Topic>
   </Task>
 
   <Task id="one-setting" title="Keep one setting on this device">
     <ol>
-      <li>Find the setting. A cloud after its name means it syncs, and a phone or computer means it stays here.</li>
-      <li>Select that mark, or right-click the setting on Linux.</li>
+      <li>Find the setting. A cloud after its name means that it syncs. A phone or computer means that it stays on this device.</li>
+      <li>Select that icon. On Linux, you can also right-click the setting.</li>
       <li>Turn off <strong>Sync this setting</strong>.</li>
     </ol>
-    <p>The marks also show in the menus of the reader, the player and the library.</p>
+    <p>You'll find the same icons in the menus of the reader, the player and the library.</p>
 
-    <Topic id="many-settings" title="Change several at once">
+    <Topic id="many-settings" title="Change several settings at once">
       <p>
-        Select the cloud button at the top of a Settings screen. Every setting on it then has a switch for whether it syncs.
+        Select the cloud button at the top of a Settings screen. Each setting there then gets a switch that turns syncing on or
+        off for it.
       </p>
     </Topic>
 
     <Topic id="menus" title="Sorting, filters and saved feeds">
       <p>
-        These sync in groups, such as <strong>Library sort</strong> or <strong>Updates filters</strong>, each with one mark in its menu.
+        These sync in groups, such as <strong>Library sort</strong> or <strong>Updates filters</strong>. Each group has one icon in
+        its menu.
       </p>
       <p>
-        While <strong>Saved feeds</strong> syncs, a feed opens where you left it on another device. Your devices also show the feed you
-        last picked on any of them.
+        If <strong>Saved feeds</strong> syncs, a feed opens at the place where you left it on another device. All your devices also show
+        the same feed: the one you chose last on any of them.
       </p>
     </Topic>
 
-    <Topic id="title-settings" title="Settings you changed for one title">
+    <Topic id="title-settings" title="Settings for a single title">
       <p>
-        They sync only while the setting itself syncs. For example, to place a series' subtitles differently on each device, select the
-        mark after <strong>Subtitle settings</strong> in the player and turn off <strong>Sync Default subtitle look</strong>.
+        What you set for a single title syncs only if the same setting syncs in general. For example, you may want a series' subtitles in a
+        different place on each device. To do that, select the icon after <strong>Subtitle settings</strong> in the player and turn off
+        <strong>Sync Default subtitle look</strong>.
       </p>
       <p>
-        To keep everything you choose for single titles here, turn off <strong>Title choices</strong> under <Path>What syncs</Path>.
+        To keep everything you set for single titles on this device, turn off <strong>Title choices</strong> under <Path>What syncs</Path>.
       </p>
     </Topic>
   </Task>
 
-  <Task id="changed-elsewhere" title="Undo a setting another device changed">
+  <Task id="changed-elsewhere" title="Undo a setting changed on another device">
     <ol>
-      <li>Select <strong>Review</strong> in the message that names the change, or open <Path>Settings › Sync › Changed on other devices</Path>.</li>
-      <li>Select <strong>Keep mine</strong> beside the change.</li>
-      <li>Choose how far that goes:</li>
+      <li>When a message tells you about the change, select <strong>Review</strong>. You can also open <Path>Settings › Sync › Changed on other devices</Path> later.</li>
+      <li>Select <strong>Keep mine</strong> next to the change.</li>
+      <li>Choose which devices should use your value:</li>
     </ol>
     <Options>
-      <Option name="Keep only on this device">Brings back the value here and stops syncing that setting on this device.</Option>
-      <Option name="Keep on every device">Brings back the value here and sends it to your other devices.</Option>
+      <Option name="Keep only on this device">Restores your value on this device and stops syncing the setting here.</Option>
+      <Option name="Keep on every device">Restores your value on this device and sends it to your other devices.</Option>
     </Options>
     <p>
-      <strong>Keep all mine</strong> does the same for the whole list. A change stays listed for 14 days, and a dot on the sync status icon
-      marks the ones you haven't looked at.
+      To do this for the whole list at once, select <strong>Keep all mine</strong>. Changes stay on the list for 14 days. A dot on the sync
+      status icon means that there are some you haven't looked at yet.
     </p>
   </Task>
 
   <Task id="profiles" title="Stop syncing a profile">
     <ol>
       <li>Open <Path>Settings › Sync › What syncs</Path>.</li>
-      <li>Turn the profile off. It stays on this device as it is, and changes no longer go either way.</li>
+      <li>Turn off the profile. It stays on this device as it is, but its changes are no longer sent or received.</li>
     </ol>
     <p>
-      Turn it on again to sync it. Changes made meanwhile here and on your other devices are combined, and the newest one wins where they
-      differ. The default profile always syncs.
+      To sync the profile again, turn it back on. The changes made on all your devices in the meantime are combined, and if they conflict,
+      the newest one is used. The default profile always syncs.
     </p>
 
-    <Topic id="remove-profile" title="Take a profile off this device only">
-      <Callout label="Deletes its downloads here" tone="warning">
-        <p>The settings this device keeps to itself are deleted too, and neither comes back with the profile.</p>
+    <Topic id="remove-profile" title="Remove a profile from this device only">
+      <Callout label="Deletes the profile's downloads" tone="warning">
+        <p>
+          The profile's settings that are kept only on this device are deleted too. If you add the profile again, neither they nor the
+          downloads come back.
+        </p>
       </Callout>
       <p>
-        Open <Path>Settings › Profiles</Path> and the profile's <strong>⋮</strong> menu, then select
+        In <Path>Settings › Profiles</Path>, open the profile's <strong>⋮</strong> menu and select
         <strong>Remove from this device</strong>. The profile stays in your account and on your other devices.
       </p>
       <p>
-        If the server doesn't have all the changes made here, Katari says so before you confirm. They stay on this device, and come back when
-        you turn the profile on again under <Path>Settings › Sync › What syncs</Path>.
+        If some changes made on this device haven't reached the server, Katari tells you before you confirm. These changes are kept on the
+        device and come back when you turn the profile on again under <Path>Settings › Sync › What syncs</Path>.
       </p>
     </Topic>
 
-    <Topic id="new-profiles" title="Decide on new profiles yourself">
+    <Topic id="new-profiles" title="Choose whether to add new profiles">
       <p>
-        A profile you make on another device comes here by itself. To be asked first, turn on
+        Profiles you create on another device are added to this one automatically. To be asked first, turn on
         <strong>Ask before a new profile comes here</strong> under <Path>Settings › Sync › What syncs</Path>.
       </p>
     </Topic>
@@ -121,35 +127,35 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="when" title="Choose when Katari syncs">
     <p>
-      While Katari is open, changes sync as they happen, on any network. <a href="/docs/mobile-data/">Wi-Fi and mobile data</a> says how to
-      hold them for Wi-Fi.
+      While Katari is open, changes sync right away, on any network. To sync them only on Wi-Fi, see
+      <a href="/docs/mobile-data/">Wi-Fi and mobile data</a>.
     </p>
     <PlatformAnswers>
       <Fragment slot="android">
         <p>
-          While it is closed, it syncs every 30 minutes at first. Under <Path>Settings › Sync</Path>, change that with
-          <strong>Sync mode</strong>, or turn off <strong>Sync in the background</strong>.
+          While Katari is closed, it syncs every 30 minutes by default. To change this, open <Path>Settings › Sync</Path> and choose a
+          different <strong>Sync mode</strong>, or turn off <strong>Sync in the background</strong>.
         </p>
         <p>
-          <strong>Instant</strong> stays connected, so changes arrive at once. It shows a notification, which you can hide, and asks to run
-          without battery optimization.
+          In <strong>Instant</strong> mode, Katari stays connected, so changes arrive immediately. This mode shows a notification, which you
+          can hide, and needs battery optimization to be turned off for Katari.
         </p>
       </Fragment>
       <p slot="linux">
-        Nothing syncs once Katari quits. While it runs, <strong>Sync on a schedule</strong> under <Path>Settings › Sync</Path> also syncs
-        every so often, in case live updates fail.
+        Katari doesn't sync after you quit it. While it's running, <strong>Sync on a schedule</strong> under <Path>Settings › Sync</Path>
+        also syncs from time to time, in case live updates fail.
       </p>
     </PlatformAnswers>
   </Task>
 
   <Task id="extensions" title="Install the same extensions on every device">
     <p>
-      Extensions don't install themselves on your other devices. Open <strong>Install extensions for your titles</strong> on the Sync page
-      and install the ones listed.
+      The extensions you install on one device aren't installed on the others automatically. On the Sync page, open
+      <strong>Install extensions for your titles</strong> and install the ones listed there.
     </p>
     <p>
-      The list also offers extensions you installed or uninstalled on another device, and so do the Library and
-      <Path>Browse › Extensions</Path>. To stop those offers, turn off <strong>Installed extensions</strong> under
+      When you install or uninstall an extension on another device, Katari offers to do the same here. You'll find these offers in the same
+      list, in the Library and in <Path>Browse › Extensions</Path>. If you don't want them, turn off <strong>Installed extensions</strong> under
       <Path>Settings › Sync › What syncs</Path>.
     </p>
   </Task>

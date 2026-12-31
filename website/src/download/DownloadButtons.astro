@@ -27,7 +27,7 @@ const target = release ? {} : leavesSite();
   </div>
   <p>
     {release && <><span translate="no">{release.version}</span> from <span translate="no">{releaseDate(release.publishedAt, Astro.currentLocale)}</span>. <span translate="no">{megabytes(release.standard, Astro.currentLocale)}</span>, </>}Android 12 or newer.
-    Katari FOSS leaves out Google services.{explained && <>{" "}<a href="/download/">Which one?</a></>}
+    Katari FOSS doesn't include Google services.{explained && <>{" "}<a href="/download/">Which one?</a></>}
   </p>
 </div>
 
