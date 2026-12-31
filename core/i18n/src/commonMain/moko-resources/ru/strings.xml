@@ -1991,7 +1991,6 @@
     <string name="action_edit_interface_size">Изменить размер интерфейса</string>
     <string name="restart_app_title">Перезапустить сейчас?</string>
     <string name="restart_app_language">Новый язык появится после перезапуска приложения.</string>
-    <string name="app_language_translated_share">Пока переведено не больше %1$d%% приложения. Остальное — на английском.</string>
     <string name="action_restart">Перезапустить</string>
     <string name="action_later">Позже</string>
     <string name="pref_verbose_logging">Подробный журнал</string>

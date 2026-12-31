@@ -5,13 +5,15 @@ import app.katari.core.platform.locale.AppLocaleStore
 import app.katari.desktop.application.AppRestart
 import dev.zacsweers.metro.Inject
 import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.i18n.locale.appLocaleFor
+import tachiyomi.i18n.locale.replaceRemovedPick
 import java.util.Locale
 
 /**
  * The language picked for the app, kept on the base store: it applies before any profile opens, to every window of
  * the run. [applyAtStart] makes it the JVM's default locale, which the app's strings and formats are read in, before
  * the first window composes; text already shown can't change language, so a new pick applies once the app restarts.
- * Without a pick the default stays the system's.
+ * Without a pick the default stays the system's, unless the app only has its language as another region writes it.
  */
 @Inject
 class PreferenceAppLocaleStore(
@@ -38,6 +40,10 @@ class PreferenceAppLocaleStore(
     }
 
     fun applyAtStart() {
-        picked?.let(Locale::setDefault)
+        replaceRemovedPick()
+        val system = Locale.getDefault()
+        val locale = picked ?: appLocaleFor(system) ?: return
+        // Setting it, even to itself, drops the formats a system may have of another region
+        if (locale != system) Locale.setDefault(locale)
     }
 }

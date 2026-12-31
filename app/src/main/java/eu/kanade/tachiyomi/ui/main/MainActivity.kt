@@ -62,6 +62,7 @@ import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
+import tachiyomi.i18n.locale.replaceRemovedPick
 import tachiyomi.presentation.core.i18n.stringResource
 
 class MainActivity : BaseActivity(), AppLockAware {
@@ -114,6 +115,9 @@ class MainActivity : BaseActivity(), AppLockAware {
             finish()
             return
         }
+
+        // AppCompat only knows the pick once an activity is created, so an upgrade migration couldn't replace it
+        if (isFreshLaunch) appGraph.appLocaleStore.replaceRemovedPick()
 
         setComposeContent {
             // Around the profile gate too, as on desktop, so a message waits for a screen to show it on
