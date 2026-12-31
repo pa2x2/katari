@@ -626,6 +626,7 @@
     <string name="action_choose">Выбрать</string>
     <string name="chapter_translation_translated">Переведено</string>
     <string name="chapter_work_waiting_for_download">Ожидание скачивания</string>
+    <string name="chapter_translation_queued">В очереди на перевод</string>
     <string name="chapter_translation_translating">Перевод: %1$d/%2$d</string>
     <string name="chapter_translation_failed">Не удалось перевести</string>
     <string name="chapter_work_failed_reason">Ошибка · %1$s</string>
@@ -647,6 +648,7 @@
     <string name="action_retry_enhancement">Повторить улучшение</string>
     <string name="action_delete_enhancement">Удалить улучшенные страницы</string>
     <string name="chapter_enhancement_enhanced">Улучшено</string>
+    <string name="chapter_enhancement_queued">В очереди на улучшение</string>
     <string name="chapter_enhancement_enhancing">Улучшение: %1$d/%2$d</string>
     <string name="chapter_enhancement_failed">Не удалось улучшить</string>
     <string name="chapter_enhancement_upscaling_off">Сначала выберите апскейлинг для тайтла: в читалке, на вкладке «Внешний вид».</string>
@@ -3466,6 +3468,7 @@
     <string name="sync_guide_admin_account">Как создать аккаунт админа</string>
     <string name="sync_live">Мгновенно</string>
     <string name="sync_live_not_working">Мгновенные обновления не работают</string>
+    <string name="sync_files_no_room">Ваше место на сервере закончилось</string>
     <string name="sync_files_no_room_text">Что не поместилось, остаётся на устройстве, а прогресс синхронизируется. Удалите старые копии на странице аккаунта или попросите у админа больше места.</string>
     <string name="sync_files_missing_title">Обложек или шрифтов нет на сервере</string>
     <string name="sync_files_not_on_server_text">Сервер счёл их слишком большими или потерял. Katari предлагает их снова каждый день; большие пройдут, если увеличить лимит отправки в прокси.</string>
