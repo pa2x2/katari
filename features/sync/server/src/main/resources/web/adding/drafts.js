@@ -44,8 +44,8 @@ export class Drafts extends EventTarget {
     if (!found) return;
     const [combined] = found.works;
     works.forEach(({ title }) => combined.title.takeOver(title));
-    const at = this.all.indexOf(works[0]);
-    this.all[at] = combined;
+    // In a list of its own, as `works` may be the one there is
+    this.all = this.all.with(this.all.indexOf(works[0]), combined);
     works.forEach((work) => this.drop(work));
     this.changed();
   }
