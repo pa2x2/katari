@@ -506,6 +506,18 @@
         <item quantity="other">%1$s episodes</item>
     </plurals>
 
+    <!-- Video frames the player skipped, after "Dropped" -->
+    <plurals name="playback_stats_frames">
+        <item quantity="one">%d frame</item>
+        <item quantity="other">%d frames</item>
+    </plurals>
+
+    <!-- The quality playing, among how many there are to pick from: "720p of 4 qualities" -->
+    <plurals name="playback_stats_quality_of">
+        <item quantity="one">%1$s of %2$d quality</item>
+        <item quantity="other">%1$s of %2$d qualities</item>
+    </plurals>
+
     <plurals name="entry_num_items">
         <item quantity="one">%1$s item</item>
         <item quantity="other">%1$s items</item>

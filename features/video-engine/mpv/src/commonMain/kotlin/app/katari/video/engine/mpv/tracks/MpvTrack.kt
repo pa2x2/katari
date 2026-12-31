@@ -12,6 +12,9 @@ internal data class MpvTrack(
     val title: String? = null,
     val lang: String? = null,
     val codec: String? = null,
+    @SerialName("codec-profile") val codecProfile: String? = null,
+    /** The decoder a playing track runs through. */
+    val decoder: String? = null,
     val default: Boolean = false,
     val forced: Boolean = false,
     val selected: Boolean = false,
@@ -57,6 +60,9 @@ internal data class MpvTrack(
 
         /** mpv writes the property as JSON when it is read as a string. */
         fun parseList(text: String): List<MpvTrack> = json.decodeFromString(text)
+
+        /** One track, as mpv writes `current-tracks`. */
+        fun parse(text: String): MpvTrack = json.decodeFromString(text)
     }
 }
 

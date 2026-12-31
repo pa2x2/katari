@@ -17,6 +17,7 @@ import app.katari.video.engine.mpv.proxy.hls.HlsVariantSet
 import app.katari.video.engine.mpv.quality.MpvBandwidthMeter
 import app.katari.video.engine.mpv.quality.adaptiveVideoTrack
 import app.katari.video.engine.mpv.quality.initialBitrateCap
+import app.katari.video.engine.mpv.stats.readPlaybackStats
 import app.katari.video.engine.mpv.tracks.MpvExternalAudio
 import app.katari.video.engine.mpv.tracks.MpvExternalSubtitle
 import app.katari.video.engine.mpv.tracks.MpvTrack
@@ -38,12 +39,14 @@ import app.katari.video.engine.spi.player.VideoPlayerEvent
 import app.katari.video.engine.spi.player.VideoPlayerListener
 import app.katari.video.engine.spi.player.VideoPlayerState
 import app.katari.video.engine.spi.player.VideoSize
+import app.katari.video.engine.spi.stats.PlaybackStats
 import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -409,6 +412,19 @@ internal class MpvPlayer(
             client.setString("glsl-shader-opts", values.joinToString(","))
             client.setString("glsl-shaders", shaders.joinToString(PATH_LIST_SEPARATOR) { it.file })
         }
+    }
+
+    // A session that closes meanwhile drops the reading, which then waits until its caller is cancelled
+    override suspend fun readStats(): PlaybackStats {
+        val stats = CompletableDeferred<PlaybackStats>()
+        session.post { client ->
+            stats.complete(
+                client.readPlaybackStats(
+                    connectionBitrate = bandwidthMeter.bitrateEstimate.takeIf { proxy?.playsLocally == false },
+                ),
+            )
+        }
+        return stats.await()
     }
 
     private fun playback(): VideoPlayerState.Playback = when {

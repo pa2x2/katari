@@ -87,6 +87,7 @@ import app.katari.presentation.kit.surface.MediaBackdrop
 import app.katari.presentation.kit.surface.OverlayCountdownPill
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.OverlayPill
+import app.katari.presentation.kit.surface.OverlayReadout
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.surface.OverlayToolRow
 import app.katari.presentation.kit.surface.TabEdge
@@ -104,7 +105,7 @@ internal val MediaStories = listOf(
         "overlays",
         "Pills and panels over media",
         "OverlayPill", "OverlayPanel", "OverlayCountdownPill", "OverlayToolRow", "SidePanel", "OutlinedMediaText",
-        "MediaLevelIndicator", "MediaScrim", "MediaBackdrop",
+        "OverlayReadout", "MediaLevelIndicator", "MediaScrim", "MediaBackdrop",
     ) {
         OverlayStyle.entries.forEach { style ->
             Specimen("$style") {
@@ -116,6 +117,20 @@ internal val MediaStories = listOf(
                                 IconButton(MaterialSymbols.Rounded.Close, "Close", {})
                             }) {
                                 Text("Japanese to English", role = TextRole.Label)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Specimen("OverlayReadout") {
+            OverMedia {
+                OverlayReadout {
+                    Column(Modifier.padding(KatariTheme.spacing.m)) {
+                        SampleReadout.forEach { (name, value) ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                                Text(name, role = TextRole.Caption, tone = ContentTone.OnMediaVariant)
+                                Text(value, role = TextRole.Caption)
                             }
                         }
                     }
@@ -348,6 +363,8 @@ private val SamplePanelActions = listOf(
 private fun OverMedia(content: @Composable () -> Unit) {
     VideoFrameSample { Box(Modifier.align(Alignment.Center).padding(KatariTheme.spacing.m)) { content() } }
 }
+
+private val SampleReadout = listOf("Picture" to "1920×1080 · 23.976 fps", "Buffer" to "48 s")
 
 @Composable
 private fun PillText() {

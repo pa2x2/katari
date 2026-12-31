@@ -198,6 +198,10 @@ internal class VideoPlayerWatchInputTarget(
     override fun toggleEpisodes() =
         if (ui.episodesDrawerVisible) actions.dismissEpisodes() else actions.openEpisodes()
 
+    override fun toggleStats() {
+        host.visit.statsShown = !host.visit.statsShown
+    }
+
     override fun toggleMute() {
         val control = host.volumeControl ?: return
         control.setMuted(player, !control.muted)

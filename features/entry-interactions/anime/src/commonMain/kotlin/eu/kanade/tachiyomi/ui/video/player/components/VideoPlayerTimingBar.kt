@@ -184,4 +184,4 @@ private fun LineMarks(sync: SubtitleLineSync, onMark: (SubtitleLineSync) -> Unit
 /** [delayMs] as the bar and the Settings rows show it: "+0.4 s", "−1.5 s", "0.0 s". */
 @Composable
 internal fun timingLabel(delayMs: Long): String =
-    stringResource(MR.strings.anime_timing_seconds, signedTimingSeconds(delayMs))
+    stringResource(MR.strings.seconds_value, signedTimingSeconds(delayMs))

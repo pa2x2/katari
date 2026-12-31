@@ -17,11 +17,13 @@ import app.katari.video.engine.spi.player.VideoPlayerEvent
 import app.katari.video.engine.spi.player.VideoPlayerListener
 import app.katari.video.engine.spi.player.VideoPlayerState
 import app.katari.video.engine.spi.player.VideoSize
+import app.katari.video.engine.spi.stats.PlaybackStats
 import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
+import eu.kanade.tachiyomi.ui.video.player.engine.exoplayer.stats.ExoPlayerStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +46,7 @@ import tachiyomi.core.common.util.system.logcat
  */
 internal class Media3VideoPlayer(
     private val player: Player,
+    private val stats: ExoPlayerStats,
     private val delays: WatchedDelays?,
     private val decoders: ExoPlayerDecoders,
     private val replaceSubtitles: (List<VideoSubtitle>) -> Unit,
@@ -229,6 +232,8 @@ internal class Media3VideoPlayer(
     // Nor user shaders: Media3's video effects can't take mpv's shader files.
     override fun setPictureShaders(shaders: List<PictureShader>) = Unit
 
+    override suspend fun readStats(): PlaybackStats = stats.read()
+
     private inline fun command(block: Player.() -> Unit) {
         player.block()
         refresh()
@@ -261,6 +266,7 @@ internal class Media3VideoPlayer(
                 ?.let { VideoSize(it.width, it.height, it.pixelWidthHeightRatio) },
             tracks = tracksOf(player.currentTracks),
             cues = cuesOf(player.currentCues),
+            droppedFrames = stats.droppedFrames,
             error = player.playerError?.let(::errorOf),
         )
     }

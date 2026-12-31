@@ -45,6 +45,7 @@ internal fun VideoPlayerKeys(
     Key(VideoPlayerShortcuts.Skip, enabled && target.skipOffered) { target.skip() }
     Key(VideoPlayerShortcuts.Episodes, enabled || target.episodesVisible) { target.toggleEpisodes() }
     Key(VideoPlayerShortcuts.Settings, enabled || target.settingsVisible) { target.toggleSettings() }
+    Key(VideoPlayerShortcuts.Stats, enabled) { target.toggleStats() }
     Key(VideoPlayerShortcuts.ZoomIn, enabled) { target.zoomBy(geometry(), PICTURE_ZOOM_STEP) }
     Key(VideoPlayerShortcuts.ZoomOut, enabled) { target.zoomBy(geometry(), 1f / PICTURE_ZOOM_STEP) }
     Key(VideoPlayerShortcuts.ZoomFit, enabled) { target.frame(PictureFraming.Fit) }

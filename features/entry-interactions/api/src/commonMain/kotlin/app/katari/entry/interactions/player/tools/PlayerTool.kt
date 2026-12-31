@@ -23,6 +23,7 @@ enum class PlayerTool(val title: StringResource) {
     OpenInWebView(MR.strings.action_open_in_web_view),
     OpenInBrowser(MR.strings.action_open_in_browser),
     Share(MR.strings.action_share),
+    Stats(MR.strings.playback_stats),
     ;
 
     companion object {
@@ -31,7 +32,7 @@ enum class PlayerTool(val title: StringResource) {
                 topBar = listOf(Lock, PictureInPicture, Settings),
                 // Library stands where Episodes does, as no title has both
                 bottomRow = listOf(Speed, Subtitles, Rotate, Picture, Episodes, Library, FullScreen),
-                menu = listOf(OpenInWebView, OpenInBrowser, Share),
+                menu = listOf(OpenInWebView, OpenInBrowser, Share, Stats),
                 notShown = emptyList(),
             ),
             barOnly = setOf(Settings),

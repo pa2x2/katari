@@ -115,6 +115,9 @@ internal class StreamProxy(
     @Volatile
     private var variantSetPlaylists: List<String> = emptyList()
 
+    /** The stream is on the device, such as a downloaded episode, so its loading says nothing of the network. */
+    val playsLocally: Boolean = schemeOf(stream.resolvedRequest.url)?.lowercase() in LOCAL_SCHEMES
+
     /** What mpv opens for the stream. */
     val streamUrl: String = proxied(stream.resolvedRequest.url, HeaderSet.Stream)
 
@@ -145,7 +148,7 @@ internal class StreamProxy(
     private fun proxied(url: String, headerSet: HeaderSet): String {
         return when (schemeOf(url)?.lowercase()) {
             "http", "https" -> url.toHttpUrlOrNull()?.let { routes.remote(headerSet, it) } ?: url
-            "content", "file" -> routes.local(headerSet, url, localMedia.name(url))
+            in LOCAL_SCHEMES -> routes.local(headerSet, url, localMedia.name(url))
             // Anything else (rtmp, rtsp…) is left to mpv, which verifies TLS itself.
             else -> url
         }
@@ -704,6 +707,9 @@ internal class StreamProxy(
 
     private companion object {
         const val LOOPBACK = "127.0.0.1"
+
+        // Schemes of what is on the device, which the proxy reads itself
+        val LOCAL_SCHEMES = setOf("content", "file")
         const val BACKLOG = 16
         const val BUFFER_SIZE = 64 * 1024
 

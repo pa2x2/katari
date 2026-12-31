@@ -108,6 +108,9 @@ internal interface VideoPlayerInputTarget {
     /** Opens the episode list, or closes it while it shows. */
     fun toggleEpisodes()
 
+    /** Shows the stats for nerds over the picture, or hides them. */
+    fun toggleStats()
+
     /** Mutes or unmutes the player's own volume, where the controls set it. */
     fun toggleMute()
 
