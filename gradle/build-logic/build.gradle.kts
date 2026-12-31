@@ -5,19 +5,19 @@ plugins {
     `java-gradle-plugin`
 }
 
-// Configuration should be synced with [/gradle/build-logic/src/main/kotlin/PluginSpotless.kt]
+// Configuration should be synced with [/gradle/build-logic/root/src/main/kotlin/PluginSpotless.kt]
 val ktlintVersion = libs.ktlint.bom.get().version
 val editorConfigFile = rootProject.file("../../.editorconfig")
 spotless {
     kotlin {
-        target("src/**/*.kt", "settings/src/**/*.kt")
+        target("src/**/*.kt", "root/src/**/*.kt", "settings/src/**/*.kt")
         ktlint(ktlintVersion).setEditorConfigPath(editorConfigFile)
         trimTrailingWhitespace()
         endWithNewline()
     }
 
     kotlinGradle {
-        target("*.kts", "settings/*.kts")
+        target("*.kts", "root/*.kts", "settings/*.kts")
         ktlint(ktlintVersion).setEditorConfigPath(editorConfigFile)
         trimTrailingWhitespace()
         endWithNewline()
@@ -25,6 +25,8 @@ spotless {
 }
 
 dependencies {
+    // The root project's classloader, the parent of the one these plugins get, has it.
+    compileOnly(project(":root"))
     compileOnly(gradleKotlinDsl())
     compileOnly(libs.android.gradle)
     compileOnly(libs.android.gradle.asProvider().runtimeDependency("sdk-common"))
@@ -33,11 +35,9 @@ dependencies {
     compileOnly(libs.kotlin.compiler.embeddable)
     compileOnly(libs.kotlin.compose.compiler.gradle)
     compileOnly(libs.kotlin.gradle)
-    compileOnly(libs.japicmp)
     // Read class files and Kotlin facades for indexPlatformApis.
     implementation(libs.asm.asProvider())
     implementation(libs.kotlin.metadata.jvm)
-    implementation(libs.spotless.gradle)
     implementation(libs.tapmoc.gradle)
 
     // These allow us to reference the dependency catalog inside our compiled plugins
@@ -46,7 +46,7 @@ dependencies {
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotest.assertions)
-    testImplementation(libs.japicmp)
+    testImplementation(project(":root"))
     testImplementation(libs.kotlin.compiler.embeddable)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
@@ -103,9 +103,9 @@ gradlePlugin {
             id = katari.plugins.kotlin.multiplatform.get().pluginId
             implementationClass = "PluginKotlinMultiplatform"
         }
-        register("spotless") {
-            id = katari.plugins.spotless.get().pluginId
-            implementationClass = "PluginSpotless"
+        register("repository-checks") {
+            id = katari.plugins.repository.checks.get().pluginId
+            implementationClass = "PluginRepositoryChecks"
         }
     }
 }

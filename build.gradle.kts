@@ -1,4 +1,3 @@
-import app.katari.gradle.configurations.VERIFY_TESTS_TASK_NAME
 import app.katari.gradle.extensionabi.DesktopExtensionSurfaceCheckTask
 import app.katari.gradle.extensionabi.ExtensionAbiCheckTask
 import app.katari.gradle.extensionabi.ExtensionRuntimeAbiCheckTask
@@ -65,13 +64,6 @@ dependencies {
     desktopExtensionHost(projects.sources.entrySourceApi)
     desktopExtensionHost(projects.sources.extensionRuntime.androidCompat)
     desktopExtensionHost(projects.sources.sourceApi)
-
-    // What indexPlatformApis reads: each app's libraries, and the Android API's desktop stand-ins.
-    "platformApiDesktop"(projects.desktop)
-    // JCEF, which desktop code compiles against and the JetBrains Runtime carries, so no library of the app has it
-    "platformApiDesktop"(libs.jcef)
-    "platformApiAndroid"(projects.app)
-    "platformApiAndroidStandIns"(projects.sources.extensionRuntime.androidCompat)
 }
 
 plugins {
@@ -90,6 +82,7 @@ plugins {
     alias(libs.plugins.posthog.android) apply false
     alias(libs.plugins.sqldelight) apply false
 
+    // The only build logic of ours that may load here; gradle/build-logic/root/build.gradle.kts says why.
     alias(katari.plugins.spotless)
 }
 
@@ -443,10 +436,10 @@ tasks.register("publishEntrySdkToMavenLocal") {
     )
 }
 
-tasks.register(VERIFY_TESTS_TASK_NAME) {
+tasks.register("verifyTests") {
     group = "verification"
     description = "Runs the build logic tests; running the task by name also verifies every module's tests"
-    dependsOn(buildLogic.task(":test"))
+    dependsOn(buildLogic.task(":test"), buildLogic.task(":root:test"))
 }
 
 tasks {

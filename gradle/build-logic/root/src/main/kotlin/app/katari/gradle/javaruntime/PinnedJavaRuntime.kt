@@ -6,7 +6,7 @@ import java.io.File
  * A Java runtime pinned in `gradle/katari.versions.toml` that tasks start on. The build downloads it once per machine
  * into the Gradle user home, where every build and worktree finds it.
  */
-internal class PinnedJavaRuntime(
+class PinnedJavaRuntime(
     /** Names the runtime in the build's messages, in the middle of a sentence. */
     val name: String,
     val url: String,
@@ -25,7 +25,7 @@ internal class PinnedJavaRuntime(
 )
 
 /** This machine's architecture as the pinned runtimes' archives name it, or null for one none is pinned for. */
-internal fun pinnedRuntimeArchitecture(): String? = when (System.getProperty("os.arch")) {
+fun pinnedRuntimeArchitecture(): String? = when (System.getProperty("os.arch")) {
     "amd64", "x86_64" -> "x64"
     "aarch64", "arm64" -> "aarch64"
     else -> null

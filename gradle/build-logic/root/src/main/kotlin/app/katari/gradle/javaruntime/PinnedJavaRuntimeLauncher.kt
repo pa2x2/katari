@@ -12,7 +12,7 @@ import org.gradle.jvm.toolchain.JavaLauncher
  * from a task's executable while it stores the configuration cache, before any task has run, so a runtime the build
  * downloads later would fail the build; a launcher the task is handed is only read as it runs.
  */
-internal class PinnedJavaRuntimeLauncher(
+class PinnedJavaRuntimeLauncher(
     private val home: Directory,
     private val runtime: PinnedJavaRuntime,
 ) : JavaLauncher {
@@ -35,5 +35,5 @@ internal class PinnedJavaRuntimeLauncher(
     }
 }
 
-internal fun Project.pinnedJavaRuntimeLauncher(runtime: PinnedJavaRuntime): JavaLauncher =
+fun Project.pinnedJavaRuntimeLauncher(runtime: PinnedJavaRuntime): JavaLauncher =
     PinnedJavaRuntimeLauncher(layout.projectDirectory.dir(runtime.home.absolutePath), runtime)
