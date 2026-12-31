@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="one">%d portada, tipo de letra, subtítulo o modelo espera una red sin límite de datos</item>
+        <item quantity="many">%d portadas, tipos de letra, subtítulos y modelos esperan una red sin límite de datos</item>
+        <item quantity="other">%d portadas, tipos de letra, subtítulos y modelos esperan una red sin límite de datos</item>
+    </plurals>
+</resources>
