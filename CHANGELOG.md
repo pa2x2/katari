@@ -43,6 +43,7 @@
 - **Book reader:** Tables keep their own borders, colours and text alignment.
 - **Book reader:** Framed text such as system messages and chat bubbles keeps its place on the page and the space inside its border.
 - **Book reader:** Uncoloured text on a light box is easy to read in dark themes.
+- **Entry page:** Opening *About* shows the description at once, instead of pushing the rest of the page down a moment later.
 
 ## [3.18.0] - 2026-12-30
 

@@ -12,8 +12,8 @@ import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
 import com.mikepenz.markdown.model.markdownAnnotator
 
 /**
- * One line of [markdown] as text, such as a change in release notes, with its emphasis, code and links. Unlike
- * [MarkdownRender], which parses whole documents in the background and shows nothing until then, it is there at once.
+ * One line of [markdown] as text, such as a change in release notes, with its emphasis, code and links, for a Text that
+ * brings its own style. [MarkdownRender] lays out whole documents.
  */
 @Composable
 internal fun rememberMarkdownLine(markdown: String): AnnotatedString {
