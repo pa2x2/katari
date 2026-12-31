@@ -122,7 +122,7 @@ internal object StoryMetrics {
     val slabPileGap: Dp = 8.dp
     val slabCorner: Dp = 1.5.dp
 
-    /** Cells of time: the tallest a row of one of many days gets, a lone row, and a month's row in a filled year. */
+    /** Cells of time: the tallest a row of one of many days gets, a lone row, and a month's row in a year of days. */
     val timeRowMax: Dp = 27.dp
     val timeRowLone: Dp = 64.dp
     val timeRowYear: Dp = 14.dp

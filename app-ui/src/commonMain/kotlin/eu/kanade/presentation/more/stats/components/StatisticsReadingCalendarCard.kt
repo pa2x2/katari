@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +45,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import kotlin.math.ceil
 
 /**
  * Twelve months of daily time ending today, independent of the selected range. [color] is the Overview
@@ -134,7 +132,7 @@ internal fun StatisticsReadingCalendarCard(
                                     Modifier
                                         .size(cell)
                                         .chartCell()
-                                        .background(intensityColor(duration, maxDuration, color, emptyColor))
+                                        .background(dayIntensityColor(duration, maxDuration, color, emptyColor))
                                         .then(
                                             if (isUntracked && duration == 0L) {
                                                 Modifier.drawBehind {
@@ -187,12 +185,12 @@ private fun CalendarLegend(color: Color, emptyColor: Color) {
             role = TextRole.Badge,
             tone = ContentTone.Secondary,
         )
-        (0..INTENSITY_LEVELS).forEach { level ->
+        (0..DAY_INTENSITY_LEVELS).forEach { level ->
             Box(
                 Modifier
                     .size(LEGEND_CELL_SIZE)
                     .chartCell()
-                    .background(levelColor(level, color, emptyColor)),
+                    .background(dayLevelColor(level, color, emptyColor)),
             )
         }
         Text(
@@ -208,19 +206,6 @@ private fun CalendarLegend(color: Color, emptyColor: Color) {
 private fun readingCalendarCell(gridWidth: Dp, weeks: Int): Dp =
     ((gridWidth - CELL_GAP * (weeks - 1)) / weeks).coerceAtLeast(CELL_SIZE)
 
-/** Levels are relative to the busiest day shown, so a light reader's calendar still shows contrast. */
-private fun intensityColor(duration: Long, maxDuration: Long, color: Color, emptyColor: Color): Color {
-    if (duration <= 0L || maxDuration <= 0L) return emptyColor
-    val level = ceil(duration.toDouble() * INTENSITY_LEVELS / maxDuration).toInt().coerceIn(1, INTENSITY_LEVELS)
-    return levelColor(level, color, emptyColor)
-}
-
-// Blending from the empty cell keeps the lowest level distinct on both light and dark surfaces.
-private fun levelColor(level: Int, color: Color, emptyColor: Color): Color =
-    if (level == 0) emptyColor else lerp(emptyColor, color, LEVEL_FRACTIONS[level - 1])
-
-private const val INTENSITY_LEVELS = 4
-private val LEVEL_FRACTIONS = floatArrayOf(0.35f, 0.55f, 0.78f, 1f)
 private val CELL_SIZE = StatisticsMetrics.calendarCell
 private val CELL_GAP = StatisticsMetrics.calendarCellGap
 private val LEGEND_CELL_SIZE = StatisticsMetrics.calendarLegendCell

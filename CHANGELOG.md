@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- **Statistics:** The calendar under a year recap's total marks the days you read or watched, instead of days counted from January 1.
 - **Migration:** Taps no longer reach the page behind while a title is migrating.
 - **Feeds:** The count of new items shows again for items that arrive while you are partway through earlier new ones.
 - **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
