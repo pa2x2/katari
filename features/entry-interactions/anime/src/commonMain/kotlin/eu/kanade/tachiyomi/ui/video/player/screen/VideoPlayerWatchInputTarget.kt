@@ -86,6 +86,8 @@ internal class VideoPlayerWatchInputTarget(
     override val meansToPlay get() = ui.playbackSnapshot.meansToPlay
     override val panelOpen get() = ui.settingsVisible || ui.episodesDrawerVisible || ui.subtitleEditorVisible
     override val pictureHasKeys get() = !covered && !panelOpen && !bars.held
+    override val levelsInView
+        get() = !covered && !panelOpen && !ui.startupOverlayVisible && !host.visit.gestureGuideVisible
     override val speedBoostEligible
         get() = (!ui.controlsVisible || controlsPinned) &&
             !host.visit.controlsLocked &&
@@ -131,6 +133,8 @@ internal class VideoPlayerWatchInputTarget(
             VideoPlayerSideGestureType.Volume -> showVolume(host.volume.adjust(player, level))
         }
     }
+
+    override fun showVolume() = showVolume(host.volume.level)
 
     private fun showBrightness(level: Int) {
         val levels = host.brightness.levels
