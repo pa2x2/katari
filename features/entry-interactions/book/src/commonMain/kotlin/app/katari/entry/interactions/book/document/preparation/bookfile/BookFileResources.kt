@@ -15,6 +15,11 @@ internal class BookFileResources {
     /** Left on the web, loaded only with the reader's consent. */
     val remote = linkedMapOf<String, BookRemoteResourceReference>()
 
+    fun addAll(other: BookFileResources) {
+        derived += other.derived
+        remote += other.remote
+    }
+
     fun cachedDerived(): List<BookDocumentCachedResource> = derived.values.map { resource ->
         BookDocumentCachedResource(resource.resourceId, requireNotNull(resource.mediaType), resource.bytes)
     }

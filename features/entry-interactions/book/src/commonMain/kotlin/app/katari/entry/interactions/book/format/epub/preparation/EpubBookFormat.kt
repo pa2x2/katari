@@ -4,9 +4,11 @@ import app.katari.entry.interactions.book.document.preparation.bookfile.BookFile
 import app.katari.entry.interactions.book.document.preparation.bookfile.BookFileResources
 import app.katari.entry.interactions.book.document.preparation.bookfile.OpenedBookFile
 import app.katari.entry.interactions.book.document.preparation.bookfile.PreparedBookFileDocument
+import app.katari.entry.interactions.book.document.preparation.bookfile.convertDocuments
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.navigation.EpubNavigationParser
+import app.katari.entry.interactions.book.format.epub.packageinfo.EpubManifestItem
 import app.katari.entry.interactions.book.format.epub.packageinfo.EpubPackage
 import app.katari.entry.interactions.book.format.epub.packageinfo.EpubPackageParser
 import app.katari.entry.interactions.book.format.epub.resource.EpubArchiveResourceLoader
@@ -48,21 +50,31 @@ private class OpenedEpub(
         resources: BookFileResources,
         viewport: CssViewport,
         onProgress: (Float) -> Unit,
-    ): List<PreparedBookFileDocument> = packageInfo.documents.mapIndexed { index, item ->
-        onProgress(index.toFloat() / packageInfo.documents.size)
-        if (!item.isRemote && documentPreparer.supports(item.mediaType)) {
-            documentPreparer.prepare(
-                archive,
-                packageInfo,
-                item,
-                revision,
-                resources.derived,
-                resources.remote,
-                viewport,
-            )
-        } else {
-            PreparedBookFileDocument(documentPreparer.unsupported(item.resourceId, revision), title = null)
-        }
+    ): List<PreparedBookFileDocument> = packageInfo.documents.convertDocuments(onProgress) { item ->
+        val own = BookFileResources()
+        prepareDocument(item, revision, own, viewport) to own
+    }.map { (document, own) ->
+        resources.addAll(own)
+        document
+    }
+
+    private suspend fun prepareDocument(
+        item: EpubManifestItem,
+        revision: String,
+        resources: BookFileResources,
+        viewport: CssViewport,
+    ): PreparedBookFileDocument = if (!item.isRemote && documentPreparer.supports(item.mediaType)) {
+        documentPreparer.prepare(
+            archive,
+            packageInfo,
+            item,
+            revision,
+            resources.derived,
+            resources.remote,
+            viewport,
+        )
+    } else {
+        PreparedBookFileDocument(documentPreparer.unsupported(item.resourceId, revision), title = null)
     }
 
     override fun readingOrder(documents: List<PreparedBookFileDocument>) = packageInfo.readingOrder.map { item ->

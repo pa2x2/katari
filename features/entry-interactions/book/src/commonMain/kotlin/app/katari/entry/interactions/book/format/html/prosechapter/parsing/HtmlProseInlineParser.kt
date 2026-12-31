@@ -141,7 +141,7 @@ internal class HtmlProseInlineParser(
             breakLine(leavesBlankLine = lineBreaksPending > 0)
             return
         }
-        if (element.text().isNotBlank()) appendPendingSpace()
+        if (element.holdsText()) appendPendingSpace()
         val start = text.length
         val inside = InlineContext(
             fontSizeEm = element.declaredFontSizeEm() ?: around.fontSizeEm,

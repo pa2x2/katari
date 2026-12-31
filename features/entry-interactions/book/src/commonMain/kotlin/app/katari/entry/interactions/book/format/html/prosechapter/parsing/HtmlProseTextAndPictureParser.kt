@@ -55,7 +55,7 @@ internal fun HtmlProseBlockParser.addTextAndPictures(
     fragments: HtmlProsePendingFragments,
     destination: MutableList<HtmlProseParsedBlock>,
 ) {
-    val alongText = element.normalName() == "li" || element.text().isNotBlank()
+    val alongText = element.normalName() == "li" || element.holdsText()
     val text = mutableListOf<Node>()
     fun flushText() {
         if (addTextBlock(text.toList(), element, role, style, fragments.waiting, destination)) {
@@ -67,7 +67,7 @@ internal fun HtmlProseBlockParser.addTextAndPictures(
     }
     nodes.forEach { node ->
         val pictures = (node as? Element)?.select("img").orEmpty().filter { it.emojiText() == null }
-        if (pictures.isEmpty() || (node as Element).text().isNotBlank()) text.add(node)
+        if (pictures.isEmpty() || (node as Element).holdsText()) text.add(node)
         if (pictures.isEmpty()) return@forEach
         flushText()
         fragments.add(node)
