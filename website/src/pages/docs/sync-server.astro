@@ -158,15 +158,15 @@ volumes:
     <Topic id="manage-accounts" title="Reset a password, or disable or delete an account">
       <p>Open the account under <strong lang="en">Accounts</strong>:</p>
       <Options>
-        <Option name="Reset password">
+        <Option lang="en" name="Reset password">
           Creates a code that you give to the person. It works once and expires after one day. They enter it
           <a href="/docs/sync/#forgot-password">in Katari or on the web page</a> and choose a new password. Until then, the old password
           still works.
         </Option>
-        <Option name="Remove">Stops one of the account's devices, such as a lost phone, from syncing.</Option>
-        <Option name="Make admin">Allows the account to manage all accounts on the server.</Option>
-        <Option name="Disable">Stops the account's devices from syncing until you enable it again. Its data is kept.</Option>
-        <Option name="Delete account">Deletes the account's synced data and files from the server. The data on its devices is kept.</Option>
+        <Option lang="en" name="Remove">Stops one of the account's devices, such as a lost phone, from syncing.</Option>
+        <Option lang="en" name="Make admin">Allows the account to manage all accounts on the server.</Option>
+        <Option lang="en" name="Disable">Stops the account's devices from syncing until you enable it again. Its data is kept.</Option>
+        <Option lang="en" name="Delete account">Deletes the account's synced data and files from the server. The data on its devices is kept.</Option>
       </Options>
     </Topic>
 
@@ -256,15 +256,15 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
         </thead>
         <tbody>
           <tr>
-            <td>The server can't read this folder</td>
+            <td lang="en">The server can't read this folder</td>
             <td>The server runs as user 1000. Give it permission to read the files, for example with <code>sudo chmod -R o+rX /srv/media</code>.</td>
           </tr>
           <tr>
-            <td>Nothing Katari can read</td>
+            <td lang="en">Nothing Katari can read</td>
             <td>Check that the title's files are all in this folder, not each in a separate folder next to it.</td>
           </tr>
           <tr>
-            <td>Its details.json can't be read</td>
+            <td lang="en">Its details.json can't be read</td>
             <td>Correct the <a href="/docs/local-source/#details-file">details.json</a>, or delete it and fill in the details on the title's page.</td>
           </tr>
         </tbody>

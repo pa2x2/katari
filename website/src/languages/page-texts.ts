@@ -15,7 +15,7 @@ export type Translate = (english: string) => string | undefined;
 const INLINE = new Set("a abbr b br code em i img kbd small span strong sub sup svg time".split(" "));
 /** Elements without anything to translate in them. */
 const WITHOUT_TEXT = new Set("code pre script style svg".split(" "));
-const ATTRIBUTES = new Set(["alt", "aria-label", "data-caption", "data-section", "placeholder", "title"]);
+const ATTRIBUTES = new Set(["alt", "aria-label", "data-caption", "data-label", "data-section", "placeholder", "title"]);
 /** Marks an attribute that holds a text for the page's script, where a name in braces is filled in, such as `{query}`. */
 const SCRIPT_TEXT = "data-text";
 /** The parts of a page's title, which are texts of their own. */

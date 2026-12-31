@@ -10,14 +10,16 @@ interface Props {
   /** What the setting is until someone changes it, in the app's words. */
   first?: string;
   platform?: Platform;
+  /** `en` for a label of the sync server's web page, which is in English only. */
+  lang?: "en";
 }
 
-const { name, tab, first, platform } = Astro.props;
+const { name, tab, first, platform, lang } = Astro.props;
 ---
 
 <div class="option">
   <dt>
-    {name}{platform && <PlatformLabel platform={platform} />}
+    {lang ? <span lang={lang}>{name}</span> : name}{platform && <PlatformLabel platform={platform} />}
     {/* On a phone the facts follow the name on its line. The en space sets them off and stays behind when one wraps. */}
     {tab && <>{"\u2002"}<span class="fact">{tab} tab</span></>}
     {first && <>{"\u2002"}<span class="fact">By default: {first}</span></>}
