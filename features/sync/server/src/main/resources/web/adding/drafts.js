@@ -1,3 +1,4 @@
+import { valueOf } from "../editor/chapter-list.js";
 import { placeInTitle } from "../title/dropped-files.js";
 import { endingOf } from "../title/file-names.js";
 import { Title } from "../title/title.js";
@@ -43,9 +44,9 @@ export class Drafts extends EventTarget {
     const found = await this.ask(files, true);
     if (!found) return;
     const [combined] = found.works;
-    works.forEach(({ title }) => combined.title.takeOver(title));
-    const at = this.all.indexOf(works[0]);
-    this.all[at] = combined;
+    works.forEach((work) => combined.title.takeOver(work.title, this.sources.get(work).map(({ file }) => file)));
+    // In a list of its own, as `works` may be the one there is
+    this.all = this.all.with(this.all.indexOf(works[0]), combined);
     works.forEach((work) => this.drop(work));
     this.changed();
   }
@@ -101,15 +102,18 @@ export class Drafts extends EventTarget {
     this.all.forEach((work) => work.stop());
   }
 
-  /** What keeps `work` from being added, with the title that has its name where the account has one. */
+  /** What keeps `work` from being added, with the title that has its name where the account has one, or its `chapter`. */
   problemOf({ title }) {
     const name = title.name.trim();
-    if (!name) return { message: "Give the title a name." };
+    if (!name) return { message: "Give the title a name.", isAboutName: true };
     const { existing } = title.arrangement ?? {};
     // The server told of it for the name the title had then
-    if (existing && isSame(existing.name, name)) return { message: "You already have a title with this name.", existing };
+    if (existing && isSame(existing.name, name)) return { message: "You already have a title with this name.", existing, isAboutName: true };
     const isAlike = (other) => other.title !== title && other.title.type === title.type && isSame(other.title.name, name);
-    return this.all.some(isAlike) ? { message: "Another title here has this name." } : undefined;
+    if (this.all.some(isAlike)) return { message: "Another title here has this name.", isAboutName: true };
+    if (title.arrangement && title.chapters.length === 0) return { message: "Add at least one file to read or watch." };
+    const misnumbered = title.chapters.find(({ number }) => number !== undefined && Number.isNaN(valueOf(String(number))));
+    return misnumbered && { message: "Write a number, such as 12, 12.5 or 12a.", chapter: misnumbered.file };
   }
 }
 

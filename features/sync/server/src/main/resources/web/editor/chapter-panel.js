@@ -118,7 +118,7 @@ export class ChapterPanel {
     const words = wordsFor(title.type);
     const name = chapterName(title, chapter);
     byId("panel-heading").textContent = title.called([chapter.file]);
-    byId("delete-chapter").textContent = `Delete ${words.chapter}`;
+    byId("delete-chapter").textContent = title.isNew ? "Leave out" : `Delete ${words.chapter}`;
     byId("chapter-file").textContent = chapter.file;
     byId("download-chapter").disabled = !title.isStored(chapter.file);
     show(byId("chapter-name"), name);

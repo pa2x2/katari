@@ -319,9 +319,9 @@ function runsOf(chapters) {
   return runs;
 }
 
-/** What a chapter's number counts as beside others: 12a lies between 12 and 13. */
-function valueOf(number) {
-  const [, digits, letter] = /^(-?[\d.]+)([a-z]?)$/i.exec(number) ?? [];
+/** What a chapter's number counts as beside others: 12a lies between 12 and 13. NaN for what the server takes for none. */
+export function valueOf(number) {
+  const [, digits, letter] = /^(-?\d+(?:\.\d+)?)([a-z]?)$/i.exec(number.trim()) ?? [];
   return digits === undefined ? NaN : Number(digits) + (letter ? (letter.toLowerCase().charCodeAt(0) - 96) / 100 : 0);
 }
 

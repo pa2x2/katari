@@ -1,7 +1,13 @@
 /* The page the titles found in what was dropped are checked on: a row for each, whose name is changed in place. */
 [data-view="add"] .sticky-head { margin-bottom: 8px; }
+/* Under what stays at the top of this page */
+[data-view="add"] .selection { top: 84px; }
 .drafts { list-style: none; margin: 0; padding: 0; }
-.draft { display: flex; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
+.draft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
+.draft > .fold { margin: 0 -4px 0 -10px; }
+.draft > .fold .ic { width: 24px; height: 24px; }
+.draft > .fold[aria-expanded="false"] .ic { transform: rotate(-90deg); }
+.draft > #chapters { order: 2; flex-basis: 100%; min-width: 0; }
 .draft > .cover { width: 64px; border-radius: 6px; }
 .draft > .cover.wide { aspect-ratio: 16 / 9; }
 .draft > .cover::after { padding: 16px 0 4px; font-size: 11px; line-height: 16px; }
@@ -16,7 +22,7 @@
 .draft .row-menu { flex: none; margin-right: -12px; }
 
 @media (max-width: 599px) {
-  .draft { flex-wrap: wrap; }
+  [data-view="add"] .selection { top: 76px; }
   .draft > .edit { display: none; }
   .draft-status { min-width: 0; }
   .draft-status progress { width: 48px; }

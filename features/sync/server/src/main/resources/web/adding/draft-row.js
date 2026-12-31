@@ -1,16 +1,18 @@
 import { showCover } from "../editor/hero.js";
 import { changePicture } from "../editor/picture-window.js";
 import { choose } from "../localsource/dialogs.js";
-import { button, element, icon, pickFiles, rowMenu, show } from "../localsource/dom.js";
+import { button, element, icon, iconButton, pickFiles, rowMenu, show } from "../localsource/dom.js";
 import { plural, sizeText, wordsFor } from "../localsource/words.js";
 import { addToTitle, pickedFiles } from "../title/dropped-files.js";
 
 /** A title that was found, whose name is corrected in place. */
 export class DraftRow {
-  constructor(work, { data, api, details, drafts }) {
+  constructor(work, { data, api, details, drafts, onToggle }) {
     this.work = work;
     this.titlesPath = data.titlesPath;
     const { title } = work;
+    this.fold = iconButton("expand", "Show what is in it", () => onToggle(work));
+    this.fold.classList.add("fold");
     this.cover = element("button", {
       type: "button",
       className: "cover",
@@ -38,6 +40,7 @@ export class DraftRow {
     this.element = element(
       "li",
       { className: "draft" },
+      this.fold,
       this.cover,
       element("div", { className: "draft-text" }, this.name, this.problem, this.about),
       this.status,
@@ -54,9 +57,10 @@ export class DraftRow {
     this.drafts = drafts;
   }
 
-  draw(problem) {
+  draw(problem, isOpen) {
     const { title } = this.work;
     const words = wordsFor(title.type);
+    this.fold.setAttribute("aria-expanded", String(isOpen));
     showCover(this.cover, title);
     show(this.name, title.name);
     const bytes = [...title.files.values()].reduce((sum, { size }) => sum + size, 0);
@@ -67,10 +71,10 @@ export class DraftRow {
     const shown = title.arrangement && problem;
     this.problem.hidden = !shown;
     this.problem.replaceChildren(...(shown ? [
-      problem.message,
+      problem.chapter ? `${title.called([problem.chapter])}: ${problem.message}` : problem.message,
       ...(problem.existing ? [" ", element("a", { href: `${this.titlesPath}/${problem.existing.key}`, target: "_blank" }, "Open it")] : []),
     ] : []));
-    this.name.setAttribute("aria-invalid", String(Boolean(shown)));
+    this.name.setAttribute("aria-invalid", String(Boolean(shown?.isAboutName)));
     this.combineItem.hidden = this.drafts.all.length < 2;
     this.showStatus();
   }

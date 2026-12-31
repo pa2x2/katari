@@ -5,6 +5,7 @@
 ### Added
 
 - Files in *Local source* can be downloaded: one chapter, book or episode, the ones selected, or a whole title as a zip.
+- The chapters, books or episodes of a title can be checked and changed before it is added to *Local source*.
 
 ### Changed
 
@@ -21,6 +22,8 @@
 - Covers and episode stills in *Local source* are shown whole and larger, instead of cut to a narrow strip.
 - Opening your account from the Android app keeps you signed in on the web page, instead of asking for your password again.
 - Signing in no longer ends in *Page expired* when the browser is already signed in.
+- *Combine into one title* combines the titles found, instead of removing them all from the page.
+- Names of chapters and books written in a `details.json` are kept when its title is added on the web page, instead of being replaced by their files' names.
 
 ## [1.7.0] - 2026-12-30
 
