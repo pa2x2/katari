@@ -9,13 +9,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
 import app.katari.presentation.kit.content.StoryWords
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.recap.components.RecapTypeParts
 import eu.kanade.presentation.more.stats.recap.components.recapTypeTitles
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapReadingTime
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
@@ -28,10 +29,12 @@ import java.time.YearMonth
 @Composable
 internal fun RecapTypesPage(page: StatisticsRecapPage.Types) {
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_types_kicker), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_types_kicker), StoryLetterRole.Heading) },
         bookPicture = RecapBookPicture.WholePage,
         picture = { RecapTypeParts(page.shares, Modifier.fillMaxSize()) },
-        foot = page.ledMonths?.let { (type, months) -> { Text(ledMonthsText(type, months), role = TextRole.Body) } },
+        foot = page.ledMonths?.let { (type, months) ->
+            { RecapText(ledMonthsText(type, months), role = TextRole.Body) }
+        },
     )
 }
 
@@ -50,9 +53,10 @@ private fun ledMonthsText(type: EntryType, months: List<YearMonth>): String {
 @Composable
 internal fun RecapGenresPage(page: StatisticsRecapPage.Genres) {
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_genres_kicker), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_genres_kicker), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Center,
         picture = {
+            page.genres.forEach { RecapReadingTime(it.name) }
             StoryWords(
                 words = page.genres.map { it.name },
                 shares = page.genres.map { it.percent / 100f },
@@ -64,7 +68,7 @@ internal fun RecapGenresPage(page: StatisticsRecapPage.Genres) {
             )
         },
         foot = {
-            Text(
+            RecapText(
                 text = stringResource(
                     MR.strings.statistics_recap_genre_titles,
                     page.genres.first().name,

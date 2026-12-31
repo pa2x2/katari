@@ -1,17 +1,12 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -31,18 +26,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal object TouchVideoPlayerInput : VideoPlayerInput {
     override val hovers = false
     override val byRemote = false
-
-    @Composable
-    override fun usesScreenReader(): Boolean {
-        val manager = LocalContext.current.getSystemService(AccessibilityManager::class.java)
-        var exploring by remember(manager) { mutableStateOf(manager.isTouchExplorationEnabled) }
-        DisposableEffect(manager) {
-            val listener = AccessibilityManager.TouchExplorationStateChangeListener { exploring = it }
-            manager.addTouchExplorationStateChangeListener(listener)
-            onDispose { manager.removeTouchExplorationStateChangeListener(listener) }
-        }
-        return exploring
-    }
 
     @Composable
     override fun Picture(player: VideoPlayer, target: VideoPlayerInputTarget, modifier: Modifier) {

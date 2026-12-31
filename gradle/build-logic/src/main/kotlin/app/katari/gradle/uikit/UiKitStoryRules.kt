@@ -104,6 +104,7 @@ private val DRAWS_NOTHING = setOf(
     "rememberViewerBarsFocus",
     "ViewerBarsTabStop",
     "workedByRemote",
+    "usesScreenReader",
     "takesOffer",
     "KeyboardShortcutHandler",
     "KeyboardShortcutScope",

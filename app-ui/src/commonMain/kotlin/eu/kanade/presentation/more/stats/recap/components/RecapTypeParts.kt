@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryTheme
@@ -27,6 +25,8 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.motion.RecapGrow
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 import eu.kanade.presentation.more.stats.recap.page.LocalRecapPageForm
 import eu.kanade.tachiyomi.ui.stats.recap.story.TypeShare
@@ -98,9 +98,9 @@ private fun TypePart(share: TypeShare, height: Dp, band: Modifier, modifier: Mod
         .padding(horizontal = LocalRecapPageForm.current.sideMargin)
     if (height >= StoryMetrics.typePartTall) {
         Column(part, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs, Alignment.CenterVertically)) {
-            StoryLetters(percent, StoryLetterRole.Hero, Modifier.heightIn(max = height * TALL_SHARE))
-            StoryLetters(name, StoryLetterRole.Title)
-            Text(time, role = TextRole.Body)
+            RecapLetters(percent, StoryLetterRole.Hero, Modifier.heightIn(max = height * TALL_SHARE))
+            RecapLetters(name, StoryLetterRole.Title)
+            RecapText(time, role = TextRole.Body)
         }
     } else {
         Row(
@@ -108,9 +108,9 @@ private fun TypePart(share: TypeShare, height: Dp, band: Modifier, modifier: Mod
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(StoryMetrics.bookGap),
         ) {
-            StoryLetters(percent, StoryLetterRole.Figure, Modifier.heightIn(max = height * LOW_SHARE))
-            StoryLetters(name, StoryLetterRole.Heading, Modifier.weight(1f))
-            Text(time, role = TextRole.Body)
+            RecapLetters(percent, StoryLetterRole.Figure, Modifier.heightIn(max = height * LOW_SHARE))
+            RecapLetters(name, StoryLetterRole.Heading, Modifier.weight(1f))
+            RecapText(time, role = TextRole.Body)
         }
     }
 }

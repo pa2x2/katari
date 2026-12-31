@@ -24,9 +24,6 @@ internal object PointerVideoPlayerInput : VideoPlayerInput {
     override val byRemote = false
 
     @Composable
-    override fun usesScreenReader() = false
-
-    @Composable
     override fun Picture(player: VideoPlayer, target: VideoPlayerInputTarget, modifier: Modifier) {
         var size by remember { mutableStateOf(IntSize.Zero) }
         val latestSize by rememberUpdatedState(size)

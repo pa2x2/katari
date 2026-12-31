@@ -44,6 +44,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
 import app.katari.icons.materialsymbols.rounded.Explicit
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
+import app.katari.presentation.kit.focus.usesScreenReader
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
@@ -64,10 +65,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
 
 /**
- * Plays a recap story: each page enters, stays a while and moves on by itself, except the year's opening page, which
- * waits for a press. Pressing the left third goes back, elsewhere forward, though while a page is still moving a press
- * only finishes that; holding pauses, and holding or right-clicking a title offers to hide it; dragging down closes.
- * The story stops on its last page, the summary card.
+ * Plays a recap story: each page enters, stays for as long as there is something to read and moves on by itself, except
+ * the year's opening page, which waits for a press. Pressing the left third goes back, elsewhere forward; holding
+ * pauses, and holding or right-clicking a title offers to hide it; dragging down closes. [RecapStoryKeys] also turn
+ * and pause. The story stops on its last page, the summary card. For a screen reader no page moves on, as it reads for
+ * longer than a page stays, and buttons turn them.
  *
  * @param palettes the colours of each of the story's pages.
  * @param bookColors the colours of the books drawn for titles, as ARGB by entry id.
@@ -95,18 +97,31 @@ internal fun RecapStoryPlayer(
     val visits = rememberRecapVisits(story.period)
     val visit = visits.current
     val index = visit.index.coerceAtMost(pages.lastIndex)
-    val waitsForPress = pages[index] is StatisticsRecapPage.Opening
+    val screenReader = usesScreenReader()
+    val isOpening = pages[index] is StatisticsRecapPage.Opening
+    val waitsForPress = isOpening || screenReader
 
     var holding by remember { mutableStateOf(false) }
+    // Paused by its key, until that or a turned page plays on
+    var stopped by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var titlesOpen by remember { mutableStateOf(false) }
     var hideOffer by remember { mutableStateOf<Pair<Long, Offset>?>(null) }
     var sharing by remember { mutableStateOf(false) }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val paused by rememberUpdatedState(
-        holding || menuOpen || titlesOpen || hideOffer != null || sharing ||
+        holding || stopped || menuOpen || titlesOpen || hideOffer != null || sharing ||
             !lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
     )
+
+    fun turnTo(target: Int) {
+        if (target !in 0..pages.lastIndex) return
+        stopped = false
+        visits.turnTo(target)
+    }
+
+    // From the page open by now, which a story moving on by itself may not have drawn yet
+    fun turn(by: Int) = turnTo(visits.current.index.coerceAtMost(pages.lastIndex) + by)
 
     LaunchedEffect(visit) {
         var last = withFrameNanos { it }
@@ -119,9 +134,16 @@ internal fun RecapStoryPlayer(
 
     LaunchedEffect(visit, waitsForPress, pages.lastIndex) {
         if (waitsForPress || index == pages.lastIndex) return@LaunchedEffect
-        snapshotFlow { visit.clock.pageMillis >= PAGE_MILLIS }.first { it }
-        visits.turnTo(index + 1)
+        snapshotFlow { visit.clock.progress >= 1f }.first { it }
+        turn(1)
     }
+
+    RecapStoryKeys(
+        canGoBack = index > 0,
+        canGoForward = index < pages.lastIndex,
+        onTurn = ::turn,
+        onPlayPause = { if (waitsForPress) turn(1) else stopped = !stopped },
+    )
 
     // The controls change colour with the page under them, half way through its turn
     val shownIndex by remember(visits, pages.lastIndex) {
@@ -170,7 +192,7 @@ internal fun RecapStoryPlayer(
         StoryTheme(palette) {
             RecapStoryGestures(
                 visits = visits,
-                lastIndex = pages.lastIndex,
+                onTurn = ::turn,
                 onHoldingChange = { holding = it },
                 onOfferToHide = { entryId, at -> hideOffer = entryId to at },
                 onClose = onClose,
@@ -189,7 +211,7 @@ internal fun RecapStoryPlayer(
                     RecapProgressBars(
                         count = pages.size,
                         index = index,
-                        progress = { if (waitsForPress) 0f else visit.clock.pageMillis / PAGE_MILLIS.toFloat() },
+                        progress = { if (isOpening) 0f else visit.clock.progress },
                         palette = palette,
                         modifier = Modifier.padding(
                             horizontal = KatariTheme.spacing.m,
@@ -199,6 +221,16 @@ internal fun RecapStoryPlayer(
                 }
                 RecapTopBar(
                     title = title.takeUnless { isShort },
+                    pageButtons = {
+                        if (stopped) RecapPlayButton(onClick = { stopped = false })
+                        if (screenReader) {
+                            RecapTurnButtons(
+                                canGoBack = index > 0,
+                                canGoForward = index < pages.lastIndex,
+                                onTurn = ::turn,
+                            )
+                        }
+                    },
                     onMore = { menuOpen = true },
                     onClose = onClose,
                     moreMenu = {
@@ -225,7 +257,7 @@ internal fun RecapStoryPlayer(
                     isBook = isBook,
                     canReplay = pages.size > 1,
                     onShare = if (onShare != null) ({ sharing = true }) else null,
-                    onReplay = { visits.turnTo(0) },
+                    onReplay = { turnTo(0) },
                 )
             }
             if (titlesOpen) {
@@ -243,26 +275,18 @@ internal fun RecapStoryPlayer(
 @Composable
 private fun RecapStoryGestures(
     visits: RecapVisits,
-    lastIndex: Int,
+    onTurn: (by: Int) -> Unit,
     onHoldingChange: (Boolean) -> Unit,
     onOfferToHide: (entryId: Long, at: Offset) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var area by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val currentOnTurn by rememberUpdatedState(onTurn)
 
     fun offerToHide(at: Offset) {
         val root = area?.localToRoot(at) ?: return
         visits.current.targets.entryAt(root)?.let { onOfferToHide(it, at) }
-    }
-
-    fun press(isBack: Boolean) {
-        val open = visits.current
-        val target = open.index.coerceAtMost(lastIndex) + if (isBack) -1 else 1
-        when {
-            open.clock.isEntering -> open.clock.skipEntrance()
-            target in 0..lastIndex -> visits.turnTo(target)
-        }
     }
 
     Spacer(
@@ -280,7 +304,7 @@ private fun RecapStoryGestures(
                 )
             }
             .pointerInput(visits) { detectSecondaryClicks(::offerToHide) }
-            .pointerInput(visits, lastIndex) {
+            .pointerInput(visits) {
                 detectTapGestures(
                     onPress = {
                         onHoldingChange(true)
@@ -288,7 +312,7 @@ private fun RecapStoryGestures(
                         onHoldingChange(false)
                     },
                     onLongPress = ::offerToHide,
-                    onTap = { offset -> press(isBack = offset.x < size.width / 3f) },
+                    onTap = { offset -> currentOnTurn(if (offset.x < size.width / 3f) -1 else 1) },
                 )
             },
     )
@@ -319,5 +343,3 @@ private fun HideTitleMenu(offer: Pair<Long, Offset>?, onHide: (Long) -> Unit, on
         }
     }
 }
-
-private const val PAGE_MILLIS = 8_000L

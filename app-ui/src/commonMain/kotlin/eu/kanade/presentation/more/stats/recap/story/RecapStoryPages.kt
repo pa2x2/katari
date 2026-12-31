@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.window.WindowLayout
 import app.katari.presentation.kit.window.WindowWidth
@@ -18,6 +20,8 @@ import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
 import eu.kanade.presentation.more.stats.recap.page.RecapPage
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The open page of a story, filling the window with its colour. A page turned to comes in like a sheet from the side
@@ -43,9 +47,12 @@ internal fun RecapStoryPages(
             // Hiding titles can leave a story with fewer pages than the one that is open.
             val index = visit.index.coerceAtMost(pages.lastIndex)
             val palette = palettes[index]
+            val place = stringResource(MR.strings.page_of_pages, index + 1, pages.size)
             Box(
                 Modifier
                     .fillMaxSize()
+                    // A screen reader says it as the page is turned to
+                    .semantics { paneTitle = place }
                     .then(if (visit === current) Modifier.turnedIn(visit) else Modifier.givingWay(to = current))
                     .background(palette.background),
             ) {

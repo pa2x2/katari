@@ -36,6 +36,8 @@ internal class RecapVisits(startIndex: Int, private val newClock: (turnsIn: Bool
     val leaving: RecapVisit? get() = before?.takeIf { current.clock.turned < 1f }
 
     fun turnTo(index: Int) {
+        // Left before its end, the page shows what it had to tell as it is covered
+        current.clock.skipEntrance()
         before = current
         current = RecapVisit(index, newClock(true), forward = index > current.index)
     }

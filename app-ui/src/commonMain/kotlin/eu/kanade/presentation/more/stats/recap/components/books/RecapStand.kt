@@ -13,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -26,6 +24,8 @@ import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
 import eu.kanade.presentation.more.stats.recap.components.RecapCover
 import eu.kanade.presentation.more.stats.recap.components.recapTitleTarget
 import eu.kanade.presentation.more.stats.recap.components.storyCoverFrame
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.recapFall
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 
@@ -79,14 +79,14 @@ internal fun RecapStand(
                     modifier = if (standing.size == 1) Modifier.weight(1f) else Modifier.width(widest),
                 ) {
                     if (title == null) return@Column
-                    StoryLetters(
+                    RecapLetters(
                         text = title.title,
                         role = if (standing.size == 1) StoryLetterRole.Title else StoryLetterRole.Small,
                         maxLines = NAME_LINES,
                         modifier = Modifier.recapTitleTarget(title.entryId),
                     )
                     if (showsTime) {
-                        Text(
+                        RecapText(
                             formatDuration(title.durationMillis),
                             role = TextRole.Supporting,
                             tone = ContentTone.Secondary,

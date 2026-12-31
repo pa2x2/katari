@@ -11,6 +11,7 @@
 ### Improved
 
 - **Migration:** *Cancel* stops a migration of one title while it runs.
+- **Statistics:** The pages of a recap turn sooner, and those with more to read stay longer.
 
 ### Removed
 

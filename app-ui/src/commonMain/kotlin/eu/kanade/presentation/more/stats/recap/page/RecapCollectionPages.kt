@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
@@ -21,6 +19,8 @@ import eu.kanade.presentation.more.stats.recap.components.nameInSentence
 import eu.kanade.presentation.more.stats.recap.components.recapConsumedText
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.recapFallCountMillis
 import eu.kanade.presentation.more.stats.recap.motion.recapSet
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
@@ -42,7 +42,7 @@ internal fun RecapFinishedPage(page: StatisticsRecapPage.Finished) {
                 role = StoryLetterRole.Hero,
                 count = rememberRecapCount(recapFallCountMillis(page.count), COUNT_DELAY_MILLIS),
             )
-            StoryLetters(
+            RecapLetters(
                 pluralStringResource(MR.plurals.statistics_recap_finished_titles, page.count),
                 StoryLetterRole.Title,
             )
@@ -58,7 +58,7 @@ internal fun RecapFinishedPage(page: StatisticsRecapPage.Finished) {
         },
         foot = page.consumed.takeIf { it.isNotEmpty() }?.let { consumed ->
             {
-                Text(
+                RecapText(
                     text = stringResource(
                         MR.strings.statistics_recap_along_the_way,
                         consumed.map { recapConsumedText(it) }.joinToString(", "),
@@ -76,9 +76,9 @@ internal fun RecapNewTitlesPage(page: StatisticsRecapPage.NewTitles) {
     val formatDuration = rememberStatisticsDurationFormatter()
     RecapPageLayout(
         head = {
-            StoryLetters(stringResource(MR.strings.statistics_recap_new_kicker), StoryLetterRole.Heading)
+            RecapLetters(stringResource(MR.strings.statistics_recap_new_kicker), StoryLetterRole.Heading)
             RecapCountUp(page.count.toLong(), formats::number, StoryLetterRole.Hero)
-            Text(pluralStringResource(MR.plurals.statistics_recap_new_titles, page.count), role = TextRole.Body)
+            RecapText(pluralStringResource(MR.plurals.statistics_recap_new_titles, page.count), role = TextRole.Body)
         },
         picture = {
             page.standout?.let { standout ->
@@ -87,7 +87,7 @@ internal fun RecapNewTitlesPage(page: StatisticsRecapPage.NewTitles) {
                     horizontalArrangement = Arrangement.spacedBy(StoryMetrics.pageGap),
                 ) {
                     RecapCover(standout, StoryMetrics.coverStandout, Modifier.recapSet())
-                    Text(
+                    RecapText(
                         text = stringResource(
                             MR.strings.statistics_recap_new_standout,
                             standout.nameInSentence(),

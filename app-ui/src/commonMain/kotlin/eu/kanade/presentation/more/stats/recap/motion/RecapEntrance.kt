@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
 import kotlin.math.roundToLong
 
 /*
@@ -53,7 +52,7 @@ internal fun RecapCountUp(
     count: State<Float> = rememberRecapCount(),
 ) {
     val progress by count
-    StoryLetters(
+    RecapLetters(
         text = format((value * progress).roundToLong()),
         role = role,
         longest = format(value),

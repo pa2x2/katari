@@ -43,7 +43,7 @@ class RecapScenes {
                 SystemClock.sleep(2_000L * CLIP_SLOWDOWN)
                 repeat(CLIP_PAGES) {
                     tapAt(0.85f, 0.5f)
-                    SystemClock.sleep(4_000L * CLIP_SLOWDOWN)
+                    SystemClock.sleep(CLIP_PAGE_MS * CLIP_SLOWDOWN)
                 }
             }
         }
@@ -148,6 +148,9 @@ class RecapScenes {
 
     private companion object {
         const val CLIP_PAGES = 5
+
+        // Long enough for every page's entrance, and short of the four seconds after which a page can turn by itself.
+        const val CLIP_PAGE_MS = 3_000L
 
         // At about 3 frames a second on CI, 8 times slower comes out near 25 frames a second.
         const val CLIP_SLOWDOWN = 8

@@ -18,8 +18,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
@@ -32,6 +30,8 @@ import eu.kanade.presentation.more.stats.recap.components.recapDurationText
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.components.time.RecapMonthBars
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 import eu.kanade.tachiyomi.ui.stats.days
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
@@ -47,7 +47,7 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
     val formats = rememberRecapFormats()
     val rise by rememberRecapEntrance(MONTHS_RISE_MILLIS)
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_months_led), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_months_led), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Top,
         pictureAlignment = Alignment.CenterHorizontally,
         picture = {
@@ -62,7 +62,11 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
                     Row(horizontalArrangement = Arrangement.spacedBy(StoryMetrics.monthColumnGap)) {
                         months.forEach { (month, title) ->
                             Column(Modifier.weight(1f)) {
-                                Text(formats.shortMonth(month), role = TextRole.Badge, tone = ContentTone.Secondary)
+                                RecapText(
+                                    formats.shortMonth(month),
+                                    role = TextRole.Badge,
+                                    tone = ContentTone.Secondary,
+                                )
                                 MonthCover(title)
                             }
                         }
@@ -73,7 +77,7 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
         },
         foot = page.longestHold?.let { hold ->
             {
-                Text(
+                RecapText(
                     text = stringResource(
                         MR.strings.statistics_recap_month_hold,
                         hold.title.nameInSentence(),
@@ -106,7 +110,7 @@ private fun MonthCover(title: StatisticsRecapTitle?) {
 internal fun RecapMonthTimePage(page: StatisticsRecapPage.MonthTime) {
     val formats = rememberRecapFormats()
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_months_kicker), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_months_kicker), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Center,
         picture = {
             RecapMonthBars(
@@ -117,12 +121,12 @@ internal fun RecapMonthTimePage(page: StatisticsRecapPage.MonthTime) {
             )
         },
         foot = {
-            StoryLetters(
+            RecapLetters(
                 stringResource(MR.strings.statistics_recap_biggest_month, formats.month(page.biggest)),
                 StoryLetterRole.Title,
             )
             val duration = recapDurationText(page.biggestDurationMillis)
-            Text(
+            RecapText(
                 text = page.biggestTitle
                     ?.let {
                         stringResource(MR.strings.statistics_recap_biggest_month_text, duration, it.nameInSentence())
@@ -140,7 +144,7 @@ internal fun RecapLongestRunPage(page: StatisticsRecapPage.LongestRun) {
     val context = currentPlatformContext()
     RecapPageLayout(
         head = {
-            StoryLetters(stringResource(MR.strings.statistics_recap_run_kicker), StoryLetterRole.Heading)
+            RecapLetters(stringResource(MR.strings.statistics_recap_run_kicker), StoryLetterRole.Heading)
             RecapCountUp(
                 value = page.run.days(),
                 format = { context.pluralStringResource(MR.plurals.day, it.toInt(), it.toInt()) },
@@ -157,7 +161,7 @@ internal fun RecapLongestRunPage(page: StatisticsRecapPage.LongestRun) {
             )
         },
         foot = {
-            Text(
+            RecapText(
                 text = stringResource(
                     MR.strings.statistics_recap_run_dates,
                     formats.dayMonth(page.run.start),

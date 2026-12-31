@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
@@ -23,6 +21,8 @@ import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.components.time.RecapTimeFill
 import eu.kanade.presentation.more.stats.recap.components.time.RecapYearDays
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import tachiyomi.i18n.*
@@ -40,7 +40,7 @@ internal fun RecapTotalTimePage(page: StatisticsRecapPage.TotalTime, periodTitle
         picture = { RecapYearDays(page.year, page.durationByDay, Modifier.fillMaxWidth()) },
         foot = if (days > 0) {
             {
-                Text(
+                RecapText(
                     text = if (hours > 0) {
                         stringResource(
                             MR.strings.statistics_recap_days_and_hours,
@@ -79,7 +79,7 @@ internal fun RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
         pictureArrangement = Arrangement.Center,
         picture = { RecapTimeFill(page.durationMillis, Modifier.fillMaxWidth()) },
         foot = {
-            change?.let { Text(it, role = TextRole.Body) }
+            change?.let { RecapText(it, role = TextRole.Body) }
             page.topTitle?.let {
                 RecapCoverSentence(
                     title = it,
@@ -94,9 +94,9 @@ internal fun RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
 /** "In 2026 you spent" with the total counting up under it. */
 @Composable
 private fun TotalWords(durationMillis: Long, periodTitle: String) {
-    StoryLetters(stringResource(MR.strings.statistics_recap_spent_in, periodTitle), StoryLetterRole.Heading)
+    RecapLetters(stringResource(MR.strings.statistics_recap_spent_in, periodTitle), StoryLetterRole.Heading)
     RecapTotalCountUp(durationMillis, StoryLetterRole.Hero)
-    StoryLetters(recapTotalUnit(durationMillis), StoryLetterRole.Title)
+    RecapLetters(recapTotalUnit(durationMillis), StoryLetterRole.Title)
 }
 
 /** A period's [RecapTotal] counting up. */
@@ -128,12 +128,12 @@ internal fun recapTotalUnit(durationMillis: Long): String {
 internal fun RecapMonthHighlightsPage(page: StatisticsRecapPage.MonthHighlights) {
     val formats = rememberRecapFormats()
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_month_kicker), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_month_kicker), StoryLetterRole.Heading) },
         bookPicture = RecapBookPicture.Foot,
         picture = { RecapStand(page.titles, Modifier.fillMaxWidth()) },
         foot = {
             RecapBiggestDayHeading(page.biggestDay, formats)
-            Text(biggestDayText(page.biggestDay, formats), role = TextRole.Body)
+            RecapText(biggestDayText(page.biggestDay, formats), role = TextRole.Body)
         },
     )
 }
@@ -163,8 +163,8 @@ internal fun RecapComparisonPage(page: StatisticsRecapPage.Comparison, periodTit
     }
     RecapPageLayout(
         head = {
-            StoryLetters(figure(count), StoryLetterRole.Hero, longest = figure(1f))
-            StoryLetters(
+            RecapLetters(figure(count), StoryLetterRole.Hero, longest = figure(1f))
+            RecapLetters(
                 text = when {
                     inTimes -> pluralStringResource(
                         MR.plurals.statistics_recap_times_time,

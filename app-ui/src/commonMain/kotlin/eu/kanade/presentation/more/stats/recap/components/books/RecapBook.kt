@@ -23,8 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.StoryBookColors
 import app.katari.presentation.kit.theme.TextRole
@@ -33,6 +31,8 @@ import eu.kanade.presentation.more.stats.recap.components.LocalRecapBookColors
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
 import eu.kanade.presentation.more.stats.recap.components.RecapCoverStrip
 import eu.kanade.presentation.more.stats.recap.components.recapTitleTarget
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 
 /**
@@ -72,10 +72,10 @@ internal fun RecapBook(
     ) {
         RecapCoverStrip(title, Modifier.width(strip).fillMaxHeight())
         val name: @Composable (Modifier) -> Unit = {
-            StoryLetters(title.title, StoryLetterRole.Boxed, it, tone = ContentTone.OnMedia)
+            RecapLetters(title.title, StoryLetterRole.Boxed, it, tone = ContentTone.OnMedia)
         }
         val timeText: @Composable () -> Unit = {
-            time?.let { Text(it, role = TextRole.Caption, tone = ContentTone.OnMedia, maxLines = 1) }
+            time?.let { RecapText(it, role = TextRole.Caption, tone = ContentTone.OnMedia, maxLines = 1) }
         }
         if (thick) {
             Column(verticalArrangement = Arrangement.Center, modifier = Modifier.weight(1f)) {
