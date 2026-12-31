@@ -4,9 +4,10 @@ Its changelog is `sources/entry-source-api/CHANGELOG.md`, written for extension 
 [lines.md](lines.md) hold, except that a line names the API that is new or changed, in code style, and says in one short
 sentence what it is for. Its contract, its properties and how to use it belong in the developer docs.
 
-Only a change to the published SDK itself gets a line: something an extension can call, implement or set, or what SDK code
-does when it runs. When an app does something new with an API that stays the same, that is the app's change and goes in the
-app's changelog, even when the API's doc comment is updated to say so.
+Only a change to the published SDK itself gets a line: something an extension can call, implement or set, or what SDK
+code does when it runs. Each such change gets one, however small, since extensions are built against it. When an app
+does something new with an API that stays the same, that is the app's change and goes in the app's changelog, even when
+the API's doc comment is updated to say so.
 
 ## Releasing one
 

@@ -6,43 +6,24 @@
 
 ### Changed
 
-- **Settings:** The main settings list shows the names of its pages without descriptions, and keeps the lines that report something, such as the sync status.
+- **Settings:** The main settings list, and settings whose names say enough, have no descriptions.
 
 ### Improved
 
-- **Settings:** Settings and choices whose names say enough have no description below them.
 - **Migration:** *Cancel* stops a migration of one title while it runs.
-- **App:** Text in a search field stays clear of the rounded end when there is little room.
-- **App:** The wave of a progress bar stands still while the bar fills, and moves only while the amount isn't known.
 
 ### Removed
 
 ### Performance
 
-- **Migration:** Migrating a title with thousands of chapters finishes sooner, and its old downloads are deleted afterwards in the background.
-- **Downloads:** Deleting the downloads of a book with thousands of chapters is faster.
+- **Migration:** Migrating a title with thousands of chapters finishes sooner.
 
 ### Fixed
 
 - **Statistics:** The calendar under a year recap's total marks the days you read or watched, instead of days counted from January 1.
-- **Migration:** Clicks no longer reach the page behind while a title is migrating.
-- **Feeds:** The count of new items shows again for items that arrive while you are partway through earlier new ones.
 - **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
-- **Book reader:** Blank lines between paragraphs show in web novel chapters that put them between spaced paragraphs.
-- **Book reader:** The space between paragraphs is as large as the chapter asks for.
-- **Book reader:** A dividing line with blank lines around it no longer goes missing.
+- **Book reader:** Books and web novels keep their own text sizes, spacing, lists, tables and pictures.
 - **Book reader:** Books and chapters with very long style sheets, deeply nested pages or very wide tables open instead of failing.
-- **Book reader:** A chapter no longer turns bold or italic throughout because the site wraps it in a tag it then undoes.
-- **Book reader:** Text sizes, headings, indents and margins a book sets are followed, including those given in percent.
-- **Book reader:** Pictures inside links and lists no longer go missing.
-- **Book reader:** Pictures keep the size the book gives them and stay sharp.
-- **Book reader:** Paragraphs inside list items, table cells and bold text no longer run together.
-- **Book reader:** Line breaks a book keeps through its styles no longer disappear.
-- **Book reader:** Text a book hides stays hidden, and text it adds through its styles shows.
-- **Book reader:** Lists show the numbers and bullets the book chose, or none.
-- **Book reader:** Tables keep their own borders, colours and text alignment.
-- **Book reader:** Framed text such as system messages and chat bubbles keeps its place on the page and the space inside its border.
-- **Book reader:** Uncoloured text on a light box is easy to read in dark themes.
 
 ## [1.15.0] - 2026-12-30
 

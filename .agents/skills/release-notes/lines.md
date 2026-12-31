@@ -1,8 +1,10 @@
 # Changelog lines
 
-A change that the people using Katari notice says so in the changelogs, on the branch that makes the change, as its last
-step. The lines wait under `## [Unreleased]` until a release takes them, and a nightly shows each one the night after it is
-merged.
+Most changes get no line. A changelog tells people what is worth knowing about a new version; the commits say everything that
+changed in it. Every line that isn't worth knowing hides one that is.
+
+A change that does get a line brings it on its own branch, as its last step. The lines wait under `## [Unreleased]` until a
+release takes them, and a nightly shows each one the night after it is merged.
 
 ## Which changelog
 
@@ -22,7 +24,28 @@ merged.
 
 ## What gets a line
 
-- One line per outcome its readers notice, however many commits it took.
+Start from no line. A change needs a reason to have one, and has it when an ordinary reader, not someone looking for the
+change, would say one of these:
+
+- "I can do that now?": they couldn't before, and would want to.
+- "Why is this different?": something they use works differently, has moved or is gone.
+- "Finally": a problem people run into in normal use is solved, or a wait they feel is clearly shorter.
+- "I'm glad I know": it could cost them something, such as progress, titles, files or a way into their account, or they have
+  to do something about it. This one counts even when it is rare.
+
+These get no line, however real the change is and even when the last release had the problem:
+
+- What shows for a moment or only to someone looking for it: a flicker, some spacing, a shade, how an animation moves, a text
+  that is shorter or worded better.
+- What goes wrong harmlessly and only with an unusual mix of steps, settings or content.
+- What a test, a review or an audit found and people are unlikely to have run into, unless it could cost them something.
+
+When you aren't sure, leave it out. In your report, name what you left out that someone could notice, one sentence each, so
+that the user can ask for a line.
+
+Then keep the lines few:
+
+- Changes of one kind in one area share a line. Look for a waiting line that can take the change in before adding another.
 - What no release had needs no fix: a bug that came after the last release gets no line. When a change alters, replaces or
   takes back something that is still unreleased, change or remove that line instead of adding one.
 - A nightly is not a release here, so a fix of what only nightlies had gets no line either. The lines become the notes of
@@ -30,11 +53,19 @@ merged.
 - A new feature gets a line for what it does. Its options, settings and smaller screens get lines of their own only when
   someone would look for them without knowing the feature. Another way to get the feature, such as a server instead of the
   device, is such a line.
-- Leave out by default:
+- Always leave out:
   - documentation, comments, translations, formatting, lint and typos;
   - tests and test infrastructure;
   - refactors, renames, dependency updates, build, CI, release and telemetry plumbing, and developer tooling;
-  - internal APIs, database migrations and other implementation details the audience doesn't notice.
+  - internal APIs, database migrations and other implementation details.
+
+| Change | Line |
+|---|---|
+| *About* shows its description a moment after it opens; now at once | None: it is over before anyone reads |
+| The wave of a progress bar stands still while the bar fills | None: how an animation moves |
+| Fourteen fixes of sizes, spacing, lists, tables and pictures in books | One: `- **Book reader:** Books and web novels keep their own text sizes, spacing, lists, tables and pictures.` |
+| A migration can be cancelled while it runs | One: people can do it now |
+| A profile lost titles when its sync was turned off and on again | One, though it was rare: it cost people their titles |
 
 ## Check it first
 
@@ -70,9 +101,8 @@ the update deletes or a server version it needs.
   offline.` The label is one of the areas below, and lines with the same label sit together within a heading. When a
   change belongs to none of them, add a name the app shows for it (a tab, a screen, a settings page) to the list in this
   file, in the same change as the notes. The server's and the SDK's changelogs have no labels.
-- One change per line, and one sentence per line. Give a second change its own line if people notice it on its own, and
-  leave it out if it only completes the first. How to use a feature, where its controls are and how old settings carry
-  over belong on the website.
+- One sentence per line, about one change or several of one kind. Leave out what only completes the change. How to use a
+  feature, where its controls are and how old settings carry over belong on the website.
 - The verb comes early. Start with a short subject and its verb, and put who does it, when, and under what conditions
   after it. With the label, the subject is often the area itself and drops out:
   `**Comic reader:** Scrolling the long strip no longer stutters.`
@@ -84,8 +114,8 @@ the update deletes or a server version it needs.
   `**Sync:** *Keep mine* is no longer offered for a setting you changed after another device's change arrived.`
 - Every line is a full sentence, under `Added` and `Removed` too: `**Library:** Covers can be *Extra small*.`, not
   "Extra small cover size."
-- No catch-all lines such as "Various sync fixes" or "Statistics is easier to read": name each change, or leave it out
-  when no one would notice it.
+- No catch-all lines such as "Various sync fixes" or "Statistics is easier to read". A line for several changes says what
+  works, as the one about books above does.
 - No filler: no "now" (the heading already says it is new), and no "plainly", "much" or "also" unless the line says what
   they compare with.
 - Keep the tone factual rather than promotional, and make each line understandable without the commit or the code.

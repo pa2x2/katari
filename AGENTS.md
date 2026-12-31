@@ -28,7 +28,7 @@
 - A settings migration (`app.katari.upgrade.migrations`) has a `name` that never changes and goes at the end of the list.
 
 ## Changelogs
-- A change that users, server owners or extension developers notice adds its lines under `## [Unreleased]` as its last step, on the same branch. Read `.agents/skills/release-notes/lines.md` first.
+- Most changes get no changelog line. One gets it only when it passes "What gets a line" in `.agents/skills/release-notes/lines.md`, under `## [Unreleased]`, as the last step on the same branch. When unsure, leave it out and say so.
 
 ## Guidance
 - When asked to fix the issue - never simply apply the easiest fix without finding the reason of the issue. Band-aid solutions are not welcomed. The goal is to fix the reason issue arised in the first place, not to merely fix the symptom
