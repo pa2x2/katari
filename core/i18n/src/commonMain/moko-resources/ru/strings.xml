@@ -2212,12 +2212,12 @@
     <string name="anime_playback_picture_fit">Вписать</string>
     <string name="anime_playback_picture_fill">Заполнить</string>
     <string name="anime_extra_dim">Дополнительное затемнение</string>
-    <string name="playback_stats">Статистика для сисадминов</string>
+    <string name="playback_stats">Техническая информация</string>
     <string name="playback_stats_shown_at">На экране</string>
     <string name="playback_stats_decoder">Декодер</string>
     <string name="playback_stats_dropped">Пропущено</string>
     <string name="playback_stats_bitrate">Битрейт</string>
-    <string name="playback_stats_connection">Подключение</string>
+    <string name="playback_stats_connection">Соединение</string>
     <string name="playback_stats_buffer">Буфер</string>
     <string name="playback_stats_hardware">Аппаратный</string>
     <string name="playback_stats_software">Программный</string>

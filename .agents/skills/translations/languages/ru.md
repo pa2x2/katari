@@ -61,7 +61,9 @@ When a word changes in the app, change it here too.
 | text recognition, on-device models, voice | распознавание текста, модели на устройстве, голос |
 | subtitles, quality, stream, server, seek | субтитры, качество, поток, сервер, перемотка |
 | picture-in-picture, playback speed | картинка в картинке, скорость воспроизведения |
-| Stats for nerds; frame, bitrate, buffer | Статистика для сисадминов, as on YouTube; кадр, битрейт, буфер |
+| Stats for nerds | Техническая информация * |
+| Connection, a line of that panel | Соединение * |
+| frame, bitrate, buffer | кадр, битрейт, буфер |
 | mpv add-on | аддон mpv * |
 | custom | свой *, everywhere, covers too; not «кастомный» |
 | forced (subtitles) | только надписи * |
