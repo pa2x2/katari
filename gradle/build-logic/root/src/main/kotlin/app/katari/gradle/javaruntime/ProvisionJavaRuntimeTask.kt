@@ -103,7 +103,7 @@ abstract class ProvisionJavaRuntimeTask : DefaultTask() {
 }
 
 /** This project's task that makes [runtime] ready, registered by the first caller. */
-internal fun Project.provisionJavaRuntime(runtime: PinnedJavaRuntime): TaskProvider<ProvisionJavaRuntimeTask> {
+fun Project.provisionJavaRuntime(runtime: PinnedJavaRuntime): TaskProvider<ProvisionJavaRuntimeTask> {
     val name = runtime.provisionTaskName
     if (name in tasks.names) return tasks.named(name, ProvisionJavaRuntimeTask::class.java)
     val offline = gradle.startParameter.isOffline

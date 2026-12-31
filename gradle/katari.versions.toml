@@ -6,7 +6,7 @@ android-sdk-compile = "37.2"
 android-sdk-target = "37"
 android-ndk = "30.0.16248370"
 # The SDK's CMake package, which carries Ninja. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
+# [/gradle/build-logic/root/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
 android-cmake = "4.4.5"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
@@ -38,13 +38,13 @@ appimage-runtime = "20251108"
 appimage-runtime-sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
 # ncnn (https://github.com/Tencent/ncnn/releases), compiled into features/models/engine from its full-source zip, with
 # GitHub's SHA-256 digest of that file. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt].
+# [/gradle/build-logic/root/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt].
 ncnn = "20261020"
 ncnn-sha256 = "699d9acc67489eee0993a551ca1ebc247bbf0f4e33babe1dec810e6a9a52b988"
 # PDFium as https://github.com/bblanchon/pdfium-binaries builds it, without JavaScript and XFA forms, shipped with core/pdf
 # for both apps, with the SHA-256 sums of its archives. .github/renovate/pin-checksums.sh checks that a moved version's
 # archives were built by that repository's own workflow, then writes their sums and the licences screens' entries. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/pdfium/PdfiumLibraries.kt].
+# [/gradle/build-logic/root/src/main/kotlin/app/katari/gradle/pdfium/PdfiumLibraries.kt].
 pdfium = "8244"
 pdfium-android-arm-sha256 = "a0ba14cf7fdd7281006c5fcd1f527e209b9dea22a8b0779f802798c8cb3a4172"
 pdfium-android-arm64-sha256 = "96d482a85ab289643cc9ca611ac29087f0148857928ac3642d22d00bd70d0446"
@@ -53,7 +53,7 @@ pdfium-linux-x64-sha256 = "ad5d71bf468039425f6022ddcb1e4e30059dba4f5b72c65a22cd1
 # libarchive and the libraries built into it, compiled into core/archive for the desktop app, with the SHA-256 sums of
 # their release archives. .github/renovate/pin-checksums.sh checks a moved version against what its project publishes,
 # then writes its sum and its entry in the licences screen. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/libarchive/LibarchiveLibrary.kt].
+# [/gradle/build-logic/root/src/main/kotlin/app/katari/gradle/libarchive/LibarchiveLibrary.kt].
 libarchive = "3.8.12"
 libarchive-sha256 = "eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950"
 zlib = "1.4"
@@ -67,7 +67,7 @@ zstd-sha256 = "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
 lz4 = "1.12.0"
 lz4-sha256 = "90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954"
 # zig (https://ziglang.org/download/) compiles native code for x86_64 Linux, with the SHA-256 sum of its x86_64 Linux
-# archive. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
+# archive. Used in [/gradle/build-logic/root/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
 zig = "0.17.1"
 zig-linux-x64-sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
 # The oldest glibc native code for the desktop app may need. The JetBrains Runtime the AppImage ships needs 2.28, so a
@@ -85,4 +85,5 @@ desktop-application = { id = "app.katari.plugins.desktop.application" }
 compose = { id = "app.katari.plugins.compose" }
 kotlin-jvm = { id = "app.katari.plugins.kotlin.jvm" }
 kotlin-multiplatform = { id = "app.katari.plugins.kotlin.multiplatform" }
+repository-checks = { id = "app.katari.plugins.repository.checks" }
 spotless = { id = "app.katari.plugins.spotless" }

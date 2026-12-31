@@ -27,4 +27,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "build-logic"
-include(":settings")
+include(":root", ":settings")

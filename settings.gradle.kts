@@ -253,6 +253,7 @@ include(
 include(
     ":tools:baseline-profile",
     ":tools:extension-compatibility-harness",
+    ":tools:repository-checks",
     ":tools:screen-map",
     ":tools:showcase:capture",
     ":tools:showcase:desktop-capture",
