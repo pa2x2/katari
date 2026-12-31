@@ -381,6 +381,22 @@ private fun SheetLayout(
             }
             Surface(
                 modifier = formModifier
+                    .then(modifier)
+                    .onSizeChanged {
+                        sheetHeight = it.height
+                        updateAnchors()
+                    }
+                    // The insets and the offset come before anything that takes input: the room they leave above and
+                    // below the sheet is outside it, where a tap closes it
+                    .then(if (edge == SheetEdge.Bottom) Modifier.windowInsetsPadding(insets) else Modifier)
+                    .offset {
+                        val offset = anchoredDraggableState.offset.takeIf { it.isFinite() }?.roundToInt() ?: 0
+                        when (edge) {
+                            SheetEdge.Bottom -> IntOffset(0, offset)
+                            SheetEdge.Left -> IntOffset(-offset, 0)
+                            SheetEdge.Right -> IntOffset(offset, 0)
+                        }
+                    }
                     .then(
                         if (enableImplicitDismiss && edge == SheetEdge.Bottom) {
                             Modifier
@@ -396,27 +412,13 @@ private fun SheetLayout(
                             Modifier
                         },
                     )
-                    .then(modifier)
-                    .onSizeChanged {
-                        sheetHeight = it.height
-                        updateAnchors()
-                    }
-                    .offset {
-                        val offset = anchoredDraggableState.offset.takeIf { it.isFinite() }?.roundToInt() ?: 0
-                        when (edge) {
-                            SheetEdge.Bottom -> IntOffset(0, offset)
-                            SheetEdge.Left -> IntOffset(-offset, 0)
-                            SheetEdge.Right -> IntOffset(offset, 0)
-                        }
-                    }
                     .anchoredDraggable(
                         state = anchoredDraggableState,
                         orientation = if (edge == SheetEdge.Bottom) Orientation.Vertical else Orientation.Horizontal,
                         enabled = enableImplicitDismiss,
                         reverseDirection = edge == SheetEdge.Left,
                         flingBehavior = flingBehavior,
-                    )
-                    .then(if (edge == SheetEdge.Bottom) Modifier.windowInsetsPadding(insets) else Modifier),
+                    ),
                 container = SurfaceContainer.High,
                 shape = KatariTheme.shapes.extraLarge,
                 content = {
