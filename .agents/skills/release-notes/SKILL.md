@@ -74,6 +74,8 @@ make of them, checks them against what changed, tidies them and gives them their
    outcomes left out that someone could notice, as the list to check: a page can be wrong about something too small for
    a line. Report its result together with the versions set and the changelog changes: the lines added, changed and
    dropped, and the outcomes people would notice that you left out, each with the reason.
+8. Complete the translations as the `translations` skill describes under *Before a release*, last, since the steps before can
+   still change texts. *Checks* fails on `upcoming` until they are complete.
 
 When a changelog has nothing under `## [Unreleased]` after step 4, leave it and its version unchanged and report that it was
 reviewed.

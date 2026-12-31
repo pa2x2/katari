@@ -12,7 +12,9 @@ import app.katari.gradle.platformparity.PlatformPlacementCheckTask
 import app.katari.gradle.preferencescope.PreferenceScopeCheckTask
 import app.katari.gradle.tasks.EntryInteractionBoundaryCheckTask
 import app.katari.gradle.tasks.MetroContributionVisibilityCheckTask
-import app.katari.gradle.tasks.TranslationKeysCheckTask
+import app.katari.gradle.tasks.RecordTranslationsTask
+import app.katari.gradle.tasks.TranslationsCheckTask
+import app.katari.gradle.tasks.TranslationsCompleteCheckTask
 import app.katari.gradle.tasks.UnusedStringsCheckTask
 import app.katari.gradle.tasks.VendoredScriptsCheckTask
 import app.katari.gradle.uikit.UiKitBoundaryCheckTask
@@ -172,11 +174,22 @@ class PluginSpotless : Plugin<Project> {
             val stringFiles = fileTree(layout.projectDirectory.dir("core/i18n/src")) {
                 include("*/moko-resources/*/strings.xml", "*/moko-resources/*/plurals.xml")
             }
-            val checkTranslationKeys = tasks.register<TranslationKeysCheckTask>("checkTranslationKeys") {
-                description = "Checks that every translated string still has its key in English."
+            val checkTranslations = tasks.register<TranslationsCheckTask>("checkTranslations") {
+                description = "Checks the keys, placeholders and plural forms of the translations against English."
                 group = "verification"
-                repositoryRoot.set(layout.projectDirectory)
                 this.stringFiles.from(stringFiles)
+            }
+            val translationRecord = layout.projectDirectory.file("core/i18n/translated.txt")
+            tasks.register<TranslationsCompleteCheckTask>("checkTranslationsComplete") {
+                description = "Checks that every text is translated and compared with its current English."
+                group = "verification"
+                this.stringFiles.from(stringFiles)
+                record.set(translationRecord)
+            }
+            tasks.register<RecordTranslationsTask>("recordTranslations") {
+                description = "Records that the translations of the given --keys fit their current English."
+                this.stringFiles.from(stringFiles)
+                record.set(translationRecord)
             }
             val checkUnusedStrings = tasks.register<UnusedStringsCheckTask>("checkUnusedStrings") {
                 description = "Checks that every English string is referenced from Kotlin or Android XML."
@@ -203,7 +216,7 @@ class PluginSpotless : Plugin<Project> {
                     platformFacilityCheck,
                     checkReadmeExtensionTable,
                     checkVendoredScripts,
-                    checkTranslationKeys,
+                    checkTranslations,
                     checkUnusedStrings,
                 )
             }

@@ -32,6 +32,7 @@ jobs:
       workflows: ${{ steps.filter.outputs.workflows }}
       renovate: ${{ steps.filter.outputs.renovate }}
       showcase: ${{ steps.filter.outputs.showcase }}
+      release: ${{ steps.release.outputs.prepared }}
 
     steps:
       - name: Checkout
@@ -130,6 +131,26 @@ jobs:
             echo "renovate=$renovate"
             echo "showcase=$showcase"
           } | tee -a "$GITHUB_OUTPUT"
+
+      # A release is prepared while a changelog has a version that main lacks. The SDK's doesn't count: it is released
+      # from its own tag, long before main has its version.
+      - name: See whether a release is prepared
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/upcoming'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          versions() { sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' | sort; }
+          prepared=false
+          for file in CHANGELOG.md desktop/CHANGELOG.md features/sync/server/CHANGELOG.md; do
+            new="$(comm -13 <(git show "origin/main:$file" | versions) <(versions < "$file"))"
+            if [[ -n "$new" ]]; then
+              echo "::notice file=$file::Preparing ${new//$'\n'/, }"
+              prepared=true
+            fi
+          done
+          echo "prepared=$prepared" | tee -a "$GITHUB_OUTPUT"
 
   # The action can't leave out a manifest, so it only reports and the next step decides. Renovate's own install never
   # ships, and Dependabot already dismisses its alerts.
@@ -285,6 +306,28 @@ jobs:
           done
           [[ "$failed" == false ]]
 
+  # Between releases a new text shows in English until it is translated.
+  translations:
+    name: Translations for the release
+    if: needs.changes.outputs.release == 'true'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Check that every text is translated
+        run: ./gradlew checkTranslationsComplete
+
   app:
     name: App checks
     if: needs.changes.outputs.gradle == 'true'
@@ -394,7 +437,7 @@ jobs:
   gate:
     name: PR checks
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [changes, dependencies, website, last_releases, app, ui_kit, workflows, renovate, showcase]
+    needs: [changes, dependencies, website, last_releases, translations, app, ui_kit, workflows, renovate, showcase]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 

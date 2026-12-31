@@ -626,6 +626,7 @@
     <string name="action_choose">Elegir</string>
     <string name="chapter_translation_translated">Traducido</string>
     <string name="chapter_work_waiting_for_download">Esperando la descarga</string>
+    <string name="chapter_translation_queued">En cola para traducir</string>
     <string name="chapter_translation_translating">Traduciendo %1$d/%2$d</string>
     <string name="chapter_translation_failed">No se pudo traducir</string>
     <string name="chapter_work_failed_reason">Error · %1$s</string>
@@ -647,6 +648,7 @@
     <string name="action_retry_enhancement">Reintentar la mejora</string>
     <string name="action_delete_enhancement">Eliminar páginas mejoradas</string>
     <string name="chapter_enhancement_enhanced">Mejorado</string>
+    <string name="chapter_enhancement_queued">En cola para mejorar</string>
     <string name="chapter_enhancement_enhancing">Mejorando %1$d/%2$d</string>
     <string name="chapter_enhancement_failed">No se pudo mejorar</string>
     <string name="chapter_enhancement_upscaling_off">Primero elige el escalado del título en la pestaña “Apariencia” del lector.</string>
@@ -3466,6 +3468,7 @@
     <string name="sync_guide_admin_account">Cómo crear la cuenta de administrador</string>
     <string name="sync_live">Al instante</string>
     <string name="sync_live_not_working">Los cambios no llegan al instante</string>
+    <string name="sync_files_no_room">Tu espacio del servidor está lleno</string>
     <string name="sync_files_no_room_text">Los archivos que no caben se quedan en este dispositivo y el progreso se sigue sincronizando. Elimina copias en la página de la cuenta o pide más espacio al administrador del servidor.</string>
     <string name="sync_files_missing_title">Hay portadas o tipos de letra que no están en el servidor</string>
     <string name="sync_files_not_on_server_text">El servidor rechazó los archivos por su tamaño o los perdió. Katari los ofrece de nuevo cada día; los grandes pasarán si se aumenta el límite de subida del proxy.</string>
