@@ -580,6 +580,16 @@
         <item quantity="many">%1$s episodios</item>
         <item quantity="other">%1$s episodios</item>
     </plurals>
+    <plurals name="playback_stats_frames">
+        <item quantity="one">%d fotograma</item>
+        <item quantity="many">%d fotogramas</item>
+        <item quantity="other">%d fotogramas</item>
+    </plurals>
+    <plurals name="playback_stats_quality_of">
+        <item quantity="one">%1$s de %2$d calidad</item>
+        <item quantity="many">%1$s de %2$d calidades</item>
+        <item quantity="other">%1$s de %2$d calidades</item>
+    </plurals>
     <plurals name="entry_num_items">
         <item quantity="one">%1$s capítulo</item>
         <item quantity="many">%1$s capítulos</item>

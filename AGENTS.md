@@ -8,13 +8,12 @@
 - Before adding a string, look in the base `strings.xml` files (`core/i18n/src/*/moko-resources/base`) for one that already says the same thing in the same role, and use it. Same English is not enough: an adjective that agrees with a different noun, or a word used once as a noun and once as a verb, gets its own string, because other languages say them differently. When one key serves several places, give it a name that fits all of them, not the screen it came from.
 - A string holds wording, not layout. Join parts with a separator (` · `, ` — `, ` › `, `/`, `×`) and show counts in code, as the screens around it do. The patterns a language writes its own way already exist, so reuse them rather than copying one: `name_value` ("%1$s: %2$s"), `list_pair` ("%1$s, %2$s"), `from_to` ("%1$s → %2$s"), `name_with_note` ("%1$s (%2$s)") and `percent` ("%1$d%%").
 - Removing a string from `base` removes it from every locale's file in the same commit.
-- Changing what an English string means removes its translations from every locale in the same commit.
 - A string that explains says what happens and what the person can do in at most 25 words and two sentences. Background goes in the website's docs, reached through `action_learn_more`.
-- Whatever the apps show, or say through a screen reader, is a string. A new one goes in `base` only; its translations are written before a release. Only names, such as those of products, formats and models, stay in code.
+- Whatever the apps show, or say through a screen reader, is a string. A new or changed one is translated into every language in the same commit; `spotlessCheck` fails until it is. Only names, such as those of products, formats and models, stay in code.
 - A sentence is one string with placeholders, never put together from several: other languages order and inflect its words differently.
 - A comment above a string says what fills its placeholders, with an example, and where it stands when its English doesn't tell. Whoever translates it sees little else.
 - Format dates and times with `bestDateTimePattern`, never a fixed pattern. A date that starts a heading gets its first letter capitalized in code, since many languages write months and weekdays in lowercase.
-- Before writing or changing a translation, or preparing the languages for a release, load the `translations` skill.
+- Before writing or changing a translation, load the `translations` skill.
 
 ## UI
 - Before writing or changing UI (any composable, including a fix inside one) or adding to `presentation-core`, load the `ui-kit` skill, and the `adaptive-layout` skill for screens, lists, grids, panes and window sizes.

@@ -9,7 +9,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/** Fails while a text isn't translated, or its translations were written for an older English, which a release waits for. */
+/** Fails while a text isn't translated, or its translations were written for an older English. */
 abstract class TranslationsCompleteCheckTask : DefaultTask() {
 
     @get:InputFiles

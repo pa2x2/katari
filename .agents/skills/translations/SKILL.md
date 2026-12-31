@@ -1,6 +1,6 @@
 ---
 name: translations
-description: Write and check Katari's texts in the languages other than English, so they read as if a native speaker wrote them. Use when asked to translate anything in the app or on its website, to correct or review a translation, to add a language, or to bring the translations up to date before a release.
+description: Write and check Katari's texts in the languages other than English, so they read as if a native speaker wrote them. Use when asked to translate anything in the app or on its website, to correct or review a translation, to add a language, or when a change adds or rewords a text of the app or of a translated website page.
 ---
 
 # Translations
@@ -21,16 +21,18 @@ translator was given. So the way of working below matters as much as the rules d
 - A key in both `androidMain` and `desktopMain` has one wording for touch and one for mouse and keyboard.
 - A string marked `translatable="false"` stays out of the other languages.
 - Texts go in the order of the English file, without its comments. `'` and `"` are escaped with a backslash.
-- New English texts don't wait for their translations: until a release, a missing one shows in English. A release waits for all
-  of them, in every language.
+- A new or changed English text gets its translations in the same commit, in every language. Where a translation still fits the
+  changed English, only record that it does.
 
 The website's home and download pages, Pon's page and Docs are in the same languages. Its pages are written once, in English.
 
 - `website/src/translations/<tag>/` holds a page's texts under its address, such as `docs/downloads.json`, each English text with
   its translation. `shared.json` has those of several pages, and `offer.json` what someone is told whose browser prefers the
   language.
-- A changed English text is a new one, so its translation goes. Only changing links or styles inside it keeps the translation.
-- After `npm run build` in `website/`, `npm run translations` adds the new texts, empty, and removes the ones that are gone.
+- Its new and changed texts are translated in the same commit too. After `npm run build` in `website/`, `npm run translations`
+  adds the new ones, empty, and removes the ones that are gone.
+- A changed English text is a new one. When its translation still fits, put it under the new text by hand, since the command drops
+  it with the old one. Only changing links or styles inside a text keeps its translation.
 - The names of the app's tabs, buttons and settings come from the app's texts. The build fails when one in bold or in a path is
   called something else, and when a translation has other tags than its English.
 
@@ -75,20 +77,13 @@ everywhere it applies.
 
 - `./gradlew checkTranslations`, part of `spotlessCheck`, fails on what is always wrong: a key English doesn't have, lost or
   added placeholders and line breaks, and missing plural forms.
-- `./gradlew checkTranslationsComplete` is for a release. It fails on a text that isn't translated and on a translation written
-  for an older English. It also lists quoted names that no text of the app has. Look at each: a name that belongs to Android or
+- `./gradlew checkTranslationsComplete`, part of `spotlessCheck` too, fails on a text that isn't translated and on a translation
+  written for an older English. It also lists quoted names that no text of the app has. Look at each: a name that belongs to Android or
   another app, or one that is declined, is fine.
-- `npm run translations -- --check` in `website/`, after `npm run build`, is the same for the website. It lists each page's texts
-  without a translation.
+- `npm run translations -- --check` in `website/`, after `npm run build`, does so for the website: it lists each
+  page's texts without a translation and fails when there are any. *Checks* runs it on every push and pull request.
 - `./gradlew recordTranslations --keys=<key>,<key>` notes that these translations fit the English as it is now, in every
   language. Run it only for texts you have written or compared with their English. `core/i18n/translated.txt` holds the record.
-
-## Before a release
-
-1. Run `checkTranslationsComplete`, then `npm run build` and `npm run translations -- --check` in `website/`.
-2. Write what is missing, with the steps the amount calls for.
-3. Compare each translation of a changed English text with it, in every language. Often it still fits.
-4. Record the app's with `recordTranslations`, and run both checks again. The website needs no record.
 
 ## Adding a language
 

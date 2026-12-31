@@ -286,6 +286,8 @@ commonMain/plurals/onboarding_finish_stores_unreadable 20c843791e12
 commonMain/plurals/other_device_extensions_uninstall 6aa8f4f8aca6
 commonMain/plurals/own_choice_always f6d67994cd83
 commonMain/plurals/own_choice_never a08742ede06b
+commonMain/plurals/playback_stats_frames d4cc38f0c4ab
+commonMain/plurals/playback_stats_quality_of 4024140d40b4
 commonMain/plurals/pref_pages bef282ec0b80
 commonMain/plurals/profiles_count 7a24055ec146
 commonMain/plurals/queues_remaining 8d8c3efa3683
@@ -929,7 +931,6 @@ commonMain/string/anime_subtitle_timing_sync_start a917b9b84a17
 commonMain/string/anime_subtitle_timing_type_hint ccb0d11b30ae
 commonMain/string/anime_timing_adjust cbafc84285e2
 commonMain/string/anime_timing_invalid 7de29d743bac
-commonMain/string/anime_timing_seconds 9bcc1ca01c77
 commonMain/string/anime_timing_seconds_unit 9b0884160ce4
 commonMain/string/anime_timing_type cb74d345f12f
 commonMain/string/another_device fdc83d0619d3
@@ -1153,6 +1154,7 @@ commonMain/string/backups 8c50688815a7
 commonMain/string/backups_before_changes cb7be9e52b21
 commonMain/string/backups_before_changes_note e3c7728410a6
 commonMain/string/badge_series 237119d205b0
+commonMain/string/bit_depth 336654c01310
 commonMain/string/black_background d5ec4ab24511
 commonMain/string/book_cache 3c5e800be69e
 commonMain/string/book_cache_short 4c5b38325534
@@ -1865,6 +1867,7 @@ commonMain/string/follow_system 84a289978593
 commonMain/string/followers ed8b304874b6
 commonMain/string/font ed50146901b9
 commonMain/string/fourth_to_last a96b6f932cee
+commonMain/string/frames_per_second 808accd71d83
 commonMain/string/from_to d752690b48f3
 commonMain/string/full_screen db777a5fad0c
 commonMain/string/getting_started_guide a7b7016cc9ce
@@ -2007,6 +2010,8 @@ commonMain/string/keyboard_shortcut_search 902c0c38030b
 commonMain/string/keyboard_shortcuts 1d7f0587186c
 commonMain/string/keyboard_shortcuts_current_screen d4dbda5c846e
 commonMain/string/keyboard_shortcuts_window 005bb5153e8a
+commonMain/string/kilobits_per_second 1f64fd48e289
+commonMain/string/kilohertz e66bc04d6edc
 commonMain/string/kind_series 237119d205b0
 commonMain/string/kindlish_nav 5fee47241ef0
 commonMain/string/l_nav 87f965532324
@@ -2201,6 +2206,7 @@ commonMain/string/manga_ocr_description 55f5537bef72
 commonMain/string/manga_preview_empty e0d6d9833cc6
 commonMain/string/media_timeline_label 17e1d0e7ac72
 commonMain/string/media_volume_label bec9ba8b3473
+commonMain/string/megabits_per_second 257dbcd2be29
 commonMain/string/merge_continue_other_version d907e8ea524b
 commonMain/string/merge_editor_changed_check 1da85182140e
 commonMain/string/merge_editor_changed_start_over b1b1e6672b49
@@ -2562,6 +2568,17 @@ commonMain/string/platform_gap_label a4aa0ef5fdc4
 commonMain/string/platform_gap_source_message a4258079c13d
 commonMain/string/playback_cache 91199ab981fc
 commonMain/string/playback_cache_short 7017d24aaf71
+commonMain/string/playback_stats b7df0012d69b
+commonMain/string/playback_stats_bitrate 3c3ccfc74563
+commonMain/string/playback_stats_buffer ff37005af206
+commonMain/string/playback_stats_connection 1340acae0e1e
+commonMain/string/playback_stats_decoder 1e1f1959c1df
+commonMain/string/playback_stats_dropped b85d70155b3b
+commonMain/string/playback_stats_hardware fc11ffbd8cff
+commonMain/string/playback_stats_mono dc23ddfa7c4b
+commonMain/string/playback_stats_shown_at 5c86fc16d27e
+commonMain/string/playback_stats_software bf30ba12e5ab
+commonMain/string/playback_stats_stereo 10c83f0d0daa
 commonMain/string/player 0eab12123259
 commonMain/string/popular ecdc7a0954f5
 commonMain/string/position_of_count f86cbae6b110
@@ -2766,7 +2783,7 @@ commonMain/string/pref_image_scaling_filter 01fc4e16b0bf
 commonMain/string/pref_image_sharpening d6b765b6f475
 commonMain/string/pref_image_upscaling 6c84cfc09d69
 commonMain/string/pref_incognito_mode 83a9c182c262
-commonMain/string/pref_incognito_mode_summary 9b50779a2569
+commonMain/string/pref_incognito_mode_summary 759aa9e5a854
 commonMain/string/pref_interface_size fb803018968d
 commonMain/string/pref_interface_size_summary 3b52f45e9e21
 commonMain/string/pref_invalidate_download_cache 846e2a208c29
@@ -3049,6 +3066,7 @@ commonMain/string/season a85b2817ac6e
 commonMain/string/season_number 143ae2530d4b
 commonMain/string/second_to_last ea61f7a033b0
 commonMain/string/seconds_short c371d0fea7ad
+commonMain/string/seconds_value 9bcc1ca01c77
 commonMain/string/secure_screen 4cbbd1a3536f
 commonMain/string/secure_screen_summary be9b37f39ad0
 commonMain/string/select_source ef7434f82323

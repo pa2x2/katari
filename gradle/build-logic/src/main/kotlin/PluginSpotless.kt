@@ -180,7 +180,7 @@ class PluginSpotless : Plugin<Project> {
                 this.stringFiles.from(stringFiles)
             }
             val translationRecord = layout.projectDirectory.file("core/i18n/translated.txt")
-            tasks.register<TranslationsCompleteCheckTask>("checkTranslationsComplete") {
+            val checkTranslationsComplete = tasks.register<TranslationsCompleteCheckTask>("checkTranslationsComplete") {
                 description = "Checks that every text is translated and compared with its current English."
                 group = "verification"
                 this.stringFiles.from(stringFiles)
@@ -217,6 +217,7 @@ class PluginSpotless : Plugin<Project> {
                     checkReadmeExtensionTable,
                     checkVendoredScripts,
                     checkTranslations,
+                    checkTranslationsComplete,
                     checkUnusedStrings,
                 )
             }
