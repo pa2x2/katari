@@ -1,7 +1,6 @@
 import { Chips } from "../editor/chips.js";
 import { Suggestions, takeKnown } from "../editor/suggestions.js";
-import { SignedOut } from "../localsource/api.js";
-import { open } from "../localsource/dialogs.js";
+import { open, tellFailure } from "../localsource/dialogs.js";
 import { button, byId, element } from "../localsource/dom.js";
 import { LibraryChoice } from "../localsource/library.js";
 import { plural } from "../localsource/words.js";
@@ -199,11 +198,6 @@ export class Selection {
   }
 
   tellFailure(error) {
-    if (this.signal.aborted) return undefined;
-    const text = error instanceof SignedOut ? "You are signed out. Sign in again and start over." : "The server didn't answer. Try again.";
-    return open("That didn't work", (close) => [
-      element("p", { className: "lede" }, text),
-      element("div", { className: "actions" }, button("Close", "bt f", () => close())),
-    ]);
+    return this.signal.aborted ? undefined : tellFailure(error);
   }
 }

@@ -13,6 +13,7 @@ import { TitleWork } from "../title/work.js";
 import { ChapterList } from "./chapter-list.js";
 import { ChapterPanel } from "./chapter-panel.js";
 import { DetailsDialog } from "./details.js";
+import { Downloads } from "./downloads.js";
 import { showHero } from "./hero.js";
 import { takeLoosePictures, useAs } from "./loose-pictures.js";
 import { changePicture } from "./picture-window.js";
@@ -31,11 +32,13 @@ export function openTitle({ data, api, line, works, notices, pages, signal }) {
   });
 
   const details = new DetailsDialog({ api, signal });
-  const panel = new ChapterPanel(title, signal);
-  const list = new ChapterList(title, panel, signal);
+  const downloads = new Downloads(title, api, signal);
+  const panel = new ChapterPanel(title, downloads, signal);
+  const list = new ChapterList(title, panel, downloads, signal);
   const devices = new TitleDevices(title, profiles);
   byId("edit-details").addEventListener("click", () => details.edit(work));
   byId("title-cover").addEventListener("click", () => changePicture(title, "cover", api));
+  byId("download-all").addEventListener("click", () => downloads.all());
   byId("change-cover").addEventListener("click", () => changePicture(title, "cover", api));
   byId("change-background").addEventListener("click", () => changePicture(title, "background", api));
   takeLoosePictures(title, signal);

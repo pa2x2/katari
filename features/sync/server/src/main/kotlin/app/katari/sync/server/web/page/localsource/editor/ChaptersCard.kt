@@ -79,6 +79,10 @@ private fun FlowContent.selectionBar() {
             id = "move-to-part"
             +"Move to part…"
         }
+        button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
+            id = "download-chapters"
+            +"Download"
+        }
         button(type = ButtonType.button, classes = ButtonStyle.DangerText.classes) {
             id = "delete-chapters"
             +"Delete"

@@ -20,5 +20,8 @@ internal const val LOOK_UP_DESCRIPTION_PATH = "$LOOK_UP_PATH/description"
 /** Answers with [app.katari.sync.server.localtitle.UsedDetails]. */
 internal const val USED_DETAILS_PATH = "$LOCAL_SOURCE_PATH/used-details"
 
+/** Under it is each zip that a [ZipAnswer] names. */
+internal const val TITLE_ZIPS_PATH = "$LOCAL_SOURCE_PATH/zips"
+
 /** Takes [app.katari.sync.server.localtitle.editor.TitleChanges] and answers with a [SaveAnswer]. */
 internal const val SAVE_TITLE_PATH = "$LOCAL_SOURCE_PATH/save"

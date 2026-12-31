@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.page.localsource.editor
 
 import app.katari.sync.server.file.UnnamedUploadOutcome
+import app.katari.sync.server.localtitle.download.PreparedZip
 import app.katari.sync.server.localtitle.editor.SaveOutcome
 import app.katari.sync.server.localtitle.lookup.FoundTitle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
@@ -57,6 +58,27 @@ internal class DescriptionLookUp(val type: EntryType, val id: String)
 
 @Serializable
 internal class DescriptionAnswer(val description: String?)
+
+/** The files of a title that the person downloads at once. */
+@Serializable
+internal class ZipRequest(
+    /** Null for all the title has. */
+    val paths: Set<String>? = null,
+    /** Files the page is still sending, of which the server may have an older version. */
+    val without: Set<String> = emptySet(),
+)
+
+@Serializable
+internal class ZipAnswer(
+    /** Where the browser gets the zip from; null when the server has none of the files. */
+    val address: String?,
+    /** How many of the files the server doesn't have, which the zip goes without. */
+    val leftOut: Int,
+) {
+    companion object {
+        fun of(zip: PreparedZip) = ZipAnswer(zip.id?.let { "$TITLE_ZIPS_PATH/$it" }, zip.leftOut)
+    }
+}
 
 /** What became of the changes the page's script sent. */
 @Serializable

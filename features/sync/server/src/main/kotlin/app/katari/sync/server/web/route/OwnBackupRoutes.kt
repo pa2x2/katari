@@ -15,16 +15,13 @@ import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.UPLOAD_BACKUP_FORM
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.setName
-import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.receiveMultipart
-import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -43,12 +40,7 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
             val backup = call.ownBackup(services) ?: return@get call.respondNotFound()
             val path = storage { services.backups.download(call.signedIn.id, backup.id) }
                 ?: return@get call.respondNotFound()
-            call.response.header(
-                HttpHeaders.ContentDisposition,
-                ContentDisposition.Attachment
-                    .withParameter(ContentDisposition.Parameters.FileName, backup.fileName)
-                    .toString(),
-            )
+            call.saveAs(backup.fileName)
             call.respond(LocalPathContent(path, ContentType.Application.OctetStream))
         }
         post("$ACCOUNT_BACKUPS_PATH/{id}/delete") {

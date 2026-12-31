@@ -14,6 +14,7 @@ import app.katari.sync.server.web.route.ownBackupRoutes
 import app.katari.sync.server.web.route.setupRoutes
 import app.katari.sync.server.web.route.signInRoutes
 import app.katari.sync.server.web.route.startRoute
+import app.katari.sync.server.web.route.titleDownloadRoutes
 import app.katari.sync.server.web.route.titleEditorRoutes
 import app.katari.sync.server.web.route.titleImportRoutes
 import io.ktor.http.CacheControl
@@ -44,6 +45,7 @@ fun Application.webPages(services: SyncServices) {
             adminRoutes(services)
             localSourceRoutes(services)
             titleEditorRoutes(services)
+            titleDownloadRoutes(services)
             titleImportRoutes(services)
             ownAccountRoutes(services)
             ownBackupRoutes(services)

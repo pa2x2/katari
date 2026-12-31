@@ -89,6 +89,7 @@ internal suspend fun ApplicationCall.respondTitlePage(content: TitlePageContent)
 
 private fun FlowContent.titleMenu(content: TitlePageContent) {
     menuButton("select-chapters", "Select chapters")
+    menuButton("download-all", "Download all")
     menuButton("change-cover", "Change cover")
     menuButton("change-background", "Change background")
     deleteTitleOpener(content.title)

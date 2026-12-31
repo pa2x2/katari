@@ -9,12 +9,13 @@ const NEW_PART = "\n";
 
 /** The fields of one chapter, over the side of the page, or over all of it on a phone. Back closes it. */
 export class ChapterPanel {
-  constructor(title, signal) {
+  constructor(title, downloads, signal) {
     this.title = title;
     this.signal = signal;
     this.tracks = new Tracks(title);
     byId("close-panel").addEventListener("click", () => this.close());
     byId("panel").addEventListener("keydown", (event) => event.key === "Escape" && this.close());
+    byId("download-chapter").addEventListener("click", () => downloads.file(this.file));
     byId("delete-chapter").addEventListener("click", () => this.delete());
     window.addEventListener("popstate", () => this.closed(), { signal });
 
@@ -119,6 +120,7 @@ export class ChapterPanel {
     byId("panel-heading").textContent = title.called([chapter.file]);
     byId("delete-chapter").textContent = `Delete ${words.chapter}`;
     byId("chapter-file").textContent = chapter.file;
+    byId("download-chapter").disabled = !title.isStored(chapter.file);
     show(byId("chapter-name"), name);
     show(byId("chapter-number"), chapter.number === undefined ? "" : String(chapter.number));
     show(byId("chapter-date"), chapter.date ?? "");

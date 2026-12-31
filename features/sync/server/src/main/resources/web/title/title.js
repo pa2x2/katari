@@ -542,6 +542,12 @@ export class Title extends EventTarget {
       .filter((path) => path && !others.has(path) && (this.files.has(path) || chosen.has(path)));
   }
 
+  /** Whether the server has the file at `path` as it is here. */
+  isStored(path) {
+    const file = this.files.get(path);
+    return Boolean(file) && !file.isNew && !file.sender;
+  }
+
   /** What has to be sent to the server before the title can be saved. */
   get newFiles() {
     return [...this.files.values()].filter((file) => file.isNew);

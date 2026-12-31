@@ -53,17 +53,38 @@ export class Api {
     return (await this.post(this.paths.lookUpDescriptionPath, { type, id }, signal)).description;
   }
 
+  /** Prepares a zip of the files at `paths` of the title in `key`, or of all it has, but for those `without`. */
+  zip(key, { paths, without }) {
+    return this.post(`${this.paths.titlesPath}/${key}/zip`, { paths, without });
+  }
+
+  /**
+   * Where the browser gets the file at `path` of the title in `key` from. It is asked for here first: a browser that is
+   * signed out would save the page to sign in on as the file.
+   */
+  async fileAddress(key, path) {
+    const address = `${this.paths.titlesPath}/${key}/file?${new URLSearchParams({ path })}`;
+    const asking = new AbortController();
+    await this.read(address, asking.signal);
+    asking.abort();
+    return address;
+  }
+
   /** What the account's titles say already, by field. */
   usedDetails() {
     return this.get(this.paths.usedDetailsPath);
   }
 
   async get(path) {
-    const response = await fetch(path);
+    return (await this.read(path)).json();
+  }
+
+  async read(path, signal) {
+    const response = await fetch(path, { signal });
     // Someone signed out is led to the page to sign in on
     if (response.redirected) throw new SignedOut();
     this.check(response.status);
-    return response.json();
+    return response;
   }
 
   async post(path, body, signal) {
