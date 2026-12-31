@@ -206,7 +206,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                 add(
                     Preference.PreferenceItem.SwitchPreference(
                         preference = previewSettings.enabled,
-                        title = "$typeName ${stringResource(MR.strings.entry_preview)}",
+                        title = stringResource(MR.strings.pref_entry_type_preview, typeName),
                     ),
                 )
                 if (previewSettings.sourceRequirement == EntryPreviewSourceRequirement.PREVIEW_CAPABILITY) {

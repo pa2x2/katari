@@ -145,7 +145,9 @@ internal fun RecapBookendPage(page: StatisticsRecapPage.Bookend) {
             val moment =
                 page.item?.let { stringResource(MR.strings.statistics_recap_item_at, recapItemsText(it), time) }
                     ?: stringResource(MR.strings.statistics_recap_at, time)
-            RecapText("${formats.weekdayDayMonth(page.at)}. $moment", role = TextRole.Body)
+            // Russian and others write weekdays in lowercase
+            val day = formats.weekdayDayMonth(page.at).replaceFirstChar { it.titlecase(formats.locale) }
+            RecapText("$day. $moment", role = TextRole.Body)
         },
     )
 }

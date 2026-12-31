@@ -8,7 +8,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun MadeOn.label(): String = when (this) {
     MadeOn.ThisDevice -> stringResource(MR.strings.this_device)
-    is MadeOn.Other -> name ?: stringResource(MR.strings.sync_unknown_device)
+    is MadeOn.Other -> name ?: stringResource(MR.strings.another_device)
 }
 
 /** The device as a sentence names it, such as "Deleted on this device". */

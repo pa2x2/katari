@@ -82,7 +82,7 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
                     }
                 }
                 if (installed.isNotEmpty()) {
-                    item(key = "installed") { RowGroupHeader(stringResource(MR.strings.ext_installed)) }
+                    item(key = "installed") { RowGroupHeader(stringResource(MR.strings.extensions_installed)) }
                     rowGroupItems(installed, key = { it.extension.key }) { row ->
                         InstallableRow(row, current, onTickedChange = {}, onShowPrompt = {})
                     }

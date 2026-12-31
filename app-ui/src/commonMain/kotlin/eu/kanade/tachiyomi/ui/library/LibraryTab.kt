@@ -218,7 +218,7 @@ data object LibraryTab : Tab {
             frame = ScreenFrame.Covers,
             topBar = {
                 val title = state.getToolbarTitle(
-                    defaultCategoryTitle = stringResource(MR.strings.label_default),
+                    defaultCategoryTitle = stringResource(MR.strings.default_category_name),
                     page = state.coercedActivePageIndex,
                 )
                 LibraryToolbar(

@@ -14,5 +14,5 @@ internal fun trustShowcaseExtension() {
     Desktop.click(Selector.description(MR.strings.ext_trust))
     // The dialog's button shows the word; the row's button above only has it as its description.
     Desktop.click(Selector.text(MR.strings.ext_trust))
-    Desktop.find(Selector.text(MR.strings.ext_installed))
+    Desktop.find(Selector.text(MR.strings.extensions_installed))
 }

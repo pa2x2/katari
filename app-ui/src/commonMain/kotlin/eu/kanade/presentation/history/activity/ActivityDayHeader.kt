@@ -36,7 +36,8 @@ internal fun ActivityDayHeader(
     }
     val timeFormatter = rememberTimeFormatter()
     RowGroupSummaryHeader(
-        title = day.localDate.format(dateFormatter),
+        // Russian and others write weekdays in lowercase
+        title = day.localDate.format(dateFormatter).replaceFirstChar { it.titlecase(locale) },
         value = formatDuration(day.durationMillis),
         onClickLabel = showsSessions?.let {
             stringResource(if (it) MR.strings.statistics_show_day_totals else MR.strings.statistics_show_sessions)

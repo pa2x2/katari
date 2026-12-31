@@ -23,7 +23,7 @@ internal class KatariDefaultCategory(private val name: String, private val renam
     companion object {
         /** As converting [app]'s backup names it. */
         fun of(context: PlatformContext, app: String): KatariDefaultCategory {
-            val name = context.stringResource(MR.strings.label_default)
+            val name = context.stringResource(MR.strings.default_category_name)
             return KatariDefaultCategory(
                 name = name,
                 renamed = context.stringResource(MR.strings.name_with_note, name, app),

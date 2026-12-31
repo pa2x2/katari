@@ -91,4 +91,4 @@ private fun downloadRuleText(rule: EntryAutomaticDownloadRule, categories: Map<L
 
 @Composable
 private fun categoryName(id: Long, categories: Map<Long, Category>): String =
-    categories[id]?.visualName ?: stringResource(MR.strings.label_default)
+    categories[id]?.visualName ?: stringResource(MR.strings.default_category_name)

@@ -178,7 +178,9 @@ class LibraryUpdateRun(
         return listOfNotNull(
             request.categoryId
                 ?.let { categoryRepository.get(it, profileId) }
-                ?.let { if (it.isSystemCategory) context.stringResource(MR.strings.label_default) else it.name },
+                ?.let {
+                    if (it.isSystemCategory) context.stringResource(MR.strings.default_category_name) else it.name
+                },
             request.sourceId?.let { sourceManager.getDisplayInfo(it).visualName() },
             request.entryType?.let { type ->
                 context.stringResource(entryTypePresentationFeature.presentation(type).presentation.displayNameLabel)

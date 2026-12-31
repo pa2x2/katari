@@ -229,6 +229,8 @@
     <string name="action_save">Save</string>
     <string name="action_reset">Reset</string>
     <string name="action_clear">Clear</string>
+    <!-- Beside what filters hide: turns the filters off -->
+    <string name="filters_clear">Clear</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="action_review">Review</string>
     <string name="action_open_default_reader_settings">Default reader settings</string>
@@ -1289,6 +1291,8 @@
 
     <string name="default_category">Default category</string>
     <string name="default_category_summary">Always ask</string>
+    <!-- The category of titles that are in no other -->
+    <string name="default_category_name">Default</string>
     <string name="categorized_display_settings">Sort each category separately</string>
     <string name="all">All</string>
     <string name="none">None</string>
@@ -1336,7 +1340,10 @@
     <string name="ext_show_install_prompt">Show install prompt</string>
     <string name="converting">Converting</string>
     <string name="ext_requires_user_action">Needs user action</string>
+    <!-- An extension's state -->
     <string name="ext_installed">Installed</string>
+    <!-- Above a list of extensions -->
+    <string name="extensions_installed">Installed</string>
     <string name="ext_trust">Trust</string>
     <string name="ext_untrusted">Untrusted</string>
     <string name="ext_filtered">Filtered</string>
@@ -1391,7 +1398,10 @@
     <string name="ext_not_signed">Not signed</string>
     <string name="ext_not_signed_summary">Katari checks the file against the one you installed (SHA-256 %1$s) before running it.</string>
     <string name="ext_source_conflict">Conflict</string>
+    <!-- An extension's state -->
     <string name="ext_not_loaded">Not loaded</string>
+    <!-- Above a list of extensions -->
+    <string name="extensions_not_loaded">Not loaded</string>
     <string name="ext_not_loaded_dialog">Couldn\'t load</string>
     <string name="ext_torrents_only">Torrents only</string>
     <string name="ext_unsupported_sdk">Unsupported SDK</string>
@@ -1458,7 +1468,10 @@
     <string name="ext_installer_legacy">Legacy</string>
     <string name="ext_installer_packageinstaller" translatable="false">PackageInstaller</string>
     <string name="ext_installer_shizuku" translatable="false">Shizuku</string>
-    <string name="ext_installer_private" translatable="false">Private</string>
+    <!-- The installer that keeps extensions inside Katari, where other apps can't see them -->
+    <string name="ext_installer_private">Private</string>
+    <!-- On an extension in the list: it is installed inside Katari, not as an app of its own -->
+    <string name="extension_private">Private</string>
     <string name="extension_filter_title">Filter extensions</string>
     <string name="browse_filter_content_types">Content types</string>
     <string name="browse_filter_all_content_types">All content types</string>
@@ -1922,7 +1935,7 @@
     <string name="backup_conversion_detected">Detected from the file</string>
     <string name="backup_conversion_family_app">%1$s or an app based on it</string>
     <string name="backup_conversion_chosen">Chosen by you</string>
-    <string name="backup_conversion_no_app">No app recognised</string>
+    <string name="backup_conversion_no_app">No app recognized</string>
     <string name="backup_conversion_which_app">Which app made this backup?</string>
     <string name="backup_conversion_which_app_text">It reads as a backup of %1$s.</string>
     <string name="backup_conversion_or">%1$s or %2$s</string>
@@ -2190,7 +2203,10 @@
     <string name="profiles_add_profile">Add profile</string>
     <string name="profiles_rename_profile">Rename profile</string>
     <string name="profiles_archive_profile">Archive profile</string>
+    <!-- On a profile -->
     <string name="profiles_archived">Archived</string>
+    <!-- Above a list of profiles -->
+    <string name="profiles_archived_group">Archived</string>
     <string name="profiles_active">Active</string>
     <string name="profiles_default">Default</string>
     <string name="profiles_choose_profile">Select profile</string>
@@ -2250,6 +2266,10 @@
     <string name="auto_scroll_speed_fastest">Fastest</string>
     <string name="pref_browse_long_press_action_library_action">Add/remove from library</string>
     <string name="entry_preview">Preview</string>
+    <!-- %1$s is a kind of title, such as "Manga" -->
+    <string name="pref_entry_type_preview">%1$s preview</string>
+    <!-- The tab of a title's page with its description and details -->
+    <string name="entry_tab_about">About</string>
     <string name="pref_browse_long_press_action_immersive">Start immersive view</string>
     <string name="pref_browse_long_press_action_priority_summary">Actions are tried from top to bottom. If an action is unavailable, the next action is used.</string>
     <string name="pref_browse_long_press_action_immersive_support_info">Starting immersive view needs a source with manga or anime. Otherwise, the next action in the priority list is used.</string>
@@ -2321,6 +2341,12 @@
     <string name="anime_download_dub_watched">you watch this one</string>
     <string name="anime_download_dub_missing">Pick a dub to download</string>
     <string name="anime_download_automatic">Automatic</string>
+    <!-- The chip that turns subtitles off, among the subtitles to pick from -->
+    <string name="anime_playback_subtitles_off">Off</string>
+    <!-- In brackets after a subtitle's name, "English (Default, Forced)": the video plays this one unless another is picked -->
+    <string name="anime_playback_subtitle_track_default">Default</string>
+    <!-- In brackets after a subtitle's name: it only translates what is in another language, such as signs -->
+    <string name="anime_playback_subtitle_track_forced">Forced</string>
     <string name="anime_playback_subtitle_settings">Subtitle settings</string>
     <string name="anime_playback_subtitle_position">Position</string>
     <string name="anime_playback_subtitle_size">Size</string>
@@ -2503,6 +2529,8 @@
     <string name="anime_intro_times_media_search_placeholder">Search series and films</string>
     <string name="anime_intro_times_series_none_summary">Don\'t look up times for this title</string>
     <string name="kind_series">Series</string>
+    <!-- Read out for the mark on covers of titles with more than one chapter or episode -->
+    <string name="badge_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
     <string name="season">Season</string>
     <!-- Heads the episodes of a season, such as "Season 2" -->
@@ -3111,6 +3139,8 @@
     <string name="statistics_range_7_days">7D</string>
     <string name="statistics_range_30_days">30D</string>
     <string name="statistics_range_1_year">1Y</string>
+    <!-- All time -->
+    <string name="statistics_range_all">All</string>
     <string name="statistics_time_spent">Time spent</string>
     <string name="statistics_library">Current library</string>
     <string name="statistics_progress">Progress</string>
@@ -4135,6 +4165,7 @@
     <string name="sync_action_keep_both">Keep both</string>
     <!-- This device as a sentence names it, such as "Deleted on this device" -->
     <string name="sync_this_device_in_text">this device</string>
+    <!-- A device the account no longer lists, as a sentence names it, such as "Deleted on another device" -->
     <string name="sync_unknown_device">another device</string>
     <string name="sync_unknown_entry">An entry</string>
     <string name="sync_unknown_profile">A profile</string>

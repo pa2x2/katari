@@ -10,12 +10,12 @@ import tachiyomi.presentation.core.i18n.stringResource
 val Category.visualName: String
     @Composable
     get() = when {
-        isSystemCategory -> stringResource(MR.strings.label_default)
+        isSystemCategory -> stringResource(MR.strings.default_category_name)
         else -> name
     }
 
 fun Category.visualName(context: PlatformContext): String =
     when {
-        isSystemCategory -> context.stringResource(MR.strings.label_default)
+        isSystemCategory -> context.stringResource(MR.strings.default_category_name)
         else -> name
     }

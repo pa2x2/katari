@@ -101,7 +101,7 @@ internal fun EntryTabs(
                             title = stringResource(
                                 when (tab) {
                                     EntryTab.Chapters -> chaptersTitle
-                                    EntryTab.About -> MR.strings.pref_category_about
+                                    EntryTab.About -> MR.strings.entry_tab_about
                                 },
                             ),
                             selected = state.current == tab,

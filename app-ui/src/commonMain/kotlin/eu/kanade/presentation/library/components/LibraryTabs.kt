@@ -21,7 +21,7 @@ internal fun LibraryTabs(
     LazyTabRow(count = tabs.size, selectedIndex = selectedTabIndex) { index ->
         val tab = tabs[index]
         Tab(
-            title = tab.displayTitle(stringResource(MR.strings.label_default)),
+            title = tab.displayTitle(stringResource(MR.strings.default_category_name)),
             selected = selectedTabIndex == index,
             onClick = { onTabItemClick(tab) },
             count = if (showItemCounts) tab.itemCount else null,

@@ -68,7 +68,7 @@ fun MoveEntriesCategoryDialog(
     onCategorySelected: (Long?) -> Unit,
 ) {
     var selectedCategoryId by remember { mutableLongStateOf(Category.UNCATEGORIZED_ID) }
-    val defaultCategory = stringResource(MR.strings.label_default)
+    val defaultCategory = stringResource(MR.strings.default_category_name)
     // Null stands for the default category, where titles without one are
     val options: List<Category?> = listOf(null) + categories
     ChoiceDialog(

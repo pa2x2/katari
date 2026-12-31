@@ -60,7 +60,7 @@ internal fun profileListPreferences(
         ),
         archived.takeIf { it.isNotEmpty() }?.let {
             Preference.PreferenceGroup(
-                title = stringResource(MR.strings.profiles_archived),
+                title = stringResource(MR.strings.profiles_archived_group),
                 preferenceItems = rows(it),
             )
         },

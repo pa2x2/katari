@@ -156,12 +156,12 @@ class ExtensionsViewModel(
 
             val notLoaded = _notLoaded.filter(predicate).map(toItem)
             if (notLoaded.isNotEmpty()) {
-                put(ExtensionUiModel.Header.Resource(MR.strings.ext_not_loaded), notLoaded)
+                put(ExtensionUiModel.Header.Resource(MR.strings.extensions_not_loaded), notLoaded)
             }
 
             val loaded = _loaded.filter(predicate).map(toItem)
             if (loaded.isNotEmpty()) {
-                put(ExtensionUiModel.Header.Resource(MR.strings.ext_installed), loaded)
+                put(ExtensionUiModel.Header.Resource(MR.strings.extensions_installed), loaded)
             }
 
             val languagesWithExtensions = _available
