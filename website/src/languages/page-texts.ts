@@ -75,14 +75,27 @@ export function translatePage(html: string, translate: Translate, addressOf = (a
     const children = node.children as Node[];
     const renderAll = (nodes: Node[], inSentence: boolean) => nodes.map((child) => render(child, inSentence)).join("");
     if (node.name === "title") return openingTag(node) + encode(translateTitle(decode(renderAll(children, true)))) + end;
-    if (inSentence || !isSentence(node)) return openingTag(node) + renderAll(children, inSentence) + end;
-    const { english, parts, before, after } = sentence(node);
-    const translation = tryTranslate(english);
-    if (translation === undefined) {
-      const tag = openingTag(node);
-      return (isText(english) ? tag.replace(/^<\w+/, '$& lang="en"') : tag) + renderAll(children, true) + end;
+    if (inSentence) return openingTag(node) + renderAll(children, true) + end;
+    const runs = runsOf(children);
+    const [only] = runs;
+    if (runs.length === 1 && isSentence(only!)) {
+      const translated = renderSentence(only!);
+      return translated === undefined
+        ? openingTag(node).replace(/^<\w+/, '$& lang="en"') + renderAll(children, true) + end
+        : openingTag(node) + translated + end;
     }
-    return openingTag(node) + renderAll(before, true) + fill(translation, parts) + renderAll(after, true) + end;
+    const renderRun = (run: Node[]) =>
+      isSentence(run) ? (renderSentence(run) ?? `<span lang="en">${renderAll(run, true)}</span>`) : renderAll(run, false);
+    return openingTag(node) + runs.map(renderRun).join("") + end;
+  };
+
+  /** Undefined for a text without a translation. What isn't a text, such as a lone letter, stays as it is. */
+  const renderSentence = (nodes: Node[]): string | undefined => {
+    const renderAll = (nodes: Node[]) => nodes.map((node) => render(node, true)).join("");
+    const { english, parts, before, after } = sentence(nodes);
+    if (!isText(english)) return renderAll(nodes);
+    const translation = translate(english);
+    return translation === undefined ? undefined : renderAll(before) + fill(translation, parts) + renderAll(after);
   };
 
   /** Puts the page's own elements in the place of a translation's bare tags. */
@@ -124,13 +137,22 @@ function isSummary({ name, attributes }: ElementNode): boolean {
   return name === "meta" && ["description", "og:title", "og:description"].includes(attributes.name ?? attributes.property ?? "");
 }
 
-/** Whether the element holds words of its own beside the elements in it, all of which belong to the same sentence. */
-function isSentence(element: ElementNode): boolean {
-  const children = element.children as Node[];
-  return (
-    children.some((child) => child.type === TEXT_NODE && /\p{L}/u.test(decode(child.value))) &&
-    children.every((child) => child.type !== ELEMENT_NODE || INLINE.has(child.name))
-  );
+/** The nodes that follow each other in one line of text, and the blocks between them, such as a snippet in a step. */
+function runsOf(nodes: Node[]): Node[][] {
+  const runs: Node[][] = [];
+  let inline = false;
+  for (const node of nodes) {
+    const isInline = node.type !== ELEMENT_NODE || INLINE.has(node.name);
+    if (isInline && inline) runs.at(-1)!.push(node);
+    else runs.push([node]);
+    inline = isInline;
+  }
+  return runs;
+}
+
+/** Whether there are words beside the elements, all of which belong to the same sentence. */
+function isSentence(run: Node[]): boolean {
+  return run.some((node) => node.type === TEXT_NODE && /\p{L}/u.test(decode(node.value)));
 }
 
 interface Sentence {
@@ -142,8 +164,8 @@ interface Sentence {
   after: Node[];
 }
 
-function sentence(element: ElementNode): Sentence {
-  const children = (element.children as Node[]).flatMap(apartFromSpaces);
+function sentence(nodes: Node[]): Sentence {
+  const children = nodes.flatMap(apartFromSpaces);
   const first = children.findIndex(saysSomething);
   const end = children.findLastIndex(saysSomething) + 1;
   const parts = new Map<string, ElementNode>();

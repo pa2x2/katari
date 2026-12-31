@@ -68,9 +68,9 @@ volumes:
         Read the setup code from the server's log. It is in the line <code>create the admin account with the setup code …</code>
         <Snippet lang="shell" code="docker logs katari-sync" />
       </li>
-      <li>On the server's web page, enter the code under <strong>Set up this server</strong>, with a username and password.</li>
-      <li>Select <strong>Create admin account</strong>.</li>
-      <li>Under <strong>Connect a device</strong>, get a code and <a href="/docs/sync/#link">add your first device</a> with it.</li>
+      <li>On the server's web page, enter the code under <strong lang="en">Set up this server</strong>, with a username and password.</li>
+      <li>Select <strong lang="en">Create admin account</strong>.</li>
+      <li>Under <strong lang="en">Connect a device</strong>, get a code and <a href="/docs/sync/#link">add your first device</a> with it.</li>
     </ol>
     <p>The admin account syncs like any other, and manages everyone else's. Until it exists, no device can sign in.</p>
   </Task>
@@ -126,13 +126,13 @@ volumes:
 
   <Task id="accounts" title="Invite people">
     <ol>
-      <li>On the web page, open <strong>Accounts</strong> and select <strong>Invite</strong>.</li>
-      <li>Note who it is for if you like, and select <strong>Make invite</strong>.</li>
-      <li>Send them the link from <strong>Copy link</strong>, or let them scan the QR code.</li>
+      <li>On the web page, open <strong lang="en">Accounts</strong> and select <strong lang="en">Invite</strong>.</li>
+      <li>Note who it is for if you like, and select <strong lang="en">Make invite</strong>.</li>
+      <li>Send them the link from <strong lang="en">Copy link</strong>, or let them scan the QR code.</li>
     </ol>
     <p>
       The link opens Katari, where they choose a username and password. <a href="/docs/sync/#invite">Join with an invite</a> shows their
-      side. An invite works once, for one day. To take one back, select <strong>Cancel</strong> beside it under <strong>Invites</strong>.
+      side. An invite works once, for one day. To take one back, select <strong lang="en">Cancel</strong> beside it under <strong lang="en">Invites</strong>.
     </p>
     <WideShots
       shots={[
@@ -148,13 +148,13 @@ volumes:
 
     <Topic id="add-account" title="Make an account for someone">
       <p>
-        Select <strong>Add account</strong>, choose a username and password, and pass them on. The next page also shows a code for their
+        Select <strong lang="en">Add account</strong>, choose a username and password, and pass them on. The next page also shows a code for their
         first device, which works for two minutes. They can change the password later.
       </p>
     </Topic>
 
     <Topic id="manage-accounts" title="Reset a password, or disable or delete an account">
-      <p>Open the account under <strong>Accounts</strong>:</p>
+      <p>Open the account under <strong lang="en">Accounts</strong>:</p>
       <Options>
         <Option name="Reset password">
           Makes a code to pass on, which works once, for one day. They enter it
@@ -169,8 +169,8 @@ volumes:
 
     <Topic id="storage-limit" title="Limit how much someone can store">
       <p>
-        Open the account under <strong>Accounts</strong>, enter a size in GB beside <strong>Limit storage</strong> and select
-        <strong>Save</strong>. Past the limit, the server refuses the account's files and backups, and its progress keeps syncing. Empty
+        Open the account under <strong lang="en">Accounts</strong>, enter a size in GB beside <strong lang="en">Limit storage</strong> and select
+        <strong lang="en">Save</strong>. Past the limit, the server refuses the account's files and backups, and its progress keeps syncing. Empty
         the field to lift the limit. For your own account, ask another admin.
       </p>
       <p>
@@ -182,11 +182,11 @@ volumes:
       <p>Everyone can sign in to the web page. There they can:</p>
       <ul>
         <li>
-          Under <strong>Local source</strong>, <a href="/docs/syncing-your-files/#on-the-web">add files of their own</a> for their devices,
+          Under <strong lang="en">Local source</strong>, <a href="/docs/syncing-your-files/#on-the-web">add files of their own</a> for their devices,
           and change those they have.
         </li>
         <li>
-          Under <strong>My account</strong>, see their storage and activity, manage their backups, remove a device, and
+          Under <strong lang="en">My account</strong>, see their storage and activity, manage their backups, remove a device, and
           <a href="/docs/sync/#account">change their password or delete the account</a>.
         </li>
       </ul>
@@ -225,9 +225,9 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
         With Docker Compose, add <code>- /srv/media:/import:ro</code> under <code>volumes</code> and run
         <code>docker compose up -d</code>.
       </li>
-      <li>On the server's web page, open <strong>Local source</strong> and select <Path>Add titles › From the server's folder</Path>.</li>
+      <li>On the server's web page, open <strong lang="en">Local source</strong> and select <Path lang="en">Add titles › From the server's folder</Path>.</li>
       <li>
-        Tick the titles, turn on the devices that should have them in their library, and select <strong>Import</strong>. The server goes on
+        Tick the titles, turn on the devices that should have them in their library, and select <strong lang="en">Import</strong>. The server goes on
         when you close the page.
       </li>
     </ol>
@@ -238,7 +238,7 @@ ${SYNC_SERVER_RUN.replace("katari-sync:/data", "katari-sync:/data -v /srv/media:
 
     <Topic id="import-again" title="Import new files later">
       <p>
-        The server doesn't watch the folder. When you have added files to it, open <strong>From the server's folder</strong> again. A title
+        The server doesn't watch the folder. When you have added files to it, open <strong lang="en">From the server's folder</strong> again. A title
         it has already says how many files are new. Importing them keeps what you set on the title's page.
       </p>
     </Topic>
@@ -290,7 +290,7 @@ ${SYNC_SERVER_RUN}`}
 
     <Topic id="needs-update" title="Katari says the server needs a server update">
       <p>
-        Someone's app is newer than the server supports. Update the server, and syncing goes on by itself. <strong>Accounts</strong> names
+        Someone's app is newer than the server supports. Update the server, and syncing goes on by itself. <strong lang="en">Accounts</strong> names
         the devices it turned away in the last week.
       </p>
     </Topic>
