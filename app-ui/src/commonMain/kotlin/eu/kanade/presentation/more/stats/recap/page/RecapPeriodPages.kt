@@ -21,6 +21,7 @@ import eu.kanade.presentation.more.stats.recap.components.nameInSentence
 import eu.kanade.presentation.more.stats.recap.components.recapComparedPeriodText
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.components.time.RecapTimeFill
+import eu.kanade.presentation.more.stats.recap.components.time.RecapYearDays
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
@@ -36,7 +37,7 @@ internal fun RecapTotalTimePage(page: StatisticsRecapPage.TotalTime, periodTitle
     val hours = (page.durationMillis % DAY_MILLIS / HOUR_MILLIS).toInt()
     RecapPageLayout(
         head = { TotalWords(page.durationMillis, periodTitle) },
-        picture = { RecapTimeFill(page.durationMillis, page.year, Modifier.fillMaxWidth()) },
+        picture = { RecapYearDays(page.year, page.durationByDay, Modifier.fillMaxWidth()) },
         foot = if (days > 0) {
             {
                 Text(
@@ -76,7 +77,7 @@ internal fun RecapMonthTotalPage(page: StatisticsRecapPage.MonthTotal) {
     RecapPageLayout(
         head = { TotalWords(page.durationMillis, formats.month(page.month)) },
         pictureArrangement = Arrangement.Center,
-        picture = { RecapTimeFill(page.durationMillis, year = null, Modifier.fillMaxWidth()) },
+        picture = { RecapTimeFill(page.durationMillis, Modifier.fillMaxWidth()) },
         foot = {
             change?.let { Text(it, role = TextRole.Body) }
             page.topTitle?.let {

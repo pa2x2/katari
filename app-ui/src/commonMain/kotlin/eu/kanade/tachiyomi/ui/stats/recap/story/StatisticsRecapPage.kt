@@ -19,7 +19,11 @@ sealed interface StatisticsRecapPage {
         override val featured get() = covers.firstOrNull()
     }
 
-    data class TotalTime(val durationMillis: Long, val year: Int) : StatisticsRecapPage {
+    data class TotalTime(
+        val durationMillis: Long,
+        val year: Int,
+        val durationByDay: Map<LocalDate, Long>,
+    ) : StatisticsRecapPage {
         override val featured: StatisticsRecapTitle? get() = null
     }
 
