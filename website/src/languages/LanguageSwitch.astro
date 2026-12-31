@@ -1,0 +1,145 @@
+---
+// The page in the other languages it has. The header shows it as an icon with a menu; on phones, where the header row
+// has no room, the menu shows it with its name and opens it in place.
+import { addressIn, englishPath, type SiteLanguage } from "./site-languages.ts";
+
+interface Props {
+  /** The languages the page is in besides English. */
+  languages: SiteLanguage[];
+  labelled?: boolean;
+}
+
+const { languages, labelled = false } = Astro.props;
+const path = englishPath(Astro.url.pathname);
+const choices = [{ tag: "en", name: "English" }, ...languages].map(({ tag, name }) => ({
+  tag,
+  name,
+  address: addressIn(tag, `/${path}`),
+  current: tag === (Astro.currentLocale ?? "en"),
+}));
+const current = choices.find((choice) => choice.current)!;
+---
+
+<details class:list={["language-switch", { labelled }]} data-language-switch>
+  <summary>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" /></svg>
+    <span class:list={[{ "visually-hidden": !labelled }]}>Language: <span translate="no">{current.name}</span></span>
+  </summary>
+  <ul>
+    {
+      choices.map(({ tag, name, address, current }) => (
+        <li>
+          <a href={address} hreflang={tag} lang={tag} aria-current={current ? "true" : undefined}>{name}</a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<script>
+  import { closeOffer } from "./offer-choice.ts";
+
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-language-switch]")) {
+    const close = () => {
+      menu.open = false;
+    };
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target as Node)) close();
+    });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      // In a phone's menu, the first Escape only folds the languages.
+      event.stopPropagation();
+      close();
+      menu.querySelector("summary")!.focus();
+    });
+    for (const link of menu.querySelectorAll("a")) {
+      link.addEventListener("click", () => {
+        closeOffer();
+        // The sections have the same ids in every language, so the reader keeps their place.
+        link.hash = location.hash;
+      });
+    }
+  }
+</script>
+
+<style>
+  .language-switch {
+    position: relative;
+    font-family: var(--ui);
+    font-weight: 700;
+  }
+
+  summary {
+    display: grid;
+    place-items: center;
+    padding: 0.4rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  [open] summary {
+    color: var(--text-strong);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:hover {
+    color: var(--text-strong);
+  }
+
+  a[aria-current] {
+    color: var(--text-strong);
+    text-decoration: underline 3px var(--here);
+    text-underline-offset: 0.4em;
+  }
+
+  .language-switch:not(.labelled) ul {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    right: 0;
+    min-width: 12rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    box-shadow: 0 1rem 2.5rem light-dark(#0002, #0008);
+  }
+
+  .labelled summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    font-size: 1.1rem;
+  }
+
+  .labelled a {
+    padding: 0.45rem 0 0.45rem 1.85rem;
+    font-size: 1rem;
+  }
+</style>

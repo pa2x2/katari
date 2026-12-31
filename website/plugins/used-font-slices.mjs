@@ -35,7 +35,7 @@ export function usedFontSlices(sourceDirectory) {
 
 function textFiles(directory) {
   return readdirSync(directory, { recursive: true })
-    .filter((name) => /\.(astro|ts|css|md)$/.test(name))
+    .filter((name) => /\.(astro|ts|css|md)$|^translations\/.*\.json$/.test(name))
     .map((name) => join(directory, name));
 }
 

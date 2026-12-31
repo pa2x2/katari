@@ -8,6 +8,7 @@
  * Every Pon is a link to Pon's own page, except on that page, where it is only a picture.
  */
 import type { SvgComponent } from "astro/types";
+import { englishPath } from "../languages/site-languages.ts";
 
 type Pose = "read" | "empty" | "asleep" | "search" | "error" | "hello";
 type Face =
@@ -38,7 +39,7 @@ const drawing = (name: string) => {
 
 const props = Astro.props;
 const page = "/pon/";
-const linked = Astro.url.pathname !== page;
+const linked = `/${englishPath(Astro.url.pathname)}` !== page;
 const Holder = linked ? "a" : "span";
 const holder = linked ? { href: page, "aria-label": "Meet Pon" } : { "aria-hidden": "true" as const };
 const Light = drawing(props.cut === "head" ? `head/${props.face}` : `${props.cut}/${props.pose}-light`);

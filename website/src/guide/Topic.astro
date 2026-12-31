@@ -18,6 +18,6 @@ const { id, title, platform } = Astro.props;
 {/* One question or exception within a Task: a heading that can be linked, searched and found in On this page. In a Task
     with a shot, topics go in <Fragment slot="topics">, or the shot of the steps lands below them on a phone. */}
 <h3 id={id} class="topic">
-  {title}{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-label={`Link to "${title}"`} data-pagefind-ignore>#</a>
+  <span id={`${id}-heading`}>{title}</span>{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-labelledby={`${id}-heading`} data-pagefind-ignore>#</a>
 </h3>
 <slot />

@@ -1,6 +1,6 @@
 ---
 import library from "../captures/library.png";
-import { appLanguages } from "../download/app-languages.ts";
+import { appLanguages } from "../languages/app-languages.ts";
 import { desktopRelease } from "../download/desktop-release.ts";
 import DownloadButtons from "../download/DownloadButtons.astro";
 import { latestRelease } from "../download/latest-release.ts";
@@ -29,7 +29,7 @@ const abiHints: Record<string, string> = {
 ---
 
 <Page title="Download · Katari" description={description}>
-  <main id="content" class:list={{ both: desktop }} data-pagefind-body data-pagefind-filter="section:Download">
+  <main id="content" class:list={{ both: desktop }} data-pagefind-body data-section="Download" data-pagefind-filter="section[data-section]">
     <h1>Download Katari</h1>
     <p class="lead">The newest release, straight from GitHub. After installing, Katari keeps itself up to date.</p>
     <p id="languages" class="languages">
@@ -47,7 +47,7 @@ const abiHints: Record<string, string> = {
         <p>
           Most people want <strong>Katari</strong>. <strong>Katari FOSS</strong> has no Google services and sends
           <a href="/privacy/#crash-logs-and-usage-data">no reports</a>.
-          {release && <a href={release.page} {...leavesSite()}>What's new in {release.version}</a>}
+          {release && <a href={release.page} {...leavesSite()}>What's new in <span translate="no">{release.version}</span></a>}
         </p>
 
         <h3 id="processor">Files for one processor type</h3>
@@ -69,14 +69,14 @@ const abiHints: Record<string, string> = {
                 {release.abis.map((files) => (
                   <tr>
                     <td>
-                      <span class="abi">{files.abi}</span>
+                      <span class="abi" translate="no">{files.abi}</span>
                       {abiHints[files.abi] && <span class="hint">{abiHints[files.abi]}</span>}
                     </td>
                     <td>
-                      <a href={files.standard.url}>{megabytes(files.standard)}</a>
+                      <a href={files.standard.url} translate="no">{megabytes(files.standard, Astro.currentLocale)}</a>
                     </td>
                     <td>
-                      <a href={files.foss.url}>{megabytes(files.foss)}</a>
+                      <a href={files.foss.url} translate="no">{megabytes(files.foss, Astro.currentLocale)}</a>
                     </td>
                   </tr>
                 ))}
@@ -102,8 +102,8 @@ const abiHints: Record<string, string> = {
           {
             addon ? (
               addon.apks.map((apk) => (
-                <a class="button quiet" href={apk.url}>
-                  {apk.abi} ({megabytes(apk)})
+                <a class="button quiet" href={apk.url} translate="no">
+                  {apk.abi} ({megabytes(apk, Astro.currentLocale)})
                 </a>
               ))
             ) : (
@@ -133,11 +133,11 @@ const abiHints: Record<string, string> = {
                 Download Katari
               </a>
               <p class="meta">
-                {desktop.version} from {releaseDate(desktop.publishedAt)}. {megabytes(desktop.appImage)}, AppImage for x86_64.
+                <span translate="no">{desktop.version}</span> from <span translate="no">{releaseDate(desktop.publishedAt, Astro.currentLocale)}</span>. <span translate="no">{megabytes(desktop.appImage, Astro.currentLocale)}</span>, AppImage for x86_64.
               </p>
             </div>
             <p>
-              <a href={desktop.page} {...leavesSite()}>What's new in {desktop.version}</a>
+              <a href={desktop.page} {...leavesSite()}>What's new in <span translate="no">{desktop.version}</span></a>
             </p>
           </section>
         )
@@ -148,10 +148,10 @@ const abiHints: Record<string, string> = {
             <h2 id="sync-server-title">Sync server</h2>
             <p class="meta">Keeps your library, progress and settings the same on all your devices. You run it yourself, in Docker.</p>
             <Snippet lang="shell" code={SYNC_SERVER_RUN} />
-            <p class="meta">{server.version} from {releaseDate(server.publishedAt)}. Docker image for x86_64 and arm64.</p>
+            <p class="meta"><span translate="no">{server.version}</span> from <span translate="no">{releaseDate(server.publishedAt, Astro.currentLocale)}</span>. Docker image for x86_64 and arm64.</p>
             <p>
               <a href="/docs/sync-server/">Running a sync server</a> explains setting it up, HTTPS, adding people and updating.{" "}
-              <a href={server.page} {...leavesSite()}>What's new in {server.version}</a>
+              <a href={server.page} {...leavesSite()}>What's new in <span translate="no">{server.version}</span></a>
             </p>
           </section>
         )

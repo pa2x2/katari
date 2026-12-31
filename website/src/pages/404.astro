@@ -1,9 +1,29 @@
 ---
 import Pon from "../mascot/Pon.astro";
+import { languagesOf } from "../languages/site-languages.ts";
 import Page from "../site/Page.astro";
+
+const paths = languagesOf("404/").map(({ path }) => path);
 ---
 
 <Page title="Page not found · Katari" description="This page of the Katari site doesn't exist.">
+  {
+    // GitHub Pages answers every missing address with the English page, so that one sends on to the address's language,
+    // which puts the missing address back.
+    Astro.currentLocale === "en" ? (
+      <script is:inline slot="head" define:vars={{ paths }}>
+        const path = paths.find((candidate) => location.pathname.startsWith(`/${candidate}/`));
+        if (path) location.replace(`/${path}/404/#${location.pathname}`);
+      </script>
+    ) : (
+      <Fragment slot="head">
+        <meta name="robots" content="noindex" />
+        <script is:inline>
+          if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1));
+        </script>
+      </Fragment>
+    )
+  }
   <main id="content">
     <div class="pon">
       <Pon cut="full" pose="search" />

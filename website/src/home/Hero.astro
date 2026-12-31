@@ -25,7 +25,13 @@ const platforms = await offeredPlatforms();
         Katari comes without any content: you add extensions for the sources you want.
         <a href="/docs/first-steps/">First steps</a> shows how.
       </p>
-      <div class="get" data-download-buttons data-names-platform={platforms.length > 1 ? "" : undefined}>
+      <div
+        class="get"
+        data-download-buttons
+        data-names-platform={platforms.length > 1 ? "" : undefined}
+        data-text-download="Download for {platform}"
+        data-text-also="Also for {platform}"
+      >
         <a class="button main" href="/download/">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
           <span class="label">Download</span>
@@ -62,12 +68,13 @@ const platforms = await offeredPlatforms();
     const button = get.querySelector<HTMLAnchorElement>(".button")!;
     const download = button.href;
     button.href = `${download}#${platform.toLowerCase()}`;
-    button.querySelector(".label")!.textContent = `Download for ${platform}`;
+    button.querySelector(".label")!.textContent = get.dataset.textDownload!.replace("{platform}", platform);
     const other = platform === "Linux" ? "Android" : "Linux";
     const link = document.createElement("a");
     link.href = `${download}#${other.toLowerCase()}`;
     link.textContent = other;
-    get.querySelector(".platforms")!.replaceChildren("Also for ", link);
+    const [before, after] = get.dataset.textAlso!.split("{platform}");
+    get.querySelector(".platforms")!.replaceChildren(before!, link, after!);
   }
 </script>
 

@@ -33,9 +33,9 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
   {
     label && (
       <figcaption data-pagefind-ignore>
-        <span class:list={{ file: file !== undefined }}>{label}</span>
+        <span class:list={{ file: file !== undefined }} translate="no">{label}</span>
         {/* Copying needs the script below, so without it the button stays hidden rather than doing nothing. */}
-        <button class="copy" type="button" hidden>Copy</button>
+        <button class="copy" type="button" data-text-copied="Copied" hidden>Copy</button>
       </figcaption>
     )
   }
@@ -53,15 +53,16 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
 <script>
   for (const button of document.querySelectorAll<HTMLButtonElement>(".snippet .copy")) {
     const code = button.closest(".snippet")!.querySelector("pre")!;
+    const copy = button.textContent;
     let reset: ReturnType<typeof setTimeout> | undefined;
     button.hidden = false;
     button.addEventListener("click", async () => {
       // A diff's removed lines are what the reader is replacing, so they stay behind.
       const lines = [...code.querySelectorAll<HTMLElement>(".line:not(.removed)")];
       await navigator.clipboard.writeText(lines.map((line) => line.textContent).join("\n"));
-      button.textContent = "Copied";
+      button.textContent = button.dataset.textCopied!;
       clearTimeout(reset);
-      reset = setTimeout(() => (button.textContent = "Copy"), 1500);
+      reset = setTimeout(() => (button.textContent = copy), 1500);
     });
   }
 </script>

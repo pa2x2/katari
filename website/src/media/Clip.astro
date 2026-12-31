@@ -17,7 +17,7 @@ const posterImage = await getImage({ src: poster, width: 540, format: "webp" });
 ---
 
 <figure class="shot clip" style={`--clip-aspect: ${aspectOf(poster, "phone")}`}>
-  <button class="frame panel-frame" type="button" aria-label={`Play: ${label}`} data-label={label}>
+  <button class="frame panel-frame" type="button" aria-label={`Play: ${label}`} data-text-play={`Play: ${label}`} data-text-pause={`Pause: ${label}`}>
     <span class="clip-window">
       <video src={src} poster={posterImage.src} muted loop playsinline preload="none" aria-hidden="true"></video>
     </span>
@@ -31,7 +31,7 @@ const posterImage = await getImage({ src: poster, width: 540, format: "webp" });
     const video = frame.querySelector("video")!;
     const show = () => {
       frame.dataset.playing = String(!video.paused);
-      frame.ariaLabel = `${video.paused ? "Play" : "Pause"}: ${frame.dataset.label}`;
+      frame.ariaLabel = (video.paused ? frame.dataset.textPlay : frame.dataset.textPause)!;
     };
     video.addEventListener("play", show);
     video.addEventListener("pause", show);

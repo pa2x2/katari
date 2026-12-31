@@ -1,10 +1,13 @@
 ---
 import "@fontsource/murecho/500.css";
 import "@fontsource/murecho/latin-700.css";
+import "@fontsource/murecho/cyrillic-700.css";
 import "@fontsource/murecho/800.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "./global.css";
+import LanguageOffer from "../languages/LanguageOffer.astro";
+import { addressIn, englishPath, languagesOf } from "../languages/site-languages.ts";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
 import ThemeScript from "./theme/ThemeScript.astro";
@@ -17,10 +20,15 @@ interface Props {
 }
 
 const { title, description, section } = Astro.props;
+const language = Astro.currentLocale ?? "en";
+const path = englishPath(Astro.url.pathname);
+// A missing page is missing in every language.
+const languages = path === "404/" ? [] : languagesOf(path);
+const address = (tag: string) => new URL(addressIn(tag, `/${path}`), Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,13 +47,22 @@ const { title, description, section } = Astro.props;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {
+      languages.length > 0 && (
+        <>
+          {["en", ...languages.map(({ tag }) => tag)].map((tag) => <link rel="alternate" hreflang={tag} href={address(tag)} />)}
+          <link rel="alternate" hreflang="x-default" href={address("en")} />
+        </>
+      )
+    }
     <link rel="icon" href="/katari.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <Header section={section} />
+    {language === "en" && languages.length > 0 && <LanguageOffer languages={languages} />}
+    <Header section={section} languages={languages} />
     <slot />
     <Footer />
   </body>
