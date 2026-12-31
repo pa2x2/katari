@@ -123,6 +123,15 @@ An example of the form, for a made-up feature:
 
 The reader's words are in the heading, the steps hold only the common case, the exception has a heading someone would search for, and the default is gone because the step makes the reader pick.
 
+**The other languages.** The home and download pages, Pon's page and Docs are also in the app's languages. Write the English and
+leave the translations alone: a changed sentence shows in English there until a release, when the `translations` skill
+completes them. So change an English sentence only when that makes it better, and:
+
+- Write every sentence out in the page, with its links and bold names inside. One put together from pieces can't be translated.
+- Mark what stays English on every page, such as a message only the server has, with `lang="en"`, and what is no language at all,
+  such as a version, with `translate="no"`.
+- Leave room: labels and headings are up to half longer in other languages.
+
 ## 5. Keep the look
 
 `website/src/site/global.css` defines the colours, fonts and frames by their role, with the reason beside each, and `guide.css` sets the text of Docs and Developers. Use the roles, and take a size from an element that does the same job. A page of Docs or Developers has no styles of its own.

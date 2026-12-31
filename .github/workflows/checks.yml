@@ -195,6 +195,13 @@ jobs:
       - name: Build
         uses: ./.github/actions/build-website
 
+      # Between releases a new text shows in English until it is translated.
+      - name: Check that every text is translated
+        if: needs.changes.outputs.release == 'true'
+        shell: bash
+        working-directory: website
+        run: npm run translations -- --check
+
   # A branch cut before a release and merged after it puts its changelog lines into that release's section, since Git
   # goes by the text around them. Rewording a released line stays possible.
   last_releases:
@@ -308,7 +315,7 @@ jobs:
 
   # Between releases a new text shows in English until it is translated.
   translations:
-    name: Translations for the release
+    name: App translations for the release
     if: needs.changes.outputs.release == 'true'
     needs: changes
     runs-on: ubuntu-26.04

@@ -24,6 +24,16 @@ translator was given. So the way of working below matters as much as the rules d
 - New English texts don't wait for their translations: until a release, a missing one shows in English. A release waits for all
   of them, in every language.
 
+The website's home and download pages, Pon's page and Docs are in the same languages. Its pages are written once, in English.
+
+- `website/src/translations/<tag>/` holds a page's texts under its address, such as `docs/downloads.json`, each English text with
+  its translation. `shared.json` has those of several pages, and `offer.json` what someone is told whose browser prefers the
+  language.
+- A changed English text is a new one, so its translation goes. Only changing links or styles inside it keeps the translation.
+- After `npm run build` in `website/`, `npm run translations` adds the new texts, empty, and removes the ones that are gone.
+- The names of the app's tabs, buttons and settings come from the app's texts. The build fails when one in bold or in a path is
+  called something else, and when a translation has other tags than its English.
+
 ## How much of this a task needs
 
 - **A few texts:** look at where each one stands, write it as [writing.md](writing.md) says, and read it again without the
@@ -68,15 +78,17 @@ everywhere it applies.
 - `./gradlew checkTranslationsComplete` is for a release. It fails on a text that isn't translated and on a translation written
   for an older English. It also lists quoted names that no text of the app has. Look at each: a name that belongs to Android or
   another app, or one that is declined, is fine.
+- `npm run translations -- --check` in `website/`, after `npm run build`, is the same for the website. It lists each page's texts
+  without a translation.
 - `./gradlew recordTranslations --keys=<key>,<key>` notes that these translations fit the English as it is now, in every
   language. Run it only for texts you have written or compared with their English. `core/i18n/translated.txt` holds the record.
 
 ## Before a release
 
-1. Run `checkTranslationsComplete`.
+1. Run `checkTranslationsComplete`, then `npm run build` and `npm run translations -- --check` in `website/`.
 2. Write what is missing, with the steps the amount calls for.
 3. Compare each translation of a changed English text with it, in every language. Often it still fits.
-4. Record both with `recordTranslations`, and run the check again.
+4. Record the app's with `recordTranslations`, and run both checks again. The website needs no record.
 
 ## Adding a language
 
@@ -85,6 +97,9 @@ everywhere it applies.
    questions are worded, quotation marks and capitals, plural forms, then the word table. Bring the words that shape
    the language to the user in real sentences of the app, unless they leave the choice to you.
 3. Follow the steps above. The folder's name is the language tag as Android writes it, such as `pt-rBR`.
+   The website's is the plain tag, `pt-BR`: make it with an `offer.json`, and
+   `npm run translations -- index download/ pon/ 404/ docs/ docs/<page>/ …` starts the pages. The site shows the language once the
+   folder is there.
 4. Look at the dates, numbers and sorted lists on the screen as well. They come from the code, not from the texts.
 
 Which languages the app has is information, not a feature. The settings, the download page and the README name them in one plain

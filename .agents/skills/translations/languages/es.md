@@ -68,3 +68,10 @@ One Spanish for Spain and Latin America. When a word changes in the app, change 
 | keyring, tray, crash logs, profile, incognito | depósito de claves, bandeja del sistema, registros de errores, perfil, modo incógnito |
 | discard changes | descartar cambios |
 | turn on, turn off; On, Off | activar, desactivar; Activado, Desactivado, agreeing |
+
+## On the website
+- Docs: «Ayuda». Developers: «Desarrolladores».
+- Headings: infinitive for a task («Importar la biblioteca»), a statement for a problem.
+- «Selecciona» for buttons on either platform, «mantén presionado», «marca» and «desmarca», «configuración inicial».
+- Katari takes feminine agreement and no article.
+- The person who runs the server: «quien administra el servidor»; «completar» for filling in.
