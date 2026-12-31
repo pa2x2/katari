@@ -333,6 +333,8 @@ export class Title extends EventTarget {
     this.details = details;
     this.leftOut = leftOut;
     this.isListed = Boolean(chapters);
+    // Written by the person, so nothing their files say inside goes in place of it
+    if (chapters) this.chapters = chapters;
     this.guesses.clear();
   }
 
