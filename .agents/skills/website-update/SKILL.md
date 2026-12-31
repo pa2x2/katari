@@ -23,9 +23,9 @@ describe what it does.
 ## Collect the changes
 
 1. When the release-notes skill hands off, take every line of the sections it gave a version, in the apps', the sync
-   server's and the SDK's changelogs, as the list to check. Otherwise take the lines under `## [Unreleased]` in the four
-   changelogs, and go through `git log main..HEAD` for outcomes a user, someone running the sync server or an extension
-   developer would notice that have none.
+   server's and the SDK's changelogs, and the outcomes it left out of them, as the list to check. Otherwise take the
+   lines under `## [Unreleased]` in the four changelogs, and go through `git log main..HEAD` for outcomes a user,
+   someone running the sync server or an extension developer would notice that have none.
 2. Inspect `git diff main...HEAD -- core/i18n/src/commonMain/moko-resources/base/strings.xml`. Every changed or removed
    string is a label the site may still quote.
 3. Create a temporary file to track each outcome and its verdict.

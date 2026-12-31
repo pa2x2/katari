@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Write Katari's changelogs for the Android app, the desktop app, the sync server and the extension SDK, and set the versions of a release. Use when a change people notice needs its changelog lines, and when asked to run or prepare a Katari release or its notes, for any of them.
+description: Write Katari's changelogs for the Android app, the desktop app, the sync server and the extension SDK, and set the versions of a release. Use when a finished change may deserve a changelog line, and when asked to run or prepare a Katari release or its notes, for any of them.
 ---
 
 **Adding the lines of a change:** read [lines.md](lines.md) and nothing else here.
@@ -51,24 +51,28 @@ make of them, checks them against what changed, tidies them and gives them their
    stay together, and check one area at a time, with a subagent for each where they are available. Then go over all the
    lines together yourself.
 4. Correct what the check finds:
-   - Add the line of an outcome that has none.
+   - Drop the lines that don't pass [What gets a line](lines.md#what-gets-a-line), whoever wrote them, and join those of one
+     kind. Read each section whole, as someone deciding whether to update does: each branch saw only its own line, and only
+     here do they show as too many.
+   - Add a line for an outcome that has none only when it passes the same test. Most of what was left out stays out.
    - Verify final behaviour in the source and tests before keeping a claim. Changes made after a line was written may have
      altered it, or taken it back.
-   - Merge lines that describe one change. Two branches that changed the same line leave both versions, since Git keeps the
+   - Look for the same change told twice. Two branches that changed the same line leave both versions, since Git keeps the
      lines of both.
    - Check at the last release's tag that what a fix or an improvement touches was already there, and drop it when it
      wasn't, even when a nightly had it.
-   - Every string added, changed or removed since that tag
-     (`git diff <tag>...HEAD -- 'core/i18n/src/*/moko-resources/base/*.xml'`) belongs to a line or to something left out for
-     a reason.
+   - Read the strings added, changed or removed since that tag
+     (`git diff <tag>...HEAD -- 'core/i18n/src/*/moko-resources/base/*.xml'`) for a feature the commit titles hid. A string
+     is no reason for a line by itself.
 
    When the corrected lines call for another number than the chosen version has, such as a new feature in a patch version, ask
    again before going on, unless the user chose that number against the recommendation.
 5. Set each chosen version: write it into the build file RELEASING.md names, leaving `versionCode` alone, and give the
    changelog's section the same version, as below. Then write the highlights.
 6. Review SDK changes as [sdk.md](sdk.md) describes, whatever the release covers.
-7. Run the `website-update` skill with every line of the new sections, the server's and the SDK's included, as the list
-   to check. Report its result together with the versions set and the changelog changes: the lines added, changed and
+7. Run the `website-update` skill with every line of the new sections, the server's and the SDK's included, and the
+   outcomes left out that someone could notice, as the list to check: a page can be wrong about something too small for
+   a line. Report its result together with the versions set and the changelog changes: the lines added, changed and
    dropped, and the outcomes people would notice that you left out, each with the reason.
 
 When a changelog has nothing under `## [Unreleased]` after step 4, leave it and its version unchanged and report that it was

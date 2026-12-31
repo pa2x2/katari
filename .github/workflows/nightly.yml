@@ -156,7 +156,7 @@ jobs:
               echo "> [!NOTE]"
               echo ">"
               if [[ -z "$lines" ]]; then
-                echo "> There is nothing new to list. Fixes of what only nightlies had are among the commits below."
+                echo "> There is nothing new to list. Smaller changes and fixes of what only nightlies had are among the commits below."
                 echo ">"
               fi
               if [[ -n "$hint" ]]; then

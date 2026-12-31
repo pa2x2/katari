@@ -21,7 +21,7 @@ You need JDK 25 and the Android SDK. On Linux:
 - Keep a pull request to one change.
 - Fix the cause of a bug rather than its symptom, and say in the pull request what the cause was.
 - [AGENTS.md](AGENTS.md) has the rules for code, strings, the interface and stored data. They apply whether or not you use an agent.
-- If people using Katari will notice the change, add a line to the changelog, as [Changelog lines](.agents/skills/release-notes/lines.md) explains.
+- Most changes need no changelog line. Add one if people using Katari would want to know about the change, as [Changelog lines](.agents/skills/release-notes/lines.md) explains.
 
 Before you push, format the code and run the tests:
 
