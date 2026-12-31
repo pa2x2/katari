@@ -2111,6 +2111,7 @@
     <string name="check_for_updates">Проверить обновления</string>
     <string name="label_downloaded_only">Только скачанное</string>
     <string name="pref_incognito_mode">Режим инкогнито</string>
+    <string name="pref_incognito_mode_summary">История и прогресс не сохраняются</string>
     <string name="information_no_recent_history">Недавно ничего не читали и не смотрели</string>
     <string name="anime_no_episodes">Серий нет</string>
     <string name="anime_playback_dub">Озвучка</string>

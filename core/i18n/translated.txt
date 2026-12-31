@@ -929,7 +929,6 @@ commonMain/string/anime_subtitle_timing_sync_start a917b9b84a17
 commonMain/string/anime_subtitle_timing_type_hint ccb0d11b30ae
 commonMain/string/anime_timing_adjust cbafc84285e2
 commonMain/string/anime_timing_invalid 7de29d743bac
-commonMain/string/anime_timing_seconds 9bcc1ca01c77
 commonMain/string/anime_timing_seconds_unit 9b0884160ce4
 commonMain/string/anime_timing_type cb74d345f12f
 commonMain/string/another_device fdc83d0619d3
@@ -2766,7 +2765,7 @@ commonMain/string/pref_image_scaling_filter 01fc4e16b0bf
 commonMain/string/pref_image_sharpening d6b765b6f475
 commonMain/string/pref_image_upscaling 6c84cfc09d69
 commonMain/string/pref_incognito_mode 83a9c182c262
-commonMain/string/pref_incognito_mode_summary 9b50779a2569
+commonMain/string/pref_incognito_mode_summary 759aa9e5a854
 commonMain/string/pref_interface_size fb803018968d
 commonMain/string/pref_interface_size_summary 3b52f45e9e21
 commonMain/string/pref_invalidate_download_cache 846e2a208c29
