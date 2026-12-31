@@ -10,7 +10,6 @@ import app.katari.tts.api.provider.TtsProviderPresentation
 import app.katari.tts.provider.speechdispatcher.resources.Res
 import app.katari.tts.provider.speechdispatcher.resources.ic_speech_dispatcher
 import tachiyomi.i18n.*
-import tachiyomi.i18n.localized.stringResource
 
 internal val SPEECH_DISPATCHER_PROVIDER_ID = TtsProviderId("speech-dispatcher")
 
@@ -22,9 +21,9 @@ internal fun speechDispatcherCatalogEntry(): KnownTtsEngine = KnownTtsEngine(
     buildAvailability = TtsEngineBuildAvailability.Included,
     artwork = TtsEngineArtwork.Glyph(Res.drawable.ic_speech_dispatcher),
     details = TtsEngineDetails(
-        description = stringResource(MR.strings.tts_speech_dispatcher_description),
-        processingDescription = stringResource(PlatformStrings.tts_speech_dispatcher_processing),
-        privacyDescription = stringResource(MR.strings.tts_speech_dispatcher_privacy),
+        description = MR.strings.tts_speech_dispatcher_description,
+        processingDescription = PlatformStrings.tts_speech_dispatcher_processing,
+        privacyDescription = MR.strings.tts_speech_dispatcher_privacy,
     ),
     documentationUrl = SPEECH_DISPATCHER_DOCUMENTATION,
 )

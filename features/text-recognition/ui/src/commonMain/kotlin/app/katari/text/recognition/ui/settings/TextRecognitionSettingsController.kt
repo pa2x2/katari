@@ -22,6 +22,9 @@ import app.katari.text.recognition.api.result.TextRecognitionExecution
 import app.katari.text.recognition.ui.picker.pipeline.TextRecognitionPipelineChoices
 import app.katari.text.recognition.ui.picker.pipeline.pipelineChoiceModels
 import app.katari.text.recognition.ui.picker.pipeline.pipelineChoices
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tachiyomi.i18n.*
 import kotlin.time.TimeSource
 
 /**
@@ -147,10 +151,10 @@ class TextRecognitionSettingsController(
                         is TextRecognitionExecution.Success ->
                             TextRecognitionPlaygroundState.Recognized(bitmap, execution.result, started.elapsedNow())
                         is TextRecognitionExecution.PreparationChanged ->
-                            TextRecognitionPlaygroundState.Failed(bitmap, null)
+                            TextRecognitionPlaygroundState.Failed(bitmap)
                         is TextRecognitionExecution.Failed -> TextRecognitionPlaygroundState.Failed(
                             bitmap,
-                            execution.message,
+                            failureText(execution.message),
                         )
                     }
                     is TextRecognitionPreparation.ModelsRequired ->
@@ -169,7 +173,7 @@ class TextRecognitionSettingsController(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                setPlayground(TextRecognitionPlaygroundState.Failed(bitmap, error.message))
+                setPlayground(TextRecognitionPlaygroundState.Failed(bitmap, failureText(error.message)))
             }
         }
     }
@@ -195,10 +199,15 @@ class TextRecognitionSettingsController(
             when (val result = hostActions.installPlatformModels(required.component, required.language)) {
                 TextRecognitionPlatformModelsResult.Installed -> runPlayground(bitmap, image)
                 is TextRecognitionPlatformModelsResult.Failed ->
-                    setPlayground(TextRecognitionPlaygroundState.Failed(bitmap, result.reason))
+                    setPlayground(
+                        TextRecognitionPlaygroundState.Failed(bitmap, result.reason?.let(StringDesc::Resource)),
+                    )
             }
         }
     }
+
+    private fun failureText(message: String?): StringDesc? =
+        message?.let { StringDesc.ResourceFormatted(MR.strings.text_recognition_failed, it) }
 
     private fun setPlayground(playground: TextRecognitionPlaygroundState) {
         mutableState.update { it.copy(playground = playground) }

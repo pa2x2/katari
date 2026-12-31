@@ -29,21 +29,28 @@ import app.katari.text.recognition.spi.component.TextRecognitionComponent
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognizer
 import app.katari.text.recognition.spi.contribution.TextRecognitionProviderContribution
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.StringDesc
 import io.mockk.mockk
+import tachiyomi.i18n.*
 
 internal val JAPANESE = LanguageTag.require("ja")
 
 internal val EXAMPLE_PROVIDER = provider("example")
-internal val EXCLUDED_PROVIDER = provider("excluded", TextRecognitionBuildAvailability.NotIncluded("Not in this build"))
+internal val EXCLUDED_PROVIDER =
+    provider(
+        "excluded",
+        TextRecognitionBuildAvailability.NotIncluded(MR.strings.text_recognition_engine_status_not_included),
+    )
 
 internal fun provider(
     id: String,
     buildAvailability: TextRecognitionBuildAvailability = TextRecognitionBuildAvailability.Included,
 ) = KnownTextRecognitionProvider(
     id = TextRecognitionProviderId(id),
-    name = id,
-    description = "Example engine",
-    processingLocation = "On this device",
+    name = StringDesc.Raw(id),
+    description = MR.strings.text_recognition_title,
+    processingLocation = MR.strings.text_recognition_title,
     buildAvailability = buildAvailability,
 )
 
@@ -57,7 +64,7 @@ internal fun knownComponent(
     provider = provider.id,
     role = role,
     displayName = id,
-    description = "Example component",
+    description = MR.strings.text_recognition_title,
     languages = languages,
 )
 
@@ -69,8 +76,8 @@ internal fun preset(
 ) = TextRecognitionPreset(
     id = TextRecognitionPresetId(id),
     provider = provider.id,
-    displayName = id,
-    description = "Example preset",
+    displayName = StringDesc.Raw(id),
+    description = StringDesc.Raw(id),
     languages = languages,
     pipeline = pipeline,
 )

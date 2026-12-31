@@ -76,7 +76,7 @@ internal class ShizukuInstaller(
                 continueQueue(InstallStep.RequiresUserAction)
             } else {
                 logcat(LogPriority.ERROR) { "Failed to install extension $packageName: $message" }
-                continueQueue(InstallStep.Error(message ?: "Shizuku failed to install it ($status)"))
+                continueQueue(installerFailure(message, status))
             }
         }
     }

@@ -79,7 +79,6 @@ fun CoordinatedTranslationSessionHost(
         -> null
         TranslationHostActionResult.ModelsReady ->
             stringResource(MR.strings.translation_settings_models_ready)
-        is TranslationHostActionResult.ModelsFailed -> result.reason
         is TranslationHostActionResult.SetupOpened ->
             when (result.destination) {
                 TranslationSetupDestination.InApp -> null
@@ -91,7 +90,7 @@ fun CoordinatedTranslationSessionHost(
         TranslationHostActionResult.ServiceMissing,
         TranslationHostActionResult.SettingsUnavailable,
         -> stringResource(MR.strings.translation_service_missing)
-        is TranslationHostActionResult.Failed -> result.reason
+        TranslationHostActionResult.Failed -> stringResource(MR.strings.translation_settings_setup_failed)
     }
     LaunchedEffect(resultMessage) {
         resultMessage?.let { messages.show(it, long = true) }

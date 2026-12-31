@@ -12,16 +12,22 @@ import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 import app.katari.text.recognition.provider.openmodels.paddle.PaddleOcrScript
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
+import tachiyomi.i18n.*
 
 internal object OpenModelsTextRecognitionCatalog {
+    private const val MANGA_OCR = "Manga OCR"
+    private const val PADDLE_OCR = "PaddleOCR"
+
     val provider = KnownTextRecognitionProvider(
         id = TextRecognitionProviderId("open-models"),
-        name = "On-device models",
-        description = "Open models that detect speech bubbles and read their text. Each language downloads its " +
-            "models once, after you approve them.",
-        processingLocation = "On this device; pages never leave it.",
+        name = StringDesc.Resource(MR.strings.on_device_models),
+        description = MR.strings.open_models_description,
+        processingLocation = MR.strings.text_recognition_on_this_device,
         buildAvailability = TextRecognitionBuildAvailability.Included,
-        bestFor = "Japanese manga, including vertical text and furigana, and comics in many scripts",
+        bestFor = MR.strings.open_models_best_for,
     )
 
     val comicTextDetector = KnownTextRecognitionComponent(
@@ -29,7 +35,7 @@ internal object OpenModelsTextRecognitionCatalog {
         provider = provider.id,
         role = TextRecognitionComponentRole.Detector,
         displayName = "Comic text and bubble detector",
-        description = "Finds speech bubbles and text in manga, webtoons, manhua, and western comics.",
+        description = MR.strings.comic_text_detector_description,
         languages = emptySet(),
         documentationUrl = "https://huggingface.co/ogkalu/comic-text-and-bubble-detector",
     )
@@ -38,22 +44,22 @@ internal object OpenModelsTextRecognitionCatalog {
         id = TextRecognitionComponentId("open-models.manga-ocr"),
         provider = provider.id,
         role = TextRecognitionComponentRole.Recognizer,
-        displayName = "Manga OCR",
-        description = "Reads Japanese manga text, including vertical text and furigana.",
+        displayName = MANGA_OCR,
+        description = MR.strings.manga_ocr_description,
         languages = setOf(LanguageTag.require("ja")),
         documentationUrl = "https://github.com/kha-white/manga-ocr",
-        scripts = listOf(TextRecognitionScript("Japanese", setOf(LanguageTag.require("ja")))),
+        scripts = listOf(TextRecognitionScript("Jpan", setOf(LanguageTag.require("ja")))),
     )
 
     val paddleOcr = KnownTextRecognitionComponent(
         id = TextRecognitionComponentId("open-models.paddleocr"),
         provider = provider.id,
         role = TextRecognitionComponentRole.Recognizer,
-        displayName = "PaddleOCR",
-        description = "Reads printed text line by line in many scripts.",
+        displayName = PADDLE_OCR,
+        description = MR.strings.paddle_ocr_description,
         languages = PaddleOcrScript.entries.flatMapTo(linkedSetOf(), PaddleOcrScript::languages),
         documentationUrl = "https://github.com/PaddlePaddle/PaddleOCR",
-        scripts = PaddleOcrScript.entries.map { TextRecognitionScript(it.displayName, it.languages) },
+        scripts = PaddleOcrScript.entries.map { TextRecognitionScript(it.code, it.languages) },
     )
 
     val components = listOf(comicTextDetector, mangaOcr, paddleOcr)
@@ -62,8 +68,8 @@ internal object OpenModelsTextRecognitionCatalog {
         TextRecognitionPreset(
             id = TextRecognitionPresetId("open-models.japanese-manga"),
             provider = provider.id,
-            displayName = "Japanese manga",
-            description = "Detects speech bubbles and reads them with Manga OCR.",
+            displayName = StringDesc.Resource(MR.strings.text_recognition_preset_japanese_manga),
+            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, MANGA_OCR),
             languages = setOf(LanguageTag.require("ja")),
             pipeline = TextRecognitionPipeline(comicTextDetector.id, mangaOcr.id),
         ),
@@ -71,8 +77,8 @@ internal object OpenModelsTextRecognitionCatalog {
         TextRecognitionPreset(
             id = TextRecognitionPresetId("open-models.comics-${script.key}"),
             provider = provider.id,
-            displayName = "${script.displayName} comics",
-            description = "Detects speech bubbles and reads them with PaddleOCR.",
+            displayName = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_comics, PADDLE_OCR),
+            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, PADDLE_OCR),
             languages = script.languages,
             pipeline = TextRecognitionPipeline(comicTextDetector.id, paddleOcr.id),
         )

@@ -9,6 +9,7 @@ import app.katari.translation.api.model.TranslationOperationProgress
 import app.katari.translation.api.provider.TranslationProviderDisclosure
 import app.katari.translation.api.provider.TranslationProviderPresentation
 import app.katari.translation.api.request.ResolvedTranslationRequest
+import dev.icerock.moko.resources.StringResource
 
 /** Opaque, process-local execution authority returned only by [app.katari.translation.api.TranslationFeature.prepare]. */
 interface ReadyTranslation
@@ -92,12 +93,8 @@ sealed interface TranslationSystemSetupReason {
     }
 
     data class ProviderActionRequired(
-        val description: String,
-    ) : TranslationSystemSetupReason {
-        init {
-            require(description.isNotBlank())
-        }
-    }
+        val description: StringResource,
+    ) : TranslationSystemSetupReason
 }
 
 sealed interface TranslationTargetChoiceReason {

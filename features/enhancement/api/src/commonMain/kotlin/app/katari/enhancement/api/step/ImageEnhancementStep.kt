@@ -24,13 +24,9 @@ value class ImageEnhancementStepId(
 data class KnownImageEnhancementStep(
     val id: ImageEnhancementStepId,
     val provider: EnhancementProviderId,
-    val displayName: String,
-    val description: String,
     val scale: Int,
 ) {
     init {
-        require(displayName.isNotBlank())
-        require(description.isNotBlank())
         require(scale >= 1)
     }
 }

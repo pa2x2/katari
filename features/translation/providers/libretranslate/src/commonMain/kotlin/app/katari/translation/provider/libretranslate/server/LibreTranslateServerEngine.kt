@@ -26,6 +26,7 @@ import app.katari.translation.spi.engine.TranslationEngineExecution
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import eu.kanade.tachiyomi.network.localnetwork.localNetworkAccessDenial
 import kotlinx.coroutines.CancellationException
+import tachiyomi.i18n.*
 
 internal class LibreTranslateServerEngine(
     settings: ServerConnectionSettings,
@@ -49,10 +50,9 @@ internal class LibreTranslateServerEngine(
         buildAvailability = TranslationEngineBuildAvailability.Included,
         artwork = TranslationEngineArtwork.Glyph(Res.drawable.ic_libretranslate_server),
         details = TranslationEngineDetails(
-            description = "Translation through a server you choose and configure.",
-            processingLocation = "The configured LibreTranslate-compatible server.",
-            privacyDescription = "Katari sends selected text to the configured server. The server operator’s " +
-                "privacy and retention policies apply.",
+            description = MR.strings.libretranslate_server_description,
+            processingLocation = MR.strings.libretranslate_server_processing,
+            privacyDescription = MR.strings.libretranslate_server_privacy,
         ),
         documentationUrl = DOCUMENTATION_URL,
     )
@@ -102,12 +102,9 @@ internal class LibreTranslateServerEngine(
         const val PROVIDER_NAME = "LibreTranslate"
         const val ENGINE_NAME = "LibreTranslate Server"
         const val DOCUMENTATION_URL = "https://docs.libretranslate.com/"
-        const val CONFIGURATION_DESCRIPTION = "Configure and test a LibreTranslate server."
+        val CONFIGURATION_DESCRIPTION = MR.strings.libretranslate_server_setup_required
         val DISCLOSURE = TranslationProviderDisclosure(
-            title = "Use LibreTranslate Server",
-            message = "Katari sends selected text to the configured LibreTranslate server. " +
-                "The server operator’s privacy and retention policies apply.",
-            confirmationLabel = "Allow server translation",
+            message = MR.strings.libretranslate_server_privacy,
             documentationUrl = DOCUMENTATION_URL,
         )
     }

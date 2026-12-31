@@ -91,5 +91,41 @@
     <string name="anime_sound_output_usb">USB audio</string>
     <string name="anime_sound_output_hdmi">HDMI</string>
     <string name="anime_sound_output_other">Other output</string>
+    <!-- What Android names Katari's sound as, in its privacy settings -->
+    <string name="video_playback_attribution_label">Video playback</string>
+    <string name="android_translation_description">Translation by the service built into Android.</string>
+    <string name="android_translation_processing">Android\'s translation service on this device.</string>
+    <string name="android_translation_privacy">Katari passes the text to Android\'s translation service. Android manages its models and decides whether it uses the network.</string>
+    <string name="android_translation_languages_refused">Android\'s translation service didn\'t accept these languages. Download them again in Android\'s translation settings.</string>
+    <!-- Offline Translator is another app. The steps are done in it, so they use its own words -->
+    <string name="offline_translator_setup_title">Offline Translator setup</string>
+    <string name="offline_translator_description">Private translation through the Offline Translator app on this device.</string>
+    <string name="android_speech_description">Reads text aloud with the voices of this app.</string>
+    <string name="android_speech_processing">Some voices speak on this device, others use the network.</string>
+    <string name="android_speech_privacy">Katari passes the text only to this speech engine. Voices that use the network speak only if you allow them.</string>
+    <string name="ml_kit_description">Google\'s text recognition. Google Play services downloads the model for each script once, after you approve it.</string>
+    <!-- Follows "Best for:" -->
+    <string name="ml_kit_best_for">Horizontal text in many languages. Vertical text is read less reliably</string>
+    <string name="ml_kit_recognizer_description">Reads the text it is given line by line. Vertical text is read less reliably.</string>
+    <string name="ml_kit_not_included">Not included in FOSS builds, because it needs Google Play services.</string>
+    <string name="ml_kit_model_required">ML Kit needs Google Play services to download its model for this language.</string>
+    <string name="ml_kit_model_download_failed">Google Play services couldn\'t download the model.</string>
+    <string name="ml_kit_check_failed">Google Play services couldn\'t check ML Kit\'s models.</string>
+    <string name="play_services_unavailable">Google Play services isn\'t available on this device.</string>
+    <string name="offline_translator_processing">The Offline Translator app on this device.</string>
+    <string name="offline_translator_privacy">Katari sends the text to translate to Offline Translator. It stays on this device while the app\'s HTTP API is bound to localhost.</string>
+    <string name="offline_translator_setup_required">In Offline Translator, enable the HTTP API and download language models. Then check the port here.</string>
+    <string name="offline_translator_step_models">Download language models in Offline Translator.</string>
+    <string name="offline_translator_step_api">Enable its HTTP API and bind it to localhost.</string>
+    <string name="offline_translator_step_port">Confirm the API port in Katari.</string>
+    <string name="offline_translator_port_label">HTTP API port</string>
+    <string name="offline_translator_port_usual">Usually %1$d</string>
+    <string name="offline_translator_invalid_port">Enter a port from 1 to 65535.</string>
+    <string name="offline_translator_test">Test connection</string>
+    <string name="offline_translator_open_app">Open Offline Translator</string>
+    <string name="offline_translator_connection_failed">Katari got no languages from Offline Translator. Check the steps above.</string>
     <string name="translation_add_language_hint">Opens Android\'s settings: Add a language, then %1$s</string>
+    <string name="ext_install_failed">The installer reported a failure</string>
+    <string name="ext_install_stopped">The installer stopped before it finished</string>
+    <string name="ext_install_no_confirmation">Nothing on this device can confirm the install</string>
 </resources>

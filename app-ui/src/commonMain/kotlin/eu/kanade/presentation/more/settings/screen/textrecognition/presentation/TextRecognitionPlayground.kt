@@ -90,8 +90,7 @@ private fun PlaygroundPipeline(
     hostActions: TextRecognitionHostActions,
 ) {
     val language = state.playgroundLanguage ?: return
-    val label = hostActions.resolutionLabel(hostActions.resolve(state.draft, language)) ?: return
-    val pipeline = stringResource(MR.strings.text_recognition_settings_read_with, label)
+    val pipeline = hostActions.resolutionLabel(hostActions.resolve(state.draft, language)) ?: return
     val recognized = state.playground as? TextRecognitionPlaygroundState.Recognized
     Text(
         text = if (recognized == null) {
@@ -153,7 +152,7 @@ private fun PlaygroundOutcome(
                 text = if (playground.installing) {
                     stringResource(MR.strings.reader_text_platform_models_installing)
                 } else {
-                    playground.description
+                    stringResource(playground.description)
                 },
                 role = TextRole.Body,
             )
@@ -178,8 +177,7 @@ private fun PlaygroundOutcome(
             tone = ContentTone.Error,
         )
         is TextRecognitionPlaygroundState.Failed -> Text(
-            text = playground.message
-                ?.let { stringResource(MR.strings.text_recognition_failed, it) }
+            text = playground.explanation?.let { stringResource(it) }
                 ?: stringResource(MR.strings.text_recognition_settings_failed_unknown),
             tone = ContentTone.Error,
         )

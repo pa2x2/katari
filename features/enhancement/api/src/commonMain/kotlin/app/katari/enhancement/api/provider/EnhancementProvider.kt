@@ -1,5 +1,8 @@
 package app.katari.enhancement.api.provider
 
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
+
 @JvmInline
 value class EnhancementProviderId(
     val value: String,
@@ -21,17 +24,12 @@ value class EnhancementProviderId(
  */
 data class KnownEnhancementProvider(
     val id: EnhancementProviderId,
-    val name: String,
-    val description: String,
-    val processingLocation: String,
+    val name: StringDesc,
     val buildAvailability: EnhancementBuildAvailability,
     val usesNetwork: Boolean = false,
     val documentationUrl: String? = null,
 ) {
     init {
-        require(name.isNotBlank())
-        require(description.isNotBlank())
-        require(processingLocation.isNotBlank())
         require(documentationUrl == null || documentationUrl.isNotBlank())
     }
 }
@@ -40,26 +38,13 @@ sealed interface EnhancementBuildAvailability {
     data object Included : EnhancementBuildAvailability
 
     data class NotIncluded(
-        val reason: String,
-    ) : EnhancementBuildAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource,
+    ) : EnhancementBuildAvailability
 }
 
 /** What the user must accept before [provider] receives images, as translation's providers ask before text leaves. */
 data class EnhancementDisclosure(
     val provider: EnhancementProviderId,
-    val title: String,
-    val message: String,
-    val confirmationLabel: String,
-    val documentationUrl: String? = null,
-) {
-    init {
-        require(title.isNotBlank())
-        require(message.isNotBlank())
-        require(confirmationLabel.isNotBlank())
-        require(documentationUrl == null || documentationUrl.isNotBlank())
-    }
-}
+    val title: StringDesc,
+    val message: StringDesc,
+)

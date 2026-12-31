@@ -80,7 +80,7 @@ fun TranslationLanguageSupportPicker(
         is TranslationLanguageSupportState.Loading -> TranslationLanguageSupportLoading(modifier)
         is TranslationLanguageSupportState.Unavailable -> {
             TranslationLanguageSupportUnavailable(
-                reason = state.reason,
+                reason = state.reason?.let { stringResource(it) },
                 onRetry = onRetry,
                 modifier = modifier,
             )

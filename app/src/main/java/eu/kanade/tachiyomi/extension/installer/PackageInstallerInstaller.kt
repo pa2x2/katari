@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.*
+import tachiyomi.i18n.context.stringResource
 
 internal class PackageInstallerInstaller(
     private val service: Service,
@@ -60,7 +62,7 @@ internal class PackageInstallerInstaller(
                         }
                     if (userAction == null) {
                         logcat(LogPriority.ERROR) { "Fatal error for $intent" }
-                        continueQueue(InstallStep.Error("The system installer asked for an action it didn't provide"))
+                        continueQueue(InstallStep.Error(service.stringResource(PlatformStrings.ext_install_failed)))
                         return
                     }
                     userAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -73,10 +75,7 @@ internal class PackageInstallerInstaller(
                 }
                 PackageInstaller.STATUS_SUCCESS -> continueQueue(InstallStep.Installed)
                 else -> continueQueue(
-                    InstallStep.Error(
-                        intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                            ?: "The system installer failed ($status)",
-                    ),
+                    installerFailure(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE), status),
                 )
             }
         }
@@ -161,7 +160,7 @@ internal class PackageInstallerInstaller(
             val _ = activeSession?.let { (_, sessionId) ->
                 runCatching { packageInstaller.abandonSession(sessionId) }
             }
-            continueQueue(InstallStep.Error("Nothing on this device can confirm the install"))
+            continueQueue(InstallStep.Error(service.stringResource(PlatformStrings.ext_install_no_confirmation)))
         }
     }
 

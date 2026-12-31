@@ -2,6 +2,7 @@ package app.katari.text.recognition.api.component
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
+import dev.icerock.moko.resources.StringResource
 
 @JvmInline
 value class TextRecognitionComponentId(
@@ -28,6 +29,7 @@ enum class TextRecognitionComponentRole {
 /**
  * Catalog description of a component of [provider].
  *
+ * @property displayName the name its authors gave it.
  * @property languages languages the component can read; empty for language-independent detectors.
  * @property scripts how [languages] share models, for summarizing them by script.
  */
@@ -36,14 +38,13 @@ data class KnownTextRecognitionComponent(
     val provider: TextRecognitionProviderId,
     val role: TextRecognitionComponentRole,
     val displayName: String,
-    val description: String,
+    val description: StringResource,
     val languages: Set<LanguageTag>,
     val documentationUrl: String? = null,
     val scripts: List<TextRecognitionScript> = emptyList(),
 ) {
     init {
         require(displayName.isNotBlank())
-        require(description.isNotBlank())
         require(role == TextRecognitionComponentRole.Detector || languages.isNotEmpty()) {
             "Text recognition component ${id.value} reads text but declares no language"
         }
@@ -54,13 +55,12 @@ data class KnownTextRecognitionComponent(
     }
 }
 
-/** Languages a component reads with one model, named after the script they are written in. */
+/** Languages a component reads with one model; [code] is the ISO 15924 code of the script they are written in. */
 data class TextRecognitionScript(
-    val displayName: String,
+    val code: String,
     val languages: Set<LanguageTag>,
 ) {
     init {
-        require(displayName.isNotBlank())
         require(languages.isNotEmpty())
     }
 }

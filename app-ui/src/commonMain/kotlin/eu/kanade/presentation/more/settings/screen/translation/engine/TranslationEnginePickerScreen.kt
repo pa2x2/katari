@@ -36,7 +36,7 @@ internal class TranslationEnginePickerScreen : Screen() {
                 navigator.pop()
             },
             onOpenSetup = { engine ->
-                model.openSetup(engine) { messages.presentTranslationHostActionResult(context, it) }
+                model.openSetup(engine) { messages.presentTranslationHostActionResult(it) }
             },
             onOpenDocumentation = { linkOpener.open(context, it, forceDefaultBrowser = true) },
             onBack = navigator::pop,

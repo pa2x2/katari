@@ -43,7 +43,7 @@ internal fun TtsEngineCard(
             TtsEngineArtwork(engine.artwork, size = ArtworkTileSize.Card)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(engine.engineName, role = TextRole.SectionTitle)
-                Text(engine.details.description, role = TextRole.Body, tone = ContentTone.Secondary)
+                Text(stringResource(engine.details.description), role = TextRole.Body, tone = ContentTone.Secondary)
             }
             RadioButton(selected = model.selected, onClick = null, enabled = model.selectable)
         }

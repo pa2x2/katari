@@ -42,11 +42,5 @@ sealed interface TranslationSetupResult {
 
     data object SettingsUnavailable : TranslationSetupResult
 
-    data class Failed(
-        val reason: String,
-    ) : TranslationSetupResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+    data object Failed : TranslationSetupResult
 }

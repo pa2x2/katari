@@ -25,10 +25,10 @@ sealed interface TtsDeviceAvailability {
 
     data class ProviderFailure(
         val engine: TtsEngineId,
-        val reason: String,
+        val reason: String? = null,
     ) : TtsDeviceAvailability {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

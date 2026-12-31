@@ -76,13 +76,7 @@ sealed interface TtsHostActionResult {
 
     data object SettingsUnavailable : TtsHostActionResult
 
-    data class Failed(
-        val reason: String,
-    ) : TtsHostActionResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+    data object Failed : TtsHostActionResult
 }
 
 enum class TtsSetupDestination {

@@ -26,10 +26,7 @@ internal class AndroidTtsSetup(
 
     override suspend fun openSetup(): TtsSetupResult = launchInstall()
 
-    override suspend fun installVoiceData(languages: Set<LanguageTag>): TtsSetupResult {
-        if (languages.isEmpty()) return TtsSetupResult.Failed("At least one language is required")
-        return launchInstall()
-    }
+    override suspend fun installVoiceData(languages: Set<LanguageTag>): TtsSetupResult = launchInstall()
 
     private suspend fun launchInstall(): TtsSetupResult {
         val intent = installIntent()

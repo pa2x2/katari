@@ -22,9 +22,9 @@ internal fun TextRecognitionEngineDetailsSheet(
     onDismiss: () -> Unit,
 ) {
     DetailsSheet(
-        title = provider.name,
+        title = stringResource(provider.name),
         onDismissRequest = onDismiss,
-        subtitle = provider.description,
+        subtitle = stringResource(provider.description),
         links = components.mapNotNull { component ->
             component.documentationUrl?.let { url ->
                 DetailsLink(
@@ -35,7 +35,7 @@ internal fun TextRecognitionEngineDetailsSheet(
             }
         },
     ) {
-        DetailsSection(stringResource(MR.strings.engine_processing), provider.processingLocation)
+        DetailsSection(stringResource(MR.strings.engine_processing), stringResource(provider.processingLocation))
         components.forEach { component -> ComponentDetails(component) }
     }
 }
@@ -43,7 +43,7 @@ internal fun TextRecognitionEngineDetailsSheet(
 @Composable
 private fun ComponentDetails(component: KnownTextRecognitionComponent) {
     DetailsSection(component.displayName) {
-        Text(component.description, role = TextRole.Body, tone = ContentTone.Secondary)
+        Text(stringResource(component.description), role = TextRole.Body, tone = ContentTone.Secondary)
         if (component.languages.isNotEmpty()) {
             Text(
                 text = stringResource(MR.strings.text_recognition_engine_languages, component.languages.displayNames()),

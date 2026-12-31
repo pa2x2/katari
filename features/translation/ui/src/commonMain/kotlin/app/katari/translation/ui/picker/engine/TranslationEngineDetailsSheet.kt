@@ -44,9 +44,12 @@ internal fun TranslationEngineDetailsSheet(
             },
         ),
     ) {
-        DetailsSection(stringResource(MR.strings.engine_about), engine.details.description)
-        DetailsSection(stringResource(MR.strings.translation_engine_processing), engine.details.processingLocation)
-        DetailsSection(stringResource(MR.strings.privacy), engine.details.privacyDescription)
+        DetailsSection(stringResource(MR.strings.engine_about), stringResource(engine.details.description))
+        DetailsSection(
+            stringResource(MR.strings.translation_engine_processing),
+            stringResource(engine.details.processingLocation),
+        )
+        DetailsSection(stringResource(MR.strings.privacy), stringResource(engine.details.privacyDescription))
         engine.details.artworkAttribution?.let { attribution ->
             DetailsSection(stringResource(MR.strings.translation_engine_artwork_attribution), attribution)
         }

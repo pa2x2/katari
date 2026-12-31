@@ -3,6 +3,7 @@ package app.katari.text.recognition.api.pipeline
 import app.katari.language.api.tag.LanguageTag
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
+import dev.icerock.moko.resources.desc.StringDesc
 
 /** How text is located and read: a detector finds regions, and a recognizer reads each of them. */
 data class TextRecognitionPipeline(
@@ -30,14 +31,12 @@ value class TextRecognitionPresetId(
 data class TextRecognitionPreset(
     val id: TextRecognitionPresetId,
     val provider: TextRecognitionProviderId,
-    val displayName: String,
-    val description: String,
+    val displayName: StringDesc,
+    val description: StringDesc,
     val languages: Set<LanguageTag>,
     val pipeline: TextRecognitionPipeline,
 ) {
     init {
-        require(displayName.isNotBlank())
-        require(description.isNotBlank())
         require(languages.isNotEmpty())
     }
 }

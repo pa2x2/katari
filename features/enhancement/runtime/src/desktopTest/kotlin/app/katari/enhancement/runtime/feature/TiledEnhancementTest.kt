@@ -28,6 +28,8 @@ import app.katari.model.image.ImageRect
 import app.katari.model.image.ImageSize
 import app.katari.model.image.ModelBitmap
 import app.katari.model.image.ModelImage
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.StringDesc
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.Dispatchers
@@ -140,9 +142,7 @@ class TiledEnhancementTest {
         val contribution = EnhancementProviderContribution(
             provider = KnownEnhancementProvider(
                 PROVIDER,
-                "Test",
-                "Test steps",
-                "Here",
+                StringDesc.Raw("Test"),
                 EnhancementBuildAvailability.Included,
             ),
             steps = listOf(UPSCALE.catalogEntry, FILTER.catalogEntry),
@@ -151,7 +151,7 @@ class TiledEnhancementTest {
                 EnhancementPreset(
                     PRESET,
                     PROVIDER,
-                    EnhancementPresetName("Chain", "Upscale, then filter"),
+                    EnhancementPresetName(StringDesc.Raw("Chain"), StringDesc.Raw("Upscale, then filter")),
                     ImageSteps(
                         grey = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
                         colour = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
@@ -168,7 +168,7 @@ class TiledEnhancementTest {
         }
 
         fun step(id: String, scale: Int) =
-            KnownImageEnhancementStep(ImageEnhancementStepId(id), PROVIDER, id, id, scale)
+            KnownImageEnhancementStep(ImageEnhancementStepId(id), PROVIDER, scale)
 
         fun randomPixels(width: Int, height: Int): ArgbPixels {
             val random = Random(7)

@@ -415,7 +415,7 @@
     <string name="translation_languages_unavailable">Supported languages could not be loaded.</string>
     <string name="translation_settings_external_setup_opened">Complete setup in the provider, then return to Katari.</string>
     <string name="translation_settings_setup_unsupported">This engine does not provide a setup action.</string>
-    <string name="translation_settings_setup_failed">Translation setup failed: %s</string>
+    <string name="translation_settings_setup_failed">Translation setup failed.</string>
     <string name="translation_settings_models_ready">Translation language data is ready.</string>
     <string name="translation_settings_preview">Translation preview</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
@@ -430,6 +430,8 @@
     <string name="translation_engine_status_setting_up">Setting up</string>
     <string name="engine_status_unavailable">Unavailable</string>
     <string name="translation_engine_install_explanation">Install the provider app first.</string>
+    <!-- %1$s is the name of a translation engine, such as LibreTranslate Server -->
+    <string name="translation_engine_consent_title">Use %1$s?</string>
     <string name="translation_engine_consent_explanation">Review and accept the provider privacy disclosure before translating.</string>
     <string name="engine_about">About this engine</string>
     <string name="translation_engine_processing">Where text is processed</string>
@@ -469,12 +471,20 @@
     <string name="translation_provider_status_failure">Action required</string>
     <string name="translation_provider_show_api_key">Show API key</string>
     <string name="translation_provider_hide_api_key">Hide API key</string>
+    <string name="deepl_server_description">Translation in context through DeepL or a server of your own that speaks the DeepL API.</string>
+    <string name="deepl_server_processing">The DeepL-compatible server you set up.</string>
+    <string name="deepl_server_privacy">Katari sends the server the text to translate, the text before it, and the title\'s name and description. The server operator\'s privacy policy applies.</string>
+    <string name="deepl_server_setup_required">Set up and test a DeepL-compatible server.</string>
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
     <!-- Fills "This isn't a %1$s server" -->
     <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
+    <string name="libretranslate_server_description">Translation through a server you choose.</string>
+    <string name="libretranslate_server_processing">The LibreTranslate-compatible server you set up.</string>
+    <string name="libretranslate_server_privacy">Katari sends the server the text to translate. The server operator\'s privacy policy applies.</string>
+    <string name="libretranslate_server_setup_required">Set up and test a LibreTranslate server.</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
@@ -527,7 +537,7 @@
     <string name="engine_processing">Processing</string>
     <string name="tts_settings_external_setup_opened">Complete speech setup in the provider, then return to Katari.</string>
     <string name="tts_settings_setup_unavailable">Speech setup is unavailable on this device.</string>
-    <string name="tts_settings_setup_failed">Speech setup failed: %s</string>
+    <string name="tts_settings_setup_failed">Speech setup failed.</string>
     <string name="tts_settings_engine_required">Choose an available speech engine.</string>
     <string name="tts_settings_audio_focus_unavailable">Another app currently owns audio playback.</string>
     <!-- Speech Dispatcher, the speech service of Linux desktops; its name and package names stay untranslated -->
@@ -596,7 +606,6 @@
     <string name="text_recognition_settings_group_recognition">Recognition</string>
     <string name="settings_try_it">Try it</string>
     <string name="text_recognition_settings_try_it_summary">Recognizes an image with the settings above, including changes you haven\'t saved.</string>
-    <string name="text_recognition_settings_read_with">Read with %s</string>
     <string name="text_recognition_settings_engine">Recognition engine</string>
     <string name="languages">Languages</string>
     <string name="text_recognition_settings_languages_default">The engine\'s recommendation for every language</string>
@@ -628,6 +637,18 @@
     <string name="text_recognition_settings_failed_unknown">Recognition failed. Try again.</string>
     <string name="duration_seconds_tenths">%.1f s</string>
     <string name="provided_by">%1$s from %2$s</string>
+    <!-- What an engine that reads the text of pages does, and where -->
+    <string name="text_recognition_on_this_device">On this device. Pages never leave it.</string>
+    <string name="open_models_description">Finds speech bubbles and reads their text. Each language downloads its models once, after you approve them.</string>
+    <!-- Follows "Best for:" -->
+    <string name="open_models_best_for">Japanese manga, including vertical text and furigana, and comics in many scripts</string>
+    <string name="comic_text_detector_description">Finds speech bubbles and text in manga, webtoons, manhua and western comics.</string>
+    <string name="manga_ocr_description">Reads Japanese manga, including vertical text and furigana.</string>
+    <string name="paddle_ocr_description">Reads printed text line by line in many scripts.</string>
+    <!-- Ways to read a language. %1$s is the name of what reads the text, such as PaddleOCR -->
+    <string name="text_recognition_preset_japanese_manga">Japanese manga</string>
+    <string name="text_recognition_preset_comics">Comics with %1$s</string>
+    <string name="text_recognition_preset_description">Finds speech bubbles and reads them with %1$s.</string>
     <string name="text_recognition_engine_best_for">Best for: %s</string>
     <string name="text_recognition_engine_more_scripts">+%d more</string>
     <string name="text_recognition_engine_status_not_included">Not in this build</string>
@@ -1588,6 +1609,14 @@
     <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
     <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
     <!-- Anime4K, an open-source set of shaders that upscale anime as it plays -->
+    <string name="upscaler_waifu2x_description">Doubles the size and cleans up JPEG damage. Closest to the original on grey and colour pages.</string>
+    <!-- The faster of the upscaling models -->
+    <string name="upscaler_fast">Fast</string>
+    <string name="upscaler_fast_description">Doubles the size in about half of waifu2x\'s time, a little softer.</string>
+    <!-- %1$s is the server's software, such as Stable Diffusion WebUI -->
+    <string name="image_enhancement_server_consent_title">Send pages to %1$s?</string>
+    <!-- %1$s is the server's address -->
+    <string name="image_enhancement_server_consent">Katari sends each page it upscales to %1$s. Whoever runs that server can see them.</string>
     <string name="anime4k_name" translatable="false">Anime4K</string>
     <string name="anime4k_description">Restores lines and upscales anime. Made for drawn anime; repaints 3D CG.</string>
     <!-- Heads Anime4K's modes, each named by Anime4K's own letters and made for a kind of source -->
@@ -1795,6 +1824,10 @@
     <string name="backup_destination_sync_server">Sync server</string>
     <string name="backup_destination_google_drive">Google Drive</string>
     <string name="google_drive_access_removed">Katari\'s access to your Drive was removed. Sign in again</string>
+    <string name="google_drive_not_found">Not found in Google Drive</string>
+    <string name="google_drive_full">Your Google Drive is full</string>
+    <!-- %1$s is the number of an HTTP status, such as 500 -->
+    <string name="google_drive_answered">Google Drive answered %1$s</string>
     <string name="google_drive_folder_name">Folder name</string>
     <!-- A path in the person's Google Drive: "My Drive" is what Google calls its root; takes the Katari folder's name and the device's -->
     <string name="google_drive_path">My Drive › %1$s › %2$s</string>

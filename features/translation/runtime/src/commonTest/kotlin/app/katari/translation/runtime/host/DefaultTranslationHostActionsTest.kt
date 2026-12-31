@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import tachiyomi.i18n.*
 import kotlin.coroutines.suspendCoroutine
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -126,9 +127,9 @@ class DefaultTranslationHostActionsTest {
             buildAvailability = TranslationEngineBuildAvailability.Included,
             artwork = TranslationEngineArtwork.Bundled(1),
             details = TranslationEngineDetails(
-                description = "Test engine description",
-                processingLocation = "Test processing location",
-                privacyDescription = "Test privacy description",
+                description = MR.strings.libretranslate_server_description,
+                processingLocation = MR.strings.libretranslate_server_processing,
+                privacyDescription = MR.strings.libretranslate_server_privacy,
             ),
         )
     }

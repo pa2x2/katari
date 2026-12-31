@@ -34,7 +34,7 @@ internal class AndroidTtsPlayback(
 
     fun stopped() = finish(TtsEnginePlaybackEvent.Stopped)
 
-    fun failed(message: String?) = finish(TtsEnginePlaybackEvent.Failed(message))
+    fun failed() = finish(TtsEnginePlaybackEvent.Failed())
 
     private fun finish(event: TtsEnginePlaybackEvent) {
         if (terminal.compareAndSet(false, true)) {

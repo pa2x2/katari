@@ -21,9 +21,7 @@ internal class LibreTranslateLanguageResolver(
         pairs.keys.closestTo(route.sourceLanguage, route.targetLanguage)?.let(pairs::getValue)
 
     override fun languageSupport(): TranslationLanguageSupportInspection = if (pairs.isEmpty()) {
-        TranslationLanguageSupportInspection.Unavailable(
-            "Provider reported no supported translation language pairs",
-        )
+        TranslationLanguageSupportInspection.Unavailable()
     } else {
         TranslationLanguageSupportInspection.Available(TranslationLanguageSupport.ExactPairs(pairs.keys))
     }

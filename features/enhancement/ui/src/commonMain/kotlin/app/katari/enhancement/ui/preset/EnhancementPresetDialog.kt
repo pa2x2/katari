@@ -74,7 +74,7 @@ fun EnhancementPresetDialog(
     val labels = options.associateWith { option ->
         when (option) {
             PresetOption.Off -> offLabel
-            is PresetOption.Provider -> option.provider.name
+            is PresetOption.Provider -> stringResource(option.provider.name)
             is PresetOption.Preset -> option.title()
             is PresetOption.Missing -> option.model.name
         }
@@ -92,7 +92,7 @@ fun EnhancementPresetDialog(
                 selected = selected.isEmpty(),
                 onClick = { onSelect("", emptyList()) },
             )
-            is PresetOption.Provider -> RowGroupSubheader(option.provider.name)
+            is PresetOption.Provider -> RowGroupSubheader(stringResource(option.provider.name))
             is PresetOption.Preset -> {
                 val status = EnhancementPresetStatus.Models(
                     preset = option.preset,

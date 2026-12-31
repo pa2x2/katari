@@ -16,6 +16,8 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import tachiyomi.i18n.*
+import tachiyomi.i18n.context.stringResource
 import java.util.Collections
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -138,7 +140,7 @@ internal abstract class Installer(private val service: Service) {
         remaining.forEach {
             extensionManager.updateInstallStep(
                 it.downloadId,
-                InstallStep.Error("The installer stopped before it got to this one"),
+                InstallStep.Error(service.stringResource(PlatformStrings.ext_install_stopped)),
             )
         }
         // An install the system still holds, such as one waiting on the user, finishes without the queue, and the
@@ -146,10 +148,19 @@ internal abstract class Installer(private val service: Service) {
         waitingInstall.exchange(null)?.let {
             extensionManager.updateInstallStep(
                 it.downloadId,
-                InstallStep.Error("The installer stopped before this one finished"),
+                InstallStep.Error(service.stringResource(PlatformStrings.ext_install_stopped)),
             )
         }
     }
+
+    /** What the installer said went wrong, its [message], or its [status] when it gave none. */
+    protected fun installerFailure(message: String?, status: Int) = InstallStep.Error(
+        message ?: service.stringResource(
+            MR.strings.name_with_note,
+            service.stringResource(PlatformStrings.ext_install_failed),
+            status,
+        ),
+    )
 
     protected fun getActiveEntry(): Entry? = waitingInstall.load()
 

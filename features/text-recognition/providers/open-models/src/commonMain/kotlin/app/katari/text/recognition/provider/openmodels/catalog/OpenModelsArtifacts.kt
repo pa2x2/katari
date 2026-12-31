@@ -78,7 +78,7 @@ internal object OpenModelsArtifacts {
         PaddleOcrScript.entries.associateWith { script ->
             descriptor(
                 id = "paddleocr-${script.key}",
-                displayName = "PaddleOCR ${script.displayName}",
+                displayName = "PaddleOCR ${script.name}",
                 repository = "$PADDLE_OCR_PUBLISHER/${script.model}",
                 commit = script.commit,
                 files = mapOf(

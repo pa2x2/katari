@@ -7,6 +7,8 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.result.TextRecognitionResult
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 
 /**
@@ -102,7 +104,7 @@ internal sealed interface MangaReaderTextBlocker {
      * The platform (for example Google Play services) must download the recognition data [description] names; it does so
      * only after the user approves.
      */
-    data class PlatformModelsRequired(val description: String) : MangaReaderTextBlocker {
+    data class PlatformModelsRequired(val description: StringResource) : MangaReaderTextBlocker {
         override val needsSetup = true
     }
 
@@ -115,7 +117,7 @@ internal sealed interface MangaReaderTextBlocker {
         override val needsSetup = false
     }
 
-    data class Unavailable(val reason: String) : MangaReaderTextBlocker {
+    data class Unavailable(val reason: StringDesc) : MangaReaderTextBlocker {
         override val needsSetup = false
     }
 }

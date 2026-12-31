@@ -7,6 +7,7 @@ import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.api.provider.TranslationProviderDisclosure
 import app.katari.translation.api.provider.TranslationProviderPresentation
+import dev.icerock.moko.resources.StringResource
 import org.jetbrains.compose.resources.DrawableResource
 
 @JvmInline
@@ -88,16 +89,14 @@ sealed interface TranslationEngineArtwork {
 }
 
 data class TranslationEngineDetails(
-    val description: String,
-    val processingLocation: String,
-    val privacyDescription: String,
+    val description: StringResource,
+    val processingLocation: StringResource,
+    val privacyDescription: StringResource,
+    /** The words the artwork's licence asks for, which aren't translated. */
     val artworkAttribution: String? = null,
     val artworkAttributionUrl: String? = null,
 ) {
     init {
-        require(description.isNotBlank())
-        require(processingLocation.isNotBlank())
-        require(privacyDescription.isNotBlank())
         require(artworkAttribution == null || artworkAttribution.isNotBlank())
         require(artworkAttributionUrl == null || artworkAttributionUrl.isNotBlank())
         require(artworkAttributionUrl == null || artworkAttribution != null)
@@ -125,12 +124,8 @@ sealed interface TranslationEngineStatus {
     data object NotInstalled : TranslationEngineStatus
 
     data class ConfigurationRequired(
-        val reason: String,
-    ) : TranslationEngineStatus {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource,
+    ) : TranslationEngineStatus
 
     data class ProviderDisclosureRequired(
         val disclosure: TranslationProviderDisclosure,
@@ -167,10 +162,6 @@ sealed interface TranslationEngineBuildAvailability {
     data object Included : TranslationEngineBuildAvailability
 
     data class NotIncluded(
-        val reason: String,
-    ) : TranslationEngineBuildAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource,
+    ) : TranslationEngineBuildAvailability
 }

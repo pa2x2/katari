@@ -98,14 +98,6 @@ sealed interface TranslationHostActionResult {
 
     data object ModelsReady : TranslationHostActionResult
 
-    data class ModelsFailed(
-        val reason: String,
-    ) : TranslationHostActionResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
-
     data class SetupOpened(
         val destination: TranslationSetupDestination,
     ) : TranslationHostActionResult
@@ -116,13 +108,7 @@ sealed interface TranslationHostActionResult {
 
     data object SettingsUnavailable : TranslationHostActionResult
 
-    data class Failed(
-        val reason: String,
-    ) : TranslationHostActionResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+    data object Failed : TranslationHostActionResult
 }
 
 enum class TranslationSetupDestination {

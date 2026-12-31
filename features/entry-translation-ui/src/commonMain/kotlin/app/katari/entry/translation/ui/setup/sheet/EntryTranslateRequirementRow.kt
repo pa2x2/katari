@@ -18,6 +18,7 @@ import app.katari.translation.ui.presentation.engine.hint
 import app.katari.translation.ui.presentation.engine.message
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_allow
 import tachiyomi.i18n.action_change
 import tachiyomi.i18n.action_choose
 import tachiyomi.i18n.action_download
@@ -30,6 +31,7 @@ import tachiyomi.i18n.text_recognition_language_required
 import tachiyomi.i18n.text_recognition_pipeline_required
 import tachiyomi.i18n.text_recognition_unavailable
 import tachiyomi.i18n.text_recognition_unsupported_language
+import tachiyomi.i18n.translation_engine_consent_title
 import tachiyomi.i18n.translation_engine_language_data
 import tachiyomi.i18n.translation_service_missing
 import tachiyomi.i18n.translation_unsupported_language
@@ -74,7 +76,7 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
         action(MR.strings.action_download, EntryTranslateFix.DownloadRecognitionModels(requirement.models)),
     )
     is TextRecognitionPreparation.PlatformModelsRequired -> EntryTranslateRequirementRow(
-        requirement.description,
+        stringResource(requirement.description),
         action(MR.strings.action_download, EntryTranslateFix.InstallPlatformModels(requirement)),
     )
     is TextRecognitionPreparation.Unavailable -> EntryTranslateRequirementRow(
@@ -82,7 +84,7 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
             is TextRecognitionUnavailableReason.UnsupportedLanguage ->
                 stringResource(MR.strings.text_recognition_unsupported_language, reason.language.displayName())
             is TextRecognitionUnavailableReason.ComponentUnavailable ->
-                stringResource(MR.strings.text_recognition_unavailable, reason.reason)
+                stringResource(MR.strings.text_recognition_unavailable, stringResource(reason.reason))
         },
     )
 }
@@ -90,11 +92,8 @@ private fun recognitionRow(requirement: TextRecognitionRequirement): EntryTransl
 @Composable
 private fun translationRow(requirement: TranslationRequirement): EntryTranslateRequirementRow = when (requirement) {
     is TranslationPreparation.ProviderDisclosureRequired -> EntryTranslateRequirementRow(
-        requirement.disclosure.title,
-        EntryTranslateRequirementRow.Action(
-            requirement.disclosure.confirmationLabel,
-            EntryTranslateFix.AcceptDisclosure(requirement),
-        ),
+        stringResource(MR.strings.translation_engine_consent_title, requirement.presentation.engineName),
+        action(MR.strings.action_allow, EntryTranslateFix.AcceptDisclosure(requirement)),
     )
     is TranslationPreparation.ModelDownloadRequired -> EntryTranslateRequirementRow(
         stringResource(MR.strings.translation_engine_language_data, requirement.presentation.engineName),

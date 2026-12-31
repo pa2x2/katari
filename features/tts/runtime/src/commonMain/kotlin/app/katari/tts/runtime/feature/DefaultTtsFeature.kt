@@ -42,6 +42,8 @@ import app.katari.tts.spi.engine.TtsEnginePreparation
 import app.katari.tts.spi.engine.TtsEngineRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import java.util.Locale
 
 internal class DefaultTtsFeature(
@@ -105,10 +107,7 @@ internal class DefaultTtsFeature(
                 reason = TtsSystemSetupReason.VoiceDataRequired,
             )
             is TtsVoiceInspection.Unavailable -> return TtsPreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(
-                    engineId,
-                    voiceInspection.reason ?: "TTS voices are unavailable",
-                ),
+                TtsUnavailableReason.EngineUnavailable(engineId, voiceInspection.reason),
             )
             is TtsVoiceInspection.Failed -> return TtsPreparation.Unavailable(
                 TtsUnavailableReason.ProviderInspectionFailed(engineId, voiceInspection.reason),
@@ -180,10 +179,9 @@ internal class DefaultTtsFeature(
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsPreparation.Unavailable(
-                TtsUnavailableReason.EngineUnavailable(engineId, "TTS engine preparation failed"),
-            )
+        } catch (error: Exception) {
+            logFailure(engine, "prepare", error)
+            TtsPreparation.Unavailable(TtsUnavailableReason.EngineUnavailable(engineId))
         }
     }
 
@@ -197,14 +195,15 @@ internal class DefaultTtsFeature(
             playbackCoordinator.play(runtimeReady)
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsPlaybackStart.Failed(
-                TtsPlaybackFailureReason.ProviderFailure(
-                    runtimeReady.engine.catalogEntry.id,
-                    "TTS playback could not start",
-                ),
-            )
+        } catch (error: Exception) {
+            logFailure(runtimeReady.engine, "play", error)
+            TtsPlaybackStart.Failed(TtsPlaybackFailureReason.ProviderFailure(runtimeReady.engine.catalogEntry.id))
         }
+    }
+
+    /** Names only the kind of [error], since its message may hold the text to read. */
+    private fun logFailure(engine: TtsEngine, step: String, error: Exception) {
+        logcat(LogPriority.WARN) { "${engine.catalogEntry.id.value} failed to $step: ${error::class.simpleName}" }
     }
 
     private suspend fun resolveLanguage(request: TtsRequest): AutomaticTextLanguageResolution {
@@ -222,8 +221,9 @@ internal class DefaultTtsFeature(
             engine.inspectVoices()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TtsVoiceInspection.Failed(engine.catalogEntry.id, "TTS voices could not be inspected")
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't read the voices of ${engine.catalogEntry.id.value}" }
+            TtsVoiceInspection.Failed(engine.catalogEntry.id)
         }
     }
 

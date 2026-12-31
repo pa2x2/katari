@@ -17,6 +17,7 @@ import app.katari.tts.api.provider.TtsProviderPresentation
 import app.katari.tts.provider.android.engine.AndroidTtsEngine
 import app.katari.tts.provider.android.setup.AndroidTtsSetup
 import app.katari.tts.spi.contribution.TtsEngineContribution
+import tachiyomi.i18n.*
 import java.util.Locale
 
 internal val ANDROID_TTS_PROVIDER_ID = TtsProviderId("android-tts")
@@ -37,7 +38,7 @@ internal fun discoverAndroidTtsEngines(application: Application): List<TtsEngine
             val descriptor = KnownTtsEngine(
                 id = engineId,
                 providerId = ANDROID_TTS_PROVIDER_ID,
-                providerName = "Android text-to-speech",
+                providerName = "Android",
                 engineName = engineName,
                 buildAvailability = TtsEngineBuildAvailability.Included,
                 artwork = TtsEngineArtwork.InstalledApplication(
@@ -45,16 +46,15 @@ internal fun discoverAndroidTtsEngines(application: Application): List<TtsEngine
                     fallbackResourceId = android.R.drawable.sym_def_app_icon,
                 ),
                 details = TtsEngineDetails(
-                    description = "Speech synthesis through the installed $engineName app.",
-                    processingDescription = "Processing depends on the selected Android voice.",
-                    privacyDescription = "Selected text is passed only to the chosen Android TTS engine. " +
-                        "Network voices are used only when the profile allows them.",
+                    description = PlatformStrings.android_speech_description,
+                    processingDescription = PlatformStrings.android_speech_processing,
+                    privacyDescription = PlatformStrings.android_speech_privacy,
                 ),
                 documentationUrl = "https://developer.android.com/reference/android/speech/tts/TextToSpeech",
             )
             val presentation = TtsProviderPresentation(
                 providerId = ANDROID_TTS_PROVIDER_ID,
-                providerName = "Android text-to-speech",
+                providerName = "Android",
                 engineName = engineName,
                 documentationUrl = descriptor.documentationUrl,
             )

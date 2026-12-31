@@ -20,15 +20,11 @@ internal class DefaultAndroidSystemTranslationPlatform(
     }
 
     override suspend fun inspectLanguageSupport(): TranslationLanguageSupportInspection {
-        val manager = bridge ?: return TranslationLanguageSupportInspection.Unavailable(
-            "Android translation service is unavailable",
-        )
+        val manager = bridge ?: return TranslationLanguageSupportInspection.Unavailable()
         return try {
             val pairs = manager.offeredPairs().keys
             if (pairs.isEmpty()) {
-                TranslationLanguageSupportInspection.Unavailable(
-                    "Android reported no supported translation language pairs",
-                )
+                TranslationLanguageSupportInspection.Unavailable()
             } else {
                 TranslationLanguageSupportInspection.Available(
                     TranslationLanguageSupport.ExactPairs(pairs),
@@ -37,9 +33,7 @@ internal class DefaultAndroidSystemTranslationPlatform(
         } catch (error: CancellationException) {
             throw error
         } catch (_: RuntimeException) {
-            TranslationLanguageSupportInspection.Unavailable(
-                "Android translation languages could not be read",
-            )
+            TranslationLanguageSupportInspection.Unavailable()
         }
     }
 

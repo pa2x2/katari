@@ -14,7 +14,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun TextRecognitionHostActions.selectionLabel(selection: TextRecognitionPipelineSelection): String =
     when (selection) {
         is TextRecognitionPipelineSelection.Preset ->
-            presets.firstOrNull { it.id == selection.preset }?.displayName ?: selection.preset.value
+            presets.firstOrNull { it.id == selection.preset }?.let { stringResource(it.displayName) }
+                ?: selection.preset.value
         is TextRecognitionPipelineSelection.Custom -> componentNames(selection.pipeline)
     }
 
@@ -23,10 +24,11 @@ internal fun TextRecognitionHostActions.selectionLabel(selection: TextRecognitio
 internal fun TextRecognitionHostActions.resolutionLabel(resolution: TextRecognitionPipelineResolution): String? =
     when (resolution) {
         is TextRecognitionPipelineResolution.Resolved -> {
-            val name = resolution.preset?.displayName ?: componentNames(resolution.pipeline)
+            val name = resolution.preset?.let { stringResource(it.displayName) }
+                ?: componentNames(resolution.pipeline)
             val provider = resolution.preset?.provider?.let { id -> providers.firstOrNull { it.id == id } }
             if (resolution.origin == TextRecognitionPipelineOrigin.OtherEngine && provider != null) {
-                stringResource(MR.strings.provided_by, name, provider.name)
+                stringResource(MR.strings.provided_by, name, stringResource(provider.name))
             } else {
                 name
             }

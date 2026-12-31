@@ -11,7 +11,9 @@ kotlin {
     android {
         namespace = "app.katari.tts.runtime"
 
-        withHostTest { }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
     desktop()
 

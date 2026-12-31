@@ -37,8 +37,8 @@ data class TextRecognitionAutomaticPipeline(
 data class TextRecognitionPipelineOption(
     val selection: TextRecognitionPipelineSelection,
     val pipeline: TextRecognitionPipeline,
-    val title: String?,
-    val description: String?,
+    /** The preset that recommends [pipeline]; null for one the user puts together. */
+    val preset: TextRecognitionPreset?,
     val components: List<KnownTextRecognitionComponent>,
     /** An engine this build excludes that the pipeline depends on, if any. */
     val excludedBy: KnownTextRecognitionProvider?,
@@ -116,8 +116,7 @@ private fun TextRecognitionHostActions.pipelineOption(
     return TextRecognitionPipelineOption(
         selection = selection,
         pipeline = pipeline,
-        title = preset?.displayName,
-        description = preset?.description,
+        preset = preset,
         components = components,
         excludedBy = components
             .mapNotNull { component -> providers.firstOrNull { it.id == component.provider } }

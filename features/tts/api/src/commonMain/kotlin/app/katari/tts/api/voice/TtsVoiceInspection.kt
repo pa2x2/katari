@@ -29,10 +29,10 @@ sealed interface TtsVoiceInspection {
 
     data class Failed(
         val engine: TtsEngineId,
-        val reason: String,
+        val reason: String? = null,
     ) : TtsVoiceInspection {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

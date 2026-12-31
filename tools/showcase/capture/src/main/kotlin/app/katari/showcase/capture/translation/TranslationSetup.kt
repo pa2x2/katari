@@ -41,9 +41,9 @@ class TranslationSetup {
         find(byText(MR.strings.model_artifacts_approval_title))
         tapLast(byText(MR.strings.action_download))
         awaitGone(byText(MR.strings.model_artifacts_approval_title))
-        tap(By.text(ACCEPT_DISCLOSURE))
-        find(By.textStartsWith("Katari sends selected text"))
-        tapLast(By.text(ACCEPT_DISCLOSURE))
+        tap(byText(MR.strings.action_allow))
+        find(byText(PlatformStrings.offline_translator_privacy))
+        tapLast(byText(MR.strings.action_allow))
         find(byText(MR.strings.model_artifacts_state_waiting_unmetered))
         signalReady()
         find(byText(MR.strings.chapter_translation_setup_resolved), timeoutMs = MODEL_INSTALL_TIMEOUT_MS)
@@ -68,8 +68,6 @@ class TranslationSetup {
     }
 
     private companion object {
-        const val ACCEPT_DISCLOSURE = "Allow on-device translation"
-
         // The pipeline downloads the models meanwhile when its cache lacks them, 616 MB.
         const val MODEL_INSTALL_TIMEOUT_MS = 10 * 60_000L
 

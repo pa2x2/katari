@@ -1,6 +1,7 @@
 package app.katari.text.recognition.provider.mlkit
 
 import android.graphics.Bitmap
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.InstalledModelArtifacts
@@ -11,7 +12,10 @@ import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailab
 import app.katari.text.recognition.spi.component.TextRecognitionPlatformModelsInstallation
 import app.katari.text.recognition.spi.component.TextRecognizer
 import com.google.mlkit.vision.common.InputImage
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.tasks.await
+import tachiyomi.i18n.*
 
 /** Reads a detected region with the ML Kit model of the language's script. */
 internal class MlKitRecognizer(
@@ -26,13 +30,18 @@ internal class MlKitRecognizer(
 
     override suspend fun inspectDevice(language: LanguageTag): TextRecognitionComponentAvailability {
         val script = MlKitTextRecognitionScript.forLanguage(language)
-            ?: return TextRecognitionComponentAvailability.Unavailable("ML Kit cannot read ${language.value}.")
+            ?: return TextRecognitionComponentAvailability.Unavailable(
+                StringDesc.ResourceFormatted(
+                    MR.strings.text_recognition_unsupported_language,
+                    language.displayName(),
+                ),
+            )
         return modules.availability(script)
     }
 
     override suspend fun installPlatformModels(language: LanguageTag): TextRecognitionPlatformModelsInstallation {
         val script = MlKitTextRecognitionScript.forLanguage(language)
-            ?: return TextRecognitionPlatformModelsInstallation.Failed("ML Kit cannot read ${language.value}.")
+            ?: return TextRecognitionPlatformModelsInstallation.Failed()
         return modules.install(script)
     }
 

@@ -105,19 +105,19 @@ sealed interface TtsUnavailableReason {
 
     data class EngineUnavailable(
         val engine: TtsEngineId,
-        val reason: String,
+        val reason: String? = null,
     ) : TtsUnavailableReason {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 
     data class ProviderInspectionFailed(
         val engine: TtsEngineId,
-        val reason: String,
+        val reason: String? = null,
     ) : TtsUnavailableReason {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

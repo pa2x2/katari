@@ -36,11 +36,5 @@ data class TranslationOperationProgress(
 sealed interface TranslationModelOperationResult {
     data object Completed : TranslationModelOperationResult
 
-    data class Failed(
-        val reason: String,
-    ) : TranslationModelOperationResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+    data object Failed : TranslationModelOperationResult
 }

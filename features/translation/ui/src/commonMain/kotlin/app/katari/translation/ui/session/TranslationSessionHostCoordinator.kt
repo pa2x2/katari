@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 class TranslationSessionHostCoordinator(
     feature: TranslationFeature,
@@ -340,19 +342,19 @@ class TranslationSessionHostCoordinator(
                 action()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-                TranslationHostActionResult.Failed("Unexpected translation host failure")
+            } catch (error: Exception) {
+                logcat(LogPriority.WARN, error) { "Couldn't carry out a translation session's action" }
+                TranslationHostActionResult.Failed
             }
             when (result) {
                 TranslationHostActionResult.Completed,
                 TranslationHostActionResult.ModelsReady,
                 -> controller.retry()
                 is TranslationHostActionResult.SetupOpened -> retryAfterResume = true
-                is TranslationHostActionResult.ModelsFailed,
                 TranslationHostActionResult.SetupUnsupported,
                 TranslationHostActionResult.ServiceMissing,
                 TranslationHostActionResult.SettingsUnavailable,
-                is TranslationHostActionResult.Failed,
+                TranslationHostActionResult.Failed,
                 -> Unit
             }
             mutableResults.emit(result)

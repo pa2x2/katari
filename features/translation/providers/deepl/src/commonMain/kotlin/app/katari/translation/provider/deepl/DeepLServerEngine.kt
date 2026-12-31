@@ -28,6 +28,7 @@ import app.katari.translation.spi.engine.TranslationEngineDeviceAvailability
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import eu.kanade.tachiyomi.network.localnetwork.localNetworkAccessDenial
 import kotlinx.coroutines.CancellationException
+import tachiyomi.i18n.*
 
 /**
  * Translates through DeepL, or through a server of the user's own that speaks the DeepL API, passing along the
@@ -58,11 +59,9 @@ internal class DeepLServerEngine(
         buildAvailability = TranslationEngineBuildAvailability.Included,
         artwork = TranslationEngineArtwork.Glyph(Res.drawable.ic_deepl_compatible_server),
         details = TranslationEngineDetails(
-            description = "Translation in context through DeepL or a server of your own that speaks the DeepL API.",
-            processingLocation = "The configured DeepL-compatible server.",
-            privacyDescription = "Katari sends selected text to the configured server, along with the title and " +
-                "description of what you are reading and the text that comes before. The server operator’s " +
-                "privacy and retention policies apply.",
+            description = MR.strings.deepl_server_description,
+            processingLocation = MR.strings.deepl_server_processing,
+            privacyDescription = MR.strings.deepl_server_privacy,
         ),
         documentationUrl = DOCUMENTATION_URL,
     )
@@ -118,16 +117,12 @@ internal class DeepLServerEngine(
         const val PROVIDER_NAME = "DeepL API"
         const val ENGINE_NAME = "DeepL-compatible server"
         const val DOCUMENTATION_URL = "https://developers.deepl.com/docs"
-        const val CONFIGURATION_DESCRIPTION = "Configure and test a DeepL-compatible server."
+        val CONFIGURATION_DESCRIPTION = MR.strings.deepl_server_setup_required
 
         /** Well within what one DeepL API request may carry, and more than a page has speech bubbles. */
         private const val MAXIMUM_BATCH_SEGMENTS = 50
         val DISCLOSURE = TranslationProviderDisclosure(
-            title = "Use a DeepL-compatible server",
-            message = "Katari sends selected text to the configured server, along with the title and description " +
-                "of what you are reading and the text that comes before it. " +
-                "The server operator’s privacy and retention policies apply.",
-            confirmationLabel = "Allow server translation",
+            message = MR.strings.deepl_server_privacy,
             documentationUrl = DOCUMENTATION_URL,
         )
     }

@@ -15,5 +15,5 @@ sealed class CodeSignInFailure(message: String) : Exception(message) {
     class Revoked : CodeSignInFailure("Access was taken back")
 
     /** Any other answer the service gave, named by its [error] code. */
-    class Refused(val error: String) : CodeSignInFailure("The sign-in was refused: $error")
+    class Refused(val error: String) : CodeSignInFailure(error)
 }

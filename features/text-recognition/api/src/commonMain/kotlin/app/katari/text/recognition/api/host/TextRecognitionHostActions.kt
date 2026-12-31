@@ -10,6 +10,7 @@ import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.api.pipeline.TextRecognitionPreset
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.Flow
 
 /** Provider-neutral boundary shared by settings and reader surfaces. */
@@ -57,11 +58,8 @@ interface TextRecognitionHostActions {
 sealed interface TextRecognitionPlatformModelsResult {
     data object Installed : TextRecognitionPlatformModelsResult
 
+    /** [reason] is null when there is nothing to say beyond that it failed. */
     data class Failed(
-        val reason: String,
-    ) : TextRecognitionPlatformModelsResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val reason: StringResource? = null,
+    ) : TextRecognitionPlatformModelsResult
 }

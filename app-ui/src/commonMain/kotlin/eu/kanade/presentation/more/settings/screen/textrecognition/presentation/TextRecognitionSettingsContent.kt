@@ -73,7 +73,7 @@ internal fun TextRecognitionSettingsContent(
     ) { contentPadding ->
         PreferenceScreen(
             items = textRecognitionSettingsPreferences(
-                engine = state.effectiveProvider?.name
+                engine = state.effectiveProvider?.let { stringResource(it.name) }
                     ?: stringResource(MR.strings.text_recognition_engine_status_not_included),
                 languages = if (state.draft.overrides.isEmpty()) {
                     stringResource(MR.strings.text_recognition_settings_languages_default)

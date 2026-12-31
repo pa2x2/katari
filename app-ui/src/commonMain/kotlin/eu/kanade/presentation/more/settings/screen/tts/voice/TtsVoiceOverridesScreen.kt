@@ -36,7 +36,7 @@ internal class TtsVoiceOverridesScreen : Screen() {
             },
             onInstallVoiceData = {
                 state.selectedEngine?.let { engine ->
-                    model.openSetup(engine, { messages.presentTtsHostActionResult(context, it) })
+                    model.openSetup(engine, { messages.presentTtsHostActionResult(it) })
                 }
             },
             onRetry = model::onResume,

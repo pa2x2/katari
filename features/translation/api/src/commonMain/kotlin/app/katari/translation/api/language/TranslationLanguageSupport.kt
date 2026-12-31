@@ -2,6 +2,7 @@ package app.katari.translation.api.language
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.language.api.tag.closestAmong
+import dev.icerock.moko.resources.StringResource
 
 data class TranslationLanguagePair(
     val source: LanguageTag,
@@ -64,10 +65,6 @@ sealed interface TranslationLanguageSupportInspection {
     ) : TranslationLanguageSupportInspection
 
     data class Unavailable(
-        val reason: String? = null,
-    ) : TranslationLanguageSupportInspection {
-        init {
-            require(reason == null || reason.isNotBlank())
-        }
-    }
+        val reason: StringResource? = null,
+    ) : TranslationLanguageSupportInspection
 }

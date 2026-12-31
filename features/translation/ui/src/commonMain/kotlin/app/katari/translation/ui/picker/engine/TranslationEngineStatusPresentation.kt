@@ -8,6 +8,7 @@ import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.api.engine.TranslationEngineStatus
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
+import dev.icerock.moko.resources.StringResource
 
 internal enum class TranslationEngineStatusLabel {
     Checking,
@@ -34,11 +35,11 @@ internal sealed interface TranslationEngineStatusExplanation {
 
     data class Unavailable(
         val reason: TranslationUnavailableReason,
-        val buildReason: String?,
+        val buildReason: StringResource?,
     ) : TranslationEngineStatusExplanation
 
     data class ProviderText(
-        val text: String,
+        val text: StringResource,
     ) : TranslationEngineStatusExplanation
 }
 

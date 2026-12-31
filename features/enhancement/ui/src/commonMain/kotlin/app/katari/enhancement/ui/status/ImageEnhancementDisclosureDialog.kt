@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import kotlinx.coroutines.launch
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 /** Asks before images first go to a server, whenever enhancing waits for that answer in [holds]. */
 @Composable
@@ -14,9 +16,9 @@ fun ImageEnhancementDisclosureDialog(holds: ImageEnhancementHolds) {
     val scope = rememberCoroutineScope()
     val disclosure = asking ?: return
     ConfirmDialog(
-        title = disclosure.title,
-        text = disclosure.message,
-        confirmLabel = disclosure.confirmationLabel,
+        title = stringResource(disclosure.title),
+        text = stringResource(disclosure.message),
+        confirmLabel = stringResource(MR.strings.action_allow),
         onConfirm = { scope.launch { holds.allow(disclosure) } },
         onDismissRequest = { holds.decline(disclosure) },
     )

@@ -9,31 +9,28 @@ import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
 import app.katari.enhancement.api.step.ImageEnhancementStepId
 import app.katari.enhancement.api.step.KnownImageEnhancementStep
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
+import tachiyomi.i18n.*
 
 /** The models chosen by comparing candidates on manga pages and colour art. */
 internal object OnDeviceEnhancementCatalog {
     val provider = KnownEnhancementProvider(
         id = EnhancementProviderId("on-device"),
-        name = "On-device models",
-        description = "Open models that upscale pages and clean up compression. Each model downloads once, after " +
-            "you approve it.",
-        processingLocation = "On this device; images never leave it.",
+        name = StringDesc.Resource(MR.strings.on_device_models),
         buildAvailability = EnhancementBuildAvailability.Included,
     )
 
     val waifu2x = KnownImageEnhancementStep(
         id = ImageEnhancementStepId("on-device.waifu2x-cunet-x2"),
         provider = provider.id,
-        displayName = "waifu2x",
-        description = "Doubles the size and cleans up JPEG damage, closest to the original on grey and colour pages.",
         scale = 2,
     )
 
     val nomosUni = KnownImageEnhancementStep(
         id = ImageEnhancementStepId("on-device.nomosuni-compact-x2"),
         provider = provider.id,
-        displayName = "NomosUni Compact",
-        description = "Doubles the size in about half of waifu2x's time, a little softer.",
         scale = 2,
     )
 
@@ -43,13 +40,19 @@ internal object OnDeviceEnhancementCatalog {
         EnhancementPreset(
             id = EnhancementPresetId("on-device.waifu2x"),
             provider = provider.id,
-            naming = EnhancementPresetName("waifu2x", waifu2x.description),
+            naming = EnhancementPresetName(
+                displayName = StringDesc.Raw("waifu2x"),
+                description = StringDesc.Resource(MR.strings.upscaler_waifu2x_description),
+            ),
             work = ImageSteps(grey = listOf(waifu2x.id), colour = listOf(waifu2x.id)),
         ),
         EnhancementPreset(
             id = EnhancementPresetId("on-device.fast"),
             provider = provider.id,
-            naming = EnhancementPresetName("Fast", nomosUni.description),
+            naming = EnhancementPresetName(
+                displayName = StringDesc.Resource(MR.strings.upscaler_fast),
+                description = StringDesc.Resource(MR.strings.upscaler_fast_description),
+            ),
             work = ImageSteps(grey = listOf(nomosUni.id), colour = listOf(nomosUni.id)),
         ),
     )

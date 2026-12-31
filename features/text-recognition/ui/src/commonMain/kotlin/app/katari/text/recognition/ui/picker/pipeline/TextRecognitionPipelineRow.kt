@@ -61,8 +61,9 @@ private fun PipelineState(option: TextRecognitionPipelineOption) {
     val excludedBy = option.excludedBy
     when {
         excludedBy != null -> Text(
-            text = (excludedBy.buildAvailability as? TextRecognitionBuildAvailability.NotIncluded)?.reason
-                ?: excludedBy.name,
+            text = (excludedBy.buildAvailability as? TextRecognitionBuildAvailability.NotIncluded)
+                ?.let { stringResource(it.reason) }
+                ?: stringResource(excludedBy.name),
             role = TextRole.Body,
             tone = ContentTone.Error,
         )

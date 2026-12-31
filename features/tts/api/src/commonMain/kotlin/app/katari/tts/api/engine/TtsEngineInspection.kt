@@ -61,10 +61,10 @@ sealed interface TtsEngineStatus {
     }
 
     data class Failed(
-        val reason: String,
+        val reason: String? = null,
     ) : TtsEngineStatus {
         init {
-            require(reason.isNotBlank())
+            require(reason == null || reason.isNotBlank())
         }
     }
 }

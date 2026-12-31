@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Test
+import tachiyomi.i18n.*
 
 class TtsPlaybackCoordinatorTest {
 
@@ -190,7 +191,7 @@ class TtsPlaybackCoordinatorTest {
             engineName = "Test engine",
             buildAvailability = TtsEngineBuildAvailability.Included,
             artwork = TtsEngineArtwork.Bundled(1),
-            details = TtsEngineDetails("Test engine", "Test processing", "Test privacy"),
+            details = TtsEngineDetails(MR.strings.tts_title, MR.strings.engine_processing, MR.strings.privacy),
         )
         val PRESENTATION = TtsProviderPresentation(PROVIDER_ID, "Test provider", "Test engine")
         val CAPABILITIES = TtsProviderCapabilities(

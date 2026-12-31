@@ -4,6 +4,7 @@ import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 class TranslationLanguageSupportController(
     private val hostActions: TranslationHostActions,
@@ -49,10 +52,7 @@ class TranslationLanguageSupportController(
             delay(timeoutMillis)
             if (!isCurrent(operationGeneration, engine)) return@launch
             nextGeneration()
-            mutableState.value = TranslationLanguageSupportState.Unavailable(
-                engine = engine,
-                reason = "Translation languages could not be loaded in time",
-            )
+            mutableState.value = TranslationLanguageSupportState.Unavailable(engine)
             inspectionJob?.cancel()
             inspectionJob = null
         }
@@ -61,10 +61,9 @@ class TranslationLanguageSupportController(
                 hostActions.inspectLanguageSupport(engine)
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-                TranslationLanguageSupportInspection.Unavailable(
-                    "Translation languages could not be loaded",
-                )
+            } catch (error: Exception) {
+                logcat(LogPriority.WARN, error) { "Couldn't read the languages of ${engine.value}" }
+                TranslationLanguageSupportInspection.Unavailable()
             }
             if (!isCurrent(operationGeneration, engine)) return@launch
             timeoutJob?.cancel()
@@ -122,6 +121,6 @@ sealed interface TranslationLanguageSupportState {
 
     data class Unavailable(
         val engine: TranslationEngineId,
-        val reason: String? = null,
+        val reason: StringResource? = null,
     ) : TranslationLanguageSupportState
 }

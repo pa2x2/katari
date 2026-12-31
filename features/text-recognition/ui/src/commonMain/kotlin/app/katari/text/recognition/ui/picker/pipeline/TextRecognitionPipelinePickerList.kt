@@ -44,9 +44,7 @@ fun TextRecognitionPipelinePickerList(
         }
         choices.automatic?.let { automatic ->
             item(key = "automatic") {
-                val pipelineName = automatic.option.title ?: automatic.option.components.joinToString(" + ") {
-                    it.displayName
-                }
+                val pipelineName = automatic.option.title()
                 RowGroupItem(position = RowGroupPosition.Alone) {
                     TextRecognitionPipelineRow(
                         option = automatic.option,
@@ -55,7 +53,7 @@ fun TextRecognitionPipelinePickerList(
                             stringResource(
                                 MR.strings.text_recognition_settings_automatic_recommended,
                                 pipelineName,
-                                it.name,
+                                stringResource(it.name),
                             )
                         } ?: pipelineName,
                         selected = selected == null,
@@ -108,11 +106,17 @@ private fun TextRecognitionPipelineRow(
 ) {
     TextRecognitionPipelineRow(
         option = option,
-        title = option.title ?: option.components.joinToString(" + ") { it.displayName },
-        description = option.description ?: option.components.joinToString(" · ") { it.description },
+        title = option.title(),
+        description = option.preset?.let { stringResource(it.description) }
+            ?: option.components.map { stringResource(it.description) }.joinToString(" · "),
         selected = selected,
         onSelect = { onSelect(option.selection) },
         onDownload = onDownload,
         onCancelDownload = onCancelDownload,
     )
 }
+
+/** The preset's name, or the components of a custom pipeline. */
+@Composable
+private fun TextRecognitionPipelineOption.title(): String = preset?.let { stringResource(it.displayName) }
+    ?: components.joinToString(" + ") { it.displayName }

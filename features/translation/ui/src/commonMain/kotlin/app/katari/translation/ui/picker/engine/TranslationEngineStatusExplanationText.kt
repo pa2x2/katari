@@ -15,10 +15,10 @@ internal fun TranslationEngineStatusExplanation.text(): String {
             stringResource(MR.strings.translation_engine_consent_explanation)
         TranslationEngineStatusExplanation.LanguageData ->
             stringResource(MR.strings.translation_models_required)
-        is TranslationEngineStatusExplanation.ProviderText -> text
+        is TranslationEngineStatusExplanation.ProviderText -> stringResource(text)
         is TranslationEngineStatusExplanation.SystemSetup -> reason.text()
         is TranslationEngineStatusExplanation.Unavailable -> {
-            buildReason ?: reason.message()
+            buildReason?.let { stringResource(it) } ?: reason.message()
         }
     }
 }
@@ -30,6 +30,6 @@ private fun TranslationSystemSetupReason.text(): String {
             stringResource(MR.strings.translation_service_disabled)
         is TranslationSystemSetupReason.LanguageModelsRequired ->
             stringResource(MR.strings.translation_models_required)
-        is TranslationSystemSetupReason.ProviderActionRequired -> description
+        is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(description)
     }
 }

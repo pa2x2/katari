@@ -15,6 +15,7 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
         api(projects.core.common)
+        api(projects.core.i18n)
         api(projects.features.language.api)
         api(libs.kotlinx.coroutines.core)
         // An engine's glyph is a Compose resource of the provider's module.

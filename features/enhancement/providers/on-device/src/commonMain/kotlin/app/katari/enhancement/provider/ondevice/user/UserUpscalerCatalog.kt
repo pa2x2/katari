@@ -16,6 +16,10 @@ import app.katari.enhancement.api.user.UserUpscalerDescription
 import app.katari.enhancement.provider.ondevice.upscaler.NcnnUpscalerStep
 import app.katari.enhancement.spi.contribution.EnhancementProviderContribution
 import app.katari.model.engine.nets.NcnnNets
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.StringDesc
+import tachiyomi.i18n.*
 
 /** An added upscaler as it is kept, under [key]. */
 internal data class StoredUserUpscaler(
@@ -35,9 +39,7 @@ internal data class StoredUserUpscaler(
 internal object UserUpscalerCatalog {
     val provider = KnownEnhancementProvider(
         id = EnhancementProviderId("user"),
-        name = "Your upscalers",
-        description = "Models and shaders you add from files, such as those on OpenModelDB.",
-        processingLocation = "On this device; pictures never leave it.",
+        name = StringDesc.Resource(MR.strings.enhancement_your_upscalers),
         buildAvailability = EnhancementBuildAvailability.Included,
     )
 
@@ -54,8 +56,6 @@ internal object UserUpscalerCatalog {
             val step = KnownImageEnhancementStep(
                 id = ImageEnhancementStepId(stored.model.preset.value),
                 provider = provider.id,
-                displayName = stored.model.description.name,
-                description = stored.model.description.summary,
                 scale = stored.model.description.scale,
             )
             stored.model.preset to (step to net)
@@ -77,7 +77,10 @@ internal object UserUpscalerCatalog {
                 EnhancementPreset(
                     id = stored.model.preset,
                     provider = provider.id,
-                    naming = EnhancementPresetName(stored.model.description.name, stored.model.description.summary),
+                    naming = EnhancementPresetName(
+                        displayName = StringDesc.Raw(stored.model.description.name),
+                        description = StringDesc.Raw(stored.model.description.summary),
+                    ),
                     work = when (val content = stored.content) {
                         is UserUpscalerPackage.Content.Net -> steps.getValue(stored.model.preset).first.id
                             .let { ImageSteps(grey = listOf(it), colour = listOf(it)) }

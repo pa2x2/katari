@@ -34,11 +34,5 @@ sealed interface TtsSetupResult {
 
     data object SettingsUnavailable : TtsSetupResult
 
-    data class Failed(
-        val reason: String,
-    ) : TtsSetupResult {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+    data object Failed : TtsSetupResult
 }
