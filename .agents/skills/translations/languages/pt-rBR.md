@@ -59,6 +59,7 @@ Brazil only: never European wording («ecrã», «ficheiro», «telemóvel», «
 | text recognition, on-device models, voice | reconhecimento de texto, modelos no dispositivo, voz |
 | quality, stream, server, seek | qualidade, transmissão, servidor, avançar e voltar |
 | picture-in-picture, playback speed | picture-in-picture, velocidade de reprodução |
+| Stats for nerds; frame, bitrate, buffer | Estatísticas para nerds, as on YouTube; quadro, taxa de bits, buffer |
 | mpv add-on | complemento mpv |
 | custom | personalizado, agreeing |
 | sync, sync server | sincronização (sincronizar), servidor de sincronização |

@@ -57,6 +57,7 @@ One Spanish for Spain and Latin America. When a word changes in the app, change 
 | text recognition, on-device models, voice | reconocimiento de texto, modelos en el dispositivo, voz |
 | quality, stream, server, seek | calidad, transmisión, servidor, avanzar y retroceder |
 | picture-in-picture, playback speed | imagen dentro de imagen, velocidad de reproducción |
+| Stats for nerds; frame, bitrate, buffer | Estadísticas para nerds, as on YouTube; fotograma, tasa de bits, búfer |
 | mpv add-on | complemento mpv |
 | custom | personalizado, agreeing |
 | sync, sync server | sincronización (sincronizar), servidor de sincronización |

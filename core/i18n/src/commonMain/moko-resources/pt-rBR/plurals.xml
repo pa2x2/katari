@@ -580,6 +580,16 @@
         <item quantity="many">%1$s episódios</item>
         <item quantity="other">%1$s episódios</item>
     </plurals>
+    <plurals name="playback_stats_frames">
+        <item quantity="one">%d quadro</item>
+        <item quantity="many">%d quadros</item>
+        <item quantity="other">%d quadros</item>
+    </plurals>
+    <plurals name="playback_stats_quality_of">
+        <item quantity="one">%1$s de %2$d qualidade</item>
+        <item quantity="many">%1$s de %2$d qualidades</item>
+        <item quantity="other">%1$s de %2$d qualidades</item>
+    </plurals>
     <plurals name="entry_num_items">
         <item quantity="one">%1$s item</item>
         <item quantity="many">%1$s itens</item>

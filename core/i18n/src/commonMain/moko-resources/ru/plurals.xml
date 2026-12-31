@@ -696,6 +696,18 @@
         <item quantity="many">%1$s серий</item>
         <item quantity="other">%1$s серий</item>
     </plurals>
+    <plurals name="playback_stats_frames">
+        <item quantity="one">%d кадр</item>
+        <item quantity="few">%d кадра</item>
+        <item quantity="many">%d кадров</item>
+        <item quantity="other">%d кадров</item>
+    </plurals>
+    <plurals name="playback_stats_quality_of">
+        <item quantity="one">%1$s из %2$d варианта</item>
+        <item quantity="few">%1$s из %2$d вариантов</item>
+        <item quantity="many">%1$s из %2$d вариантов</item>
+        <item quantity="other">%1$s из %2$d вариантов</item>
+    </plurals>
     <plurals name="entry_num_items">
         <item quantity="one">%1$s выпуск</item>
         <item quantity="few">%1$s выпуска</item>
