@@ -31,6 +31,7 @@ class PostedEntryDownloadNotificationsTest {
             notifications = poster,
             profileManager = profileManager(hidingProfileId = 7L),
             failureMessages = mockk(),
+            websiteLinks = mockk(),
             scope = CoroutineScope(Job()),
         )
 
@@ -89,6 +90,7 @@ class PostedEntryDownloadNotificationsTest {
         notifications = poster,
         profileManager = profileManager(hidingProfileId = null),
         failureMessages = mockk(),
+        websiteLinks = mockk(),
         scope = scope,
     )
 

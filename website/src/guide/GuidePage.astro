@@ -34,7 +34,12 @@ const sections = Astro.locals.guideSections;
     Object.keys(moved).length > 0 && (
       <script is:inline define:vars={{ moved }}>
         const target = moved[location.hash.slice(1)];
-        if (target) location.replace(target);
+        if (target) {
+          // The language the app asks for goes along
+          const address = new URL(target, location.href);
+          address.search = location.search;
+          location.replace(address);
+        }
       </script>
     )
   }

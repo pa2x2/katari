@@ -7,6 +7,7 @@ import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "./global.css";
 import LanguageOffer from "../languages/LanguageOffer.astro";
+import LanguageRequest from "../languages/LanguageRequest.astro";
 import { addressIn, englishPath, languagesOf } from "../languages/site-languages.ts";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
@@ -33,6 +34,7 @@ const address = (tag: string) => new URL(addressIn(tag, `/${path}`), Astro.site)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    {language === "en" && languages.length > 0 && <LanguageRequest languages={languages} />}
     <ThemeScript />
     <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#18253f" media="(prefers-color-scheme: dark)" />

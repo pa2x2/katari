@@ -12,6 +12,7 @@ import app.katari.entry.interactions.library.EntryLibraryUpdateQueueWarning
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
 import app.katari.platform.presentation.platformPresentation
+import app.katari.ui.link.WebsiteLinks
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
 import app.katari.ui.notification.NotificationCommand
@@ -65,6 +66,7 @@ class LibraryUpdateNotifier(
     private val notificationProfiles: LibraryUpdateNotificationProfiles,
     private val imageLoader: ImageLoader,
     private val imageContext: ImageContext,
+    private val websiteLinks: WebsiteLinks,
     // The queue and the runner build the updates this serves
     private val queue: Lazy<LibraryUpdateQueue>,
     private val metadataUpdateRunner: Lazy<MetadataUpdateRunner>,
@@ -202,7 +204,9 @@ class LibraryUpdateNotifier(
         val warning = notificationFeature.queueWarning(items.map(LibraryItem::entry))
         if (warning == EntryLibraryUpdateQueueWarning.NotRequired) return
         val profile = profile(profileId)
-        val help = NotificationResponse.OpenLink(LibraryUpdateNotifications.LARGE_UPDATE_HELP_URL)
+        val help = NotificationResponse.OpenLink(
+            websiteLinks.inAppLanguage(LibraryUpdateNotifications.LARGE_UPDATE_HELP_URL),
+        )
         val text = if (rulesProfileId != null) {
             platformPresentation.largeLibraryUpdateWarning
         } else {

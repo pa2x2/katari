@@ -23,6 +23,7 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.ui.choice.ProvideSettingSyncMarks
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
+import app.katari.ui.link.WebsiteLinks
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.presentation.util.rememberCurrentDate
@@ -61,7 +62,8 @@ fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
 @Composable
 fun CrashUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
     val platformContext = currentPlatformContext()
-    val uriHandler = remember(graph, platformContext) { LinkOpenerUriHandler(graph.linkOpener, platformContext) }
+    val uriHandler =
+        remember(graph, platformContext) { LinkOpenerUriHandler(graph.linkOpener, graph.websiteLinks, platformContext) }
     CompositionLocalProvider(
         LocalAppUiGraph provides graph,
         LocalMetroViewModelFactory provides graph.viewModelFactory,
@@ -80,9 +82,10 @@ fun CrashUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
 
 private class LinkOpenerUriHandler(
     private val linkOpener: LinkOpener,
+    private val websiteLinks: WebsiteLinks,
     private val context: PlatformContext,
 ) : UriHandler {
     override fun openUri(uri: String) {
-        linkOpener.open(context, uri)
+        linkOpener.open(context, websiteLinks.inAppLanguage(uri))
     }
 }

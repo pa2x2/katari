@@ -9,6 +9,7 @@ import app.katari.presentation.kit.theme.PlatformKatariThemeGraph
 import app.katari.profiles.ui.ProfilesGraph
 import app.katari.sync.ui.SyncUiGraph
 import app.katari.ui.buildinfo.AppBuild
+import app.katari.ui.link.WebsiteLinks
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.presentation.browse.BrowsePresentationGraph
@@ -89,6 +90,7 @@ interface AppUiGraph :
     SyncUiGraph {
     val viewModelFactory: MetroViewModelFactory
     val linkOpener: LinkOpener
+    val websiteLinks: WebsiteLinks
     val textClipboard: TextClipboard
     val imageSharing: ImageSharing
     val linkSharing: LinkSharing

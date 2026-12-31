@@ -1,0 +1,23 @@
+---
+// The app opens a page's English address with its own language behind it, such as docs/sync/?lang=ru#remove. This sends
+// it on to the page in that language, before anything is drawn, or else only tidies the address. Released apps open such
+// addresses, so `lang` keeps its meaning.
+import { addressIn, englishPath, type SiteLanguage } from "./site-languages.ts";
+
+interface Props {
+  /** The other languages the page is in. */
+  languages: SiteLanguage[];
+}
+
+const path = englishPath(Astro.url.pathname);
+const addresses = Object.fromEntries(Astro.props.languages.map(({ tag }) => [tag.split("-")[0], addressIn(tag, `/${path}`)]));
+---
+
+<script is:inline define:vars={{ addresses }}>
+  const language = new URLSearchParams(location.search).get("lang");
+  if (language) {
+    const address = addresses[language];
+    if (address) location.replace(address + location.hash);
+    else history.replaceState(null, "", location.pathname + location.hash);
+  }
+</script>

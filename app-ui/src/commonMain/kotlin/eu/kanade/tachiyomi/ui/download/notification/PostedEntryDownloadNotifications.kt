@@ -9,6 +9,7 @@ import app.katari.entry.interactions.download.EntryDownloadProgressNotification
 import app.katari.entry.interactions.download.EntryDownloadWaitingNotification
 import app.katari.notification.AppNotificationKind
 import app.katari.profiles.core.ProfileManager
+import app.katari.ui.link.WebsiteLinks
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
 import app.katari.ui.notification.NotificationCommand
@@ -60,6 +61,7 @@ class PostedEntryDownloadNotifications(
     private val notifications: NotificationPoster,
     private val profileManager: ProfileManager,
     private val failureMessages: DownloadFailureMessages,
+    private val websiteLinks: WebsiteLinks,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : EntryDownloadNotificationPresenter {
     // Null until the first progress or wait after a pause or completion, which then takes the paused notification away
@@ -223,7 +225,7 @@ class PostedEntryDownloadNotifications(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
                 title = downloader(),
                 body = reason,
-                onClick = helpUrl?.let(NotificationResponse::OpenLink)
+                onClick = helpUrl?.let { NotificationResponse.OpenLink(websiteLinks.inAppLanguage(it)) }
                     ?: NotificationResponse.Open(HomeDestination.Queues),
                 timeout = timeoutMillis?.milliseconds,
             ),
