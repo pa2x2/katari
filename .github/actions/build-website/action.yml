@@ -1,6 +1,12 @@
 name: Build the website
 description: Type-checks and builds the website from the checked-out repository, with the captures on the `assets` branch, into website/dist
 
+inputs:
+  cache-images:
+    description: Whether to reuse the images earlier builds encoded. Not for a build that gets deployed
+    required: false
+    default: 'false'
+
 runs:
   using: composite
   steps:
@@ -12,7 +18,8 @@ runs:
         path: published
         persist-credentials: false
 
-    # No npm cache: a restore unpacks anywhere the runner's user can write, and the deployed site is built here.
+    # No npm cache: a restore unpacks anywhere the runner's user can write, and the deployed site is built here. For the
+    # same reason the image cache below is off unless asked for.
     - name: Set up Node
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
@@ -30,6 +37,17 @@ runs:
       working-directory: website
       run: npm run check
 
+    # Encoding the captures takes most of the build. Astro names each result by its source and settings, but not by the
+    # encoder, so an updated one starts over. After the install, which empties node_modules.
+    - name: Restore the encoded images
+      if: inputs.cache-images == 'true'
+      id: images
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: website/node_modules/.astro/assets
+        key: website-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json') }}-
+        restore-keys: website-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json') }}-
+
     # The download buttons link the newest release's APKs, which the build reads from GitHub.
     - name: Build
       shell: bash
@@ -37,3 +55,12 @@ runs:
       env:
         GITHUB_TOKEN: ${{ github.token }}
       run: npm run build
+
+    - name: Save the encoded images
+      if: >-
+        inputs.cache-images == 'true' && github.ref == 'refs/heads/upcoming' &&
+        !endsWith(steps.images.outputs.cache-matched-key, hashFiles('website/node_modules/.astro/assets/**'))
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: website/node_modules/.astro/assets
+        key: ${{ steps.images.outputs.cache-primary-key }}${{ hashFiles('website/node_modules/.astro/assets/**') }}
