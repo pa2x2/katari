@@ -194,7 +194,7 @@ internal val NavigationStories = listOf(
                 listOf(ScreenAction("Discard", {}, ButtonStyle.Text), ScreenAction("Save", {})),
             )
         }
-        Specimen("Sidebar") {
+        Specimen("Sidebar, with a name of two lines") {
             Box(Modifier.height(KatariTheme.sizes.artworkLarge * 8)) { SampleSidebar() }
         }
     },
@@ -303,6 +303,8 @@ private fun SampleSidebar() {
         }
         SidebarSectionLabel("Pages")
         SidebarSubItem(false, {}, "Downloads", icon = { Icon(MaterialSymbols.Rounded.Download, null) })
+        SidebarItem(false, {
+        }, "Backups, downloads and storage", icon = { Icon(MaterialSymbols.Rounded.Settings, null) })
     }
 }
 

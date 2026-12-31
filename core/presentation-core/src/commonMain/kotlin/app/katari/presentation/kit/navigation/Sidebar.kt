@@ -149,7 +149,8 @@ fun Sidebar(
 
 /**
  * One destination of a [Sidebar]: its [icon] and [label], on a tonal panel while [selected]. [trailing] marks it at the
- * end, such as a count of new chapters or a paused download queue. Picking it ends a selection first.
+ * end, such as a count of new chapters or a paused download queue. A long [label] takes a second line, since a
+ * destination's name is longer in some languages. Picking it ends a selection first.
  */
 @Composable
 fun SidebarScope.SidebarItem(
@@ -168,6 +169,7 @@ fun SidebarScope.SidebarItem(
         height = sidebarItemHeight(),
         indent = KatariTheme.spacing.m,
         iconGap = KatariTheme.spacing.m,
+        labelLines = 2,
         modifier = modifier,
         trailing = trailing,
     )
@@ -196,6 +198,7 @@ fun SidebarScope.SidebarSubItem(
         height = sidebarSubItemHeight(),
         indent = KatariTheme.spacing.m + KatariTheme.sizes.icon,
         iconGap = KatariTheme.spacing.s,
+        labelLines = 1,
         modifier = modifier,
         trailing = trailing,
     )
@@ -210,6 +213,7 @@ private fun SidebarScope.SidebarRow(
     height: Dp,
     indent: Dp,
     iconGap: Dp,
+    labelLines: Int,
     modifier: Modifier,
     trailing: (@Composable () -> Unit)?,
 ) {
@@ -232,7 +236,12 @@ private fun SidebarScope.SidebarRow(
                 },
                 role = Role.Tab,
             )
-            .padding(start = indent, end = KatariTheme.spacing.m),
+            .padding(
+                start = indent,
+                end = KatariTheme.spacing.m,
+                top = KatariTheme.spacing.xs,
+                bottom = KatariTheme.spacing.xs,
+            ),
         horizontalArrangement = Arrangement.spacedBy(iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -245,7 +254,7 @@ private fun SidebarScope.SidebarRow(
                     text = label,
                     modifier = Modifier.weight(1f),
                     role = TextRole.Label,
-                    maxLines = 1,
+                    maxLines = labelLines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 trailing?.invoke()
