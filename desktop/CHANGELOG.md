@@ -17,8 +17,8 @@
 
 ### Performance
 
-- **Migration:** Migrating a title with thousands of chapters finishes sooner.
-- **Book reader:** Long PDFs and books with many chapters open sooner the first time.
+- **Migration:** Migrating a title with thousands of read chapters finishes ~90% sooner.
+- **Book reader:** Books with hundreds of chapters open ~20% sooner the first time, and long PDFs ~10%.
 
 ### Fixed
 

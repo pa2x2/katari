@@ -35,8 +35,8 @@ change, would say one of these:
 
 Performance has its own test, since people rarely complain about a wait they are used to and wouldn't hear of the gain
 elsewhere. A gain gets a line when it was measured against the last release and shortens something people wait for, stops
-stutter they can see, or clearly saves battery, data or memory. Say what is faster and when, such as "long books". A few
-milliseconds nobody can feel get none.
+stutter they can see, or clearly saves battery, data or memory. The line says what is faster, when, such as "long books",
+and by how much, as a [percentage](#how-to-write-it). A few milliseconds nobody can feel get none.
 
 These get no line, however real the change is and even when the last release had the problem:
 
@@ -69,7 +69,7 @@ Then keep the lines few:
 | *About* shows its description a moment after it opens; now at once | None: it is over before anyone reads |
 | The wave of a progress bar stands still while the bar fills | None: how an animation moves |
 | Fourteen fixes of sizes, spacing, lists, tables and pictures in books | One: `- **Book reader:** Books and web novels keep their own text sizes, spacing, lists, tables and pictures.` |
-| Long books open in half the time of the last release | One, though nobody asked for it: people wait for it at every new book |
+| Long books open in half the time of the last release | One, though nobody asked for it: `- **Book reader:** Long books open ~50% sooner.` |
 | A migration can be cancelled while it runs | One: people can do it now |
 | A profile lost titles when its sync was turned off and on again | One, though it was rare: it cost people their titles |
 
@@ -91,7 +91,7 @@ Under one of the headings that always stand under `## [Unreleased]`, empty or no
 - `Changed`: something works differently from what people are used to.
 - `Improved`: the same thing works better, with nothing to relearn.
 - `Removed`: something is gone.
-- `Performance`: the same thing is faster or lighter.
+- `Performance`: the same thing is faster or lighter, by a measured percentage.
 - `Fixed`: something that was broken works.
 
 Never add a line to a version that is released. The *Checks* workflow refuses it, which also catches a branch cut before a
@@ -118,6 +118,14 @@ the update deletes or a server version it needs.
   "segment", "native crash" or "decoded".
 - Put the names the app shows for screens, settings and buttons in italics, exactly as the app writes them:
   `**Sync:** *Keep mine* is no longer offered for a setting you changed after another device's change arrived.`
+- A line under `Performance` gives the gain as `~NN%`: the share of the wait, stutter, battery, data or memory that is gone
+  since the last release. An opening that went from 6 to 1.8 seconds is ~70% sooner.
+  - Measure it in the last release and now, on the same content and device, several times each, in the app the line is
+    for. The two apps rarely gain the same, so each changelog has its own figure.
+  - Round it to the nearest 5%, and name the case it was measured in. Cases that gain differently get a figure each:
+    `Books with hundreds of chapters open ~70% sooner the first time, and long PDFs ~15%.`
+  - Never estimate it, or add up the gains of several changes. Measure again when a later change touches the same thing. If
+    it can't be measured, leave the line out and say so in your report.
 - Every line is a full sentence, under `Added` and `Removed` too: `**Library:** Covers can be *Extra small*.`, not
   "Extra small cover size."
 - No catch-all lines such as "Various sync fixes" or "Statistics is easier to read". A line for several changes says what
