@@ -10,6 +10,7 @@
 .wash.of-cover img { filter: blur(24px); transform: scale(1.2); }
 .hero { display: flex; gap: 24px; margin: 8px 0 20px; }
 .hero > .cover { align-self: flex-start; width: 156px; }
+.hero > .cover.wide { width: 240px; aspect-ratio: 16 / 9; }
 .hero-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .hero h1 { margin: 0; font-size: 28px; line-height: 36px; }
 .hero #about { margin-top: 4px; font-size: 14px; line-height: 20px; }
@@ -64,8 +65,8 @@ h3.lbl { font-weight: 400; }
 .number { flex: none; min-width: 28px; text-align: right; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .unnumbered .number { display: none; }
 .unnumbered:not(.selecting) .row-controls + .chapter-body { padding-left: 20px; }
-.still-picture { flex: none; width: 85px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--surface-container-high); }
-.still-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.still-picture { flex: none; align-items: center; width: 64px; height: 96px; border-radius: 6px; overflow: hidden; background: var(--surface-container-high); }
+.wide-stills .still-picture { width: 112px; height: 63px; }
 .chapter-text { flex: 1; min-width: 0; }
 .chapter-text b, .track-body b { font-weight: 500; }
 .chapter-text .sub { display: block; }
@@ -103,7 +104,8 @@ h3.lbl { font-weight: 400; }
 .panel h2 { font-size: 20px; line-height: 28px; font-weight: 400; }
 .file-name { margin-top: -8px; }
 .still { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.still .still-picture { width: 142px; height: 80px; border-radius: 8px; background: var(--surface-container); }
+.still .still-picture { width: 120px; height: 180px; border-radius: 8px; }
+.still .still-picture.wide { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .still.empty .still-picture { display: none; }
 .tracks > li { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--outline-variant); }
 .tracks > li:last-child { border-bottom: none; }
@@ -122,8 +124,9 @@ h3.lbl { font-weight: 400; }
 .pictures { display: flex; gap: 12px; height: 150px; }
 .picture { position: relative; display: flex; align-items: flex-end; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--surface-container); }
 .picture.cover { flex: none; width: 100px; }
+.pictures > .picture.cover.wide { width: 200px; }
 .picture.background { flex: 1; }
-.picture img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .picture .bt { position: relative; min-height: 32px; margin: 6px; padding: 0 12px; background-color: var(--background); }
 .picture.cover .bt { padding: 0 10px; }
 .more-details { margin-top: 12px; }
@@ -157,23 +160,23 @@ h3.lbl { font-weight: 400; }
 .look-up-search .search { flex-basis: 0; min-width: 0; background: var(--surface-container); }
 .found-titles { max-height: 55dvh; }
 .found-titles button { display: flex; align-items: center; gap: 14px; }
-.found-titles .cover { flex: none; width: 44px; border-radius: 6px; }
+.found-titles .cover { flex: none; align-items: center; width: 64px; border-radius: 6px; }
 .found-titles .no-cover .ic { position: static; width: 100%; height: 100%; }
 .found-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--outline-variant); cursor: pointer; }
 .found-row > .sub:nth-child(2) { flex: none; width: 80px; }
 .found-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
 .found-row + .sub { margin-top: 12px; }
 .found-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; }
-.found-cover, .found-background { height: 66px; min-width: 44px; border-radius: 6px; overflow: hidden; background: var(--surface-container); }
-.found-cover img, .found-background img { display: block; height: 100%; max-width: 100%; object-fit: cover; }
+.found-cover, .found-background { height: 96px; min-width: 64px; border-radius: 6px; overflow: hidden; background: var(--surface-container); }
+.found-cover img, .found-background img { display: block; height: 100%; max-width: 100%; object-fit: contain; }
 
 /* The window a picture is changed in, with every way to give one */
 .picture-dialog { width: min(720px, calc(100vw - 32px)); }
 .picture-dialog > .icon-button { position: absolute; top: 20px; right: 16px; }
 .picture-window { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
-.picture-window.of-background { grid-template-columns: 280px minmax(0, 1fr); }
+.picture-window:is(.of-background, :has(> .cover.wide)) { grid-template-columns: 280px minmax(0, 1fr); }
 .picture-window > .picture { width: auto; border-radius: 12px; }
-.picture-window > .picture.background { aspect-ratio: 16 / 9; }
+.picture-window > .picture:is(.background, .wide) { aspect-ratio: 16 / 9; }
 .picture-ways { display: grid; gap: 12px; min-width: 0; }
 .picture-ways h3.lbl { margin: 4px 0 -4px; }
 .picture-zone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; border: 2px dashed var(--outline-variant); border-radius: 16px; color: var(--on-surface-variant); text-align: center; }
@@ -202,12 +205,15 @@ kbd { padding: 1px 6px; border: 1px solid var(--outline); border-radius: 6px; fo
 @media (max-width: 599px) {
   .hero { gap: 16px; }
   .hero > .cover { width: 108px; }
+  .hero > .cover.wide { width: 144px; }
   .hero h1 { font-size: 22px; line-height: 28px; }
   .chapter-body { gap: 12px; }
   .chapter .tracks-tag { display: none; }
-  .chapter .still-picture { width: 64px; height: 36px; }
+  .chapter .still-picture { width: 48px; height: 72px; }
+  .wide-stills .still-picture { width: 96px; height: 54px; }
   .panel { padding: 8px 16px 24px; border-radius: 0; }
   .segments label { padding: 0 6px; }
-  .picture-window, .picture-window.of-background { grid-template-columns: minmax(0, 1fr); }
+  .picture-window, .picture-window:is(.of-background, :has(> .cover.wide)) { grid-template-columns: minmax(0, 1fr); }
   .picture-window > .picture.cover { width: 96px; justify-self: center; }
+  .picture-window > .picture.cover.wide { width: 170px; }
 }

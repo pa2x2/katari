@@ -2,6 +2,7 @@ import { ask, askPartName, choose, confirmDeletion } from "../localsource/dialog
 import { button, byId, element, icon, pickFiles } from "../localsource/dom.js";
 import { dateText, plural, sizeText, trackTexts, wordsFor } from "../localsource/words.js";
 import { nameOf } from "../title/file-names.js";
+import { isWide } from "./picture-window.js";
 import { Reordering } from "./reordering.js";
 
 /** The title's chapters in reading order under the parts they are in, to be opened, moved, and changed together. */
@@ -14,6 +15,8 @@ export class ChapterList {
     this.selected = new Set();
     // The rows on the page by their chapter's file, each with what it was drawn from
     this.rows = new Map();
+    // Whether the still at an address is a wide one, of those the browser has loaded
+    this.wideStills = new Map();
     this.reordering = new Reordering(this.list, (paths, before, part) => this.move(paths, before, part), this.selected);
 
     byId("sort-by-name").addEventListener("click", () => {
@@ -158,6 +161,7 @@ export class ChapterList {
   drawRows() {
     const { chapters, parts } = this.title;
     const hasStills = chapters.some(({ preview }) => preview);
+    this.shapeStills();
     this.list.classList.toggle("unnumbered", chapters.every(({ number }) => number === undefined));
     const rows = new Map();
     const shown = [];
@@ -178,6 +182,15 @@ export class ChapterList {
     if (!focused) return;
     const row = rows.get(focused.closest("li").dataset.file)?.element;
     (focused.type === "checkbox" ? row?.querySelector("input") : row?.querySelector(`.${focused.className}`))?.focus();
+  }
+
+  /** Gives every row the shape most stills have, for the names to line up. An episode's is a frame, others are covers. */
+  shapeStills() {
+    const known = this.title.chapters
+      .map(({ preview }) => preview && this.wideStills.get(this.title.pictureAddress(preview)))
+      .filter((wide) => wide !== undefined);
+    const isMostlyWide = known.length > 0 ? known.filter(Boolean).length * 2 > known.length : this.title.type === "ANIME";
+    this.list.classList.toggle("wide-stills", isMostlyWide);
   }
 
   partHeading(run) {
@@ -226,7 +239,13 @@ export class ChapterList {
           src: still,
           alt: "",
           loading: "lazy",
-          on: { error: (event) => event.target.remove() },
+          on: {
+            load: ({ target }) => {
+              this.wideStills.set(still, isWide(target));
+              this.shapeStills();
+            },
+            error: (event) => event.target.remove(),
+          },
         })),
         element(
           "span",

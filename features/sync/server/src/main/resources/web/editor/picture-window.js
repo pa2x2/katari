@@ -13,13 +13,25 @@ export function pictureAddress(title, field) {
   return field === "cover" && chapterCover ? `${title.picturesPath}/${chapterCover}` : undefined;
 }
 
-/** Shows the picture at `address` in `box`, or none. A picture the browser can't show is left out. */
+/** Shows the picture at `address` in `box`, or none; a box is `wide` for a wide one. One the browser can't show is left out. */
 export function showPicture(box, address) {
   const shown = box.querySelector("img");
   if ((shown?.getAttribute("src") ?? undefined) === address) return;
   shown?.remove();
-  if (address) box.prepend(element("img", { src: address, alt: "", on: { error: (event) => event.target.remove() } }));
+  box.classList.remove("wide");
+  if (address) {
+    box.prepend(element("img", {
+      src: address,
+      alt: "",
+      on: {
+        load: ({ target }) => target.parentElement === box && box.classList.toggle("wide", isWide(target)),
+        error: (event) => event.target.remove(),
+      },
+    }));
+  }
 }
+
+export const isWide = (picture) => picture.naturalWidth > picture.naturalHeight;
 
 /** Has the person change the title's `field`, its cover or background, in every way there is to give a picture. */
 export async function changePicture(title, field, api) {

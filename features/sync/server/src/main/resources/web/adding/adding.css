@@ -2,7 +2,8 @@
 [data-view="add"] .sticky-head { margin-bottom: 8px; }
 .drafts { list-style: none; margin: 0; padding: 0; }
 .draft { display: flex; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
-.draft > .cover { width: 52px; border-radius: 6px; }
+.draft > .cover { width: 64px; border-radius: 6px; }
+.draft > .cover.wide { aspect-ratio: 16 / 9; }
 .draft > .cover::after { padding: 16px 0 4px; font-size: 11px; line-height: 16px; }
 .draft-text { flex: 1; min-width: 0; }
 .draft-text .in { height: 40px; margin-left: -8px; padding: 0 7px; border-color: transparent; background: none; font-weight: 500; }

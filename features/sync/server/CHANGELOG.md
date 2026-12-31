@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- Covers and episode stills in *Local source* are shown whole and larger, instead of cut to a narrow strip.
 - Opening your account from the Android app keeps you signed in on the web page, instead of asking for your password again.
 - Signing in no longer ends in *Page expired* when the browser is already signed in.
 

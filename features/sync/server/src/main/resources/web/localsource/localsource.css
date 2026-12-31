@@ -91,8 +91,10 @@ main:focus, h2:focus { outline: none; }
 .card.library .place-fields { max-width: 480px; }
 
 /* A cover, or the title's name in the place of one */
-.cover { display: block; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--surface-container-high); }
-.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover { display: block; align-items: flex-end; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--surface-container-high); }
+/* A picture is shown whole, in its own shape: covers and stills come in many, and cutting them loses their titles */
+:is(.cover:not(.picture), .still-picture):has(> img) { display: flex; justify-content: center; background: none; }
+:is(.cover:not(.picture), .still-picture) > img { display: block; max-width: 100%; max-height: 100%; border-radius: inherit; }
 .no-cover { position: relative; display: block; height: 100%; padding: 9%; background: linear-gradient(160deg, #3d5488, #26365c); color: #e6ebff; font-weight: 500; text-align: left; container-type: size; }
 .no-cover span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; font-size: 12cqw; line-height: 1.2; }
 .no-cover .ic { position: absolute; right: 6%; bottom: 5%; width: 22%; height: auto; aspect-ratio: 1; opacity: 0.7; }
