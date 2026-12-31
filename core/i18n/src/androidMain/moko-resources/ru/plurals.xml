@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="one">%d файл ждёт Wi-Fi</item>
+        <item quantity="few">%d файла ждут Wi-Fi</item>
+        <item quantity="many">%d файлов ждут Wi-Fi</item>
+        <item quantity="other">%d файлов ждут Wi-Fi</item>
+    </plurals>
+</resources>

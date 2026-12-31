@@ -1,58 +1,466 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="chapter_translation_queued">
+        <item quantity="one">%d глава в очереди на перевод</item>
+        <item quantity="few">%d главы в очереди на перевод</item>
+        <item quantity="many">%d глав в очереди на перевод</item>
+        <item quantity="other">%d глав в очереди на перевод</item>
+    </plurals>
+    <plurals name="chapter_enhancement_queued">
+        <item quantity="one">%d глава в очереди на улучшение</item>
+        <item quantity="few">%d главы в очереди на улучшение</item>
+        <item quantity="many">%d глав в очереди на улучшение</item>
+        <item quantity="other">%d глав в очереди на улучшение</item>
+    </plurals>
+    <plurals name="sync_files_no_room">
+        <item quantity="one">Для %d файла не хватает вашего места на сервере</item>
+        <item quantity="few">Для %d файлов не хватает вашего места на сервере</item>
+        <item quantity="many">Для %d файлов не хватает вашего места на сервере</item>
+        <item quantity="other">Для %d файлов не хватает вашего места на сервере</item>
+    </plurals>
+    <plurals name="cover_size_per_row">
+        <item quantity="one">%1$s · в ряду: %2$d</item>
+        <item quantity="few">%1$s · в ряду: %2$d</item>
+        <item quantity="many">%1$s · в ряду: %2$d</item>
+        <item quantity="other">%1$s · в ряду: %2$d</item>
+    </plurals>
+    <plurals name="reader_text_translate_downloads_offer">
+        <item quantity="one">Скачана, но не переведена %d глава этого тайтла.</item>
+        <item quantity="few">Скачаны, но не переведены %d главы этого тайтла.</item>
+        <item quantity="many">Скачано, но не переведено %d глав этого тайтла.</item>
+        <item quantity="other">Скачано, но не переведено %d глав этого тайтла.</item>
+    </plurals>
+    <plurals name="image_enhancement_remove_model_series">
+        <item quantity="one">Модель использует %d тайтл. Его страницы будут без улучшения, пока вы не выберете другой апскейлинг.</item>
+        <item quantity="few">Модель используют %d тайтла. Их страницы будут без улучшения, пока вы не выберете другой апскейлинг.</item>
+        <item quantity="many">Модель используют %d тайтлов. Их страницы будут без улучшения, пока вы не выберете другой апскейлинг.</item>
+        <item quantity="other">Модель используют %d тайтлов. Их страницы будут без улучшения, пока вы не выберете другой апскейлинг.</item>
+    </plurals>
+    <plurals name="video_enhancement_remove_shader_series">
+        <item quantity="one">Шейдер использует %d тайтл. Его видео будут без апскейлинга, пока вы не выберете другой.</item>
+        <item quantity="few">Шейдер используют %d тайтла. Их видео будут без апскейлинга, пока вы не выберете другой.</item>
+        <item quantity="many">Шейдер используют %d тайтлов. Их видео будут без апскейлинга, пока вы не выберете другой.</item>
+        <item quantity="other">Шейдер используют %d тайтлов. Их видео будут без апскейлинга, пока вы не выберете другой.</item>
+    </plurals>
+    <plurals name="profiles_count">
+        <item quantity="one">%d профиль</item>
+        <item quantity="few">%d профиля</item>
+        <item quantity="many">%d профилей</item>
+        <item quantity="other">%d профилей</item>
+    </plurals>
+    <plurals name="browse_feed_count">
+        <item quantity="one">%d лента</item>
+        <item quantity="few">%d ленты</item>
+        <item quantity="many">%d лент</item>
+        <item quantity="other">%d лент</item>
+    </plurals>
+    <plurals name="merge_versions_count">
+        <item quantity="one">%d версия</item>
+        <item quantity="few">%d версии</item>
+        <item quantity="many">%d версий</item>
+        <item quantity="other">%d версий</item>
+    </plurals>
+    <plurals name="merge_other_versions">
+        <item quantity="one">%d другая версия</item>
+        <item quantity="few">%d другие версии</item>
+        <item quantity="many">%d других версий</item>
+        <item quantity="other">%d других версий</item>
+    </plurals>
+    <plurals name="merge_refresh_failures">
+        <item quantity="one">Не удалось обновить %d источник</item>
+        <item quantity="few">Не удалось обновить %d источника</item>
+        <item quantity="many">Не удалось обновить %d источников</item>
+        <item quantity="other">Не удалось обновить %d источников</item>
+    </plurals>
+    <plurals name="remove_merged_entry_titles">
+        <item quantity="one">«%2$s» исчезнет из библиотеки вместе с %1$d тайтлом:</item>
+        <item quantity="few">«%2$s» исчезнет из библиотеки вместе с %1$d тайтлами:</item>
+        <item quantity="many">«%2$s» исчезнет из библиотеки вместе с %1$d тайтлами:</item>
+        <item quantity="other">«%2$s» исчезнет из библиотеки вместе с %1$d тайтлами:</item>
+    </plurals>
+    <plurals name="remove_titles_from_library">
+        <item quantity="one">Убрать %d тайтл из библиотеки?</item>
+        <item quantity="few">Убрать %d тайтла из библиотеки?</item>
+        <item quantity="many">Убрать %d тайтлов из библиотеки?</item>
+        <item quantity="other">Убрать %d тайтлов из библиотеки?</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="one">Удалить и %d скачанную главу</item>
+        <item quantity="few">Удалить и %d скачанные главы</item>
+        <item quantity="many">Удалить и %d скачанных глав</item>
+        <item quantity="other">Удалить и %d скачанных глав</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="one">Удалить и %d скачанную серию</item>
+        <item quantity="few">Удалить и %d скачанные серии</item>
+        <item quantity="many">Удалить и %d скачанных серий</item>
+        <item quantity="other">Удалить и %d скачанных серий</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="one">Удалить и %d скачанный выпуск</item>
+        <item quantity="few">Удалить и %d скачанных выпуска</item>
+        <item quantity="many">Удалить и %d скачанных выпусков</item>
+        <item quantity="other">Удалить и %d скачанных выпусков</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="one">С этого устройства удалится %d глава.</item>
+        <item quantity="few">С этого устройства удалятся %d главы.</item>
+        <item quantity="many">С этого устройства удалятся %d глав.</item>
+        <item quantity="other">С этого устройства удалятся %d глав.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="one">С этого устройства удалится %d серия.</item>
+        <item quantity="few">С этого устройства удалятся %d серии.</item>
+        <item quantity="many">С этого устройства удалятся %d серий.</item>
+        <item quantity="other">С этого устройства удалятся %d серий.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="one">С этого устройства удалится %d выпуск.</item>
+        <item quantity="few">С этого устройства удалятся %d выпуска.</item>
+        <item quantity="many">С этого устройства удалятся %d выпусков.</item>
+        <item quantity="other">С этого устройства удалятся %d выпусков.</item>
+    </plurals>
+    <plurals name="downloaded_chapters_stay_for_profile">
+        <item quantity="one">%1$d скачанная глава останется: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="few">%1$d скачанные главы останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="many">%1$d скачанных глав останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="other">%1$d скачанных глав останутся: этот тайтл есть и в профиле «%2$s».</item>
+    </plurals>
+    <plurals name="downloaded_episodes_stay_for_profile">
+        <item quantity="one">%1$d скачанная серия останется: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="few">%1$d скачанные серии останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="many">%1$d скачанных серий останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="other">%1$d скачанных серий останутся: этот тайтл есть и в профиле «%2$s».</item>
+    </plurals>
+    <plurals name="downloaded_items_stay_for_profile">
+        <item quantity="one">%1$d скачанный выпуск останется: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="few">%1$d скачанных выпуска останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="many">%1$d скачанных выпусков останутся: этот тайтл есть и в профиле «%2$s».</item>
+        <item quantity="other">%1$d скачанных выпусков останутся: этот тайтл есть и в профиле «%2$s».</item>
+    </plurals>
+    <plurals name="downloads_shared_with_profile">
+        <item quantity="one">Этот тайтл есть и в профиле «%1$s», там загруженное тоже удалится.</item>
+        <item quantity="few">Этот тайтл есть и в профиле «%1$s», там загруженное тоже удалится.</item>
+        <item quantity="many">Этот тайтл есть и в профиле «%1$s», там загруженное тоже удалится.</item>
+        <item quantity="other">Этот тайтл есть и в профиле «%1$s», там загруженное тоже удалится.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_any_profile">
+        <item quantity="one">В других профилях с этим тайтлом оно тоже удалится.</item>
+        <item quantity="few">В других профилях с этим тайтлом оно тоже удалится.</item>
+        <item quantity="many">В других профилях с этим тайтлом оно тоже удалится.</item>
+        <item quantity="other">В других профилях с этим тайтлом оно тоже удалится.</item>
+    </plurals>
+    <plurals name="chapters_stay_in_list">
+        <item quantity="one">Список глав не изменится.</item>
+        <item quantity="few">Список глав не изменится.</item>
+        <item quantity="many">Список глав не изменится.</item>
+        <item quantity="other">Список глав не изменится.</item>
+    </plurals>
+    <plurals name="episodes_stay_in_list">
+        <item quantity="one">Список серий не изменится.</item>
+        <item quantity="few">Список серий не изменится.</item>
+        <item quantity="many">Список серий не изменится.</item>
+        <item quantity="other">Список серий не изменится.</item>
+    </plurals>
+    <plurals name="items_stay_in_list">
+        <item quantity="one">Список выпусков не изменится.</item>
+        <item quantity="few">Список выпусков не изменится.</item>
+        <item quantity="many">Список выпусков не изменится.</item>
+        <item quantity="other">Список выпусков не изменится.</item>
+    </plurals>
+    <plurals name="delete_downloads_question">
+        <item quantity="one">Удалить %d скачанный выпуск?</item>
+        <item quantity="few">Удалить %d скачанных выпуска?</item>
+        <item quantity="many">Удалить %d скачанных выпусков?</item>
+        <item quantity="other">Удалить %d скачанных выпусков?</item>
+    </plurals>
+    <plurals name="delete_translations_question">
+        <item quantity="one">Удалить %d перевод?</item>
+        <item quantity="few">Удалить %d перевода?</item>
+        <item quantity="many">Удалить %d переводов?</item>
+        <item quantity="other">Удалить %d переводов?</item>
+    </plurals>
+    <plurals name="deleting_translations_keeps_downloads">
+        <item quantity="one">Загруженное останется. Перевод заново займёт время, а онлайн-сервис может взять за него плату.</item>
+        <item quantity="few">Загруженное останется. Перевод заново займёт время, а онлайн-сервис может взять за него плату.</item>
+        <item quantity="many">Загруженное останется. Перевод заново займёт время, а онлайн-сервис может взять за него плату.</item>
+        <item quantity="other">Загруженное останется. Перевод заново займёт время, а онлайн-сервис может взять за него плату.</item>
+    </plurals>
+    <plurals name="translations_are_deleted_too">
+        <item quantity="one">Удалится и %d перевод.</item>
+        <item quantity="few">Удалятся и %d перевода.</item>
+        <item quantity="many">Удалятся и %d переводов.</item>
+        <item quantity="other">Удалятся и %d переводов.</item>
+    </plurals>
+    <plurals name="translations_shared_with_profile">
+        <item quantity="one">Этот тайтл есть и в профиле «%1$s», там перевод тоже удалится.</item>
+        <item quantity="few">Этот тайтл есть и в профиле «%1$s», там перевод тоже удалится.</item>
+        <item quantity="many">Этот тайтл есть и в профиле «%1$s», там перевод тоже удалится.</item>
+        <item quantity="other">Этот тайтл есть и в профиле «%1$s», там перевод тоже удалится.</item>
+    </plurals>
+    <plurals name="translations_shared_with_any_profile">
+        <item quantity="one">В других профилях с этим тайтлом перевод тоже удалится.</item>
+        <item quantity="few">В других профилях с этим тайтлом перевод тоже удалится.</item>
+        <item quantity="many">В других профилях с этим тайтлом перевод тоже удалится.</item>
+        <item quantity="other">В других профилях с этим тайтлом перевод тоже удалится.</item>
+    </plurals>
+    <plurals name="delete_enhanced_pages_question">
+        <item quantity="one">Удалить улучшенные страницы %d главы?</item>
+        <item quantity="few">Удалить улучшенные страницы %d глав?</item>
+        <item quantity="many">Удалить улучшенные страницы %d глав?</item>
+        <item quantity="other">Удалить улучшенные страницы %d глав?</item>
+    </plurals>
+    <plurals name="deleting_enhanced_pages_keeps_downloads">
+        <item quantity="one">Загруженное останется. Улучшение заново займёт время.</item>
+        <item quantity="few">Загруженное останется. Улучшение заново займёт время.</item>
+        <item quantity="many">Загруженное останется. Улучшение заново займёт время.</item>
+        <item quantity="other">Загруженное останется. Улучшение заново займёт время.</item>
+    </plurals>
+    <plurals name="enhanced_pages_are_deleted_too">
+        <item quantity="one">Удалятся и улучшенные страницы %d главы.</item>
+        <item quantity="few">Удалятся и улучшенные страницы %d глав.</item>
+        <item quantity="many">Удалятся и улучшенные страницы %d глав.</item>
+        <item quantity="other">Удалятся и улучшенные страницы %d глав.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_profile">
+        <item quantity="one">Этот тайтл есть и в профиле «%1$s», там они тоже удалятся.</item>
+        <item quantity="few">Этот тайтл есть и в профиле «%1$s», там они тоже удалятся.</item>
+        <item quantity="many">Этот тайтл есть и в профиле «%1$s», там они тоже удалятся.</item>
+        <item quantity="other">Этот тайтл есть и в профиле «%1$s», там они тоже удалятся.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_any_profile">
+        <item quantity="one">В других профилях с этим тайтлом они тоже удалятся.</item>
+        <item quantity="few">В других профилях с этим тайтлом они тоже удалятся.</item>
+        <item quantity="many">В других профилях с этим тайтлом они тоже удалятся.</item>
+        <item quantity="other">В других профилях с этим тайтлом они тоже удалятся.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="one">Удалить загруженное для %d тайтла?</item>
+        <item quantity="few">Удалить загруженное для %d тайтлов?</item>
+        <item quantity="many">Удалить загруженное для %d тайтлов?</item>
+        <item quantity="other">Удалить загруженное для %d тайтлов?</item>
+    </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="one">%d тайтл из неё останется в библиотеке.</item>
+        <item quantity="few">%d тайтла из неё останутся в библиотеке.</item>
+        <item quantity="many">%d тайтлов из неё останутся в библиотеке.</item>
+        <item quantity="other">%d тайтлов из неё останутся в библиотеке.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="one">%d тайтл из неё останется в библиотеке и перейдёт в «Без категории».</item>
+        <item quantity="few">%d тайтла из неё останутся в библиотеке и перейдут в «Без категории».</item>
+        <item quantity="many">%d тайтлов из неё останутся в библиотеке и перейдут в «Без категории».</item>
+        <item quantity="other">%d тайтлов из неё останутся в библиотеке и перейдут в «Без категории».</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="one">%d из них перейдёт в «Без категории».</item>
+        <item quantity="few">%d из них перейдут в «Без категории».</item>
+        <item quantity="many">%d из них перейдут в «Без категории».</item>
+        <item quantity="other">%d из них перейдут в «Без категории».</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="one">Из библиотеки ничего не исчезнет.</item>
+        <item quantity="few">Из библиотеки ничего не исчезнет.</item>
+        <item quantity="many">Из библиотеки ничего не исчезнет.</item>
+        <item quantity="other">Из библиотеки ничего не исчезнет.</item>
+    </plurals>
+    <plurals name="remove_merged_entry_takes_titles">
+        <item quantity="one">Вместе с «%2$s» исчезнет %1$d тайтл.</item>
+        <item quantity="few">Вместе с «%2$s» исчезнут %1$d тайтла.</item>
+        <item quantity="many">Вместе с «%2$s» исчезнут %1$d тайтлов.</item>
+        <item quantity="other">Вместе с «%2$s» исчезнут %1$d тайтлов.</item>
+    </plurals>
+    <plurals name="merge_editor_leaving">
+        <item quantity="one">%d тайтл выйдет из объединения</item>
+        <item quantity="few">%d тайтла выйдут из объединения</item>
+        <item quantity="many">%d тайтлов выйдут из объединения</item>
+        <item quantity="other">%d тайтлов выйдут из объединения</item>
+    </plurals>
+    <plurals name="merge_editor_leaving_library">
+        <item quantity="one">%d тайтл выйдет из объединения и из библиотеки, а загруженное удалится</item>
+        <item quantity="few">%d тайтла выйдут из объединения и из библиотеки, а загруженное удалится</item>
+        <item quantity="many">%d тайтлов выйдут из объединения и из библиотеки, а загруженное удалится</item>
+        <item quantity="other">%d тайтлов выйдут из объединения и из библиотеки, а загруженное удалится</item>
+    </plurals>
+    <plurals name="merge_unmerged">
+        <item quantity="one">%2$s: разделено на %1$d тайтл</item>
+        <item quantity="few">%2$s: разделено на %1$d тайтла</item>
+        <item quantity="many">%2$s: разделено на %1$d тайтлов</item>
+        <item quantity="other">%2$s: разделено на %1$d тайтлов</item>
+    </plurals>
+    <plurals name="merge_target_titles">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="text_recognition_settings_languages_choices">
+        <item quantity="one">%d язык с вашим выбором</item>
+        <item quantity="few">%d языка с вашим выбором</item>
+        <item quantity="many">%d языков с вашим выбором</item>
+        <item quantity="other">%d языков с вашим выбором</item>
+    </plurals>
+    <plurals name="text_recognition_settings_regions">
+        <item quantity="one">%d область</item>
+        <item quantity="few">%d области</item>
+        <item quantity="many">%d областей</item>
+        <item quantity="other">%d областей</item>
+    </plurals>
+    <plurals name="model_artifacts_count">
+        <item quantity="one">%d модель</item>
+        <item quantity="few">%d модели</item>
+        <item quantity="many">%d моделей</item>
+        <item quantity="other">%d моделей</item>
+    </plurals>
+    <plurals name="translation_series_languages_count">
+        <item quantity="one">%d тайтл со своими языками</item>
+        <item quantity="few">%d тайтла со своими языками</item>
+        <item quantity="many">%d тайтлов со своими языками</item>
+        <item quantity="other">%d тайтлов со своими языками</item>
+    </plurals>
+    <plurals name="vote_count">
+        <item quantity="one">%1$s голос</item>
+        <item quantity="few">%1$s голоса</item>
+        <item quantity="many">%1$s голосов</item>
+        <item quantity="other">%1$s голосов</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="one">%1$s просмотр</item>
+        <item quantity="few">%1$s просмотра</item>
+        <item quantity="many">%1$s просмотров</item>
+        <item quantity="other">%1$s просмотров</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="one">%1$s лайк</item>
+        <item quantity="few">%1$s лайка</item>
+        <item quantity="many">%1$s лайков</item>
+        <item quantity="other">%1$s лайков</item>
+    </plurals>
+    <plurals name="title_count">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="statistics_recap_hours">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часов</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минут</item>
+    </plurals>
+    <plurals name="statistics_recap_hours_unit">
+        <item quantity="one">час</item>
+        <item quantity="few">часа</item>
+        <item quantity="many">часов</item>
+        <item quantity="other">часов</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes_unit">
+        <item quantity="one">минуту</item>
+        <item quantity="few">минуты</item>
+        <item quantity="many">минут</item>
+        <item quantity="other">минут</item>
+    </plurals>
+    <plurals name="statistics_sessions_unit">
+        <item quantity="one">сеанс</item>
+        <item quantity="few">сеанса</item>
+        <item quantity="many">сеансов</item>
+        <item quantity="other">сеансов</item>
+    </plurals>
+    <plurals name="statistics_finished_unit">
+        <item quantity="one">закончен</item>
+        <item quantity="few">закончено</item>
+        <item quantity="many">закончено</item>
+        <item quantity="other">закончено</item>
+    </plurals>
+    <plurals name="statistics_recap_full_days">
+        <item quantity="one">Это %d сутки без остановки.</item>
+        <item quantity="few">Это %d суток без остановки.</item>
+        <item quantity="many">Это %d суток без остановки.</item>
+        <item quantity="other">Это %d суток без остановки.</item>
+    </plurals>
+    <plurals name="statistics_recap_started_days_with">
+        <item quantity="one">Вы начали %2$s и провели с этим тайтлом %1$d день.</item>
+        <item quantity="few">Вы начали %2$s и провели с этим тайтлом %1$d дня.</item>
+        <item quantity="many">Вы начали %2$s и провели с этим тайтлом %1$d дней.</item>
+        <item quantity="other">Вы начали %2$s и провели с этим тайтлом %1$d дней.</item>
+    </plurals>
+    <plurals name="statistics_recap_days_with">
+        <item quantity="one">Вы провели с этим тайтлом %d день.</item>
+        <item quantity="few">Вы провели с этим тайтлом %d дня.</item>
+        <item quantity="many">Вы провели с этим тайтлом %d дней.</item>
+        <item quantity="other">Вы провели с этим тайтлом %d дней.</item>
+    </plurals>
+    <plurals name="statistics_recap_active_days_text">
+        <item quantity="one">Активных дней: %d.</item>
+        <item quantity="few">Активных дней: %d.</item>
+        <item quantity="many">Активных дней: %d.</item>
+        <item quantity="other">Активных дней: %d.</item>
+    </plurals>
+    <plurals name="statistics_recap_finished_titles">
+        <item quantity="one">тайтл закончен</item>
+        <item quantity="few">тайтла закончены</item>
+        <item quantity="many">тайтлов закончено</item>
+        <item quantity="other">тайтлов закончено</item>
+    </plurals>
+    <plurals name="statistics_recap_new_titles">
+        <item quantity="one">тайтл, который вы раньше не открывали.</item>
+        <item quantity="few">тайтла, которые вы раньше не открывали.</item>
+        <item quantity="many">тайтлов, которые вы раньше не открывали.</item>
+        <item quantity="other">тайтлов, которые вы раньше не открывали.</item>
+    </plurals>
+    <plurals name="statistics_recap_types_led_months">
+        <item quantity="one">%1$s на первом месте %2$d месяц.</item>
+        <item quantity="few">%1$s на первом месте %2$d месяца.</item>
+        <item quantity="many">%1$s на первом месте %2$d месяцев.</item>
+        <item quantity="other">%1$s на первом месте %2$d месяцев.</item>
+    </plurals>
+    <plurals name="statistics_recap_times_time">
+        <item quantity="one">во столько раз больше времени, чем за %s.</item>
+        <item quantity="few">во столько раз больше времени, чем за %s.</item>
+        <item quantity="many">во столько раз больше времени, чем за %s.</item>
+        <item quantity="other">во столько раз больше времени, чем за %s.</item>
+    </plurals>
+    <plurals name="statistics_active_day_count">
+        <item quantity="one">%d активный день</item>
+        <item quantity="few">%d активных дня</item>
+        <item quantity="many">%d активных дней</item>
+        <item quantity="other">%d активных дней</item>
+    </plurals>
+    <plurals name="statistics_days_active_of">
+        <item quantity="one">Активных дней: %1$d из %2$d</item>
+        <item quantity="few">Активных дней: %1$d из %2$d</item>
+        <item quantity="many">Активных дней: %1$d из %2$d</item>
+        <item quantity="other">Активных дней: %1$d из %2$d</item>
+    </plurals>
+    <plurals name="statistics_backlog_title_count">
+        <item quantity="one">в %d тайтле</item>
+        <item quantity="few">в %d тайтлах</item>
+        <item quantity="many">в %d тайтлах</item>
+        <item quantity="other">в %d тайтлах</item>
+    </plurals>
+    <plurals name="statistics_other_source_count">
+        <item quantity="one">ещё %d источник</item>
+        <item quantity="few">ещё %d источника</item>
+        <item quantity="many">ещё %d источников</item>
+        <item quantity="other">ещё %d источников</item>
+    </plurals>
+    <plurals name="statistics_added_this_month">
+        <item quantity="one">%d в этом месяце</item>
+        <item quantity="few">%d в этом месяце</item>
+        <item quantity="many">%d в этом месяце</item>
+        <item quantity="other">%d в этом месяце</item>
+    </plurals>
     <plurals name="lock_after_mins">
-        <item quantity="one">После %1$s минуты</item>
-        <item quantity="few">После %1$s минут</item>
-        <item quantity="many">После %1$s минут</item>
-        <item quantity="other">После %1$s минут</item>
-    </plurals>
-    <plurals name="notification_chapters_multiple_and_more">
-        <item quantity="one">Главы %1$s и ещё одна</item>
-        <item quantity="few">Главы %1$s и ещё %2$d</item>
-        <item quantity="many">Главы %1$s и ещё %2$d</item>
-        <item quantity="other">Главы %1$s и ещё %2$d</item>
-    </plurals>
-    <plurals name="notification_chapters_generic">
-        <item quantity="one">%1$d новая глава</item>
-        <item quantity="few">%1$d новые главы</item>
-        <item quantity="many">%1$d новых глав</item>
-        <item quantity="other">%1$d новых глав</item>
-    </plurals>
-    <plurals name="update_check_notification_ext_updates">
-        <item quantity="one">Доступно обновление для %d расширения</item>
-        <item quantity="few">Доступны обновления для %d расширений</item>
-        <item quantity="many">Доступны обновления для %d расширений</item>
-        <item quantity="other">Доступны обновления для %d расширений</item>
-    </plurals>
-    <plurals name="queues_remaining">
-        <item quantity="one">Осталась %1$s глава</item>
-        <item quantity="few">Осталось %1$s главы</item>
-        <item quantity="many">Осталось %1$s глав</item>
-        <item quantity="other">Осталось %1$s глав</item>
-    </plurals>
-    <plurals name="num_categories">
-        <item quantity="one">%d категория</item>
-        <item quantity="few">%d категории</item>
-        <item quantity="many">%d категорий</item>
-        <item quantity="other">%d категорий</item>
-    </plurals>
-    <plurals name="restore_completed_message">
-        <item quantity="one">Выполнено за %1$s с %2$s ошибкой</item>
-        <item quantity="few">Выполнено за %1$s с %2$s ошибками</item>
-        <item quantity="many">Выполнено за %1$s с %2$s ошибками</item>
-        <item quantity="other">Выполнено за %1$s с %2$s ошибками</item>
-    </plurals>
-    <plurals name="manga_num_chapters">
-        <item quantity="one">%1$s глава</item>
-        <item quantity="few">%1$s главы</item>
-        <item quantity="many">%1$s глав</item>
-        <item quantity="other">%1$s глав</item>
-    </plurals>
-    <plurals name="missing_chapters_warning">
-        <item quantity="one">Была пропущена %d глава, поскольку она отсутствует в источнике или была отфильтрована</item>
-        <item quantity="few">Были пропущены %d главы, поскольку они отсутствуют в источнике или были отфильтрованы</item>
-        <item quantity="many">Было пропущено %d глав, поскольку они отсутствуют в источнике или были отфильтрованы</item>
-        <item quantity="other">Было пропущено %d глав, поскольку они отсутствуют в источнике или были отфильтрованы</item>
+        <item quantity="one">Через %1$s минуту</item>
+        <item quantity="few">Через %1$s минуты</item>
+        <item quantity="many">Через %1$s минут</item>
+        <item quantity="other">Через %1$s минут</item>
     </plurals>
     <plurals name="relative_time">
         <item quantity="one">Вчера</item>
@@ -60,64 +468,1120 @@
         <item quantity="many">%1$d дней назад</item>
         <item quantity="other">%1$d дней назад</item>
     </plurals>
+    <plurals name="upcoming_relative_time">
+        <item quantity="one">Завтра</item>
+        <item quantity="few">Через %1$d дня</item>
+        <item quantity="many">Через %1$d дней</item>
+        <item quantity="other">Через %1$d дней</item>
+    </plurals>
+    <plurals name="num_categories">
+        <item quantity="one">%d категория</item>
+        <item quantity="few">%d категории</item>
+        <item quantity="many">%d категорий</item>
+        <item quantity="other">%d категорий</item>
+    </plurals>
+    <plurals name="extension_filter_languages_count">
+        <item quantity="one">%d язык</item>
+        <item quantity="few">%d языка</item>
+        <item quantity="many">%d языков</item>
+        <item quantity="other">%d языков</item>
+    </plurals>
+    <plurals name="extension_filter_stores_count">
+        <item quantity="one">%d репозиторий</item>
+        <item quantity="few">%d репозитория</item>
+        <item quantity="many">%d репозиториев</item>
+        <item quantity="other">%d репозиториев</item>
+    </plurals>
+    <plurals name="tts_settings_voice_count">
+        <item quantity="one">%d голос</item>
+        <item quantity="few">%d голоса</item>
+        <item quantity="many">%d голосов</item>
+        <item quantity="other">%d голосов</item>
+    </plurals>
+    <plurals name="own_choice_always">
+        <item quantity="one">всегда: %d</item>
+        <item quantity="few">всегда: %d</item>
+        <item quantity="many">всегда: %d</item>
+        <item quantity="other">всегда: %d</item>
+    </plurals>
+    <plurals name="own_choice_never">
+        <item quantity="one">никогда: %d</item>
+        <item quantity="few">никогда: %d</item>
+        <item quantity="many">никогда: %d</item>
+        <item quantity="other">никогда: %d</item>
+    </plurals>
+    <plurals name="next_unread_chapters">
+        <item quantity="one">Следующий %d непрочитанный выпуск</item>
+        <item quantity="few">Следующие %d непрочитанных выпуска</item>
+        <item quantity="many">Следующие %d непрочитанных выпусков</item>
+        <item quantity="other">Следующие %d непрочитанных выпусков</item>
+    </plurals>
+    <plurals name="restore_completed_message">
+        <item quantity="one">Готово за %1$s, %2$s ошибка</item>
+        <item quantity="few">Готово за %1$s, %2$s ошибки</item>
+        <item quantity="many">Готово за %1$s, %2$s ошибок</item>
+        <item quantity="other">Готово за %1$s, %2$s ошибок</item>
+    </plurals>
+    <plurals name="queues_remaining">
+        <item quantity="one">Осталось: %1$s</item>
+        <item quantity="few">Осталось: %1$s</item>
+        <item quantity="many">Осталось: %1$s</item>
+        <item quantity="other">Осталось: %1$s</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+    <plurals name="statistics_chapters_read_count">
+        <item quantity="one">Прочитана %d глава</item>
+        <item quantity="few">Прочитаны %d главы</item>
+        <item quantity="many">Прочитано %d глав</item>
+        <item quantity="other">Прочитано %d глав</item>
+    </plurals>
+    <plurals name="statistics_episodes_watched_count">
+        <item quantity="one">Просмотрена %d серия</item>
+        <item quantity="few">Просмотрены %d серии</item>
+        <item quantity="many">Просмотрено %d серий</item>
+        <item quantity="other">Просмотрено %d серий</item>
+    </plurals>
+    <plurals name="activity_completed_chapters">
+        <item quantity="one">Прочитана %1$d глава</item>
+        <item quantity="few">Прочитаны %1$d главы</item>
+        <item quantity="many">Прочитано %1$d глав</item>
+        <item quantity="other">Прочитано %1$d глав</item>
+    </plurals>
+    <plurals name="activity_completed_episodes">
+        <item quantity="one">Просмотрена %1$d серия</item>
+        <item quantity="few">Просмотрены %1$d серии</item>
+        <item quantity="many">Просмотрено %1$d серий</item>
+        <item quantity="other">Просмотрено %1$d серий</item>
+    </plurals>
+    <plurals name="activity_completed_items">
+        <item quantity="one">Закончен %1$d выпуск</item>
+        <item quantity="few">Закончены %1$d выпуска</item>
+        <item quantity="many">Закончено %1$d выпусков</item>
+        <item quantity="other">Закончено %1$d выпусков</item>
+    </plurals>
+    <plurals name="pref_pages">
+        <item quantity="one">%1$s страница</item>
+        <item quantity="few">%1$s страницы</item>
+        <item quantity="many">%1$s страниц</item>
+        <item quantity="other">%1$s страниц</item>
+    </plurals>
+    <plurals name="missing_chapters">
+        <item quantity="one">Не хватает %1$s главы</item>
+        <item quantity="few">Не хватает %1$s глав</item>
+        <item quantity="many">Не хватает %1$s глав</item>
+        <item quantity="other">Не хватает %1$s глав</item>
+    </plurals>
+    <plurals name="missing_episodes">
+        <item quantity="one">Не хватает %1$s серии</item>
+        <item quantity="few">Не хватает %1$s серий</item>
+        <item quantity="many">Не хватает %1$s серий</item>
+        <item quantity="other">Не хватает %1$s серий</item>
+    </plurals>
+    <plurals name="missing_items">
+        <item quantity="one">Не хватает %1$s выпуска</item>
+        <item quantity="few">Не хватает %1$s выпусков</item>
+        <item quantity="many">Не хватает %1$s выпусков</item>
+        <item quantity="other">Не хватает %1$s выпусков</item>
+    </plurals>
+    <plurals name="hidden_chapters">
+        <item quantity="one">Скрыта %1$d глава</item>
+        <item quantity="few">Скрыты %1$d главы</item>
+        <item quantity="many">Скрыто %1$d глав</item>
+        <item quantity="other">Скрыто %1$d глав</item>
+    </plurals>
+    <plurals name="hidden_episodes">
+        <item quantity="one">Скрыта %1$d серия</item>
+        <item quantity="few">Скрыты %1$d серии</item>
+        <item quantity="many">Скрыто %1$d серий</item>
+        <item quantity="other">Скрыто %1$d серий</item>
+    </plurals>
+    <plurals name="hidden_items">
+        <item quantity="one">Скрыт %1$d выпуск</item>
+        <item quantity="few">Скрыты %1$d выпуска</item>
+        <item quantity="many">Скрыто %1$d выпусков</item>
+        <item quantity="other">Скрыто %1$d выпусков</item>
+    </plurals>
+    <plurals name="marked_chapters_read">
+        <item quantity="one">%d глава отмечена как прочитанная</item>
+        <item quantity="few">%d главы отмечены как прочитанные</item>
+        <item quantity="many">%d глав отмечены как прочитанные</item>
+        <item quantity="other">%d глав отмечены как прочитанные</item>
+    </plurals>
+    <plurals name="marked_chapters_unread">
+        <item quantity="one">%d глава отмечена как непрочитанная</item>
+        <item quantity="few">%d главы отмечены как непрочитанные</item>
+        <item quantity="many">%d глав отмечены как непрочитанные</item>
+        <item quantity="other">%d глав отмечены как непрочитанные</item>
+    </plurals>
+    <plurals name="marked_episodes_watched">
+        <item quantity="one">%d серия отмечена как просмотренная</item>
+        <item quantity="few">%d серии отмечены как просмотренные</item>
+        <item quantity="many">%d серий отмечены как просмотренные</item>
+        <item quantity="other">%d серий отмечены как просмотренные</item>
+    </plurals>
+    <plurals name="marked_episodes_unwatched">
+        <item quantity="one">%d серия отмечена как непросмотренная</item>
+        <item quantity="few">%d серии отмечены как непросмотренные</item>
+        <item quantity="many">%d серий отмечены как непросмотренные</item>
+        <item quantity="other">%d серий отмечены как непросмотренные</item>
+    </plurals>
+    <plurals name="marked_items_read">
+        <item quantity="one">%d выпуск отмечен как прочитанный</item>
+        <item quantity="few">%d выпуска отмечены как прочитанные</item>
+        <item quantity="many">%d выпусков отмечены как прочитанные</item>
+        <item quantity="other">%d выпусков отмечены как прочитанные</item>
+    </plurals>
+    <plurals name="marked_items_unread">
+        <item quantity="one">%d выпуск отмечен как непрочитанный</item>
+        <item quantity="few">%d выпуска отмечены как непрочитанные</item>
+        <item quantity="many">%d выпусков отмечены как непрочитанные</item>
+        <item quantity="other">%d выпусков отмечены как непрочитанные</item>
+    </plurals>
+    <plurals name="marked_titles_read">
+        <item quantity="one">%d тайтл отмечен как прочитанный</item>
+        <item quantity="few">%d тайтла отмечены как прочитанные</item>
+        <item quantity="many">%d тайтлов отмечены как прочитанные</item>
+        <item quantity="other">%d тайтлов отмечены как прочитанные</item>
+    </plurals>
+    <plurals name="marked_titles_unread">
+        <item quantity="one">%d тайтл отмечен как непрочитанный</item>
+        <item quantity="few">%d тайтла отмечены как непрочитанные</item>
+        <item quantity="many">%d тайтлов отмечены как непрочитанные</item>
+        <item quantity="other">%d тайтлов отмечены как непрочитанные</item>
+    </plurals>
+    <plurals name="marked_titles_watched">
+        <item quantity="one">%d тайтл отмечен как просмотренный</item>
+        <item quantity="few">%d тайтла отмечены как просмотренные</item>
+        <item quantity="many">%d тайтлов отмечены как просмотренные</item>
+        <item quantity="other">%d тайтлов отмечены как просмотренные</item>
+    </plurals>
+    <plurals name="marked_titles_unwatched">
+        <item quantity="one">%d тайтл отмечен как непросмотренный</item>
+        <item quantity="few">%d тайтла отмечены как непросмотренные</item>
+        <item quantity="many">%d тайтлов отмечены как непросмотренные</item>
+        <item quantity="other">%d тайтлов отмечены как непросмотренные</item>
+    </plurals>
+    <plurals name="unread_count">
+        <item quantity="one">Не прочитано: %d</item>
+        <item quantity="few">Не прочитано: %d</item>
+        <item quantity="many">Не прочитано: %d</item>
+        <item quantity="other">Не прочитано: %d</item>
+    </plurals>
+    <plurals name="unwatched_count">
+        <item quantity="one">Не просмотрено: %d</item>
+        <item quantity="few">Не просмотрено: %d</item>
+        <item quantity="many">Не просмотрено: %d</item>
+        <item quantity="other">Не просмотрено: %d</item>
+    </plurals>
+    <plurals name="downloaded_count">
+        <item quantity="one">Скачано: %d</item>
+        <item quantity="few">Скачано: %d</item>
+        <item quantity="many">Скачано: %d</item>
+        <item quantity="other">Скачано: %d</item>
+    </plurals>
+    <plurals name="manga_num_chapters">
+        <item quantity="one">%1$s глава</item>
+        <item quantity="few">%1$s главы</item>
+        <item quantity="many">%1$s глав</item>
+        <item quantity="other">%1$s глав</item>
+    </plurals>
+    <plurals name="anime_num_episodes">
+        <item quantity="one">%1$s серия</item>
+        <item quantity="few">%1$s серии</item>
+        <item quantity="many">%1$s серий</item>
+        <item quantity="other">%1$s серий</item>
+    </plurals>
+    <plurals name="entry_num_items">
+        <item quantity="one">%1$s выпуск</item>
+        <item quantity="few">%1$s выпуска</item>
+        <item quantity="many">%1$s выпусков</item>
+        <item quantity="other">%1$s выпусков</item>
+    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Следующая глава</item>
         <item quantity="few">Следующие %d главы</item>
         <item quantity="many">Следующие %d глав</item>
         <item quantity="other">Следующие %d глав</item>
     </plurals>
-    <plurals name="missing_chapters">
-        <item quantity="one">Отсутствует %1$s глава</item>
-        <item quantity="few">Отсутствуют %1$s главы</item>
-        <item quantity="many">Отсутствуют %1$s глав</item>
-        <item quantity="other">Отсутствуют %1$s глав</item>
+    <plurals name="download_amount_episodes">
+        <item quantity="one">Следующая серия</item>
+        <item quantity="few">Следующие %d серии</item>
+        <item quantity="many">Следующие %d серий</item>
+        <item quantity="other">Следующие %d серий</item>
     </plurals>
-    <plurals name="day">
-        <item quantity="one">1 день</item>
-        <item quantity="few">%d дня</item>
-        <item quantity="many">%d дней</item>
-        <item quantity="other">%d дней</item>
+    <plurals name="download_amount_items">
+        <item quantity="one">Следующий выпуск</item>
+        <item quantity="few">Следующие %d выпуска</item>
+        <item quantity="many">Следующие %d выпусков</item>
+        <item quantity="other">Следующие %d выпусков</item>
+    </plurals>
+    <plurals name="chapter_unlocks_in_days">
+        <item quantity="one">Откроется через %1$d день</item>
+        <item quantity="few">Откроется через %1$d дня</item>
+        <item quantity="many">Откроется через %1$d дней</item>
+        <item quantity="other">Откроется через %1$d дней</item>
+    </plurals>
+    <plurals name="locked_chapters_skipped">
+        <item quantity="one">Пропущена %d глава: закрыта в источнике</item>
+        <item quantity="few">Пропущены %d главы: закрыты в источнике</item>
+        <item quantity="many">Пропущено %d глав: закрыты в источнике</item>
+        <item quantity="other">Пропущено %d глав: закрыты в источнике</item>
+    </plurals>
+    <plurals name="missing_chapters_warning">
+        <item quantity="one">Пропущена %d глава: её нет в источнике или она скрыта фильтром</item>
+        <item quantity="few">Пропущены %d главы: их нет в источнике или они скрыты фильтром</item>
+        <item quantity="many">Пропущено %d глав: их нет в источнике или они скрыты фильтром</item>
+        <item quantity="other">Пропущено %d глав: их нет в источнике или они скрыты фильтром</item>
+    </plurals>
+    <plurals name="notification_new_items_summary">
+        <item quantity="one">В %d тайтле</item>
+        <item quantity="few">В %d тайтлах</item>
+        <item quantity="many">В %d тайтлах</item>
+        <item quantity="other">В %d тайтлах</item>
+    </plurals>
+    <plurals name="notification_chapters_generic">
+        <item quantity="one">%1$d новая глава</item>
+        <item quantity="few">%1$d новые главы</item>
+        <item quantity="many">%1$d новых глав</item>
+        <item quantity="other">%1$d новых глав</item>
+    </plurals>
+    <plurals name="notification_episodes_generic">
+        <item quantity="one">%1$d новая серия</item>
+        <item quantity="few">%1$d новые серии</item>
+        <item quantity="many">%1$d новых серий</item>
+        <item quantity="other">%1$d новых серий</item>
+    </plurals>
+    <plurals name="notification_items_generic">
+        <item quantity="one">%d новый выпуск</item>
+        <item quantity="few">%d новых выпуска</item>
+        <item quantity="many">%d новых выпусков</item>
+        <item quantity="other">%d новых выпусков</item>
+    </plurals>
+    <plurals name="notification_updates_generic">
+        <item quantity="one">%1$d новое обновление</item>
+        <item quantity="few">%1$d новых обновления</item>
+        <item quantity="many">%1$d новых обновлений</item>
+        <item quantity="other">%1$d новых обновлений</item>
+    </plurals>
+    <plurals name="browse_feed_new_items">
+        <item quantity="one">%1$d новый</item>
+        <item quantity="few">%1$d новых</item>
+        <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
+    </plurals>
+    <plurals name="notification_chapters_multiple_and_more">
+        <item quantity="one">Главы %1$s и ещё %2$d</item>
+        <item quantity="few">Главы %1$s и ещё %2$d</item>
+        <item quantity="many">Главы %1$s и ещё %2$d</item>
+        <item quantity="other">Главы %1$s и ещё %2$d</item>
+    </plurals>
+    <plurals name="notification_episodes_multiple_and_more">
+        <item quantity="one">Серии %1$s и ещё %2$d</item>
+        <item quantity="few">Серии %1$s и ещё %2$d</item>
+        <item quantity="many">Серии %1$s и ещё %2$d</item>
+        <item quantity="other">Серии %1$s и ещё %2$d</item>
+    </plurals>
+    <plurals name="notification_items_multiple_and_more">
+        <item quantity="one">Выпуски %1$s и ещё %2$d</item>
+        <item quantity="few">Выпуски %1$s и ещё %2$d</item>
+        <item quantity="many">Выпуски %1$s и ещё %2$d</item>
+        <item quantity="other">Выпуски %1$s и ещё %2$d</item>
+    </plurals>
+    <plurals name="update_check_notification_ext_updates">
+        <item quantity="one">Доступно обновление для %d расширения</item>
+        <item quantity="few">Доступны обновления для %d расширений</item>
+        <item quantity="many">Доступны обновления для %d расширений</item>
+        <item quantity="other">Доступны обновления для %d расширений</item>
+    </plurals>
+    <plurals name="restore_extensions_installed">
+        <item quantity="one">Из резервной копии установлено %d расширение</item>
+        <item quantity="few">Из резервной копии установлены %d расширения</item>
+        <item quantity="many">Из резервной копии установлено %d расширений</item>
+        <item quantity="other">Из резервной копии установлено %d расширений</item>
+    </plurals>
+    <plurals name="extension_auto_update_notification_updated">
+        <item quantity="one">Автоматически обновлено %d расширение</item>
+        <item quantity="few">Автоматически обновлены %d расширения</item>
+        <item quantity="many">Автоматически обновлено %d расширений</item>
+        <item quantity="other">Автоматически обновлено %d расширений</item>
     </plurals>
     <plurals name="num_repos">
-        <item quantity="one">%d хранилище</item>
-        <item quantity="few">%d хранилища</item>
-        <item quantity="many">%d хранилищ</item>
-        <item quantity="other">%d хранилищ</item>
-    </plurals>
-    <plurals name="upcoming_relative_time">
-        <item quantity="one">Завтра</item>
-        <item quantity="few">В течение %1$d дней</item>
-        <item quantity="many">В течение %1$d дней</item>
-        <item quantity="other">В течение %1$d дней</item>
-    </plurals>
-    <plurals name="pref_pages">
-        <item quantity="one">1 страница</item>
-        <item quantity="few">%1$s страницы</item>
-        <item quantity="many">%1$s страниц</item>
-        <item quantity="other">%1$s страниц</item>
+        <item quantity="one">%d репозиторий</item>
+        <item quantity="few">%d репозитория</item>
+        <item quantity="many">%d репозиториев</item>
+        <item quantity="other">%d репозиториев</item>
     </plurals>
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
-        <item quantity="one">Перенести %1$d серию?</item>
-        <item quantity="few">Перенести %1$d серии?</item>
-        <item quantity="many">Перенести %1$d серий?</item>
-        <item quantity="other">Перенести %1$d серий?</item>
-    </plurals>
-    <plurals name="migrationListScreen.migrateDialog.skipText">
-        <item quantity="one">Серия была пропущена</item>
-        <item quantity="few">%1$d серии было прощено</item>
-        <item quantity="many">%1$d серий было прощено</item>
-        <item quantity="other">%1$d серий было прощено</item>
+        <item quantity="one">Перенести %1$d тайтл?</item>
+        <item quantity="few">Перенести %1$d тайтла?</item>
+        <item quantity="many">Перенести %1$d тайтлов?</item>
+        <item quantity="other">Перенести %1$d тайтлов?</item>
     </plurals>
     <plurals name="migrationListScreen.migrateDialog.copyTitle">
-        <item quantity="one">Копировать %1$d серию?</item>
-        <item quantity="few">Копировать %1$d серии?</item>
-        <item quantity="many">Копировать %1$d серий?</item>
-        <item quantity="other">Копировать %1$d серий?</item>
+        <item quantity="one">Скопировать %1$d тайтл?</item>
+        <item quantity="few">Скопировать %1$d тайтла?</item>
+        <item quantity="many">Скопировать %1$d тайтлов?</item>
+        <item quantity="other">Скопировать %1$d тайтлов?</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.skipText">
+        <item quantity="one">Пропущен %1$d тайтл</item>
+        <item quantity="few">Пропущены %1$d тайтла</item>
+        <item quantity="many">Пропущено %1$d тайтлов</item>
+        <item quantity="other">Пропущено %1$d тайтлов</item>
+    </plurals>
+    <plurals name="migrationEntriesScreen.mergedGroupSummary">
+        <item quantity="one">Объединённый тайтл • %1$d тайтл</item>
+        <item quantity="few">Объединённый тайтл • %1$d тайтла</item>
+        <item quantity="many">Объединённый тайтл • %1$d тайтлов</item>
+        <item quantity="other">Объединённый тайтл • %1$d тайтлов</item>
     </plurals>
     <plurals name="notification_update_error">
-        <item quantity="one">%1$d ошибка обновления</item>
-        <item quantity="few">%1$d ошибки обновлений</item>
-        <item quantity="many">%1$d ошибок обновлений</item>
-        <item quantity="other">%1$d ошибок обновлений</item>
+        <item quantity="one">Не удалось обновить %1$d тайтл</item>
+        <item quantity="few">Не удалось обновить %1$d тайтла</item>
+        <item quantity="many">Не удалось обновить %1$d тайтлов</item>
+        <item quantity="other">Не удалось обновить %1$d тайтлов</item>
+    </plurals>
+    <plurals name="filter_problem_count">
+        <item quantity="one">%1$d проблема</item>
+        <item quantity="few">%1$d проблемы</item>
+        <item quantity="many">%1$d проблем</item>
+        <item quantity="other">%1$d проблем</item>
+    </plurals>
+    <plurals name="filter_fix_problems_to_apply">
+        <item quantity="one">Исправьте %1$d проблему, чтобы применить</item>
+        <item quantity="few">Исправьте %1$d проблемы, чтобы применить</item>
+        <item quantity="many">Исправьте %1$d проблем, чтобы применить</item>
+        <item quantity="other">Исправьте %1$d проблем, чтобы применить</item>
+    </plurals>
+    <plurals name="library_updates_entries">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="library_updates_new_chapters">
+        <item quantity="one">%d новая глава</item>
+        <item quantity="few">%d новые главы</item>
+        <item quantity="many">%d новых глав</item>
+        <item quantity="other">%d новых глав</item>
+    </plurals>
+    <plurals name="search_sources_answered">
+        <item quantity="one">Ответили источники: %1$d из %2$d</item>
+        <item quantity="few">Ответили источники: %1$d из %2$d</item>
+        <item quantity="many">Ответили источники: %1$d из %2$d</item>
+        <item quantity="other">Ответили источники: %1$d из %2$d</item>
+    </plurals>
+    <plurals name="download_count">
+        <item quantity="one">В очереди: %d</item>
+        <item quantity="few">В очереди: %d</item>
+        <item quantity="many">В очереди: %d</item>
+        <item quantity="other">В очереди: %d</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">Не удалось скачать: %d</item>
+        <item quantity="few">Не удалось скачать: %d</item>
+        <item quantity="many">Не удалось скачать: %d</item>
+        <item quantity="other">Не удалось скачать: %d</item>
+    </plurals>
+    <plurals name="translations_failed">
+        <item quantity="one">Не удалось перевести %d главу</item>
+        <item quantity="few">Не удалось перевести %d главы</item>
+        <item quantity="many">Не удалось перевести %d глав</item>
+        <item quantity="other">Не удалось перевести %d глав</item>
+    </plurals>
+    <plurals name="enhancements_failed">
+        <item quantity="one">Не удалось улучшить %d главу</item>
+        <item quantity="few">Не удалось улучшить %d главы</item>
+        <item quantity="many">Не удалось улучшить %d глав</item>
+        <item quantity="other">Не удалось улучшить %d глав</item>
+    </plurals>
+    <plurals name="and_more">
+        <item quantity="one">и ещё %d</item>
+        <item quantity="few">и ещё %d</item>
+        <item quantity="many">и ещё %d</item>
+        <item quantity="other">и ещё %d</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="one">%d с ошибкой</item>
+        <item quantity="few">%d с ошибкой</item>
+        <item quantity="many">%d с ошибкой</item>
+        <item quantity="other">%d с ошибкой</item>
+    </plurals>
+    <plurals name="library_updates_skipped">
+        <item quantity="one">Пропущено: %d</item>
+        <item quantity="few">Пропущено: %d</item>
+        <item quantity="many">Пропущено: %d</item>
+        <item quantity="other">Пропущено: %d</item>
+    </plurals>
+    <plurals name="library_updates_checks_of">
+        <item quantity="one">Проверит %1$d из %2$d тайтла</item>
+        <item quantity="few">Проверит %1$d из %2$d тайтлов</item>
+        <item quantity="many">Проверит %1$d из %2$d тайтлов</item>
+        <item quantity="other">Проверит %1$d из %2$d тайтлов</item>
+    </plurals>
+    <plurals name="library_updates_manual_checks_of">
+        <item quantity="one">Если обновить сейчас, проверка охватит %1$d из %2$d тайтла</item>
+        <item quantity="few">Если обновить сейчас, проверка охватит %1$d из %2$d тайтлов</item>
+        <item quantity="many">Если обновить сейчас, проверка охватит %1$d из %2$d тайтлов</item>
+        <item quantity="other">Если обновить сейчас, проверка охватит %1$d из %2$d тайтлов</item>
+    </plurals>
+    <plurals name="library_updates_sources_all_checked">
+        <item quantity="one">Проверяется %d источник</item>
+        <item quantity="few">Проверяются все %d источника</item>
+        <item quantity="many">Проверяются все %d источников</item>
+        <item quantity="other">Проверяются все %d источников</item>
+    </plurals>
+    <plurals name="library_updates_sources_some_off">
+        <item quantity="one">Не проверяется: %1$d из %2$d источника</item>
+        <item quantity="few">Не проверяется: %1$d из %2$d источников</item>
+        <item quantity="many">Не проверяется: %1$d из %2$d источников</item>
+        <item quantity="other">Не проверяется: %1$d из %2$d источников</item>
+    </plurals>
+    <plurals name="library_updates_defers">
+        <item quantity="one">Сегодня отложен %d тайтл</item>
+        <item quantity="few">Сегодня отложены %d тайтла</item>
+        <item quantity="many">Сегодня отложено %d тайтлов</item>
+        <item quantity="other">Сегодня отложено %d тайтлов</item>
+    </plurals>
+    <plurals name="library_update_report_failed_in_a_row">
+        <item quantity="one">%1$s · %2$d ошибка подряд</item>
+        <item quantity="few">%1$s · %2$d ошибки подряд</item>
+        <item quantity="many">%1$s · %2$d ошибок подряд</item>
+        <item quantity="other">%1$s · %2$d ошибок подряд</item>
+    </plurals>
+    <plurals name="library_update_report_source_entries">
+        <item quantity="one">%1$s · %2$d тайтл</item>
+        <item quantity="few">%1$s · %2$d тайтла</item>
+        <item quantity="many">%1$s · %2$d тайтлов</item>
+        <item quantity="other">%1$s · %2$d тайтлов</item>
+    </plurals>
+    <plurals name="library_update_report_retry_entries">
+        <item quantity="one">Повторить (%d)</item>
+        <item quantity="few">Повторить (%d)</item>
+        <item quantity="many">Повторить (%d)</item>
+        <item quantity="other">Повторить (%d)</item>
+    </plurals>
+    <plurals name="library_update_report_shared_failure">
+        <item quantity="one">Тайтлов: %1$d, источников: %2$d</item>
+        <item quantity="few">Тайтлов: %1$d, источников: %2$d</item>
+        <item quantity="many">Тайтлов: %1$d, источников: %2$d</item>
+        <item quantity="other">Тайтлов: %1$d, источников: %2$d</item>
+    </plurals>
+    <plurals name="library_update_report_migrate_entries">
+        <item quantity="one">Перенести (%d)</item>
+        <item quantity="few">Перенести (%d)</item>
+        <item quantity="many">Перенести (%d)</item>
+        <item quantity="other">Перенести (%d)</item>
+    </plurals>
+    <plurals name="library_update_report_fine">
+        <item quantity="one">без ошибок: %d</item>
+        <item quantity="few">без ошибок: %d</item>
+        <item quantity="many">без ошибок: %d</item>
+        <item quantity="other">без ошибок: %d</item>
+    </plurals>
+    <plurals name="updates_paused_sources">
+        <item quantity="one">%d источник приостановлен и не обновляется</item>
+        <item quantity="few">%d источника приостановлены и не обновляются</item>
+        <item quantity="many">%d источников приостановлены и не обновляются</item>
+        <item quantity="other">%d источников приостановлены и не обновляются</item>
+    </plurals>
+    <plurals name="library_update_report_check_skipped">
+        <item quantity="one">Проверить %d пропущенный</item>
+        <item quantity="few">Проверить %d пропущенных</item>
+        <item quantity="many">Проверить %d пропущенных</item>
+        <item quantity="other">Проверить %d пропущенных</item>
+    </plurals>
+    <plurals name="library_update_skipped_by_rules">
+        <item quantity="one">Пропущено по правилам: %d</item>
+        <item quantity="few">Пропущено по правилам: %d</item>
+        <item quantity="many">Пропущено по правилам: %d</item>
+        <item quantity="other">Пропущено по правилам: %d</item>
+    </plurals>
+    <plurals name="library_update_never_left_out">
+        <item quantity="one">Исключено («Не проверять»): %d</item>
+        <item quantity="few">Исключено («Не проверять»): %d</item>
+        <item quantity="many">Исключено («Не проверять»): %d</item>
+        <item quantity="other">Исключено («Не проверять»): %d</item>
+    </plurals>
+    <plurals name="library_update_switched_off">
+        <item quantity="one">Выключено в настройках: %d</item>
+        <item quantity="few">Выключено в настройках: %d</item>
+        <item quantity="many">Выключено в настройках: %d</item>
+        <item quantity="other">Выключено в настройках: %d</item>
+    </plurals>
+    <plurals name="library_updates_title">
+        <item quantity="one">Обновления для %d тайтла</item>
+        <item quantity="few">Обновления для %d тайтлов</item>
+        <item quantity="many">Обновления для %d тайтлов</item>
+        <item quantity="other">Обновления для %d тайтлов</item>
+    </plurals>
+    <plurals name="library_updates_choices_note">
+        <item quantity="one">Если ничего не отмечено, у тайтлов разные настройки. Ваш выбор применится ко всем (%d).</item>
+        <item quantity="few">Если ничего не отмечено, у тайтлов разные настройки. Ваш выбор применится ко всем (%d).</item>
+        <item quantity="many">Если ничего не отмечено, у тайтлов разные настройки. Ваш выбор применится ко всем (%d).</item>
+        <item quantity="other">Если ничего не отмечено, у тайтлов разные настройки. Ваш выбор применится ко всем (%d).</item>
+    </plurals>
+    <plurals name="chapter_languages_hidden">
+        <item quantity="one">скрыт %d язык</item>
+        <item quantity="few">скрыты %d языка</item>
+        <item quantity="many">скрыто %d языков</item>
+        <item quantity="other">скрыто %d языков</item>
+    </plurals>
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">Выбран %1$d тайтл</item>
+        <item quantity="few">Выбраны %1$d тайтла</item>
+        <item quantity="many">Выбрано %1$d тайтлов</item>
+        <item quantity="other">Выбрано %1$d тайтлов</item>
+    </plurals>
+    <plurals name="scanlators_hidden">
+        <item quantity="one">Скрыто: %d</item>
+        <item quantity="few">Скрыто: %d</item>
+        <item quantity="many">Скрыто: %d</item>
+        <item quantity="other">Скрыто: %d</item>
+    </plurals>
+    <plurals name="updates_hidden">
+        <item quantity="one">Скрыто: %d</item>
+        <item quantity="few">Скрыто: %d</item>
+        <item quantity="many">Скрыто: %d</item>
+        <item quantity="other">Скрыто: %d</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="one">%1$d тайтл по запросу «%2$s» скрыт фильтрами</item>
+        <item quantity="few">%1$d тайтла по запросу «%2$s» скрыты фильтрами</item>
+        <item quantity="many">%1$d тайтлов по запросу «%2$s» скрыты фильтрами</item>
+        <item quantity="other">%1$d тайтлов по запросу «%2$s» скрыты фильтрами</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_sources">
+        <item quantity="one">%1$d тайтл по запросу «%2$s» скрыт: его источник выключен</item>
+        <item quantity="few">%1$d тайтла по запросу «%2$s» скрыты: их источники выключены</item>
+        <item quantity="many">%1$d тайтлов по запросу «%2$s» скрыты: их источники выключены</item>
+        <item quantity="other">%1$d тайтлов по запросу «%2$s» скрыты: их источники выключены</item>
+    </plurals>
+    <plurals name="library_search_more_hidden_by_sources">
+        <item quantity="one">Ещё %1$d тайтл по запросу «%2$s» скрыт: его источник выключен</item>
+        <item quantity="few">Ещё %1$d тайтла по запросу «%2$s» скрыты: их источники выключены</item>
+        <item quantity="many">Ещё %1$d тайтлов по запросу «%2$s» скрыты: их источники выключены</item>
+        <item quantity="other">Ещё %1$d тайтлов по запросу «%2$s» скрыты: их источники выключены</item>
+    </plurals>
+    <plurals name="titles_hidden">
+        <item quantity="one">%d тайтл скрыт</item>
+        <item quantity="few">%d тайтла скрыты</item>
+        <item quantity="many">%d тайтлов скрыты</item>
+        <item quantity="other">%d тайтлов скрыты</item>
+    </plurals>
+    <plurals name="titles_hidden_by_sources">
+        <item quantity="one">%d тайтл скрыт: его источник выключен</item>
+        <item quantity="few">%d тайтла скрыты: их источники выключены</item>
+        <item quantity="many">%d тайтлов скрыты: их источники выключены</item>
+        <item quantity="other">%d тайтлов скрыты: их источники выключены</item>
+    </plurals>
+    <plurals name="titles_are_hidden">
+        <item quantity="one">%d тайтл скрыт</item>
+        <item quantity="few">%d тайтла скрыты</item>
+        <item quantity="many">%d тайтлов скрыты</item>
+        <item quantity="other">%d тайтлов скрыты</item>
+    </plurals>
+    <plurals name="titles_sources_turned_off">
+        <item quantity="one">Источники выключены.</item>
+        <item quantity="few">Источники выключены.</item>
+        <item quantity="many">Источники выключены.</item>
+        <item quantity="other">Источники выключены.</item>
+    </plurals>
+    <plurals name="hidden_by_filters">
+        <item quantity="one">Скрыто фильтрами: %d</item>
+        <item quantity="few">Скрыто фильтрами: %d</item>
+        <item quantity="many">Скрыто фильтрами: %d</item>
+        <item quantity="other">Скрыто фильтрами: %d</item>
+    </plurals>
+    <plurals name="more_hidden_by_sources">
+        <item quantity="one">Ещё скрыто: %d, источники выключены</item>
+        <item quantity="few">Ещё скрыто: %d, источники выключены</item>
+        <item quantity="many">Ещё скрыто: %d, источники выключены</item>
+        <item quantity="other">Ещё скрыто: %d, источники выключены</item>
+    </plurals>
+    <plurals name="are_hidden">
+        <item quantity="one">Скрыто: %d</item>
+        <item quantity="few">Скрыто: %d</item>
+        <item quantity="many">Скрыто: %d</item>
+        <item quantity="other">Скрыто: %d</item>
+    </plurals>
+    <plurals name="minutes_left">
+        <item quantity="one">осталась %d мин</item>
+        <item quantity="few">осталось %d мин</item>
+        <item quantity="many">осталось %d мин</item>
+        <item quantity="other">осталось %d мин</item>
+    </plurals>
+    <plurals name="book_reader_search_matches">
+        <item quantity="one">%d совпадение</item>
+        <item quantity="few">%d совпадения</item>
+        <item quantity="many">%d совпадений</item>
+        <item quantity="other">%d совпадений</item>
+    </plurals>
+    <plurals name="book_reader_search_chapters">
+        <item quantity="one">в %d главе</item>
+        <item quantity="few">в %d главах</item>
+        <item quantity="many">в %d главах</item>
+        <item quantity="other">в %d главах</item>
+    </plurals>
+    <plurals name="book_text_rules_count">
+        <item quantity="one">%d правило</item>
+        <item quantity="few">%d правила</item>
+        <item quantity="many">%d правил</item>
+        <item quantity="other">%d правил</item>
+    </plurals>
+    <plurals name="sync_local_source_sending">
+        <item quantity="one">Отправляется %d тайтл</item>
+        <item quantity="few">Отправляются %d тайтла</item>
+        <item quantity="many">Отправляются %d тайтлов</item>
+        <item quantity="other">Отправляются %d тайтлов</item>
+    </plurals>
+    <plurals name="sync_files_too_large">
+        <item quantity="one">%d файл слишком большой для сервера</item>
+        <item quantity="few">%d файла слишком большие для сервера</item>
+        <item quantity="many">%d файлов слишком большие для сервера</item>
+        <item quantity="other">%d файлов слишком большие для сервера</item>
+    </plurals>
+    <plurals name="count_of_files">
+        <item quantity="one">%1$d из %2$d файла</item>
+        <item quantity="few">%1$d из %2$d файлов</item>
+        <item quantity="many">%1$d из %2$d файлов</item>
+        <item quantity="other">%1$d из %2$d файлов</item>
+    </plurals>
+    <plurals name="files_count">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файла</item>
+        <item quantity="many">%d файлов</item>
+        <item quantity="other">%d файлов</item>
+    </plurals>
+    <plurals name="sync_local_title_downloaded_files">
+        <item quantity="one">%d скачанный файл</item>
+        <item quantity="few">%d скачанных файла</item>
+        <item quantity="many">%d скачанных файлов</item>
+        <item quantity="other">%d скачанных файлов</item>
+    </plurals>
+    <plurals name="sync_local_title_added_files">
+        <item quantity="one">%d свой файл</item>
+        <item quantity="few">%d своих файла</item>
+        <item quantity="many">%d своих файлов</item>
+        <item quantity="other">%d своих файлов</item>
+    </plurals>
+    <plurals name="sync_local_title_take_off_not_here">
+        <item quantity="one">С сервера удалится %1$d файл, которого нет на этом устройстве. Чтобы сохранить копию, сначала скачайте.</item>
+        <item quantity="few">С сервера удалятся %1$d файла, которых нет на этом устройстве. Чтобы сохранить копии, сначала скачайте.</item>
+        <item quantity="many">С сервера удалятся %1$d файлов, которых нет на этом устройстве. Чтобы сохранить копии, сначала скачайте.</item>
+        <item quantity="other">С сервера удалятся %1$d файлов, которых нет на этом устройстве. Чтобы сохранить копии, сначала скачайте.</item>
+    </plurals>
+    <plurals name="sync_local_source_take_type_off">
+        <item quantity="one">Убрать с сервера и %1$d тайтл</item>
+        <item quantity="few">Убрать с сервера и %1$d тайтла</item>
+        <item quantity="many">Убрать с сервера и %1$d тайтлов</item>
+        <item quantity="other">Убрать с сервера и %1$d тайтлов</item>
+    </plurals>
+    <plurals name="sync_local_files_free_up_text">
+        <item quantity="one">С этого устройства удалится %1$d скачанный файл. Копии на сервере и ваши собственные файлы здесь останутся.</item>
+        <item quantity="few">С этого устройства удалятся %1$d скачанных файла. Копии на сервере и ваши собственные файлы здесь останутся.</item>
+        <item quantity="many">С этого устройства удалятся %1$d скачанных файлов. Копии на сервере и ваши собственные файлы здесь останутся.</item>
+        <item quantity="other">С этого устройства удалятся %1$d скачанных файлов. Копии на сервере и ваши собственные файлы здесь останутся.</item>
+    </plurals>
+    <plurals name="sync_files_to_move">
+        <item quantity="one">Осталось передать файлов: %d</item>
+        <item quantity="few">Осталось передать файлов: %d</item>
+        <item quantity="many">Осталось передать файлов: %d</item>
+        <item quantity="other">Осталось передать файлов: %d</item>
+    </plurals>
+    <plurals name="sync_files_missing">
+        <item quantity="one">Файлов нет на сервере: %d</item>
+        <item quantity="few">Файлов нет на сервере: %d</item>
+        <item quantity="many">Файлов нет на сервере: %d</item>
+        <item quantity="other">Файлов нет на сервере: %d</item>
+    </plurals>
+    <plurals name="sync_choice_synced_except">
+        <item quantity="one">Синхронизируется · только на этом устройстве: %d</item>
+        <item quantity="few">Синхронизируется · только на этом устройстве: %d</item>
+        <item quantity="many">Синхронизируется · только на этом устройстве: %d</item>
+        <item quantity="other">Синхронизируется · только на этом устройстве: %d</item>
+    </plurals>
+    <plurals name="sync_unsent">
+        <item quantity="one">%d изменение ещё не отправлено</item>
+        <item quantity="few">%d изменения ещё не отправлены</item>
+        <item quantity="many">%d изменений ещё не отправлены</item>
+        <item quantity="other">%d изменений ещё не отправлены</item>
+    </plurals>
+    <plurals name="sync_unsent_warning">
+        <item quantity="one">%1$d изменение с этого устройства ещё не дошло до %2$s. Другие устройства его не получат.</item>
+        <item quantity="few">%1$d изменения с этого устройства ещё не дошли до %2$s. Другие устройства их не получат.</item>
+        <item quantity="many">%1$d изменений с этого устройства ещё не дошли до %2$s. Другие устройства их не получат.</item>
+        <item quantity="other">%1$d изменений с этого устройства ещё не дошли до %2$s. Другие устройства их не получат.</item>
+    </plurals>
+    <plurals name="sync_arrived_summary">
+        <item quantity="one">%d настройка за последние 14 дней</item>
+        <item quantity="few">%d настройки за последние 14 дней</item>
+        <item quantity="many">%d настроек за последние 14 дней</item>
+        <item quantity="other">%d настроек за последние 14 дней</item>
+    </plurals>
+    <plurals name="sync_choices_settings_count">
+        <item quantity="one">%d настройка</item>
+        <item quantity="few">%d настройки</item>
+        <item quantity="many">%d настроек</item>
+        <item quantity="other">%d настроек</item>
+    </plurals>
+    <plurals name="sync_devices_older">
+        <item quantity="one">%d устройство со старой версией об этом не сообщает</item>
+        <item quantity="few">%d устройства со старой версией об этом не сообщают</item>
+        <item quantity="many">%d устройств со старой версией об этом не сообщают</item>
+        <item quantity="other">%d устройств со старой версией об этом не сообщают</item>
+    </plurals>
+    <plurals name="sync_arrived_settings">
+        <item quantity="one">На %2$s изменена %1$d настройка</item>
+        <item quantity="few">На %2$s изменены %1$d настройки</item>
+        <item quantity="many">На %2$s изменено %1$d настроек</item>
+        <item quantity="other">На %2$s изменено %1$d настроек</item>
+    </plurals>
+    <plurals name="sync_arrived_unseen">
+        <item quantity="one">Здесь изменилась %d настройка</item>
+        <item quantity="few">Здесь изменились %d настройки</item>
+        <item quantity="many">Здесь изменились %d настроек</item>
+        <item quantity="other">Здесь изменились %d настроек</item>
+    </plurals>
+    <plurals name="sync_keep_only_here_detail">
+        <item quantity="one">Здесь это перестанет синхронизироваться</item>
+        <item quantity="few">Здесь это перестанет синхронизироваться</item>
+        <item quantity="many">Здесь это перестанет синхронизироваться</item>
+        <item quantity="other">Здесь это перестанет синхронизироваться</item>
+    </plurals>
+    <plurals name="sync_keep_everywhere_detail">
+        <item quantity="one">Отправка на другие ваши устройства</item>
+        <item quantity="few">Отправка на другие ваши устройства</item>
+        <item quantity="many">Отправка на другие ваши устройства</item>
+        <item quantity="other">Отправка на другие ваши устройства</item>
+    </plurals>
+    <plurals name="name_and_more">
+        <item quantity="one">%1$s и ещё %2$d</item>
+        <item quantity="few">%1$s и ещё %2$d</item>
+        <item quantity="many">%1$s и ещё %2$d</item>
+        <item quantity="other">%1$s и ещё %2$d</item>
+    </plurals>
+    <plurals name="sync_held_aside">
+        <item quantity="one">%d изменение не удалось применить на этом устройстве. Оно отложено до обновления Katari, остальное синхронизируется как обычно.</item>
+        <item quantity="few">%d изменения не удалось применить на этом устройстве. Они отложены до обновления Katari, остальное синхронизируется как обычно.</item>
+        <item quantity="many">%d изменений не удалось применить на этом устройстве. Они отложены до обновления Katari, остальное синхронизируется как обычно.</item>
+        <item quantity="other">%d изменений не удалось применить на этом устройстве. Они отложены до обновления Katari, остальное синхронизируется как обычно.</item>
+    </plurals>
+    <plurals name="sync_held_ahead">
+        <item quantity="one">%d изменение датировано будущим по часам этого устройства. Оно применится, когда часы сойдутся: включите автоматическое время на всех устройствах.</item>
+        <item quantity="few">%d изменения датированы будущим по часам этого устройства. Они применятся, когда часы сойдутся: включите автоматическое время на всех устройствах.</item>
+        <item quantity="many">%d изменений датированы будущим по часам этого устройства. Они применятся, когда часы сойдутся: включите автоматическое время на всех устройствах.</item>
+        <item quantity="other">%d изменений датированы будущим по часам этого устройства. Они применятся, когда часы сойдутся: включите автоматическое время на всех устройствах.</item>
+    </plurals>
+    <plurals name="sync_status_held_ahead">
+        <item quantity="one">%d изменение ждёт: на одном из устройств неверное время</item>
+        <item quantity="few">%d изменения ждут: на одном из устройств неверное время</item>
+        <item quantity="many">%d изменений ждут: на одном из устройств неверное время</item>
+        <item quantity="other">%d изменений ждут: на одном из устройств неверное время</item>
+    </plurals>
+    <plurals name="sync_status_held_aside">
+        <item quantity="one">%d изменение ждёт обновления Katari</item>
+        <item quantity="few">%d изменения ждут обновления Katari</item>
+        <item quantity="many">%d изменений ждут обновления Katari</item>
+        <item quantity="other">%d изменений ждут обновления Katari</item>
+    </plurals>
+    <plurals name="sync_download_requested_later">
+        <item quantity="one">%1$s получит запрос, если синхронизируется в течение %2$d дня</item>
+        <item quantity="few">%1$s получит запрос, если синхронизируется в течение %2$d дней</item>
+        <item quantity="many">%1$s получит запрос, если синхронизируется в течение %2$d дней</item>
+        <item quantity="other">%1$s получит запрос, если синхронизируется в течение %2$d дней</item>
+    </plurals>
+    <plurals name="sync_download_device_away">
+        <item quantity="one">%1$s · запрос действует %2$d день</item>
+        <item quantity="few">%1$s · запрос действует %2$d дня</item>
+        <item quantity="many">%1$s · запрос действует %2$d дней</item>
+        <item quantity="other">%1$s · запрос действует %2$d дней</item>
+    </plurals>
+    <plurals name="sync_questions_waiting">
+        <item quantity="one">%d вопрос ждёт вашего ответа</item>
+        <item quantity="few">%d вопроса ждут вашего ответа</item>
+        <item quantity="many">%d вопросов ждут вашего ответа</item>
+        <item quantity="other">%d вопросов ждут вашего ответа</item>
+    </plurals>
+    <plurals name="sync_question_removal_title">
+        <item quantity="one">Убран %d тайтл</item>
+        <item quantity="few">Убраны %d тайтла</item>
+        <item quantity="many">Убрано %d тайтлов</item>
+        <item quantity="other">Убрано %d тайтлов</item>
+    </plurals>
+    <plurals name="sync_question_profile_removal_text">
+        <item quantity="one">Удалён на %2$s вместе с %1$d тайтлом. Здесь он останется, пока вы не ответите. Если оставить его, он вернётся на всех устройствах.</item>
+        <item quantity="few">Удалён на %2$s вместе с %1$d тайтлами. Здесь он останется, пока вы не ответите. Если оставить его, он вернётся на всех устройствах.</item>
+        <item quantity="many">Удалён на %2$s вместе с %1$d тайтлами. Здесь он останется, пока вы не ответите. Если оставить его, он вернётся на всех устройствах.</item>
+        <item quantity="other">Удалён на %2$s вместе с %1$d тайтлами. Здесь он останется, пока вы не ответите. Если оставить его, он вернётся на всех устройствах.</item>
+    </plurals>
+    <plurals name="sync_question_removal_done">
+        <item quantity="one">Убран %d тайтл</item>
+        <item quantity="few">Убраны %d тайтла</item>
+        <item quantity="many">Убрано %d тайтлов</item>
+        <item quantity="other">Убрано %d тайтлов</item>
+    </plurals>
+    <plurals name="sync_minutes">
+        <item quantity="one">%d минуту</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минут</item>
+    </plurals>
+    <plurals name="sync_first_sync_titles">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="one">Расширения из него (%d) больше не будут обновляться, но продолжат работать, если их оставить.</item>
+        <item quantity="few">Расширения из него (%d) больше не будут обновляться, но продолжат работать, если их оставить.</item>
+        <item quantity="many">Расширения из него (%d) больше не будут обновляться, но продолжат работать, если их оставить.</item>
+        <item quantity="other">Расширения из него (%d) больше не будут обновляться, но продолжат работать, если их оставить.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="one">Удалить и их</item>
+        <item quantity="few">Удалить и их</item>
+        <item quantity="many">Удалить и их</item>
+        <item quantity="other">Удалить и их</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">Не показан %d файл: ему нужна своя папка</item>
+        <item quantity="few">Не показаны %d файла: каждому нужна своя папка</item>
+        <item quantity="many">Не показаны %d файлов: каждому нужна своя папка</item>
+        <item quantity="other">Не показаны %d файлов: каждому нужна своя папка</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="one">%d источник выключен</item>
+        <item quantity="few">%d источника выключены</item>
+        <item quantity="many">%d источников выключены</item>
+        <item quantity="other">%d источников выключены</item>
+    </plurals>
+    <plurals name="missing_extensions_titles">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="missing_extensions_notice">
+        <item quantity="one">%d тайтлу в библиотеке нужно расширение, которое здесь не установлено</item>
+        <item quantity="few">%d тайтлам в библиотеке нужны расширения, которые здесь не установлены</item>
+        <item quantity="many">%d тайтлам в библиотеке нужны расширения, которые здесь не установлены</item>
+        <item quantity="other">%d тайтлам в библиотеке нужны расширения, которые здесь не установлены</item>
+    </plurals>
+    <plurals name="missing_extensions_notice_profiles">
+        <item quantity="one">%d тайтлу в профилях нужно расширение, которое здесь не установлено</item>
+        <item quantity="few">%d тайтлам в профилях нужны расширения, которые здесь не установлены</item>
+        <item quantity="many">%d тайтлам в профилях нужны расширения, которые здесь не установлены</item>
+        <item quantity="other">%d тайтлам в профилях нужны расширения, которые здесь не установлены</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="one">%d тайтлу в библиотеке нужно недоверенное расширение</item>
+        <item quantity="few">%d тайтлам в библиотеке нужны недоверенные расширения</item>
+        <item quantity="many">%d тайтлам в библиотеке нужны недоверенные расширения</item>
+        <item quantity="other">%d тайтлам в библиотеке нужны недоверенные расширения</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="one">%d тайтлу в профилях нужно недоверенное расширение</item>
+        <item quantity="few">%d тайтлам в профилях нужны недоверенные расширения</item>
+        <item quantity="many">%d тайтлам в профилях нужны недоверенные расширения</item>
+        <item quantity="other">%d тайтлам в профилях нужны недоверенные расширения</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing">
+        <item quantity="one">%d тайтлу нужны расширения. Их можно установить здесь.</item>
+        <item quantity="few">%d тайтлам нужны расширения. Их можно установить здесь.</item>
+        <item quantity="many">%d тайтлам нужны расширения. Их можно установить здесь.</item>
+        <item quantity="other">%d тайтлам нужны расширения. Их можно установить здесь.</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing_so_far">
+        <item quantity="one">Пока %d тайтлу нужны расширения. Их можно установить здесь.</item>
+        <item quantity="few">Пока %d тайтлам нужны расширения. Их можно установить здесь.</item>
+        <item quantity="many">Пока %d тайтлам нужны расширения. Их можно установить здесь.</item>
+        <item quantity="other">Пока %d тайтлам нужны расширения. Их можно установить здесь.</item>
+    </plurals>
+    <plurals name="restore_status_done_errors">
+        <item quantity="one">Библиотека восстановлена, %d ошибка</item>
+        <item quantity="few">Библиотека восстановлена, %d ошибки</item>
+        <item quantity="many">Библиотека восстановлена, %d ошибок</item>
+        <item quantity="other">Библиотека восстановлена, %d ошибок</item>
+    </plurals>
+    <plurals name="onboarding_finish_stores_unreadable">
+        <item quantity="one">Не удалось проверить, есть ли в репозиториях расширения для %d тайтла.</item>
+        <item quantity="few">Не удалось проверить, есть ли в репозиториях расширения для %d тайтлов.</item>
+        <item quantity="many">Не удалось проверить, есть ли в репозиториях расширения для %d тайтлов.</item>
+        <item quantity="other">Не удалось проверить, есть ли в репозиториях расширения для %d тайтлов.</item>
+    </plurals>
+    <plurals name="missing_extensions_install">
+        <item quantity="one">Установить (%d)</item>
+        <item quantity="few">Установить (%d)</item>
+        <item quantity="many">Установить (%d)</item>
+        <item quantity="other">Установить (%d)</item>
+    </plurals>
+    <plurals name="other_device_extensions_uninstall">
+        <item quantity="one">Удалить (%d)</item>
+        <item quantity="few">Удалить (%d)</item>
+        <item quantity="many">Удалить (%d)</item>
+        <item quantity="other">Удалить (%d)</item>
+    </plurals>
+    <plurals name="backup_conversion_entries_so_far">
+        <item quantity="one">пока %d тайтл</item>
+        <item quantity="few">пока %d тайтла</item>
+        <item quantity="many">пока %d тайтлов</item>
+        <item quantity="other">пока %d тайтлов</item>
+    </plurals>
+    <plurals name="backup_conversion_entry_summary">
+        <item quantity="one">Резервные копии %1$s и приложений на его основе</item>
+        <item quantity="few">Резервные копии %1$s и приложений на их основе</item>
+        <item quantity="many">Резервные копии %1$s и приложений на их основе</item>
+        <item quantity="other">Резервные копии %1$s и приложений на их основе</item>
+    </plurals>
+    <plurals name="backup_conversion_count_entries">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтлов</item>
+    </plurals>
+    <plurals name="backup_conversion_count_categories">
+        <item quantity="one">%d категория</item>
+        <item quantity="few">%d категории</item>
+        <item quantity="many">%d категорий</item>
+        <item quantity="other">%d категорий</item>
+    </plurals>
+    <plurals name="backup_conversion_count_settings">
+        <item quantity="one">%d настройка</item>
+        <item quantity="few">%d настройки</item>
+        <item quantity="many">%d настроек</item>
+        <item quantity="other">%d настроек</item>
+    </plurals>
+    <plurals name="backup_conversion_count_sources">
+        <item quantity="one">%d источник</item>
+        <item quantity="few">%d источника</item>
+        <item quantity="many">%d источников</item>
+        <item quantity="other">%d источников</item>
+    </plurals>
+    <plurals name="backup_conversion_count_stores">
+        <item quantity="one">%d репозиторий</item>
+        <item quantity="few">%d репозитория</item>
+        <item quantity="many">%d репозиториев</item>
+        <item quantity="other">%d репозиториев</item>
+    </plurals>
+    <plurals name="backup_conversion_count_extensions">
+        <item quantity="one">%d расширение</item>
+        <item quantity="few">%d расширения</item>
+        <item quantity="many">%d расширений</item>
+        <item quantity="other">%d расширений</item>
+    </plurals>
+    <plurals name="backup_conversion_count_items">
+        <item quantity="one">%d запись</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записей</item>
+        <item quantity="other">%d записей</item>
+    </plurals>
+    <plurals name="backup_conversion_count_parts">
+        <item quantity="one">%d часть</item>
+        <item quantity="few">%d части</item>
+        <item quantity="many">%d частей</item>
+        <item quantity="other">%d частей</item>
+    </plurals>
+    <plurals name="action_show_more">
+        <item quantity="one">Показать ещё %d</item>
+        <item quantity="few">Показать ещё %d</item>
+        <item quantity="many">Показать ещё %d</item>
+        <item quantity="other">Показать ещё %d</item>
+    </plurals>
+    <plurals name="backup_kept">
+        <item quantity="one">хранится %d</item>
+        <item quantity="few">хранятся %d</item>
+        <item quantity="many">хранятся %d</item>
+        <item quantity="other">хранятся %d</item>
+    </plurals>
+    <plurals name="backup_count">
+        <item quantity="one">%d копия</item>
+        <item quantity="few">%d копии</item>
+        <item quantity="many">%d копий</item>
+        <item quantity="other">%d копий</item>
+    </plurals>
+    <plurals name="backup_device_count">
+        <item quantity="one">%d устройство</item>
+        <item quantity="few">%d устройства</item>
+        <item quantity="many">%d устройств</item>
+        <item quantity="other">%d устройств</item>
+    </plurals>
+    <plurals name="backup_profile_count">
+        <item quantity="one">%d профиль</item>
+        <item quantity="few">%d профиля</item>
+        <item quantity="many">%d профилей</item>
+        <item quantity="other">%d профилей</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day_anonymous">
+        <item quantity="one">%d скачивание в день без аккаунта</item>
+        <item quantity="few">%d скачивания в день без аккаунта</item>
+        <item quantity="many">%d скачиваний в день без аккаунта</item>
+        <item quantity="other">%d скачиваний в день без аккаунта</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left_anonymous">
+        <item quantity="one">Сегодня без аккаунта осталось %1$d из %2$d</item>
+        <item quantity="few">Сегодня без аккаунта осталось %1$d из %2$d</item>
+        <item quantity="many">Сегодня без аккаунта осталось %1$d из %2$d</item>
+        <item quantity="other">Сегодня без аккаунта осталось %1$d из %2$d</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day">
+        <item quantity="one">%d скачивание в день</item>
+        <item quantity="few">%d скачивания в день</item>
+        <item quantity="many">%d скачиваний в день</item>
+        <item quantity="other">%d скачиваний в день</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left">
+        <item quantity="one">Сегодня осталось %1$d из %2$d</item>
+        <item quantity="few">Сегодня осталось %1$d из %2$d</item>
+        <item quantity="many">Сегодня осталось %1$d из %2$d</item>
+        <item quantity="other">Сегодня осталось %1$d из %2$d</item>
+    </plurals>
+    <plurals name="subtitle_search_download_count">
+        <item quantity="one">%s скачивание</item>
+        <item quantity="few">%s скачивания</item>
+        <item quantity="many">%s скачиваний</item>
+        <item quantity="other">%s скачиваний</item>
+    </plurals>
+    <plurals name="move_entries_moved">
+        <item quantity="one">%1$d тайтл перемещён в «%2$s»</item>
+        <item quantity="few">%1$d тайтла перемещены в «%2$s»</item>
+        <item quantity="many">%1$d тайтлов перемещены в «%2$s»</item>
+        <item quantity="other">%1$d тайтлов перемещены в «%2$s»</item>
+    </plurals>
+    <plurals name="move_entries_stayed">
+        <item quantity="one">остался %1$d</item>
+        <item quantity="few">осталось %1$d</item>
+        <item quantity="many">осталось %1$d</item>
+        <item quantity="other">осталось %1$d</item>
+    </plurals>
+    <plurals name="series_moved_to">
+        <item quantity="one">%1$d тайтл перемещён в %2$s</item>
+        <item quantity="few">%1$d тайтла перемещены в %2$s</item>
+        <item quantity="many">%1$d тайтлов перемещены в %2$s</item>
+        <item quantity="other">%1$d тайтлов перемещены в %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="one">%1$d тайтл не удалось переместить в %2$s</item>
+        <item quantity="few">%1$d тайтла не удалось переместить в %2$s</item>
+        <item quantity="many">%1$d тайтлов не удалось переместить в %2$s</item>
+        <item quantity="other">%1$d тайтлов не удалось переместить в %2$s</item>
+    </plurals>
+    <plurals name="series_joined_library">
+        <item quantity="one">%1$d объединился с тайтлом из библиотеки</item>
+        <item quantity="few">%1$d объединились с тайтлами из библиотеки</item>
+        <item quantity="many">%1$d объединились с тайтлами из библиотеки</item>
+        <item quantity="other">%1$d объединились с тайтлами из библиотеки</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="one">не удалось переместить: %1$d</item>
+        <item quantity="few">не удалось переместить: %1$d</item>
+        <item quantity="many">не удалось переместить: %1$d</item>
+        <item quantity="other">не удалось переместить: %1$d</item>
     </plurals>
 </resources>
