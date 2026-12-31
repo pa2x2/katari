@@ -4,7 +4,7 @@
 // platform's in a storyboard.
 ---
 
-<dialog class="viewer" aria-label="Screenshot">
+<dialog class="viewer" aria-label="Screenshot" data-text-failed="{caption}: this screenshot couldn't be loaded.">
   <figure>
     <img alt="" />
     <figcaption></figcaption>
@@ -29,7 +29,7 @@
   // until then instead of flashing the last shot.
   image.addEventListener("load", () => image.classList.remove("loading"));
   image.addEventListener("error", () => {
-    caption.textContent = `${shots[index]?.dataset.caption}: this screenshot couldn't be loaded.`;
+    caption.textContent = viewer.dataset.textFailed!.replace("{caption}", () => shots[index]?.dataset.caption ?? "");
   });
 
   const show = (at: number) => {

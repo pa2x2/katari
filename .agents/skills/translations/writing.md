@@ -39,6 +39,9 @@ Find out what its English doesn't tell you:
   wording without gender. The same goes for the person using the app.
 - **Counted text:** try 0, 1, 2, 5 and 21. The form called `one` isn't only for 1 in every language; the language's file says.
 - **A name of a tab, button or setting in a sentence:** exactly the translation of that tab, button or setting. Search for it.
+- **Page of the website:** its headings are what a reader would search for, and the names of links are the titles of the pages they
+  open. `<strong>`, `<a>` and `<span>` stand around the same thing as in English, wherever that is in your sentence. A page's
+  summary also stands under its title and in a list of all pages, so not every one can begin with the same word.
 - **Touch and mouse wordings:** tap and phone in one, click and computer in the other.
 
 ## When a part is done

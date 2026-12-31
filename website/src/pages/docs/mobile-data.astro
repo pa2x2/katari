@@ -8,79 +8,82 @@ import Task from "../../guide/Task.astro";
 <GuidePage manual="docs" slug="mobile-data">
   <Task id="waits" title="Choose what waits for Wi-Fi">
     <p>
-      <PlatformLabel platform="Linux" lead />Read Wi-Fi here as an unmetered network. The system decides which ones are metered, such as a
-      phone's hotspot, and the settings are named after that.
+      <PlatformLabel platform="Linux" lead />On this page, Wi-Fi means any unmetered network. Your system decides which networks are metered,
+      such as a phone's hotspot. In Katari's settings, you'll see the words metered and unmetered too.
     </p>
     <table class="terms">
       <thead>
-        <tr><th>What uses the network</th> <th>At first</th> <th>Where to change it</th></tr>
+        <tr><th>What uses the network</th> <th>By default</th> <th>Where to change it</th></tr>
       </thead>
       <tbody>
         <tr>
           <td>Downloads</td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it"><strong>Only on Wi-Fi</strong> in <Path>Settings › Downloads</Path></td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it"><strong>Only on Wi-Fi</strong> in <Path>Settings › Downloads</Path></td>
         </tr>
         <tr>
           <td>Scheduled library updates<PlatformLabel platform="Android" /></td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it"><strong>Automatic updates device restrictions</strong> in <Path>Settings › Library updates</Path></td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it"><strong>Automatic updates device restrictions</strong> in <Path>Settings › Library updates</Path></td>
         </tr>
         <tr>
-          <td>Chapters a server translates or enhances ahead</td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it"><strong>Only on Wi-Fi</strong> under each in <Path>Settings › Downloads</Path></td>
+          <td>Having a server translate or enhance chapters in advance</td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it"><strong>Only on Wi-Fi</strong> in <Path>Settings › Downloads</Path>, separately for translating and enhancing</td>
         </tr>
         <tr>
-          <td>Loading and translating comic pages far ahead of the one you read</td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it">A switch for each in <Path>Settings › Readers › Manga reader</Path></td>
+          <td>Loading and translating comic pages far ahead of the one you're reading</td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it">Separate switches for loading and translating in <Path>Settings › Readers › Manga reader</Path></td>
         </tr>
         <tr>
-          <td>Synced progress, library and settings</td>
-          <td data-label="At first">Any network</td>
-          <td data-label="Change it"><strong>Use mobile data for changes</strong> in <Path>Settings › Sync</Path></td>
+          <td>Syncing your progress, library and settings</td>
+          <td data-label="By default">Any network</td>
+          <td data-label="Where to change it"><strong>Use mobile data for changes</strong> in <Path>Settings › Sync</Path></td>
         </tr>
         <tr>
-          <td>Synced files, and a new device's first sync</td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it">The other mobile data switch in <Path>Settings › Sync</Path></td>
+          <td>Syncing files, and the first sync on a new device</td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it">The other switch for mobile data in <Path>Settings › Sync</Path></td>
         </tr>
         <tr>
-          <td>Sending your <a href="/docs/syncing-your-files/">Local source</a></td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it">Not possible</td>
+          <td>Uploading files from your <a href="/docs/syncing-your-files/">Local source</a></td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it">You can't change this</td>
         </tr>
         <tr>
-          <td>Models that Katari downloads</td>
-          <td data-label="At first">Wi-Fi only</td>
-          <td data-label="Change it"><a href="#once">For each download</a></td>
+          <td>Downloading models</td>
+          <td data-label="By default">Wi-Fi only</td>
+          <td data-label="Where to change it"><a href="#once">Separately for each download</a></td>
         </tr>
       </tbody>
     </table>
-    <p>What you open yourself, such as a page or a video, uses any network, mobile (cellular) data too. So does checking a title's synced progress as you open it.</p>
+    <p>
+      Anything you open yourself, such as a page or a video, loads on any network, including mobile (cellular) data. When you open a title,
+      Katari also checks its synced progress on any network.
+    </p>
   </Task>
 
   <Task id="once" title="Use mobile data just once">
     <table class="terms">
       <thead>
-        <tr><th>For</th> <th>Do this</th></tr>
+        <tr><th>To download</th> <th>Do this</th></tr>
       </thead>
       <tbody>
         <tr>
-          <td>Downloads that wait</td>
-          <td>Select <strong>Use mobile data</strong> in <Path>More › Queues</Path>, or <strong>Use this network</strong> on Linux.</td>
+          <td>Downloads that are waiting for Wi-Fi</td>
+          <td>Select <strong>Use mobile data</strong> in <Path>More › Queues</Path>. On Linux, it's called <strong>Use this network</strong>.</td>
         </tr>
         <tr>
-          <td>A model that waits</td>
+          <td>A model that is waiting for Wi-Fi</td>
           <td>
-            Select <strong>Cancel</strong> on its download and start it again. In the question that opens, tick
+            Select <strong>Cancel</strong> on its download, then start the download again. In the dialog that opens, tick
             <strong>Allow download on metered networks</strong>.
           </td>
         </tr>
         <tr>
           <td>A file on your sync server</td>
-          <td>Open it. Katari asks before it downloads without Wi-Fi.</td>
+          <td>Open the file. If you're not on Wi-Fi, you're asked to confirm the download.</td>
         </tr>
       </tbody>
     </table>

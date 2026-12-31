@@ -12,7 +12,7 @@ const { manual, current } = Astro.props;
 {/* Beside the page on wide screens; on a phone it folds into one button above the title, so it never pushes the page down.
     It starts open, so that without the script the contents stay reachable everywhere. */}
 <details class="contents" open>
-  <summary>{manual.name} contents <span>{current.title}</span></summary>
+  <summary><span>{manual.name} contents</span> <span class="current">{current.title}</span></summary>
   <nav aria-label={manual.name}>
     <p class="manual">
       {manual.name}
@@ -98,15 +98,15 @@ const { manual, current } = Astro.props;
     display: none;
   }
 
-  summary span {
+  summary .current {
     color: var(--text-muted);
   }
 
-  summary span::after {
+  summary .current::after {
     content: " ▾";
   }
 
-  .contents[open] summary span::after {
+  .contents[open] summary .current::after {
     content: " ▴";
   }
 

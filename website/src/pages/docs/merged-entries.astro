@@ -10,8 +10,8 @@ import Topic from "../../guide/Topic.astro";
 <GuidePage manual="docs" slug="merged-entries">
   <Task id="merge" title="Merge titles" shot={{ image: mergedEntry, alt: "Pepper&Carrot as one entry holding its English and Japanese editions", caption: "Two editions, one entry" }}>
     <ol>
-      <li>In the library, select the titles and choose <strong>Merge</strong>. Katari shows the merged entry they make.</li>
-      <li>Under <strong>Main title</strong>, pick the one that gives the cover and details.</li>
+      <li>In the library, select the titles and choose <strong>Merge</strong>. Katari shows what the merged entry will look like.</li>
+      <li>Under <strong>Main title</strong>, choose the title whose cover and details you want to use.</li>
       <li>Drag the titles into the order you want.</li>
       <li>Select <strong>Merge</strong>.</li>
     </ol>
@@ -19,138 +19,139 @@ import Topic from "../../guide/Topic.astro";
     <Fragment slot="topics">
       <Topic id="not-in-library" title="Merge a title that isn't in your library yet">
         <p>
-          On its page, or in the menu that opens when you press and hold it in Browse or a feed, choose <strong>Merge with…</strong> and pick the
-          library entry to join. The entries that look like the same work come first, under <strong>Likely matches</strong>.
+          Open the title's page, or press and hold the title in Browse or a feed. Choose <strong>Merge with…</strong>, then select the library
+          entry you want to merge it with. Entries that look like the same work are listed first, under <strong>Likely matches</strong>.
         </p>
         <p>
-          <strong>Merge with…</strong> also works in the library, with one title selected.
+          You can also use <strong>Merge with…</strong> in the library when a single title is selected.
         </p>
         <p>
-          If Katari shows <strong>Possible duplicates</strong> while you add a title, select <strong>Merge</strong> on one of them.
+          If you see <strong>Possible duplicates</strong> when you add a title, select <strong>Merge</strong> on one of them.
         </p>
       </Topic>
 
       <Topic id="what-can-merge" title="Katari says it can't merge these">
         <p>
-          Titles can merge when they are of one kind, such as all comics, and in the same profile. At most one of them can be a merged entry
-          already. Katari names the titles in the way.
+          You can merge titles only if they're of the same kind, such as all comics, and in the same profile. Only one of them can already be a
+          merged entry. The message lists the titles that are causing the problem.
         </p>
       </Topic>
 
       <Topic id="order" title="What the order changes">
         <p>
-          For <a href="#reading">parts of one story</a>, the chapter list shows the titles in this order. <strong>Read first</strong> marks where
-          reading starts: the top title, or the bottom one while the chapter list sorts newest first.
+          If you merged <a href="#reading">parts of one story</a>, the chapter list shows them in this order. The title you start reading with is
+          marked <strong>Read first</strong>. It's the one at the top, or the one at the bottom if the chapter list is sorted newest first.
         </p>
         <p>
-          For versions of one story, each chapter shows the copy from the version you read last. If that version doesn't have it, the first title
-          in the order that does is used.
+          If you merged versions of one story, you get each chapter from the version you read last. When that version doesn't have a chapter,
+          you get it from the first title in this order that does.
         </p>
         <p>
-          Instead of dragging, you can use <strong>Move up</strong> and <strong>Move down</strong> in a title's <strong>⋮</strong> menu, or
-          <kbd>Alt</kbd> with <kbd>↑</kbd> <kbd>↓</kbd>.
+          Instead of dragging, you can choose <strong>Move up</strong> or <strong>Move down</strong> in a title's <strong>⋮</strong> menu, or
+          press <kbd>Alt</kbd> with <kbd>↑</kbd> or <kbd>↓</kbd>.
         </p>
       </Topic>
     </Fragment>
   </Task>
 
   <Task id="reading" title="Read a merged entry">
-    <p>How the chapter list looks depends on what you merged:</p>
+    <p>The chapter list looks different depending on what you merged:</p>
     <table class="terms">
       <thead>
         <tr><th></th> <th>Versions of one story</th> <th>Parts, one after another</th></tr>
       </thead>
       <tbody>
         <tr><td>For example</td> <td data-label="Versions">Translations, or the same series on two sites</td> <td data-label="Parts">Seasons</td></tr>
-        <tr><td>Chapter list</td> <td data-label="Versions">Each chapter once</td> <td data-label="Parts">One title after another, each under its own header</td></tr>
-        <tr><td>Used for</td> <td data-label="Versions">Titles from different sources</td> <td data-label="Parts">Titles from one source</td></tr>
+        <tr><td>Chapter list</td> <td data-label="Versions">Each chapter is listed once</td> <td data-label="Parts">Titles follow one another, each under its own heading</td></tr>
+        <tr><td>Used by default for</td> <td data-label="Versions">Titles from different sources</td> <td data-label="Parts">Titles from the same source</td></tr>
       </tbody>
     </table>
     <p>
-      If Katari took one for the other, open the chapter list's settings and pick under <Path>Display › Titles in this merge</Path>. An entry
-      its source merged always holds parts.
+      If Katari chose the wrong one, open the chapter list's settings and change it under <Path>Display › Titles in this merge</Path>. You
+      can't change it for entries that a source merged. They always contain parts.
     </p>
 
     <Topic id="versions" title="Read another version of a chapter">
       <p>
-        Select the number at the end of the chapter's row to unfold the other versions' copies, then select one. Reading or marking a chapter in
-        one version marks it in all of them.
+        Select the number at the end of a chapter's row to see its other versions, then select the one you want. When you read or mark a
+        chapter in one version, it's marked in all of them.
       </p>
       <p>
-        Katari goes on in the version you read last. If it doesn't have a chapter yet, another version's copy stands in, and the row names it. A
-        note above <strong>Resume</strong> says so too. Reading that copy keeps you in your version.
+        Katari continues with the version you read last. If that version doesn't have the next chapter yet, you get it from another one. The
+        chapter's row and a note above <strong>Resume</strong> tell you which. Reading it doesn't switch you to that version for later chapters.
       </p>
       <p>
-        To compare the versions, select their count above the chapters, such as <strong>3 versions</strong>. It shows how far each one goes and
-        when it last got a chapter.
+        To compare the versions, select the number of versions above the chapters, such as <strong>3 versions</strong>. You'll see how far each
+        one goes and when it last got a new chapter.
       </p>
     </Topic>
 
-    <Topic id="parts" title="Fold a part away">
+    <Topic id="parts" title="Collapse one of the parts">
       <p>
-        Select a title's header to hide its chapters. Select it again to show them.
+        To hide a title's chapters, select its heading in the chapter list. To show them again, select the heading again.
       </p>
     </Topic>
 
     <Topic id="failed" title="One title fails to refresh">
       <p>
-        The others still refresh. Select the count of versions, or look at the part's own header, to see the error. The buttons beside it try
-        again or open the title's site.
+        The other titles still refresh. To see the error, select the number of versions above the chapters, or look at the heading of the part
+        that failed. Use the buttons next to the error to try again or open the title's site.
       </p>
     </Topic>
 
     <Topic id="elsewhere" title="Merged entries in the rest of Katari">
       <ul>
-        <li>Search in the library or History finds a merged entry by any of its titles.</li>
-        <li>History and Updates name the title a chapter comes from when its name differs from the entry's.</li>
-        <li>New chapters of all its titles arrive in one notification.</li>
-        <li>Statistics counts it as one title, with all its time.</li>
-        <li>Downloading the next chapters counts each chapter once, and takes the copy its row shows.</li>
+        <li>When you search the library or History, you can find a merged entry by the name of any of its titles.</li>
+        <li>In History and Updates, you see which title a chapter comes from if its name is different from the entry's.</li>
+        <li>You get one notification for the new chapters of all its titles.</li>
+        <li>In Statistics, a merged entry counts as one title, with the time you spent on all of its titles.</li>
+        <li>When you download the next chapters, each chapter counts once. You get the version shown in the chapter's row.</li>
       </ul>
       <p>
-        The cover shows how many titles are inside. To hide that, turn off <strong>Merged entries</strong> under <strong>Cover badges</strong> in
-        the library's display settings.
+        The cover shows how many titles are in the entry. To hide the number, turn off <strong>Merged entries</strong> under
+        <strong>Cover badges</strong> in the library's display settings.
       </p>
     </Topic>
   </Task>
 
-  <Task id="manage" title="Change a merge" shot={{ image: manageMerge, alt: "A merged entry's two editions in order, the first marked Main", caption: "Manage merge" }}>
+  <Task id="manage" title="Change a merged entry" shot={{ image: manageMerge, alt: "A merged entry's two editions in order, the first marked Main", caption: "Manage merge" }}>
     <ol>
       <li>Open the merged entry and choose <Path>⋮ › Manage merge</Path>.</li>
       <li>Change the order or the <strong>Main title</strong>, or take titles out.</li>
-      <li>Read the line above the buttons. It says what saving does.</li>
+      <li>Read the line above the buttons to see what will happen when you save.</li>
       <li>Select <strong>Save</strong>.</li>
     </ol>
-    <p>To add a title, choose <strong>Merge with…</strong> on its own page and pick the merged entry.</p>
+    <p>To add another title, open that title's page, choose <strong>Merge with…</strong> and select the merged entry.</p>
 
     <Fragment slot="topics">
       <Topic id="take-out" title="Take one title out">
         <p>
-          Select <strong>×</strong> at the end of its row. The title stays in your library on its own. The same button takes it back until you
-          save.
+          Select <strong>×</strong> at the end of the title's row. The title stays in your library as a separate entry. If you change your mind
+          before you save, select the same button again.
         </p>
         <p>
-          To remove it from the library too, check <strong>Also remove from library</strong> under it. That deletes its downloads.
+          To remove the title from your library too, tick <strong>Also remove from library</strong> below it. This also deletes its downloads.
         </p>
       </Topic>
 
-      <Topic id="main-title" title="Pick another main title">
+      <Topic id="main-title" title="Choose another main title">
         <p>
-          The merged entry takes the new main title's name, cover and details. All its titles open with that title's reader and player settings.
+          The merged entry takes the name, cover and details of the new main title. All of its titles then open with the main title's reader and
+          player settings.
         </p>
         <p>
-          It keeps a display name you gave it, its notes, the chapter sort and filters, and the update setting.
+          Some things don't change: a display name you gave the entry, its notes, its chapter sorting and filters, and its update setting.
         </p>
       </Topic>
 
-      <Topic id="rename" title="Give it a name of its own">
+      <Topic id="rename" title="Rename a merged entry">
         <p>On the merged entry's page, choose <Path>⋮ › Set display name</Path>.</p>
       </Topic>
 
-      <Topic id="open-one" title="Open one of its titles alone">
+      <Topic id="open-one" title="Open one of its titles separately">
         <p>
-          On the merged entry's page, select the number after the source's name, such as <strong>+2</strong>, then the title. In
-          <strong>Manage merge</strong>, choose <Path>⋮ › Open on its own</Path> beside it. To go back, select
+          On the merged entry's page, select the number after the source's name, such as <strong>+2</strong>, then select the title. In
+          <strong>Manage merge</strong>, you can choose <Path>⋮ › Open on its own</Path> next to a title instead. To go back, select
           <strong>In</strong> followed by the merged entry's name.
         </p>
       </Topic>
@@ -159,36 +160,36 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="unmerge" title="Undo a merge">
     <p>
-      To unmerge an entry, open it, choose <Path>⋮ › Manage merge</Path>, and select <strong>Unmerge</strong>. It splits into its titles at once, each
-      with the name and notes it had before.
+      To unmerge an entry, open it, choose <Path>⋮ › Manage merge</Path> and select <strong>Unmerge</strong>. It's split into separate titles
+      right away, and each one gets back the name and notes it had before.
     </p>
     <p>
-      If you didn't mean to, select <strong>Undo</strong> on the message that follows. The order and main title come back too.
+      If you did this by mistake, select <strong>Undo</strong> in the message that appears. This also restores the order and the main title.
     </p>
-    <p>Removing a merged entry from the library instead removes all of its titles together.</p>
+    <p>If you remove a merged entry from your library instead of unmerging it, all of its titles are removed.</p>
   </Task>
 
   <Task id="from-source" title="Seasons a source already merged">
     <p>
-      Some sources list a show's seasons as one title. It opens as a merged entry, and adding it to the library adds every season. Seasons the
-      source adds later join it at the next update.
+      Some sources list all seasons of a show as one title. Katari opens it as a merged entry, and if you add it to your library, you get every
+      season. When the source adds another season, it appears in the entry after the next update.
     </p>
     <p>
-      You can merge titles of your own into it and take them out again. Its seasons are locked: they leave the library only together, when you
-      remove the merged entry.
+      You can merge your own titles into this entry and take them out again. The source's seasons are locked, so you can't remove them one by
+      one. To remove them from your library, remove the whole merged entry.
     </p>
 
     <Topic id="unlisted" title="A season says No longer listed">
       <p>
-        The source stopped listing it, and Katari keeps it. Remove it with its <strong>×</strong> button if you don't want it. If the source lists
-        it again, it locks again.
+        This means that the source has stopped listing the season. Katari keeps it, but you can now remove it with its <strong>×</strong>
+        button. If the source lists the season again, it becomes locked again.
       </p>
     </Topic>
 
     <Topic id="move-here" title="A season is in another of your merged entries">
       <p>
-        It stays there, and <strong>Manage merge</strong> names that entry. To bring it over, choose <strong>Move here</strong> from its
-        <strong>⋮</strong> menu, then <strong>Save</strong>.
+        The season stays in the other entry, and <strong>Manage merge</strong> shows which one that is. To move the season to this entry, choose
+        <strong>Move here</strong> in its <strong>⋮</strong> menu, then select <strong>Save</strong>.
       </p>
     </Topic>
   </Task>

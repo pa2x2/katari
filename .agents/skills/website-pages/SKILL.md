@@ -92,8 +92,10 @@ Before writing markup, look for a component in the folder that owns the page: `g
 - Condition, place, action: "To read offline, open the title and select **Download**."
 - Lead with the wish, not the setting's name: "To save battery, turn on X", not "X is a setting that…".
 - One idea to a sentence. When a sentence needs a second comma or an "unless", try two.
+- Write it as you would say it to a friend who asked. A sentence names what it is about ("The bar has room for five tabs", not "Five tabs fit") and uses the ordinary word. People do things and see things; Katari doesn't "ask first" or "come empty".
+- Then read the page without its source beside you. Whatever you stop at, rewrite as a passage, not word by word.
 - Use one name for a thing everywhere, and the app's own when it has one. Explain a term where it first appears, or don't use it.
-- Say what a setting is until changed only where it affects what the reader does, and as "at first".
+- Say what a setting is by default only where it affects what the reader does, and call it "by default".
 - Name what to press or look for, and no more. Text where every sentence carries bold names is a sign it should be steps or options.
 - An icon without a label is named by what it is for or looks like: "the download button", "**⋮**".
 - Link text says where the link goes. A section never depends on "above", "below" or an earlier page.
@@ -120,6 +122,15 @@ An example of the form, for a made-up feature:
 > *Topic:* The timer is missing while casting. Casting plays on the other device, so stop it there.
 
 The reader's words are in the heading, the steps hold only the common case, the exception has a heading someone would search for, and the default is gone because the step makes the reader pick.
+
+**The other languages.** The home and download pages, Pon's page and Docs are also in the app's languages. Write the English and
+leave the translations alone: a changed sentence shows in English there until a release, when the `translations` skill
+completes them. So change an English sentence only when that makes it better, and:
+
+- Write every sentence out in the page, with its links and bold names inside. One put together from pieces can't be translated.
+- Mark what stays English on every page, such as a message only the server has, with `lang="en"`, and what is no language at all,
+  such as a version, with `translate="no"`.
+- Leave room: labels and headings are up to half longer in other languages.
 
 ## 5. Keep the look
 

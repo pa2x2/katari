@@ -23,7 +23,7 @@ const { id, title, shot, platform } = Astro.props;
 <section class:list={["task", { "with-shot": shot }]}>
   {/* The id sits on the heading because Pagefind offers headings with ids as sections of a page in its results. */}
   <h2 id={id}>
-    {title}{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-label={`Link to "${title}"`} data-pagefind-ignore>#</a>
+    <span id={`${id}-heading`}>{title}</span>{platform && <PlatformLabel platform={platform} />}{"\u00a0"}<a class="anchor" href={`#${id}`} aria-labelledby={`${id}-heading`} data-pagefind-ignore>#</a>
   </h2>
   <div class="body">
     <div class="text"><slot /></div>

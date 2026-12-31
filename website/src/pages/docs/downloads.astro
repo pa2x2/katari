@@ -8,112 +8,121 @@ import Topic from "../../guide/Topic.astro";
 
 <GuidePage manual="docs" slug="downloads">
   <Task id="download" title="Download chapters or a whole series">
-    <p>To download one chapter, open its title and select the download button at the end of the chapter's row. For more at once:</p>
+    <p>
+      To download one chapter, open the title and select the download button at the end of the chapter's row. To download more at once:
+    </p>
     <table class="terms">
       <thead>
         <tr><th>To download</th> <th>Do this</th></tr>
       </thead>
       <tbody>
         <tr>
-          <td>The next few</td>
-          <td>Select <strong>Download</strong> at the top of the title's page, then an amount, such as <strong>Next 5 chapters</strong>.</td>
+          <td>The next few chapters</td>
+          <td>Select <strong>Download</strong> at the top of the title's page, then choose how many, such as <strong>Next 5 chapters</strong>.</td>
         </tr>
         <tr>
-          <td>All you haven't read</td>
-          <td>Select <strong>Download</strong> at the top, then <strong>Unread</strong>. For video it is <strong>Unwatched</strong>.</td>
+          <td>Everything you haven't read</td>
+          <td>
+            Select <strong>Download</strong> at the top of the title's page, then <strong>Unread</strong>. For video, it's called
+            <strong>Unwatched</strong>.
+          </td>
         </tr>
         <tr>
           <td>The whole series</td>
-          <td>Press and hold a chapter, or click it with <kbd>Ctrl</kbd> on Linux. Then use <strong>Select all</strong> and <strong>Download</strong>.</td>
+          <td>
+            Press and hold a chapter. On Linux, hold <kbd>Ctrl</kbd> and click it. Then choose <strong>Select all</strong> and
+            <strong>Download</strong>.
+          </td>
         </tr>
         <tr>
           <td>Several titles</td>
-          <td>Select them in the library, then <strong>Download</strong> and an amount.</td>
+          <td>Select them in the library, select <strong>Download</strong>, then choose how many chapters you want.</td>
         </tr>
       </tbody>
     </table>
     <p>
-      Chapters that a filter hides from the list aren't downloaded. Downloads wait for Wi-Fi at first, and you can
+      If a filter hides some chapters from the list, those chapters aren't downloaded. By default, downloads wait for Wi-Fi, but you can
       <a href="/docs/mobile-data/">let them use mobile data</a>.
     </p>
 
     <Topic id="video" title="Choose the quality and dub of episodes">
       <p>
-        On a title's page, Katari asks for the quality, dub and subtitles before it downloads episodes.
-        <a href="/docs/video/#offline">Watch offline</a> explains the choices and which videos can't be downloaded.
+        When you download episodes from a title's page, you're asked to choose the quality, dub and subtitles. Find out
+        <a href="/docs/video/#offline">what each choice means</a> and which videos can't be downloaded.
       </p>
     </Topic>
 
     <Topic id="elsewhere" title="Download on another of your devices">
       <p>
-        While you sync, one device can ask another to download chapters. See
-        <a href="/docs/sync/#download-elsewhere">Download on another device</a>.
+        If you use sync, you can choose <a href="/docs/sync/#download-elsewhere">which of your devices downloads a chapter</a>, even if it isn't
+        the one you're using.
       </p>
     </Topic>
   </Task>
 
   <Task id="new-chapters" title="Download new chapters automatically">
     <p>
-      Turn on <strong>Download new items</strong> under <Path>Settings › Downloads › Auto-download</Path>. Katari then downloads what each
-      <a href="/docs/library-updates/">library update</a> finds. To have updates run by themselves,
+      Turn on <strong>Download new items</strong> under <Path>Settings › Downloads › Auto-download</Path>. Katari then downloads the new
+      chapters it finds during each <a href="/docs/library-updates/">library update</a>. For updates to run automatically too,
       <a href="/docs/library-updates/#schedule">set a schedule</a>.
     </p>
 
     <Topic id="one-series" title="Only for some series">
       <ol>
-        <li>On the title's page, select the updates button, which shows when the next release is expected.</li>
+        <li>On the title's page, select the updates button. It's the one that shows when the next release is expected.</li>
         <li>Under <strong>When it gets new chapters</strong>, set <strong>Download new chapters</strong> to <strong>Always</strong> or <strong>Never</strong>.</li>
       </ol>
       <p>
-        <strong>Always</strong> works even while <strong>Download new items</strong> is off. You can do this for
-        <a href="/docs/library-updates/#one-title">several titles at once</a> too.
+        <strong>Always</strong> works even if <strong>Download new items</strong> is off. You can also change this for
+        <a href="/docs/library-updates/#one-title">several titles at once</a>.
       </p>
     </Topic>
 
     <Topic id="categories" title="Only for some categories">
       <p>
-        Select <strong>Categories</strong> below <strong>Download new items</strong>, and include or exclude each one. A title in an excluded
-        category isn't downloaded, even if it is in an included one too.
+        Select <strong>Categories</strong> below <strong>Download new items</strong>, then include or exclude each category. If a title is in
+        both an included and an excluded category, its new chapters aren't downloaded.
       </p>
     </Topic>
 
     <Topic id="duplicates" title="Skip chapters you've read in another version">
       <p>
-        Turn on <strong>Skip downloading duplicate read items</strong>. A new chapter then stays out when you've already read one with the same
-        number.
+        Turn on <strong>Skip downloading duplicate read items</strong>. A new chapter then isn't downloaded if you've already read one with the
+        same number.
       </p>
     </Topic>
 
     <Topic id="ahead" title="Download the next chapters while you read">
       <p>
-        Set <strong>Auto download while viewing</strong>, under <Path>Settings › Downloads › Download ahead</Path>, to the next 2 to 10
-        unread chapters. It works only when the chapter you're reading and the one after it are already downloaded.
+        Under <Path>Settings › Downloads › Download ahead</Path>, set <strong>Auto download while viewing</strong> to the next 2 to 10 unread
+        chapters. This works only if both the chapter you're reading and the one after it are already downloaded.
       </p>
     </Topic>
   </Task>
 
   <Task id="work-on-new" title="Translate or enhance new chapters automatically">
     <p>
-      The chapters Katari downloads can open translated, or with sharper pages. It needs a
+      Katari can translate the new chapters it downloads, or make their pages sharper, before you open them. For this, you need a
       <a href="/docs/translation/#engine">translation engine</a>, or <a href="/docs/image-enhancement/#series">upscaling</a> turned on for the
       series.
     </p>
     <ol>
       <li>Open <Path>Settings › Downloads</Path>.</li>
       <li>Turn on <strong>Translate new items</strong> or <strong>Enhance new items</strong>.</li>
-      <li>Turn on <strong>Download new items</strong> too, since only downloaded chapters are covered.</li>
+      <li>Turn on <strong>Download new items</strong> as well, because this works only for downloaded chapters.</li>
     </ol>
     <p>
-      Below each switch you can also have the next 2 to 10 unread chapters done while you read, or have the work wait for the charger. The
-      work shows in <Path>More › Queues</Path>.
+      With the settings below each switch, you can have the next 2 to 10 unread chapters translated or enhanced while you read, and limit
+      all of this work to when your device is charging. To see the progress, open <Path>More › Queues</Path>.
     </p>
 
     <Topic id="work-one-series" title="Choose for one series">
       <p>
-        Next to <strong>Download new chapters</strong>, the title's updates button has a choice for each kind of work. <strong>Always</strong>
-        also turns on downloading for the series, and covers chapters you download yourself.
+        On the title's page, select the updates button. Next to <strong>Download new chapters</strong>, there are separate settings for
+        translating and enhancing. If you choose <strong>Always</strong> for one of them, new chapters of the series are downloaded too. It also
+        applies to chapters you download yourself.
       </p>
-      <p>A choice you can't change says why, such as upscaling being off for the series.</p>
+      <p>If you can't change a setting, Katari shows the reason. For example, upscaling may be off for the series.</p>
     </Topic>
   </Task>
 
@@ -126,28 +135,31 @@ import Topic from "../../guide/Topic.astro";
         <tr><th>To</th> <th>Do this</th></tr>
       </thead>
       <tbody>
-        <tr><td>Stop everything for now</td> <td>Select <strong>Pause</strong>, and <strong>Resume</strong> to go on.</td></tr>
-        <tr><td>Get a chapter sooner</td> <td>Drag it up within its source, or choose <Path>⋮ › Move to top</Path>.</td></tr>
-        <tr><td>Get it next</td> <td>On the title's page, select its download button, then <strong>Start downloading now</strong>.</td></tr>
-        <tr><td>Cancel one</td> <td>Choose <Path>⋮ › Cancel</Path> beside it.</td></tr>
-        <tr><td>Cancel all</td> <td>Choose <Path>⋮ › Cancel all</Path> at the top.</td></tr>
-        <tr><td>Try failed ones again</td> <td>Choose <Path>⋮ › Retry failed</Path> at the top, or select <strong>Retry all</strong>.</td></tr>
+        <tr><td>Pause all downloads</td> <td>Select <strong>Pause</strong>. To continue, select <strong>Resume</strong>.</td></tr>
+        <tr><td>Get a chapter sooner</td> <td>Drag it up among the chapters from the same source, or choose <Path>⋮ › Move to top</Path>.</td></tr>
+        <tr><td>Get a chapter next</td> <td>On the title's page, select the chapter's download button, then <strong>Start downloading now</strong>.</td></tr>
+        <tr><td>Cancel one download</td> <td>Choose <Path>⋮ › Cancel</Path> next to it.</td></tr>
+        <tr><td>Cancel all downloads</td> <td>Choose <Path>⋮ › Cancel all</Path> at the top.</td></tr>
+        <tr><td>Try failed downloads again</td> <td>Choose <Path>⋮ › Retry failed</Path> at the top, or select <strong>Retry all</strong>.</td></tr>
       </tbody>
     </table>
     <p>
-      For a download that doesn't start, see <a href="/docs/troubleshooting/#downloads">A download waits or fails</a>.
+      If a download doesn't start, <a href="/docs/troubleshooting/#downloads">find out what it's waiting for</a>.
     </p>
 
     <Topic id="closed" title="Downloads after you close Katari">
       <PlatformAnswers>
-        <p slot="android">Downloads go on in the background.</p>
-        <p slot="linux">Downloads run while Katari is open. If you quit during one, Katari asks first, and goes on the next time it starts.</p>
+        <p slot="android">Downloads continue in the background.</p>
+        <p slot="linux">
+          Downloads run only while Katari is open. If you quit before they're finished, you're asked to confirm. They continue the next time you
+          start Katari.
+        </p>
       </PlatformAnswers>
     </Topic>
 
     <Topic id="warning" title="Katari warns about many downloads">
       <p>
-        The downloads still run. A site can slow down or block people who take a lot at once, so
+        Your downloads still run, but a site may slow down or block people who download a lot at once. To avoid this,
         <a href="/docs/library-updates/#large-updates">download a few chapters at a time</a>.
       </p>
     </Topic>
@@ -155,20 +167,22 @@ import Topic from "../../guide/Topic.astro";
 
   <Task id="files" title="Find the downloaded files">
     <p>
-      They are under <code>downloads/</code> in your <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>, in a folder for
-      each source, such as <code>Pepper&amp;Carrot (EN)</code>, with a folder for each title in it. Folders for video end in
-      <code>[anime]</code> and those for books in <code>[book]</code>.
+      Your downloads are in the <code>downloads/</code> folder inside your
+      <a href="/docs/backups-and-storage/#storage-folder">storage folder</a>. Each source has its own folder there, such as
+      <code>Pepper&amp;Carrot (EN)</code>, with a folder inside it for each title. The names of source folders end in <code>[anime]</code> for
+      video and <code>[book]</code> for books.
     </p>
     <p>
-      Each comic chapter is one CBZ file, which other comic readers open too. For plain folders of pictures, turn off <strong>Save items as CBZ
-      archive</strong> under <Path>Settings › Downloads › Download behavior</Path>. It changes later downloads only.
+      Each comic chapter is a single CBZ file, which you can also open in other comic readers. If you'd rather have ordinary folders of
+      pictures, turn off <strong>Save items as CBZ archive</strong> under <Path>Settings › Downloads › Download behavior</Path>. This changes
+      only the chapters you download from then on.
     </p>
   </Task>
 
-  <Task id="delete" title="Delete downloads to free space">
+  <Task id="delete" title="Delete downloads to free up space">
     <p>
-      <Path>Settings › Data and storage</Path> shows how much space <strong>Downloads</strong> take. Deleting one leaves the chapter in the
-      list, with what you've read.
+      To see how much space your <strong>Downloads</strong> take up, open <Path>Settings › Data and storage</Path>. When you delete a downloaded
+      chapter, it stays in the chapter list, and Katari still remembers what you've read.
     </p>
     <table class="terms">
       <thead>
@@ -177,27 +191,27 @@ import Topic from "../../guide/Topic.astro";
       <tbody>
         <tr><td>One chapter</td> <td>Select its download button, then <strong>Delete download</strong>.</td></tr>
         <tr><td>Several chapters</td> <td>Select them on the title's page, then <strong>Delete downloads</strong>.</td></tr>
-        <tr><td>Everything of a title</td> <td>Select the title in the library and choose <Path>More › Delete downloads</Path>.</td></tr>
+        <tr><td>All downloads of a title</td> <td>Select the title in the library and choose <Path>More › Delete downloads</Path>.</td></tr>
       </tbody>
     </table>
     <p>
-      To see which titles have downloads, use the library's <strong>Downloaded</strong> filter. Your profiles share downloads, and Katari says
-      so before you delete one that another profile has too.
+      To see which titles have downloads, use the <strong>Downloaded</strong> filter in the library. Your profiles share their downloads. If
+      you're about to delete a download that another profile also has, Katari tells you first.
     </p>
 
     <Topic id="delete-read" title="Delete chapters after you read them">
       <p>
-        Under <Path>Settings › Downloads › Delete items</Path>, set <strong>After reading automatically delete</strong> to the chapter you just
-        finished, or to one up to four before it, so the latest stay.
+        Under <Path>Settings › Downloads › Delete items</Path>, set <strong>After reading automatically delete</strong> to the chapter you've
+        just finished. To keep the last few chapters you read, choose an earlier one instead, up to four chapters back.
       </p>
-      <p>Bookmarked comic chapters and any categories you exclude there are kept.</p>
+      <p>Bookmarked comic chapters are kept, and so are chapters in any categories you exclude there.</p>
     </Topic>
   </Task>
 
   <Task id="offline" title="Show only what you can read offline">
     <p>
-      Turn on <Path>More › Downloaded only</Path>. In a wide window it is in the menu at the foot of the sidebar. The library and chapter
-      lists then show only what you have downloaded, until you turn it off.
+      Turn on <Path>More › Downloaded only</Path>. In a wide window, it's in the menu at the bottom of the sidebar. Until you turn it off, the
+      library and chapter lists show only what you've downloaded.
     </p>
   </Task>
 </GuidePage>

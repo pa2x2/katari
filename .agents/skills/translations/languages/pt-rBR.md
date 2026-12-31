@@ -70,3 +70,10 @@ Brazil only: never European wording («ecrã», «ficheiro», «telemóvel», «
 | keyring, tray, crash logs, profile, incognito | chaveiro, bandeja do sistema, registros de falhas, perfil, modo anônimo |
 | discard changes | descartar alterações |
 | turn on, turn off; On, Off | ativar, desativar; Ativado, Desativado, agreeing |
+
+## On the website
+- Docs: «Ajuda». Developers: «Desenvolvedores».
+- Headings: infinitive for a task («Importar a biblioteca»), a statement for a problem.
+- «Selecione» for buttons on either platform, «mantenha pressionado», «marque» and «desmarque», «configuração inicial».
+- Katari and Pon take the article: «o Katari», «o Pon».
+- The person who runs the server: «quem administra o servidor». Never «você mesmo», which has a gender.

@@ -1,0 +1,112 @@
+---
+// One line above the header of an English page, for a visitor whose browser prefers a language the page also has. It
+// speaks that language, since they may not read this one. Closing it, or picking a language in the switch, ends it for
+// good. Nothing sends the visitor there by itself: whoever followed a link sees the page it leads to.
+import { addressIn, englishPath, offerIn, type SiteLanguage } from "./site-languages.ts";
+
+interface Props {
+  /** The other languages the page is in. */
+  languages: SiteLanguage[];
+}
+
+const path = englishPath(Astro.url.pathname);
+const offers = Astro.props.languages.map((language) => ({ ...language, ...offerIn(language), address: addressIn(language.tag, `/${path}`) }));
+---
+
+<aside class="language-offer" hidden data-pagefind-ignore>
+  {
+    offers.map(({ tag, text, open, close, address }) => (
+      <p lang={tag} data-offers={tag.split("-")[0]} hidden>
+        <span>
+          {text} <a href={address} hreflang={tag}>{open}</a>
+        </span>
+        <button type="button" aria-label={close}>✕</button>
+      </p>
+    ))
+  }
+</aside>
+{/* Runs before the page is drawn, so the line never pushes down a page someone has begun to read. */}
+<script is:inline>
+  {
+    const offer = document.currentScript.previousElementSibling;
+    let closed = null;
+    try {
+      closed = localStorage.getItem("katari-language-offer");
+    } catch {}
+    for (const wanted of closed ? [] : navigator.languages) {
+      const language = wanted.toLowerCase().split("-")[0];
+      if (language === "en") break;
+      const line = offer.querySelector(`[data-offers="${language}"]`);
+      if (!line) continue;
+      offer.hidden = line.hidden = false;
+      break;
+    }
+  }
+</script>
+
+<script>
+  import { closeOffer } from "./offer-choice.ts";
+
+  const offer = document.querySelector<HTMLElement>(".language-offer")!;
+  for (const line of offer.querySelectorAll("p")) {
+    line.querySelector("a")!.addEventListener("click", (event) => {
+      (event.currentTarget as HTMLAnchorElement).hash = location.hash;
+    });
+    line.querySelector("button")!.addEventListener("click", () => {
+      closeOffer();
+      offer.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .language-offer {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    font-family: var(--ui);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0.4rem var(--gutter);
+  }
+
+  p[hidden] {
+    display: none;
+  }
+
+  span {
+    flex: 1;
+    text-align: center;
+  }
+
+  a {
+    font-weight: 700;
+  }
+
+  button {
+    padding: 0.4rem;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--text-strong);
+  }
+
+  @media (max-width: 44rem) {
+    span {
+      text-align: left;
+    }
+  }
+</style>

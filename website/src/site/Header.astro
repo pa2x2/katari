@@ -1,5 +1,7 @@
 ---
 import { manual } from "../guide/contents.ts";
+import LanguageSwitch from "../languages/LanguageSwitch.astro";
+import type { SiteLanguage } from "../languages/site-languages.ts";
 import SiteSearch from "../search/SiteSearch.astro";
 import { leavesSite, REPOSITORY } from "./links.ts";
 import type { SiteSection } from "./site-section.ts";
@@ -7,9 +9,11 @@ import ThemeSwitch from "./theme/ThemeSwitch.astro";
 
 interface Props {
   section?: SiteSection;
+  /** The languages the page is in besides English; without any, there is nothing to switch. */
+  languages: SiteLanguage[];
 }
 
-const { section } = Astro.props;
+const { section, languages } = Astro.props;
 
 const links: { label: string; href: string; section?: SiteSection; external?: boolean }[] = [
   { label: "Features", href: "/#features", section: "home" },
@@ -45,11 +49,15 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
             </li>
           ))
         }
-        <li class="theme-in-menu"><ThemeSwitch labelled /></li>
+        {languages.length > 0 && <li class="in-menu"><LanguageSwitch languages={languages} labelled /></li>}
+        <li class="in-menu"><ThemeSwitch labelled /></li>
       </ul>
     </nav>
     <SiteSearch section={section === "home" ? "Home" : section && manual(section).name} />
-    <div class="theme-in-header"><ThemeSwitch /></div>
+    <div class="in-header">
+      {languages.length > 0 && <LanguageSwitch languages={languages} />}
+      <ThemeSwitch />
+    </div>
   </div>
 </header>
 
@@ -177,12 +185,25 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
       visibility 0.2s;
   }
 
-  /* A phone's header row has no room for the switch, so there it sits in the menu, named. */
-  .theme-in-menu {
+  .in-header {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  /* A phone's header row has no room for the switches, so there they sit in the menu, named. */
+  .in-menu {
     display: none;
   }
 
-  @media (max-width: 44rem) {
+  /* The same row has to hold the longer names of other languages. */
+  @media (max-width: 68rem) {
+    .inner,
+    ul {
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 50rem) {
     .menu {
       display: block;
     }
@@ -196,15 +217,11 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
       order: 2;
     }
 
-    .inner {
-      gap: 1rem;
-    }
-
-    .theme-in-header {
+    .in-header {
       display: none;
     }
 
-    .theme-in-menu {
+    .in-menu {
       display: block;
     }
 

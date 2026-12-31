@@ -29,7 +29,8 @@ The Android app, the desktop app and the sync server have versions of their own,
      what only nightlies had, then turn `## [Unreleased]` into the version's section as
      [the release-notes skill](.agents/skills/release-notes/SKILL.md#the-versions-section) shows. A version without a section
      in its changelog isn't released. Last, `./gradlew checkTranslationsComplete` lists the texts to translate or to compare with
-     their changed English; [the translations skill](.agents/skills/translations/SKILL.md#before-a-release) says how.
+     their changed English, and `npm run build && npm run translations -- --check` in `website/` does so for the site.
+     [The translations skill](.agents/skills/translations/SKILL.md#before-a-release) says how.
 3. **Push, and wait for the checks** of the newest commit on `upcoming`: *Actions › Checks* on GitHub. `main` has none of its
    own. Once a changelog has the new version, they fail until every text is translated.
 4. **Merge into `main`:**

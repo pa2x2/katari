@@ -63,5 +63,6 @@ describe what it does.
 ## Finish
 
 1. Check the changed pages as `website-pages` describes.
-2. Do not commit. Report the pages changed, the outcomes reviewed that needed no change, and any captures the
+2. Write only the English. The `translations` skill brings the other languages up to date at the end of a release's preparation.
+3. Do not commit. Report the pages changed, the outcomes reviewed that needed no change, and any captures the
    showcase still needs.

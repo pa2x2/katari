@@ -1,8 +1,15 @@
 ---
 // Where something is in the app, such as Browse › Extensions, written with the app's own labels.
+
+interface Props {
+  /** For a place whose labels are the same in every language, such as the sync server's web page. */
+  lang?: "en";
+}
+
+const { lang } = Astro.props;
 ---
 
-<span class="path"><slot /></span>
+<span class="path" lang={lang}><slot /></span>
 
 <style>
   /* Set like the app's other labels; a box around it would add one more shape for the eye to step over. */

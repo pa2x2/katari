@@ -8,31 +8,39 @@ import Topic from "../../guide/Topic.astro";
 
 <GuidePage manual="docs" slug="install">
   <Task id="which-file" title="Which file should I download?">
-    <p>Every file is on the <a href="/download/">download page</a>.</p>
+    <p>All files are on the <a href="/download/">download page</a>.</p>
     <PlatformAnswers>
       <Fragment slot="android">
-        <p>Most people want <strong>Katari</strong>. It is an APK file for phones and tablets with Android 12 or newer.</p>
+        <p>Most people need <strong>Katari</strong>. It's an APK file for phones and tablets with Android 12 or newer.</p>
         <p>
-          <strong>Katari FOSS</strong> is the same app without Google services, and it sends <a href="#data-sent">no reports</a>.
+          <strong>Katari FOSS</strong> is the same app without Google services. It doesn't send <a href="#data-sent">any reports</a>.
         </p>
-        <p>The smaller files are each for one type of processor.</p>
+        <p>Each of the smaller files is for one type of processor.</p>
       </Fragment>
       <p slot="linux">
-        Get the AppImage. It needs a computer with a 64-bit Intel or AMD processor (x86_64), and nothing else installed.
+        Download the AppImage. It runs on computers with a 64-bit Intel or AMD processor (x86_64), and you don't need to install anything
+        else.
       </p>
     </PlatformAnswers>
   </Task>
 
   <Task id="start-appimage" title="How do I start the AppImage?" platform="Linux">
     <ol>
-      <li>Move the file to a folder of your own, such as <code>~/Applications</code>. Katari updates itself only in a folder you can write to.</li>
-      <li>In your file manager, open the file's properties and allow it to run as a program. In a terminal, use <code>chmod +x</code>.</li>
-      <li>Open it.</li>
+      <li>
+        Move the file to a folder of your own, such as <code>~/Applications</code>. Katari can update itself only if it's in a folder you can
+        write to.
+      </li>
+      <li>
+        Allow the file to run as a program. You can do this in the file's properties in your file manager, or with <code>chmod +x</code> in a
+        terminal.
+      </li>
+      <li>Open the file.</li>
     </ol>
 
     <Topic id="app-menu" title="Add Katari to the app menu">
       <p>
-        Katari doesn't add itself. An AppImage integration tool, such as Gear Lever, adds it to your app menu with its icon.
+        An AppImage doesn't appear in your app menu by itself. To add Katari with its icon, use an AppImage integration tool such as Gear
+        Lever.
       </p>
     </Topic>
   </Task>
@@ -41,81 +49,85 @@ import Topic from "../../guide/Topic.astro";
     <p>Yes. When a new version is out, Katari offers to download and install it.</p>
     <PlatformAnswers>
       <Fragment slot="android">
-        <p>Android asks once for permission to let Katari install apps.</p>
+        <p>The first time, Android asks you to allow Katari to install apps.</p>
         <p>
-          Katari can tell you about a new version while it's closed, through a message from Google. Katari FOSS checks only while it's open.
+          Katari can notify you about a new version even while it's closed, through a message from Google. Katari FOSS checks for new versions
+          only while it's open.
         </p>
       </Fragment>
       <p slot="linux">
-        Katari writes the new version over its own AppImage, under the same file name, and asks you to restart. The AppImage has to be in a
-        folder you can write to.
+        The new version replaces your AppImage and keeps its file name. You're then asked to restart Katari. This works only if the AppImage is
+        in a folder you can write to.
       </p>
     </PlatformAnswers>
-    <p>To stop the checks, turn off <strong>Check for updates automatically</strong> in <Path>Settings › About</Path>.</p>
+    <p>
+      If you don't want Katari to look for new versions, turn off <strong>Check for updates automatically</strong> in
+      <Path>Settings › About</Path>.
+    </p>
 
-    <Topic id="nightly" title="Get new features before they are released">
+    <Topic id="nightly" title="Try new features before they're released">
       <p>
-        Nightly versions show what the next version of Katari is getting while it is being made. One comes out on most nights, and things in
-        it may break or change again.
+        Nightly versions include the features being worked on for the next version of Katari. A new one comes out most nights. These
+        features may break or change again.
       </p>
       <ol>
         <li>In <Path>Settings › About</Path>, open <strong>Update channel</strong> and select <strong>Nightly</strong>.</li>
-        <li>Select <strong>Back up first</strong>, so that you have a way back, and create a backup.</li>
-        <li>When you are asked again, select <strong>Switch</strong>. Katari offers the newest nightly as an update.</li>
+        <li>Select <strong>Back up first</strong> and create a backup, in case you want to go back later.</li>
+        <li>When you're asked again, select <strong>Switch</strong>. Katari then offers the newest nightly as an update.</li>
       </ol>
-      <p>If you sync through a server of your own, it may need <a href="/docs/sync-server/#nightly">a nightly version</a> too.</p>
+      <p>If you sync through your own server, it may need <a href="/docs/sync-server/#nightly">a nightly version</a> too.</p>
     </Topic>
 
     <Topic id="leave-nightly" title="Go back to stable versions">
       <p>
-        Set <strong>Update channel</strong> to <strong>Stable</strong>. You keep your last nightly until a newer stable version is out,
-        because an older Katari can't open a library that a newer one has changed.
+        Set <strong>Update channel</strong> to <strong>Stable</strong>. You stay on your last nightly until a newer stable version is out,
+        because an older version of Katari can't open a library that a newer one has changed.
       </p>
       <p>
-        If you can't wait, start over with the stable version and <a href="/docs/backups-and-storage/#restore">restore the backup</a> you
-        made before the switch. On Android, uninstall the nightly first. On Linux, delete the <code>katari</code> folder in
-        <a href="#data-folders"><code>~/.local/share</code></a> first.
+        If you don't want to wait, you can start over with the stable version. First uninstall the nightly on Android, or delete the
+        <code>katari</code> folder in <a href="#data-folders"><code>~/.local/share</code></a> on Linux. Then install the stable version and
+        <a href="/docs/backups-and-storage/#restore">restore the backup</a> you made before switching.
       </p>
     </Topic>
   </Task>
 
   <Task id="data-sent" title="What does Katari send, and can I turn it off?">
     <p>
-      Katari sends reports to its developer: crash logs, and more if you allow it. You choose what they hold during setup, or later in
-      <Path>Settings › Security and privacy</Path>. Katari FOSS for Android sends none.
+      Katari sends reports to its developer. They contain crash logs, and more information if you allow it. You choose what to send during
+      setup, and you can change it later in <Path>Settings › Security and privacy</Path>. Katari FOSS for Android doesn't send any reports.
     </p>
     <p>
-      The <a href="/privacy/">privacy policy</a> says what each report contains, which are on at first, and everything else Katari connects
-      to.
+      The <a href="/privacy/">privacy policy</a> explains what each report contains, which reports are on by default, and what else Katari
+      connects to.
     </p>
   </Task>
 
   <Task id="content-source" title="Where does the content come from?">
     <p>
-      From extensions you choose. Katari comes with no content and has no affiliation with any provider.
-      <a href="/docs/first-steps/">First steps</a> shows how to add your first extension.
+      It comes from extensions that you choose and install. Katari itself doesn't include any content and isn't affiliated with any content
+      provider. To install your first extension, follow the <a href="/docs/first-steps/">first steps</a>.
     </p>
   </Task>
 
   <Task id="from-mihon" title="Can I bring my library over from another app?">
     <p>
-      Yes, with a backup made there. <a href="/docs/coming-from-another-app/">Coming from another app</a> lists the apps that work, and says
-      how to keep your downloads.
+      Yes, if you make a backup in that app. See <a href="/docs/coming-from-another-app/">which apps are supported</a> and how to keep your
+      downloads.
     </p>
   </Task>
 
   <Task id="mpv-addon" title="Do I need the mpv add-on?" platform="Android">
     <p>
-      Only for video formats and styled subtitles that the built-in player can't handle. It is an optional app that lets Katari play video in
-      mpv. See <a href="/docs/video/#mpv-addon">the mpv add-on</a>.
+      You need it only for video formats and styled subtitles that the built-in player can't handle. It's a separate, optional app that lets
+      Katari play video in mpv. Find out more about <a href="/docs/video/#mpv-addon">the mpv add-on</a>.
     </p>
   </Task>
 
   <Task id="data-folders" title="Where does Katari keep its data?" platform="Linux">
-    <p>In a <code>katari</code> folder in each of these:</p>
+    <p>Each of these folders has a <code>katari</code> folder in it:</p>
     <table class="terms">
       <thead>
-        <tr><th>Folder</th> <th>What is in it</th></tr>
+        <tr><th>Folder</th> <th>What Katari keeps there</th></tr>
       </thead>
       <tbody>
         <tr><td><code>~/.local/share</code></td> <td>The library, extensions and custom covers</td></tr>
@@ -125,12 +137,12 @@ import Topic from "../../guide/Topic.astro";
       </tbody>
     </table>
     <p>
-      If you set an XDG variable, such as <code>XDG_DATA_HOME</code>, Katari uses its folder instead. Downloads and backups are in the
-      <a href="/docs/backups-and-storage/#storage-folder">storage folder</a> you picked.
+      If you've set an XDG variable, such as <code>XDG_DATA_HOME</code>, Katari uses the folder it points to instead. Downloads and backups
+      are in the <a href="/docs/backups-and-storage/#storage-folder">storage folder</a> you chose.
     </p>
     <p>
-      <code>~/.posthog-kmp</code> holds the <a href="/privacy/#crash-logs-and-usage-data">reports</a> waiting to be sent, and their random
-      identifier.
+      <a href="/privacy/#crash-logs-and-usage-data">Reports</a> that haven't been sent yet are in <code>~/.posthog-kmp</code>, along with
+      their random identifier.
     </p>
   </Task>
 </GuidePage>

@@ -12,23 +12,26 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
 <GuidePage manual="docs" slug="troubleshooting">
   <Pon slot="beside-title" cut="bust" pose="error" />
   <Task id="verify" title="A source asks you to prove you're human">
-    <p>The site is behind a check such as Cloudflare's. Katari says <strong>Failed to bypass Cloudflare</strong>, or shows an error such as HTTP 403.</p>
+    <p>
+      This means the site is protected by a check, such as Cloudflare's. In Katari, you see <strong>Failed to bypass Cloudflare</strong> or an
+      error such as HTTP 403.
+    </p>
     <ol>
-      <li>Select <strong>WebView</strong> or <strong>Open in WebView</strong> on the error, the title or the source's error screen.</li>
+      <li>On the error, the title's page or the source's error screen, select <strong>WebView</strong> or <strong>Open in WebView</strong>.</li>
       <li>Complete the check on the page that opens, then go back.</li>
-      <li>Select <strong>Retry</strong>, or refresh the title by pulling it down or pressing <kbd>F5</kbd>.</li>
+      <li>Select <strong>Retry</strong>, or refresh the title by pulling down or pressing <kbd>F5</kbd>.</li>
     </ol>
 
     <Topic id="verify-again" title="The check keeps coming back">
       <p>Try these under <Path>Settings › Advanced</Path>, one at a time:</p>
       <ol>
-        <li>Select <strong>Clear cookies</strong>. It signs you out of every source you signed in to on its website.</li>
+        <li>Select <strong>Clear cookies</strong>. This signs you out of every source where you signed in on its website.</li>
         <li>Select <strong>Clear WebView data</strong>.</li>
-        <li>Change <strong>Default user agent string</strong> and restart Katari. Some sites block Katari's own.</li>
+        <li>Change <strong>Default user agent string</strong> and restart Katari. Some sites block the one Katari uses by default.</li>
       </ol>
       <p>
-        Also update the browser behind WebView. On Android that is the Android System WebView app. On Linux it comes with Katari, so update
-        Katari.
+        Also update the browser that WebView uses. On Android, that's the Android System WebView app. On Linux, the browser comes with
+        Katari, so update Katari itself.
       </p>
     </Topic>
   </Task>
@@ -41,80 +44,83 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <tbody>
         <tr>
           <td><strong>HTTP 429</strong></td>
-          <td>The site limits how often you ask. Wait a while, and check fewer titles at once.</td>
+          <td>The site is getting too many requests from you. Wait a while, and check fewer titles at once.</td>
         </tr>
         <tr>
           <td>Another <strong>HTTP</strong> code, or nothing loads</td>
           <td>
             Open the site in <strong>WebView</strong>. If it works there, update the extension under <Path>Browse › Extensions</Path>. If it
-            doesn't, the site itself has a problem.
+            doesn't, the problem is with the site itself.
           </td>
         </tr>
         <tr>
           <td><strong>Sign in to</strong> the source</td>
-          <td>Select <strong>Sign in</strong>, sign in on the page that opens, and go back.</td>
+          <td>Select <strong>Sign in</strong>, sign in on the page that opens, then go back.</td>
         </tr>
         <tr>
-          <td>Something of the source's own, with a <strong>Source settings</strong> button</td>
+          <td>A message from the source itself, with a <strong>Source settings</strong> button</td>
           <td>
-            Select <strong>Source settings</strong> and fill in what it asks for, such as a key from the site. Then select
+            Select <strong>Source settings</strong> and fill in what the source asks for, such as a key from the site. Then select
             <strong>Save and retry</strong>.
           </td>
         </tr>
         <tr>
           <td><strong>No Internet connection</strong> or <strong>Couldn't reach</strong> the site</td>
-          <td>Check the connection, or try <strong>DNS over HTTPS (DoH)</strong> under <Path>Settings › Advanced</Path>.</td>
+          <td>Check your connection, or try <strong>DNS over HTTPS (DoH)</strong> under <Path>Settings › Advanced</Path>.</td>
         </tr>
         <tr>
           <td><strong>Source not installed</strong>, <strong>Source not found</strong>, or it <strong>isn't trusted</strong></td>
           <td>
-            Open the title and select <strong>Install extension</strong> or <strong>Trust extension</strong>. If no store lists the
-            extension, select the source's name there to add a store or migrate the title.
+            Open the title and select <strong>Install extension</strong> or <strong>Trust extension</strong>. If none of
+            your stores has the extension, select the source's name on the title's page to add a store or migrate the title.
           </td>
         </tr>
         <tr>
           <td>
             <strong>The source stopped responding</strong> or <strong>couldn't be loaded</strong>
           </td>
-          <td>An LNReader plugin failed. Try again later. If it keeps failing, the plugin may need an update.</td>
+          <td>An LNReader plugin isn't working properly. Try again later. If the message keeps coming back, the plugin may need an update.</td>
         </tr>
         <tr>
           <td><strong>This source needs …, which Katari doesn't have on desktop yet</strong><PlatformLabel platform="Linux" /></td>
-          <td>The source needs a part of Android that the Linux app lacks. Use it on Android.</td>
+          <td>The source needs a part of Android that isn't available in the Linux app. Use the source on Android.</td>
         </tr>
       </tbody>
     </table>
 
-    <Topic id="clear-data" title="It still fails after you changed its settings or signed in">
+    <Topic id="clear-data" title="The error is still there after you changed the source's settings or signed in">
       <p>
-        Open the extension under <Path>Browse › Extensions</Path> and choose <Path>⋮ › Clear data</Path>. This deletes its settings, logins
-        and saved data in the profile you're using.
+        Open the extension under <Path>Browse › Extensions</Path> and select <Path>⋮ › Clear data</Path>. This deletes the extension's
+        settings, logins and saved data in the profile you're using.
       </p>
     </Topic>
   </Task>
 
   <Task id="extensions" title="An extension doesn't show up">
     <p>
-      Look under <strong>Not loaded</strong> in <Path>Browse › Extensions</Path>. Each extension there is labelled with why, and
-      <a href="/docs/extension-compatibility/">Extension compatibility</a> says what to do about each label.
+      Open <Path>Browse › Extensions</Path> and look for it under <strong>Not loaded</strong>. The label on the extension shows the reason. To
+      find out what to do about each label, see <a href="/docs/extension-compatibility/">Extension compatibility</a>.
     </p>
 
     <Topic id="same-source" title="Two extensions provide the same source">
       <p>
-        Katari uses only one of them. To switch, open the other extension's page and select <strong>Use this one</strong> under
-        <strong>Provided by other extensions</strong>.
+        Katari only uses the source from one of them. To switch to the other extension, open its page and select
+        <strong>Use this one</strong> under <strong>Provided by other extensions</strong>.
       </p>
     </Topic>
 
     <Topic id="no-updates" title="An extension says No updates">
-      <p>It still works, but no store you added lists it any more. Add its store again, or uninstall it.</p>
+      <p>The extension still works, but it's no longer in any of the stores you've added. Add its store again, or uninstall the extension.</p>
     </Topic>
   </Task>
 
   <Task id="video" title="A video won't play">
     <ul>
-      <li>If the source refuses, select <strong>Open in WebView</strong> on the error, pass the site's check, and select <strong>Retry</strong>.</li>
-      <li>If it still won't play, try another server or quality, or on Android the other player.</li>
+      <li>
+        If the error has an <strong>Open in WebView</strong> button, select it and complete the site's check. Then go back and select
+        <strong>Retry</strong>.
+      </li>
+      <li>If the video still won't play, try another server or quality. On Android, you can also try the other player.</li>
       <li>
         <PlatformLabel platform="Android" lead />If <a href="/docs/video/#mpv-addon">the mpv add-on</a> is missing or out of date, get it
         under <Path>Settings › Players › Anime player</Path>.
@@ -126,8 +132,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
     </Topic>
   </Task>
 
-  <Task id="downloads" title="A download waits or fails">
-    <p>Open <Path>More › Queues</Path> to see what downloads are waiting for.</p>
+  <Task id="downloads" title="A download is waiting or has failed">
+    <p>To see what your downloads are waiting for, open <Path>More › Queues</Path>.</p>
     <table class="terms">
       <thead>
         <tr><th>It says</th> <th>What to do</th></tr>
@@ -135,49 +141,51 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <tbody>
         <tr>
           <td><strong>Waiting for Wi-Fi</strong>, or for an unmetered network</td>
-          <td>Connect to one, or <a href="/docs/mobile-data/#once">use the network you are on</a>.</td>
+          <td>Connect to Wi-Fi or another unmetered network, or <a href="/docs/mobile-data/#once">download over the network you're on</a>.</td>
         </tr>
         <tr>
           <td><strong>Waiting for the storage folder</strong></td>
           <td>
-            Katari can't find <a href="/docs/backups-and-storage/#storage-folder">the folder</a> or save in it. Put the card or drive back,
-            or select <strong>Choose folder</strong>.
+            Katari can't find <a href="/docs/backups-and-storage/#storage-folder">the folder</a> or can't save to it. Reconnect the card or
+            drive, or select <strong>Choose folder</strong>.
           </td>
         </tr>
       </tbody>
     </table>
     <p>
-      If a chapter has a red icon, its download failed. Select the icon for the reason, with <strong>Retry</strong> and
+      A red icon on a chapter means that its download failed. Select the icon to see the reason and to choose <strong>Retry</strong> or
       <strong>Cancel</strong>.
     </p>
   </Task>
 
-  <Task id="space" title="Katari takes too much space">
+  <Task id="space" title="Katari takes up too much space">
     <p>
-      <a href="/docs/downloads/#delete">Delete downloads</a> first, because they take the most.
-      <a href="/docs/backups-and-storage/#space">What else you can clear</a> lists the rest.
+      <a href="/docs/downloads/#delete">Delete downloads</a> first, because they take up the most space. If that isn't enough, see
+      <a href="/docs/backups-and-storage/#space">what else you can delete</a>.
     </p>
   </Task>
 
   <Task id="background" title="Updates or backups don't run in the background">
     <PlatformAnswers>
       <p slot="android">
-        Android stops apps to save battery. Under <Path>Settings › General</Path>, select <strong>Disable battery optimization</strong>. Some
-        phones need more, so follow the steps for yours on <a href="https://dontkillmyapp.com" {...leavesSite()}>Don't kill my app!</a>
+        Android stops apps in the background to save battery. Under <Path>Settings › General</Path>, select <strong>Disable battery optimization</strong>. Some
+        phones have more settings like this. You'll find the steps for yours on
+        <a href="https://dontkillmyapp.com" {...leavesSite()}>Don't kill my app!</a>
       </p>
       <Fragment slot="linux">
         <p>
-          They run only while Katari runs. Under <Path>Settings › General</Path>, turn on <strong>Keep running in the tray</strong> and
+          Updates and backups only run while Katari is running. Under <Path>Settings › General</Path>, turn on <strong>Keep running in the tray</strong> and
           <strong>Start at login</strong>.
         </p>
-        <p>If your desktop has no tray, leave the window open. One that was missed runs when Katari next starts.</p>
+        <p>If your desktop has no tray, leave the window open. Updates and backups that were missed run the next time Katari starts.</p>
       </Fragment>
     </PlatformAnswers>
   </Task>
 
   <Task id="sync" title="Sync doesn't work">
     <p>
-      <a href="/docs/sync-problems/">Sync problems</a> covers an empty new device, devices that disagree, and each message on the Sync page.
+      If a new device is empty, your devices show different things, or there's a message on the Sync page, see
+      <a href="/docs/sync-problems/">Sync problems</a>.
     </p>
   </Task>
 
@@ -187,15 +195,15 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
         <strong>Waiting for a non-metered network</strong>: connect to Wi-Fi, or
         <a href="/docs/mobile-data/#once">use mobile data for this download</a>.
       </li>
-      <li><strong>Not enough storage</strong>: <a href="#space">free some space</a> and try again.</li>
+      <li><strong>Not enough storage</strong>: <a href="#space">free up some space</a> and try again.</li>
     </ul>
-    <p><a href="/docs/translation/#text-recognition">Translation</a> explains what the models are for.</p>
+    <p>To find out what the models are for, see <a href="/docs/translation/#text-recognition">Translation</a>.</p>
   </Task>
 
   <Task id="keyring" title="Katari can't keep you signed in" platform="Linux">
     <p>
-      Katari keeps sign-ins in the desktop's keyring. If it finds none, start one, such as GNOME Keyring or KWallet, and sign in again. If it
-      is locked, unlock it.
+      Katari saves your sign-ins in the desktop's keyring. If no keyring is running, start one, such as GNOME Keyring or KWallet, and sign in
+      again. If the keyring is locked, unlock it.
     </p>
   </Task>
 
@@ -204,7 +212,7 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <li><strong>GitHub didn't answer the update check as expected</strong>: try again later.</li>
       <li>
         <PlatformLabel platform="Android" lead /><strong>There isn't enough free storage to install the update</strong>:
-        <a href="#space">free some space</a> and try again.
+        <a href="#space">free up some space</a> and try again.
       </li>
       <li>
         <PlatformLabel platform="Linux" lead /><strong>Katari can't replace its AppImage at …</strong>: move the AppImage to a folder you
@@ -213,7 +221,10 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
     </ul>
 
     <Topic id="different-key" title="This update is signed with a different key" platform="Android">
-      <p>Someone else built the Katari you have, and Android won't replace it. Move to the official one:</p>
+      <p>
+        This means that someone else built the version of Katari you have, and Android won't replace it with the official one. To switch to the
+        official version:
+      </p>
       <ol>
         <li><a href="/docs/backups-and-storage/#backup">Back up</a> to a file or another place outside Katari.</li>
         <li>Uninstall Katari and install it from the <a href="/download/">download page</a>.</li>
@@ -221,19 +232,25 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       </ol>
     </Topic>
 
-    <Topic id="separate-apps" title="You installed another Katari and your library isn't there">
+    <Topic id="separate-apps" title="Your library is missing after you installed another version of Katari">
       <p>
-        Katari, Katari FOSS and Katari for Linux are separate apps with separate libraries. Move yours with a
-        <a href="/docs/backups-and-storage/#backup">backup</a>, or keep both the same with <a href="/docs/sync/">Sync</a>.
+        Katari, Katari FOSS and Katari for Linux are separate apps, and each has its own library. To move your library to the other app, use
+        a <a href="/docs/backups-and-storage/#backup">backup</a>. To keep the same library in both, use <a href="/docs/sync/">Sync</a>.
       </p>
     </Topic>
   </Task>
 
   <Task id="report" title="Report a problem">
     <ol>
-      <li>Under <Path>Settings › Advanced</Path>, select <strong>Share crash logs</strong>, or <strong>Save crash logs</strong> on Linux, and save the file.</li>
-      <li>In <Path>Settings › About</Path>, select <strong>Version</strong> to copy the version details.</li>
-      <li>Open an <a href={`${REPOSITORY}/issues`} {...leavesSite()}>issue on GitHub</a> with both, and the steps that lead to the problem.</li>
+      <li>
+        Under <Path>Settings › Advanced</Path>, select <strong>Share crash logs</strong> and save the file. On Linux, select
+        <strong>Save crash logs</strong>.
+      </li>
+      <li>To copy the version details, select <strong>Version</strong> in <Path>Settings › About</Path>.</li>
+      <li>
+        Open an <a href={`${REPOSITORY}/issues`} {...leavesSite()}>issue on GitHub</a>. Add the file and the version details, and describe the
+        steps that lead to the problem.
+      </li>
     </ol>
   </Task>
 </GuidePage>

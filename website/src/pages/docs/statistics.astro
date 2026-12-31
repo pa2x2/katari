@@ -14,14 +14,14 @@ import Topic from "../../guide/Topic.astro";
 <GuidePage manual="docs" slug="statistics">
   <Task id="open" title="See how much you read and watch" shot={{ image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days" }}>
     <p>
-      Open <Path>More › Statistics</Path> and pick a period at the top, from the last seven days to <strong>All</strong>. Each profile has
-      statistics of its own.
+      Open <Path>More › Statistics</Path> and choose a period at the top, from the last seven days to <strong>All</strong>. Each profile has
+      its own statistics.
     </p>
-    <p>Nothing you read or watch in incognito mode is recorded.</p>
+    <p>What you read or watch in incognito mode isn't recorded.</p>
 
     <Fragment slot="topics">
     <Topic id="cards" title="Choose what the page shows">
-      <p>Open <Path>⋮ › Customize</Path> to pick the cards and their order.</p>
+      <p>Open <Path>⋮ › Customize</Path> to choose which cards are shown and in what order.</p>
     </Topic>
     </Fragment>
   </Task>
@@ -29,33 +29,39 @@ import Topic from "../../guide/Topic.astro";
   <Task id="goal" title="Set a daily goal" shot={{ image: statisticsCustomize, alt: "Statistics cards to show or hide, above the daily goal and recap settings", caption: "Customize" }}>
     <ol>
       <li>Open <Path>Statistics › ⋮ › Customize</Path>.</li>
-      <li>Under <strong>Goal and recap</strong>, pick minutes for <strong>Daily goal</strong>. Today's time and your goal streak then show at the top.</li>
+      <li>
+        Under <strong>Goal and recap</strong>, choose how many minutes you want for <strong>Daily goal</strong>. Your time today and your goal
+        streak then appear at the top of the page.
+      </li>
     </ol>
 
     <Topic slot="topics" id="streaks" title="Which days count toward a streak">
       <ul>
-        <li>Days in a row count any day with a minute of reading or watching, or a finished chapter or episode.</li>
-        <li>The goal streak counts only days that meet your goal.</li>
+        <li>
+          For the number of days in a row, a day counts if you read or watched for at least a minute, or finished a chapter or episode.
+        </li>
+        <li>For the goal streak, a day counts only if you reached your goal.</li>
       </ul>
     </Topic>
   </Task>
 
   <Task id="recaps" title="Look back on a month or year" shot={{ image: recapShare, alt: "A year's recap as a picture to share", caption: "A shared recap" }}>
     <p>
-      Open <Path>Statistics › ⋮ › Recaps</Path> and pick a year or a finished month. It plays like a story, with your top titles, your
-      longest run and the hour you read most.
+      Open <Path>Statistics › ⋮ › Recaps</Path> and choose a year, or a month that has ended. The recap plays like a story and shows your
+      top titles, your longest run of days in a row, and the hour when you read the most.
     </p>
-    <p>On Android, <strong>Share</strong> in a recap turns it into a picture.</p>
+    <p>On Android, you can also turn a recap into a picture with <strong>Share</strong>.</p>
 
     <Fragment slot="topics">
     <Topic id="recap-notifications" title="Get a notification when a recap is ready">
       <p>
-        Katari tells you about the year on December 1, and again on January 1 when it is complete. To hear about each month too, turn on
-        <strong>Monthly recap</strong> under <Path>⋮ › Customize</Path>. <strong>Yearly recap</strong> is there as well.
+        You get a notification about your year on December 1, and another on January 1, when the recap covers the whole year. To get one
+        for every month too, turn on <strong>Monthly recap</strong> under <Path>⋮ › Customize</Path>. The <strong>Yearly recap</strong>
+        setting is in the same place.
       </p>
       <PlatformAnswers>
-        <p slot="android">It comes on the day, also while Katari is closed.</p>
-        <p slot="linux">It comes while Katari is open that day, or when it next starts.</p>
+        <p slot="android">The notification comes on that day, even if Katari is closed.</p>
+        <p slot="linux">The notification comes on that day if Katari is open. Otherwise, you get it the next time Katari starts.</p>
       </PlatformAnswers>
     </Topic>
     </Fragment>
@@ -64,26 +70,29 @@ import Topic from "../../guide/Topic.astro";
   <Task id="title" title="See the time spent on one title" shot={{ image: entryActivity, alt: "Time spent on one book", caption: "Your activity" }}>
     <ol>
       <li>On the title's page, open the <strong>About</strong> tab.</li>
-      <li>Select <strong>Time spent</strong>. It shows the time, your progress and when you spent it.</li>
-      <li>For each day, select <strong>See activity</strong>.</li>
+      <li>Select <strong>Time spent</strong> to see the total time, your progress, and when you read or watched.</li>
+      <li>To see each day separately, select <strong>See activity</strong>.</li>
     </ol>
 
     <Topic slot="topics" id="time-left" title="See how long the rest will take">
       <p>
-        The top of the chapter list estimates it from the time you took on this title's chapters. The estimate shows up after you have
-        finished a few.
+        Look for the estimate at the top of the chapter list. It's based on how long you've spent on this title's chapters so far, so it
+        appears only after you've finished a few of them.
       </p>
     </Topic>
   </Task>
 
-  <Task id="start-again" title="Start your statistics again">
+  <Task id="start-again" title="Clear your statistics">
     <Callout label="Can't be undone" tone="warning">
-      <p>This deletes the statistics, recaps and history of the profile you are in, and on your other devices too if it syncs. Your progress stays.</p>
+      <p>
+        This deletes the statistics, recaps and history of the profile you're using. If that profile syncs, they're also deleted on your
+        other devices. Your reading and watching progress is kept.
+      </p>
     </Callout>
     <ol>
       <li>In <strong>History</strong>, select <strong>Clear history</strong>.</li>
       <li>Tick <strong>Clear Statistics and recaps too</strong> and confirm.</li>
     </ol>
-    <p>Without that tick, or when you remove one title from History, your statistics stay.</p>
+    <p>If you don't tick that box, or if you only remove a single title from History, your statistics are kept.</p>
   </Task>
 </GuidePage>

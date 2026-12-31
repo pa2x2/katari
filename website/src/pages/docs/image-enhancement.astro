@@ -11,28 +11,31 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 <GuidePage manual="docs" slug="image-enhancement">
   <Task
     id="series"
-    title="Sharpen a series' pages"
+    title="Sharpen the pages of a series"
     shot={{ image: plannedCapture("reader-upscaling.png"), alt: "The reader's Appearance tab with the series' upscaling choices", caption: "Upscaling in the reader" }}
   >
-    <p>Upscaling redraws a page larger and cleaner.</p>
+    <p>Upscaling makes a page larger and cleaner by redrawing it.</p>
     <ol>
       <li>In the reader, select the upscaling button in the bottom bar.</li>
-      <li>Under <strong>Upscaling</strong>, pick <strong>waifu2x</strong>, or <strong>Fast</strong> for half the wait and slightly softer pages.</li>
-      <li>The first time, select <strong>Download</strong> and approve it. The tab says how big it is.</li>
+      <li>
+        Under <strong>Upscaling</strong>, choose <strong>waifu2x</strong>. If you want to wait only half as long, choose <strong>Fast</strong>,
+        which makes pages slightly softer.
+      </li>
+      <li>The first time, select <strong>Download</strong> and confirm. The tab shows how big the download is.</li>
     </ol>
     <p>
-      The choice stays with the series. The page you are on is upscaled first and redraws when it is done. Until then, a sparkle shows beside
-      the page number.
+      Your choice is saved for the series. The page you're on is upscaled first, and the sharper version replaces it when it's ready. Until
+      then, you'll see a sparkle icon next to the page number.
     </p>
 
     <Fragment slot="topics">
-    <Topic id="scaling-filter" title="Sharper pages without the wait">
-      <p>These are in the same tab, work at once and need no download:</p>
+    <Topic id="scaling-filter" title="Get sharper pages without waiting">
+      <p>These settings are in the same tab. They work right away and don't need a download:</p>
       <Options>
-        <Option name="Scaling filter"><strong>FSR 1</strong> keeps lines crisper than <strong>Standard</strong> when a page is drawn larger than it is.</Option>
+        <Option name="Scaling filter">With <strong>FSR 1</strong>, lines stay crisper than with <strong>Standard</strong> when a page is shown larger than its original size.</Option>
         <Option name="Sharpening">Makes edges stand out more, at any size.</Option>
       </Options>
-      <p>On Android, both need Android 13 or newer. Upscaling works on every version.</p>
+      <p>On Android, both need Android 13 or later. Upscaling works on every version.</p>
     </Topic>
     </Fragment>
   </Task>
@@ -43,19 +46,19 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     shot={{ image: plannedCapture("image-enhancement-settings.png"), alt: "Settings for upscaling, the scaling filter and sharpening of pages in the reader", caption: "Image enhancement" }}
   >
     <p>
-      Set <strong>Upscaling</strong> under <strong>Pages in the reader</strong> in <Path>Settings › Image enhancement</Path>. The rest of what
-      you can change in the reader is there too. Series where you picked something yourself stay as they are.
+      Open <Path>Settings › Image enhancement</Path> and set <strong>Upscaling</strong> under <strong>Pages in the reader</strong>. The other
+      enhancement settings from the reader are there too. If you've chosen something else for a series, it keeps your choice.
     </p>
   </Task>
 
-  <Task id="wrong-pages" title="Pages come out wrong, or Katari closes while upscaling">
+  <Task id="wrong-pages" title="Pages look wrong, or Katari closes while upscaling">
     <p>
-      Set <strong>Run models on</strong> to <strong>CPU</strong> under <strong>On-device models</strong> in
-      <Path>Settings › Image enhancement</Path>. It is slower but works on every device.
+      Open <Path>Settings › Image enhancement</Path> and, under <strong>On-device models</strong>, set <strong>Run models on</strong> to
+      <strong>CPU</strong>. This is slower, but it works on every device.
     </p>
     <p>
-      At first it is <strong>Automatic</strong>, which uses the graphics chip when a quick check finds it right and faster. Some graphics
-      chips still give wrong results.
+      The default is <strong>Automatic</strong>, which uses the graphics chip if a quick check shows that it's faster and gives correct
+      results. Even then, some graphics chips can produce pages that look wrong.
     </p>
   </Task>
 
@@ -66,22 +69,25 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   >
     <ol>
       <li>Open <Path>Settings › Image enhancement › Compare on a picture</Path> and choose a picture.</li>
-      <li>Try any upscaling, scaling filter and sharpening. You see both versions and how long the upscaling took.</li>
-      <li>To keep what you picked, select <strong>Use for every series</strong>. Until then your settings stay as they are.</li>
+      <li>Try out different upscaling, scaling filters and sharpening. You'll see both versions, and how long the upscaling took.</li>
+      <li>If you like the result, select <strong>Use for every series</strong>. Your settings don't change until you do.</li>
     </ol>
   </Task>
 
-  <Task id="chapters" title="Upscale whole chapters ahead">
-    <p>If pages keep you waiting on a slow device, have downloaded chapters done in the background. Their pages then open upscaled.</p>
+  <Task id="chapters" title="Upscale whole chapters in advance">
+    <p>
+      If you often have to wait for pages on a slow device, you can upscale downloaded chapters in the background. Their pages are then already
+      upscaled when you open them.
+    </p>
     <ol>
-      <li>Turn on upscaling for the series in the reader.</li>
+      <li>In the reader, turn on upscaling for the series.</li>
       <li>On the title's page, press and hold chapters to select them, then select <strong>Enhance</strong>.</li>
     </ol>
     <p>
-      <Path>More › Queues</Path> shows the work under <strong>Enhancements</strong>. A small mark in the chapter list shows which chapters are
-      done. To free the space again, use <strong>Delete enhanced pages</strong>.
+      You can follow the progress in <Path>More › Queues</Path>, under <strong>Enhancements</strong>. Chapters that are done have a small mark in
+      the chapter list. To free up the space they take, use <strong>Delete enhanced pages</strong>.
     </p>
-    <p>New chapters can be <a href="/docs/downloads/#work-on-new">enhanced as they are downloaded</a>.</p>
+    <p>You can also have new chapters <a href="/docs/downloads/#work-on-new">enhanced as they're downloaded</a>.</p>
   </Task>
 
   <Task id="your-upscalers" title="Add your own models">
@@ -89,37 +95,42 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <li>
         In <Path>Settings › Image enhancement</Path>, select <strong>Add a model</strong> under <strong>Your upscalers</strong>.
       </li>
-      <li>Pick a model file you downloaded, for example from OpenModelDB.</li>
+      <li>Choose a model file that you've downloaded, for example from OpenModelDB.</li>
     </ol>
-    <p>These work, if they are made for colour pictures and scale by ×1 to ×4:</p>
+    <p>The model has to be made for color pictures and scale them by ×1 to ×4. It can be one of these:</p>
     <ul>
-      <li>A PyTorch <code>.pth</code> or <code>.safetensors</code> file of an ESRGAN, Compact or SPAN model.</li>
-      <li>An ncnn model. Pick its <code>.param</code> file, then its <code>.bin</code> file.</li>
+      <li>An ESRGAN, Compact or SPAN model for PyTorch, as a <code>.pth</code> or <code>.safetensors</code> file.</li>
+      <li>An ncnn model. Choose its <code>.param</code> file first, then its <code>.bin</code> file.</li>
     </ul>
-    <p>The model joins the <strong>Upscaling</strong> choices under its file's name. To rename or remove it, select it in the settings.</p>
+    <p>
+      The model is added to the <strong>Upscaling</strong> choices under the name of its file. To rename or remove it, select it in the
+      settings.
+    </p>
 
     <Topic id="models-elsewhere" title="Use a model on your other devices">
       <p>
-        <a href="/docs/sync/#what-syncs">Sync</a> brings it to them. Without sync, add the file on each device. One that doesn't have the
-        model shows the series' pages as they are.
+        If you use <a href="/docs/sync/#what-syncs">sync</a>, your models are copied to your other devices. Otherwise, add the file on each
+        device. On a device that doesn't have the model, pages are shown without upscaling.
       </p>
     </Topic>
   </Task>
 
   <Task id="server" title="Upscale on a computer">
-    <p>A computer running Stable Diffusion WebUI or Forge can upscale pages for a phone or a slower computer.</p>
+    <p>
+      If you have a computer that runs Stable Diffusion WebUI or Forge, it can upscale pages for your phone or for a slower computer.
+    </p>
     <ol>
       <li>Start the program with <code>--api</code> and <code>--listen</code>.</li>
       <li>
-        In Katari, open <Path>Settings › Image enhancement › Servers › Stable Diffusion WebUI</Path> and enter its address. If you started it
-        with <code>--api-auth</code>, enter that sign-in too.
+        In Katari, open <Path>Settings › Image enhancement › Servers › Stable Diffusion WebUI</Path> and enter the program's address. If you
+        started it with <code>--api-auth</code>, also enter the user name and password you set there.
       </li>
-      <li>In the reader, pick one of its upscalers for a series. They are listed under the server's name.</li>
-      <li>Select <strong>Allow</strong>. Nothing is sent until you do, and each device asks once.</li>
+      <li>In the reader, choose one of the program's upscalers for a series. They're listed under the server's name.</li>
+      <li>Select <strong>Allow</strong>. No pages are sent until you do. You're asked once on each device.</li>
     </ol>
     <p>
-      The address and sign-in stay on the device. If the server doesn't answer, pages show as they are and the reader offers
-      <strong>Retry</strong>.
+      The address, user name and password stay on the device. If the server doesn't respond, pages are shown without upscaling, and you can
+      select <strong>Retry</strong> in the reader.
     </p>
   </Task>
 </GuidePage>

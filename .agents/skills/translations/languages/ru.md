@@ -71,3 +71,10 @@ When a word changes in the app, change it here too.
 | backup, restore | резервная копия (копия), восстановить |
 | storage folder, "Storage" guide | папка хранилища, О хранилище * |
 | keyring, tray, crash logs, profile, incognito | связка ключей, трей, отчёты о сбоях, профиль, режим инкогнито |
+
+## On the website
+- Docs: «Справка». Developers: «Разработчикам».
+- Headings: infinitive for a task («Перенести библиотеку»), a statement for a problem («Видео не запускается»).
+- «По умолчанию», «скриншот», «сборка Nightly», «первая настройка», «прежнее приложение».
+- «Перенести» is only for sources, «импортировать» for other apps' backups.
+- Marking a tick: «отметьте», «снимите отметку».

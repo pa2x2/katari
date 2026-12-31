@@ -14,7 +14,7 @@ const pages = Astro.props.paths.map((path) => {
 ---
 
 <p class="docs">
-  How it works:
+  Learn more:
   {
     pages.map((page, index) => (
       <>{index > 0 && ", "}<a href={`/${page.path}`}>{page.entry.title}</a></>

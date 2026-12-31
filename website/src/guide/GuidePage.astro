@@ -1,6 +1,7 @@
 ---
 import Viewer from "../media/Viewer.astro";
 import { leavesSite, REPOSITORY } from "../site/links.ts";
+import { addressIn } from "../languages/site-languages.ts";
 import { movedSections } from "../site/moved/moved-sections.ts";
 import Page from "../site/Page.astro";
 import { entryPath, guideEntry, type ManualId, relatedPages } from "./contents.ts";
@@ -19,7 +20,9 @@ interface Props {
 const { manual: manualId, slug } = Astro.props;
 const { manual, entry, group } = guideEntry(manualId, slug);
 const related = relatedPages(entry);
-const moved = movedSections[entryPath(manual, entry)];
+const moved = Object.fromEntries(
+  Object.entries(movedSections[entryPath(manual, entry)] ?? {}).map(([id, target]) => [id, addressIn(Astro.currentLocale, `/${target}`)]),
+);
 // The body renders first so that each Task in it has recorded its section before the sidebar lists them.
 Astro.locals.guideSections = [];
 const body = await Astro.slots.render("default");
@@ -28,10 +31,10 @@ const sections = Astro.locals.guideSections;
 
 <Page title={`${entry.title} · ${manual.titleSuffix}`} description={entry.summary} section={manual.id}>
   {
-    moved && (
+    Object.keys(moved).length > 0 && (
       <script is:inline define:vars={{ moved }}>
         const target = moved[location.hash.slice(1)];
-        if (target) location.replace(`/${target}`);
+        if (target) location.replace(target);
       </script>
     )
   }
@@ -42,7 +45,7 @@ const sections = Astro.locals.guideSections;
     <aside class="sections">
       <PageSections sections={sections} />
     </aside>
-    <main id="content" data-guide data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
+    <main id="content" data-guide data-pagefind-body data-section={manual.name} data-pagefind-filter="section[data-section]">
       <header class="title">
         <p class="kicker" data-pagefind-ignore>{group.title}</p>
         <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>
@@ -69,7 +72,7 @@ const sections = Astro.locals.guideSections;
                 <li>
                   <a href={`/${page.path}`}>
                     <strong>{page.entry.title}</strong>
-                    {page.entry.summary}
+                    <span>{page.entry.summary}</span>
                   </a>
                 </li>
               ))
