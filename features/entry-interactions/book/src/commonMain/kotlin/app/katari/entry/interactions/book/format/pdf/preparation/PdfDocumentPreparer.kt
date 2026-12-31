@@ -4,6 +4,7 @@ import app.katari.core.pdf.PdfDocument
 import app.katari.core.pdf.outline.PdfOutlineItem
 import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.document.preparation.bookfile.PreparedBookFileDocument
+import app.katari.entry.interactions.book.document.preparation.bookfile.convertDocuments
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport
 import app.katari.entry.interactions.book.format.html.prosechapter.parsing.HtmlProseDocumentParser
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.HtmlProseSanitizationPolicy
@@ -22,7 +23,10 @@ import app.katari.entry.interactions.book.format.pdf.page.requireReadableText
 import app.katari.entry.interactions.book.format.pdf.page.withDropCapitalsJoined
 import app.katari.entry.interactions.book.format.pdf.page.withoutRunningLines
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withContext
 
 /** Converts the pages of a PDF into the documents of its chapters. */
@@ -47,9 +51,7 @@ internal class PdfDocumentPreparer(
             val anchors = PdfAnchors(places, contents, chapters)
             val hyphenation = PdfHyphenation(places.pages.flatMap(PdfPageContent::lines))
             val html = PdfChapterHtml(measures, hyphenation, anchors)
-            chapters.mapIndexed { index, chapter ->
-                ensureActive()
-                onProgress(READING_SHARE + (1 - READING_SHARE) * index / chapters.size)
+            chapters.convertDocuments({ onProgress(READING_SHARE + (1 - READING_SHARE) * it) }) { chapter ->
                 val body = HtmlProseSanitizer.sanitize(
                     html.write(chapter.blocks).encodeToByteArray(),
                     HtmlProseSanitizationPolicy(
@@ -67,13 +69,17 @@ internal class PdfDocumentPreparer(
 
     private val language = listOfNotNull(document.language).normalizedBookContentLanguages().firstOrNull()
 
-    private suspend fun readPages(onProgress: (Float) -> Unit): List<PdfPageContent> = withContext(Dispatchers.IO) {
-        (0 until document.pageCount).mapNotNull { index ->
-            ensureActive()
+    /** Works out what one page says while the next is loaded, which only one thread at a time can do. */
+    private suspend fun readPages(onProgress: (Float) -> Unit): List<PdfPageContent> = flow {
+        repeat(document.pageCount) { index ->
             onProgress(index.toFloat() / document.pageCount)
-            document.page(index)?.readContent(index)
+            document.page(index)?.let { emit(index to it) }
         }
     }
+        .flowOn(Dispatchers.IO)
+        .map { (index, page) -> page.readContent(index) }
+        .flowOn(Dispatchers.Default)
+        .toList()
 
     private fun PdfPlaces.blocks(measures: PdfTextMeasures, contents: List<PdfContentsEntry>): List<PdfBlock> {
         val starts = contents.flatMap(PdfContentsEntry::withDescendants).mapNotNull(PdfContentsEntry::start).toSet()

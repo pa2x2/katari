@@ -4,6 +4,7 @@ import app.katari.entry.interactions.book.document.preparation.bookfile.BookFile
 import app.katari.entry.interactions.book.document.preparation.bookfile.BookFileResources
 import app.katari.entry.interactions.book.document.preparation.bookfile.OpenedBookFile
 import app.katari.entry.interactions.book.document.preparation.bookfile.PreparedBookFileDocument
+import app.katari.entry.interactions.book.document.preparation.bookfile.convertDocuments
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.navigation.EpubNavigationParser
@@ -15,10 +16,6 @@ import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewpo
 import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.book.publication.BookResource
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -53,16 +50,12 @@ private class OpenedEpub(
         resources: BookFileResources,
         viewport: CssViewport,
         onProgress: (Float) -> Unit,
-    ): List<PreparedBookFileDocument> = coroutineScope {
-        val places = Semaphore(DOCUMENTS_AT_ONCE)
-        val conversions = packageInfo.documents.map { item ->
-            val own = BookFileResources()
-            own to async { places.withPermit { prepareDocument(item, revision, own, viewport) } }
-        }
-        conversions.mapIndexed { index, (own, conversion) ->
-            onProgress(index.toFloat() / conversions.size)
-            conversion.await().also { resources.addAll(own) }
-        }
+    ): List<PreparedBookFileDocument> = packageInfo.documents.convertDocuments(onProgress) { item ->
+        val own = BookFileResources()
+        prepareDocument(item, revision, own, viewport) to own
+    }.map { (document, own) ->
+        resources.addAll(own)
+        document
     }
 
     private suspend fun prepareDocument(
@@ -96,6 +89,3 @@ private class OpenedEpub(
 
     override fun close() = archive.close()
 }
-
-// Each holds a whole document and its parsed tree in memory while it is converted
-private const val DOCUMENTS_AT_ONCE = 4
