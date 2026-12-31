@@ -56,7 +56,7 @@ internal fun FeedGapRow(
         },
         summary = when (status) {
             is FeedGapStatus.Loading -> stringResource(
-                MR.strings.browse_feed_gap_progress,
+                MR.strings.page_of_pages,
                 status.pagesLoaded,
                 ListingFeedPages.CATCH_UP_PAGE_LIMIT,
             )

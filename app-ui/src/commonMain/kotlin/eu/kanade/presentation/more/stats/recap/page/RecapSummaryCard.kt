@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -18,6 +16,8 @@ import eu.kanade.presentation.more.stats.recap.components.RecapFormats
 import eu.kanade.presentation.more.stats.recap.components.books.RecapRankedPile
 import eu.kanade.presentation.more.stats.recap.components.books.RecapStand
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapSummary
 import eu.kanade.tachiyomi.ui.stats.recap.story.SummaryFigure
 import tachiyomi.i18n.*
@@ -33,7 +33,7 @@ internal fun RecapSummaryCard(summary: StatisticsRecapSummary, periodTitle: Stri
             Column(
                 verticalArrangement = if (isBook) Arrangement.spacedBy(KatariTheme.spacing.s) else Arrangement.Top,
             ) {
-                StoryLetters(
+                RecapLetters(
                     stringResource(MR.strings.statistics_recap_summary_kicker, periodTitle),
                     if (isBook) StoryLetterRole.Heading else StoryLetterRole.Small,
                 )
@@ -43,7 +43,7 @@ internal fun RecapSummaryCard(summary: StatisticsRecapSummary, periodTitle: Stri
                         if (isBook) StoryLetterRole.Hero else StoryLetterRole.Figure,
                         Modifier.weight(1f, fill = false).alignByBaseline(),
                     )
-                    StoryLetters(
+                    RecapLetters(
                         recapTotalUnit(summary.durationMillis),
                         StoryLetterRole.Heading,
                         Modifier.alignByBaseline(),
@@ -80,8 +80,8 @@ private fun SummaryFigures(figures: List<SummaryFigure>, even: Boolean) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 column.forEach { (_, figure) ->
                     Column {
-                        StoryLetters(figureValue(figure, formats), StoryLetterRole.Heading)
-                        Text(
+                        RecapLetters(figureValue(figure, formats), StoryLetterRole.Heading)
+                        RecapText(
                             figureLabel(figure),
                             role = TextRole.Supporting,
                             tone = ContentTone.Secondary,

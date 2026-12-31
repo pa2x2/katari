@@ -25,7 +25,7 @@ internal object VideoPlayerShortcuts {
     val PlayPause: KeyboardShortcut
         @Composable get() = shortcut(
             "player.playPause",
-            stringResource(MR.strings.anime_shortcut_play_pause),
+            stringResource(MR.strings.shortcut_play_pause),
             ShortcutKeys.Chord(Key.Spacebar, stringResource(MR.strings.key_space)),
             ShortcutKeys.Chord(Key.K, "K"),
         )

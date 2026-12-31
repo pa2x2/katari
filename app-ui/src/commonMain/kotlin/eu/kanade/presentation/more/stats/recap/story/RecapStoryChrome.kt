@@ -14,10 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowLeft
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Share
+import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
@@ -72,10 +75,14 @@ internal fun RecapProgressBars(
     }
 }
 
-/** @param title null leaves it out, where the bar lies over the page. */
+/**
+ * @param title null leaves it out, where the bar lies over the page.
+ * @param pageButtons what acts on the story itself while it needs a button, ahead of the menu.
+ */
 @Composable
 internal fun RecapTopBar(
     title: String?,
+    pageButtons: @Composable () -> Unit,
     onMore: () -> Unit,
     onClose: () -> Unit,
     moreMenu: @Composable () -> Unit,
@@ -93,6 +100,7 @@ internal fun RecapTopBar(
         } else {
             Spacer(Modifier.weight(1f))
         }
+        pageButtons()
         Box {
             IconButton(
                 icon = MaterialSymbols.Rounded.MoreVert,
@@ -107,6 +115,34 @@ internal fun RecapTopBar(
             onClick = onClose,
         )
     }
+}
+
+/** Plays a story on that Space paused, which nothing else on the page would show. */
+@Composable
+internal fun RecapPlayButton(onClick: () -> Unit) {
+    IconButton(
+        icon = MaterialSymbols.RoundedFilled.PlayArrow,
+        contentDescription = stringResource(MR.strings.action_play),
+        onClick = onClick,
+        shortcut = recapPlayPauseShortcut(),
+    )
+}
+
+/** Turn the pages for someone who can't press the page itself, as with a screen reader. */
+@Composable
+internal fun RecapTurnButtons(canGoBack: Boolean, canGoForward: Boolean, onTurn: (by: Int) -> Unit) {
+    IconButton(
+        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowLeft,
+        contentDescription = stringResource(MR.strings.action_previous_page),
+        onClick = { onTurn(-1) },
+        enabled = canGoBack,
+    )
+    IconButton(
+        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
+        contentDescription = stringResource(MR.strings.action_next_page),
+        onClick = { onTurn(1) },
+        enabled = canGoForward,
+    )
 }
 
 /**

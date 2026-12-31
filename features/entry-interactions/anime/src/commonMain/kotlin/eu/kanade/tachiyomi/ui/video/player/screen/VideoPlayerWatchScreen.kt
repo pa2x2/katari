@@ -32,6 +32,7 @@ import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.presentation.kit.focus.ViewerBarsTabStop
 import app.katari.presentation.kit.focus.rememberViewerBarsFocus
+import app.katari.presentation.kit.focus.usesScreenReader
 import app.katari.presentation.kit.focus.viewerBars
 import app.katari.presentation.kit.shortcut.KeyboardShortcutScope
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -464,7 +465,7 @@ internal fun VideoPlayerWatchScreen(
             (bars.held && (answerAwaited || !host.input.byRemote)) ||
             tools.arranging ||
             tools.menuOpen ||
-            host.input.usesScreenReader(),
+            usesScreenReader(),
         delayMs = if (host.input.byRemote) REMOTE_CONTROLS_AUTO_HIDE_DELAY_MS else CONTROLS_AUTO_HIDE_DELAY_MS,
     )
     LaunchedEffect(answerAwaited) {

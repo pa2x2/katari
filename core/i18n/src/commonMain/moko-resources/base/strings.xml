@@ -2426,7 +2426,7 @@
     <string name="action_exit_full_screen">Exit full screen</string>
     <!-- The player's keyboard shortcuts, as the shortcut list names them -->
     <string name="anime_shortcut_go_through_controls">Show the controls and go through them</string>
-    <string name="anime_shortcut_play_pause">Play or pause</string>
+    <string name="shortcut_play_pause">Play or pause</string>
     <string name="anime_shortcut_volume_up">Volume up</string>
     <string name="anime_shortcut_volume_down">Volume down</string>
     <string name="anime_shortcut_dim_less">Dim less</string>
@@ -2763,7 +2763,7 @@
     <string name="browse_feed_loading_newer_items">Loading newer items…</string>
     <string name="browse_feed_gap_title">Newer items not loaded</string>
     <string name="browse_feed_gap_summary">Stopped after %1$d pages. Some items between here and the ones below are missing.</string>
-    <string name="browse_feed_gap_progress">Page %1$d of %2$d</string>
+    <string name="page_of_pages">Page %1$d of %2$d</string>
     <string name="browse_feed_gap_failed">Couldn\'t load newer items</string>
     <string name="browse_feed_load_more_failed">Couldn\'t load more items</string>
     <string name="browse_feed_gap_load">Load more</string>

@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.recap.StoryMetrics
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 
 /** A sentence about [title] beside its cover. */
@@ -25,6 +25,6 @@ internal fun RecapCoverSentence(
         horizontalArrangement = Arrangement.spacedBy(StoryMetrics.pageGap),
     ) {
         RecapCover(title, coverWidth)
-        Text(text, role = TextRole.Body, modifier = Modifier.weight(1f))
+        RecapText(text, role = TextRole.Body, modifier = Modifier.weight(1f))
     }
 }

@@ -8,8 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import app.katari.presentation.kit.content.StoryLetterRole
-import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
@@ -22,6 +20,8 @@ import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.components.time.RecapDayTrack
 import eu.kanade.presentation.more.stats.recap.components.time.RecapHourClock
 import eu.kanade.presentation.more.stats.recap.motion.RecapCountUp
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,14 +44,14 @@ internal fun RecapBiggestDayPage(page: StatisticsRecapPage.BiggestDay) {
         },
         foot = {
             val text = biggestDayText(page, formats)
-            page.title?.let { RecapCoverSentence(it, text) } ?: Text(text, role = TextRole.Body)
+            page.title?.let { RecapCoverSentence(it, text) } ?: RecapText(text, role = TextRole.Body)
         },
     )
 }
 
 @Composable
 internal fun RecapBiggestDayHeading(day: StatisticsRecapPage.BiggestDay, formats: RecapFormats) {
-    StoryLetters(
+    RecapLetters(
         stringResource(MR.strings.statistics_recap_biggest_day, formats.weekdayDayMonth(day.date)),
         StoryLetterRole.Heading,
     )
@@ -78,7 +78,7 @@ internal fun RecapHoursPage(page: StatisticsRecapPage.Hours) {
     val formats = rememberRecapFormats()
     RecapPageLayout(
         head = {
-            StoryLetters(
+            RecapLetters(
                 stringResource(MR.strings.statistics_recap_your_hour, formats.hour(page.topHour)),
                 StoryLetterRole.Title,
             )
@@ -94,7 +94,7 @@ internal fun RecapHoursPage(page: StatisticsRecapPage.Hours) {
             )
         },
         foot = {
-            Text(
+            RecapText(
                 text = stringResource(
                     MR.strings.statistics_recap_hour_window,
                     page.windowPercent,

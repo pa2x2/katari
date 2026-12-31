@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.StoryLetterRole
 import app.katari.presentation.kit.content.StoryLetters
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -27,6 +26,8 @@ import eu.kanade.presentation.more.stats.recap.components.books.RecapRankedPile
 import eu.kanade.presentation.more.stats.recap.components.recapConsumedText
 import eu.kanade.presentation.more.stats.recap.components.recapItemsText
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
+import eu.kanade.presentation.more.stats.recap.motion.RecapLetters
+import eu.kanade.presentation.more.stats.recap.motion.RecapText
 import eu.kanade.presentation.more.stats.recap.motion.recapLand
 import eu.kanade.presentation.more.stats.recap.motion.recapPulse
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
@@ -44,9 +45,9 @@ internal fun RecapOpeningPage(page: StatisticsRecapPage.Opening) {
         behind = { RecapCoverWall(page.covers) },
         picture = {},
         foot = {
-            StoryLetters(stringResource(MR.strings.statistics_recap_year_title), StoryLetterRole.Heading)
-            StoryLetters(page.year.toString(), StoryLetterRole.Hero)
-            Text(
+            RecapLetters(stringResource(MR.strings.statistics_recap_year_title), StoryLetterRole.Heading)
+            RecapLetters(page.year.toString(), StoryLetterRole.Hero)
+            RecapText(
                 text = stringResource(platformPresentation.recapStartLabel),
                 role = TextRole.Body,
                 modifier = Modifier.recapPulse(),
@@ -62,19 +63,19 @@ internal fun RecapTopTitlePage(page: StatisticsRecapPage.TopTitle) {
     val formats = rememberRecapFormats()
     RecapPageLayout(
         behind = { GiantOne() },
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_top_kicker), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_top_kicker), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Center,
         pictureAlignment = Alignment.End,
         picture = {
             RecapRoomyCover(page.title, StoryMetrics.coverTop, Modifier.weight(1f, fill = false), Modifier.recapLand())
         },
         foot = {
-            StoryLetters(page.title.title, StoryLetterRole.Title)
+            RecapLetters(page.title.title, StoryLetterRole.Title)
             val time = formatDuration(page.title.durationMillis)
             val figures = page.consumed
                 ?.let { stringResource(MR.strings.list_pair, time, recapConsumedText(it)) }
                 ?: time
-            Text("$figures. ${topTitleMomentText(page.moment, formats::dayMonth)}", role = TextRole.Body)
+            RecapText("$figures. ${topTitleMomentText(page.moment, formats::dayMonth)}", role = TextRole.Body)
         },
     )
 }
@@ -101,11 +102,14 @@ private fun BoxScope.GiantOne() {
 @Composable
 internal fun RecapTopFivePage(page: StatisticsRecapPage.TopFive) {
     RecapPageLayout(
-        head = { StoryLetters(stringResource(MR.strings.statistics_recap_top_five), StoryLetterRole.Heading) },
+        head = { RecapLetters(stringResource(MR.strings.statistics_recap_top_five), StoryLetterRole.Heading) },
         bookPicture = RecapBookPicture.Foot,
         picture = { RecapRankedPile(page.titles, thinnest = StoryMetrics.rankedBookMin, Modifier.fillMaxWidth()) },
         foot = {
-            Text(stringResource(MR.strings.statistics_recap_top_five_share, page.sharePercent), role = TextRole.Body)
+            RecapText(
+                stringResource(MR.strings.statistics_recap_top_five_share, page.sharePercent),
+                role = TextRole.Body,
+            )
         },
     )
 }
@@ -125,7 +129,7 @@ internal fun RecapBookendPage(page: StatisticsRecapPage.Bookend) {
         picture = { RecapSettlingCover(page.title, StoryMetrics.coverBookend) },
         foot = {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
-                StoryLetters(
+                RecapLetters(
                     text = stringResource(
                         if (page.isFirst) {
                             MR.strings.statistics_recap_started_with
@@ -136,12 +140,12 @@ internal fun RecapBookendPage(page: StatisticsRecapPage.Bookend) {
                     role = StoryLetterRole.Heading,
                     tone = ContentTone.Primary,
                 )
-                StoryLetters(page.title.title, StoryLetterRole.Title)
+                RecapLetters(page.title.title, StoryLetterRole.Title)
             }
             val moment =
                 page.item?.let { stringResource(MR.strings.statistics_recap_item_at, recapItemsText(it), time) }
                     ?: stringResource(MR.strings.statistics_recap_at, time)
-            Text("${formats.weekdayDayMonth(page.at)}. $moment", role = TextRole.Body)
+            RecapText("${formats.weekdayDayMonth(page.at)}. $moment", role = TextRole.Body)
         },
     )
 }
