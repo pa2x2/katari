@@ -23,8 +23,8 @@ internal interface VideoPlayerVolume {
     fun sync(player: VideoPlayer?)
 
     /**
-     * Sets the level a side gesture asks for through [player] and returns it clamped to the gesture range: the volume
-     * first, then the boost.
+     * Sets the level a side gesture asks for through [player], the volume first, then the boost. Returns the level it
+     * came to: within the gesture range, and lower than asked where the platform refuses to go louder.
      */
     fun adjust(player: VideoPlayer, level: Int): Int
 }

@@ -119,7 +119,10 @@ internal class VideoPlayerWatchInputTarget(
 
     override fun sideGestureLevel(type: VideoPlayerSideGestureType): Int = when (type) {
         VideoPlayerSideGestureType.Brightness -> host.brightness.level
-        VideoPlayerSideGestureType.Volume -> host.volume.level
+        VideoPlayerSideGestureType.Volume -> {
+            host.volume.sync(player)
+            host.volume.level
+        }
     }
 
     override fun sideGestureLevels(type: VideoPlayerSideGestureType): IntRange = when (type) {
