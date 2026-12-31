@@ -26,7 +26,7 @@ import kotlinx.html.tabIndex
 import kotlinx.html.ul
 
 /** The fields of the chapter that is open, over the side of the page, or over all of it on a phone. */
-internal fun FlowContent.chapterPanel() {
+internal fun FlowContent.chapterPanel(isNew: Boolean) {
     section("panel") {
         id = "panel"
         isHidden = true
@@ -41,6 +41,7 @@ internal fun FlowContent.chapterPanel() {
         p("sub file-name") { id = "chapter-file" }
         button(type = ButtonType.button, classes = "${ButtonStyle.Text.classes} with-icon") {
             id = "download-chapter"
+            isHidden = isNew
             icon("download")
             +"Download"
         }

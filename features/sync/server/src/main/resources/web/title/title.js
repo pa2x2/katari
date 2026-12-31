@@ -445,8 +445,11 @@ export class Title extends EventTarget {
     });
   }
 
-  /** Takes what the person set of `other`, which becomes part of this new title, but for what is set of this already. */
-  takeOver(other) {
+  /**
+   * Takes what the person set of `other`, which becomes part of this new title, but for what is set of this already.
+   * This has the files that `other` was `found` in.
+   */
+  takeOver(other, found) {
     this.as("Titles combined", () => {
       this.suggestedName ||= other.name;
       const { cover: _, background: __, ...set } = other.details;
@@ -455,8 +458,46 @@ export class Title extends EventTarget {
         const picture = other.files.get(other.arrangement?.[field]);
         if (picture?.isChosen) this.details[field] ??= this.setPicture(field, picture.source);
       }
+      this.takeOverChapters(other, this.takeOverFiles(other, found));
       this.changed({ rearrange: true });
     });
+  }
+
+  /** Has the files of `other` here as it has them now. Returns where each of them lies here, by its path there. */
+  takeOverFiles(other, found) {
+    const places = new Map([...this.files.values()].map(({ source, path }) => [source, path]));
+    const placed = new Map();
+    const kept = new Set();
+    for (const { path, source, pictures, isChosen } of other.files.values()) {
+      const sources = pictures?.map(({ file }) => file) ?? [source];
+      sources.forEach((file) => kept.add(file));
+      const place = places.get(sources[0]);
+      if (place) {
+        placed.set(path, pictures ? folderOf(place) : place);
+      } else if (source && !isChosen) {
+        placed.set(path, freePath(this, path));
+        this.putFiles([{ path: placed.get(path), file: source }]);
+      }
+    }
+    this.dropFiles(found.filter((file) => places.has(file) && !kept.has(file)).map((file) => places.get(file)));
+    return placed;
+  }
+
+  /** Has the chapters of `other` be as they are set there, with their files where they are `placed` here. */
+  takeOverChapters(other, placed) {
+    if (!other.isListed) return;
+    const tracks = (all) => all?.filter(({ file }) => placed.has(file)).map((track) => ({ ...track, file: placed.get(track.file) }));
+    const here = (chapter) => ({
+      ...chapter,
+      file: placed.get(chapter.file),
+      preview: placed.get(chapter.preview),
+      subtitles: tracks(chapter.subtitles),
+      audio: tracks(chapter.audio),
+    });
+    this.isListed = true;
+    this.chapters.push(...other.chapters.filter(({ file }) => placed.has(file)).map(here));
+    this.leftOut.push(...other.leftOut.filter((path) => placed.has(path)).map((path) => placed.get(path)));
+    for (const [path, guess] of other.guesses) if (placed.has(path)) this.guesses.set(placed.get(path), here(guess));
   }
 
   /** Has the title be in the library of `device`, or not, `where` it joins it. */

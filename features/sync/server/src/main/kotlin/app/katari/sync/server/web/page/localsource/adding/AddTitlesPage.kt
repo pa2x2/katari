@@ -7,6 +7,8 @@ import app.katari.sync.server.web.page.ButtonStyle
 import app.katari.sync.server.web.page.LOCAL_SOURCE_PATH
 import app.katari.sync.server.web.page.localsource.LocalSourceDevice
 import app.katari.sync.server.web.page.localsource.LocalSourceView
+import app.katari.sync.server.web.page.localsource.editor.chapterPanel
+import app.katari.sync.server.web.page.localsource.editor.newTitleChapters
 import app.katari.sync.server.web.page.localsource.editor.titleDetailsDialog
 import app.katari.sync.server.web.page.localsource.isHidden
 import app.katari.sync.server.web.page.localsource.libraryCard
@@ -83,7 +85,7 @@ internal suspend fun ApplicationCall.respondAddTitles(content: AddTitlesContent)
             id = "found"
             isHidden = true
             div("card-head") {
-                p("sub") { +"Change a name here, or anything else with Edit details." }
+                p("sub") { +"Change a name here. Open a title to check and change what is in it." }
                 button(type = ButtonType.button, classes = ButtonStyle.Text.classes) {
                     id = "combine"
                     +"Combine into one title"
@@ -93,6 +95,8 @@ internal suspend fun ApplicationCall.respondAddTitles(content: AddTitlesContent)
             ul("drafts") { id = "drafts" }
             div("unused") { id = "unused" }
         }
+        newTitleChapters()
+        chapterPanel(isNew = true)
         titleDetailsDialog(isNew = true, content.catalogs)
         scriptData("add-data", AddTitlesData(content.profiles))
     }
