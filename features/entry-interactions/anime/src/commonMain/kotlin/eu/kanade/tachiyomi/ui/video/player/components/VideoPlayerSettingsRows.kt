@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.ui.video.player.audio.AudioTimingState
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
+import eu.kanade.tachiyomi.ui.video.player.tracks.label
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -123,7 +124,7 @@ internal fun SubtitlePlaybackOptionRow(
         ) {
             options.forEach { option ->
                 FilterChip(
-                    label = option.label,
+                    label = option.selection.label(),
                     selected = option.key == selectedKey,
                     onClick = { onSelect(option.key) },
                     enabled = !option.needsMpv || trackPick == MpvTrackPick.Switches,

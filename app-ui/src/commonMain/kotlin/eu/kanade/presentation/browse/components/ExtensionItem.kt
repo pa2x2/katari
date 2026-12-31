@@ -124,7 +124,7 @@ private fun ExtensionItemDetails(
             add(extension.versionName)
         }
         if (extension is Extension.Loaded && (extension.form as? InstalledForm.Package)?.isShared == false) {
-            add(stringResource(MR.strings.ext_installer_private))
+            add(stringResource(MR.strings.extension_private))
         }
         when {
             !installStep.isCompleted() -> {

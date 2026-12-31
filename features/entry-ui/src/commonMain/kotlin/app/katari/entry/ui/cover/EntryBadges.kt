@@ -32,7 +32,7 @@ fun SingleOrSeriesBadge(entry: Entry, marksSeries: Boolean, showsLength: Boolean
     } else if (marksSeries) {
         Badge(
             icon = MaterialSymbols.Rounded.Stacks,
-            contentDescription = stringResource(MR.strings.kind_series),
+            contentDescription = stringResource(MR.strings.badge_series),
             tone = BadgeTone.Neutral,
         )
     }

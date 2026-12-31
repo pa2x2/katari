@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.ui.video.player.tracks
 
-import app.katari.language.api.name.displayName
-import app.katari.language.api.tag.LanguageTag
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.player.VideoPlayerState
 import app.katari.video.engine.spi.tracks.TextTrackSelection
@@ -43,7 +41,6 @@ internal fun VideoTracks.availableSubtitleTracks(
             val subtitleSelection = embeddedSubtitleSelection(groupIndex, trackIndex, track)
             options += VideoPlayerSubtitleOption(
                 key = subtitleSelection.key,
-                label = subtitleSelection.label,
                 selection = subtitleSelection,
                 needsMpv = !track.supported,
             )
@@ -174,12 +171,7 @@ private fun embeddedSubtitleSelection(
         groupIndex = groupIndex,
         trackIndex = trackIndex,
         key = embeddedSubtitleChoiceKey(track),
-        label = buildEmbeddedSubtitleLabel(
-            label = track.label,
-            language = track.language,
-            isDefault = track.isDefault,
-            isForced = track.isForced,
-        ),
+        label = track.label,
         language = track.language,
         isDefault = track.isDefault,
         isForced = track.isForced,
@@ -191,30 +183,6 @@ private data class TextTrackMatch(
     val trackIndex: Int,
     val track: VideoTrack,
 )
-
-private fun buildEmbeddedSubtitleLabel(
-    label: String?,
-    language: String?,
-    isDefault: Boolean,
-    isForced: Boolean,
-): String {
-    val base = label?.takeIf(String::isNotBlank) ?: subtitleLanguageName(language)
-    val suffixes = buildList {
-        if (isDefault) add("Default")
-        if (isForced) add("Forced")
-    }
-    return if (suffixes.isEmpty()) {
-        base
-    } else {
-        "$base (${suffixes.joinToString()})"
-    }
-}
-
-/** What a subtitle that only says its language is called. */
-internal fun subtitleLanguageName(language: String?): String {
-    val named = language?.takeIf(String::isNotBlank) ?: return "Subtitle"
-    return LanguageTag.parse(named)?.displayName() ?: named
-}
 
 private fun subtitleTrackFingerprint(subtitle: VideoSubtitle): String {
     return listOf(

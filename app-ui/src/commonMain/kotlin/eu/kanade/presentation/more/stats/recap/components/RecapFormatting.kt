@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.util.hourInTextSkeleton
 import eu.kanade.presentation.util.rememberUses24Hours
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.stats.recap.story.ComparedPeriod
@@ -34,9 +35,7 @@ internal class RecapFormats(val locale: Locale, is24Hour: Boolean) {
     private val dayMonth = pattern("MMMMd")
     private val weekdayDayMonth = pattern("EEEEMMMMd")
     private val time = pattern(if (is24Hour) "Hmm" else "hmma")
-
-    // A bare 24-hour number, as in "between 11 and 15", doesn't read as a time, so whole hours keep their minutes.
-    private val hour = pattern(if (is24Hour) "Hmm" else "ha")
+    private val hour = pattern(hourInTextSkeleton(is24Hour))
     private val monthYear = pattern("MMMMyyyy")
 
     fun number(value: Long): String = integer.format(value)

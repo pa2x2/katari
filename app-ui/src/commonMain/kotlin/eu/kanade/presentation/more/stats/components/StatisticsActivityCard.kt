@@ -37,6 +37,7 @@ import app.katari.presentation.kit.surface.DashboardCardFooter
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.presentation.more.stats.ActivityState
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsActivity
@@ -157,23 +158,23 @@ private fun SettledActivityCard(
         !isPending
     val canNavigateNewer = isFinite && !isLatest && !isPending
     val locale = LocalLocale.current.platformLocale
-    val axisDatePattern = when {
+    val axisDateSkeleton = when {
         drilledYear != null -> "MMM"
         else -> when (window.range) {
             StatsRange.SEVEN_DAYS -> "EEE"
-            StatsRange.THIRTY_DAYS -> "MMM d"
-            StatsRange.ONE_YEAR -> "MMM yy"
+            StatsRange.THIRTY_DAYS -> "MMMd"
+            StatsRange.ONE_YEAR -> "MMMyy"
             StatsRange.ALL -> if (
                 activity.trendGranularity == StatsTrendGranularity.YEAR
             ) {
-                "yyyy"
+                "y"
             } else {
-                "MMM yyyy"
+                "yMMM"
             }
         }
     }
-    val axisDateFormatter = remember(axisDatePattern, locale) {
-        DateTimeFormatter.ofPattern(axisDatePattern, locale)
+    val axisDateFormatter = remember(axisDateSkeleton, locale) {
+        DateTimeFormatter.ofPattern(bestDateTimePattern(locale, axisDateSkeleton), locale)
     }
     val labels = types.associate { it.type to stringResource(it.displayName) }
     val typeColors = types.associate { it.type to it.accent.color() }

@@ -171,6 +171,13 @@ android {
         includeInBundle = Config.includeDependencyInfo
     }
 
+    androidResources {
+        // The libraries bring dozens of languages. With theirs in the app, Android would take one of those over a
+        // language the app has, for someone who lists both.
+        localeFilters += layout.settingsDirectory.dir("core/i18n/src/commonMain/moko-resources").asFile.list().orEmpty()
+            .filter { it != "base" }
+    }
+
     buildFeatures {
         buildConfig = true
         aidl = true

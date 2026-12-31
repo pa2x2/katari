@@ -50,6 +50,12 @@ fun rememberHourSkeleton(): String {
     return remember(timeFormat, is24HourSystem) { UiPreferences.hourSkeleton(timeFormat, is24HourSystem) }
 }
 
+/**
+ * The skeleton for a whole hour named in a sentence, such as "9 PM" or "21:00": a bare 24-hour number, as in "around
+ * 21", doesn't read as a time, so it keeps its minutes.
+ */
+fun hourInTextSkeleton(is24Hour: Boolean): String = if (is24Hour) "Hmm" else "ha"
+
 /** See [UiPreferences.uses24Hours]. */
 @Composable
 fun rememberUses24Hours(): Boolean {

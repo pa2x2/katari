@@ -15,7 +15,6 @@ import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import eu.kanade.tachiyomi.source.media.copy
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
-import eu.kanade.tachiyomi.ui.video.player.tracks.subtitleLanguageName
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
@@ -122,7 +121,6 @@ internal sealed interface VideoAdaptiveQualityPreference {
  */
 internal data class VideoPlayerSubtitleOption(
     val key: String,
-    val label: String,
     val selection: VideoPlayerSubtitleSelection,
     val needsMpv: Boolean = false,
     val added: Boolean = false,
@@ -139,7 +137,7 @@ internal sealed interface VideoPlayerSubtitleSelection {
         val groupIndex: Int,
         val trackIndex: Int,
         val key: String,
-        val label: String,
+        val label: String?,
         val language: String?,
         val isDefault: Boolean,
         val isForced: Boolean,
@@ -252,7 +250,6 @@ internal fun externalSubtitleOptions(subtitles: List<VideoSubtitle>): List<Video
         add(
             VideoPlayerSubtitleOption(
                 key = OFF_SUBTITLE_KEY,
-                label = "Off",
                 selection = VideoPlayerSubtitleSelection.None,
             ),
         )
@@ -260,7 +257,6 @@ internal fun externalSubtitleOptions(subtitles: List<VideoSubtitle>): List<Video
             add(
                 VideoPlayerSubtitleOption(
                     key = subtitleChoiceKey(subtitle),
-                    label = subtitle.label.ifBlank { subtitleLanguageName(subtitle.language) },
                     selection = VideoPlayerSubtitleSelection.External(subtitle),
                     added = subtitle.isAdded,
                 ),

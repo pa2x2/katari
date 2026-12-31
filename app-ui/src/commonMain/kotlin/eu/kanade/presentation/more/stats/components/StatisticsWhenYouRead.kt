@@ -13,7 +13,9 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsActivityRhythm
+import eu.kanade.presentation.util.hourInTextSkeleton
 import eu.kanade.presentation.util.rememberHourSkeleton
+import eu.kanade.presentation.util.rememberUses24Hours
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalTime
@@ -40,11 +42,15 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale, hourSkeleton), locale)
     }
     val formatHour = { hour: Int -> LocalTime.of(hour, 0).format(hourFormatter) }
+    val is24Hour = rememberUses24Hours()
+    val hourInTextFormatter = remember(locale, is24Hour) {
+        DateTimeFormatter.ofPattern(bestDateTimePattern(locale, hourInTextSkeleton(is24Hour)), locale)
+    }
     val formatDuration = rememberStatisticsDurationFormatter()
     val hourly = rhythm.hourlyDurationMillis
     val usual = usualHour(hourly)
     val hoursSentence = if (usual != null) {
-        stringResource(MR.strings.statistics_mostly_around, formatHour(usual))
+        stringResource(MR.strings.statistics_mostly_around, LocalTime.of(usual, 0).format(hourInTextFormatter))
     } else {
         stringResource(MR.strings.statistics_when_you_read)
     }

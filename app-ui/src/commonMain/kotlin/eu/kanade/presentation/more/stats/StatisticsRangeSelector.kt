@@ -20,7 +20,7 @@ internal fun StatisticsRangeSelector(selected: StatsRange, onSelected: (StatsRan
                     StatsRange.SEVEN_DAYS -> MR.strings.statistics_range_7_days
                     StatsRange.THIRTY_DAYS -> MR.strings.statistics_range_30_days
                     StatsRange.ONE_YEAR -> MR.strings.statistics_range_1_year
-                    StatsRange.ALL -> MR.strings.all
+                    StatsRange.ALL -> MR.strings.statistics_range_all
                 },
             )
         },

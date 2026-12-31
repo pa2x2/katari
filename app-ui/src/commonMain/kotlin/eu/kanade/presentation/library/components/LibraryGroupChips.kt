@@ -47,7 +47,7 @@ private fun LibraryGroupChipRow(
     level: LibraryGroupChipLevel,
     showItemCounts: Boolean,
 ) {
-    val defaultCategoryTitle = stringResource(MR.strings.label_default)
+    val defaultCategoryTitle = stringResource(MR.strings.default_category_name)
     ConnectedToggleRow(
         options = level.tabs,
         key = LibraryPageTab::id,

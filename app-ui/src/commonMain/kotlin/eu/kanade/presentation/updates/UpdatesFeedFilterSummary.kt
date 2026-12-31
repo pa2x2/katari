@@ -103,7 +103,7 @@ fun UpdatesFilterSummaryBar(
                 overflow = TextOverflow.Ellipsis,
             )
             Button(
-                label = stringResource(MR.strings.action_clear),
+                label = stringResource(MR.strings.filters_clear),
                 onClick = onClear,
                 style = ButtonStyle.Text,
             )
@@ -131,7 +131,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
             if (hiddenByFilters > 0) {
                 HiddenByFiltersLine(
                     count = hiddenByFilters,
-                    resetLabel = stringResource(MR.strings.action_clear),
+                    resetLabel = stringResource(MR.strings.filters_clear),
                     onReset = onClearFilters,
                 )
             }

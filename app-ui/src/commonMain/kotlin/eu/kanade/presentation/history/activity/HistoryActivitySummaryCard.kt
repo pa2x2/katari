@@ -19,7 +19,9 @@ import eu.kanade.presentation.more.stats.components.peakHour
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.components.statisticsTypeShares
 import eu.kanade.presentation.more.stats.data.StatsType
+import eu.kanade.presentation.util.hourInTextSkeleton
 import eu.kanade.presentation.util.rememberHourSkeleton
+import eu.kanade.presentation.util.rememberUses24Hours
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivitySummary
 import tachiyomi.i18n.*
@@ -91,13 +93,19 @@ private fun HourlyBars(hourly: List<Long>, color: Color) {
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale, hourSkeleton), locale)
     }
     val formatHour = { hour: Int -> LocalTime.of(hour, 0).format(hourFormatter) }
+    val is24Hour = rememberUses24Hours()
+    val hourInTextFormatter = remember(locale, is24Hour) {
+        DateTimeFormatter.ofPattern(bestDateTimePattern(locale, hourInTextSkeleton(is24Hour)), locale)
+    }
     val peak = peakHour(hourly)
     StatisticsRhythmBars(
         values = hourly,
         labels = hourly.indices.map { hour -> formatHour(hour).takeIf { hour % 6 == 0 } },
         highlightIndex = peak,
         color = color,
-        description = peak?.let { stringResource(MR.strings.statistics_peak_hour, formatHour(it)) }.orEmpty(),
+        description = peak
+            ?.let { stringResource(MR.strings.statistics_peak_hour, LocalTime.of(it, 0).format(hourInTextFormatter)) }
+            .orEmpty(),
         barAreaHeight = StatisticsMetrics.rhythmHeight,
         modifier = Modifier.padding(top = KatariTheme.spacing.l),
     )

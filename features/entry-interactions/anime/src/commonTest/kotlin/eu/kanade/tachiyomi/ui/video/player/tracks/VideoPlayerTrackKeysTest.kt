@@ -56,7 +56,7 @@ class VideoPlayerTrackKeysTest {
                 groupIndex = 4,
                 trackIndex = 0,
                 key = "embedded:signs|eng|true|false",
-                label = "Signs (Default)",
+                label = "Signs",
                 language = "ENG",
                 isDefault = true,
                 isForced = false,

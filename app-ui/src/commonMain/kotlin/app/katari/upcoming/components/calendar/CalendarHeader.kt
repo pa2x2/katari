@@ -25,6 +25,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.domain.ui.bestDateTimePattern
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toJavaYearMonth
@@ -91,8 +92,9 @@ private fun AnimatedContentTransitionScope<YearMonth>.getAnimation(): ContentTra
 @Composable
 private fun getTitleText(monthYear: YearMonth): String {
     val locale = LocalLocale.current.platformLocale
-    val formatter = remember(locale) { DateTimeFormatter.ofPattern("MMMM yyyy", locale) }
-    return formatter.format(monthYear.toJavaYearMonth())
+    val formatter = remember(locale) { DateTimeFormatter.ofPattern(bestDateTimePattern(locale, "yMMMM"), locale) }
+    // Russian and others write months in lowercase
+    return formatter.format(monthYear.toJavaYearMonth()).replaceFirstChar { it.titlecase(locale) }
 }
 
 @Preview

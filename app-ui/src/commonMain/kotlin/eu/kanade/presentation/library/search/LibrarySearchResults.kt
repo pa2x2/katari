@@ -183,7 +183,7 @@ private fun LibrarySearchResultsGrid(
     hiddenTitleActions: HiddenTitleActions,
     onGlobalSearchClicked: (() -> Unit)?,
 ) {
-    val defaultCategoryTitle = stringResource(MR.strings.label_default)
+    val defaultCategoryTitle = stringResource(MR.strings.default_category_name)
     val content: LazyGridScope.(Int) -> Unit = { columns ->
         if (onGlobalSearchClicked != null) {
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_global_search_item") {
@@ -196,7 +196,7 @@ private fun LibrarySearchResultsGrid(
         }
         if (filtering.hidden.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_search_hidden") {
-                val reset = hiddenTitleActions.resetFor(filtering, filtering.hidden, MR.strings.action_clear)
+                val reset = hiddenTitleActions.resetFor(filtering, filtering.hidden, MR.strings.filters_clear)
                 HiddenByFiltersLine(
                     count = filtering.hidden.size,
                     resetLabel = stringResource(reset.stringRes),

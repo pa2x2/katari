@@ -1,17 +1,662 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="chapter_translation_queued">
+        <item quantity="one">%d capítulo en cola para traducir</item>
+        <item quantity="many">%d capítulos en cola para traducir</item>
+        <item quantity="other">%d capítulos en cola para traducir</item>
+    </plurals>
+    <plurals name="chapter_enhancement_queued">
+        <item quantity="one">%d capítulo en cola para mejorar</item>
+        <item quantity="many">%d capítulos en cola para mejorar</item>
+        <item quantity="other">%d capítulos en cola para mejorar</item>
+    </plurals>
+    <plurals name="sync_files_no_room">
+        <item quantity="one">%d archivo no cabe en tu espacio del servidor</item>
+        <item quantity="many">%d archivos no caben en tu espacio del servidor</item>
+        <item quantity="other">%d archivos no caben en tu espacio del servidor</item>
+    </plurals>
+    <plurals name="cover_size_per_row">
+        <item quantity="one">%1$s · %2$d por fila</item>
+        <item quantity="many">%1$s · %2$d por fila</item>
+        <item quantity="other">%1$s · %2$d por fila</item>
+    </plurals>
+    <plurals name="reader_text_translate_downloads_offer">
+        <item quantity="one">%d capítulo de este título está descargado, pero sin traducir.</item>
+        <item quantity="many">%d capítulos de este título están descargados, pero sin traducir.</item>
+        <item quantity="other">%d capítulos de este título están descargados, pero sin traducir.</item>
+    </plurals>
+    <plurals name="image_enhancement_remove_model_series">
+        <item quantity="one">Lo usa %d título. Sus páginas se verán sin mejorar hasta que elijas otro escalado.</item>
+        <item quantity="many">Lo usan %d títulos. Sus páginas se verán sin mejorar hasta que elijas otro escalado.</item>
+        <item quantity="other">Lo usan %d títulos. Sus páginas se verán sin mejorar hasta que elijas otro escalado.</item>
+    </plurals>
+    <plurals name="video_enhancement_remove_shader_series">
+        <item quantity="one">Lo usa %d título. Sus videos se verán sin escalado hasta que elijas otro.</item>
+        <item quantity="many">Lo usan %d títulos. Sus videos se verán sin escalado hasta que elijas otro.</item>
+        <item quantity="other">Lo usan %d títulos. Sus videos se verán sin escalado hasta que elijas otro.</item>
+    </plurals>
+    <plurals name="profiles_count">
+        <item quantity="one">%d perfil</item>
+        <item quantity="many">%d perfiles</item>
+        <item quantity="other">%d perfiles</item>
+    </plurals>
+    <plurals name="browse_feed_count">
+        <item quantity="one">%d feed</item>
+        <item quantity="many">%d feeds</item>
+        <item quantity="other">%d feeds</item>
+    </plurals>
+    <plurals name="merge_versions_count">
+        <item quantity="one">%d versión</item>
+        <item quantity="many">%d versiones</item>
+        <item quantity="other">%d versiones</item>
+    </plurals>
+    <plurals name="merge_other_versions">
+        <item quantity="one">%d versión más</item>
+        <item quantity="many">%d versiones más</item>
+        <item quantity="other">%d versiones más</item>
+    </plurals>
+    <plurals name="merge_refresh_failures">
+        <item quantity="one">No se pudo actualizar %d fuente</item>
+        <item quantity="many">No se pudieron actualizar %d fuentes</item>
+        <item quantity="other">No se pudieron actualizar %d fuentes</item>
+    </plurals>
+    <plurals name="remove_merged_entry_titles">
+        <item quantity="one">“%2$s” sale de la biblioteca con su %1$d título:</item>
+        <item quantity="many">“%2$s” sale de la biblioteca con sus %1$d títulos:</item>
+        <item quantity="other">“%2$s” sale de la biblioteca con sus %1$d títulos:</item>
+    </plurals>
+    <plurals name="remove_titles_from_library">
+        <item quantity="one">¿Quitar %d título de la biblioteca?</item>
+        <item quantity="many">¿Quitar %d títulos de la biblioteca?</item>
+        <item quantity="other">¿Quitar %d títulos de la biblioteca?</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="one">Eliminar también %d capítulo descargado</item>
+        <item quantity="many">Eliminar también %d capítulos descargados</item>
+        <item quantity="other">Eliminar también %d capítulos descargados</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="one">Eliminar también %d episodio descargado</item>
+        <item quantity="many">Eliminar también %d episodios descargados</item>
+        <item quantity="other">Eliminar también %d episodios descargados</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="one">Eliminar también %d capítulo descargado</item>
+        <item quantity="many">Eliminar también %d capítulos descargados</item>
+        <item quantity="other">Eliminar también %d capítulos descargados</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="one">Se eliminará %d capítulo de este dispositivo.</item>
+        <item quantity="many">Se eliminarán %d capítulos de este dispositivo.</item>
+        <item quantity="other">Se eliminarán %d capítulos de este dispositivo.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="one">Se eliminará %d episodio de este dispositivo.</item>
+        <item quantity="many">Se eliminarán %d episodios de este dispositivo.</item>
+        <item quantity="other">Se eliminarán %d episodios de este dispositivo.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="one">Se eliminará %d capítulo de este dispositivo.</item>
+        <item quantity="many">Se eliminarán %d capítulos de este dispositivo.</item>
+        <item quantity="other">Se eliminarán %d capítulos de este dispositivo.</item>
+    </plurals>
+    <plurals name="downloaded_chapters_stay_for_profile">
+        <item quantity="one">Se conserva %1$d capítulo descargado, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="many">Se conservan %1$d capítulos descargados, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="other">Se conservan %1$d capítulos descargados, porque el perfil “%2$s” también tiene este título.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_stay_for_profile">
+        <item quantity="one">Se conserva %1$d episodio descargado, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="many">Se conservan %1$d episodios descargados, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="other">Se conservan %1$d episodios descargados, porque el perfil “%2$s” también tiene este título.</item>
+    </plurals>
+    <plurals name="downloaded_items_stay_for_profile">
+        <item quantity="one">Se conserva %1$d capítulo descargado, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="many">Se conservan %1$d capítulos descargados, porque el perfil “%2$s” también tiene este título.</item>
+        <item quantity="other">Se conservan %1$d capítulos descargados, porque el perfil “%2$s” también tiene este título.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_profile">
+        <item quantity="one">%1$s también tiene este título: allí también se elimina su descarga.</item>
+        <item quantity="many">%1$s también tiene este título: allí también se eliminan sus descargas.</item>
+        <item quantity="other">%1$s también tiene este título: allí también se eliminan sus descargas.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_any_profile">
+        <item quantity="one">Los demás perfiles con este título también pierden la descarga.</item>
+        <item quantity="many">Los demás perfiles con este título también las pierden.</item>
+        <item quantity="other">Los demás perfiles con este título también las pierden.</item>
+    </plurals>
+    <plurals name="chapters_stay_in_list">
+        <item quantity="one">El capítulo sigue en la lista.</item>
+        <item quantity="many">Los capítulos siguen en la lista.</item>
+        <item quantity="other">Los capítulos siguen en la lista.</item>
+    </plurals>
+    <plurals name="episodes_stay_in_list">
+        <item quantity="one">El episodio sigue en la lista.</item>
+        <item quantity="many">Los episodios siguen en la lista.</item>
+        <item quantity="other">Los episodios siguen en la lista.</item>
+    </plurals>
+    <plurals name="items_stay_in_list">
+        <item quantity="one">El capítulo sigue en la lista.</item>
+        <item quantity="many">Los capítulos siguen en la lista.</item>
+        <item quantity="other">Los capítulos siguen en la lista.</item>
+    </plurals>
+    <plurals name="delete_downloads_question">
+        <item quantity="one">¿Eliminar %d descarga?</item>
+        <item quantity="many">¿Eliminar %d descargas?</item>
+        <item quantity="other">¿Eliminar %d descargas?</item>
+    </plurals>
+    <plurals name="delete_translations_question">
+        <item quantity="one">¿Eliminar %d traducción?</item>
+        <item quantity="many">¿Eliminar %d traducciones?</item>
+        <item quantity="other">¿Eliminar %d traducciones?</item>
+    </plurals>
+    <plurals name="deleting_translations_keeps_downloads">
+        <item quantity="one">La descarga se conserva. Volver a traducir lleva tiempo, y un servicio en línea puede cobrar por ello.</item>
+        <item quantity="many">Las descargas se conservan. Volver a traducir lleva tiempo, y un servicio en línea puede cobrar por ello.</item>
+        <item quantity="other">Las descargas se conservan. Volver a traducir lleva tiempo, y un servicio en línea puede cobrar por ello.</item>
+    </plurals>
+    <plurals name="translations_are_deleted_too">
+        <item quantity="one">También se elimina %d traducción.</item>
+        <item quantity="many">También se eliminan %d traducciones.</item>
+        <item quantity="other">También se eliminan %d traducciones.</item>
+    </plurals>
+    <plurals name="translations_shared_with_profile">
+        <item quantity="one">%1$s también tiene este título: allí también se elimina la traducción.</item>
+        <item quantity="many">%1$s también tiene este título: allí también se eliminan.</item>
+        <item quantity="other">%1$s también tiene este título: allí también se eliminan.</item>
+    </plurals>
+    <plurals name="translations_shared_with_any_profile">
+        <item quantity="one">Los demás perfiles con este título también pierden la traducción.</item>
+        <item quantity="many">Los demás perfiles con este título también las pierden.</item>
+        <item quantity="other">Los demás perfiles con este título también las pierden.</item>
+    </plurals>
+    <plurals name="delete_enhanced_pages_question">
+        <item quantity="one">¿Eliminar las páginas mejoradas de %d capítulo?</item>
+        <item quantity="many">¿Eliminar las páginas mejoradas de %d capítulos?</item>
+        <item quantity="other">¿Eliminar las páginas mejoradas de %d capítulos?</item>
+    </plurals>
+    <plurals name="deleting_enhanced_pages_keeps_downloads">
+        <item quantity="one">La descarga se conserva. Volver a mejorar las páginas lleva tiempo.</item>
+        <item quantity="many">Las descargas se conservan. Volver a mejorar las páginas lleva tiempo.</item>
+        <item quantity="other">Las descargas se conservan. Volver a mejorar las páginas lleva tiempo.</item>
+    </plurals>
+    <plurals name="enhanced_pages_are_deleted_too">
+        <item quantity="one">También se eliminan las páginas mejoradas de %d capítulo.</item>
+        <item quantity="many">También se eliminan las páginas mejoradas de %d capítulos.</item>
+        <item quantity="other">También se eliminan las páginas mejoradas de %d capítulos.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_profile">
+        <item quantity="one">%1$s también tiene este título: allí también se eliminan.</item>
+        <item quantity="many">%1$s también tiene este título: allí también se eliminan.</item>
+        <item quantity="other">%1$s también tiene este título: allí también se eliminan.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_any_profile">
+        <item quantity="one">Los demás perfiles con este título también las pierden.</item>
+        <item quantity="many">Los demás perfiles con este título también las pierden.</item>
+        <item quantity="other">Los demás perfiles con este título también las pierden.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="one">¿Eliminar las descargas de %d título?</item>
+        <item quantity="many">¿Eliminar las descargas de %d títulos?</item>
+        <item quantity="other">¿Eliminar las descargas de %d títulos?</item>
+    </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="one">Su %d título sigue en la biblioteca.</item>
+        <item quantity="many">Sus %d títulos siguen en la biblioteca.</item>
+        <item quantity="other">Sus %d títulos siguen en la biblioteca.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="one">Su %d título sigue en la biblioteca y pasa a “Sin categoría”.</item>
+        <item quantity="many">Sus %d títulos siguen en la biblioteca y pasan a “Sin categoría”.</item>
+        <item quantity="other">Sus %d títulos siguen en la biblioteca y pasan a “Sin categoría”.</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="one">%d de ellos pasa a “Sin categoría”.</item>
+        <item quantity="many">%d de ellos pasan a “Sin categoría”.</item>
+        <item quantity="other">%d de ellos pasan a “Sin categoría”.</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="one">El título sigue en la biblioteca.</item>
+        <item quantity="many">Los títulos siguen en la biblioteca.</item>
+        <item quantity="other">Los títulos siguen en la biblioteca.</item>
+    </plurals>
+    <plurals name="remove_merged_entry_takes_titles">
+        <item quantity="one">“%2$s” se lleva consigo su %1$d título.</item>
+        <item quantity="many">“%2$s” se lleva consigo sus %1$d títulos.</item>
+        <item quantity="other">“%2$s” se lleva consigo sus %1$d títulos.</item>
+    </plurals>
+    <plurals name="merge_editor_leaving">
+        <item quantity="one">%d título sale de la combinación</item>
+        <item quantity="many">%d títulos salen de la combinación</item>
+        <item quantity="other">%d títulos salen de la combinación</item>
+    </plurals>
+    <plurals name="merge_editor_leaving_library">
+        <item quantity="one">%d título sale de la combinación y de la biblioteca, y se eliminan sus descargas</item>
+        <item quantity="many">%d títulos salen de la combinación y de la biblioteca, y se eliminan sus descargas</item>
+        <item quantity="other">%d títulos salen de la combinación y de la biblioteca, y se eliminan sus descargas</item>
+    </plurals>
+    <plurals name="merge_unmerged">
+        <item quantity="one">%2$s se separó en %1$d título</item>
+        <item quantity="many">%2$s se separó en %1$d títulos</item>
+        <item quantity="other">%2$s se separó en %1$d títulos</item>
+    </plurals>
+    <plurals name="merge_target_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="text_recognition_settings_languages_choices">
+        <item quantity="one">%d idioma con elección propia</item>
+        <item quantity="many">%d idiomas con elección propia</item>
+        <item quantity="other">%d idiomas con elección propia</item>
+    </plurals>
+    <plurals name="text_recognition_settings_regions">
+        <item quantity="one">%d zona</item>
+        <item quantity="many">%d zonas</item>
+        <item quantity="other">%d zonas</item>
+    </plurals>
+    <plurals name="model_artifacts_count">
+        <item quantity="one">%d modelo</item>
+        <item quantity="many">%d modelos</item>
+        <item quantity="other">%d modelos</item>
+    </plurals>
+    <plurals name="translation_series_languages_count">
+        <item quantity="one">%d título usa idiomas propios</item>
+        <item quantity="many">%d títulos usan idiomas propios</item>
+        <item quantity="other">%d títulos usan idiomas propios</item>
+    </plurals>
+    <plurals name="vote_count">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="many">%1$s votos</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="one">%1$s visita</item>
+        <item quantity="many">%1$s visitas</item>
+        <item quantity="other">%1$s visitas</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="one">%1$s me gusta</item>
+        <item quantity="many">%1$s me gusta</item>
+        <item quantity="other">%1$s me gusta</item>
+    </plurals>
+    <plurals name="title_count">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="statistics_recap_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="many">%d horas</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="statistics_recap_hours_unit">
+        <item quantity="one">hora</item>
+        <item quantity="many">horas</item>
+        <item quantity="other">horas</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes_unit">
+        <item quantity="one">minuto</item>
+        <item quantity="many">minutos</item>
+        <item quantity="other">minutos</item>
+    </plurals>
+    <plurals name="statistics_sessions_unit">
+        <item quantity="one">sesión</item>
+        <item quantity="many">sesiones</item>
+        <item quantity="other">sesiones</item>
+    </plurals>
+    <plurals name="statistics_finished_unit">
+        <item quantity="one">terminado</item>
+        <item quantity="many">terminados</item>
+        <item quantity="other">terminados</item>
+    </plurals>
+    <plurals name="statistics_recap_full_days">
+        <item quantity="one">Es %d día completo sin parar.</item>
+        <item quantity="many">Son %d días completos sin parar.</item>
+        <item quantity="other">Son %d días completos sin parar.</item>
+    </plurals>
+    <plurals name="statistics_recap_started_days_with">
+        <item quantity="one">Lo empezaste el %2$s y le dedicaste %1$d día.</item>
+        <item quantity="many">Lo empezaste el %2$s y le dedicaste %1$d días.</item>
+        <item quantity="other">Lo empezaste el %2$s y le dedicaste %1$d días.</item>
+    </plurals>
+    <plurals name="statistics_recap_days_with">
+        <item quantity="one">Le dedicaste %d día.</item>
+        <item quantity="many">Le dedicaste %d días.</item>
+        <item quantity="other">Le dedicaste %d días.</item>
+    </plurals>
+    <plurals name="statistics_recap_active_days_text">
+        <item quantity="one">En total, %d día con actividad.</item>
+        <item quantity="many">En total, %d días con actividad.</item>
+        <item quantity="other">En total, %d días con actividad.</item>
+    </plurals>
+    <plurals name="statistics_recap_finished_titles">
+        <item quantity="one">título terminado</item>
+        <item quantity="many">títulos terminados</item>
+        <item quantity="other">títulos terminados</item>
+    </plurals>
+    <plurals name="statistics_recap_new_titles">
+        <item quantity="one">título que nunca habías abierto.</item>
+        <item quantity="many">títulos que nunca habías abierto.</item>
+        <item quantity="other">títulos que nunca habías abierto.</item>
+    </plurals>
+    <plurals name="statistics_recap_types_led_months">
+        <item quantity="one">%1$s en primer lugar durante %2$d mes.</item>
+        <item quantity="many">%1$s en primer lugar durante %2$d meses.</item>
+        <item quantity="other">%1$s en primer lugar durante %2$d meses.</item>
+    </plurals>
+    <plurals name="statistics_recap_times_time">
+        <item quantity="one">vez el tiempo de %s.</item>
+        <item quantity="many">veces el tiempo de %s.</item>
+        <item quantity="other">veces el tiempo de %s.</item>
+    </plurals>
+    <plurals name="statistics_active_day_count">
+        <item quantity="one">%d día con actividad</item>
+        <item quantity="many">%d días con actividad</item>
+        <item quantity="other">%d días con actividad</item>
+    </plurals>
+    <plurals name="statistics_days_active_of">
+        <item quantity="one">%1$d de %2$d día con actividad</item>
+        <item quantity="many">%1$d de %2$d días con actividad</item>
+        <item quantity="other">%1$d de %2$d días con actividad</item>
+    </plurals>
+    <plurals name="statistics_backlog_title_count">
+        <item quantity="one">en %d título</item>
+        <item quantity="many">en %d títulos</item>
+        <item quantity="other">en %d títulos</item>
+    </plurals>
+    <plurals name="statistics_other_source_count">
+        <item quantity="one">%d fuente más</item>
+        <item quantity="many">%d fuentes más</item>
+        <item quantity="other">%d fuentes más</item>
+    </plurals>
+    <plurals name="statistics_added_this_month">
+        <item quantity="one">%d este mes</item>
+        <item quantity="many">%d este mes</item>
+        <item quantity="other">%d este mes</item>
+    </plurals>
     <plurals name="lock_after_mins">
-        <item quantity="one">Tras %1$s minuto</item>
-        <item quantity="many">Tras %1$s minutos</item>
-        <item quantity="other">Tras %1$s minutos</item>
+        <item quantity="one">Después de %1$s minuto</item>
+        <item quantity="many">Después de %1$s minutos</item>
+        <item quantity="other">Después de %1$s minutos</item>
+    </plurals>
+    <plurals name="relative_time">
+        <item quantity="one">Ayer</item>
+        <item quantity="many">Hace %1$d días</item>
+        <item quantity="other">Hace %1$d días</item>
+    </plurals>
+    <plurals name="upcoming_relative_time">
+        <item quantity="one">Mañana</item>
+        <item quantity="many">En %1$d días</item>
+        <item quantity="other">En %1$d días</item>
+    </plurals>
+    <plurals name="num_categories">
+        <item quantity="one">%d categoría</item>
+        <item quantity="many">%d categorías</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+    <plurals name="extension_filter_languages_count">
+        <item quantity="one">%d idioma</item>
+        <item quantity="many">%d idiomas</item>
+        <item quantity="other">%d idiomas</item>
+    </plurals>
+    <plurals name="extension_filter_stores_count">
+        <item quantity="one">%d repositorio de extensiones</item>
+        <item quantity="many">%d repositorios de extensiones</item>
+        <item quantity="other">%d repositorios de extensiones</item>
+    </plurals>
+    <plurals name="tts_settings_voice_count">
+        <item quantity="one">%d voz</item>
+        <item quantity="many">%d voces</item>
+        <item quantity="other">%d voces</item>
+    </plurals>
+    <plurals name="own_choice_always">
+        <item quantity="one">siempre: %d</item>
+        <item quantity="many">siempre: %d</item>
+        <item quantity="other">siempre: %d</item>
+    </plurals>
+    <plurals name="own_choice_never">
+        <item quantity="one">nunca: %d</item>
+        <item quantity="many">nunca: %d</item>
+        <item quantity="other">nunca: %d</item>
+    </plurals>
+    <plurals name="next_unread_chapters">
+        <item quantity="one">Siguiente capítulo sin leer</item>
+        <item quantity="many">Siguientes %d capítulos sin leer</item>
+        <item quantity="other">Siguientes %d capítulos sin leer</item>
+    </plurals>
+    <plurals name="restore_completed_message">
+        <item quantity="one">Terminado en %1$s con %2$s error</item>
+        <item quantity="many">Terminado en %1$s con %2$s errores</item>
+        <item quantity="other">Terminado en %1$s con %2$s errores</item>
+    </plurals>
+    <plurals name="queues_remaining">
+        <item quantity="one">queda %1$s</item>
+        <item quantity="many">quedan %1$s</item>
+        <item quantity="other">quedan %1$s</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="one">1 día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="statistics_chapters_read_count">
+        <item quantity="one">%d capítulo leído</item>
+        <item quantity="many">%d capítulos leídos</item>
+        <item quantity="other">%d capítulos leídos</item>
+    </plurals>
+    <plurals name="statistics_episodes_watched_count">
+        <item quantity="one">%d episodio visto</item>
+        <item quantity="many">%d episodios vistos</item>
+        <item quantity="other">%d episodios vistos</item>
+    </plurals>
+    <plurals name="activity_completed_chapters">
+        <item quantity="one">Capítulo leído</item>
+        <item quantity="many">%1$d capítulos leídos</item>
+        <item quantity="other">%1$d capítulos leídos</item>
+    </plurals>
+    <plurals name="activity_completed_episodes">
+        <item quantity="one">Episodio visto</item>
+        <item quantity="many">%1$d episodios vistos</item>
+        <item quantity="other">%1$d episodios vistos</item>
+    </plurals>
+    <plurals name="activity_completed_items">
+        <item quantity="one">Capítulo terminado</item>
+        <item quantity="many">%1$d capítulos terminados</item>
+        <item quantity="other">%1$d capítulos terminados</item>
+    </plurals>
+    <plurals name="pref_pages">
+        <item quantity="one">1 página</item>
+        <item quantity="many">%1$s páginas</item>
+        <item quantity="other">%1$s páginas</item>
+    </plurals>
+    <plurals name="missing_chapters">
+        <item quantity="one">Falta %1$s capítulo</item>
+        <item quantity="many">Faltan %1$s capítulos</item>
+        <item quantity="other">Faltan %1$s capítulos</item>
+    </plurals>
+    <plurals name="missing_episodes">
+        <item quantity="one">Falta %1$s episodio</item>
+        <item quantity="many">Faltan %1$s episodios</item>
+        <item quantity="other">Faltan %1$s episodios</item>
+    </plurals>
+    <plurals name="missing_items">
+        <item quantity="one">Falta %1$s capítulo</item>
+        <item quantity="many">Faltan %1$s capítulos</item>
+        <item quantity="other">Faltan %1$s capítulos</item>
+    </plurals>
+    <plurals name="hidden_chapters">
+        <item quantity="one">%1$d capítulo oculto</item>
+        <item quantity="many">%1$d capítulos ocultos</item>
+        <item quantity="other">%1$d capítulos ocultos</item>
+    </plurals>
+    <plurals name="hidden_episodes">
+        <item quantity="one">%1$d episodio oculto</item>
+        <item quantity="many">%1$d episodios ocultos</item>
+        <item quantity="other">%1$d episodios ocultos</item>
+    </plurals>
+    <plurals name="hidden_items">
+        <item quantity="one">%1$d capítulo oculto</item>
+        <item quantity="many">%1$d capítulos ocultos</item>
+        <item quantity="other">%1$d capítulos ocultos</item>
+    </plurals>
+    <plurals name="marked_chapters_read">
+        <item quantity="one">%d capítulo marcado como leído</item>
+        <item quantity="many">%d capítulos marcados como leídos</item>
+        <item quantity="other">%d capítulos marcados como leídos</item>
+    </plurals>
+    <plurals name="marked_chapters_unread">
+        <item quantity="one">%d capítulo marcado como no leído</item>
+        <item quantity="many">%d capítulos marcados como no leídos</item>
+        <item quantity="other">%d capítulos marcados como no leídos</item>
+    </plurals>
+    <plurals name="marked_episodes_watched">
+        <item quantity="one">%d episodio marcado como visto</item>
+        <item quantity="many">%d episodios marcados como vistos</item>
+        <item quantity="other">%d episodios marcados como vistos</item>
+    </plurals>
+    <plurals name="marked_episodes_unwatched">
+        <item quantity="one">%d episodio marcado como no visto</item>
+        <item quantity="many">%d episodios marcados como no vistos</item>
+        <item quantity="other">%d episodios marcados como no vistos</item>
+    </plurals>
+    <plurals name="marked_items_read">
+        <item quantity="one">%d capítulo marcado como leído</item>
+        <item quantity="many">%d capítulos marcados como leídos</item>
+        <item quantity="other">%d capítulos marcados como leídos</item>
+    </plurals>
+    <plurals name="marked_items_unread">
+        <item quantity="one">%d capítulo marcado como no leído</item>
+        <item quantity="many">%d capítulos marcados como no leídos</item>
+        <item quantity="other">%d capítulos marcados como no leídos</item>
+    </plurals>
+    <plurals name="marked_titles_read">
+        <item quantity="one">%d título marcado como leído</item>
+        <item quantity="many">%d títulos marcados como leídos</item>
+        <item quantity="other">%d títulos marcados como leídos</item>
+    </plurals>
+    <plurals name="marked_titles_unread">
+        <item quantity="one">%d título marcado como no leído</item>
+        <item quantity="many">%d títulos marcados como no leídos</item>
+        <item quantity="other">%d títulos marcados como no leídos</item>
+    </plurals>
+    <plurals name="marked_titles_watched">
+        <item quantity="one">%d título marcado como visto</item>
+        <item quantity="many">%d títulos marcados como vistos</item>
+        <item quantity="other">%d títulos marcados como vistos</item>
+    </plurals>
+    <plurals name="marked_titles_unwatched">
+        <item quantity="one">%d título marcado como no visto</item>
+        <item quantity="many">%d títulos marcados como no vistos</item>
+        <item quantity="other">%d títulos marcados como no vistos</item>
+    </plurals>
+    <plurals name="unread_count">
+        <item quantity="one">%d sin leer</item>
+        <item quantity="many">%d sin leer</item>
+        <item quantity="other">%d sin leer</item>
+    </plurals>
+    <plurals name="unwatched_count">
+        <item quantity="one">%d sin ver</item>
+        <item quantity="many">%d sin ver</item>
+        <item quantity="other">%d sin ver</item>
+    </plurals>
+    <plurals name="downloaded_count">
+        <item quantity="one">%d descargado</item>
+        <item quantity="many">%d descargados</item>
+        <item quantity="other">%d descargados</item>
+    </plurals>
+    <plurals name="manga_num_chapters">
+        <item quantity="one">%1$s capítulo</item>
+        <item quantity="many">%1$s capítulos</item>
+        <item quantity="other">%1$s capítulos</item>
+    </plurals>
+    <plurals name="anime_num_episodes">
+        <item quantity="one">%1$s episodio</item>
+        <item quantity="many">%1$s episodios</item>
+        <item quantity="other">%1$s episodios</item>
+    </plurals>
+    <plurals name="entry_num_items">
+        <item quantity="one">%1$s capítulo</item>
+        <item quantity="many">%1$s capítulos</item>
+        <item quantity="other">%1$s capítulos</item>
+    </plurals>
+    <plurals name="download_amount">
+        <item quantity="one">Siguiente capítulo</item>
+        <item quantity="many">Siguientes %d capítulos</item>
+        <item quantity="other">Siguientes %d capítulos</item>
+    </plurals>
+    <plurals name="download_amount_episodes">
+        <item quantity="one">Siguiente episodio</item>
+        <item quantity="many">Siguientes %d episodios</item>
+        <item quantity="other">Siguientes %d episodios</item>
+    </plurals>
+    <plurals name="download_amount_items">
+        <item quantity="one">Siguiente capítulo</item>
+        <item quantity="many">Siguientes %d capítulos</item>
+        <item quantity="other">Siguientes %d capítulos</item>
+    </plurals>
+    <plurals name="chapter_unlocks_in_days">
+        <item quantity="one">Se desbloquea mañana</item>
+        <item quantity="many">Se desbloquea en %1$d días</item>
+        <item quantity="other">Se desbloquea en %1$d días</item>
+    </plurals>
+    <plurals name="locked_chapters_skipped">
+        <item quantity="one">Se omite %d capítulo: está bloqueado en su fuente</item>
+        <item quantity="many">Se omiten %d capítulos: están bloqueados en su fuente</item>
+        <item quantity="other">Se omiten %d capítulos: están bloqueados en su fuente</item>
+    </plurals>
+    <plurals name="missing_chapters_warning">
+        <item quantity="one">Se omite %d capítulo: falta en la fuente o lo oculta un filtro</item>
+        <item quantity="many">Se omiten %d capítulos: faltan en la fuente o los oculta un filtro</item>
+        <item quantity="other">Se omiten %d capítulos: faltan en la fuente o los oculta un filtro</item>
+    </plurals>
+    <plurals name="notification_new_items_summary">
+        <item quantity="one">De %d título</item>
+        <item quantity="many">De %d títulos</item>
+        <item quantity="other">De %d títulos</item>
     </plurals>
     <plurals name="notification_chapters_generic">
-        <item quantity="one">%1$d nuevo capítulo</item>
-        <item quantity="many">%1$d nuevos capítulos</item>
-        <item quantity="other">%1$d nuevos capítulos</item>
+        <item quantity="one">%1$d capítulo nuevo</item>
+        <item quantity="many">%1$d capítulos nuevos</item>
+        <item quantity="other">%1$d capítulos nuevos</item>
+    </plurals>
+    <plurals name="notification_episodes_generic">
+        <item quantity="one">%1$d episodio nuevo</item>
+        <item quantity="many">%1$d episodios nuevos</item>
+        <item quantity="other">%1$d episodios nuevos</item>
+    </plurals>
+    <plurals name="notification_items_generic">
+        <item quantity="one">%d capítulo nuevo</item>
+        <item quantity="many">%d capítulos nuevos</item>
+        <item quantity="other">%d capítulos nuevos</item>
+    </plurals>
+    <plurals name="notification_updates_generic">
+        <item quantity="one">%1$d novedad</item>
+        <item quantity="many">%1$d novedades</item>
+        <item quantity="other">%1$d novedades</item>
+    </plurals>
+    <plurals name="browse_feed_new_items">
+        <item quantity="one">%1$d nuevo</item>
+        <item quantity="many">%1$d nuevos</item>
+        <item quantity="other">%1$d nuevos</item>
     </plurals>
     <plurals name="notification_chapters_multiple_and_more">
         <item quantity="one">Capítulos %1$s y 1 más</item>
+        <item quantity="many">Capítulos %1$s y %2$d más</item>
+        <item quantity="other">Capítulos %1$s y %2$d más</item>
+    </plurals>
+    <plurals name="notification_episodes_multiple_and_more">
+        <item quantity="one">Episodios %1$s y 1 más</item>
+        <item quantity="many">Episodios %1$s y %2$d más</item>
+        <item quantity="other">Episodios %1$s y %2$d más</item>
+    </plurals>
+    <plurals name="notification_items_multiple_and_more">
+        <item quantity="one">Capítulos %1$s y %2$d más</item>
         <item quantity="many">Capítulos %1$s y %2$d más</item>
         <item quantity="other">Capítulos %1$s y %2$d más</item>
     </plurals>
@@ -20,84 +665,659 @@
         <item quantity="many">%d actualizaciones de extensiones disponibles</item>
         <item quantity="other">%d actualizaciones de extensiones disponibles</item>
     </plurals>
-    <plurals name="queues_remaining">
-        <item quantity="one">Queda %1$s</item>
-        <item quantity="many">Quedan %1$s</item>
-        <item quantity="other">Quedan %1$s</item>
+    <plurals name="restore_extensions_installed">
+        <item quantity="one">1 extensión instalada desde la copia de seguridad</item>
+        <item quantity="many">%d extensiones instaladas desde la copia de seguridad</item>
+        <item quantity="other">%d extensiones instaladas desde la copia de seguridad</item>
     </plurals>
-    <plurals name="num_categories">
-        <item quantity="one">%d categoría</item>
-        <item quantity="many">%d categorías</item>
-        <item quantity="other">%d categorías</item>
-    </plurals>
-    <plurals name="restore_completed_message">
-        <item quantity="one">Completada en %1$s con %2$s error</item>
-        <item quantity="many">Completada en %1$s con %2$s errores</item>
-        <item quantity="other">Completada en %1$s con %2$s errores</item>
-    </plurals>
-    <plurals name="manga_num_chapters">
-        <item quantity="one">%1$s capítulo</item>
-        <item quantity="many">%1$s capítulos</item>
-        <item quantity="other">%1$s capítulos</item>
-    </plurals>
-    <plurals name="missing_chapters_warning">
-        <item quantity="one">Se omite %d capítulo, o bien falta en la fuente o ha sido filtrado</item>
-        <item quantity="many">Se omiten %d capítulos, o bien faltan en la fuente o han sido filtrados</item>
-        <item quantity="other">Se omiten %d capítulos, o bien faltan en la fuente o han sido filtrados</item>
-    </plurals>
-    <plurals name="relative_time">
-        <item quantity="one">Ayer</item>
-        <item quantity="many">Hace %1$d días</item>
-        <item quantity="other">Hace %1$d días</item>
-    </plurals>
-    <plurals name="download_amount">
-        <item quantity="one">Siguiente capítulo</item>
-        <item quantity="many">Siguientes %d capítulos</item>
-        <item quantity="other">Siguientes %d capítulos</item>
-    </plurals>
-    <plurals name="missing_chapters">
-        <item quantity="one">Falta %1$s capítulo</item>
-        <item quantity="many">Faltan %1$s capítulos</item>
-        <item quantity="other">Faltan %1$s capítulos</item>
-    </plurals>
-    <plurals name="day">
-        <item quantity="one">1 día</item>
-        <item quantity="many">%d días</item>
-        <item quantity="other">%d días</item>
+    <plurals name="extension_auto_update_notification_updated">
+        <item quantity="one">1 extensión actualizada automáticamente</item>
+        <item quantity="many">%d extensiones actualizadas automáticamente</item>
+        <item quantity="other">%d extensiones actualizadas automáticamente</item>
     </plurals>
     <plurals name="num_repos">
         <item quantity="one">%d repositorio</item>
         <item quantity="many">%d repositorios</item>
         <item quantity="other">%d repositorios</item>
     </plurals>
-    <plurals name="upcoming_relative_time">
-        <item quantity="one">Mañana</item>
-        <item quantity="many">Dentro de %1$d días</item>
-        <item quantity="other">Dentro de %1$d días</item>
-    </plurals>
-    <plurals name="pref_pages">
-        <item quantity="one">1 página</item>
-        <item quantity="many">%1$s páginas</item>
-        <item quantity="other">%1$s páginas</item>
-    </plurals>
-    <plurals name="migrationListScreen.migrateDialog.skipText">
-        <item quantity="one">Se ha saltado un elemento</item>
-        <item quantity="many">Se han saltado %1$d elementos</item>
-        <item quantity="other">Se han saltado %1$d elementos</item>
+    <plurals name="migrationListScreen.migrateDialog.migrateTitle">
+        <item quantity="one">¿Migrar %1$d título?</item>
+        <item quantity="many">¿Migrar %1$d títulos?</item>
+        <item quantity="other">¿Migrar %1$d títulos?</item>
     </plurals>
     <plurals name="migrationListScreen.migrateDialog.copyTitle">
-        <item quantity="one">¿Copiar este elemento?</item>
-        <item quantity="many">¿Copiar estos %1$d elementos?</item>
-        <item quantity="other">¿Copiar estos %1$d elementos?</item>
+        <item quantity="one">¿Copiar %1$d título?</item>
+        <item quantity="many">¿Copiar %1$d títulos?</item>
+        <item quantity="other">¿Copiar %1$d títulos?</item>
     </plurals>
-    <plurals name="migrationListScreen.migrateDialog.migrateTitle">
-        <item quantity="one">¿Migrar este elemento?</item>
-        <item quantity="many">¿Migrar estos %1$d elementos?</item>
-        <item quantity="other">¿Migrar estos %1$d elementos?</item>
+    <plurals name="migrationListScreen.migrateDialog.skipText">
+        <item quantity="one">Se omitió un título</item>
+        <item quantity="many">Se omitieron %1$d títulos</item>
+        <item quantity="other">Se omitieron %1$d títulos</item>
+    </plurals>
+    <plurals name="migrationEntriesScreen.mergedGroupSummary">
+        <item quantity="one">Título combinado • %1$d título</item>
+        <item quantity="many">Título combinado • %1$d títulos</item>
+        <item quantity="other">Título combinado • %1$d títulos</item>
     </plurals>
     <plurals name="notification_update_error">
-        <item quantity="one">No se ha podido actualizar %1$d elemento</item>
-        <item quantity="many">No se han podido actualizar %1$d elementos</item>
-        <item quantity="other">No se han podido actualizar %1$d elementos</item>
+        <item quantity="one">No se pudo actualizar %1$d título</item>
+        <item quantity="many">No se pudieron actualizar %1$d títulos</item>
+        <item quantity="other">No se pudieron actualizar %1$d títulos</item>
+    </plurals>
+    <plurals name="filter_problem_count">
+        <item quantity="one">%1$d problema</item>
+        <item quantity="many">%1$d problemas</item>
+        <item quantity="other">%1$d problemas</item>
+    </plurals>
+    <plurals name="filter_fix_problems_to_apply">
+        <item quantity="one">Corrige %1$d problema para aplicar</item>
+        <item quantity="many">Corrige %1$d problemas para aplicar</item>
+        <item quantity="other">Corrige %1$d problemas para aplicar</item>
+    </plurals>
+    <plurals name="library_updates_entries">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="library_updates_new_chapters">
+        <item quantity="one">%d capítulo nuevo</item>
+        <item quantity="many">%d capítulos nuevos</item>
+        <item quantity="other">%d capítulos nuevos</item>
+    </plurals>
+    <plurals name="search_sources_answered">
+        <item quantity="one">Respondió %1$d de %2$d fuente</item>
+        <item quantity="many">Respondieron %1$d de %2$d fuentes</item>
+        <item quantity="other">Respondieron %1$d de %2$d fuentes</item>
+    </plurals>
+    <plurals name="download_count">
+        <item quantity="one">%d descarga</item>
+        <item quantity="many">%d descargas</item>
+        <item quantity="other">%d descargas</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">%d descarga con error</item>
+        <item quantity="many">%d descargas con error</item>
+        <item quantity="other">%d descargas con error</item>
+    </plurals>
+    <plurals name="translations_failed">
+        <item quantity="one">No se pudo traducir %d capítulo</item>
+        <item quantity="many">No se pudieron traducir %d capítulos</item>
+        <item quantity="other">No se pudieron traducir %d capítulos</item>
+    </plurals>
+    <plurals name="enhancements_failed">
+        <item quantity="one">No se pudo mejorar %d capítulo</item>
+        <item quantity="many">No se pudieron mejorar %d capítulos</item>
+        <item quantity="other">No se pudieron mejorar %d capítulos</item>
+    </plurals>
+    <plurals name="and_more">
+        <item quantity="one">y %d más</item>
+        <item quantity="many">y %d más</item>
+        <item quantity="other">y %d más</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="one">%d con error</item>
+        <item quantity="many">%d con error</item>
+        <item quantity="other">%d con error</item>
+    </plurals>
+    <plurals name="library_updates_skipped">
+        <item quantity="one">%d omitido</item>
+        <item quantity="many">%d omitidos</item>
+        <item quantity="other">%d omitidos</item>
+    </plurals>
+    <plurals name="library_updates_checks_of">
+        <item quantity="one">Comprobará %1$d de %2$d título</item>
+        <item quantity="many">Comprobará %1$d de %2$d títulos</item>
+        <item quantity="other">Comprobará %1$d de %2$d títulos</item>
+    </plurals>
+    <plurals name="library_updates_manual_checks_of">
+        <item quantity="one">Si actualizas ahora, se comprobará %1$d de %2$d título</item>
+        <item quantity="many">Si actualizas ahora, se comprobarán %1$d de %2$d títulos</item>
+        <item quantity="other">Si actualizas ahora, se comprobarán %1$d de %2$d títulos</item>
+    </plurals>
+    <plurals name="library_updates_sources_all_checked">
+        <item quantity="one">Se comprueba %d fuente</item>
+        <item quantity="many">Se comprueban las %d fuentes</item>
+        <item quantity="other">Se comprueban las %d fuentes</item>
+    </plurals>
+    <plurals name="library_updates_sources_some_off">
+        <item quantity="one">%1$d de %2$d fuente sin comprobar</item>
+        <item quantity="many">%1$d de %2$d fuentes sin comprobar</item>
+        <item quantity="other">%1$d de %2$d fuentes sin comprobar</item>
+    </plurals>
+    <plurals name="library_updates_defers">
+        <item quantity="one">Hoy se pospone %d título</item>
+        <item quantity="many">Hoy se posponen %d títulos</item>
+        <item quantity="other">Hoy se posponen %d títulos</item>
+    </plurals>
+    <plurals name="library_update_report_failed_in_a_row">
+        <item quantity="one">%1$s · %2$d error seguido</item>
+        <item quantity="many">%1$s · %2$d errores seguidos</item>
+        <item quantity="other">%1$s · %2$d errores seguidos</item>
+    </plurals>
+    <plurals name="library_update_report_source_entries">
+        <item quantity="one">%1$s · %2$d título</item>
+        <item quantity="many">%1$s · %2$d títulos</item>
+        <item quantity="other">%1$s · %2$d títulos</item>
+    </plurals>
+    <plurals name="library_update_report_retry_entries">
+        <item quantity="one">Reintentar %d</item>
+        <item quantity="many">Reintentar %d</item>
+        <item quantity="other">Reintentar %d</item>
+    </plurals>
+    <plurals name="library_update_report_shared_failure">
+        <item quantity="one">%1$d título en %2$d fuentes</item>
+        <item quantity="many">%1$d títulos en %2$d fuentes</item>
+        <item quantity="other">%1$d títulos en %2$d fuentes</item>
+    </plurals>
+    <plurals name="library_update_report_migrate_entries">
+        <item quantity="one">Migrar %d</item>
+        <item quantity="many">Migrar %d</item>
+        <item quantity="other">Migrar %d</item>
+    </plurals>
+    <plurals name="library_update_report_fine">
+        <item quantity="one">%d sin errores</item>
+        <item quantity="many">%d sin errores</item>
+        <item quantity="other">%d sin errores</item>
+    </plurals>
+    <plurals name="updates_paused_sources">
+        <item quantity="one">%d fuente en pausa, no se actualiza</item>
+        <item quantity="many">%d fuentes en pausa, no se actualizan</item>
+        <item quantity="other">%d fuentes en pausa, no se actualizan</item>
+    </plurals>
+    <plurals name="library_update_report_check_skipped">
+        <item quantity="one">Comprobar el omitido</item>
+        <item quantity="many">Comprobar los %d omitidos</item>
+        <item quantity="other">Comprobar los %d omitidos</item>
+    </plurals>
+    <plurals name="library_update_skipped_by_rules">
+        <item quantity="one">%d omitido por las reglas</item>
+        <item quantity="many">%d omitidos por las reglas</item>
+        <item quantity="other">%d omitidos por las reglas</item>
+    </plurals>
+    <plurals name="library_update_never_left_out">
+        <item quantity="one">%d excluido por “No comprobar nunca”</item>
+        <item quantity="many">%d excluidos por “No comprobar nunca”</item>
+        <item quantity="other">%d excluidos por “No comprobar nunca”</item>
+    </plurals>
+    <plurals name="library_update_switched_off">
+        <item quantity="one">%d desactivado en los ajustes</item>
+        <item quantity="many">%d desactivados en los ajustes</item>
+        <item quantity="other">%d desactivados en los ajustes</item>
+    </plurals>
+    <plurals name="library_updates_title">
+        <item quantity="one">Actualizaciones de %d título</item>
+        <item quantity="many">Actualizaciones de %d títulos</item>
+        <item quantity="other">Actualizaciones de %d títulos</item>
+    </plurals>
+    <plurals name="library_updates_choices_note">
+        <item quantity="one">Donde no hay nada marcado, los ajustes difieren. Lo que elijas se aplica a %d.</item>
+        <item quantity="many">Donde no hay nada marcado, los ajustes difieren. Lo que elijas se aplica a los %d.</item>
+        <item quantity="other">Donde no hay nada marcado, los ajustes difieren. Lo que elijas se aplica a los %d.</item>
+    </plurals>
+    <plurals name="chapter_languages_hidden">
+        <item quantity="one">%d idioma oculto</item>
+        <item quantity="many">%d idiomas ocultos</item>
+        <item quantity="other">%d idiomas ocultos</item>
+    </plurals>
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">%1$d título seleccionado</item>
+        <item quantity="many">%1$d títulos seleccionados</item>
+        <item quantity="other">%1$d títulos seleccionados</item>
+    </plurals>
+    <plurals name="scanlators_hidden">
+        <item quantity="one">%d oculto</item>
+        <item quantity="many">%d ocultos</item>
+        <item quantity="other">%d ocultos</item>
+    </plurals>
+    <plurals name="updates_hidden">
+        <item quantity="one">%d oculto</item>
+        <item quantity="many">%d ocultos</item>
+        <item quantity="other">%d ocultos</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="one">Los filtros ocultan %1$d título que coincide con “%2$s”</item>
+        <item quantity="many">Los filtros ocultan %1$d títulos que coinciden con “%2$s”</item>
+        <item quantity="other">Los filtros ocultan %1$d títulos que coinciden con “%2$s”</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_sources">
+        <item quantity="one">%1$d título que coincide con “%2$s” está oculto: su fuente está desactivada</item>
+        <item quantity="many">%1$d títulos que coinciden con “%2$s” están ocultos: sus fuentes están desactivadas</item>
+        <item quantity="other">%1$d títulos que coinciden con “%2$s” están ocultos: sus fuentes están desactivadas</item>
+    </plurals>
+    <plurals name="library_search_more_hidden_by_sources">
+        <item quantity="one">%1$d título más coincide con “%2$s”; su fuente está desactivada</item>
+        <item quantity="many">%1$d títulos más coinciden con “%2$s”; sus fuentes están desactivadas</item>
+        <item quantity="other">%1$d títulos más coinciden con “%2$s”; sus fuentes están desactivadas</item>
+    </plurals>
+    <plurals name="titles_hidden">
+        <item quantity="one">%d título oculto</item>
+        <item quantity="many">%d títulos ocultos</item>
+        <item quantity="other">%d títulos ocultos</item>
+    </plurals>
+    <plurals name="titles_hidden_by_sources">
+        <item quantity="one">%d título oculto, su fuente está desactivada</item>
+        <item quantity="many">%d títulos ocultos, sus fuentes están desactivadas</item>
+        <item quantity="other">%d títulos ocultos, sus fuentes están desactivadas</item>
+    </plurals>
+    <plurals name="titles_are_hidden">
+        <item quantity="one">%d título está oculto</item>
+        <item quantity="many">%d títulos están ocultos</item>
+        <item quantity="other">%d títulos están ocultos</item>
+    </plurals>
+    <plurals name="titles_sources_turned_off">
+        <item quantity="one">Su fuente está desactivada.</item>
+        <item quantity="many">Sus fuentes están desactivadas.</item>
+        <item quantity="other">Sus fuentes están desactivadas.</item>
+    </plurals>
+    <plurals name="hidden_by_filters">
+        <item quantity="one">%d oculto por los filtros</item>
+        <item quantity="many">%d ocultos por los filtros</item>
+        <item quantity="other">%d ocultos por los filtros</item>
+    </plurals>
+    <plurals name="more_hidden_by_sources">
+        <item quantity="one">%d más oculto, su fuente está desactivada</item>
+        <item quantity="many">%d más ocultos, sus fuentes están desactivadas</item>
+        <item quantity="other">%d más ocultos, sus fuentes están desactivadas</item>
+    </plurals>
+    <plurals name="are_hidden">
+        <item quantity="one">%d está oculto</item>
+        <item quantity="many">%d están ocultos</item>
+        <item quantity="other">%d están ocultos</item>
+    </plurals>
+    <plurals name="minutes_left">
+        <item quantity="one">queda %d min</item>
+        <item quantity="many">quedan %d min</item>
+        <item quantity="other">quedan %d min</item>
+    </plurals>
+    <plurals name="book_reader_search_matches">
+        <item quantity="one">%d coincidencia</item>
+        <item quantity="many">%d coincidencias</item>
+        <item quantity="other">%d coincidencias</item>
+    </plurals>
+    <plurals name="book_reader_search_chapters">
+        <item quantity="one">%d capítulo</item>
+        <item quantity="many">%d capítulos</item>
+        <item quantity="other">%d capítulos</item>
+    </plurals>
+    <plurals name="book_text_rules_count">
+        <item quantity="one">%d regla</item>
+        <item quantity="many">%d reglas</item>
+        <item quantity="other">%d reglas</item>
+    </plurals>
+    <plurals name="sync_local_source_sending">
+        <item quantity="one">Enviando %d título</item>
+        <item quantity="many">Enviando %d títulos</item>
+        <item quantity="other">Enviando %d títulos</item>
+    </plurals>
+    <plurals name="sync_files_too_large">
+        <item quantity="one">%d archivo es demasiado grande para el servidor</item>
+        <item quantity="many">%d archivos son demasiado grandes para el servidor</item>
+        <item quantity="other">%d archivos son demasiado grandes para el servidor</item>
+    </plurals>
+    <plurals name="count_of_files">
+        <item quantity="one">%1$d de %2$d archivo</item>
+        <item quantity="many">%1$d de %2$d archivos</item>
+        <item quantity="other">%1$d de %2$d archivos</item>
+    </plurals>
+    <plurals name="files_count">
+        <item quantity="one">%d archivo</item>
+        <item quantity="many">%d archivos</item>
+        <item quantity="other">%d archivos</item>
+    </plurals>
+    <plurals name="sync_local_title_downloaded_files">
+        <item quantity="one">%d archivo descargado</item>
+        <item quantity="many">%d archivos descargados</item>
+        <item quantity="other">%d archivos descargados</item>
+    </plurals>
+    <plurals name="sync_local_title_added_files">
+        <item quantity="one">%d archivo que añadió</item>
+        <item quantity="many">%d archivos que añadió</item>
+        <item quantity="other">%d archivos que añadió</item>
+    </plurals>
+    <plurals name="sync_local_title_take_off_not_here">
+        <item quantity="one">%1$d archivo no está en este dispositivo y se elimina del servidor. Para conservarlo, descárgalo antes.</item>
+        <item quantity="many">%1$d archivos no están en este dispositivo y se eliminan del servidor. Para conservarlos, descárgalos antes.</item>
+        <item quantity="other">%1$d archivos no están en este dispositivo y se eliminan del servidor. Para conservarlos, descárgalos antes.</item>
+    </plurals>
+    <plurals name="sync_local_source_take_type_off">
+        <item quantity="one">Quitar también %1$d título del servidor</item>
+        <item quantity="many">Quitar también %1$d títulos del servidor</item>
+        <item quantity="other">Quitar también %1$d títulos del servidor</item>
+    </plurals>
+    <plurals name="sync_local_files_free_up_text">
+        <item quantity="one">Se elimina %1$d archivo descargado de este dispositivo. El servidor lo conserva, y tus propios archivos se quedan.</item>
+        <item quantity="many">Se eliminan %1$d archivos descargados de este dispositivo. El servidor los conserva, y tus propios archivos se quedan.</item>
+        <item quantity="other">Se eliminan %1$d archivos descargados de este dispositivo. El servidor los conserva, y tus propios archivos se quedan.</item>
+    </plurals>
+    <plurals name="sync_files_to_move">
+        <item quantity="one">Falta transferir %d portada, tipo de letra, subtítulo o modelo</item>
+        <item quantity="many">Falta transferir %d portadas, tipos de letra, subtítulos y modelos</item>
+        <item quantity="other">Falta transferir %d portadas, tipos de letra, subtítulos y modelos</item>
+    </plurals>
+    <plurals name="sync_files_missing">
+        <item quantity="one">%d portada, tipo de letra, subtítulo o modelo no está en el servidor</item>
+        <item quantity="many">%d portadas, tipos de letra, subtítulos y modelos no están en el servidor</item>
+        <item quantity="other">%d portadas, tipos de letra, subtítulos y modelos no están en el servidor</item>
+    </plurals>
+    <plurals name="sync_choice_synced_except">
+        <item quantity="one">Se sincroniza · %d ajuste se queda en este dispositivo</item>
+        <item quantity="many">Se sincroniza · %d ajustes se quedan en este dispositivo</item>
+        <item quantity="other">Se sincroniza · %d ajustes se quedan en este dispositivo</item>
+    </plurals>
+    <plurals name="sync_unsent">
+        <item quantity="one">%d cambio sin enviar</item>
+        <item quantity="many">%d cambios sin enviar</item>
+        <item quantity="other">%d cambios sin enviar</item>
+    </plurals>
+    <plurals name="sync_unsent_warning">
+        <item quantity="one">%1$d cambio hecho aquí aún no ha llegado a %2$s. Los demás dispositivos no lo recibirán.</item>
+        <item quantity="many">%1$d cambios hechos aquí aún no han llegado a %2$s. Los demás dispositivos no los recibirán.</item>
+        <item quantity="other">%1$d cambios hechos aquí aún no han llegado a %2$s. Los demás dispositivos no los recibirán.</item>
+    </plurals>
+    <plurals name="sync_arrived_summary">
+        <item quantity="one">%d ajuste en los últimos 14 días</item>
+        <item quantity="many">%d ajustes en los últimos 14 días</item>
+        <item quantity="other">%d ajustes en los últimos 14 días</item>
+    </plurals>
+    <plurals name="sync_choices_settings_count">
+        <item quantity="one">%d ajuste</item>
+        <item quantity="many">%d ajustes</item>
+        <item quantity="other">%d ajustes</item>
+    </plurals>
+    <plurals name="sync_devices_older">
+        <item quantity="one">%d dispositivo con una versión anterior no lo indica</item>
+        <item quantity="many">%d dispositivos con una versión anterior no lo indican</item>
+        <item quantity="other">%d dispositivos con una versión anterior no lo indican</item>
+    </plurals>
+    <plurals name="sync_arrived_settings">
+        <item quantity="one">%1$d ajuste cambió en %2$s</item>
+        <item quantity="many">%1$d ajustes cambiaron en %2$s</item>
+        <item quantity="other">%1$d ajustes cambiaron en %2$s</item>
+    </plurals>
+    <plurals name="sync_arrived_unseen">
+        <item quantity="one">%d ajuste cambió aquí</item>
+        <item quantity="many">%d ajustes cambiaron aquí</item>
+        <item quantity="other">%d ajustes cambiaron aquí</item>
+    </plurals>
+    <plurals name="sync_keep_only_here_detail">
+        <item quantity="one">Deja de sincronizarlo en este dispositivo</item>
+        <item quantity="many">Deja de sincronizarlos en este dispositivo</item>
+        <item quantity="other">Deja de sincronizarlos en este dispositivo</item>
+    </plurals>
+    <plurals name="sync_keep_everywhere_detail">
+        <item quantity="one">Lo envía a los otros dispositivos</item>
+        <item quantity="many">Los envía a los otros dispositivos</item>
+        <item quantity="other">Los envía a los otros dispositivos</item>
+    </plurals>
+    <plurals name="name_and_more">
+        <item quantity="one">%1$s y %2$d más</item>
+        <item quantity="many">%1$s y %2$d más</item>
+        <item quantity="other">%1$s y %2$d más</item>
+    </plurals>
+    <plurals name="sync_held_aside">
+        <item quantity="one">%d cambio sincronizado no se pudo aplicar en este dispositivo. Queda apartado hasta que se actualice Katari; todo lo demás se sincroniza como siempre.</item>
+        <item quantity="many">%d cambios sincronizados no se pudieron aplicar en este dispositivo. Quedan apartados hasta que se actualice Katari; todo lo demás se sincroniza como siempre.</item>
+        <item quantity="other">%d cambios sincronizados no se pudieron aplicar en este dispositivo. Quedan apartados hasta que se actualice Katari; todo lo demás se sincroniza como siempre.</item>
+    </plurals>
+    <plurals name="sync_held_ahead">
+        <item quantity="one">%d cambio sincronizado tiene una fecha futura según el reloj de este dispositivo. Se aplicará cuando los relojes coincidan: activa la hora automática en todos los dispositivos.</item>
+        <item quantity="many">%d cambios sincronizados tienen una fecha futura según el reloj de este dispositivo. Se aplicarán cuando los relojes coincidan: activa la hora automática en todos los dispositivos.</item>
+        <item quantity="other">%d cambios sincronizados tienen una fecha futura según el reloj de este dispositivo. Se aplicarán cuando los relojes coincidan: activa la hora automática en todos los dispositivos.</item>
+    </plurals>
+    <plurals name="sync_status_held_ahead">
+        <item quantity="one">%d cambio en espera: la hora de un dispositivo no es correcta</item>
+        <item quantity="many">%d cambios en espera: la hora de un dispositivo no es correcta</item>
+        <item quantity="other">%d cambios en espera: la hora de un dispositivo no es correcta</item>
+    </plurals>
+    <plurals name="sync_status_held_aside">
+        <item quantity="one">%d cambio espera una actualización de Katari</item>
+        <item quantity="many">%d cambios esperan una actualización de Katari</item>
+        <item quantity="other">%d cambios esperan una actualización de Katari</item>
+    </plurals>
+    <plurals name="sync_download_requested_later">
+        <item quantity="one">%1$s recibe la solicitud si se sincroniza en %2$d día</item>
+        <item quantity="many">%1$s recibe la solicitud si se sincroniza en los próximos %2$d días</item>
+        <item quantity="other">%1$s recibe la solicitud si se sincroniza en los próximos %2$d días</item>
+    </plurals>
+    <plurals name="sync_download_device_away">
+        <item quantity="one">%1$s · la solicitud caduca en %2$d día</item>
+        <item quantity="many">%1$s · la solicitud caduca en %2$d días</item>
+        <item quantity="other">%1$s · la solicitud caduca en %2$d días</item>
+    </plurals>
+    <plurals name="sync_questions_waiting">
+        <item quantity="one">%d pregunta espera tu respuesta</item>
+        <item quantity="many">%d preguntas esperan tu respuesta</item>
+        <item quantity="other">%d preguntas esperan tu respuesta</item>
+    </plurals>
+    <plurals name="sync_question_removal_title">
+        <item quantity="one">Se quitó %d título</item>
+        <item quantity="many">Se quitaron %d títulos</item>
+        <item quantity="other">Se quitaron %d títulos</item>
+    </plurals>
+    <plurals name="sync_question_profile_removal_text">
+        <item quantity="one">Se eliminó en %2$s con %1$d título. Sigue aquí hasta que respondas. Si lo conservas, vuelve a todos los dispositivos.</item>
+        <item quantity="many">Se eliminó en %2$s con %1$d títulos. Sigue aquí hasta que respondas. Si lo conservas, vuelve a todos los dispositivos.</item>
+        <item quantity="other">Se eliminó en %2$s con %1$d títulos. Sigue aquí hasta que respondas. Si lo conservas, vuelve a todos los dispositivos.</item>
+    </plurals>
+    <plurals name="sync_question_removal_done">
+        <item quantity="one">%d título quitado</item>
+        <item quantity="many">%d títulos quitados</item>
+        <item quantity="other">%d títulos quitados</item>
+    </plurals>
+    <plurals name="sync_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="sync_first_sync_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="one">La extensión que instalaste desde él deja de recibir actualizaciones. Si la conservas, sigue funcionando.</item>
+        <item quantity="many">Las %d extensiones que instalaste desde él dejan de recibir actualizaciones. Si las conservas, siguen funcionando.</item>
+        <item quantity="other">Las %d extensiones que instalaste desde él dejan de recibir actualizaciones. Si las conservas, siguen funcionando.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="one">Desinstalarla también</item>
+        <item quantity="many">Desinstalarlas también</item>
+        <item quantity="other">Desinstalarlas también</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">%d archivo no se muestra: necesita su propia carpeta</item>
+        <item quantity="many">%d archivos no se muestran: cada uno necesita su propia carpeta</item>
+        <item quantity="other">%d archivos no se muestran: cada uno necesita su propia carpeta</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="one">%d fuente está desactivada</item>
+        <item quantity="many">%d fuentes están desactivadas</item>
+        <item quantity="other">%d fuentes están desactivadas</item>
+    </plurals>
+    <plurals name="missing_extensions_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="missing_extensions_notice">
+        <item quantity="one">%d título de la biblioteca necesita una extensión que no está instalada aquí</item>
+        <item quantity="many">%d títulos de la biblioteca necesitan extensiones que no están instaladas aquí</item>
+        <item quantity="other">%d títulos de la biblioteca necesitan extensiones que no están instaladas aquí</item>
+    </plurals>
+    <plurals name="missing_extensions_notice_profiles">
+        <item quantity="one">%d título de otro perfil necesita una extensión que no está instalada aquí</item>
+        <item quantity="many">%d títulos de tus perfiles necesitan extensiones que no están instaladas aquí</item>
+        <item quantity="other">%d títulos de tus perfiles necesitan extensiones que no están instaladas aquí</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="one">%d título de la biblioteca necesita una extensión en la que aún no confías aquí</item>
+        <item quantity="many">%d títulos de la biblioteca necesitan extensiones en las que aún no confías aquí</item>
+        <item quantity="other">%d títulos de la biblioteca necesitan extensiones en las que aún no confías aquí</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="one">%d título de otro perfil necesita una extensión en la que aún no confías aquí</item>
+        <item quantity="many">%d títulos de tus perfiles necesitan extensiones en las que aún no confías aquí</item>
+        <item quantity="other">%d títulos de tus perfiles necesitan extensiones en las que aún no confías aquí</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing">
+        <item quantity="one">%d título necesita una extensión que puedes instalar aquí.</item>
+        <item quantity="many">%d títulos necesitan extensiones que puedes instalar aquí.</item>
+        <item quantity="other">%d títulos necesitan extensiones que puedes instalar aquí.</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing_so_far">
+        <item quantity="one">Por ahora, %d título necesita una extensión que puedes instalar aquí.</item>
+        <item quantity="many">Por ahora, %d títulos necesitan extensiones que puedes instalar aquí.</item>
+        <item quantity="other">Por ahora, %d títulos necesitan extensiones que puedes instalar aquí.</item>
+    </plurals>
+    <plurals name="restore_status_done_errors">
+        <item quantity="one">Biblioteca restaurada, con %d error</item>
+        <item quantity="many">Biblioteca restaurada, con %d errores</item>
+        <item quantity="other">Biblioteca restaurada, con %d errores</item>
+    </plurals>
+    <plurals name="onboarding_finish_stores_unreadable">
+        <item quantity="one">No se pudo buscar en los repositorios la extensión que necesita %d título.</item>
+        <item quantity="many">No se pudieron buscar en los repositorios las extensiones que necesitan %d títulos.</item>
+        <item quantity="other">No se pudieron buscar en los repositorios las extensiones que necesitan %d títulos.</item>
+    </plurals>
+    <plurals name="missing_extensions_install">
+        <item quantity="one">Instalar %d</item>
+        <item quantity="many">Instalar %d</item>
+        <item quantity="other">Instalar %d</item>
+    </plurals>
+    <plurals name="other_device_extensions_uninstall">
+        <item quantity="one">Desinstalar %d</item>
+        <item quantity="many">Desinstalar %d</item>
+        <item quantity="other">Desinstalar %d</item>
+    </plurals>
+    <plurals name="backup_conversion_entries_so_far">
+        <item quantity="one">%d título por ahora</item>
+        <item quantity="many">%d títulos por ahora</item>
+        <item quantity="other">%d títulos por ahora</item>
+    </plurals>
+    <plurals name="backup_conversion_entry_summary">
+        <item quantity="one">Copias de %1$s y de las aplicaciones basadas en ella</item>
+        <item quantity="many">Copias de %1$s y de las aplicaciones basadas en ellas</item>
+        <item quantity="other">Copias de %1$s y de las aplicaciones basadas en ellas</item>
+    </plurals>
+    <plurals name="backup_conversion_count_entries">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="backup_conversion_count_categories">
+        <item quantity="one">%d categoría</item>
+        <item quantity="many">%d categorías</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+    <plurals name="backup_conversion_count_settings">
+        <item quantity="one">%d ajuste</item>
+        <item quantity="many">%d ajustes</item>
+        <item quantity="other">%d ajustes</item>
+    </plurals>
+    <plurals name="backup_conversion_count_sources">
+        <item quantity="one">%d fuente</item>
+        <item quantity="many">%d fuentes</item>
+        <item quantity="other">%d fuentes</item>
+    </plurals>
+    <plurals name="backup_conversion_count_stores">
+        <item quantity="one">%d repositorio</item>
+        <item quantity="many">%d repositorios</item>
+        <item quantity="other">%d repositorios</item>
+    </plurals>
+    <plurals name="backup_conversion_count_extensions">
+        <item quantity="one">%d extensión</item>
+        <item quantity="many">%d extensiones</item>
+        <item quantity="other">%d extensiones</item>
+    </plurals>
+    <plurals name="backup_conversion_count_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="backup_conversion_count_parts">
+        <item quantity="one">%d parte</item>
+        <item quantity="many">%d partes</item>
+        <item quantity="other">%d partes</item>
+    </plurals>
+    <plurals name="action_show_more">
+        <item quantity="one">Mostrar %d más</item>
+        <item quantity="many">Mostrar %d más</item>
+        <item quantity="other">Mostrar %d más</item>
+    </plurals>
+    <plurals name="backup_kept">
+        <item quantity="one">%d guardada</item>
+        <item quantity="many">%d guardadas</item>
+        <item quantity="other">%d guardadas</item>
+    </plurals>
+    <plurals name="backup_count">
+        <item quantity="one">%d copia</item>
+        <item quantity="many">%d copias</item>
+        <item quantity="other">%d copias</item>
+    </plurals>
+    <plurals name="backup_device_count">
+        <item quantity="one">%d dispositivo</item>
+        <item quantity="many">%d dispositivos</item>
+        <item quantity="other">%d dispositivos</item>
+    </plurals>
+    <plurals name="backup_profile_count">
+        <item quantity="one">%d perfil</item>
+        <item quantity="many">%d perfiles</item>
+        <item quantity="other">%d perfiles</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day_anonymous">
+        <item quantity="one">%d descarga al día sin cuenta</item>
+        <item quantity="many">%d descargas al día sin cuenta</item>
+        <item quantity="other">%d descargas al día sin cuenta</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left_anonymous">
+        <item quantity="one">Hoy queda %1$d de %2$d sin cuenta</item>
+        <item quantity="many">Hoy quedan %1$d de %2$d sin cuenta</item>
+        <item quantity="other">Hoy quedan %1$d de %2$d sin cuenta</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day">
+        <item quantity="one">%d descarga al día</item>
+        <item quantity="many">%d descargas al día</item>
+        <item quantity="other">%d descargas al día</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left">
+        <item quantity="one">Disponibles hoy: %1$d de %2$d</item>
+        <item quantity="many">Disponibles hoy: %1$d de %2$d</item>
+        <item quantity="other">Disponibles hoy: %1$d de %2$d</item>
+    </plurals>
+    <plurals name="subtitle_search_download_count">
+        <item quantity="one">%s descarga</item>
+        <item quantity="many">%s descargas</item>
+        <item quantity="other">%s descargas</item>
+    </plurals>
+    <plurals name="move_entries_moved">
+        <item quantity="one">%1$d título movido a %2$s</item>
+        <item quantity="many">%1$d títulos movidos a %2$s</item>
+        <item quantity="other">%1$d títulos movidos a %2$s</item>
+    </plurals>
+    <plurals name="move_entries_stayed">
+        <item quantity="one">%1$d se quedó</item>
+        <item quantity="many">%1$d se quedaron</item>
+        <item quantity="other">%1$d se quedaron</item>
+    </plurals>
+    <plurals name="series_moved_to">
+        <item quantity="one">%1$d título pasó a %2$s</item>
+        <item quantity="many">%1$d títulos pasaron a %2$s</item>
+        <item quantity="other">%1$d títulos pasaron a %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="one">No se pudo mover %1$d título a %2$s</item>
+        <item quantity="many">No se pudieron mover %1$d títulos a %2$s</item>
+        <item quantity="other">No se pudieron mover %1$d títulos a %2$s</item>
+    </plurals>
+    <plurals name="series_joined_library">
+        <item quantity="one">%1$d se unió a un título de la biblioteca</item>
+        <item quantity="many">%1$d se unieron a títulos de la biblioteca</item>
+        <item quantity="other">%1$d se unieron a títulos de la biblioteca</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="one">%1$d no se pudo mover</item>
+        <item quantity="many">%1$d no se pudieron mover</item>
+        <item quantity="other">%1$d no se pudieron mover</item>
     </plurals>
 </resources>

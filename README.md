@@ -13,6 +13,8 @@
 
 Comics, books, and video in one app, for Android 12+ and Linux.
 
+[Languages](https://katari.kvit.cc/download/#languages)
+
 [![Download for Android](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=semver&filter=v*&label=Android&style=for-the-badge&logo=android&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#android)
 [![Download for Linux](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=desktop-v*&label=Linux&style=for-the-badge&logo=linux&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#linux)
 [![Run a sync server](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=sync-server-v*&label=Server&style=for-the-badge&logo=docker&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#sync-server)
