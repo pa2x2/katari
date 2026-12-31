@@ -49,6 +49,14 @@ SELECT :kind, :localRef, :fields, NULL, :changedAt, C.seen_physical, C.seen_coun
 FROM sync_clock C, sync_state S
 WHERE C.id = 0 AND S.id = 0 AND S.enabled = 1;
 
+-- An edit as recordFieldEdit's, found only after it was made: what the device had seen by then isn't known, which -1
+-- stands for, and the edit is dated :changedAt whatever the device recorded since.
+recordFieldEditFoundLater:
+INSERT INTO sync_outbox(kind, local_ref, fields, record_key, changed_at, seen_physical, seen_counter)
+SELECT :kind, :localRef, :fields, NULL, :changedAt, -1, 0
+FROM sync_state
+WHERE id = 0 AND enabled = 1;
+
 -- An edit of every record of :kind whose local ref starts with :localRefPrefix, such as each setting of a source whose
 -- settings were cleared.
 recordEditOfEach:

@@ -112,6 +112,10 @@ class DataGroupChoiceTest {
                         b.local.files.coverCache.getCustomCoverFile(b.entryId("/missing")).delete() shouldBe true
                         delay(20)
                         a.local.setCustomCover("/set", "newer".toByteArray())
+                        delay(20)
+                        // An edit b records after the newer cover was set must not make its older one count as later
+                        b.sql("UPDATE chapters SET read = 1")
+                        b.sync() shouldBe SyncOutcome.SYNCED
                         a.sync() shouldBe SyncOutcome.SYNCED
                         b.choiceChanges.syncData(DataGroup.COVERS, on = true)
                         b.sync() shouldBe SyncOutcome.SYNCED

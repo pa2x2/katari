@@ -172,7 +172,7 @@ class FileCapture(
                 sync_filesQueries.setPlaced(sha256 = now?.sha256, category = category, owner = ref)
                 return
             }
-            row != null && change.rescanned && (now == null || changedAt < setAt(owner)) -> {
+            row != null && change.rescanned && (now == null || changedAt <= setAt(owner)) -> {
                 sync_filesQueries.setPlaced(sha256 = now?.sha256, category = category, owner = ref)
                 return
             }
@@ -184,7 +184,11 @@ class FileCapture(
             is FileOwner.AddedSubtitle -> AddedSubtitleKind.FILE_FIELDS
             is FileOwner.Font, is FileOwner.Upscaler -> FieldStamps.EVERY_FIELD
         }
-        sync_outboxQueries.recordFieldEdit(owner.kind.name, localRef = ref, fields = fields, changedAt = changedAt)
+        if (change.rescanned) {
+            sync_outboxQueries.recordFieldEditFoundLater(owner.kind.name, ref, fields, changedAt)
+        } else {
+            sync_outboxQueries.recordFieldEdit(owner.kind.name, ref, fields, changedAt)
+        }
     }
 
     /** When the file [owner]'s record names was set, in epoch milliseconds; 0 where that isn't known. */
