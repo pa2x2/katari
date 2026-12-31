@@ -23,16 +23,14 @@ The Android app, the desktop app and the sync server have versions of their own,
    goes up when the release only fixes things, the middle one otherwise. Leave `versionCode` as it is: the workflow counts the
    commits and builds the apps with that number. Most lines are already under `## [Unreleased]`, since each change brings its own.
    - With an agent: ask it to prepare the release. It asks which of the three to release and as which version, going by the
-     lines that wait, and raises those versions. Then it checks the lines against every commit, writes the highlights,
-     updates the website and completes its translations.
+     lines that wait, and raises those versions. Then it checks the lines against every commit, writes the highlights
+     and updates the website.
    - By hand: raise the versions, compare the lines with `git log --no-merges v<last stable version>..HEAD`, drop fixes of
      what only nightlies had, then turn `## [Unreleased]` into the version's section as
      [the release-notes skill](.agents/skills/release-notes/SKILL.md#the-versions-section) shows. A version without a section
-     in its changelog isn't released. Last, `npm run build && npm run translations -- --check` in `website/` lists the site's texts
-     to translate.
-     [The translations skill](.agents/skills/translations/SKILL.md#before-a-release) says how.
+     in its changelog isn't released.
 3. **Push, and wait for the checks** of the newest commit on `upcoming`: *Actions › Checks* on GitHub. `main` has none of its
-   own. Once a changelog has the new version, they fail until every text of the website is translated.
+   own.
 4. **Merge into `main`:**
 
    ```shell

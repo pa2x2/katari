@@ -13,7 +13,7 @@
 - A sentence is one string with placeholders, never put together from several: other languages order and inflect its words differently.
 - A comment above a string says what fills its placeholders, with an example, and where it stands when its English doesn't tell. Whoever translates it sees little else.
 - Format dates and times with `bestDateTimePattern`, never a fixed pattern. A date that starts a heading gets its first letter capitalized in code, since many languages write months and weekdays in lowercase.
-- Before writing or changing a translation, or preparing the languages for a release, load the `translations` skill.
+- Before writing or changing a translation, load the `translations` skill.
 
 ## UI
 - Before writing or changing UI (any composable, including a fix inside one) or adding to `presentation-core`, load the `ui-kit` skill, and the `adaptive-layout` skill for screens, lists, grids, panes and window sizes.
