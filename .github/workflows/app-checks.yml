@@ -37,27 +37,43 @@ jobs:
           persist-credentials: false
 
       - name: Set up Gradle
+        id: gradle
         uses: ./.github/actions/setup-gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           read-only: ${{ inputs.commit != '' }}
 
+      # Each step runs whatever the ones before it found, so one run shows everything there is to fix. spotlessCheck alone
+      # runs the first three.
       - name: Check code format
-        run: ./gradlew spotlessCheck
+        run: ./gradlew spotlessCheck -x checkTexts -x checkArchitecture --continue
+
+      - name: Check the texts and their translations
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
+        run: ./gradlew checkTexts --continue
+
+      - name: Check the architecture rules
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
+        run: ./gradlew checkArchitecture --continue
 
       - name: Verify legacy source ABI
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
         run: ./gradlew verifyLegacySourceAbi
 
       - name: Verify Aniyomi source ABI
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
         run: ./gradlew verifyAniyomiSourceAbi
 
       - name: Verify Entry SDK ABI
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
         run: ./gradlew verifyEntrySdkAbi
 
       - name: Verify desktop extension surface
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
         run: ./gradlew verifyDesktopExtensionSurface
 
       - name: Verify SQLDelight migrations
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
         run: ./gradlew verifySqlDelightMigration
 
   tests:
@@ -80,7 +96,7 @@ jobs:
 
       - name: Run every module's tests
         id: unit_tests
-        run: ./gradlew verifyTests
+        run: ./gradlew verifyTests --continue
 
       - name: Upload test report
         if: failure() && steps.unit_tests.outcome == 'failure'

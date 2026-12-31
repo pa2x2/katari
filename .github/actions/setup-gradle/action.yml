@@ -58,3 +58,8 @@ runs:
       with:
         path: ~/.gradle/caches/katari
         key: ${{ steps.cache.outputs.runtimes-key }}
+
+    # Turns the lines a failed build prints into messages on the run's page, which otherwise only gives the exit code.
+    - name: Show build failures on the run's page
+      shell: bash
+      run: echo "::add-matcher::$GITHUB_ACTION_PATH/failures.json"

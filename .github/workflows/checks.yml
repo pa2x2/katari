@@ -177,7 +177,9 @@ jobs:
       - name: Check that every text is translated
         shell: bash
         working-directory: website
-        run: npm run translations -- --check
+        run: |
+          echo "::add-matcher::$GITHUB_WORKSPACE/.github/actions/build-website/untranslated.json"
+          npm run translations -- --check
 
   # A branch cut before a release and merged after it puts its changelog lines into that release's section, since Git
   # goes by the text around them. Rewording a released line stays possible.

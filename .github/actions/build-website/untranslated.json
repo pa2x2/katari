@@ -1,0 +1,9 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "website-untranslated",
+      "severity": "error",
+      "pattern": [{ "regexp": "^([a-z]{2}(?:-[A-Z]{2})? \\S+: .+)$", "message": 1 }]
+    }
+  ]
+}

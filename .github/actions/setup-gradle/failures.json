@@ -1,0 +1,33 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "gradle-task",
+      "severity": "error",
+      "pattern": [
+        { "regexp": "^Execution failed for task '([^']+)'.*$", "code": 1 },
+        { "regexp": "^> (.+)$", "message": 1 }
+      ]
+    },
+    {
+      "owner": "gradle-finding",
+      "severity": "error",
+      "pattern": [
+        { "regexp": "^ *> .+:$" },
+        { "regexp": "^ {2,}([^\\s>].*)$", "message": 1, "loop": true }
+      ]
+    },
+    {
+      "owner": "gradle-test",
+      "severity": "error",
+      "pattern": [
+        { "regexp": "^(\\S.* > .+) FAILED$", "message": 1 },
+        { "regexp": "^\\s+(\\S+) at \\S+:\\d+$", "code": 1 }
+      ]
+    },
+    {
+      "owner": "kotlin",
+      "severity": "error",
+      "pattern": [{ "regexp": "^e: file://(\\S+?):(\\d+):(\\d+) (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }]
+    }
+  ]
+}

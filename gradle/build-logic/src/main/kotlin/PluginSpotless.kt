@@ -146,10 +146,18 @@ class PluginSpotless : Plugin<Project> {
                 repositoryRoot.set(layout.projectDirectory)
                 platformApis.set(platformApiIndex.flatMap { it.index })
             }
-            val featureBoundaryCheck = tasks.register("checkFeatureArchitectureBoundaries") {
-                description = "Checks all Feature architecture boundary hardening rules."
+            val architectureCheck = tasks.register("checkArchitecture") {
+                description = "Checks every rule on where code belongs and what it may use."
                 group = "verification"
-                dependsOn(boundaryCheck, uiKitBoundaryCheck)
+                dependsOn(
+                    boundaryCheck,
+                    uiKitBoundaryCheck,
+                    metroContributionCheck,
+                    preferenceScopeCheck,
+                    hostParityCheck,
+                    platformPlacementCheck,
+                    platformFacilityCheck,
+                )
             }
 
             val extensionFamilies = layout.projectDirectory.file("app/extension-compatibility.json")
@@ -203,23 +211,16 @@ class PluginSpotless : Plugin<Project> {
                     },
                 )
             }
+            val textCheck = tasks.register("checkTexts") {
+                description = "Checks the app's strings and their translations."
+                group = "verification"
+                dependsOn(checkTranslations, checkTranslationsComplete, checkUnusedStrings)
+            }
             tasks.named("spotlessApply") {
                 dependsOn(updateReadmeExtensionTable)
             }
             tasks.named("spotlessCheck") {
-                dependsOn(
-                    featureBoundaryCheck,
-                    metroContributionCheck,
-                    preferenceScopeCheck,
-                    hostParityCheck,
-                    platformPlacementCheck,
-                    platformFacilityCheck,
-                    checkReadmeExtensionTable,
-                    checkVendoredScripts,
-                    checkTranslations,
-                    checkTranslationsComplete,
-                    checkUnusedStrings,
-                )
+                dependsOn(architectureCheck, textCheck, checkReadmeExtensionTable, checkVendoredScripts)
             }
         }
     }
