@@ -20,6 +20,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -30,6 +31,7 @@ import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
+import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.focus.ViewerBarsTabStop
 import app.katari.presentation.kit.focus.rememberViewerBarsFocus
 import app.katari.presentation.kit.focus.usesScreenReader
@@ -747,6 +749,13 @@ internal fun VideoPlayerWatchScreen(
                         .padding(KatariTheme.spacing.l),
                 )
             }
+        }
+
+        if (!isInPictureInPictureMode) {
+            val controlsReach = ui.barReach?.bottom?.takeIf { ui.controlsVisible && !answerAwaited } ?: 0
+            ScreenMessagesOverlay(
+                modifier = Modifier.padding(bottom = with(LocalDensity.current) { controlsReach.toDp() }),
+            )
         }
 
         // After the messages, so Tab goes to theirs first

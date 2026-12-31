@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerErrorOverlay
@@ -58,6 +59,7 @@ internal fun VideoPlayerStartupProblem(
         onAction = host.onProblemAction,
         modifier = Modifier.fillMaxSize(),
     )
+    ScreenMessagesOverlay()
     if (choices != null) {
         VideoPlayerSourcePicker(
             visible = pickerVisible,
