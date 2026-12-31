@@ -16,6 +16,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.focus.FocusArea
 import app.katari.presentation.kit.focus.rememberFocusScroller
@@ -44,7 +45,8 @@ fun CoverGrid(
     content: LazyGridScope.(columnCount: Int) -> Unit,
 ) {
     val direction = LocalLayoutDirection.current
-    val padding = contentPadding.plusSides(LocalContentSides.current, direction)
+    val sides = LocalContentSides.current
+    val padding = contentPadding.plusSides(sides, direction)
     val resizing = if (sizing != null) modifier.coverResizing(sizing) else modifier
     BoxWithConstraints(modifier = resizing, propagateMinConstraints = true) {
         val width = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
@@ -54,7 +56,16 @@ fun CoverGrid(
         val gridContent: LazyGridScope.() -> Unit = { content(columnCount) }
         SidesApplied {
             FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
-                Grid(columns, state, padding, fastScroll, verticalArrangement, horizontalArrangement, gridContent)
+                Grid(
+                    columns = columns,
+                    state = state,
+                    padding = padding,
+                    fastScroll = fastScroll,
+                    thumbEndPadding = sides.insetEnd,
+                    verticalArrangement = verticalArrangement,
+                    horizontalArrangement = horizontalArrangement,
+                    content = gridContent,
+                )
             }
         }
         if (sizing != null) {
@@ -75,6 +86,7 @@ private fun Grid(
     state: LazyGridState,
     padding: PaddingValues,
     fastScroll: Boolean,
+    thumbEndPadding: Dp,
     verticalArrangement: Arrangement.Vertical,
     horizontalArrangement: Arrangement.Horizontal,
     content: LazyGridScope.() -> Unit,
@@ -84,6 +96,7 @@ private fun Grid(
             columns = columns,
             state = state,
             contentPadding = padding,
+            endContentPadding = thumbEndPadding,
             verticalArrangement = verticalArrangement,
             horizontalArrangement = horizontalArrangement,
             content = content,

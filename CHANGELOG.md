@@ -13,6 +13,7 @@
 
 ### Improved
 
+- **App:** The thumb at the edge of a long list or cover grid is easier to grab, and stays while you hold it.
 - **Migration:** *Cancel* stops a migration of one title while it runs.
 - **Statistics:** The pages of a recap turn sooner, and those with more to read stay longer.
 
