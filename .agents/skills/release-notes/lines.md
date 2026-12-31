@@ -29,9 +29,14 @@ change, would say one of these:
 
 - "I can do that now?": they couldn't before, and would want to.
 - "Why is this different?": something they use works differently, has moved or is gone.
-- "Finally": a problem people run into in normal use is solved, or a wait they feel is clearly shorter.
+- "Finally": a problem people run into in normal use is solved.
 - "I'm glad I know": it could cost them something, such as progress, titles, files or a way into their account, or they have
   to do something about it. This one counts even when it is rare.
+
+Performance has its own test, since people rarely complain about a wait they are used to and wouldn't hear of the gain
+elsewhere. A gain gets a line when it was measured against the last release and shortens something people wait for, stops
+stutter they can see, or clearly saves battery, data or memory. Say what is faster and when, such as "long books". A few
+milliseconds nobody can feel get none.
 
 These get no line, however real the change is and even when the last release had the problem:
 
@@ -40,8 +45,8 @@ These get no line, however real the change is and even when the last release had
 - What goes wrong harmlessly and only with an unusual mix of steps, settings or content.
 - What a test, a review or an audit found and people are unlikely to have run into, unless it could cost them something.
 
-When you aren't sure, leave it out. In your report, name what you left out that someone could notice, one sentence each, so
-that the user can ask for a line.
+When you aren't sure, leave it out, except a measured gain that passes the test above. In your report, name what you left
+out that someone could notice, one sentence each, so that the user can ask for a line.
 
 Then keep the lines few:
 
@@ -64,6 +69,7 @@ Then keep the lines few:
 | *About* shows its description a moment after it opens; now at once | None: it is over before anyone reads |
 | The wave of a progress bar stands still while the bar fills | None: how an animation moves |
 | Fourteen fixes of sizes, spacing, lists, tables and pictures in books | One: `- **Book reader:** Books and web novels keep their own text sizes, spacing, lists, tables and pictures.` |
+| Long books open in half the time of the last release | One, though nobody asked for it: people wait for it at every new book |
 | A migration can be cancelled while it runs | One: people can do it now |
 | A profile lost titles when its sync was turned off and on again | One, though it was rare: it cost people their titles |
 
