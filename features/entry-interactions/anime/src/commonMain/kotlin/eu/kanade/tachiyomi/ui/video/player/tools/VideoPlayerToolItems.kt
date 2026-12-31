@@ -15,6 +15,7 @@ import app.katari.icons.materialsymbols.rounded.FullscreenExit
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.MobileRotate
 import app.katari.icons.materialsymbols.rounded.PictureInPictureAlt
+import app.katari.icons.materialsymbols.rounded.QueryStats
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Speed
 import app.katari.icons.materialsymbols.rounded.Subtitles
@@ -62,6 +63,8 @@ internal fun videoPlayerToolItems(
     /** The web page actions the platform can carry out. */
     webViewActions: List<EntryChildWebViewAction>,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
+    statsShown: Boolean,
+    onToggleStats: () -> Unit,
 ): List<ViewerToolItem<PlayerTool>> = buildList {
     if (onLock != null) {
         add(
@@ -172,4 +175,14 @@ internal fun videoPlayerToolItems(
             ),
         )
     }
+    add(
+        ViewerToolItem(
+            tool = PlayerTool.Stats,
+            icon = MaterialSymbols.Rounded.QueryStats,
+            name = stringResource(PlayerTool.Stats.title),
+            onClick = onToggleStats,
+            state = ViewerToolState.Switch(statsShown),
+            shortcut = VideoPlayerShortcuts.Stats,
+        ),
+    )
 }

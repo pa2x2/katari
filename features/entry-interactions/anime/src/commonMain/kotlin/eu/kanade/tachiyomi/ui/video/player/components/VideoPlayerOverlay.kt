@@ -14,11 +14,13 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,7 +77,7 @@ import tachiyomi.domain.entry.model.EntryProgressState
 
 private const val OVERLAY_BARS_SLIDE_MILLIS = 190
 private val overlayBarsSlideAnimationSpec = tween<IntOffset>(OVERLAY_BARS_SLIDE_MILLIS)
-private val skipLiftAnimationSpec = tween<Dp>(OVERLAY_BARS_SLIDE_MILLIS)
+private val overlayBarsShiftAnimationSpec = tween<Dp>(OVERLAY_BARS_SLIDE_MILLIS)
 private val overlayBarsFadeAnimationSpec = tween<Float>(125)
 private val overlayCenterFadeAnimationSpec = tween<Float>(110)
 
@@ -167,8 +170,16 @@ internal fun VideoPlayerOverlay(
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
     onTimelineHover: ((Long?) -> Unit)?,
     timelineHoverMs: Long?,
+    /** Figures of what plays, at the picture's top start corner, told whether the top bar shows over them. */
+    stats: @Composable (controls: Boolean) -> Unit,
+    statsShown: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val controlHover = remember { MutableInteractionSource() }
+    val pointerOverControls by controlHover.collectIsHoveredAsState()
+    LaunchedEffect(pointerOverControls) { onPointerOverControlsChange?.invoke(pointerOverControls) }
+    val hoveredControls = controlHover.takeIf { onPointerOverControlsChange != null }
+    var barReach by remember { mutableStateOf(VideoPlayerBarReach(top = 0, bottom = 0)) }
     val arranging = tools.arranging
     val chromeVisible = (arranging || (visible && !hideChromeForSeekFeedback)) && !locked
     // The end screen keeps the top bar for leaving or opening settings; its own Play replaces the transport controls.
@@ -205,8 +216,11 @@ internal fun VideoPlayerOverlay(
                 skipTakesFocus = skipTakesFocus,
                 onSkip = onSkip,
                 bars = bars,
-                onPointerOverControlsChange = onPointerOverControlsChange,
-                onBarReachChange = onBarReachChange,
+                hoveredControls = hoveredControls,
+                onBarReachChange = { reach ->
+                    barReach = reach
+                    onBarReachChange(reach)
+                },
                 onBottomControlsChange = onBottomControlsChange,
                 topBar = {
                     VideoPlayerTopBar(
@@ -333,6 +347,16 @@ internal fun VideoPlayerOverlay(
         }
 
         Box(modifier = pictureArea) {
+            CompositionLocalProvider(LocalMediaControlHover provides hoveredControls) {
+                VideoPlayerStatsPlace(
+                    visible = statsShown,
+                    // Half-open on a table the bars are on the other half
+                    barReach = barReach.takeIf { topBarVisible && posture !is VideoPlayerPosture.Tabletop },
+                ) {
+                    stats(topBarVisible)
+                }
+            }
+
             AnimatedVisibility(
                 visible = playbackSnapshot.isLoading && !chromeVisible,
                 modifier = Modifier.align(Alignment.Center),
@@ -381,6 +405,33 @@ internal fun VideoPlayerOverlay(
     }
 }
 
+/** [content] at the picture's top start corner, in the room between the bars while they show and reach in by [barReach]. */
+@Composable
+private fun VideoPlayerStatsPlace(visible: Boolean, barReach: VideoPlayerBarReach?, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val top by animateDpAsState(
+        targetValue = with(density) {
+            barReach?.top?.toDp() ?: (WindowInsets.safeDrawing.getTop(density).toDp() + KatariTheme.spacing.m)
+        },
+        animationSpec = overlayBarsShiftAnimationSpec,
+    )
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
+        exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+        modifier = Modifier
+            .videoPlayerSafeContentPadding()
+            .padding(
+                start = KatariTheme.spacing.m,
+                top = top,
+                end = KatariTheme.spacing.m,
+                bottom = with(density) { (barReach?.bottom ?: 0).toDp() },
+            ),
+    ) {
+        content()
+    }
+}
+
 /**
  * The bars, the centre buttons and the locked controls, laid out in the area the [posture] leaves them. Book posture
  * keeps the centre buttons in the start half, off the crease, and tabletop stacks them between the bars.
@@ -398,7 +449,8 @@ private fun BoxScope.VideoPlayerControls(
     skipTakesFocus: Boolean,
     onSkip: () -> Unit,
     bars: ViewerBarsFocus,
-    onPointerOverControlsChange: ((Boolean) -> Unit)?,
+    /** Where the controls report a mouse on them; null where nothing hovers, as on touch screens. */
+    hoveredControls: MutableInteractionSource?,
     onBarReachChange: (VideoPlayerBarReach) -> Unit,
     onBottomControlsChange: (List<Rect>) -> Unit,
     topBar: @Composable () -> Unit,
@@ -409,9 +461,6 @@ private fun BoxScope.VideoPlayerControls(
     arrangingPanel: @Composable BoxScope.() -> Unit,
     locked: @Composable () -> Unit,
 ) {
-    val controlHover = remember { MutableInteractionSource() }
-    val pointerOverControls by controlHover.collectIsHoveredAsState()
-    LaunchedEffect(pointerOverControls) { onPointerOverControlsChange?.invoke(pointerOverControls) }
     var topBarHeight by remember { mutableIntStateOf(0) }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
@@ -419,7 +468,7 @@ private fun BoxScope.VideoPlayerControls(
     var bottomPanelHeight by remember { mutableIntStateOf(0) }
     // A pointer keeps the button there while the panel hides, so it never moves under the pointer. By touch it
     // follows the panel down to the edge rather than hold a raised spot over the picture.
-    val holdsSkipLift = onPointerOverControlsChange != null || transportVisible
+    val holdsSkipLift = hoveredControls != null || transportVisible
     // Where the panel and the skip button are, each reported with the other as they move
     val bottomControls = remember { arrayOfNulls<Rect>(2) }
     val placeBottomControl = { index: Int, bounds: Rect? ->
@@ -433,7 +482,7 @@ private fun BoxScope.VideoPlayerControls(
             // On the panel's margin, and there until the panel has shown once
             KatariTheme.sizes.none
         },
-        animationSpec = skipLiftAnimationSpec,
+        animationSpec = overlayBarsShiftAnimationSpec,
     )
     LaunchedEffect(topBarHeight, bottomBarHeight) {
         if (topBarHeight > 0 && bottomBarHeight > 0) {
@@ -441,7 +490,7 @@ private fun BoxScope.VideoPlayerControls(
         }
     }
     CompositionLocalProvider(
-        LocalMediaControlHover provides controlHover.takeIf { onPointerOverControlsChange != null },
+        LocalMediaControlHover provides hoveredControls,
     ) {
         Column(
             modifier = Modifier

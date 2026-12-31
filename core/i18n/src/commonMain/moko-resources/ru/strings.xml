@@ -2153,7 +2153,7 @@
     <string name="anime_playback_subtitle_recenter">Вернуть в центр</string>
     <string name="anime_playback_subtitle_sample">Пример субтитров</string>
     <string name="anime_subtitle_timing">Сдвиг субтитров</string>
-    <string name="anime_timing_seconds">%1$s с</string>
+    <string name="seconds_value">%1$s с</string>
     <string name="anime_timing_seconds_unit">с</string>
     <string name="anime_subtitle_timing_notice">Сдвиг субтитров %1$s с</string>
     <string name="anime_timing_adjust">Настроить</string>

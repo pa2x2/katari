@@ -1,5 +1,6 @@
 package app.katari.video.engine.spi.player
 
+import app.katari.video.engine.spi.stats.PlaybackStats
 import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
@@ -127,6 +128,9 @@ interface VideoPlayer {
      * empty runs none.
      */
     fun setPictureShaders(shaders: List<PictureShader>)
+
+    /** Reads the figures of what plays, as they are now. Nothing gathers them in between. */
+    suspend fun readStats(): PlaybackStats
 
     companion object {
         const val NO_VOLUME_BOOST_PERCENT = 100

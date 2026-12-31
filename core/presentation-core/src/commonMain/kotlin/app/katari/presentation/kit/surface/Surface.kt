@@ -143,13 +143,15 @@ internal fun Surface(
 
 /**
  * A [Surface] that lets its content draw past its shape, for a panel holding something that floats out of it, such as a
- * viewer panel's timeline with the seek preview above the bar.
+ * viewer panel's timeline with the seek preview above the bar. Without [takesPresses], what it floats over gets the
+ * presses on its fill.
  */
 @Composable
 internal fun UnclippedSurface(
     modifier: Modifier,
     container: SurfaceContainer,
     shape: Shape,
+    takesPresses: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val resolved = container.on(LocalSurfaceContainer.current)
@@ -160,7 +162,7 @@ internal fun UnclippedSurface(
             .background(fill, shape)
             .semantics { isTraversalGroup = true }
             // As on a Surface, a press on the fill never reaches what the panel floats over
-            .pointerInput(Unit) {},
+            .then(if (takesPresses) Modifier.pointerInput(Unit) {} else Modifier),
         propagateMinConstraints = true,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {

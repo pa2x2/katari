@@ -180,6 +180,13 @@ internal object VideoPlayerShortcuts {
             ShortcutKeys.Chord(Key.S, "S"),
         )
 
+    val Stats: KeyboardShortcut
+        @Composable get() = shortcut(
+            "player.stats",
+            stringResource(MR.strings.playback_stats),
+            ShortcutKeys.Chord(Key.I, "I", shift = true),
+        )
+
     /**
      * Enter skips through the whole marked part, also once the button went with the controls. What else the player
      * offers has Enter ahead of it while the button is away.

@@ -61,6 +61,9 @@ internal fun VideoPlayerControlsLayer(
     onSkip: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
     bars: ViewerBarsFocus,
+    /** The stats for nerds, told whether the controls show with them; they show while [statsShown]. */
+    stats: @Composable (controls: Boolean) -> Unit,
+    statsShown: Boolean,
 ) {
     val windowLayout = currentWindowLayout()
     // The chapters cover every marker; without them the markers alone cut the timeline.
@@ -128,6 +131,11 @@ internal fun VideoPlayerControlsLayer(
         webViewActions = host.webViewActions,
         onChildWebViewAction = { action, resolution ->
             host.onOpenWebView(action, resolution, current.entryTitle)
+        },
+        statsShown = host.visit.statsShown,
+        onToggleStats = {
+            host.visit.statsShown = !host.visit.statsShown
+            ui.registerControllerInteraction(true)
         },
     )
     if (shown) {
@@ -233,6 +241,8 @@ internal fun VideoPlayerControlsLayer(
             onBottomControlsChange = { controls -> ui.bottomControls = controls },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,
+            stats = stats,
+            statsShown = statsShown,
             modifier = Modifier.fillMaxSize(),
         )
     }

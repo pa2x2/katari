@@ -28,7 +28,7 @@ data class VideoPlayerState(
     val fileChapters: List<FileChapter> = emptyList(),
     /**
      * Frames the player skipped drawing to keep up with the sound since the stream loaded, as when its picture shaders
-     * take longer than a frame lasts; 0 for a player that doesn't count them.
+     * take longer than a frame lasts.
      */
     val droppedFrames: Long = 0L,
     val error: VideoPlayerError? = null,

@@ -165,7 +165,7 @@ private val MpvTrackKind.trackKind: TrackKind
  * The MIME type ExoPlayer gives a track of [codec], in Media3's names, which the player reads subtitle formats by; an
  * unknown codec still gets one of the right base type.
  */
-private fun sampleMimeType(kind: MpvTrackKind, codec: String?): String {
+internal fun sampleMimeType(kind: MpvTrackKind, codec: String?): String {
     val known = when (kind) {
         MpvTrackKind.Video -> VIDEO_MIME_TYPES[codec]
         MpvTrackKind.Audio -> AUDIO_MIME_TYPES[codec]

@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlaybackUiState
 import eu.kanade.tachiyomi.ui.video.player.withSelectedSourceQuality
 import eu.kanade.tachiyomi.ui.video.player.withSelectedStream
 import tachiyomi.domain.entry.model.PreferredHeight
+import kotlin.math.abs
 
 /**
  * Every height the site has for what plays, tallest first: the playing stream's own variants, the other streams' and
@@ -35,6 +36,16 @@ internal val VideoPlaybackUiState.shownQuality: VideoAdaptiveQualityPreference
         ?.let { height -> pickByHeight(qualityHeights, PreferredHeight.Near(height)) { it } }
         ?.let(VideoAdaptiveQualityPreference::SpecificHeight)
         ?: VideoAdaptiveQualityPreference.Auto
+
+/**
+ * The one of [qualityHeights] playing: of a stream with variants, the one its picture, [pictureHeight] tall, comes
+ * from; of a stream of one size, the height its listing names.
+ */
+internal fun VideoPlaybackUiState.playingQuality(pictureHeight: Int?): Int? = when {
+    !adapts -> streamHeight(currentStream) ?: pictureHeight
+    pictureHeight != null -> variantHeights.minBy { abs(it - pictureHeight) }
+    else -> null
+}
 
 /** What to ask the source for to play [quality]; null when the playing stream has it already. */
 internal fun VideoPlaybackUiState.selectionFor(quality: VideoAdaptiveQualityPreference): PlaybackSelection? {

@@ -15,6 +15,7 @@ import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.media.copy
+import eu.kanade.tachiyomi.ui.video.player.engine.exoplayer.stats.ExoPlayerStats
 
 private const val SEEK_PREVIEW_MAX_WIDTH = 320
 private const val SEEK_PREVIEW_MAX_HEIGHT = 180
@@ -89,6 +90,7 @@ internal class ExoPlayerVideoEngine(
         }
         return Media3VideoPlayer(
             player = if (role is VideoPlayerRole.Watched) BoostedExoPlayer(player) else player,
+            stats = ExoPlayerStats(player),
             delays = delays,
             decoders = decoders,
             replaceSubtitles = { subtitles ->

@@ -2358,8 +2358,8 @@
     <string name="anime_playback_subtitle_recenter">Recenter</string>
     <string name="anime_playback_subtitle_sample">Subtitle preview</string>
     <string name="anime_subtitle_timing">Subtitle timing</string>
-    <!-- A timing in seconds with its sign, such as "+0.4 s": positive shows subtitles or plays the sound later -->
-    <string name="anime_timing_seconds">%1$s s</string>
+    <!-- %1$s is a number of seconds: how much of a video is loaded ahead, "48 s", or a subtitle or audio timing with its sign, "+0.4 s" -->
+    <string name="seconds_value">%1$s s</string>
     <!-- After the seconds typed in the subtitle or audio timing field -->
     <string name="anime_timing_seconds_unit">s</string>
     <!-- Over the video when an episode opens with the subtitle timing saved for it, such as "Subtitle timing +0.4 s" -->
@@ -2425,6 +2425,35 @@
     <string name="anime_playback_picture_fill">Fill</string>
     <!-- Brightness below the screen's lowest, as volume boost is above full volume: a dark layer over the picture -->
     <string name="anime_extra_dim">Extra dim</string>
+    <!-- The player's small panel of technical figures: its title, its entry in the menu and its keyboard shortcut -->
+    <string name="playback_stats">Stats for nerds</string>
+    <!-- The next ones name a line of that panel, before its value. This one: the size the picture has on the screen, "1920×1080 · Anime4K" -->
+    <string name="playback_stats_shown_at">Shown at</string>
+    <!-- What turns the video's data into pictures: "Hardware · vaapi" -->
+    <string name="playback_stats_decoder">Decoder</string>
+    <!-- Frames skipped because the device couldn't keep up: "3 frames" -->
+    <string name="playback_stats_dropped">Dropped</string>
+    <!-- How much data the picture takes: "2.9 Mbit/s" -->
+    <string name="playback_stats_bitrate">Bitrate</string>
+    <!-- How fast the server sends the video: "38 Mbit/s" -->
+    <string name="playback_stats_connection">Connection</string>
+    <!-- How much of the video is loaded ahead: "48 s" -->
+    <string name="playback_stats_buffer">Buffer</string>
+    <!-- The value of the Decoder line: a chip made for it, or the processor, decodes the video -->
+    <string name="playback_stats_hardware">Hardware</string>
+    <string name="playback_stats_software">Software</string>
+    <!-- Sound of one or of two channels, after its format: "AAC · Stereo · 48 kHz" -->
+    <string name="playback_stats_mono">Mono</string>
+    <string name="playback_stats_stereo">Stereo</string>
+    <!-- %1$d is how many bits each color of a video takes: "10-bit" -->
+    <string name="bit_depth">%1$d-bit</string>
+    <!-- %1$s is a number of video frames per second: "23.976 fps" -->
+    <string name="frames_per_second">%1$s fps</string>
+    <!-- %1$s is how often sound is sampled: "44.1 kHz" -->
+    <string name="kilohertz">%1$s kHz</string>
+    <!-- %1$s is a speed or an amount of data per second: "2.9 Mbit/s", "640 kbit/s" -->
+    <string name="megabits_per_second">%1$s Mbit/s</string>
+    <string name="kilobits_per_second">%1$s kbit/s</string>
     <string name="anime_playback_seek_backward">Back %d seconds</string>
     <string name="anime_playback_seek_forward">Forward %d seconds</string>
     <string name="anime_playback_lock_controls">Lock controls</string>

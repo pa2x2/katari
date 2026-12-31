@@ -705,6 +705,18 @@ internal fun VideoPlayerWatchScreen(
             onSkip = skip,
             tools = tools,
             bars = bars,
+            stats = { controls ->
+                VideoPlayerStatsLayer(
+                    current = current,
+                    ui = ui,
+                    player = currentPlayer,
+                    run = engine.run,
+                    host = host,
+                    controls = controls,
+                )
+            },
+            // The end screen and a problem's take the picture's place
+            statsShown = visit.statsShown && !endScreenVisible && !problemShown,
         )
 
         // A notice that comes up just as the viewer goes to skip doesn't take Enter from the button. A failed episode

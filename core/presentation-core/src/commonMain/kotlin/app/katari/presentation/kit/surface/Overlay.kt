@@ -3,8 +3,10 @@ package app.katari.presentation.kit.surface
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import app.katari.presentation.kit.content.LocalTabularFigures
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalEInkScreen
 
@@ -59,6 +61,27 @@ fun OverlayPanel(
 }
 
 /**
+ * A small panel of figures left up over media while it plays, such as the player's stats for nerds. Presses go through
+ * it to what it floats over, all but those on a button it holds, and digits are as wide as each other, so changing
+ * figures stay in place. A panel to press or read once is an [OverlayPanel].
+ */
+@Composable
+fun OverlayReadout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTabularFigures provides true) {
+        Overlay(
+            modifier = modifier,
+            style = OverlayStyle.Scrim,
+            shape = KatariTheme.shapes.large,
+            onClick = null,
+            enabled = true,
+            content = content,
+            clipsContent = false,
+            takesPresses = false,
+        )
+    }
+}
+
+/**
  * An [OverlayPanel] whose content may float past its edge, for a viewer's panel whose timeline shows the seek preview
  * above the bar, over the picture.
  */
@@ -88,6 +111,7 @@ private fun Overlay(
     enabled: Boolean,
     content: @Composable () -> Unit,
     clipsContent: Boolean = true,
+    takesPresses: Boolean = true,
 ) {
     // An e-ink screen shows a translucent fill as a dithered grey and a shadow as a smudge
     val eInk = LocalEInkScreen.current
@@ -123,6 +147,12 @@ private fun Overlay(
     } else if (clipsContent) {
         Surface(modifier = edged, container = container, shape = shape, shadow = shadow, content = rimmed)
     } else {
-        UnclippedSurface(modifier = edged, container = container, shape = shape, content = rimmed)
+        UnclippedSurface(
+            modifier = edged,
+            container = container,
+            shape = shape,
+            takesPresses = takesPresses,
+            content = rimmed,
+        )
     }
 }

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.picture
 
+import androidx.compose.ui.geometry.Size
 import tachiyomi.domain.entry.model.PictureFraming
 import kotlin.math.abs
 import kotlin.math.max
@@ -18,8 +19,8 @@ internal class VideoPictureGeometry(val width: Float, val height: Float, aspectR
     /** The scale at which the picture covers the player. */
     val fillScale: Float = max(width / fitWidth, height / fitHeight)
 
-    /** The height in pixels the picture is shown at under [framing]. */
-    fun shownHeight(framing: PictureFraming): Float = fitHeight * place(framing).scale
+    /** The size in pixels the whole picture is shown at under [framing], what lies past the player included. */
+    fun shownSize(framing: PictureFraming): Size = Size(fitWidth, fitHeight) * place(framing).scale
 
     fun place(framing: PictureFraming): VideoPicturePlacement = when (framing) {
         PictureFraming.Fit -> VideoPicturePlacement(1f, 0f, 0f)

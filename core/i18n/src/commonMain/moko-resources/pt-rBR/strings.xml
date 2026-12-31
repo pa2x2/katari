@@ -2153,7 +2153,7 @@
     <string name="anime_playback_subtitle_recenter">Centralizar</string>
     <string name="anime_playback_subtitle_sample">Prévia das legendas</string>
     <string name="anime_subtitle_timing">Sincronia das legendas</string>
-    <string name="anime_timing_seconds">%1$s s</string>
+    <string name="seconds_value">%1$s s</string>
     <string name="anime_timing_seconds_unit">s</string>
     <string name="anime_subtitle_timing_notice">Sincronia das legendas: %1$s s</string>
     <string name="anime_timing_adjust">Ajustar</string>

@@ -4,6 +4,8 @@
 
 ### Added
 
+- **Video player:** *Stats for nerds* in the ⋮ menu shows the quality, decoder, dropped frames, connection and buffer over the video.
+
 ### Changed
 
 - **Settings:** The main settings list, and settings whose names say enough, have no descriptions.
