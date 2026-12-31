@@ -33,7 +33,7 @@ abstract class UnusedStringsCheckTask : DefaultTask() {
         }
         val findings = stringFiles.files.map(::StringResourceFile).filter { it.isBase }.flatMap { base ->
             // moko names the accessor of a dotted key with underscores
-            base.keys.filterNot { it.replace('.', '_') in referenced }
+            base.texts.map { it.key.name }.filterNot { it.replace('.', '_') in referenced }
                 .map { "${base.file.relativeTo(root).invariantSeparatorsPath}: $it" }
         }
         if (findings.isNotEmpty()) {
