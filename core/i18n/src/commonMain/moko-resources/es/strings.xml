@@ -2111,7 +2111,6 @@
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="label_downloaded_only">Solo descargados</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
-    <string name="pref_incognito_mode_summary">No se guarda nada, ni siquiera por dónde vas</string>
     <string name="information_no_recent_history">Nada leído ni visto últimamente</string>
     <string name="anime_no_episodes">No hay episodios</string>
     <string name="anime_playback_dub">Doblaje</string>
