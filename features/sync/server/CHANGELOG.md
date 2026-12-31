@@ -4,6 +4,8 @@
 
 ### Added
 
+- Files in *Local source* can be downloaded: one chapter, book or episode, the ones selected, or a whole title as a zip.
+
 ### Changed
 
 ### Improved

@@ -111,6 +111,8 @@ h3.lbl { font-weight: 400; }
 .track-body b, .track-body .sub { display: block; }
 .tracks .icon-button { margin-right: -10px; }
 #add-track { margin: 4px 0 0 -6px; }
+#download-chapter { margin: 0 0 4px -6px; }
+#download-chapter:disabled { border-color: transparent; }
 .panel-actions { margin: 20px 0 0 -12px; padding-top: 12px; }
 
 /* The dialog with what the title says about itself */

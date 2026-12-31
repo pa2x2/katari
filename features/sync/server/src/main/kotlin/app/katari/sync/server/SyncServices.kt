@@ -27,6 +27,7 @@ import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.localtitle.LocalTitles
 import app.katari.sync.server.localtitle.StoredChapters
+import app.katari.sync.server.localtitle.download.TitleDownloads
 import app.katari.sync.server.localtitle.editor.LinkedPictures
 import app.katari.sync.server.localtitle.editor.SeveralTitles
 import app.katari.sync.server.localtitle.editor.TitleArranging
@@ -100,6 +101,7 @@ class SyncServices(
     val titleSaving = TitleSaving(localTitles, storedChapters, files, edits, clock)
     val severalTitles = SeveralTitles(localTitles, titleSaving)
     val linkedPictures = LinkedPictures()
+    val titleDownloads = TitleDownloads(localTitles, files, random)
 
     /** Null where admins turned it off. */
     val titleLookUp = if (config.lookUpTitles) TitleLookUp() else null

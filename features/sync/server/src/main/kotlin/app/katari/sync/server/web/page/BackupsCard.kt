@@ -74,10 +74,9 @@ private fun FlowContent.backupTable(backups: List<AccountBackup>, formToken: Str
                         td { +backup.kindText }
                         td("num") { +byteSizeText(backup.size) }
                         td("row-action") {
-                            a(href = ownBackupPath(backup.id), classes = ButtonStyle.Text.classes) {
-                                attributes["download"] = ""
-                                +"Download"
-                            }
+                            // Without the download attribute, by which a browser that is signed out would save the page
+                            // to sign in on; the answer itself says that it is a file to save
+                            a(href = ownBackupPath(backup.id), classes = ButtonStyle.Text.classes) { +"Download" }
                             deleteBackupDialog(backup, formToken)
                         }
                     }

@@ -6,7 +6,7 @@ import { Reordering } from "./reordering.js";
 
 /** The title's chapters in reading order under the parts they are in, to be opened, moved, and changed together. */
 export class ChapterList {
-  constructor(title, panel, signal) {
+  constructor(title, panel, downloads, signal) {
     this.title = title;
     this.signal = signal;
     this.panel = panel;
@@ -30,6 +30,7 @@ export class ChapterList {
     byId("select-all").addEventListener("click", () => this.select(title.chapters.map(({ file }) => file)));
     byId("renumber").addEventListener("click", () => this.renumber());
     byId("move-to-part").addEventListener("click", () => this.moveToPart());
+    byId("download-chapters").addEventListener("click", () => downloads.chapters(this.chosen));
     byId("delete-chapters").addEventListener("click", () => this.deleteSelected());
   }
 
@@ -143,7 +144,7 @@ export class ChapterList {
     this.list.classList.toggle("selecting", isSelecting);
     byId("selection").hidden = !isSelecting;
     byId("selection-count").textContent = `${this.selected.size} selected`;
-    ["renumber", "move-to-part", "delete-chapters"].forEach((id) => (byId(id).disabled = this.selected.size === 0));
+    ["renumber", "move-to-part", "download-chapters", "delete-chapters"].forEach((id) => (byId(id).disabled = this.selected.size === 0));
     byId("out-of-order").hidden = !this.wasMoved || runsOf(chapters).every(isInOrder);
     this.drawRows();
   }

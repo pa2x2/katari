@@ -39,6 +39,11 @@ internal fun FlowContent.chapterPanel() {
             closeButton("close-panel", "Close")
         }
         p("sub file-name") { id = "chapter-file" }
+        button(type = ButtonType.button, classes = "${ButtonStyle.Text.classes} with-icon") {
+            id = "download-chapter"
+            icon("download")
+            +"Download"
+        }
         fieldPair("wide-first") {
             textField("chapter-name", "Name")
             textField("chapter-number", "Number", problemId = "number-problem")

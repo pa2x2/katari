@@ -1,3 +1,4 @@
+import { SignedOut } from "./api.js";
 import { button, byId, element } from "./dom.js";
 
 /**
@@ -70,6 +71,15 @@ export function open(heading, contentFor, classes = "") {
     // The browser goes to the first field there is to fill in, but else to whichever button comes first
     if (!dialog.querySelector("form")) title.focus();
   });
+}
+
+/** Says over the page why the server didn't do what was asked of it. */
+export function tellFailure(error) {
+  const text = error instanceof SignedOut ? "You are signed out. Sign in again and start over." : "The server didn't answer. Try again.";
+  return open("That didn't work", (close) => [
+    element("p", { className: "lede" }, text),
+    element("div", { className: "actions" }, button("Close", "bt f", () => close())),
+  ]);
 }
 
 /** Asks before files the account has are deleted; true at once when there are none among `paths`. */
