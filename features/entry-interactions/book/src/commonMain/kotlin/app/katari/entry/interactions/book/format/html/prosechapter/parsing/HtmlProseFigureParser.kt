@@ -23,7 +23,7 @@ internal fun Element.isPictureWithCaption(): Boolean {
     val caption = select("figcaption").singleOrNull() ?: return false
     val picture = select("img").singleOrNull() ?: return false
     if (picture.parents().contains(caption) || select("table, ol, ul, pre, hr, details").isNotEmpty()) return false
-    return caption.text().isNotBlank() && text().trim() == caption.text().trim()
+    return caption.holdsText() && text().trim() == caption.text().trim()
 }
 
 /** Adds a figure that [isPictureWithCaption]. */

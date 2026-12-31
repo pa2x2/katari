@@ -4,6 +4,7 @@ import app.katari.entry.interactions.book.format.html.prosechapter.css.CssPseudo
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
 import app.katari.entry.interactions.book.format.html.prosechapter.css.HtmlProseCss
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
+import app.katari.entry.interactions.book.format.html.prosechapter.parsing.holdsText
 import app.katari.entry.interactions.book.format.html.prosechapter.parsing.isBlockElement
 import app.katari.entry.interactions.book.format.html.prosechapter.style.documentStyle
 import org.jsoup.nodes.Element
@@ -55,7 +56,7 @@ private fun Element.firstText(): TextNode? {
     childNodes().forEach { node ->
         when (node) {
             is TextNode -> if (!node.isBlank) return node
-            is Element -> if (node.text().isNotBlank()) return node.takeUnless(Element::isBlockElement)?.firstText()
+            is Element -> if (node.holdsText()) return node.takeUnless(Element::isBlockElement)?.firstText()
         }
     }
     return null

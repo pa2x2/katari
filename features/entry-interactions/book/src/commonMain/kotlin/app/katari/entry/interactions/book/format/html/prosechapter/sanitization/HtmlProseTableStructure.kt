@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.sanitization
 
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
+import app.katari.entry.interactions.book.format.html.prosechapter.parsing.holdsText
 import app.katari.entry.interactions.book.format.html.prosechapter.style.documentStyle
 import org.jsoup.nodes.Element
 
@@ -15,7 +16,7 @@ internal const val TABLE_CAPTION_BELOW = "below"
 internal fun Element.liftTableCaptions() = select("table").forEach { table ->
     val caption = table.children().firstOrNull { it.normalName() == "caption" } ?: return@forEach
     caption.remove()
-    if (caption.text().isBlank() && caption.selectFirst("img") == null) return@forEach
+    if (!caption.holdsText() && caption.selectFirst("img") == null) return@forEach
     val below = caption.documentStyle("caption-side").ifEmpty { table.documentStyle("caption-side") } == "bottom"
     val margin = if (below) "margin-bottom" else "margin-top"
     table.documentStyle(margin).takeIf(String::isNotEmpty)?.let { outside ->
