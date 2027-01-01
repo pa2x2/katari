@@ -2116,6 +2116,8 @@
     <string name="website">Sitio web</string>
     <string name="version">Versión</string>
     <string name="whats_new">Qué hay de nuevo</string>
+    <string name="action_star_on_github">Dar una estrella en GitHub</string>
+    <string name="star_request">¿Te gusta Katari?</string>
     <string name="licenses">Licencias de código abierto</string>
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="label_downloaded_only">Solo descargados</string>

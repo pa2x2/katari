@@ -624,6 +624,7 @@ commonMain/string/action_sort_latest_chapter 75eb6b4e231c
 commonMain/string/action_sort_random 2b35397dbb31
 commonMain/string/action_sort_total cb19c27c17f6
 commonMain/string/action_sort_unread_count 58a54e785d4a
+commonMain/string/action_star_on_github 36d680524049
 commonMain/string/action_start a7b37cef2e01
 commonMain/string/action_start_child 083256226c37
 commonMain/string/action_start_downloading_now 8bcb883b31f2
@@ -3260,6 +3261,7 @@ commonMain/string/sources_turned_off_in_profile 4e81781dca83
 commonMain/string/speed_enter a8e882edcc11
 commonMain/string/speed_faster 85f868c59b76
 commonMain/string/speed_slower 5ac217ee2e49
+commonMain/string/star_request f5c45b8b5278
 commonMain/string/startup 9f5735ff2357
 commonMain/string/state_read d6c4cc86b5de
 commonMain/string/state_watched 99a25c0edaa6

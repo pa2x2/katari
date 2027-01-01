@@ -48,6 +48,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.coverGridCells
+import app.katari.presentation.kit.mascot.PonSpeech
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarAvatarButton
@@ -208,6 +209,10 @@ internal val NavigationStories = listOf(
         Specimen("Sidebar, with a name of two lines") {
             Box(Modifier.height(KatariTheme.sizes.artworkLarge * 8)) { SampleSidebar() }
         }
+        Specimen("Sidebar where Pon says something, and one too short for it") {
+            Box(Modifier.height(KatariTheme.sizes.artworkLarge * 12)) { SampleSidebar(SamplePonSpeech) }
+            Box(Modifier.height(KatariTheme.sizes.artworkLarge * 8)) { SampleSidebar(SamplePonSpeech) }
+        }
     },
     window(
         "home",
@@ -287,7 +292,7 @@ private fun SampleDock(placement: DockPlacement) {
 }
 
 @Composable
-private fun SampleSidebar() {
+private fun SampleSidebar(speech: PonSpeech? = null) {
     Sidebar(
         "Katari",
         rememberVectorPainter(MaterialSymbols.Rounded.AutoStories),
@@ -297,6 +302,7 @@ private fun SampleSidebar() {
                 Avatar(3, AvatarSize.Row)
             }, status = "Synced", statusIcon = MaterialSymbols.Rounded.CloudDone)
         },
+        speech = speech,
     ) {
         Destinations.forEach { (name, icon) ->
             SidebarItem(name == "Library", {}, name, icon = { Icon(icon, null) }, trailing = {

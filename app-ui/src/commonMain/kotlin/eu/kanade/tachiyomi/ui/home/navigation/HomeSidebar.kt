@@ -27,6 +27,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.components.ProfileAvatar
 import app.katari.profiles.ui.switcher.LocalProfileSwitcher
+import app.katari.starrequest.starRequestSpeech
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.rememberSyncHeadline
@@ -62,6 +63,7 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
         title = stringResource(MR.strings.app_name),
         logo = painterResource(Res.drawable.ic_katari),
         foot = { HomeSidebarFoot(state, navigator) },
+        speech = starRequestSpeech(),
     ) {
         tabs.fastForEach { tab ->
             key(tab) {

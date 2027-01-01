@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.Notifications
 import app.katari.icons.materialsymbols.rounded.Person
 import app.katari.icons.materialsymbols.rounded.QueryStats
+import app.katari.icons.materialsymbols.rounded.Star
 import app.katari.icons.materialsymbols.rounded.Sync
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.presentation.kit.content.Badge
@@ -44,6 +45,7 @@ import app.katari.presentation.kit.mascot.PonCut
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.mascot.PonOnRows
 import app.katari.presentation.kit.mascot.PonPose
+import app.katari.presentation.kit.mascot.PonSpeech
 import app.katari.presentation.kit.shortcut.ShortcutKeyCaps
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.surface.ArtworkTile
@@ -135,6 +137,12 @@ internal val FoundationStories = listOf(
             RowGroup {
                 row { SettingsRow("Downloads", icon = MaterialSymbols.Rounded.Download, onClick = {}) }
                 row { SettingsRow("Statistics", icon = MaterialSymbols.Rounded.QueryStats, onClick = {}) }
+            }
+        }
+        Specimen("PonOnRows saying something", bleeds = true) {
+            PonOnRows(PonPose.Hello, speech = SamplePonSpeech)
+            RowGroup {
+                row { SettingsRow("Downloads", icon = MaterialSymbols.Rounded.Download, onClick = {}) }
             }
         }
     },
@@ -253,4 +261,12 @@ private val LeadTitles = listOf(
         "The Reincarnated Swordsman Who Was Thrown Out of the Hero's Party for Being Too Weak Opens a Small Bakery " +
         "at the Edge of the Demon King's Forest, and Somehow Every Princess, Dragon and Retired General in the " +
         "Kingdom Keeps Coming Back for the Bread, Although All I Ever Wanted Was to Sleep Until Noon",
+)
+
+internal val SamplePonSpeech = PonSpeech(
+    text = "Enjoying Katari?",
+    action = "Star on GitHub",
+    icon = MaterialSymbols.Rounded.Star,
+    onAction = {},
+    onClose = {},
 )

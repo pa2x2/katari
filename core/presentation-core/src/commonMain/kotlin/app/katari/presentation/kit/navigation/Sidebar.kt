@@ -34,8 +34,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -45,6 +47,8 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.focus.selectedPlace
+import app.katari.presentation.kit.mascot.PonOnLine
+import app.katari.presentation.kit.mascot.PonSpeech
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.pressable
@@ -79,7 +83,8 @@ private class SidebarScopeImpl(private val endSelections: () -> Unit) : SidebarS
  * [DockPlacement.Sidebar]: the app's [logo], a one-colour mark, and [title] pinned at the head, [foot] pinned at the
  * foot, such as the profile's [SidebarFootButton], and between them [content], every destination as a [SidebarItem]
  * under [SidebarSectionLabel]s, scrolling in a short window with a fade where it's cut. It runs the window's full
- * height and stays beside a selection; the screens beside it get its room through the [Scaffold].
+ * height and stays beside a selection; the screens beside it get its room through the [Scaffold]. Pon stands over the
+ * foot to say [speech], while the destinations leave it room.
  */
 @Composable
 fun Sidebar(
@@ -87,6 +92,7 @@ fun Sidebar(
     logo: Painter,
     foot: @Composable SidebarScope.() -> Unit,
     modifier: Modifier = Modifier,
+    speech: PonSpeech? = null,
     content: @Composable SidebarScope.() -> Unit,
 ) {
     val scope = SidebarScopeImpl(LocalEndDockSelections.current)
@@ -124,17 +130,22 @@ fun Sidebar(
                     Text(text = title, role = TextRole.SectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val scroll = rememberScrollState()
-                OneTabStop(Modifier.weight(1f)) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
-                            .verticalScroll(scroll)
-                            .padding(horizontal = KatariTheme.spacing.s)
-                            .selectableGroup(),
-                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-                    ) {
-                        scope.content()
+                WhereRoomIsLeft(
+                    modifier = Modifier.weight(1f),
+                    extra = { PonOnLine(speech, Modifier.padding(horizontal = KatariTheme.spacing.s)) },
+                ) {
+                    OneTabStop {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
+                                .verticalScroll(scroll)
+                                .padding(horizontal = KatariTheme.spacing.s)
+                                .selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+                        ) {
+                            scope.content()
+                        }
                     }
                 }
                 HorizontalDivider()
@@ -144,6 +155,20 @@ fun Sidebar(
             }
         }
         VerticalDivider()
+    }
+}
+
+/** Stands [extra] at the bottom under [content] when both fit, and leaves it out otherwise, so it never scrolls it. */
+@Composable
+private fun WhereRoomIsLeft(extra: @Composable () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(contents = listOf(content, extra), modifier = modifier) { (contents, extras), constraints ->
+        val main = contents.map { it.measure(constraints.copy(minHeight = 0)) }
+        val added = extras.map { it.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            main.forEach { it.place(0, 0) }
+            val room = constraints.maxHeight - main.maxOf { it.height }
+            added.filter { it.height <= room }.forEach { it.place(0, constraints.maxHeight - it.height) }
+        }
     }
 }
 

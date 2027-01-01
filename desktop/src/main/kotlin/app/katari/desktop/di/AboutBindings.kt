@@ -4,13 +4,18 @@ import app.katari.desktop.about.DesktopOpenSourceLibraryDefinitions
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.release.DesktopRelease
+import app.katari.desktop.storage.DesktopDirectories
 import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.buildinfo.AppBuildType
+import app.katari.ui.buildinfo.InstallTime
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import eu.kanade.presentation.more.settings.screen.about.OpenSourceLibraryDefinitions
 import eu.kanade.tachiyomi.BuildConfig
+import java.nio.file.attribute.BasicFileAttributes
+import kotlin.io.path.readAttributes
+import kotlin.time.toKotlinInstant
 
 @BindingContainer
 interface AboutBindings {
@@ -34,5 +39,12 @@ interface AboutBindings {
                 hidesUnfinishedFeatures = release,
             )
         }
+
+        /** An AppImage isn't installed, so the app counts from its first start, which made the data directory. */
+        @Provides
+        fun installTime(directories: DesktopDirectories): InstallTime =
+            InstallTime(
+                directories.data.readAttributes<BasicFileAttributes>().creationTime().toInstant().toKotlinInstant(),
+            )
     }
 }

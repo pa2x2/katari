@@ -1,12 +1,28 @@
 package app.katari.presentation.kit.mascot
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +50,7 @@ import app.katari.icons.mascot.Read
 import app.katari.icons.mascot.Search
 import app.katari.icons.mascot.Surprised
 import app.katari.icons.mascot.Worried
+import app.katari.presentation.kit.list.rowGroupEdgeInset
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
@@ -140,22 +157,77 @@ internal fun Pon(face: PonFace, width: Dp, modifier: Modifier = Modifier) {
 
 /**
  * Pon's bust in [pose] standing on the top edge of the row group that follows it in a list: the group's card covers
- * Pon below the shoulders, where the bust fades. About and More show it under the Katari logo.
+ * Pon below the shoulders, where the bust fades. About and More show it under the Katari logo. With a [speech] Pon
+ * moves to the start edge to make room for its bubble, and back once it is gone.
  */
 @Composable
-fun PonOnRows(pose: PonPose, modifier: Modifier = Modifier) {
+fun PonOnRows(pose: PonPose, modifier: Modifier = Modifier, speech: PonSpeech? = null) {
+    val motion = KatariTheme.motion
+    val lean by animateFloatAsState(if (speech == null) 0f else -1f, motion.move())
+    Box(modifier = modifier.fillMaxWidth().padding(horizontal = rowGroupEdgeInset())) {
+        // A list draws later items over earlier ones, so the next one's card hides Pon below the shoulders
+        PonToShoulders(pose, Modifier.align(BiasAlignment(horizontalBias = lean, verticalBias = 1f)))
+        // Keeps its top where it is while the rows under it move, so it never passes over what is above
+        PonSpeechVisibility(
+            speech = speech,
+            enter = expandVertically(motion.move(), Alignment.Top, clip = false),
+            exit = shrinkVertically(motion.move(), Alignment.Top, clip = false),
+        ) { shown ->
+            PonBubble(
+                speech = shown,
+                pon = PonSide.Start,
+                modifier = Modifier.padding(start = SpeakingPonRoom, bottom = KatariTheme.spacing.s),
+            )
+        }
+    }
+}
+
+/** Pon saying [speech], standing on the line under it, such as the one over a sidebar's foot; nothing without one. */
+@Composable
+internal fun PonOnLine(speech: PonSpeech?, modifier: Modifier = Modifier) {
+    PonSpeechVisibility(speech, modifier = modifier) { shown ->
+        Column {
+            PonBubble(shown, PonSide.Below)
+            PonToShoulders(PonPose.Hello, Modifier.clipToBounds())
+        }
+    }
+}
+
+// Shows what was said last while it goes
+@Composable
+private fun PonSpeechVisibility(
+    speech: PonSpeech?,
+    modifier: Modifier = Modifier,
+    enter: EnterTransition = EnterTransition.None,
+    exit: ExitTransition = ExitTransition.None,
+    content: @Composable (PonSpeech) -> Unit,
+) {
+    val motion = KatariTheme.motion
+    var last by remember { mutableStateOf(speech) }
+    if (speech != null) last = speech
+    AnimatedVisibility(
+        visible = speech != null,
+        modifier = modifier,
+        enter = fadeIn(motion.fade()) + enter,
+        exit = fadeOut(motion.fade()) + exit,
+    ) {
+        last?.let { content(it) }
+    }
+}
+
+// Takes only the height down to where the bust fades, and draws the rest below it
+@Composable
+private fun PonToShoulders(pose: PonPose, modifier: Modifier = Modifier) {
     val drawing = ponDrawing(pose, PonCut.SmallBust)
     val shown = drawing.fade?.let { it.start / drawing.vector.viewportHeight } ?: 1f
-    // The next item starts where the fade does; a list draws later items over earlier ones, so its card hides the rest
-    Box(
-        contentAlignment = Alignment.TopCenter,
-        modifier = modifier.fillMaxWidth().layout { measurable, constraints ->
+    Pon(
+        pose = pose,
+        cut = PonCut.SmallBust,
+        modifier = modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints)
             layout(placeable.width, (placeable.height * shown).roundToInt()) { placeable.place(0, 0) }
         },
-    ) {
-        Pon(pose, PonCut.SmallBust)
-    }
+    )
 }
 
 @Composable
@@ -166,6 +238,9 @@ private fun ponDrawing(pose: PonPose, cut: PonCut): PonDrawing {
 }
 
 private val HEAD_SIZE = 48.dp
+
+// The small bust's width and the gap to its bubble
+private val SpeakingPonRoom = 84.dp
 
 // The drawing fades through the band its art gives: drawn whole, then masked by a gradient from kept to cleared
 private fun Modifier.fade(drawing: PonDrawing): Modifier {

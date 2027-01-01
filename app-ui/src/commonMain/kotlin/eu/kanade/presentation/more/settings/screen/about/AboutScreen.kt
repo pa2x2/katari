@@ -82,6 +82,12 @@ class AboutScreen : Screen() {
                 }
                 add {
                     TextPreferenceWidget(
+                        title = stringResource(MR.strings.action_star_on_github),
+                        onPreferenceClick = { uriHandler.openUri(Constants.URL_REPOSITORY) },
+                    )
+                }
+                add {
+                    TextPreferenceWidget(
                         title = stringResource(MR.strings.licenses),
                         opensPage = true,
                         onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },

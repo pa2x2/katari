@@ -27,6 +27,7 @@ import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.profiles.ui.switcher.ActiveProfileCard
+import app.katari.starrequest.starRequestSpeech
 import app.katari.sync.ui.status.SyncRow
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
@@ -67,7 +68,11 @@ fun MoreScreen(
                 )
             }
             item {
-                PonOnRows(PonPose.Hello, modifier = Modifier.padding(top = KatariTheme.spacing.m))
+                PonOnRows(
+                    pose = PonPose.Hello,
+                    modifier = Modifier.padding(top = KatariTheme.spacing.m),
+                    speech = starRequestSpeech(),
+                )
             }
 
             item {

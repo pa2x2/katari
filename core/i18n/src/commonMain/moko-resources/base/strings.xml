@@ -2323,6 +2323,10 @@
     <string name="website">Website</string>
     <string name="version">Version</string>
     <string name="whats_new">What\'s new</string>
+    <!-- A row in About, and the link in Pon's speech bubble under "Enjoying Katari?". Opens Katari's page on GitHub, where the person can give it a star -->
+    <string name="action_star_on_github">Star on GitHub</string>
+    <!-- What Pon, the mascot, says in a speech bubble, with the link "Star on GitHub" on the line under it -->
+    <string name="star_request">Enjoying Katari?</string>
     <string name="licenses">Open source licenses</string>
     <string name="check_for_updates">Check for updates</string>
 
