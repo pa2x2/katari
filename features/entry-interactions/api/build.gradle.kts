@@ -32,6 +32,7 @@ kotlin {
                 api(projects.features.translation.api)
                 api(projects.features.enhancement.api)
                 api(libs.kotlinx.coroutines.core)
+                api(libs.coil.core)
 
                 implementation(projects.core.icons.customMaterialSymbols)
                 implementation(projects.core.icons.materialSymbols)

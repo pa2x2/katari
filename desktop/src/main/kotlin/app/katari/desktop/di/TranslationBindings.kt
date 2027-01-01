@@ -4,10 +4,10 @@ import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.secrets.SecretServiceStore
 import app.katari.desktop.translation.WindowEntryTranslateSettingsScreens
-import app.katari.desktop.translation.server.FileServerConnectionPreferenceStores
 import app.katari.desktop.translation.server.WindowServerSetupDestination
 import app.katari.entry.translation.ui.setup.host.EntryTranslateSettingsScreens
 import app.katari.translation.api.host.TranslationSettingsDestination
+import app.katari.translation.provider.server.FileServerConnectionPreferenceStores
 import app.katari.translation.provider.server.SecretStore
 import app.katari.translation.provider.server.ServerConnectionPreferenceStores
 import app.katari.translation.provider.server.setup.ServerSetupDestination

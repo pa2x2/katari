@@ -1,10 +1,5 @@
-package app.katari.desktop.profile
+package app.katari.profiles.core
 
-import app.katari.desktop.storage.DesktopDirectories
-import app.katari.profiles.core.ActiveProfilePreferenceStore
-import app.katari.profiles.core.PreferenceWrite
-import app.katari.profiles.core.ProfileStore
-import app.katari.profiles.core.ProfilesPreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -12,21 +7,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import logcat.LogPriority
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.SYSTEM
 import tachiyomi.core.common.preference.FilePreferenceStore
 import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.preference.PreferenceFilesDirectory
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
-import java.io.IOException
-import java.nio.file.DirectoryNotEmptyException
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
- * The preference stores Android keeps in one file with profile-prefixed keys, as one file each in the configuration
- * directory: `base.json` for what all profiles share, and `profiles/<id>/profile.json`, `app-state.json` and
+ * The preference stores Android keeps in one file with profile-prefixed keys, as one file each in the platform's
+ * [PreferenceFilesDirectory]: `base.json` for what all profiles share, and `profiles/<id>/profile.json`, `app-state.json` and
  * `private.json` for each profile. Every file has a single store that all callers share, since two stores on one file
  * would each overwrite the other's writes.
  *
@@ -35,7 +31,7 @@ import java.util.concurrent.CopyOnWriteArraySet
  */
 @Inject
 @SingleIn(AppScope::class)
-class DesktopProfileStore(private val directories: DesktopDirectories) : ProfileStore, ActiveProfileProvider {
+class FileProfileStore(private val directory: PreferenceFilesDirectory) : ProfileStore, ActiveProfileProvider {
 
     private val stores = ConcurrentHashMap<Path, FilePreferenceStore>()
     private val writeObservers = CopyOnWriteArraySet<(PreferenceWrite) -> Unit>()
@@ -62,7 +58,7 @@ class DesktopProfileStore(private val directories: DesktopDirectories) : Profile
         activeProfile.value = profileId
     }
 
-    override fun basePreferenceStore(): PreferenceStore = store(directories.configuration.resolve("base.json"))
+    override fun basePreferenceStore(): PreferenceStore = store(baseFile())
 
     override fun profileStore(): PreferenceStore = activeProfileStore
 
@@ -78,7 +74,7 @@ class DesktopProfileStore(private val directories: DesktopDirectories) : Profile
 
     override fun isProfilePreference(preference: Preference<*>): Boolean =
         listOf(activeProfileStore, activeAppStateStore, activePrivateStore).any { it.owns(preference) } ||
-            stores.any { (path, store) -> path.startsWith(profilesDirectory()) && store.owns(preference) }
+            stores.any { (path, store) -> path != baseFile() && store.owns(preference) }
 
     // Each profile keeps its preferences in files of its own, under the keys they are asked for.
     override fun preferenceKey(preference: Preference<*>): String = preference.key()
@@ -93,26 +89,28 @@ class DesktopProfileStore(private val directories: DesktopDirectories) : Profile
     override fun deleteProfileState(profileId: Long) {
         PROFILE_FILES.forEach { name -> store(profileFile(profileId, name)).clear() }
         val directory = profileDirectory(profileId)
+        // Something besides the preferences may live there; it belongs to whoever put it there.
+        if (FileSystem.SYSTEM.listOrNull(directory)?.isEmpty() != true) return
         try {
-            Files.deleteIfExists(directory)
-        } catch (_: DirectoryNotEmptyException) {
-            // Something besides the preferences lives there; it belongs to whoever put it there.
+            FileSystem.SYSTEM.delete(directory)
         } catch (e: IOException) {
             logcat(LogPriority.ERROR, e) { "Could not delete $directory" }
         }
     }
 
-    private fun profilesDirectory(): Path = directories.configuration.resolve("profiles")
+    private fun baseFile(): Path = directory.path / "base.json"
 
-    private fun profileDirectory(profileId: Long): Path = profilesDirectory().resolve(profileId.toString())
+    private fun profilesDirectory(): Path = directory.path / "profiles"
 
-    private fun profileFile(profileId: Long, name: String): Path = profileDirectory(profileId).resolve(name)
+    private fun profileDirectory(profileId: Long): Path = profilesDirectory() / profileId.toString()
+
+    private fun profileFile(profileId: Long, name: String): Path = profileDirectory(profileId) / name
 
     // Every store tells the observers of its writes from its creation, so a store opened while they listen is heard.
     private fun store(path: Path): FilePreferenceStore = stores.computeIfAbsent(path) {
-        FilePreferenceStore(path).apply {
+        FilePreferenceStore(path.toNioPath()).apply {
             val profileId = profileIdOf(path)
-            if (path == directories.configuration.resolve("base.json") || profileId != null) {
+            if (path == baseFile() || profileId != null) {
                 addWriteListener { key ->
                     if (writeObservers.isNotEmpty()) {
                         val write = PreferenceWrite(profileId, key)
@@ -125,8 +123,8 @@ class DesktopProfileStore(private val directories: DesktopDirectories) : Profile
 
     /** The profile whose own preferences [path] holds, or null for any other file. */
     private fun profileIdOf(path: Path): Long? {
-        if (path.fileName?.toString() != PROFILE_FILE || path.parent?.parent != profilesDirectory()) return null
-        return path.parent?.fileName?.toString()?.toLongOrNull()
+        if (path.name != PROFILE_FILE || path.parent?.parent != profilesDirectory()) return null
+        return path.parent?.name?.toLongOrNull()
     }
 
     private companion object {

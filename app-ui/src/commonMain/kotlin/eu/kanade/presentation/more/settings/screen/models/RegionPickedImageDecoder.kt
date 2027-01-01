@@ -1,4 +1,4 @@
-package app.katari.desktop.models
+package eu.kanade.presentation.more.settings.screen.models
 
 import androidx.compose.ui.unit.IntRect
 import app.katari.core.image.argbPixels
@@ -10,21 +10,20 @@ import app.katari.model.image.ArgbPixels
 import app.katari.model.image.ImageContentKey
 import app.katari.text.recognition.ui.playground.PixelsModelImage
 import dev.zacsweers.metro.Inject
-import eu.kanade.presentation.more.settings.screen.models.PickedImage
-import eu.kanade.presentation.more.settings.screen.models.PickedImageDecoder
+import okio.buffer
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.domain.storage.DocumentUri
-import java.net.URI
-import java.nio.file.Files
-import java.nio.file.Path
 
 /**
- * Reads the plain file the desktop open dialog returns a `file://` URI of, with the decoder the readers use, so a
- * try-it screen reads every format a page can have. Models read the whole decoded picture.
+ * Reads the picked picture with the decoder the readers use, so a try-it screen reads every format a page can have.
+ * Models read the whole decoded picture.
  */
 @Inject
-class FilePickedImageDecoder : PickedImageDecoder {
+class RegionPickedImageDecoder(private val files: StorageFileResolver) : PickedImageDecoder {
     override fun decode(uri: DocumentUri): PickedImage? {
-        val bytes = runCatching { Files.readAllBytes(Path.of(URI(uri.value))) }.getOrNull() ?: return null
+        val bytes = runCatching {
+            files.fromUri(uri.value)?.source()?.buffer()?.use { it.readByteArray() }
+        }.getOrNull() ?: return null
         val key = ImageContentKey.sha256(bytes.inputStream())
         val bitmap = ImageRegionDecoder.open(bytes.inputStream())?.use { decoder ->
             var sampleSize = 1

@@ -6,9 +6,9 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.presence.FreedesktopScreenLock
 import app.katari.desktop.presence.ScreenLock
-import app.katari.desktop.profile.DesktopProfileStore
 import app.katari.desktop.profile.DesktopProfileUnlock
 import app.katari.desktop.profile.NoLegacyProfilePreferenceKeys
+import app.katari.profiles.core.FileProfileStore
 import app.katari.profiles.core.LegacyProfilePreferenceKeys
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.ui.ProfileUnlock
@@ -24,10 +24,10 @@ import tachiyomi.data.ActiveProfileProvider
 @BindingContainer
 interface ProfileBindings {
     @Binds
-    val DesktopProfileStore.profileStore: ProfileStore
+    val FileProfileStore.profileStore: ProfileStore
 
     @Binds
-    val DesktopProfileStore.activeProfileProvider: ActiveProfileProvider
+    val FileProfileStore.activeProfileProvider: ActiveProfileProvider
 
     @Binds
     val NoLegacyProfilePreferenceKeys.legacyProfilePreferenceKeys: LegacyProfilePreferenceKeys

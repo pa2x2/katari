@@ -1,7 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.desktop.backup.DesktopBackupWorkingFiles
-import app.katari.desktop.backup.DesktopPreferenceBackupStores
 import app.katari.extension.runtime.jvm.preferences.DesktopSourcePreferenceBackupStores
 import app.katari.extension.runtime.jvm.preferences.DesktopSourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
@@ -10,18 +8,15 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.data.backup.preferences.FilePreferenceBackupStores
 import eu.kanade.tachiyomi.data.backup.preferences.PreferenceBackupStores
 import eu.kanade.tachiyomi.data.backup.preferences.SourcePreferenceBackupStores
-import eu.kanade.tachiyomi.data.backup.storage.BackupWorkingFiles
 import tachiyomi.domain.source.service.SourceManager
 
 @BindingContainer
 interface BackupBindings {
     @Binds
-    val DesktopBackupWorkingFiles.backupWorkingFiles: BackupWorkingFiles
-
-    @Binds
-    val DesktopPreferenceBackupStores.preferenceBackupStores: PreferenceBackupStores
+    val FilePreferenceBackupStores.preferenceBackupStores: PreferenceBackupStores
 
     companion object {
         @Provides

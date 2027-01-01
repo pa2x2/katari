@@ -1,4 +1,4 @@
-package app.katari.desktop.logging
+package app.katari.core.common.logging
 
 import logcat.LogPriority
 import logcat.LogcatLogger

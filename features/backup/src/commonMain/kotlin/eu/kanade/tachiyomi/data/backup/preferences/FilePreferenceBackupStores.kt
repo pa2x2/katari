@@ -1,18 +1,17 @@
-package app.katari.desktop.backup
+package eu.kanade.tachiyomi.data.backup.preferences
 
-import app.katari.profiles.core.ProfileStore
+import app.katari.profiles.core.FileProfileStore
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.data.backup.preferences.PreferenceBackupStores
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 
 /**
- * Desktop keeps each profile's stores in files of their own. A profile's preference classes read its private
+ * [FileProfileStore] keeps each profile's stores in files of their own. A profile's preference classes read its private
  * preferences from its private store and all others from its profile store, so a backup reads both and a restore puts
  * each preference back into the one it is read from. App-state preferences aren't backed up.
  */
 @Inject
-class DesktopPreferenceBackupStores(private val profileStore: ProfileStore) : PreferenceBackupStores {
+class FilePreferenceBackupStores(private val profileStore: FileProfileStore) : PreferenceBackupStores {
     override fun sharedPreferences(): Map<String, *> = profileStore.basePreferenceStore().getAll()
 
     override fun profilePreferences(profileId: Long): Map<String, *> =

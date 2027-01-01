@@ -41,7 +41,9 @@ class DesktopDeviceDiagnostics(
             withIOContext {
                 Files.newBufferedWriter(Path.of(URI(document.value))).use { out ->
                     out.write(header)
-                    logFiles.existing().forEach { log -> Files.newBufferedReader(log).use { it.transferTo(out) } }
+                    logFiles.existing().forEach { log ->
+                        Files.newBufferedReader(log.toNioPath()).use { it.transferTo(out) }
+                    }
                 }
             }
         } catch (e: IOException) {

@@ -1,14 +1,15 @@
-package app.katari.desktop.profile
+package app.katari.profiles.core
 
-import app.katari.desktop.storage.TemporaryDesktopDirectories
-import app.katari.profiles.core.ProfileConstants
 import io.kotest.matchers.shouldBe
+import okio.Path.Companion.toOkioPath
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import tachiyomi.core.common.preference.FilePreferenceStore
+import tachiyomi.core.common.preference.PreferenceFilesDirectory
 import java.nio.file.Path
 import kotlin.io.path.exists
 
-class DesktopProfileStoreTest {
+class FileProfileStoreTest {
 
     @TempDir
     lateinit var directory: Path
@@ -17,8 +18,7 @@ class DesktopProfileStoreTest {
     // stores on one file, and whichever wrote last would drop the other's values.
     @Test
     fun `a profile's stores are the same addressed as the current profile or by ID, and none is the base store`() {
-        val directories = TemporaryDesktopDirectories(directory)
-        val store = DesktopProfileStore(directories)
+        val store = store()
         store.profileStore().getString("key").set("profile")
         store.appStateStore().getString("key").set("app state")
         store.privateStore().getString("key").set("private")
@@ -29,11 +29,7 @@ class DesktopProfileStoreTest {
         store.privateStore(profileId).getString("key").get() shouldBe "private"
         store.basePreferenceStore().getString("key").get() shouldBe ""
 
-        directories.awaitWritten(
-            "profiles/$profileId/profile.json",
-            "profiles/$profileId/app-state.json",
-            "profiles/$profileId/private.json",
-        )
+        store.writeOut(profileId)
     }
 
     // Preference classes take their store once, before any switch, and profile IDs are reused once the highest is
@@ -41,8 +37,7 @@ class DesktopProfileStoreTest {
     // a deleted profile's file would hand its values to the next profile given its ID.
     @Test
     fun `settings follow a profile switch, and a deleted profile's settings don't return with its ID`() {
-        val directories = TemporaryDesktopDirectories(directory)
-        val store = DesktopProfileStore(directories)
+        val store = store()
         val theme = store.profileStore().getString("theme")
         theme.set("dark")
 
@@ -55,18 +50,26 @@ class DesktopProfileStoreTest {
         theme.get() shouldBe ""
         directory.resolve("profiles/2").exists() shouldBe false
 
-        directories.awaitWritten("base.json", "profiles/${ProfileConstants.DEFAULT_PROFILE_ID}/profile.json")
+        store.writeOut(ProfileConstants.DEFAULT_PROFILE_ID)
     }
 
-    // Desktop keeps each profile's preferences in files of their own, under the keys the shared ones use, so a key
+    // Each profile keeps its preferences in files of their own, under the keys the shared ones use, so a key
     // can't tell a setting of the profile from one every profile shares.
     @Test
     fun `preferences of a profile's stores are the profile's, and those of the base store are shared`() {
-        val store = DesktopProfileStore(TemporaryDesktopDirectories(directory))
+        val store = store()
 
         store.isProfilePreference(store.profileStore().getString("key")) shouldBe true
         store.isProfilePreference(store.privateStore().getString("key")) shouldBe true
         store.isProfilePreference(store.appStateStore(2L).getString("key")) shouldBe true
         store.isProfilePreference(store.basePreferenceStore().getString("key")) shouldBe false
+    }
+
+    private fun store() = FileProfileStore(PreferenceFilesDirectory(directory.toOkioPath()))
+
+    /** The stores write in the background, and the temporary directory can only be deleted once they have. */
+    private fun FileProfileStore.writeOut(profileId: Long) {
+        listOf(basePreferenceStore(), profileStore(profileId), appStateStore(profileId), privateStore(profileId))
+            .forEach { (it as FilePreferenceStore).flush() shouldBe true }
     }
 }

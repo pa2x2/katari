@@ -10,7 +10,6 @@ import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.core.platform.storage.UserPicturesFolder
 import app.katari.data.database.DatabaseFile
 import app.katari.data.database.desktopDatabaseFile
-import app.katari.desktop.image.DesktopCoverCacheDirectories
 import app.katari.desktop.storage.DesktopAppPrivateDirectories
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.DesktopStorageFolderProvider
@@ -20,6 +19,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.data.cache.CoverCacheDirectories
+import eu.kanade.tachiyomi.data.cache.PrivateCoverCacheDirectories
 import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.NoMediaScanner
@@ -35,7 +35,7 @@ interface StorageBindings {
     val DesktopStorageFolderProvider.folderProvider: FolderProvider
 
     @Binds
-    val DesktopCoverCacheDirectories.coverCacheDirectories: CoverCacheDirectories
+    val PrivateCoverCacheDirectories.coverCacheDirectories: CoverCacheDirectories
 
     companion object {
         @Provides

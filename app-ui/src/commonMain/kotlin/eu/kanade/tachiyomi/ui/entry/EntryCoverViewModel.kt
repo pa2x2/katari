@@ -16,7 +16,6 @@ import eu.kanade.domain.entry.model.hasCustomCover
 import eu.kanade.presentation.entry.components.EntryCoverPage
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.coil.SourceImage
-import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverDocuments
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverExport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import okio.buffer
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
@@ -45,7 +45,7 @@ class EntryCoverViewModel(
     @Assisted private val entryId: Long,
     private val getEntry: GetEntry,
     private val coverExport: EntryCoverExport,
-    private val coverDocuments: EntryCoverDocuments,
+    private val files: StorageFileResolver,
     private val localCoverManager: LocalCoverManager,
     private val coverCache: CoverCache,
     private val updateEntry: UpdateEntry,
@@ -141,7 +141,7 @@ class EntryCoverViewModel(
     fun editCover(context: PlatformContext, document: DocumentUri) {
         val entry = state.value ?: return
         viewModelScope.launchIO {
-            coverDocuments.open(document)?.buffer()?.inputStream()?.use {
+            files.fromUri(document.value)?.source()?.buffer()?.inputStream()?.use {
                 try {
                     if (entry.source == LOCAL_SOURCE_ID) {
                         localCoverManager.update(entry.type, entry.url, it)

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.coil
 
+import app.katari.entry.interactions.image.EntryImageComponents
 import app.katari.entry.interactions.source.EntryCoverNetworkFeature
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
@@ -44,6 +45,7 @@ object AppImageLoaderBindings {
         extensionLoader: Lazy<ExtensionLoader>,
         fileExtensionIcons: Lazy<InstalledFileExtensionIcons>,
         storageFiles: StorageFileResolver,
+        entryImageComponents: EntryImageComponents,
     ): ImageLoader = ImageLoader.Builder(platform.context).apply {
         val callFactory = lazy { networkHelper.value.client }
         components {
@@ -56,7 +58,7 @@ object AppImageLoaderBindings {
             add(ExtensionIconFetcher.ExtensionFactory(iconSource, extensionLoader, fileExtensionIcons))
             add(ExtensionIconFetcher.SourceFactory(iconSource, extensionManager, extensionLoader, fileExtensionIcons))
             add(SourceImageFetcherFactory(callFactory, coverNetworkFeature))
-            platform.addComponents(this)
+            entryImageComponents.installInto(this)
             // Keyer
             add(EntryCoverKeyer(coverCache.value))
             add(EntryKeyer(coverCache.value))
