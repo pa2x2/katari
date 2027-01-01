@@ -19,11 +19,6 @@ internal class DefaultEntryMediaCacheFeature(
                 "Media-cache type $type has no operational provider"
             }
         }
-        providers.forEach { (type, provider) ->
-            check(provider.artifacts.isNotEmpty()) {
-                "Media-cache provider $type must contribute at least one artifact"
-            }
-        }
         artifacts = providers.values.flatMap(EntryMediaCacheProvider::artifacts)
         artifactsById = artifacts.associateBy(EntryMediaCacheArtifact::id)
         check(artifactsById.size == artifacts.size) {

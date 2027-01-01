@@ -8,6 +8,8 @@ import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveProcess
 import app.katari.entry.interactions.anime.media.immersive.ClipMediaControls
 import app.katari.entry.interactions.anime.media.immersive.PointerAnimeClipPlatform
 import app.katari.entry.interactions.anime.navigation.AnimeOpenProcessor
+import app.katari.entry.interactions.media.EntryMediaCacheArtifact
+import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerDestination
@@ -33,8 +35,7 @@ import java.io.File
 
 /**
  * The desktop's player: episodes open in the screen the app's [AnimePlayerDestination] shows, and play in mpv, the
- * desktop's only engine (D001), as the immersive feed's clips do, taking the mouse and keys. A playback cache stays
- * Android's.
+ * desktop's only engine (D001), as the immersive feed's clips do, taking the mouse and keys.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -77,4 +78,12 @@ object AnimeDesktopPlayerBindings {
     @IntoMap
     @EntryTypeKey(EntryType.ANIME)
     internal fun immersive(clips: AnimeImmersiveClips): EntryImmersiveProcessor = AnimeImmersiveProcessor(clips)
+
+    // mpv keeps what it reads ahead in memory, so there is no playback cache to measure or clear
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.ANIME)
+    internal fun mediaCache(): EntryMediaCacheProvider = object : EntryMediaCacheProvider {
+        override val artifacts: List<EntryMediaCacheArtifact> = emptyList()
+    }
 }

@@ -31,7 +31,7 @@ interface EntryMediaCacheArtifact {
 
 @PlatformFacility
 interface EntryMediaCacheProvider {
-    /** A supporting provider must expose genuine cache artifacts; absence is represented by no provider binding. */
+    /** Empty on a platform that keeps nothing of the type's media on disk. */
     val artifacts: List<EntryMediaCacheArtifact>
 }
 

@@ -6,7 +6,6 @@ android binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceH
 desktop binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
 
 # What an entry type does on one platform only
-desktop lacks ANIME's EntryMediaCacheProvider
 
 # Facilities that a platform without a JVM couldn't implement
 app.katari.core.common.web.ChallengePage names okhttp3.HttpUrl
