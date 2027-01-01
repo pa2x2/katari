@@ -7,7 +7,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import kotlin.io.path.writeText
 
-class DesktopPreferenceStoreTest {
+class FilePreferenceStoreTest {
 
     @TempDir
     lateinit var directory: Path
@@ -15,7 +15,7 @@ class DesktopPreferenceStoreTest {
     @Test
     fun `values read back after a restart with the type they were written with`() {
         val file = directory.resolve("preferences.json")
-        DesktopPreferenceStore(file).apply {
+        FilePreferenceStore(file).apply {
             getString("string").set("text")
             getLong("long").set(5L)
             getInt("int").set(7)
@@ -26,7 +26,7 @@ class DesktopPreferenceStoreTest {
         }
 
         // A typed getter finding another type deletes the value and returns its default, so these fail on a type lost.
-        DesktopPreferenceStore(file).apply {
+        FilePreferenceStore(file).apply {
             getString("string").get() shouldBe "text"
             getLong("long").get() shouldBe 5L
             getInt("int").get() shouldBe 7
@@ -41,12 +41,12 @@ class DesktopPreferenceStoreTest {
         val file = directory.resolve("preferences.json")
         file.writeText("{\"string\": {\"type\": \"string\", \"value\": ")
 
-        DesktopPreferenceStore(file).apply {
+        FilePreferenceStore(file).apply {
             getAll().shouldBeEmpty()
             getString("string").set("text")
             flush()
         }
 
-        DesktopPreferenceStore(file).getString("string").get() shouldBe "text"
+        FilePreferenceStore(file).getString("string").get() shouldBe "text"
     }
 }

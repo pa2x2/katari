@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.system.logcat
 
 /**
- * A value of a [DesktopPreferenceStore], read and written with the semantics of [AndroidPreference]: a stored value of
+ * A value of a [FilePreferenceStore], read and written as Android's shared preferences are: a stored value of
  * another type than the one asked for is deleted, and one an object preference cannot decode reads as the default.
  */
-internal class DesktopPreference<T>(
-    internal val store: DesktopPreferenceStore,
+internal class FilePreference<T>(
+    internal val store: FilePreferenceStore,
     private val key: String,
     private val defaultValue: T,
     private val type: StoredPreferenceType<T>,

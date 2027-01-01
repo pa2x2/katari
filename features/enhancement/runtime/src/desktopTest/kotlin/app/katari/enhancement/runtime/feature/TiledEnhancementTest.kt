@@ -28,6 +28,7 @@ import app.katari.model.image.ImageRect
 import app.katari.model.image.ImageSize
 import app.katari.model.image.ModelBitmap
 import app.katari.model.image.ModelImage
+import app.katari.model.image.toModelBitmap
 import dev.icerock.moko.resources.desc.Raw
 import dev.icerock.moko.resources.desc.StringDesc
 import io.kotest.matchers.shouldBe
@@ -105,7 +106,7 @@ class TiledEnhancementTest {
                 val top = region.top + index / width * sampleSize
                 averageBlock(left, top, sampleSize)
             }
-            return ModelBitmap(ArgbPixels(width, height, values))
+            return ArgbPixels(width, height, values).toModelBitmap()
         }
 
         private fun averageBlock(left: Int, top: Int, side: Int): Int {

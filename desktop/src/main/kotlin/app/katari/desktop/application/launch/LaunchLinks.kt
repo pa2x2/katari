@@ -3,6 +3,7 @@ package app.katari.desktop.application.launch
 import app.katari.desktop.home.HomeDestinations
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.link.AppLink
+import eu.kanade.tachiyomi.ui.main.link.UriLinkParts
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.net.URI
@@ -30,7 +31,7 @@ internal object LaunchLinks {
         } catch (_: URISyntaxException) {
             return null
         }
-        val parts = JavaUriLinkParts(uri)
+        val parts = UriLinkParts(uri)
         if (parts.scheme == SEARCH_SCHEME && parts.host == SEARCH_HOST) {
             return parts.queryParameter(SEARCH_QUERY)?.takeIf(String::isNotBlank)?.let(HomeDestination::Search)
         }

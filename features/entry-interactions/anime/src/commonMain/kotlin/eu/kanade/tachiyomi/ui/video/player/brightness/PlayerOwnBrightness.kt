@@ -6,8 +6,8 @@ import androidx.compose.runtime.setValue
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 
 /**
- * The desktop's brightness: extra dim alone, as the screen's brightness isn't the player's to change, so 0 leaves the
- * picture as the screen shows it. Like [eu.kanade.tachiyomi.ui.video.player.volume.PlayerOwnVolume] the level outlives
+ * The brightness where the screen's isn't the player's to change: extra dim alone, so 0 leaves the picture as the
+ * screen shows it. Like [eu.kanade.tachiyomi.ui.video.player.volume.PlayerOwnVolume] the level outlives
  * the player, kept with the device's player settings.
  */
 internal class PlayerOwnBrightness(private val preferences: AnimePlayerDevicePreferences) : VideoPlayerBrightness {

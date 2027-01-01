@@ -261,7 +261,7 @@ class ExtensionLoader(
         val signatures = extensionPackage.signatures.orEmpty()
         val form = InstalledForm.Package(extensionPackage.isShared, signatures)
         val (kind, description) = checkNotNull(
-            kinds.describe(extensionPackage, versionName.orEmpty(), metaData ?: ExtensionMetaData.Empty) {
+            kinds.describe(extensionPackage, versionName.orEmpty(), metaData ?: ExtensionMetaData(emptyMap())) {
                 extensionPackage.label()
             },
         ) { "$pkgName isn't an extension" }

@@ -2,7 +2,7 @@ package app.katari.extension.runtime.jvm.preferences
 
 import app.katari.extension.compat.SharedPreferencesFiles
 import logcat.LogPriority
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
 import java.nio.file.Files
@@ -26,7 +26,7 @@ class SharedPreferencesDirectory(
     private val opened = ConcurrentHashMap<String, FileSharedPreferences>()
 
     override fun open(name: String): FileSharedPreferences = opened.computeIfAbsent(name) {
-        FileSharedPreferences(DesktopPreferenceStore(path(name)), listenerThread)
+        FileSharedPreferences(FilePreferenceStore(path(name)), listenerThread)
     }
 
     override fun delete(name: String): Boolean {

@@ -4,7 +4,7 @@ import app.katari.desktop.storage.DesktopDirectories
 import app.katari.translation.provider.server.ServerConnectionId
 import app.katari.translation.provider.server.ServerConnectionPreferenceStores
 import dev.zacsweers.metro.Inject
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import tachiyomi.core.common.preference.PreferenceStore
 import java.util.concurrent.ConcurrentHashMap
 
@@ -17,6 +17,6 @@ class FileServerConnectionPreferenceStores(
 
     override fun store(connection: ServerConnectionId): PreferenceStore =
         stores.getOrPut(connection.preferencesName) {
-            DesktopPreferenceStore(directories.configuration.resolve("${connection.preferencesName}.json"))
+            FilePreferenceStore(directories.configuration.resolve("${connection.preferencesName}.json"))
         }
 }

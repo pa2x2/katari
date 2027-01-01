@@ -10,18 +10,19 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
+import kotlin.io.path.readText
 
 /**
- * The JSON file a [DesktopPreferenceStore] keeps its values in. Each value is stored with its type, since a JSON number
+ * The JSON file a [FilePreferenceStore] keeps its values in. Each value is stored with its type, since a JSON number
  * alone cannot tell an `Int` from a `Long` or a `Float`, and a value has to read back as the type it was written with.
  * Values are `String`, `Long`, `Int`, `Float`, `Boolean` or `Set<String>`, as in Android's shared preferences.
  */
-internal class DesktopPreferenceFile(private val path: Path) {
+internal class PreferenceFile(private val path: Path) {
 
     /** The stored values, or none when the file is missing or unreadable, so a damaged file never stops the app. */
     fun read(): Map<String, Any> {
         val text = try {
-            Files.readString(path)
+            path.readText()
         } catch (_: NoSuchFileException) {
             return emptyMap()
         } catch (e: IOException) {

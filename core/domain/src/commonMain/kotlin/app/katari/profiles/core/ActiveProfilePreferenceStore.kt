@@ -1,4 +1,4 @@
-package app.katari.desktop.profile
+package app.katari.profiles.core
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,7 +15,7 @@ import tachiyomi.core.common.preference.PreferenceStore
  * active at that moment, and their changes move to the new profile's value on a switch, so a preference taken from it
  * before a switch never reaches the profile that was left.
  */
-internal class ActiveProfilePreferenceStore(
+class ActiveProfilePreferenceStore(
     private val activeProfileId: StateFlow<Long>,
     private val storeOf: (Long) -> PreferenceStore,
 ) : PreferenceStore {

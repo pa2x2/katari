@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.extension.platform
 
+import app.katari.core.common.platform.PlatformFacility
+
 /** An apk as the platform reads it: one installed for every app, a private copy, or a download. */
+@PlatformFacility
 interface ExtensionPackage {
     val packageName: String
     val versionName: String?

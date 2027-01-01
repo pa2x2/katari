@@ -2,16 +2,3 @@
 # check fails on one that nothing needs any more, and new code follows the rule instead of being added here.
 
 # Answers to shared contracts that need nothing of their platform
-desktop keeps app.katari.desktop.application.launch.JavaUriLinkParts
-desktop keeps app.katari.desktop.player.AnimePlayerScreen
-desktop keeps app.katari.desktop.profile.ActiveProfilePreference
-desktop keeps app.katari.desktop.profile.ActiveProfilePreferenceStore
-desktop keeps app.katari.extension.runtime.jvm.apk.ApkMetaData
-desktop keeps app.katari.extension.runtime.jvm.apk.DesktopExtensionPackage
-desktop keeps app.katari.text.recognition.ui.playground.PixelsModelImage
-desktop keeps app.katari.video.engine.mpv.proxy.DesktopLocalMediaFiles
-desktop keeps app.katari.video.engine.mpv.proxy.OpenedPath
-desktop keeps eu.kanade.tachiyomi.ui.video.player.brightness.PlayerOwnBrightness
-desktop keeps eu.kanade.tachiyomi.ui.video.player.volume.PlayerOwnVolume
-desktop keeps tachiyomi.core.common.preference.DesktopPreference
-desktop keeps tachiyomi.core.common.preference.DesktopPreferenceStore

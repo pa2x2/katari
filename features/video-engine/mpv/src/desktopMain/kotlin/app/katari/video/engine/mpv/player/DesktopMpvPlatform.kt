@@ -2,8 +2,8 @@ package app.katari.video.engine.mpv.player
 
 import app.katari.video.engine.mpv.client.MpvSession
 import app.katari.video.engine.mpv.client.MpvSessionHost
-import app.katari.video.engine.mpv.proxy.DesktopLocalMediaFiles
 import app.katari.video.engine.mpv.proxy.LocalMediaFiles
+import app.katari.video.engine.mpv.proxy.PathLocalMediaFiles
 import app.katari.video.engine.mpv.session.DesktopMpvSession
 import app.katari.video.engine.mpv.system.mpvSystem
 import java.io.File
@@ -13,7 +13,7 @@ import java.io.File
  * player pauses when the sound's output goes away ([DesktopWatchedPlaybackHolds]).
  */
 internal class DesktopMpvPlatform(override val shaderCache: File) : MpvPlatform {
-    override val localMedia: LocalMediaFiles = DesktopLocalMediaFiles()
+    override val localMedia: LocalMediaFiles = PathLocalMediaFiles()
 
     override val pictureShaders: Boolean get() = mpvSystem.rendersOnGpu
 

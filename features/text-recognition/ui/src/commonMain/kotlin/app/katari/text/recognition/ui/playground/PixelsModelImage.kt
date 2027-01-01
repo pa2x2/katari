@@ -6,6 +6,7 @@ import app.katari.model.image.ImageRect
 import app.katari.model.image.ImageSize
 import app.katari.model.image.ModelBitmap
 import app.katari.model.image.ModelImage
+import app.katari.model.image.toModelBitmap
 
 /** An already decoded image, for hosts that hold the whole picture anyway. */
 class PixelsModelImage(
@@ -23,7 +24,7 @@ class PixelsModelImage(
             val top = region.top + index / width * sampleSize
             averageBlock(left, top, minOf(left + sampleSize, region.right), minOf(top + sampleSize, region.bottom))
         }
-        return ModelBitmap(ArgbPixels(width, height, values))
+        return ArgbPixels(width, height, values).toModelBitmap()
     }
 
     private fun averageBlock(left: Int, top: Int, right: Int, bottom: Int): Int {

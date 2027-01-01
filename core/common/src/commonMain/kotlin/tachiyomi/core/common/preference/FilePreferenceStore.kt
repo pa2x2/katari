@@ -15,13 +15,13 @@ import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Preferences kept in one file, as [AndroidPreferenceStore] keeps them in shared preferences: a change is visible at
+ * Preferences kept in one file, as Android keeps them in shared preferences: a change is visible at
  * once and written to disk in the background. Writes that are still pending when the JVM exits are written by a
  * shutdown hook, since the background writer runs on daemon threads that do not hold the exit back.
  */
-class DesktopPreferenceStore(path: Path) : PreferenceStore {
+class FilePreferenceStore(path: Path) : PreferenceStore {
 
-    private val file = DesktopPreferenceFile(path)
+    private val file = PreferenceFile(path)
     private val state = MutableStateFlow(file.read())
     private val unwritten = AtomicBoolean(false)
     private val writeRequests = Channel<Unit>(Channel.CONFLATED)
@@ -95,27 +95,27 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
     }
 
     override fun getString(key: String, defaultValue: String): Preference<String> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.string)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.string)
     }
 
     override fun getLong(key: String, defaultValue: Long): Preference<Long> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.long)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.long)
     }
 
     override fun getInt(key: String, defaultValue: Int): Preference<Int> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.int)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.int)
     }
 
     override fun getFloat(key: String, defaultValue: Float): Preference<Float> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.float)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.float)
     }
 
     override fun getBoolean(key: String, defaultValue: Boolean): Preference<Boolean> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.boolean)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.boolean)
     }
 
     override fun getStringSet(key: String, defaultValue: Set<String>): Preference<Set<String>> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.stringSet)
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.stringSet)
     }
 
     override fun <T> getObjectFromString(
@@ -124,7 +124,7 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
         serializer: (T) -> String,
         deserializer: (String) -> T,
     ): Preference<T> {
-        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.objectAsString(serializer, deserializer))
+        return FilePreference(this, key, defaultValue, StoredPreferenceType.objectAsString(serializer, deserializer))
     }
 
     override fun <T> getObjectSetFromStringSet(
@@ -133,7 +133,7 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
         serializer: (T) -> String,
         deserializer: (String) -> T?,
     ): Preference<Set<T>> {
-        return DesktopPreference(
+        return FilePreference(
             this,
             key,
             defaultValue,
@@ -144,5 +144,5 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
     override fun getAll(): Map<String, *> = state.value
 
     /** Whether [preference] reads and writes this store. */
-    fun owns(preference: Preference<*>): Boolean = preference is DesktopPreference<*> && preference.store === this
+    fun owns(preference: Preference<*>): Boolean = preference is FilePreference<*> && preference.store === this
 }

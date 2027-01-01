@@ -13,8 +13,8 @@ import app.katari.appupdate.ui.AppUpdateSheet
 import app.katari.desktop.application.installation.AppInstallation
 import app.katari.desktop.application.installation.SelfUpdate
 import app.katari.desktop.application.installation.SystemPackageUpdate
-import app.katari.desktop.viewer.hasViewerOpen
 import app.katari.presentation.kit.dialog.ConfirmDialog
+import app.katari.ui.viewer.hasViewerOpen
 import cafe.adriel.voyager.navigator.Navigator
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*

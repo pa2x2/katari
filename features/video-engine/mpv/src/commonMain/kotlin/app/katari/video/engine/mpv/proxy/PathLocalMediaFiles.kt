@@ -8,14 +8,16 @@ import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import kotlin.io.path.readText
+import kotlin.io.path.toPath
 
-/** Downloaded files on the desktop, which are plain paths (`file://`). */
-internal class DesktopLocalMediaFiles : LocalMediaFiles {
+/** Downloaded files that are plain paths (`file://`). */
+internal class PathLocalMediaFiles : LocalMediaFiles {
     override fun name(uri: String): String = path(uri).fileName?.toString().orEmpty()
 
     override fun sibling(uri: String, name: String): String? = path(uri).resolveSibling(name).toUri().toString()
 
-    override fun readText(uri: String): String = Files.readString(existing(uri))
+    override fun readText(uri: String): String = existing(uri).readText()
 
     override fun openFile(uri: String): OpenedLocalFile = OpenedPath(
         FileChannel.open(existing(uri), StandardOpenOption.READ),
@@ -26,9 +28,9 @@ internal class DesktopLocalMediaFiles : LocalMediaFiles {
     }
 
     private fun path(uri: String): Path {
-        val parsed = URI(uri)
+        val parsed = URI.create(uri)
         require(parsed.scheme == "file") { "Not a file: $uri" }
-        return Path.of(parsed)
+        return parsed.toPath()
     }
 }
 

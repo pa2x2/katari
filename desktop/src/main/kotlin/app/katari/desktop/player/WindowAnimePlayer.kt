@@ -9,6 +9,7 @@ import app.katari.desktop.window.WindowPlatformContext
 import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerDestination
 import app.katari.entry.interactions.player.AnimePlayerRequest
+import app.katari.ui.viewer.AnimePlayerScreen
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

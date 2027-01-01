@@ -1,6 +1,7 @@
 package app.katari.desktop.profile
 
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.profiles.core.ActiveProfilePreferenceStore
 import app.katari.profiles.core.PreferenceWrite
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.core.ProfilesPreferences
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import logcat.LogPriority
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.system.logcat
@@ -36,7 +37,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 @SingleIn(AppScope::class)
 class DesktopProfileStore(private val directories: DesktopDirectories) : ProfileStore, ActiveProfileProvider {
 
-    private val stores = ConcurrentHashMap<Path, DesktopPreferenceStore>()
+    private val stores = ConcurrentHashMap<Path, FilePreferenceStore>()
     private val writeObservers = CopyOnWriteArraySet<(PreferenceWrite) -> Unit>()
     private val profilesPreferences = ProfilesPreferences(basePreferenceStore())
     private val activeProfile = MutableStateFlow(profilesPreferences.activeProfileId.get())
@@ -108,8 +109,8 @@ class DesktopProfileStore(private val directories: DesktopDirectories) : Profile
     private fun profileFile(profileId: Long, name: String): Path = profileDirectory(profileId).resolve(name)
 
     // Every store tells the observers of its writes from its creation, so a store opened while they listen is heard.
-    private fun store(path: Path): DesktopPreferenceStore = stores.computeIfAbsent(path) {
-        DesktopPreferenceStore(path).apply {
+    private fun store(path: Path): FilePreferenceStore = stores.computeIfAbsent(path) {
+        FilePreferenceStore(path).apply {
             val profileId = profileIdOf(path)
             if (path == directories.configuration.resolve("base.json") || profileId != null) {
                 addWriteListener { key ->

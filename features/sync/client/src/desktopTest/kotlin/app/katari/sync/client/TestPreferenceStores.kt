@@ -11,7 +11,7 @@ import app.katari.sync.client.setting.read.StoreSettingReads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.ProfilePreferenceOwnerId
@@ -55,7 +55,7 @@ internal class TestPreferenceStores(directory: File, handler: DatabaseHandler, s
 
 /** The shared store in `base.json` and each profile's in `<id>.json`, each telling who listens of its writes. */
 internal class FileProfileStore(private val directory: File) : ProfileStore {
-    private val stores = ConcurrentHashMap<String, DesktopPreferenceStore>()
+    private val stores = ConcurrentHashMap<String, FilePreferenceStore>()
     private val listeners = CopyOnWriteArraySet<(PreferenceWrite) -> Unit>()
 
     override val currentProfileId: Long = 1
@@ -91,8 +91,8 @@ internal class FileProfileStore(private val directory: File) : ProfileStore {
         directory.resolve("$profileId.json").delete()
     }
 
-    private fun store(name: String, profileId: Long?): DesktopPreferenceStore = stores.computeIfAbsent(name) {
-        DesktopPreferenceStore(directory.resolve("$name.json").toPath()).apply {
+    private fun store(name: String, profileId: Long?): FilePreferenceStore = stores.computeIfAbsent(name) {
+        FilePreferenceStore(directory.resolve("$name.json").toPath()).apply {
             addWriteListener { key -> listeners.forEach { it(PreferenceWrite(profileId, key)) } }
         }
     }

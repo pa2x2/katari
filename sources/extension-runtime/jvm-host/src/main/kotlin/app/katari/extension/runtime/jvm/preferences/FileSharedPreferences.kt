@@ -2,7 +2,7 @@ package app.katari.extension.runtime.jvm.preferences
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import java.util.WeakHashMap
 import java.util.concurrent.Executor
 
@@ -16,7 +16,7 @@ import java.util.concurrent.Executor
  * too, a key at a time, so whoever watches the file hears every change to it whatever wrote it.
  */
 class FileSharedPreferences(
-    val store: DesktopPreferenceStore,
+    val store: FilePreferenceStore,
     private val listenerThread: Executor,
 ) : SharedPreferences {
 
@@ -80,7 +80,7 @@ class FileSharedPreferences(
         }
     }
 
-    private fun DesktopPreferenceStore.put(key: String, value: Any?) {
+    private fun FilePreferenceStore.put(key: String, value: Any?) {
         when (value) {
             null -> getString(key).delete()
             is String -> getString(key).set(value)

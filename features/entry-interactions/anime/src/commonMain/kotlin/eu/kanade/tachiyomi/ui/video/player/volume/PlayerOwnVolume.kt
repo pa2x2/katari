@@ -8,7 +8,7 @@ import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.video.engine.spi.player.VideoPlayer
 
 /**
- * The desktop's volume: the player's own, in percent, up to 150 % with the boost above 100 %, as mpv counts it. The
+ * The volume where the system's isn't the player's to change: its own, in percent, up to 150 % with the boost above 100 %, as mpv counts it. The
  * level outlives the player, kept with the device's player settings; muting lasts until the player closes or the
  * volume is set again.
  */

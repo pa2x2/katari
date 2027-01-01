@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.katari.entry.interactions.player.AnimePlayerRequest
+import app.katari.ui.viewer.AnimePlayerScreen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.tachiyomi.ui.base.lifecycle.DesktopScreenLifecycleOwner
 

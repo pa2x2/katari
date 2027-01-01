@@ -7,10 +7,11 @@ import app.katari.core.image.pixelWidth
 import app.katari.core.image.release
 import app.katari.model.image.ArgbPixels
 import app.katari.model.image.ModelBitmap
+import app.katari.model.image.toModelBitmap
 
 /** Copies the pixels out of Skia's bitmap, which is freed at once rather than waiting for collection. */
 internal actual fun PlatformBitmap.toModelBitmap(): ModelBitmap = try {
-    ModelBitmap(ArgbPixels(pixelWidth, pixelHeight, argbPixels()))
+    ArgbPixels(pixelWidth, pixelHeight, argbPixels()).toModelBitmap()
 } finally {
     release()
 }
