@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.runtime
 
-import app.katari.core.common.platform.PlatformFacility
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.EntryChapter
 import java.io.File
@@ -14,7 +13,7 @@ interface EntryPageImageCache {
     fun clear(): Int
 }
 
-@PlatformFacility
+/** What a video engine keeps on disk of the media it streamed. An engine that only reads ahead in memory has none. */
 interface EntryPlayerCache {
     /** Measured on disk, so read it off the main thread. */
     val sizeBytes: Long

@@ -7,17 +7,17 @@ import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.runtime.EntryPlayerCache
 import tachiyomi.i18n.*
 
+/** Anime's media caches: the one the platform's engine keeps, if it keeps one. */
 internal class AnimeMediaCacheProvider(
-    playerCache: () -> EntryPlayerCache,
+    playerCaches: Set<EntryPlayerCache>,
 ) : EntryMediaCacheProvider {
-    override val artifacts: List<EntryMediaCacheArtifact> = listOf(AnimePlaybackCacheArtifact(playerCache))
+    override val artifacts: List<EntryMediaCacheArtifact> =
+        playerCaches.map(::AnimePlaybackCacheArtifact)
 }
 
 private class AnimePlaybackCacheArtifact(
-    cache: () -> EntryPlayerCache,
+    private val cache: EntryPlayerCache,
 ) : EntryMediaCacheArtifact {
-    private val delegate by lazy(cache)
-
     override val id = EntryMediaCacheId("anime.playback")
     override val name = MR.strings.playback_cache
     override val shortName = MR.strings.playback_cache_short
@@ -25,6 +25,6 @@ private class AnimePlaybackCacheArtifact(
         key = "auto_clear_anime_playback_cache",
         seedFromKeyWhenAbsent = "auto_clear_chapter_cache",
     )
-    override val sizeBytes: Long get() = delegate.sizeBytes
-    override fun clear(): Int = delegate.clear()
+    override val sizeBytes: Long get() = cache.sizeBytes
+    override fun clear(): Int = cache.clear()
 }

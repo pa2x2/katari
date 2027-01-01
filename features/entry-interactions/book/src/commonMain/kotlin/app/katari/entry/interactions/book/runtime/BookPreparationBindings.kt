@@ -9,15 +9,20 @@ import app.katari.entry.interactions.book.document.resource.BookPublicationResou
 import app.katari.entry.interactions.book.format.epub.preparation.EpubBookFormat
 import app.katari.entry.interactions.book.format.html.prosechapter.preparation.HtmlProseChapterPreparer
 import app.katari.entry.interactions.book.format.pdf.preparation.PdfBookFormat
+import app.katari.entry.interactions.book.media.BookMediaCacheProvider
 import app.katari.entry.interactions.book.preparation.BookContentPreparerRegistry
+import app.katari.entry.interactions.media.EntryMediaCacheProvider
+import app.katari.entry.interactions.runtime.EntryTypeKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.source.entry.EntryType
 
-/** Publication preparation and its caches, which the reader and the downloader share. */
+/** Publication preparation and its caches, which the reader and the downloader share and the settings can clear. */
 @ContributesTo(AppScope::class)
 @BindingContainer
 object BookPreparationBindings {
@@ -28,6 +33,12 @@ object BookPreparationBindings {
 
     @Provides
     internal fun materializationStore(cache: BookMaterializationCache): BookMaterializationStore = cache
+
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.BOOK)
+    internal fun mediaCache(cache: () -> BookMaterializationCache): EntryMediaCacheProvider =
+        BookMediaCacheProvider(cache)
 
     @Provides
     @SingleIn(AppScope::class)

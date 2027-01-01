@@ -3,18 +3,13 @@ package app.katari.entry.interactions.anime.runtime
 import app.katari.core.metro.StartupWarmup
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
-import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveClips
-import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveProcessor
 import app.katari.entry.interactions.anime.media.immersive.ClipMediaControls
 import app.katari.entry.interactions.anime.media.immersive.PointerAnimeClipPlatform
 import app.katari.entry.interactions.anime.navigation.AnimeOpenProcessor
-import app.katari.entry.interactions.media.EntryMediaCacheArtifact
-import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerDestination
 import app.katari.entry.interactions.player.AnimePlayerMediaControls
-import app.katari.entry.interactions.runtime.EntryImmersiveProcessor
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -77,17 +72,4 @@ object AnimeDesktopPlayerBindings {
         devicePreferences,
         ClipMediaControls(mediaControls),
     )
-
-    @Provides
-    @IntoMap
-    @EntryTypeKey(EntryType.ANIME)
-    internal fun immersive(clips: AnimeImmersiveClips): EntryImmersiveProcessor = AnimeImmersiveProcessor(clips)
-
-    // mpv keeps what it reads ahead in memory, so there is no playback cache to measure or clear
-    @Provides
-    @IntoMap
-    @EntryTypeKey(EntryType.ANIME)
-    internal fun mediaCache(): EntryMediaCacheProvider = object : EntryMediaCacheProvider {
-        override val artifacts: List<EntryMediaCacheArtifact> = emptyList()
-    }
 }

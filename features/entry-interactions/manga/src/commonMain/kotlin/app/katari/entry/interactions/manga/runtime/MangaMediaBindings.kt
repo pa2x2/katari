@@ -1,10 +1,12 @@
 package app.katari.entry.interactions.manga.runtime
 
 import app.katari.core.platform.power.ScreenIdleInhibitor
-import app.katari.entry.interactions.manga.media.MangaPageImageCache
+import app.katari.entry.interactions.manga.media.MangaMediaCacheProvider
 import app.katari.entry.interactions.manga.media.MangaPreviews
 import app.katari.entry.interactions.manga.media.immersive.MangaImmersiveChapters
+import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.runtime.EntryImmersiveProcessor
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import app.katari.entry.interactions.runtime.EntryPreviewConfigurationProvider
 import app.katari.entry.interactions.runtime.EntryPreviewProcessor
@@ -23,8 +25,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 
 /**
  * Manga's pages outside the reader, alike on every platform: previews of a chapter's first pages, chapters in the
- * immersive feed and the page cache they fill. The processors the app looks the feed's chapters and the cache up through
- * are platform facilities, so each platform binds its own over these.
+ * immersive feed and the page cache they fill.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -64,6 +65,12 @@ object MangaMediaBindings {
     )
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun pageImageCache(cache: () -> EntryPageImageCache): MangaPageImageCache = MangaPageImageCache(cache)
+    @IntoMap
+    @EntryTypeKey(EntryType.MANGA)
+    internal fun immersive(chapters: MangaImmersiveChapters): EntryImmersiveProcessor = chapters
+
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.MANGA)
+    internal fun mediaCache(cache: () -> EntryPageImageCache): EntryMediaCacheProvider = MangaMediaCacheProvider(cache)
 }

@@ -7,7 +7,7 @@ import app.katari.entry.interactions.media.EntryMediaCacheId
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import tachiyomi.i18n.*
 
-/** The desktop's book media caches: the materialized resources the reader opens books from. */
+/** Book's media caches: the materialized resources the reader opens books from. */
 internal class BookMediaCacheProvider(
     cache: () -> BookMaterializationCache,
 ) : EntryMediaCacheProvider {

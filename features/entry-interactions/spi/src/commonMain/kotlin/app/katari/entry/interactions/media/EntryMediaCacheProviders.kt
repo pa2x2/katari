@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.media
 
-import app.katari.core.common.platform.PlatformFacility
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryType
 
@@ -15,7 +14,6 @@ data class EntryMediaCacheAutoClearPreference(
     }
 }
 
-@PlatformFacility
 interface EntryMediaCacheArtifact {
     val id: EntryMediaCacheId
     val name: StringResource
@@ -29,7 +27,6 @@ interface EntryMediaCacheArtifact {
     fun clear(): Int
 }
 
-@PlatformFacility
 interface EntryMediaCacheProvider {
     /** Empty on a platform that keeps nothing of the type's media on disk. */
     val artifacts: List<EntryMediaCacheArtifact>
