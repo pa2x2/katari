@@ -89,7 +89,8 @@ class PlatformFacilityRulesTest {
 
                         class SilentVibration : Vibration
 
-                        abstract class TimedVibration : Vibration
+                        @ContributesBinding(AppScope::class)
+                        class TimedVibration : Vibration
 
                         @BindingContainer
                         interface VibrationBindings {
@@ -105,9 +106,9 @@ class PlatformFacilityRulesTest {
 
         assertEquals(
             listOf(
-                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:3: SilentVibration implements the " +
-                    "@PlatformFacility feature.Vibration in shared code; each platform implements a facility itself",
-                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:9: a shared binding binds the " +
+                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:6: a shared binding binds the " +
+                    "@PlatformFacility feature.Vibration; bind it in each platform's graph",
+                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:10: a shared binding binds the " +
                     "@PlatformFacility feature.Vibration; bind it in each platform's graph",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },

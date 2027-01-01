@@ -947,7 +947,7 @@ private class EntryInteractionBoundaryRules(
     // Type modules reach the app only through the binding containers the Metro graph aggregates, and Metro
     // aggregates only public containers.
     private fun KotlinDeclaration.isBindingContainer(file: KotlinSourceFile): Boolean {
-        return kind == KotlinDeclarationKind.OBJECT &&
+        return (kind == KotlinDeclarationKind.OBJECT || kind == KotlinDeclarationKind.INTERFACE) &&
             name.endsWith("Bindings") &&
             file.relativePath.endsWith("/$name.kt")
     }

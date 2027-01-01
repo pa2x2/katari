@@ -14,9 +14,10 @@ package app.katari.gradle.platformparity
  * needing its platform moves to shared code. A class a single binding also answers the contract with is judged as that
  * binding. Exempt are `actual` declarations and the interfaces a `@DependencyGraph` extends.
  *
- * B2: no shared class implements, and no shared binding binds, a facility. A shared default would let a graph go
- * without the platform's own implementation and still compile. An abstract class is no default: it answers nothing
- * until a platform extends it. Test fixtures' fakes ship in no app, so only the modules the apps ship count.
+ * B2: no shared binding binds a facility, nor contributes a shared class as one. A shared default would let a graph go
+ * without the platform's own answer and still compile. A shared class may implement a facility, for the platforms that
+ * bind it to have one answer among them rather than copies. Test fixtures' fakes ship in no app, so only the modules the
+ * apps ship count.
  *
  * B3 ([platformContractFindings]), B4 ([entryTypeCoverageFindings]) and B5 ([portableFacilityFindings]) keep the
  * facilities a complete list of what a new platform implements, and one it can implement.
@@ -128,31 +129,19 @@ private fun graphAnswers(codebase: PlatformCodebase): GraphAnswers {
 private fun sharedDefaultFindings(codebase: PlatformCodebase): List<PlatformFinding> {
     val sharedFiles = codebase.files.filter { it.platform == null && it.sourceSet.module.path in codebase.appModules }
     return sharedFiles.flatMap { file ->
-        val implementations = file.types
-            .filter { it.kind != TypeKind.INTERFACE && "expect" !in it.modifiers && "abstract" !in it.modifiers }
-            .flatMap { type ->
-                facilitiesNamed(codebase, file, type.superTypes).map { facility ->
-                    PlatformFinding(
-                        relativePath = file.relativePath,
-                        lineNumber = file.lineNumberAt(type.offset),
-                        reason = "${type.name ?: "An object"} implements the @PlatformFacility $facility in shared " +
-                            "code; each platform implements a facility itself",
-                    )
-                }
-            }
+        val contributions = file.types
+            .filter { type -> type.annotations.any { it in CONTRIBUTIONS } }
+            .flatMap { type -> facilitiesNamed(codebase, file, type.superTypes).map { it to type.offset } }
         val bindings = file.bindings
-            .filter { binding -> binding.annotations.any { it == "Binds" || it == "Provides" } }
-            .flatMap { binding ->
-                facilitiesNamed(codebase, file, binding.boundTypes).map { facility ->
-                    PlatformFinding(
-                        relativePath = file.relativePath,
-                        lineNumber = file.lineNumberAt(binding.offset),
-                        reason = "a shared binding binds the @PlatformFacility $facility; bind it in each " +
-                            "platform's graph",
-                    )
-                }
-            }
-        implementations + bindings
+            .filter { binding -> binding.annotations.any { it in BINDINGS } }
+            .flatMap { binding -> facilitiesNamed(codebase, file, binding.boundTypes).map { it to binding.offset } }
+        (contributions + bindings).map { (facility, offset) ->
+            PlatformFinding(
+                relativePath = file.relativePath,
+                lineNumber = file.lineNumberAt(offset),
+                reason = "a shared binding binds the @PlatformFacility $facility; bind it in each platform's graph",
+            )
+        }
     }
 }
 
