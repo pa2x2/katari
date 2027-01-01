@@ -62,7 +62,9 @@
     <string name="pref_read_with_tapping_inverted">Invert tap zones</string>
     <string name="pref_show_navigation_mode">Show tap zones overlay</string>
     <string name="pref_read_with_long_tap">Show actions on long tap</string>
+    <!-- A setting: what swiping a chapter towards the start of its line does. That is left here, and right in a language written from right to left -->
     <string name="pref_chapter_swipe_start">Swipe left</string>
+    <!-- The same towards the end of the line: right here, and left in a language written from right to left -->
     <string name="pref_chapter_swipe_end">Swipe right</string>
     <string name="pref_browse_long_press_action">Browse and Feeds long-press priority</string>
     <string name="pref_browse_long_press_action_open_settings">Long-press actions</string>

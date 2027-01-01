@@ -14,6 +14,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -32,8 +33,10 @@ internal fun LibraryUpdateNextRunCard(nextRunAt: Long?, preview: LibraryUpdatePr
         ) {
             Text(
                 text = if (nextRunAt != null) {
-                    "${stringResource(MR.strings.library_updates_next_automatic)} · " +
-                        relativeTimeSpanString(nextRunAt)
+                    joinToLine(
+                        stringResource(MR.strings.library_updates_next_automatic),
+                        relativeTimeSpanString(nextRunAt),
+                    )
                 } else {
                     stringResource(MR.strings.library_updates_automatic_off)
                 },

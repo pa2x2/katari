@@ -43,6 +43,7 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.Screen
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -175,7 +176,7 @@ private fun StoredModelRow(artifact: StoredModelArtifact, usage: String?, onDele
     }
     SettingsRow(
         title = artifact.descriptor.displayName,
-        subtitle = listOfNotNull(state, usage).joinToString(" · "),
+        subtitle = listOfNotNull(state, usage).joinToLine(),
         trailing = {
             IconButton(
                 icon = MaterialSymbols.Rounded.Delete,

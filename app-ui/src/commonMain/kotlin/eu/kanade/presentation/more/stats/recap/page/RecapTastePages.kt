@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.content.StoryLetterRole
 import app.katari.presentation.kit.content.StoryWords
 import app.katari.presentation.kit.theme.TextRole
@@ -21,6 +23,7 @@ import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.YearMonth
@@ -43,7 +46,7 @@ private fun ledMonthsText(type: EntryType, months: List<YearMonth>): String {
     val formats = rememberRecapFormats()
     val titles = recapTypeTitles(type)
     return if (months.size <= MOST_NAMED_MONTHS) {
-        stringResource(MR.strings.statistics_recap_types_led, titles, months.joinToString(", ") { formats.month(it) })
+        stringResource(MR.strings.statistics_recap_types_led, titles, months.map { formats.month(it) }.joinToNames())
     } else {
         pluralStringResource(MR.plurals.statistics_recap_types_led_months, months.size, titles, months.size)
     }
@@ -52,6 +55,7 @@ private fun ledMonthsText(type: EntryType, months: List<YearMonth>): String {
 /** The period's genres, each name as tall as its share of the time. */
 @Composable
 internal fun RecapGenresPage(page: StatisticsRecapPage.Genres) {
+    val fromStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     RecapPageLayout(
         head = { RecapLetters(stringResource(MR.strings.statistics_recap_genres_kicker), StoryLetterRole.Heading) },
         pictureArrangement = Arrangement.Center,
@@ -63,7 +67,7 @@ internal fun RecapGenresPage(page: StatisticsRecapPage.Genres) {
                 modifier = Modifier.fillMaxWidth(),
                 wordModifier = { index ->
                     val slide by rememberRecapEntrance(SLIDE_MILLIS, index * SLIDE_STEP_MILLIS, SlideEasing)
-                    Modifier.graphicsLayer { translationX = (slide - 1f) * SLIDE_FROM * size.width }
+                    Modifier.graphicsLayer { translationX = fromStart * (slide - 1f) * SLIDE_FROM * size.width }
                 },
             )
         },

@@ -6,6 +6,7 @@ import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.client.setting.scope.SettingsArea
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -19,7 +20,7 @@ internal fun whatSyncsSummary(choices: ChoiceSet, profiles: List<String>): Strin
     return if (off.isEmpty()) {
         stringResource(MR.strings.everything)
     } else {
-        stringResource(MR.strings.sync_choices_all_but, off.joinToString())
+        stringResource(MR.strings.sync_choices_all_but, off.joinToNames())
     }
 }
 

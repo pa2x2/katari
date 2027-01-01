@@ -13,6 +13,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.StoredValuesPreferenceStore
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -119,7 +120,7 @@ internal fun <T> orderChanges(
     label: @Composable (T) -> String,
 ): List<ChangePart> = setChanges(name, before.toSet(), after.toSet(), label).ifEmpty {
     val orders =
-        valueChange(name, before.map { label(it) }.joinToString(", "), after.map { label(it) }.joinToString(", "))
+        valueChange(name, before.map { label(it) }.joinToNames(), after.map { label(it) }.joinToNames())
     listOfNotNull(
         orders?.let {
             ChangePart(name, stringResource(MR.strings.sync_arrived_reordered), it.full, readsAlone = false)

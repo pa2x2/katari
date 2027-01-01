@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.data.backup.conversion.reportName
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * Collects what an Aniyomi-family backup carries while its entries stream past. An entry the backup holds more than
@@ -149,7 +150,7 @@ internal class AniyomiConversionReport(private val merges: MihonMerges) {
     private fun AniyomiAnime.audioLanguageItem(title: String): Item? = when (audioLanguage) {
         "" -> null
         ANIMETAIL_ORIGINAL_AUDIO -> Item(title, MR.strings.backup_conversion_audio_picked)
-        else -> Item("$title ($audioLanguage)", MR.strings.backup_conversion_audio_picked)
+        else -> Item(joinToLine(title, audioLanguage), MR.strings.backup_conversion_audio_picked)
     }
 
     // Manga and anime sources can share ids, so the type tells their entries apart

@@ -54,6 +54,7 @@ import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -187,7 +188,7 @@ class LibraryUpdateRun(
             },
         )
             .takeIf { it.isNotEmpty() }
-            ?.joinToString(" · ")
+            ?.joinToLine()
     }
 
     private suspend fun readRequest(): LibraryUpdateRequest {

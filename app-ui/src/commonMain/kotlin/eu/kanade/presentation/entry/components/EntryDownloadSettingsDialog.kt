@@ -30,6 +30,7 @@ import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
@@ -113,7 +114,7 @@ private fun DownloadSummary(entryType: EntryType, selectedCount: Int, choices: E
         choices.freeBytes?.let { stringResource(MR.strings.disk_space_free, shortFileSize(it)) },
     )
     Text(
-        text = missing ?: parts.joinToString(" · "),
+        text = missing ?: parts.joinToLine(),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = KatariTheme.spacing.l)

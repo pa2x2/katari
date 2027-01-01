@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen.data.destination.backups
 import androidx.compose.runtime.Composable
 import eu.kanade.tachiyomi.data.backup.destination.StoredBackup
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -24,7 +25,7 @@ class StoredBackupSet(val device: StoredBackup.Device?, val isUploaded: Boolean,
             else -> device.name
         },
         fileSize(backups.sumOf { it.size }),
-    ).joinToString(" · ")
+    ).joinToLine()
 }
 
 /** [backups] in their sets: this device's first, then the other devices', the removed ones' and the uploaded ones. */

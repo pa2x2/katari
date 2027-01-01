@@ -32,7 +32,7 @@ fun LeadTitle(text: String, modifier: Modifier = Modifier, onCut: (Boolean) -> U
         maxLines = MAX_LINES,
         onTextLayout = { onCut(it.hasVisualOverflow) },
         autoSize = LeadTitleSizes,
-        style = heavyTitleStyle(),
+        style = heavyTitleStyle().alignedInLayout(),
     )
 }
 

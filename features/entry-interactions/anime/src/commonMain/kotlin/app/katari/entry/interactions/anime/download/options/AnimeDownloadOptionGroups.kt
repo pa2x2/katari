@@ -109,7 +109,7 @@ internal fun subtitleOptions(
     label = context.stringResource(MR.strings.pref_anime_subtitles),
     options = listOf(EntryDownloadOption(OFF_SUBTITLE_KEY, context.stringResource(MR.strings.none))) +
         subtitles
-            .map { EntryDownloadOption(subtitlePreferenceKey(it), labelWithLanguage(it.label, it.language)) }
+            .map { EntryDownloadOption(subtitlePreferenceKey(it), labelWithLanguage(context, it.label, it.language)) }
             .distinctBy(EntryDownloadOption::key),
     // Older releases saved the subtitle's choice key; the sheet shows it as the row it names.
     selectedKey = pickedKey?.let { key -> savedSubtitle(key, subtitles)?.let(::subtitlePreferenceKey) ?: key },
@@ -122,7 +122,7 @@ internal fun audioOptions(
     pickedKey: String?,
 ): EntryDownloadOptionGroup? {
     val options = tracks
-        .map { EntryDownloadOption(audioChoiceKey(it), labelWithLanguage(it.label, it.language)) }
+        .map { EntryDownloadOption(audioChoiceKey(it), labelWithLanguage(context, it.label, it.language)) }
         .distinctBy(EntryDownloadOption::key)
     if (options.size <= 1) return null
     return EntryDownloadOptionGroup(
@@ -134,5 +134,5 @@ internal fun audioOptions(
     )
 }
 
-private fun labelWithLanguage(label: String, language: String?): String =
-    language?.takeIf(String::isNotBlank)?.let { "$label ($it)" } ?: label
+private fun labelWithLanguage(context: PlatformContext, label: String, language: String?): String =
+    language?.takeIf(String::isNotBlank)?.let { context.stringResource(MR.strings.name_with_note, label, it) } ?: label

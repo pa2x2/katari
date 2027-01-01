@@ -7,6 +7,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import eu.kanade.presentation.more.settings.screen.translation.state.TranslationEngineChoice
 import eu.kanade.presentation.more.settings.screen.translation.state.TranslationPreviewState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -15,13 +16,20 @@ internal fun engineSummary(engine: TranslationEngineChoice): String = when (engi
     TranslationEngineChoice.Checking -> stringResource(MR.strings.engine_status_checking)
     TranslationEngineChoice.None -> stringResource(MR.strings.translation_choose_engine)
     is TranslationEngineChoice.Here -> engine.engine.engineName
-    is TranslationEngineChoice.NotHere -> "${engine.engineName} · ${stringResource(MR.strings.not_on_this_device)}"
+    is TranslationEngineChoice.NotHere -> joinToLine(engine.engineName, stringResource(MR.strings.not_on_this_device))
 }
 
 @Composable
 internal fun targetSummary(preview: TranslationPreviewState): String {
     val language = preview.targetLanguage.displayName()
-    return if (preview.targetFollowsApp) "${stringResource(MR.strings.pref_app_language)} · $language" else language
+    return if (preview.targetFollowsApp) {
+        joinToLine(
+            stringResource(MR.strings.pref_app_language),
+            language,
+        )
+    } else {
+        language
+    }
 }
 
 /** How many series use languages of their own, null while [count] loads. */

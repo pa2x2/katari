@@ -74,7 +74,11 @@ private fun PipelineState(option: TextRecognitionPipelineOption) {
         )
         else -> option.models.forEach { (descriptor, state) ->
             Text(
-                text = "${descriptor.displayName}: ${modelArtifactStateLabel(descriptor, state)}",
+                text = stringResource(
+                    MR.strings.name_value,
+                    descriptor.displayName,
+                    modelArtifactStateLabel(descriptor, state),
+                ),
                 role = TextRole.Supporting,
             )
         }

@@ -11,8 +11,8 @@ fun formatPlaybackTimestamp(positionMs: Long): String {
     val hours = totalMinutes / 60L
 
     return if (hours > 0L) {
-        String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+        String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
     } else {
-        String.format(Locale.getDefault(), "%d:%02d", totalMinutes, seconds)
+        String.format(Locale.ROOT, "%d:%02d", totalMinutes, seconds)
     }
 }

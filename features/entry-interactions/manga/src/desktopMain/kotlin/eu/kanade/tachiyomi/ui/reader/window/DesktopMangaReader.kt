@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.viewer
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -121,7 +122,7 @@ internal class DesktopMangaReader(
         ReportScreenTitle(
             state.manga?.displayTitle?.let { series ->
                 val chapter = state.currentChapter?.chapter?.name?.takeIf { singleTitle == null }
-                if (chapter == null) series else "$series · $chapter"
+                if (chapter == null) series else joinToLine(series, chapter)
             },
         )
         val settings = viewModel.settingsBindings.collectAsState().value

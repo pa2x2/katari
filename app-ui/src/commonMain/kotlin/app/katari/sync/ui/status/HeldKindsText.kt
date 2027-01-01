@@ -3,6 +3,7 @@ package app.katari.sync.ui.status
 import androidx.compose.runtime.Composable
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -12,7 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun heldKindsText(kinds: List<String>): String =
-    kinds.map { kindLabel(it.substringBefore('.')) }.distinct().map { stringResource(it) }.joinToString()
+    kinds.map { kindLabel(it.substringBefore('.')) }.distinct().map { stringResource(it) }.joinToNames()
 
 private fun kindLabel(family: String): StringResource = when (family) {
     "entry", "entries" -> MR.strings.sync_kind_entries

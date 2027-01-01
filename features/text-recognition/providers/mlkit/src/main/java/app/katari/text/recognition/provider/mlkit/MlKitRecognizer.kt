@@ -12,10 +12,9 @@ import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailab
 import app.katari.text.recognition.spi.component.TextRecognitionPlatformModelsInstallation
 import app.katari.text.recognition.spi.component.TextRecognizer
 import com.google.mlkit.vision.common.InputImage
-import dev.icerock.moko.resources.desc.ResourceFormatted
-import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.tasks.await
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.FilledText
 
 /** Reads a detected region with the ML Kit model of the language's script. */
 internal class MlKitRecognizer(
@@ -31,7 +30,7 @@ internal class MlKitRecognizer(
     override suspend fun inspectDevice(language: LanguageTag): TextRecognitionComponentAvailability {
         val script = MlKitTextRecognitionScript.forLanguage(language)
             ?: return TextRecognitionComponentAvailability.Unavailable(
-                StringDesc.ResourceFormatted(
+                FilledText(
                     MR.strings.text_recognition_unsupported_language,
                     language.displayName(),
                 ),

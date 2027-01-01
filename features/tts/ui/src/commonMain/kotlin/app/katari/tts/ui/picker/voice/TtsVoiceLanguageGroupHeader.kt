@@ -9,6 +9,7 @@ import app.katari.language.api.name.nativeNameAndTag
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.list.SettingsRow
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 
 @Composable
@@ -21,9 +22,10 @@ internal fun TtsVoiceLanguageGroupHeader(
 ) {
     SettingsRow(
         title = language.name,
-        subtitle = "${language.nativeNameAndTag()} · ${
-            pluralStringResource(MR.plurals.tts_settings_voice_count, voiceCount, voiceCount)
-        }",
+        subtitle = joinToLine(
+            language.nativeNameAndTag(),
+            pluralStringResource(MR.plurals.tts_settings_voice_count, voiceCount, voiceCount),
+        ),
         trailing = {
             Icon(
                 imageVector = if (expanded) {

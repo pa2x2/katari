@@ -2,6 +2,8 @@ package app.katari.entry.viewer.chrome.ui.position
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
@@ -15,6 +17,14 @@ enum class ReaderPageNavigatorType {
 
     fun isHorizontal() = this == HORIZONTAL_LTR || this == HORIZONTAL_RTL
 }
+
+/**
+ * Whether a horizontal navigator starts at its right end: as the pages it stands for turn, [pagesRightToLeft] or not,
+ * or as the app's language runs where that is null, for what is read downwards and has no start on either side.
+ */
+@Composable
+fun navigatorRunsRightToLeft(pagesRightToLeft: Boolean?): Boolean =
+    pagesRightToLeft ?: (LocalLayoutDirection.current == LayoutDirection.Rtl)
 
 @Composable
 fun ReaderPageNavigator(

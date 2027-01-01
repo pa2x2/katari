@@ -19,7 +19,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Palette
 import app.katari.icons.materialsymbols.rounded.RocketLaunch
@@ -79,11 +81,12 @@ fun GuideScreen(
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             FramedContent { GuideProgress(page = page, pageCount = pageCount) }
             val motion = KatariTheme.motion
+            val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
             AnimatedContent(
                 targetState = page,
                 modifier = Modifier.weight(1f),
                 transitionSpec = {
-                    val direction = if (targetState > initialState) 1 else -1
+                    val direction = if ((targetState > initialState) != isRightToLeft) 1 else -1
                     val enter = slideInHorizontally(motion.move()) { direction * it / SLIDE_FRACTION }
                     val exit = slideOutHorizontally(motion.move()) { -direction * it / SLIDE_FRACTION }
                     (enter + fadeIn(motion.fade())) togetherWith (exit + fadeOut(motion.fade()))

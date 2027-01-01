@@ -29,6 +29,7 @@ import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToNames
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -217,14 +218,14 @@ class BackupNotifier(
             errorCount,
         )
         val profiles = restoredProfileNames.takeIf { it.isNotEmpty() }
-            ?.let { context.stringResource(MR.strings.restore_completed_profiles, it.joinToString()) }
+            ?.let { context.stringResource(MR.strings.restore_completed_profiles, it.joinToNames()) }
         val leftOut = buildList {
             addAll(leftOutProfileNames)
             if (leftOutTitles > 0) {
                 add(context.pluralStringResource(MR.plurals.missing_extensions_titles, leftOutTitles, leftOutTitles))
             }
         }.takeIf { it.isNotEmpty() }
-            ?.let { context.stringResource(MR.strings.restore_completed_left_out, it.joinToString()) }
+            ?.let { context.stringResource(MR.strings.restore_completed_left_out, it.joinToNames()) }
         val errorLog = if (errorCount > 0 && !path.isNullOrEmpty() && !file.isNullOrEmpty()) {
             NotificationResponse.OpenFile(File(path, file).path, ERROR_LOG_MIME_TYPE)
         } else {

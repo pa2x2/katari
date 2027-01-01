@@ -55,6 +55,7 @@ import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState as collectPreferenceAsState
 
@@ -240,7 +241,7 @@ private fun SaveToRow(
 @Composable
 private fun placeText(state: BackupDestinationState): String {
     val description = (state.place as? BackupDestinationPlace.Ready)?.description
-    return listOfNotNull(stringResource(state.destination.name), description).joinToString(" · ")
+    return listOfNotNull(stringResource(state.destination.name), description).joinToLine()
 }
 
 private const val FILE_KEY = "file"

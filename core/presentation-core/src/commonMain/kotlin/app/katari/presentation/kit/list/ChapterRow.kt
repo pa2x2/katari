@@ -61,6 +61,7 @@ import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.setApart
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -328,14 +329,14 @@ internal fun ChapterDetails(
     val text = buildAnnotatedString {
         // Tags stand between the number and the rest, so there it is a text of its own
         if (number != null && !hasTags) {
-            withStyle(numberStyle) { append(number) }
+            withStyle(numberStyle) { append(number.setApart()) }
             if (parts.isNotEmpty()) append(DETAIL_SEPARATOR)
         }
         parts.forEachIndexed { index, (part, emphasis) ->
             if (index > 0) append(DETAIL_SEPARATOR)
             when (emphasis) {
-                DetailEmphasis.None -> append(part)
-                DetailEmphasis.Lock -> withStyle(SpanStyle(color = warning)) { append(part) }
+                DetailEmphasis.None -> append(part.setApart())
+                DetailEmphasis.Lock -> withStyle(SpanStyle(color = warning)) { append(part.setApart()) }
             }
         }
     }

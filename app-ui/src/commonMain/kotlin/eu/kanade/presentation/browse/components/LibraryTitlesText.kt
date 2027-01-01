@@ -2,6 +2,7 @@ package eu.kanade.presentation.browse.components
 
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -23,8 +24,8 @@ internal fun libraryTitlesText(
     return when {
         others.isEmpty() -> titles
         openProfileId in countsByProfile ->
-            stringResource(MR.strings.missing_extensions_also_in_profiles, titles, others.joinToString())
-        else -> stringResource(MR.strings.missing_extensions_in_profiles, titles, others.joinToString())
+            stringResource(MR.strings.missing_extensions_also_in_profiles, titles, others.joinToNames())
+        else -> stringResource(MR.strings.missing_extensions_in_profiles, titles, others.joinToNames())
     }
 }
 

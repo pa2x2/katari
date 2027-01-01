@@ -10,6 +10,7 @@ import app.katari.presentation.kit.list.ToggleRow
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsSourceUiModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -33,7 +34,7 @@ internal fun ExtensionSourceRow(
         subtitle = listOfNotNull(
             language.takeIf { source.labelAsName && source.sharesName },
             hiddenTitlesText(source.hiddenTitles),
-        ).joinToString(" · ").ifEmpty { null },
+        ).joinToLine().ifEmpty { null },
         onOpen = { onOpenSource(source.id) }.takeIf { source.hasCatalogue },
         preview = {
             SourceEntryTypeIndicators(source.supportedEntryTypes)

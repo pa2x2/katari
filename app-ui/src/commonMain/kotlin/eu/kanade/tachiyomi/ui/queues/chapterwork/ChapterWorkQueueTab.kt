@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
 import eu.kanade.tachiyomi.ui.queues.queueMenu
 import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** One kind's chapter work queue as a tab of the queue screen, with its own Pause and Cancel all. */
@@ -156,7 +157,7 @@ private fun QueueRow(
         },
         below = {
             QueueRowStatus(
-                text = listOfNotNull(row.entry.nameOf(row.chapter), statusText).joinToString(" · "),
+                text = listOfNotNull(row.entry.nameOf(row.chapter), statusText).joinToLine(),
                 failed = status is EntryChapterWorkStatus.Failed,
             )
             if (status is EntryChapterWorkStatus.Working) {

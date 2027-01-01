@@ -93,6 +93,7 @@ private val DRAWS_NOTHING = setOf(
     "FullWindowContent",
     "ProvideWindowLayout",
     "BoxWithConstraints",
+    "MediaDirection",
     "currentWindowLayout",
     "DockedScreen",
     "ProvideTextRole",

@@ -10,6 +10,7 @@ import app.katari.presentation.kit.mascot.PonPose
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.screen.data.canChooseBackupFile
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -64,7 +65,7 @@ internal class WelcomeStep(
                         subtitle = pluralStringResource(
                             MR.plurals.backup_conversion_entry_summary,
                             formats.size,
-                            formats.joinToString { it.appName },
+                            formats.map { it.appName }.joinToNames(),
                         ),
                         selected = start == OnboardingStart.OtherApp,
                         onClick = { onStartChange(OnboardingStart.OtherApp) },

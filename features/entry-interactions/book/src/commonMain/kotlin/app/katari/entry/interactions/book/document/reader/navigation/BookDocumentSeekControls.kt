@@ -24,6 +24,7 @@ import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageNavigatorType
 import app.katari.entry.viewer.chrome.ui.position.ReaderPositionNavigator
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
+import app.katari.entry.viewer.chrome.ui.position.navigatorRunsRightToLeft
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.content.Text
@@ -80,7 +81,13 @@ internal fun BookDocumentSeekControls(
     }
     val value = draft ?: seekState.pendingValue ?: snapshot.value
     // Vertical text reads right to left whether it turns pages or scrolls its columns sideways
-    val rtl = mode == BookDocumentReadingMode.PAGED_RTL || LocalBookDocumentVerticalText.current != null
+    val rtl = navigatorRunsRightToLeft(
+        when {
+            LocalBookDocumentVerticalText.current != null -> true
+            mode.isHorizontallyPaged -> mode == BookDocumentReadingMode.PAGED_RTL
+            else -> null
+        },
+    )
     val navigator = @Composable {
         ReaderPositionNavigator(
             type = if (rtl) ReaderPageNavigatorType.HORIZONTAL_RTL else ReaderPageNavigatorType.HORIZONTAL_LTR,

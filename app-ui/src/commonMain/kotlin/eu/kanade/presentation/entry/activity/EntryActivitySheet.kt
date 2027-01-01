@@ -9,8 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.FactLines
@@ -33,6 +31,7 @@ import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 import java.time.Instant
@@ -60,7 +59,7 @@ fun EntryActivitySheet(
     onDismissRequest: () -> Unit,
 ) {
     val formatDuration = rememberStatisticsDurationFormatter()
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val dateFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val formatDate = { epochMillis: Long ->
         Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormatter)
@@ -117,7 +116,7 @@ private fun EntryActivityDetails(
         if (!isSingleTitle && consumedUnitLabel != null && progress.totalCount > 0) {
             ConsumedProgress(progress, consumedUnitLabel)
         }
-        val locale = LocalLocale.current.platformLocale
+        val locale = formatLocale()
         val bars = remember(summary.days, locale) {
             entryActivityBars(summary.days, WeekFields.of(locale).firstDayOfWeek)
         }
@@ -182,7 +181,7 @@ private fun activityFacts(
     paceMillis: Long?,
     formatDuration: (Long) -> String,
 ): List<Figure> {
-    val numbers = remember { NumberFormat.getIntegerInstance() }
+    val numbers = remember { NumberFormat.getIntegerInstance(formatLocale()) }
     return listOfNotNull(
         summary.lastRead?.let { lastRead ->
             val time = relativeTimeSpanString(lastRead.atEpochMillis)
@@ -223,22 +222,21 @@ private fun activityFacts(
 
 @Composable
 private fun ActivityBars(activity: EntryActivityBars, formatDuration: (Long) -> String) {
-    val locale = LocalLocale.current.platformLocale
-    val platformContext = currentPlatformContext()
+    val locale = formatLocale()
     val bars = activity.bars
     val labels = remember(activity, locale) {
         if (activity.barsAreMonths) {
             val formatter = DateTimeFormatter.ofPattern("MMMMM", locale)
             bars.map { it.startDate.format(formatter) }
         } else {
-            bars.map { platformContext.formatStatisticsDay(it.startDate, withYear = false) }
+            bars.map { formatStatisticsDay(it.startDate, withYear = false) }
         }
     }
     val busiest = bars[activity.busiestIndex]
     val busiestDates = if (busiest.startDate == busiest.endDate) {
-        platformContext.formatStatisticsDay(busiest.startDate, withYear = true)
+        formatStatisticsDay(busiest.startDate, withYear = true)
     } else {
-        platformContext.formatStatisticsDays(busiest.startDate, busiest.endDate, withYear = true)
+        formatStatisticsDays(busiest.startDate, busiest.endDate, withYear = true)
     }
     StatisticsRhythmBars(
         values = bars.map { it.durationMillis },

@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.ui.entry.chapters.selected.SelectedChapter
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -74,7 +75,7 @@ fun SelectedChapterDetails(
                 listOfNotNull(
                     headline.number?.let { stringResource(presentation.childNumberDisplayLabel, it) },
                     chapterCountsText(chapter.counts),
-                ).joinToString(" · ").takeIf(String::isNotEmpty)?.let {
+                ).joinToLine().takeIf(String::isNotEmpty)?.let {
                     Text(it, role = TextRole.Supporting, tone = ContentTone.Secondary)
                 }
                 entryChapterLock(chapter, selected.lockTime)?.let {

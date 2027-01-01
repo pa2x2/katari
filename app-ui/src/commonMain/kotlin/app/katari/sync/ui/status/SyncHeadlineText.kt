@@ -18,6 +18,7 @@ import app.katari.sync.client.run.SyncStep
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -66,7 +67,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
         headline.unreachableServer
             ?.let { stringResource(MR.strings.sync_unsent_unreachable, it) }
             ?: stringResource(MR.strings.sync_unsent_no_connection),
-    ).joinToString(" · ")
+    ).joinToLine()
     SyncHeadline.Offline -> stringResource(MR.strings.sync_status_offline)
     is SyncHeadline.Unreachable -> stringResource(MR.strings.sync_status_unreachable, headline.server)
     is SyncHeadline.Unfinished -> unsentText(headline.unsent, MR.strings.sync_unsent_retrying)
@@ -80,7 +81,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
             ?.let { stringResource(MR.strings.sync_status_up_to_date_at, relativeTimeSpanString(it)) }
             ?: stringResource(MR.strings.sync_status_up_to_date)
         headline.files
-            ?.let { "$upToDate · ${filesNoteText(it)}" }
+            ?.let { joinToLine(upToDate, filesNoteText(it)) }
             ?: upToDate
     }
 }
@@ -102,12 +103,15 @@ private fun filesNoteText(note: SyncHeadline.FilesNote): String {
 @Composable
 private fun unsentText(count: Long, because: StringResource): String? {
     if (count <= 0) return null
-    return "${pluralStringResource(MR.plurals.sync_unsent, count.toInt(), count.toInt())} · ${stringResource(because)}"
+    return joinToLine(
+        pluralStringResource(MR.plurals.sync_unsent, count.toInt(), count.toInt()),
+        stringResource(because),
+    )
 }
 
 @Composable
 private fun withPercent(text: StringResource, percent: Int?): String =
-    listOfNotNull(stringResource(text), percent?.let { stringResource(MR.strings.percent, it) }).joinToString(" · ")
+    listOfNotNull(stringResource(text), percent?.let { stringResource(MR.strings.percent, it) }).joinToLine()
 
 @Composable
 private fun stepText(step: SyncStep): String {

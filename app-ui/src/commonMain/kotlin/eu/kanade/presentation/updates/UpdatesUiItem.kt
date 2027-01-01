@@ -33,6 +33,8 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.entry.partialProgressLabel
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import tachiyomi.domain.updates.model.UpdateItem
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.setApart
 import tachiyomi.presentation.core.i18n.stringResource
 
 internal fun LazyListScope.unifiedUpdatesUiItems(
@@ -185,7 +187,7 @@ internal fun UnifiedUpdatesUiItem(
                         },
                         update.update.chapterName,
                     )
-                        .joinToString(" · ")
+                        .joinToLine()
                         .takeUnless { update.update.isSingleTitle }
             }
             val readProgress = update.update.progressPosition
@@ -210,7 +212,7 @@ internal fun UnifiedUpdatesUiItem(
                 trailing = {
                     ChapterWorkMarks(chapterWorkMarks(work, enabled = !selectionMode), role = chapterRole)
                     if (readProgress != null) {
-                        Text(text = "• $readProgress", role = TextRole.Supporting, maxLines = 1)
+                        Text(text = "• " + readProgress.setApart(), role = TextRole.Supporting, maxLines = 1)
                     }
                 },
             )

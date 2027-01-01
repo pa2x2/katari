@@ -76,6 +76,7 @@ internal object StoryMetrics {
     val monthGridMax: Dp = 304.dp
     val monthColumnGap: Dp = 12.dp
     val monthRowGap: Dp = 9.dp
+    val monthLabelGap: Dp = 2.dp
 
     /** How far the grid of months rises as it enters. */
     val monthsRise: Dp = 40.dp

@@ -14,6 +14,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -71,7 +72,7 @@ internal fun deviceSummary(device: AccountDevice): String {
         device.device.lastSeenMillis > 0 -> relativeTimeSpanString(device.device.lastSeenMillis)
         else -> stringResource(MR.strings.sync_device_not_synced)
     }
-    return "${description.platform} · ${description.appVersion} · $lastSynced"
+    return joinToLine(description.platform, description.appVersion, lastSynced)
 }
 
 @Composable
@@ -81,7 +82,7 @@ private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
     TextPreferenceWidget(
         title = description.name,
         subtitle = if (device.isThisDevice) {
-            "${stringResource(MR.strings.this_device)} · $summary"
+            joinToLine(stringResource(MR.strings.this_device), summary)
         } else {
             summary
         },

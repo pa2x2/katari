@@ -21,6 +21,7 @@ import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
 import tachiyomi.domain.entry.model.MatchedMedia
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -81,7 +82,7 @@ private fun CandidateRow(candidate: MediaCandidate, onClick: () -> Unit) {
             if (candidate.film) MR.strings.anime_intro_times_kind_film else MR.strings.kind_series,
         )
         Text(
-            listOfNotNull(kind, candidate.year?.toString()).joinToString(" · "),
+            listOfNotNull(kind, candidate.year?.toString()).joinToLine(),
             role = TextRole.Supporting,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

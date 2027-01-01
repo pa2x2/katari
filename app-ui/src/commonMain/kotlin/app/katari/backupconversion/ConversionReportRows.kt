@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.data.backup.conversion.newer.ENTRY_PLACE
 import eu.kanade.tachiyomi.data.backup.conversion.newer.FILE_PART
 import eu.kanade.tachiyomi.extension.missing.CantInstall
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -148,7 +149,7 @@ private fun ItemRows(items: List<ConversionReport.Item>) {
     items.groupBy { it.name.shown }.values.forEach { notes ->
         val name = notes.first().name
         val details = listOfNotNull(name.place()) + notes.mapNotNull { it.note }.distinct().map { it.shown() }
-        SettingsRow(title = name.label(), subtitle = details.joinToString(" · ").ifEmpty { null })
+        SettingsRow(title = name.label(), subtitle = details.joinToLine().ifEmpty { null })
     }
 }
 
@@ -226,7 +227,7 @@ private fun ConversionReport.Name.NewerPart.newerPartLabel(): String {
         inner == listOf("chapters") -> MR.strings.backup_conversion_part_in_chapter
         inner == listOf("episodes") -> MR.strings.backup_conversion_part_in_episode
         inBackup && inner.single() in CATEGORY_LISTS -> MR.strings.backup_conversion_part_in_category
-        else -> return stringResource(MR.strings.backup_conversion_part_in_other, where.joinToString(" › "), field)
+        else -> return stringResource(MR.strings.backup_conversion_part_in_other, where.joinToLine(" › "), field)
     }
     return stringResource(label, field)
 }
@@ -247,7 +248,7 @@ private fun ConversionReport.Name.place(): String? = when (this) {
     is ConversionReport.Name.Part,
     is ConversionReport.Name.NewerPart,
     -> null
-}?.takeIf { it.isNotEmpty() }?.joinToString(" › ")
+}?.takeIf { it.isNotEmpty() }?.joinToLine(" › ")
 
 private val Kind.title: StringResource
     get() = when (this) {

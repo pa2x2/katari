@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.alignedInLayout
 import app.katari.presentation.kit.content.breaksWord
 import app.katari.presentation.kit.content.heavyTitleStyle
 import app.katari.presentation.kit.progress.LinearProgressIndicator
@@ -54,7 +55,7 @@ internal fun CoverInsideText(inside: CoverInside, modifier: Modifier = Modifier)
             maxLines = MAX_LEAD_LINES,
             overflow = TextOverflow.Ellipsis,
             autoSize = LeadSizes,
-            style = heavyTitleStyle(),
+            style = heavyTitleStyle().alignedInLayout(),
         )
         LinearProgressIndicator(
             modifier = Modifier.padding(top = KatariTheme.spacing.xs),

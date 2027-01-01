@@ -46,6 +46,7 @@ import tachiyomi.i18n.chapter_translation_setup_title
 import tachiyomi.i18n.chapter_translation_setup_uses
 import tachiyomi.i18n.from_to
 import tachiyomi.i18n.name_and_more
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -159,7 +160,7 @@ private fun RequirementRows(
             row(key = "other-engine") {
                 SettingsRow(
                     title = stringResource(MR.strings.chapter_translation_other_engine),
-                    subtitle = otherEngines.joinToString(", "),
+                    subtitle = otherEngines.joinToNames(),
                     onClick = { onFix(engineProblem, EntryTranslateFix.ChooseEngine) },
                 )
             }

@@ -49,6 +49,9 @@ import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerSubtitlePi
 import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerSubtitleResults
 import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.addedKey
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -244,7 +247,7 @@ private fun MatchRow(
                 trailing = { CircularProgressIndicator(size = ProgressSize.Inline) },
             )
             media != null -> SettingsRow(
-                title = listOfNotNull(media.title, media.year?.toString()).joinToString(" · "),
+                title = listOfNotNull(media.title, media.year?.toString()).joinToLine(),
                 subtitle = when (matched.target) {
                     is SubtitleTarget.Titled -> stringResource(MR.strings.subtitle_search_unnumbered)
                     is SubtitleTarget.Matched -> searchedFor
@@ -294,7 +297,7 @@ private fun QuotaRow(
             subtitle = listOfNotNull(
                 signedIn?.let { stringResource(MR.strings.subtitle_search_signed_in_as, it.username) },
                 count,
-            ).joinToString(" · ").ifEmpty { null },
+            ).joinToLine().ifEmpty { null },
             trailing = when (account) {
                 SubtitleAccountState.Unavailable -> null
                 SubtitleAccountState.SignedOut -> {
@@ -333,7 +336,7 @@ private fun RowListScope.added(
             subtitle = listOfNotNull(
                 added.languageName,
                 stringResource(MR.strings.subtitle_search_playing).takeIf { added.subtitle.key == actions.playingKey },
-            ).joinToString(" · "),
+            ).joinToLine(),
             trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_remove)) { actions.onRemove(added) } },
         )
     }
@@ -356,7 +359,7 @@ private fun RowListScope.results(
                 SettingsRow(
                     title = stringResource(
                         MR.strings.subtitle_search_searching,
-                        services.joinToString(", ") { it.name },
+                        services.map { it.name }.joinToNames(),
                     ),
                     trailing = { CircularProgressIndicator(size = ProgressSize.Inline) },
                 )
@@ -390,7 +393,7 @@ private fun RowListScope.results(
                         state.searchedLanguages.isEmpty() -> stringResource(MR.strings.subtitle_search_no_language)
                         else -> stringResource(
                             MR.strings.subtitle_search_nothing,
-                            state.searchedLanguages.joinToString(", ") { labels.languageNames.getValue(it) },
+                            state.searchedLanguages.map { labels.languageNames.getValue(it) }.joinToNames(),
                         )
                     },
                     subtitle = labels.searchedFor,
@@ -489,7 +492,7 @@ private fun ResultRow(
 
 @Composable
 private fun downloadCount(count: Int): String {
-    val format = remember { NumberFormat.getIntegerInstance() }
+    val format = remember { NumberFormat.getIntegerInstance(formatLocale()) }
     return pluralStringResource(MR.plurals.subtitle_search_download_count, count, format.format(count))
 }
 

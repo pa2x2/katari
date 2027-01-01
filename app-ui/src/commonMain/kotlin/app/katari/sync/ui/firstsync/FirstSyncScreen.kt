@@ -40,6 +40,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.Screen
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -154,7 +155,7 @@ private fun ProfileRow(
             titles
         } else {
             val pairs = if (paired) MR.strings.sync_first_sync_paired else MR.strings.sync_first_sync_add_new
-            "${stringResource(pairs)} · $titles"
+            joinToLine(stringResource(pairs), titles)
         },
         leading = profile?.let { { ProfileAvatar(colorSeed = it.colorSeed, size = AvatarSize.Row) } },
         below = if (joins.size > 1) {

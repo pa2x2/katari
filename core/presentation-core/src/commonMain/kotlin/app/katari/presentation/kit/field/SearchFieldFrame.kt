@@ -29,6 +29,7 @@ import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.alignedInLayout
 import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.shortcut.ShortcutKeysCaps
@@ -152,6 +153,6 @@ private class TextBesideKeys(private val gap: Dp) : MeasurePolicy {
 
 @Composable
 internal fun searchFieldTextStyle(): TextStyle =
-    MaterialTheme.typography.bodyLarge.copy(color = KatariTheme.colors.onSurface)
+    MaterialTheme.typography.bodyLarge.copy(color = KatariTheme.colors.onSurface).alignedInLayout()
 
 private val SearchFieldHeight = 48.dp

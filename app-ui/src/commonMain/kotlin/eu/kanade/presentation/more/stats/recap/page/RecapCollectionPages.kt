@@ -26,6 +26,7 @@ import eu.kanade.presentation.more.stats.recap.motion.recapSet
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapPage
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -61,7 +62,7 @@ internal fun RecapFinishedPage(page: StatisticsRecapPage.Finished) {
                 RecapText(
                     text = stringResource(
                         MR.strings.statistics_recap_along_the_way,
-                        consumed.map { recapConsumedText(it) }.joinToString(", "),
+                        consumed.map { recapConsumedText(it) }.joinToNames(),
                     ),
                     role = TextRole.Body,
                 )

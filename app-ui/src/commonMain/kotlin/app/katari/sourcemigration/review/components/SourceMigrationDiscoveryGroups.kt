@@ -32,6 +32,7 @@ import app.katari.sourcemigration.review.SourceMigrationReviewMapping
 import app.katari.sourcemigration.review.SourceMigrationReviewMember
 import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -140,7 +141,7 @@ internal fun SourceMigrationDiscoveryMapping(
                     supportingText = listOfNotNull(
                         mapping.targetSourceName,
                         item.matchKind?.let { matchKind -> sourceMigrationMatchKindLabel(matchKind) },
-                    ).joinToString(separator = " · "),
+                    ).joinToLine(),
                     trailingContent = item.selectedTargetEntryId?.let { targetEntryId ->
                         {
                             Row(verticalAlignment = Alignment.CenterVertically) {

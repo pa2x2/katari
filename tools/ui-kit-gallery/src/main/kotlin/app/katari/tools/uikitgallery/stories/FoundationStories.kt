@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.Download
@@ -62,6 +63,7 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.SideBySide
 import app.katari.tools.uikitgallery.story.Specimen
 import app.katari.tools.uikitgallery.story.specimens
+import tachiyomi.i18n.text.joinToLine
 import kotlin.random.Random
 
 internal val FoundationStories = listOf(
@@ -73,6 +75,33 @@ internal val FoundationStories = listOf(
     specimens("lead-titles", "Titles of works", "LeadTitle") {
         LeadTitles.forEach { (what, title) ->
             Specimen(what) { LeadTitle(title, Modifier.fillMaxWidth(LEAD_TITLE_SHARE)) }
+        }
+    },
+    // Each text runs its own way and lines up with the window's start; a line of several keeps their order
+    specimens("text-directions", "Languages that run the other way", "Text", "TonedText") {
+        Specimen("Titles") {
+            MixedTitles.forEach { Text(it, Modifier.fillMaxWidth(), role = TextRole.ItemTitle) }
+        }
+        Specimen("A line of parts") {
+            MixedTitles.forEach { Text(listOf(it, "12", "MangaDex").joinToLine(), role = TextRole.Supporting) }
+        }
+        Specimen("TonedText") {
+            TonedText(MixedTitles.take(2).map(::TonedSpan) + TonedSpan("3 failed", ContentTone.Error))
+        }
+        Specimen("Cut off") {
+            MixedTitles.take(2).forEach {
+                Text(it, Modifier.fillMaxWidth(CUT_TITLE_SHARE), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Specimen("Figures") {
+            SideBySide { listOf("+3", "1:02 / 24:00", "-15%").forEach { Text(it, role = TextRole.Label) } }
+        }
+        Specimen("Rows", bleeds = true) {
+            RowGroup {
+                MixedTitles.take(2).forEach { title ->
+                    row { SettingsRow(title, subtitle = title, icon = MaterialSymbols.Rounded.Folder, onClick = {}) }
+                }
+            }
         }
     },
     specimens("text-tones", "Content tones", "TonedText", "LinkText", "Icon", "InlineIcon", "ContentOn") {
@@ -93,7 +122,6 @@ internal val FoundationStories = listOf(
                     TonedSpan("3 failed", ContentTone.Error),
                     TonedSpan("paused", ContentTone.Warning),
                 ),
-                separator = " · ",
             )
         }
         Specimen("LinkText, with and without a place to go") {
@@ -244,6 +272,9 @@ private const val AVATAR_SEEDS = 12
 
 /** How much of a phone's width a title has beside the cover. */
 private const val LEAD_TITLE_SHARE = 0.58f
+
+private val MixedTitles = listOf("Vinland Saga (2019)", "ألف ليلة وليلة (2019)", "Vinland Saga: ألف ليلة!")
+private const val CUT_TITLE_SHARE = 0.3f
 
 private val LeadTitles = listOf(
     "One word" to "Monster",

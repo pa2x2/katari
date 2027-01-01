@@ -90,7 +90,7 @@ fun StoryLetters(
     val japanese = storyJapaneseFontFamily()
     val face = role.face()
     val family = storyFontFamily(face.weight, face.width, face.opticalSize)
-    val style = remember(face, family) { face.style(family) }
+    val style = remember(face, family) { face.style(family) }.inDirectionOf(text)
     val color = tone.color(fallback = LocalContentColor.current)
     val fitting = remember(measurer, japanese, style, role) { StoryLettering(measurer, japanese, style, role) }
     var lines by remember { mutableStateOf(emptyList<PlacedLine>()) }

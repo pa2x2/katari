@@ -2,7 +2,7 @@ package tachiyomi.presentation.core.i18n
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import java.util.Locale
+import tachiyomi.i18n.locale.formatLocale
 
 @Composable
 actual fun fileSize(bytes: Long): String = remember(bytes) { formatSize(bytes, shorter = false) }
@@ -28,7 +28,7 @@ private fun formatSize(bytes: Long, shorter: Boolean): String {
         value < 10 -> 1
         else -> 0
     }
-    return "%.${decimals}f %s".format(Locale.getDefault(), value, UNITS[unit])
+    return "%.${decimals}f %s".format(formatLocale(), value, UNITS[unit])
 }
 
 private val UNITS = listOf("B", "kB", "MB", "GB", "TB", "PB")

@@ -50,8 +50,8 @@ fun CoverBadges(
         val endY = if (sideBySide) 0 else startSide.height + gapPx
         val height = maxOf(startSide.height, endY + endSide.height)
         layout(width, constraints.constrainHeight(height)) {
-            startSide.place(0, 0)
-            endSide.place(width - endSide.width, endY)
+            startSide.placeRelative(0, 0)
+            endSide.placeRelative(width - endSide.width, endY)
         }
     }
 }

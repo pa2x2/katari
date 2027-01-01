@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -35,11 +38,14 @@ fun ShortcutKeyCaps(keys: List<ShortcutKeys>, modifier: Modifier = Modifier) {
 @Composable
 internal fun ShortcutKeysCaps(keys: ShortcutKeys) {
     when (keys) {
-        is ShortcutKeys.Chord -> Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
-            if (keys.ctrl) KeyCap(stringResource(MR.strings.key_ctrl))
-            if (keys.alt) KeyCap(stringResource(MR.strings.key_alt))
-            if (keys.shift) KeyCap(stringResource(MR.strings.key_shift))
-            KeyCap(keys.keyName)
+        // Keys are pressed from the left in every language
+        is ShortcutKeys.Chord -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+                if (keys.ctrl) KeyCap(stringResource(MR.strings.key_ctrl))
+                if (keys.alt) KeyCap(stringResource(MR.strings.key_alt))
+                if (keys.shift) KeyCap(stringResource(MR.strings.key_shift))
+                KeyCap(keys.keyName)
+            }
         }
         ShortcutKeys.MouseBack -> Text(stringResource(MR.strings.key_mouse_back), role = TextRole.Supporting)
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.draw.ImageScalingFilter
 import app.katari.core.image.draw.sharpeningEffect
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -35,7 +36,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * [before] beside [after] over the same picture, split where the divider is dragged or tapped: [before] drawn plainly
- * on its side, [after] scaled up with [afterFilter] and sharpened by [sharpening] (0 to 1) on the other.
+ * on its side, [after] scaled up with [afterFilter] and sharpened by [sharpening] (0 to 1) on the other. The sides are left and right in every language.
  */
 @Composable
 fun ImageCompare(
@@ -79,8 +80,10 @@ fun ImageCompare(
             drawLine(markColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = lineWidth.toPx())
             drawCircle(markColor, radius = handleRadius.toPx(), center = Offset(x, size.height / 2))
         }
-        SideLabel(stringResource(MR.strings.image_compare_before), Modifier.align(Alignment.BottomStart))
-        SideLabel(stringResource(MR.strings.image_compare_after), Modifier.align(Alignment.BottomEnd))
+        MediaDirection {
+            SideLabel(stringResource(MR.strings.image_compare_before), Modifier.align(Alignment.BottomStart))
+            SideLabel(stringResource(MR.strings.image_compare_after), Modifier.align(Alignment.BottomEnd))
+        }
     }
 }
 

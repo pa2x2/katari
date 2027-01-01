@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import app.katari.sync.client.downloadrequest.ChapterToRequest
 import eu.kanade.presentation.entry.EntryTypePresentation
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -54,6 +55,6 @@ fun chaptersElsewhere(
 ): DownloadElsewhereRequest.Chapters {
     val what = chapters.singleOrNull()?.name
         ?: pluralStringResource(presentation.childCountPlural, chapters.size, chapters.size)
-    val subject = listOfNotNull(what, entryTitle).distinct().joinToString(" · ")
+    val subject = listOfNotNull(what, entryTitle).distinct().joinToLine()
     return DownloadElsewhereRequest.Chapters(chapters, sourceId, subject)
 }

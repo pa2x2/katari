@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.LeadFigure
 import app.katari.presentation.kit.surface.DashboardCard
@@ -25,6 +24,7 @@ import eu.kanade.presentation.util.rememberUses24Hours
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivitySummary
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -42,7 +42,7 @@ internal fun HistoryActivitySummaryCard(
     colors: Map<EntryType, Color>,
 ) {
     val formatDuration = rememberStatisticsDurationFormatter()
-    val numbers = NumberFormat.getIntegerInstance()
+    val numbers = NumberFormat.getIntegerInstance(formatLocale())
     DashboardCard {
         LeadFigure(
             value = formatDuration(summary.totalDurationMillis),
@@ -87,7 +87,7 @@ internal fun HistoryActivitySummaryCard(
 
 @Composable
 private fun HourlyBars(hourly: List<Long>, color: Color) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val hourSkeleton = rememberHourSkeleton()
     val hourFormatter = remember(locale, hourSkeleton) {
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale, hourSkeleton), locale)
@@ -117,7 +117,7 @@ private fun PeriodBars(
     colors: Map<EntryType, Color>,
     formatDuration: (Long) -> String,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val buckets = summary.buckets
     val sameYear = buckets.first().startDate.year == buckets.last().startDate.year
     val skeleton = when {

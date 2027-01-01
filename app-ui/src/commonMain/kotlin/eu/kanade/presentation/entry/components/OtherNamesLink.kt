@@ -14,6 +14,7 @@ import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import tachiyomi.i18n.text.setApart
 
 /** The first of an entry's other [names] and how many more there are, opening the list of them. */
 @Composable
@@ -35,7 +36,12 @@ internal fun OtherNamesLink(
             overflow = TextOverflow.Ellipsis,
         )
         if (names.size > 1) {
-            Text(text = " · +${names.size - 1}", role = TextRole.Body, tone = ContentTone.Secondary, maxLines = 1)
+            Text(
+                text = " · " + "+${names.size - 1}".setApart(),
+                role = TextRole.Body,
+                tone = ContentTone.Secondary,
+                maxLines = 1,
+            )
         }
         Icon(
             imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,

@@ -11,6 +11,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupTimeText
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -91,5 +92,5 @@ private fun loadedSummary(load: BackupListLoad.Loaded): String {
         pluralStringResource(MR.plurals.backup_count, backups.size, backups.size),
         pluralStringResource(MR.plurals.backup_device_count, devices, devices).takeIf { devices > 1 },
         stringResource(MR.strings.restore_newest, rememberBackupTimeText(backups.maxOf { it.madeAt })),
-    ).joinToString(" · ")
+    ).joinToLine()
 }

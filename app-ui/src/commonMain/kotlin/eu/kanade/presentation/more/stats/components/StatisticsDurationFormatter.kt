@@ -2,10 +2,10 @@ package eu.kanade.presentation.more.stats.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.i18n.platform.stringResource
 
 /** Smallest unit shown by Statistics durations; sub-minute activity reads as "<1 min" at minute precision. */
@@ -47,7 +47,7 @@ fun rememberStatisticsDurationFormatter(
     precision: StatisticsDurationPrecision = StatisticsDurationPrecision.MINUTES,
 ): (Long) -> String {
     val context = currentPlatformContext()
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     return remember(context, locale, precision) { context.statisticsDurationFormatter(precision) }
 }
 

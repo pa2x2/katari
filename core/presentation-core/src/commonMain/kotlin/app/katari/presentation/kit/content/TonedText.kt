@@ -13,6 +13,7 @@ import androidx.compose.ui.text.withStyle
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
+import tachiyomi.i18n.text.setApart
 
 /**
  * A run of text in one tone, for [TonedText].
@@ -29,15 +30,15 @@ data class TonedSpan(
 
 /**
  * One text made of [spans] that each keep their own tone, such as a filter summary with included values in the accent
- * colour and excluded ones in the error colour. [separator] joins the spans in the text's own colour. It wraps and
- * shortens as a whole, unlike texts laid side by side.
+ * colour and excluded ones in the error colour. [separator] joins the spans in the text's own colour, in the order
+ * the app's language is read in. It wraps and shortens as a whole, unlike texts laid side by side.
  */
 @Composable
 fun TonedText(
     spans: List<TonedSpan>,
     modifier: Modifier = Modifier,
     role: TextRole? = null,
-    separator: String = "",
+    separator: String = " · ",
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Clip,
@@ -56,7 +57,8 @@ internal fun tonedString(
         spans.forEachIndexed { index, span ->
             if (index > 0) append(separator)
             val color = colors.getOrElse(index) { Color.Unspecified }
-            val spanText = if (span.keepWhole) span.text.replace(' ', NO_BREAK_SPACE) else span.text
+            val spanText = (if (span.keepWhole) span.text.replace(' ', NO_BREAK_SPACE) else span.text)
+                .let { if (spans.size > 1) it.setApart() else it }
             if (color.isSpecified) {
                 withStyle(SpanStyle(color = color)) { append(spanText) }
             } else {

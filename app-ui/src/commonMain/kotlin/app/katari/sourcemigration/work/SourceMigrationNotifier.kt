@@ -35,6 +35,7 @@ import tachiyomi.i18n.sourceMigration_notification_executionProgress
 import tachiyomi.i18n.sourceMigration_notification_reviewReadyText
 import tachiyomi.i18n.sourceMigration_notification_reviewReadyTitle
 import tachiyomi.i18n.sourceMigration_preparing
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * A migration session's notifications: the progress of finding replacements and of migrating, which can pause it and
@@ -138,7 +139,7 @@ class SourceMigrationNotifier(
                     ?.let { context.pluralStringResource(MR.plurals.series_joined_library, it, it) },
                 left.size.takeIf { it > 0 }
                     ?.let { context.pluralStringResource(MR.plurals.series_not_moved, it, it) },
-            ).joinToString(" · ").ifEmpty { null }
+            ).joinToLine().ifEmpty { null }
         }
         showResult(
             session.id,

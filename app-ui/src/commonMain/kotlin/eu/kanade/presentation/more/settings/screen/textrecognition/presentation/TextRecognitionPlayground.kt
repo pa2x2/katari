@@ -37,6 +37,7 @@ import app.katari.text.recognition.ui.settings.TextRecognitionPlaygroundState
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsState
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.DurationUnit
@@ -104,7 +105,7 @@ private fun PlaygroundPipeline(
                     MR.strings.duration_seconds_tenths,
                     recognized.duration.toDouble(DurationUnit.SECONDS),
                 ),
-            ).joinToString(" · ")
+            ).joinToLine()
         },
         role = TextRole.Supporting,
     )
@@ -131,8 +132,11 @@ private fun PlaygroundOutcome(
                 .collectAsState(initial = emptyMap())
             playground.models.forEach { model ->
                 Text(
-                    text = "${model.displayName}: " +
+                    text = stringResource(
+                        MR.strings.name_value,
+                        model.displayName,
                         modelArtifactStateLabel(model, states[model] ?: ModelArtifactState.NotInstalled),
+                    ),
                     role = TextRole.Body,
                 )
             }

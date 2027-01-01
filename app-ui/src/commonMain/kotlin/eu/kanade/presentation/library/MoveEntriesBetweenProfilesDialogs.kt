@@ -28,6 +28,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -137,7 +138,7 @@ fun MoveEntriesConflictDialog(
         stringResource(MR.strings.position_of_count, conflictNumber, conflictCount).takeIf { conflictCount > 1 },
         conflict.sourceEntry.displayTitle,
         sourceName,
-    ).joinToString(" · ")
+    ).joinToLine()
     val mergeWarning = stringResource(MR.strings.move_entries_merge_warning, destinationProfileName)
         .takeIf { conflict.destinationMergeAffected }
     ChoiceDialog(
@@ -175,7 +176,7 @@ private fun copySummary(reading: EntryCopyReading, type: EntryType, losing: Stri
             .takeIf { reading.consumedCount > 0 && reading.totalCount > 1 },
         reading.furthestStarted?.resolve(context),
     ).ifEmpty { listOf(stringResource(MR.strings.label_not_started)) }
-    return "${state.joinToString(" · ")}\n${stringResource(MR.strings.move_entries_progress_lost, losing)}"
+    return "${state.joinToLine()}\n${stringResource(MR.strings.move_entries_progress_lost, losing)}"
 }
 
 /** Says where the titles of a move went, or nothing when the person chose to leave them all where they were. */

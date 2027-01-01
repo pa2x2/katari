@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -24,5 +25,5 @@ internal fun chapterCountSummary(sourceName: String?, childCount: Int, unreadCou
                 it,
             )
         },
-    ).joinToString(" · ")
+    ).joinToLine()
 }

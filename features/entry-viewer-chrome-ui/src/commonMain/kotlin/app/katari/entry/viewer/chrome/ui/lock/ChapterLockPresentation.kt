@@ -1,7 +1,6 @@
 package app.katari.entry.viewer.chrome.ui.lock
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.list.ChapterLock
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import kotlinx.datetime.TimeZoneContext
@@ -11,6 +10,7 @@ import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
@@ -49,7 +49,7 @@ fun chapterLock(
 
 @Composable
 private fun localeFormat(style: FormatStyle, time: Boolean): DateTimeFormatter {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val format = if (time) DateTimeFormatter.ofLocalizedTime(style) else DateTimeFormatter.ofLocalizedDate(style)
     return format.withLocale(locale)
 }

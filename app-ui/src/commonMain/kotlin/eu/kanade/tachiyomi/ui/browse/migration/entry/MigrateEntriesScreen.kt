@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.ui.browse.migration.entry.components.MigrateEntrySele
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import kotlinx.coroutines.flow.collectLatest
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 data class MigrateEntriesScreen(
@@ -84,17 +85,14 @@ data class MigrateEntriesScreen(
                     titleContent = {
                         AppBarTitle(
                             title = stringResource(MR.strings.migrationEntriesScreen_title),
-                            subtitle = buildString {
-                                append(state.sourceName!!)
-                                append(" • ")
-                                append(
-                                    stringResource(
-                                        MR.strings.migrationEntriesScreen_selectedCount,
-                                        state.selectedCount,
-                                        state.items.size,
-                                    ),
-                                )
-                            },
+                            subtitle = listOf(
+                                state.sourceName!!,
+                                stringResource(
+                                    MR.strings.migrationEntriesScreen_selectedCount,
+                                    state.selectedCount,
+                                    state.items.size,
+                                ),
+                            ).joinToLine(" • "),
                         )
                     },
                     navigateUp = navigator::pop,

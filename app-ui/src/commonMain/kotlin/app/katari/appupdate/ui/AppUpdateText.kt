@@ -6,6 +6,7 @@ import app.katari.appupdate.AppUpdateStatus
 import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.shownVersion
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -38,7 +39,7 @@ internal fun AvailableUpdate.summary(extra: String?): String = listOfNotNull(
     shortFileSize(asset.size),
     stringResource(MR.strings.app_update_channel_nightly).takeIf { prerelease },
     extra,
-).joinToString(" · ")
+).joinToLine()
 
 @Composable
 fun downloadingText(progress: Float?): String =

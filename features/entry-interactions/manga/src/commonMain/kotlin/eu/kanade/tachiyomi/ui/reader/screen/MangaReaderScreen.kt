@@ -44,6 +44,7 @@ import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
+import app.katari.entry.viewer.chrome.ui.position.navigatorRunsRightToLeft
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
@@ -382,6 +383,10 @@ private fun AppBars(
 
     val mangaTitle = state.manga?.displayTitle
     val chapter = state.currentChapter?.chapter
+    val navigatorRightToLeft = navigatorRunsRightToLeft(
+        pagesRightToLeft = (effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT)
+            .takeIf { effectiveReadingMode.direction == ReadingMode.Direction.Horizontal },
+    )
     ReaderAppBars(
         visible = state.menuVisible,
 
@@ -399,8 +404,7 @@ private fun AppBars(
         bars = bars,
 
         chapterNavigatorType = when {
-            !verticalNavigator && effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT ->
-                ChapterNavigatorType.HORIZONTAL_RTL
+            !verticalNavigator && navigatorRightToLeft -> ChapterNavigatorType.HORIZONTAL_RTL
             !verticalNavigator -> ChapterNavigatorType.HORIZONTAL_LTR
             verticalNavigatorOnLeft.effectiveValue -> ChapterNavigatorType.VERTICAL_LEFT
             else -> ChapterNavigatorType.VERTICAL_RIGHT

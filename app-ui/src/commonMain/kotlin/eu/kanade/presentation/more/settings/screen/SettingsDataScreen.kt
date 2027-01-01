@@ -75,6 +75,7 @@ import tachiyomi.domain.storage.service.StorageLocationState
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -205,7 +206,7 @@ class SettingsDataScreen : SearchableSettings() {
                     subtitle = pluralStringResource(
                         MR.plurals.backup_conversion_entry_summary,
                         convertedFormats.size,
-                        convertedFormats.joinToString { it.appName },
+                        convertedFormats.map { it.appName }.joinToNames(),
                     ),
                     opensPage = true,
                     onClick = { navigator.push(BringOverScreen()) },

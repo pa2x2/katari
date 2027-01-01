@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -100,7 +101,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     var episodePickerVisible by remember(failedEpisodeId) { mutableStateOf(false) }
     val switchingLabel = when {
         episodeChange is VideoPlayerViewModel.EpisodeChange.Loading ->
-            episodeChange.arrival?.let { episodeChange.episodeName + " · " + it.text() }
+            episodeChange.arrival?.let { joinToLine(episodeChange.episodeName, it.text()) }
                 ?: stringResource(MR.strings.anime_playback_loading_episode, episodeChange.episodeName)
         current.isSourceSwitching -> stringResource(MR.strings.anime_playback_switching_source)
         else -> null

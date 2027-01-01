@@ -10,6 +10,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -46,7 +47,7 @@ fun HiddenItemsLine(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = listOf(text, actionLabel).joinToString(" · "),
+        text = listOf(text, actionLabel).joinToLine(),
         modifier = modifier
             .pressable(onClick = onAction, edgeToEdge = true)
             .padding(vertical = KatariTheme.spacing.xs),

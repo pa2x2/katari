@@ -117,8 +117,8 @@ internal fun LibraryCollapsingHeader(
             visibleHeaderHeight + (contentPlaceables.maxOfOrNull { it.height } ?: 0)
         }
         layout(width, height) {
-            headerPlaceables.forEach { it.place(0, -collapsed) }
-            contentPlaceables.forEach { it.place(0, visibleHeaderHeight) }
+            headerPlaceables.forEach { it.placeRelative(0, -collapsed) }
+            contentPlaceables.forEach { it.placeRelative(0, visibleHeaderHeight) }
         }
     }
 }

@@ -40,11 +40,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.drawnFromStart
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.StatisticsMetrics
@@ -53,6 +56,8 @@ import eu.kanade.presentation.more.stats.data.StatsType
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.filterNotNull
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
 
@@ -82,6 +87,7 @@ internal fun StatisticsTrendChart(
     val typeColors = types.associate { it.type to it.accent.color() }
     val chartColors = KatariTheme.chart
     val gridStroke = KatariTheme.sizes.border
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dataHorizontalInsetPx = with(LocalDensity.current) {
         DATA_INSET.toPx()
     }
@@ -203,23 +209,22 @@ internal fun StatisticsTrendChart(
     val selectedPoint = points.getOrNull(selectedIndex)
     val selectedSummary = selectedPoint?.let { point ->
         if (point.isTracked) {
-            "${formatDate(point)} · ${formatDuration(point.totalDurationMillis)}"
+            joinToLine(formatDate(point), formatDuration(point.totalDurationMillis))
         } else {
-            "${formatDate(point)} · $notTrackedLabel"
+            joinToLine(formatDate(point), notTrackedLabel)
         }
     }.orEmpty()
-    val semanticsText = buildString {
-        append(activityLabel)
-        append(". ")
-        append(formatDuration(points.sumOf(StatsTrendPoint::totalDurationMillis)))
-        types.forEach { type ->
-            append(", ")
-            append(typeLabels[type.type] ?: type.type.name)
-            append(' ')
-            append(formatDuration(points.sumOf { it.durationByType[type.type] ?: 0L }))
-        }
-        if (selectedSummary.isNotEmpty()) append(". ").append(selectedSummary)
+    val amounts = types.map { type ->
+        stringResource(
+            MR.strings.name_value,
+            typeLabels[type.type] ?: type.type.name,
+            formatDuration(points.sumOf { it.durationByType[type.type] ?: 0L }),
+        )
     }
+    val total = formatDuration(points.sumOf(StatsTrendPoint::totalDurationMillis))
+    val semanticsText = listOf(activityLabel, total, amounts.joinToNames(), selectedSummary)
+        .filter(String::isNotEmpty)
+        .joinToLine(". ")
     val accessibilityActions = buildList {
         val previousIndex = if (selectedIndex < 0) points.lastIndex else selectedIndex - 1
         val nextIndex = if (selectedIndex < 0) 0 else selectedIndex + 1
@@ -275,15 +280,18 @@ internal fun StatisticsTrendChart(
                         .scrollable(
                             state = scrollableState,
                             orientation = Orientation.Horizontal,
+                            // The plot's offset counts from the start edge, where the oldest day is
+                            reverseDirection = isRightToLeft,
                             enabled = !navigationPending &&
                                 pendingNavigation == null &&
                                 (canNavigateOlder || canNavigateNewer),
                         )
-                        .pointerInput(points) {
+                        .pointerInput(points, isRightToLeft) {
                             detectTapGestures { position ->
                                 if (points.isNotEmpty()) {
+                                    val fromStart = if (isRightToLeft) size.width - position.x else position.x
                                     val index = trendPointIndexForPosition(
-                                        positionX = position.x - displayedPlotOffsetPx,
+                                        positionX = fromStart - displayedPlotOffsetPx,
                                         width = size.width.toFloat(),
                                         pointCount = points.size,
                                         horizontalInset = DATA_INSET.toPx(),
@@ -292,7 +300,8 @@ internal fun StatisticsTrendChart(
                                     onSelect(tapped.takeUnless { it == selectedStartDate })
                                 }
                             }
-                        },
+                        }
+                        .drawnFromStart(),
                 ) {
                     val plotTop = StatisticsMetrics.chartVerticalInset.toPx()
                     val plotBottom = size.height - StatisticsMetrics.chartVerticalInset.toPx()
@@ -430,7 +439,7 @@ internal fun StatisticsTrendChart(
                         pointCount = points.size,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .graphicsLayer { translationX = axisOffsetPx },
+                            .graphicsLayer { translationX = if (isRightToLeft) -axisOffsetPx else axisOffsetPx },
                     )
                 }
             }
@@ -474,7 +483,7 @@ private fun TrendAxisLabels(
         layout(constraints.maxWidth, height) {
             shown.forEach { index ->
                 val placeable = placeables[index]
-                placeable.place(x = (centers[index] - placeable.width / 2f).roundToInt(), y = 0)
+                placeable.placeRelative(x = (centers[index] - placeable.width / 2f).roundToInt(), y = 0)
             }
         }
     }

@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.migration.entry.MigrateEntriesScreen
 import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -39,7 +40,7 @@ internal fun ExtensionUninstallDialog(
     val extensions = question.extensions
     val only = extensions.singleOrNull()
     val details: List<@Composable () -> Unit> = buildList {
-        if (only == null) add { Text(extensions.joinToString { it.name }) }
+        if (only == null) add { Text(extensions.map { it.name }.joinToNames()) }
         if (question.titleCount > 0) {
             add {
                 Text(
@@ -61,7 +62,7 @@ internal fun ExtensionUninstallDialog(
                     title = stringResource(MR.strings.ext_remove_other_devices),
                     checked = everywhere,
                     onCheckedChange = { everywhere = it },
-                    subtitle = question.otherDevices.joinToString(),
+                    subtitle = question.otherDevices.joinToNames(),
                 )
             }
         }

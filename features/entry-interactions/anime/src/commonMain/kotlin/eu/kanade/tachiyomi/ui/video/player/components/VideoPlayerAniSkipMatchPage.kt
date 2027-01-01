@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
 import eu.kanade.tachiyomi.ui.video.player.introtimes.label
 import tachiyomi.domain.entry.model.IntroTimesSeries
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -70,7 +71,7 @@ private fun SeriesRow(series: AniListSeries, onClick: () -> Unit) {
         )
         if (details.isNotEmpty()) {
             Text(
-                details.joinToString(" · "),
+                details.joinToLine(),
                 role = TextRole.Supporting,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

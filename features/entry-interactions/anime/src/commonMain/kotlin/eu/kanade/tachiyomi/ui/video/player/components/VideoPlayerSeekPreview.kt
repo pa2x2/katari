@@ -20,6 +20,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
+import tachiyomi.i18n.text.joinToLine
 
 internal data class VideoPlayerSeekPreviewState(
     val positionMs: Long = 0L,
@@ -100,7 +101,7 @@ private fun SeekPreviewTimestamp(
                 )
             }
             val timestamp = formatPlaybackTimestamp(positionMs)
-            Text(text = chapterName?.let { "$timestamp · $it" } ?: timestamp, role = role, maxLines = 1)
+            Text(text = chapterName?.let { joinToLine(timestamp, it) } ?: timestamp, role = role, maxLines = 1)
         }
     }
 }

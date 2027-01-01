@@ -12,7 +12,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import java.util.Date
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.TimeFormat
+import tachiyomi.i18n.locale.formatLocale
+import java.time.LocalTime
 
 /** In the 12 or 24 hour format the device's settings choose. */
 @Composable
@@ -37,4 +40,6 @@ internal actual fun rememberDeviceTime(): State<String> {
     return time
 }
 
-private fun Context.formattedTime(): String = DateFormat.getTimeFormat(this).format(Date())
+private fun Context.formattedTime(): String = LocalTime.now().format(
+    UiPreferences.timeFormat(TimeFormat.FOLLOW_SYSTEM, formatLocale(), DateFormat.is24HourFormat(this)),
+)

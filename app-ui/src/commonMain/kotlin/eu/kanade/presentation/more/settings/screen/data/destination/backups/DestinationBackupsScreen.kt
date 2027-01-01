@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -76,7 +77,7 @@ class DestinationBackupsScreen(private val holderId: String) : Screen(), Restore
                     throw e
                 } catch (e: Exception) {
                     logcat(LogPriority.WARN, e) { "A backup of $holderId couldn't be used" }
-                    messages.show(listOfNotNull(failed, e.message).joinToString(": "), long = true)
+                    messages.show(listOfNotNull(failed, e.message).joinToLine(": "), long = true)
                 }
             }
         }

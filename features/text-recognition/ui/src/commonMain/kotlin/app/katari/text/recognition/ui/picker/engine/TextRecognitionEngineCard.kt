@@ -26,6 +26,7 @@ import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.ui.settings.isIncluded
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** An engine as a choice in the picker; an engine this build excludes is shown but cannot be chosen. */
@@ -99,7 +100,7 @@ private fun engineLanguageLabels(components: List<KnownTextRecognitionComponent>
     val ungrouped = components.flatMap { it.languages }.distinct().filterNot { it in grouped }
     return scripts.map { script ->
         script.languages.singleOrNull()?.displayName()
-            ?: "${scriptName(script.code)} · ${script.languages.size}"
+            ?: joinToLine(scriptName(script.code), script.languages.size.toString())
     } + ungrouped.map { it.displayName() }
 }
 

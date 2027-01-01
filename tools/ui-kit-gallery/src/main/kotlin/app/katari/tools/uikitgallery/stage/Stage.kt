@@ -80,14 +80,18 @@ fun StageTheme(settings: StageSettings, shortcuts: KeyboardShortcutRegistry, con
         LocalKatariThemeGraph provides graph,
         LocalAppMessages provides messages,
         LocalDensity provides stageDensity,
-        LocalLayoutDirection provides if (settings.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
         KatariTheme {
-            ContentOn(SurfaceContainer.Background) {
-                ProvideTextRole(TextRole.Supporting) {
-                    ProvideWindowHasMouse(settings.mouse) {
-                        KeyboardFocusHost {
-                            KeyboardShortcutsHost(shortcuts) { AppMessagesHost(messages, content) }
+            // Inside the theme, which lays out by the app's language
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (settings.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                ContentOn(SurfaceContainer.Background) {
+                    ProvideTextRole(TextRole.Supporting) {
+                        ProvideWindowHasMouse(settings.mouse) {
+                            KeyboardFocusHost {
+                                KeyboardShortcutsHost(shortcuts) { AppMessagesHost(messages, content) }
+                            }
                         }
                     }
                 }

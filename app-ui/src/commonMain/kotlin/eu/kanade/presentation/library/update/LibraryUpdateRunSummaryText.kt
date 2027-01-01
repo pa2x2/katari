@@ -9,6 +9,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** "2 hours ago · 12 new chapters · 3 failed · 58 skipped", leaving out the counts that are zero. */
@@ -44,7 +45,7 @@ private fun runTime(summary: LibraryUpdateRunSummary): String {
 
 @Composable
 private fun summaryText(summary: LibraryUpdateRunSummary, time: String): String {
-    return (listOf(time) + currentPlatformContext().libraryUpdateOutcomeCounts(summary.counts)).joinToString(" · ")
+    return (listOf(time) + currentPlatformContext().libraryUpdateOutcomeCounts(summary.counts)).joinToLine()
 }
 
 fun PlatformContext.libraryUpdateOutcomeCounts(counts: LibraryUpdateOutcomeCounts): List<String> {

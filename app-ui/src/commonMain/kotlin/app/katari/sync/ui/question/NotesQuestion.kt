@@ -11,6 +11,7 @@ import app.katari.presentation.kit.list.RowActions
 import app.katari.presentation.kit.list.SettingsRow
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** Notes edited on two devices before they synced, with Choose opening the versions. */
@@ -45,7 +46,7 @@ internal fun NotesVersionsDialog(
             question.versions.forEach { version ->
                 SettingsRow(
                     title = version.notes,
-                    subtitle = "${version.made.on.label()} · ${relativeTimeSpanString(version.made.atMillis)}",
+                    subtitle = joinToLine(version.made.on.label(), relativeTimeSpanString(version.made.atMillis)),
                 )
                 RowActions(
                     listOf(RowAction(stringResource(MR.strings.sync_action_keep_these), { onKeep(version.notes) })),

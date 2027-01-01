@@ -19,6 +19,7 @@ import kotlinx.collections.immutable.toPersistentList
 import tachiyomi.domain.library.model.LibraryGrouping
 import tachiyomi.domain.library.model.LibraryGroupingDimension
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -90,7 +91,7 @@ private fun LibraryRegularToolbar(
         title = title.page ?: stringResource(MR.strings.label_library),
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
-        placeholderText = title.numberOfEntries?.let { "$placeholder · $it" }
+        placeholderText = title.numberOfEntries?.let { joinToLine(placeholder, it.toString()) }
             ?: placeholder,
         actions = {
             val filterTone = if (hasFilters) ContentTone.Active else ContentTone.Inherit

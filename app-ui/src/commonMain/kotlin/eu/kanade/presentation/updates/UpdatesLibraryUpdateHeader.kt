@@ -127,7 +127,6 @@ private fun RunningUpdateText(update: LibraryUpdateState.Running, results: Libra
             },
         ),
         role = TextRole.Supporting,
-        separator = " · ",
     )
 }
 
@@ -149,6 +148,5 @@ private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus, failed: Int) {
             ).takeIf { failed > 0 },
         ),
         role = TextRole.Supporting,
-        separator = " · ",
     )
 }

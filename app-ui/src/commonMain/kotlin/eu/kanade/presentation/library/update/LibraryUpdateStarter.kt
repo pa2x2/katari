@@ -22,6 +22,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * Starts library updates from a screen, saying in a snackbar when the update has to wait for another profile's or one
@@ -188,7 +189,7 @@ private fun PlatformContext.libraryUpdateResultMessage(result: LibraryUpdateResu
         } else {
             libraryUpdateOutcomeCounts(counts)
         }
-        return (listOf(stringResource(MR.strings.library_update_failed)) + details).joinToString(" · ")
+        return (listOf(stringResource(MR.strings.library_update_failed)) + details).joinToLine()
     }
     val nothingChecked = counts.checked == 0
     val headline = stringResource(
@@ -203,5 +204,5 @@ private fun PlatformContext.libraryUpdateResultMessage(result: LibraryUpdateResu
     val switchedOff = counts.switchedOff.takeIf { nothingChecked && it > 0 }?.let {
         pluralStringResource(MR.plurals.library_update_switched_off, it, it)
     }
-    return (listOf(headline) + libraryUpdateOutcomeCounts(counts) + listOfNotNull(switchedOff)).joinToString(" · ")
+    return (listOf(headline) + libraryUpdateOutcomeCounts(counts) + listOfNotNull(switchedOff)).joinToLine()
 }

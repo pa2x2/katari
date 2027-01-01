@@ -10,6 +10,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -82,7 +83,7 @@ internal fun areaSyncPreferences(
 
 /** A row's line from its parts, such as where it is and whether it syncs. */
 internal fun detail(vararg parts: String?): String? =
-    parts.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    parts.filterNotNull().takeIf { it.isNotEmpty() }?.joinToLine()
 
 private fun settingRow(
     setting: AreaSetting,

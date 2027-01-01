@@ -10,6 +10,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.theme.colorscheme.BaseColorScheme
 import app.katari.presentation.kit.theme.colorscheme.CatppuccinColorScheme
 import app.katari.presentation.kit.theme.colorscheme.ClassicColorScheme
@@ -31,11 +34,22 @@ import app.katari.presentation.kit.theme.colorscheme.withReadableContent
 import app.katari.presentation.kit.window.ProvideWindowLayout
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
+import tachiyomi.i18n.locale.textsRunRightToLeft
 import tachiyomi.presentation.core.util.collectAsState
 
-/** The app's theme, in the colours and fonts the user chose. An app or a window puts it at its root; screens don't. */
+/**
+ * The app's theme, in the colours and fonts the user chose, laid out in the direction the app's texts run. An app or a
+ * window puts it at its root; screens don't.
+ */
 @Composable
-fun KatariTheme(content: @Composable () -> Unit) = KatariTheme(appTheme = null, amoled = null, content)
+fun KatariTheme(content: @Composable () -> Unit) = KatariTheme(appTheme = null, amoled = null) {
+    // The platform mirrors by the system's language, which the app may not be in
+    val rightToLeft = textsRunRightToLeft(LocalLocale.current.platformLocale)
+    CompositionLocalProvider(
+        LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        content = content,
+    )
+}
 
 @Composable
 internal fun KatariTheme(

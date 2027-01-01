@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvAvailability
 import eu.kanade.tachiyomi.ui.video.player.engine.availability
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -171,7 +172,7 @@ internal fun VideoPlayerAddonProblemOverlay(
                             if (problem.update) MR.strings.action_update else MR.strings.anime_problem_install_addon,
                         ),
                         size,
-                    ).joinToString(" · "),
+                    ).joinToLine(),
                     onClick = installation::install,
                 )
             }

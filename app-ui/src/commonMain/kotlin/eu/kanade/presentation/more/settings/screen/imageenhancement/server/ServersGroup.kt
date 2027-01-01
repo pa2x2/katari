@@ -5,6 +5,7 @@ import app.katari.enhancement.api.server.ImageEnhancementServer
 import app.katari.enhancement.api.server.ImageEnhancementServerConnection
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The servers of the user's own that upscale pages, each opening its setup. */
@@ -30,5 +31,5 @@ private fun serverState(connection: ImageEnhancementServerConnection?): String {
     val state = stringResource(
         if (connection?.tested == true) MR.strings.engine_status_ready else MR.strings.engine_status_setup_required,
     )
-    return listOfNotNull(connection?.address, state).joinToString(" · ")
+    return listOfNotNull(connection?.address, state).joinToLine()
 }

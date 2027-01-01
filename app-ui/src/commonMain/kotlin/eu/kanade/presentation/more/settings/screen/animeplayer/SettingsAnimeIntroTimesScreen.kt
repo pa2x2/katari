@@ -13,6 +13,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.screen.viewerSurfaceSettings
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -103,8 +105,8 @@ internal fun animeIntroTimesSummary(settings: AnimeIntroTimesSettings): String {
     ).filter { (on, _) -> on.collectAsState().value }.map { (_, name) -> stringResource(name) }
     return listOfNotNull(
         markerSkipModeLabel(mode),
-        services.takeIf { findsOnline && it.isNotEmpty() }?.joinToString(),
-    ).joinToString(" · ")
+        services.takeIf { findsOnline && it.isNotEmpty() }?.joinToNames(),
+    ).joinToLine()
 }
 
 /** How the settings name a skip mode, such as "Show a button". */

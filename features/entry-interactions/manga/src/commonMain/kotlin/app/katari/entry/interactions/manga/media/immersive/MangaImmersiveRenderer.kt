@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,6 +29,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.platform.power.ScreenIdleInhibitor
@@ -40,6 +42,7 @@ import app.katari.entry.interactions.media.fittedMediaWidth
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.pager.WheelTurns
 import app.katari.presentation.kit.pointer.touchpadScroll
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
@@ -149,57 +152,63 @@ internal class MangaImmersiveRenderer(
         PageKeys(enabled = turns, onTurn = turnBy)
         // Attached whether or not pages turn: detaching them mid-gesture would cancel the gesture of everything under
         // them, such as the scrubber being dragged or a page being zoomed, which are what stop the turning.
-        Box(
-            modifier = modifier
-                .onSizeChanged { size = it }
-                .sidewaysScrollTurns(enabled = { latestTurns }, onTurn = turnBy)
-                .pagerMouseDrags(pagerState, vertical = false, scope = scope, enabled = { latestTurns }),
-        ) {
-            if (strip) {
-                MangaImmersiveStrip(
-                    pages = pages,
-                    state = stripState,
-                    onNextTitle = onNextTitle,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    userScrollEnabled = turns,
-                    beyondViewportPageCount = 0,
-                ) { pageIndex ->
-                    MangaImmersivePage(
-                        page = pages[pageIndex],
-                        onZoomedChange = { zoomed ->
-                            if (active) {
-                                zoomedPageIndex = if (zoomed) pageIndex else zoomedPageIndex.takeIf { it != pageIndex }
-                            }
-                        },
+        val appDirection = LocalLayoutDirection.current
+        MediaDirection {
+            Box(
+                modifier = modifier
+                    .onSizeChanged { size = it }
+                    .sidewaysScrollTurns(enabled = { latestTurns }, onTurn = turnBy)
+                    .pagerMouseDrags(pagerState, vertical = false, scope = scope, enabled = { latestTurns }),
+            ) {
+                if (strip) {
+                    MangaImmersiveStrip(
+                        pages = pages,
+                        state = stripState,
                         onNextTitle = onNextTitle,
-                        onDisplayedSize = { pageSize ->
-                            if (pageSize.height > 0) pageSizes[pageIndex] = pageSize
-                            if (!strip && pageSize.isStrip()) {
-                                strip = true
-                                scope.launch { stripState.scrollToItem(pageIndex) }
-                            }
-                        },
                         modifier = Modifier.fillMaxSize(),
                     )
+                } else {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        userScrollEnabled = turns,
+                        beyondViewportPageCount = 0,
+                    ) { pageIndex ->
+                        CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+                            MangaImmersivePage(
+                                page = pages[pageIndex],
+                                onZoomedChange = { zoomed ->
+                                    if (active) {
+                                        zoomedPageIndex =
+                                            if (zoomed) pageIndex else zoomedPageIndex.takeIf { it != pageIndex }
+                                    }
+                                },
+                                onNextTitle = onNextTitle,
+                                onDisplayedSize = { pageSize ->
+                                    if (pageSize.height > 0) pageSizes[pageIndex] = pageSize
+                                    if (!strip && pageSize.isStrip()) {
+                                        strip = true
+                                        scope.launch { stripState.scrollToItem(pageIndex) }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
                 }
-            }
-            if (active && controlsVisible) {
-                MangaImmersivePageScrubber(
-                    currentPageIndex = currentPage,
-                    pageCount = pages.size,
-                    onPageSelected = { pageIndex -> scope.launch { showPage(pageIndex) } },
-                    onScrubbingChange = { isScrubbing = it },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = controlsBottomInset + KatariTheme.spacing.xs)
-                        .widthIn(max = mediaWidth ?: Dp.Unspecified)
-                        .mediaControl(),
-                )
+                if (active && controlsVisible) {
+                    MangaImmersivePageScrubber(
+                        currentPageIndex = currentPage,
+                        pageCount = pages.size,
+                        onPageSelected = { pageIndex -> scope.launch { showPage(pageIndex) } },
+                        onScrubbingChange = { isScrubbing = it },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = controlsBottomInset + KatariTheme.spacing.xs)
+                            .widthIn(max = mediaWidth ?: Dp.Unspecified)
+                            .mediaControl(),
+                    )
+                }
             }
         }
 

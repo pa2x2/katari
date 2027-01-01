@@ -32,6 +32,9 @@ import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.setApart
+import tachiyomi.i18n.text.withNameComma
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -66,7 +69,7 @@ internal fun EntryHeaderText(
         EntryPeople(entry, onSearch)
         FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
             facts.forEach { fact ->
-                Text(text = "$fact · ", role = TextRole.Body, tone = ContentTone.Secondary)
+                Text(text = fact.setApart() + " · ", role = TextRole.Body, tone = ContentTone.Secondary)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EntrySourceName(
@@ -107,7 +110,7 @@ private fun EntryPeople(entry: Entry, onSearch: (String) -> Unit) {
         people.forEachIndexed { index, name ->
             SearchedName(name, onSearch) { modifier ->
                 Text(
-                    text = if (index < people.lastIndex) "$name," else name,
+                    text = if (index < people.lastIndex) name.withNameComma() else name,
                     role = TextRole.Body,
                     tone = ContentTone.Secondary,
                     maxLines = 1,
@@ -197,7 +200,7 @@ private fun EntryRatings(rating: EntryRating?, contentRating: EntryContentRating
             )
         }
         Text(
-            text = listOfNotNull(rating?.outOfTen(), contentRating?.label()).joinToString(" · "),
+            text = listOfNotNull(rating?.outOfTen(), contentRating?.label()).joinToLine(),
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             maxLines = 1,

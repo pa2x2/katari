@@ -10,6 +10,7 @@ import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.components.MergeTargetPickerSheet
 import kotlinx.collections.immutable.toImmutableList
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -35,7 +36,7 @@ fun MergeWithSheets(
         is MergeWithSheet.SelectTarget -> {
             MergeTargetPickerSheet(
                 title = stringResource(MR.strings.action_merge_with),
-                subtitle = "${sheet.entry.displayTitle} · ${sheet.sourceName}",
+                subtitle = joinToLine(sheet.entry.displayTitle, sheet.sourceName),
                 entryType = sheet.entry.type,
                 query = sheet.query,
                 likely = sheet.visibleLikely?.toImmutableList(),

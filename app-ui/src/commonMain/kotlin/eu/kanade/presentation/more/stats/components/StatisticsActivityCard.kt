@@ -16,14 +16,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.ChevronLeft
-import app.katari.icons.materialsymbols.rounded.ChevronRight
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowLeft
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -47,6 +45,7 @@ import eu.kanade.presentation.more.stats.data.StatsTrendGranularity
 import eu.kanade.presentation.more.stats.data.StatsTrendPoint
 import eu.kanade.presentation.more.stats.data.StatsType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -91,7 +90,7 @@ private fun InitialActivityCard(
     onRetry: () -> Unit,
     failed: Boolean = false,
 ) {
-    val targetLabel = currentPlatformContext().formatStatisticsWindow(target)
+    val targetLabel = formatStatisticsWindow(target)
     DashboardCard {
         if (failed) {
             Row(
@@ -157,7 +156,7 @@ private fun SettledActivityCard(
         activity.trackingStartDate?.let(window.endDate::isAfter) == true &&
         !isPending
     val canNavigateNewer = isFinite && !isLatest && !isPending
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val axisDateSkeleton = when {
         drilledYear != null -> "MMM"
         else -> when (window.range) {
@@ -189,13 +188,12 @@ private fun SettledActivityCard(
             },
         )
     }
-    val platformContext = currentPlatformContext()
     val formatPoint = { point: StatsTrendPoint ->
         val withYear = point.startDate.year != LocalDate.now().year || point.endDate.year != LocalDate.now().year
         when {
             isYearOverview -> point.startDate.year.toString()
-            point.startDate == point.endDate -> platformContext.formatStatisticsDay(point.startDate, withYear)
-            else -> platformContext.formatStatisticsDays(point.startDate, point.endDate, withYear)
+            point.startDate == point.endDate -> formatStatisticsDay(point.startDate, withYear)
+            else -> formatStatisticsDays(point.startDate, point.endDate, withYear)
         }
     }
     val notTrackedLabel = stringResource(MR.strings.statistics_not_tracked)
@@ -214,7 +212,7 @@ private fun SettledActivityCard(
     val periodLabel = when {
         drilledYear != null -> drilledYear.toString()
         isAllRange -> null
-        else -> platformContext.formatStatisticsWindow(window)
+        else -> formatStatisticsWindow(window)
     }
 
     DashboardCard(
@@ -240,13 +238,13 @@ private fun SettledActivityCard(
                         )
                     }
                     IconButton(
-                        icon = MaterialSymbols.Rounded.ChevronLeft,
+                        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowLeft,
                         contentDescription = stringResource(MR.strings.statistics_older_activity),
                         onClick = { onNavigateByWindows(1) },
                         enabled = canNavigateOlder,
                     )
                     IconButton(
-                        icon = MaterialSymbols.Rounded.ChevronRight,
+                        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                         contentDescription = stringResource(MR.strings.statistics_newer_activity),
                         onClick = { onNavigateByWindows(-1) },
                         enabled = canNavigateNewer,
@@ -261,13 +259,13 @@ private fun SettledActivityCard(
                         style = ButtonStyle.Text,
                     )
                     IconButton(
-                        icon = MaterialSymbols.Rounded.ChevronLeft,
+                        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowLeft,
                         contentDescription = stringResource(MR.strings.statistics_previous_year),
                         onClick = { selectedYear = drilledYear - 1 },
                         enabled = availableYears.firstOrNull()?.let { drilledYear > it } == true,
                     )
                     IconButton(
-                        icon = MaterialSymbols.Rounded.ChevronRight,
+                        icon = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                         contentDescription = stringResource(MR.strings.statistics_next_year),
                         onClick = { selectedYear = drilledYear + 1 },
                         enabled = availableYears.lastOrNull()?.let { drilledYear < it } == true,
@@ -383,7 +381,7 @@ private fun PeriodCardFooter(label: String, enabled: Boolean, onClick: () -> Uni
             Text(text = label, modifier = Modifier.weight(1f), role = TextRole.Label)
             if (enabled) {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.ChevronRight,
+                    imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                     contentDescription = null,
                     modifier = Modifier.size(KatariTheme.sizes.iconSmall),
                     tone = ContentTone.Secondary,

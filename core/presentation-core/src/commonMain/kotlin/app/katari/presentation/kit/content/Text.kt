@@ -11,18 +11,22 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import app.katari.presentation.kit.theme.defaultColor
 import app.katari.presentation.kit.theme.style
+import tachiyomi.i18n.text.runsRightToLeft
 
 /**
  * Text in one of the kit's roles. A null [role] takes the style of the enclosing kit component, such as a button's
@@ -64,14 +68,13 @@ fun Text(
         text = text,
         modifier = modifier,
         color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
-        textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
         maxLines = if (shrinksOnOneLine) 1 else maxLines,
         minLines = minLines,
         onTextLayout = onTextLayout,
         autoSize = autoSize,
-        style = resolveStyle(role),
+        style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text),
     )
 }
 
@@ -93,14 +96,13 @@ fun Text(
         text = text,
         modifier = modifier,
         color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
-        textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
         inlineContent = inlineContent,
         onTextLayout = onTextLayout,
-        style = resolveStyle(role),
+        style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text),
     )
 }
 
@@ -123,6 +125,30 @@ val TextRole.lineHeight: Dp
 @Composable
 fun ProvideTextRole(role: TextRole, content: @Composable () -> Unit) {
     ProvideTextStyle(role.style(MaterialTheme.typography), content)
+}
+
+/**
+ * This style with its lines at the sides the layout gives them, [textAlign] or the style's own. `Start` and `End` by
+ * themselves follow the text's direction, which would put an English name in an Arabic list at the list's other edge.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun TextStyle.alignedInLayout(textAlign: TextAlign? = null): TextStyle {
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return copy(
+        textAlign = when (val align = textAlign ?: this.textAlign) {
+            TextAlign.Start, TextAlign.Unspecified -> if (isRightToLeft) TextAlign.Right else TextAlign.Left
+            TextAlign.End -> if (isRightToLeft) TextAlign.Left else TextAlign.Right
+            else -> align
+        },
+    )
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun TextStyle.inDirectionOf(text: CharSequence): TextStyle {
+    val rightToLeft = text.runsRightToLeft(inRightToLeftLayout = LocalLayoutDirection.current == LayoutDirection.Rtl)
+    return copy(textDirection = if (rightToLeft) TextDirection.Rtl else TextDirection.Ltr)
 }
 
 @Composable

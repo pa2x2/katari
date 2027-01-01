@@ -6,9 +6,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import app.katari.presentation.kit.theme.KatariTheme
 
-/** Clips a bar, a share bar or a progress track of a chart to a pill. */
+/** A bar, a share bar or a progress track of a chart: clipped to a pill, and what fills it drawn from the start edge. */
 @Composable
-fun Modifier.chartBar(): Modifier = clip(KatariTheme.shapes.full)
+fun Modifier.chartBar(): Modifier = clip(KatariTheme.shapes.full).drawnFromStart()
 
 /** Clips a calendar day, a legend swatch or a column of a bar chart to its slightly rounded square. */
 @Composable

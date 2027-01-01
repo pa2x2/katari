@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -52,7 +53,7 @@ internal fun problemExplanation(
             if (choice == VideoSourceChoice.Server && failedServers.isNotEmpty()) {
                 stringResource(
                     MR.strings.anime_problem_hint_servers_failed,
-                    failedServers.joinToString(separator = ", "),
+                    failedServers.joinToNames(),
                 )
             } else {
                 sourceChoiceHint(choice)

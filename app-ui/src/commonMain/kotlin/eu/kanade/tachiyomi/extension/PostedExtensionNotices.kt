@@ -21,6 +21,7 @@ import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.i18n.restore_extensions_installed
 import tachiyomi.i18n.restore_extensions_missed
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.i18n.update_check_notification_ext_updates
 
 /**
@@ -55,7 +56,7 @@ class PostedExtensionNotices(
                     names.size,
                     names.size,
                 ),
-                names.joinToString(", ").takeUnless { securityPreferences.hideNotificationContent.get() },
+                names.joinToNames().takeUnless { securityPreferences.hideNotificationContent.get() },
             ),
         )
     }
@@ -70,7 +71,7 @@ class PostedExtensionNotices(
             extensionsNotification(
                 AppNotificationKind.EXTENSION_UPDATES,
                 context.pluralStringResource(MR.plurals.update_check_notification_ext_updates, names.size, names.size),
-                names.joinToString(", ").takeUnless { securityPreferences.hideNotificationContent.get() },
+                names.joinToNames().takeUnless { securityPreferences.hideNotificationContent.get() },
             ),
         )
     }
@@ -87,7 +88,7 @@ class PostedExtensionNotices(
                 AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 context.pluralStringResource(MR.plurals.restore_extensions_installed, installed.size, installed.size),
                 missed.takeIf { it.isNotEmpty() && !securityPreferences.hideNotificationContent.get() }
-                    ?.let { context.stringResource(MR.strings.restore_extensions_missed, it.joinToString(", ")) },
+                    ?.let { context.stringResource(MR.strings.restore_extensions_missed, it.joinToNames()) },
             ),
         )
     }

@@ -2,11 +2,11 @@ package app.katari.presentation.kit.control
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +24,11 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.center
+import androidx.compose.ui.unit.toOffset
+import app.katari.presentation.kit.content.drawFromStart
+import app.katari.presentation.kit.layout.atPoint
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariColors
@@ -74,7 +77,9 @@ private class DropInsertionIndicatorNode(
                 Offset(inset, y) to Offset(size.width - inset, y)
             }
         }
-        drawLine(color = color, start = start, end = end, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        drawFromStart {
+            drawLine(color = color, start = start, end = end, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        }
     }
 }
 
@@ -106,8 +111,8 @@ fun DropTargetPanel(
 }
 
 /**
- * The item being dragged, centred under the finger at [pointerPosition] in its parent's coordinates. Tinted as an
- * error while the drop would be rejected.
+ * The item being dragged, centred under the finger at [pointerPosition] in its parent's coordinates, which it fills.
+ * Tinted as an error while the drop would be rejected.
  */
 @Composable
 fun DragPreview(
@@ -116,25 +121,20 @@ fun DragPreview(
     content: @Composable RowScope.() -> Unit,
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
-    Surface(
-        modifier = Modifier
-            .onSizeChanged { size = it }
-            .offset {
-                IntOffset(
-                    x = (pointerPosition.x - size.width / 2f).toInt(),
-                    y = (pointerPosition.y - size.height / 2f).toInt(),
-                )
-            },
-        container = if (valid) SurfaceContainer.Selected else SurfaceContainer.ErrorContainer,
-        shape = KatariTheme.shapes.large,
-        shadow = true,
-    ) {
-        Row(
-            modifier = Modifier.padding(KatariTheme.spacing.m),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+    Box(modifier = Modifier.atPoint { pointerPosition - size.center.toOffset() }) {
+        Surface(
+            modifier = Modifier.onSizeChanged { size = it },
+            container = if (valid) SurfaceContainer.Selected else SurfaceContainer.ErrorContainer,
+            shape = KatariTheme.shapes.large,
+            shadow = true,
+        ) {
+            Row(
+                modifier = Modifier.padding(KatariTheme.spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
 }
 

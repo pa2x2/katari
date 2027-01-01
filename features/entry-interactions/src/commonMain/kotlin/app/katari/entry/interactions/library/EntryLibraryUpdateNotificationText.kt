@@ -3,6 +3,7 @@ package app.katari.entry.interactions.library
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.numberLabel
+import tachiyomi.i18n.text.joinToNames
 
 /** @param numbered whether chapters may be told by their numbers rather than only counted. */
 internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
@@ -47,12 +48,12 @@ private fun EntryUpdateNotificationVocabulary.describeMultipleNumbers(
         EntryLibraryUpdateNotificationText.PluralText(
             resource = childMultipleAndMore,
             quantity = remaining,
-            arguments = listOf(displayed.joinToString(", "), remaining),
+            arguments = listOf(displayed.joinToNames(), remaining),
         )
     } else {
         EntryLibraryUpdateNotificationText.StringText(
             resource = childMultiple,
-            arguments = listOf(displayed.joinToString(", ")),
+            arguments = listOf(displayed.joinToNames()),
         )
     }
 }

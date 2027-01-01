@@ -45,6 +45,7 @@ import tachiyomi.domain.entry.model.DuplicateMatchReason
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -169,7 +170,6 @@ private fun ColumnScope.DuplicateEntryLines(
             entry.author?.takeIf { it.isNotBlank() }?.let(::TonedSpan),
         ),
         role = TextRole.Supporting,
-        separator = " · ",
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
@@ -218,7 +218,7 @@ private fun Long.countLabel(entryType: EntryType): String {
 }
 
 @Composable
-internal fun List<DuplicateMatchReason>.label(): String = map { it.label() }.joinToString(" · ")
+internal fun List<DuplicateMatchReason>.label(): String = map { it.label() }.joinToLine()
 
 @Composable
 private fun DuplicateMatchReason.label(): String {

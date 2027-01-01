@@ -10,6 +10,7 @@ import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.LoadingSubject
 import app.katari.presentation.kit.feedback.ProblemAction
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
@@ -40,7 +41,7 @@ fun ChapterArrival.text(): String = stringResource(
  */
 @Composable
 fun chapterDownloadAction(request: ChapterDownloadRequest, onDownload: () -> Unit): ProblemAction = ProblemAction(
-    label = stringResource(MR.strings.action_download) + " · " + fileSize(request.size),
+    label = joinToLine(stringResource(MR.strings.action_download), fileSize(request.size)),
     onClick = onDownload,
     icon = MaterialSymbols.Rounded.Download,
 )

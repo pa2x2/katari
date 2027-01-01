@@ -79,7 +79,6 @@ internal fun ReportRow(
                     sourceName?.let { TonedSpan(it) },
                 ),
                 role = TextRole.Supporting,
-                separator = " · ",
                 maxLines = subtitleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )

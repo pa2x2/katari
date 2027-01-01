@@ -6,13 +6,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,11 +44,11 @@ fun TapZoneOverlay(zones: List<TapZone>, visible: Boolean, modifier: Modifier = 
         enter = fadeIn(tween(FADE_MILLIS)),
         exit = fadeOut(tween(FADE_MILLIS)),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
             zones.forEach { zone ->
                 Box(
                     modifier = Modifier
-                        .offset(maxWidth * zone.left, maxHeight * zone.top)
+                        .absoluteOffset(maxWidth * zone.left, maxHeight * zone.top)
                         .size(maxWidth * (zone.right - zone.left), maxHeight * (zone.bottom - zone.top))
                         .background(zone.role.color.copy(alpha = OVERLAY_ALPHA)),
                     contentAlignment = Alignment.Center,

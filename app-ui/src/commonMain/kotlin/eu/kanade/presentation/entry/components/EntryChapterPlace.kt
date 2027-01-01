@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.download.EntryDownloadState
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
@@ -19,7 +20,7 @@ fun entryChapterPlace(item: EntryChapterList.Item, downloadProgress: () -> Int):
         null -> null
         is FilePlace.Downloaded -> stringResource(MR.strings.place_on_this_device)
         is FilePlace.Own -> place.sizeOfOther?.let { size ->
-            stringResource(MR.strings.local_file_server_has_other) + SEPARATOR + fileSize(size)
+            joinToLine(stringResource(MR.strings.local_file_server_has_other), fileSize(size))
         } ?: stringResource(MR.strings.place_on_this_device)
         is FilePlace.OnServer -> {
             val size = fileSize(place.size)
@@ -32,11 +33,9 @@ fun entryChapterPlace(item: EntryChapterList.Item, downloadProgress: () -> Int):
                 )
                 sender != null -> {
                     val device = sender.ifEmpty { stringResource(MR.strings.another_device) }
-                    stringResource(MR.strings.local_file_being_sent, device) + SEPARATOR + size
+                    joinToLine(stringResource(MR.strings.local_file_being_sent, device), size)
                 }
-                else -> stringResource(MR.strings.place_on_server) + SEPARATOR + size
+                else -> joinToLine(stringResource(MR.strings.place_on_server), size)
             }
         }
     }
-
-private const val SEPARATOR = " · "

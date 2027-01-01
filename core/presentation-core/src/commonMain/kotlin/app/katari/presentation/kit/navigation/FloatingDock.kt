@@ -37,8 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.focus.FocusArea
 import app.katari.presentation.kit.focus.OneTabStop
@@ -113,14 +115,17 @@ fun FloatingDockHost(
                     enter = slideInVertically(motion.move()) { it } + fadeIn(motion.fade()),
                     exit = slideOutVertically(motion.move()) { it } + fadeOut(motion.fade()),
                 ) { dock() }
-                DockPlacement.Side, DockPlacement.Sidebar -> AnimatedVisibility(
-                    visible = shown,
-                    modifier = Modifier.align(
-                        if (placement == DockPlacement.Side) Alignment.CenterStart else Alignment.TopStart,
-                    ),
-                    enter = slideInHorizontally(motion.move()) { -it } + fadeIn(motion.fade()),
-                    exit = slideOutHorizontally(motion.move()) { -it } + fadeOut(motion.fade()),
-                ) { FocusArea(besidePage = true) { dock() } }
+                DockPlacement.Side, DockPlacement.Sidebar -> {
+                    val outward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
+                    AnimatedVisibility(
+                        visible = shown,
+                        modifier = Modifier.align(
+                            if (placement == DockPlacement.Side) Alignment.CenterStart else Alignment.TopStart,
+                        ),
+                        enter = slideInHorizontally(motion.move()) { outward * it } + fadeIn(motion.fade()),
+                        exit = slideOutHorizontally(motion.move()) { outward * it } + fadeOut(motion.fade()),
+                    ) { FocusArea(besidePage = true) { dock() } }
+                }
             }
         }
     }

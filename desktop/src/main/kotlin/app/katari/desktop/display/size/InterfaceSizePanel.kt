@@ -1,7 +1,6 @@
 package app.katari.desktop.display.size
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -11,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -22,7 +20,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.round
+import app.katari.presentation.kit.layout.atPoint
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -89,11 +87,11 @@ fun InterfaceSizePanelHost(panel: InterfaceSizePanel, content: @Composable () ->
             }
             CompositionLocalProvider(LocalDensity provides held.density) {
                 val padding = KatariTheme.spacing.s
+                val inset = with(held.density) { padding.toPx() }
                 OverlayPanel(
                     style = OverlayStyle.Raised,
                     modifier = Modifier
-                        .align(AbsoluteAlignment.TopLeft)
-                        .absoluteOffset { (held.positionInRoot - Offset(padding.toPx(), padding.toPx())).round() }
+                        .atPoint { held.positionInRoot - Offset(inset, inset) }
                         .onGloballyPositioned { bounds = it.boundsInRoot() },
                 ) {
                     PreferenceStepper(held.item, Modifier.padding(padding))

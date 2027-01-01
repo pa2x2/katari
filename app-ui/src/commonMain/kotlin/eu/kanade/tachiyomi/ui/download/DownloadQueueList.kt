@@ -35,6 +35,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -190,7 +191,7 @@ private fun LazyListScope.otherProfiles(others: List<OtherProfileDownloads>) {
                 subtitle = listOf(
                     stringResource(MR.strings.profiles_locked),
                     pluralStringResource(MR.plurals.download_count, count, count),
-                ).joinToString(" · "),
+                ).joinToLine(),
                 icon = MaterialSymbols.Rounded.Lock,
             )
         } else {

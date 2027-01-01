@@ -10,6 +10,7 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * The row of a source in every list of them: its icon, name, language and store, the entry types it supplies and any
@@ -43,7 +44,7 @@ fun BaseSourceItem(
         title = title,
         modifier = modifier,
         subtitle = listOfNotNull(sourceOrigin(sourceLangString, source.id), detail)
-            .joinToString(" · ")
+            .joinToLine()
             .ifEmpty { null },
         subtitleState = state,
         leading = { sourceRows.Icon(source = source, size = LogoSize.Row, modifier = Modifier) },

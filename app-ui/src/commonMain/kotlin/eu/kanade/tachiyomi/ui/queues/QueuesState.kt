@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -110,4 +111,4 @@ fun QueuesState.summary(): String? = listOfNotNull(
     },
     pending.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.queues_remaining, it, it) },
     failed.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.failed_count, it, it) },
-).joinToString(" • ").ifEmpty { null }
+).joinToLine(" • ").ifEmpty { null }

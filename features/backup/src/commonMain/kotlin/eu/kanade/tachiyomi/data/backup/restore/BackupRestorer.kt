@@ -11,6 +11,7 @@ import app.katari.profiles.core.ProfileIdentity
 import app.katari.profiles.core.ProfileScopedBackup
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.core.matchProfiles
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -166,6 +167,9 @@ class BackupRestorer(
 
     // The reporter and the status setup shows (D120) hear of the same progress; a library sync's restore isn't one the
     // user started, so only the reporter hears of it.
+    private fun nameIn(profile: Profile, part: StringResource): String =
+        context.stringResource(MR.strings.name_value, profile.name, context.stringResource(part))
+
     private fun reportProgress(content: String, progress: Int) {
         if (!isSync) status.progressed(progress, restoreAmount)
         reporter.onRestoreProgress(content, progress, restoreAmount, isSync)
@@ -346,7 +350,7 @@ class BackupRestorer(
             if (options.categories) {
                 categoriesRestorer(profile.id, profileBackup.categories, profileBackup.defaultCategoryUpdateRules)
                 val progress = restoreProgress.incrementAndFetch()
-                reportProgress("${profile.name}: ${context.stringResource(MR.strings.categories)}", progress)
+                reportProgress(nameIn(profile, MR.strings.categories), progress)
             }
 
             if (options.libraryEntries) {
@@ -373,13 +377,13 @@ class BackupRestorer(
                     scheduleJobs = false,
                 )
                 val progress = restoreProgress.incrementAndFetch()
-                reportProgress("${profile.name}: ${context.stringResource(MR.strings.app_settings)}", progress)
+                reportProgress(nameIn(profile, MR.strings.app_settings), progress)
             }
 
             if (options.sourceSettings) {
                 preferenceRestorer.restoreSource(profile.id, profileBackup.sourcePreferences)
                 val progress = restoreProgress.incrementAndFetch()
-                reportProgress("${profile.name}: ${context.stringResource(MR.strings.source_settings)}", progress)
+                reportProgress(nameIn(profile, MR.strings.source_settings), progress)
             }
         }
 

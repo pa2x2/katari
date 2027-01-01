@@ -6,41 +6,18 @@ import app.katari.ui.buildinfo.AppBuildType
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.i18n.text.joinToLine
 import java.time.format.DateTimeFormatter
 import kotlin.time.Instant
 
 /** @param buildDateTimeFormat appends the build time in this format, or null to leave it out. */
 fun AppBuild.versionText(buildDateTimeFormat: DateTimeFormatter? = null): String {
-    return when (type) {
-        AppBuildType.Debug -> {
-            "Debug $commitSha".let {
-                if (buildDateTimeFormat != null) {
-                    "$it (${formattedBuildTime(buildDateTimeFormat)})"
-                } else {
-                    it
-                }
-            }
-        }
-        AppBuildType.Preview -> {
-            "Beta r$commitCount".let {
-                if (buildDateTimeFormat != null) {
-                    "$it ($commitSha, ${formattedBuildTime(buildDateTimeFormat)})"
-                } else {
-                    "$it ($commitSha)"
-                }
-            }
-        }
-        AppBuildType.Release -> {
-            val channel = if (isNightly) "Nightly" else "Stable"
-            "$channel ${shownVersion(versionName)}".let {
-                if (buildDateTimeFormat != null) {
-                    "$it · ${formattedBuildTime(buildDateTimeFormat)}"
-                } else {
-                    it
-                }
-            }
-        }
+    val version = when (type) {
+        AppBuildType.Debug -> "Debug $commitSha"
+        AppBuildType.Preview -> "Beta r$commitCount ($commitSha)"
+        AppBuildType.Release -> "${if (isNightly) "Nightly" else "Stable"} ${shownVersion(versionName)}"
     }
+    return joinToLine(version, buildDateTimeFormat?.let(::formattedBuildTime))
 }
 
 fun AppBuild.formattedBuildTime(dateTimeFormat: DateTimeFormatter): String {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.TooltipAnchorPosition
@@ -34,9 +33,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.LocalFocusRoot
+import app.katari.presentation.kit.layout.atPoint
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -133,18 +132,16 @@ fun BoxScope.PointerTooltip(text: String?, position: Offset) {
     key(text) {
         val state = rememberTooltipState(isPersistent = true)
         LaunchedEffect(state) { state.show() }
-        Box(modifier = Modifier.matchParentSize()) {
-            // Around the tooltip box, which places the tooltip by its own bounds rather than by its anchor's
-            Box(modifier = Modifier.offset { position.round() }) {
-                TooltipBox(
-                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-                    tooltip = { TooltipFill { Text(text) } },
-                    state = state,
-                    focusable = false,
-                    enableUserInput = false,
-                ) {
-                    Spacer(modifier = Modifier.size(PointerHeight))
-                }
+        // Around the tooltip box, which places the tooltip by its own bounds rather than by its anchor's
+        Box(modifier = Modifier.matchParentSize().atPoint { position }) {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+                tooltip = { TooltipFill { Text(text) } },
+                state = state,
+                focusable = false,
+                enableUserInput = false,
+            ) {
+                Spacer(modifier = Modifier.size(PointerHeight))
             }
         }
     }

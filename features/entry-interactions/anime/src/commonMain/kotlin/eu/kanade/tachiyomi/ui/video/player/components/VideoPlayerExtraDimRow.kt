@@ -7,6 +7,7 @@ import app.katari.presentation.kit.list.SliderRow
 import eu.kanade.tachiyomi.ui.video.player.brightness.ExtraDim
 import eu.kanade.tachiyomi.ui.video.player.brightness.VideoPlayerBrightness
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 
@@ -14,7 +15,7 @@ import java.text.NumberFormat
 @Composable
 internal fun VideoPlayerExtraDimRow(brightness: VideoPlayerBrightness) {
     val depth = (-brightness.level).coerceIn(0, ExtraDim.LEVELS)
-    val percentFormat = remember { NumberFormat.getPercentInstance() }
+    val percentFormat = remember { NumberFormat.getPercentInstance(formatLocale()) }
     RowGroup {
         row {
             SliderRow(

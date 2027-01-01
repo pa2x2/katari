@@ -16,11 +16,11 @@ import app.katari.enhancement.provider.sdwebui.upscaler.SdWebUiUpscalerStep
 import app.katari.enhancement.spi.contribution.EnhancementProviderContribution
 import app.katari.enhancement.spi.server.ImageEnhancementServerSetup
 import dev.icerock.moko.resources.desc.Raw
-import dev.icerock.moko.resources.desc.ResourceFormatted
 import dev.icerock.moko.resources.desc.StringDesc
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.FilledText
 import kotlin.math.roundToInt
 
 /** Each upscaler the server lists is a step and a preset of its own, listed after the user's own models. */
@@ -35,8 +35,8 @@ internal object SdWebUiCatalog {
     /** What the user accepts before pages go to the server at [host]. */
     fun disclosure(host: String) = EnhancementDisclosure(
         provider = provider.id,
-        title = StringDesc.ResourceFormatted(MR.strings.image_enhancement_server_consent_title, NAME),
-        message = StringDesc.ResourceFormatted(MR.strings.image_enhancement_server_consent, host),
+        title = FilledText(MR.strings.image_enhancement_server_consent_title, NAME),
+        message = FilledText(MR.strings.image_enhancement_server_consent, host),
     )
 
     fun contribution(

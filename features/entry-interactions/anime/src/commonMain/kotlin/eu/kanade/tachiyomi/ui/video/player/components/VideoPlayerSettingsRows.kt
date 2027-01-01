@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
 import eu.kanade.tachiyomi.ui.video.player.tracks.label
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -171,7 +172,7 @@ internal fun AudioTimingRow(state: AudioTimingState, onAdjust: () -> Unit) {
     val delay = timingLabel(state.delayMs)
     TimingSettingsRow(
         timing = VideoPlayerTiming.Audio,
-        value = state.output?.name?.let { "$delay · $it" } ?: delay,
+        value = state.output?.name?.let { joinToLine(delay, it) } ?: delay,
         onAdjust = onAdjust,
     )
 }

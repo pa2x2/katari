@@ -8,6 +8,7 @@ import app.katari.presentation.kit.control.StepperKind
 import app.katari.profiles.core.ProfileStore
 import eu.kanade.presentation.more.settings.widget.ListTypedEntry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.core.common.preference.Preference as PreferenceData
 
@@ -189,7 +190,7 @@ sealed class Preference {
                 { v, e ->
                     val combined = remember(v, e) {
                         v.mapNotNull { e[it] }
-                            .joinToString()
+                            .joinToNames()
                             .takeUnless { it.isBlank() }
                     }
                         ?: stringResource(MR.strings.none)

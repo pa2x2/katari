@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.ChevronRight
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LegendSwatch
 import app.katari.presentation.kit.content.Text
@@ -143,7 +143,7 @@ private fun LibraryTypeLine(
         }
         Text(text = count.toString(), role = TextRole.Label)
         Icon(
-            imageVector = MaterialSymbols.Rounded.ChevronRight,
+            imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
             contentDescription = null,
             modifier = Modifier.size(KatariTheme.sizes.iconSmall),
             tone = ContentTone.Secondary,

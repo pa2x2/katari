@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -65,7 +66,7 @@ internal fun MissingSourceSheet(
                         {
                             SettingsRow(
                                 title = stringResource(MR.strings.action_trust_extension),
-                                subtitle = "${it.extension.name} · ${it.extension.versionName}",
+                                subtitle = joinToLine(it.extension.name, it.extension.versionName),
                                 icon = MaterialSymbols.Rounded.VerifiedUser,
                                 onClick = onTrust,
                             )

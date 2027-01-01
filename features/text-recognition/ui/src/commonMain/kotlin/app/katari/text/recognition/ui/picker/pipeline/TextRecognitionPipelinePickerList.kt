@@ -17,6 +17,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -108,7 +109,7 @@ private fun TextRecognitionPipelineRow(
         option = option,
         title = option.title(),
         description = option.preset?.let { stringResource(it.description) }
-            ?: option.components.map { stringResource(it.description) }.joinToString(" · "),
+            ?: option.components.map { stringResource(it.description) }.joinToLine(),
         selected = selected,
         onSelect = { onSelect(option.selection) },
         onDownload = onDownload,
@@ -119,4 +120,4 @@ private fun TextRecognitionPipelineRow(
 /** The preset's name, or the components of a custom pipeline. */
 @Composable
 private fun TextRecognitionPipelineOption.title(): String = preset?.let { stringResource(it.displayName) }
-    ?: components.joinToString(" + ") { it.displayName }
+    ?: components.map { it.displayName }.joinToLine(" + ")

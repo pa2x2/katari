@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.presentation.kit.list.ChapterLock
 import app.katari.ui.di.LocalAppUiGraph
@@ -21,6 +20,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.headline
 import tachiyomi.domain.entry.model.numberLabel
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The title a chapter shows under the entry's display mode: its name, or its number when it has one. */
@@ -53,7 +53,7 @@ fun entryChapterDate(chapter: EntryChapter): String = chapter.dateText ?: relati
 @Composable
 fun entryChapterLock(chapter: EntryChapter, now: Long): ChapterLock? {
     val preferences = LocalAppUiGraph.current.uiPreferences
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val relative = remember { preferences.relativeTime.get() }
     val dateFormat = remember(locale) { UiPreferences.dateFormat(preferences.dateFormat.get(), locale) }
     return chapterLock(

@@ -32,6 +32,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -80,7 +81,7 @@ internal fun DownloadQueueRow(
             )
         },
         below = {
-            QueueRowStatus(listOfNotNull(item.subtitle, status).joinToString(" · "), failed = failed)
+            QueueRowStatus(listOfNotNull(item.subtitle, status).joinToLine(), failed = failed)
             when (presentation.phase) {
                 EntryDownloadPhase.TRANSFERRING -> WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),

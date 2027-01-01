@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.milliseconds
@@ -61,7 +62,7 @@ fun HistoryWithRelations.historySubtitle(timeFormatter: DateTimeFormatter): Stri
             } else {
                 null
             }
-            listOfNotNull(name, time, duration).joinToString(" • ")
+            listOfNotNull(name, time, duration).joinToLine(" • ")
         }
         is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
             chapterNumberLabel
@@ -69,14 +70,14 @@ fun HistoryWithRelations.historySubtitle(timeFormatter: DateTimeFormatter): Stri
                 ?.let { stringResource(presentation.label, it, time.orEmpty()) }
                 ?: time.orEmpty()
         }
-        EntryHistorySubtitlePresentation.NameAndTimestamp -> listOfNotNull(name, time).joinToString(" • ")
+        EntryHistorySubtitlePresentation.NameAndTimestamp -> listOfNotNull(name, time).joinToLine(" • ")
     }
     return listOfNotNull(
         chapterGroupTitle?.takeUnless {
             isSingleTitle
         }?.let { chapterGroupTitle(it) },
         subtitle,
-    ).joinToString(" · ")
+    ).joinToLine()
 }
 
 @Composable

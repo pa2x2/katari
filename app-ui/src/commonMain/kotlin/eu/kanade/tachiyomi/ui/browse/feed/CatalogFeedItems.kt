@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import app.katari.entry.ui.cover.EntryCover as CoverType
 
@@ -77,7 +78,7 @@ internal fun CatalogFeedListItem(
         EntryListItem(
             title = item.title,
             subtitle = listOfNotNull(feedItem.releaseName(), feedItem.publishedAgo(abbreviated = false))
-                .joinToString(" · ")
+                .joinToLine()
                 .ifEmpty { null },
             coverData = item.cover,
             coverAlpha = feedItem.coverAlpha(),

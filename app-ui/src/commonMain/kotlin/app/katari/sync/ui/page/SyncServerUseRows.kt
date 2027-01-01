@@ -22,6 +22,7 @@ import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestin
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationState
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -120,7 +121,7 @@ internal fun notSyncingPreferences(
                     else -> if (headline is SyncHeadline.NotSyncing && headline.backsUp) {
                         account
                     } else {
-                        "$account · ${link.server.host}"
+                        joinToLine(account, link.server.host)
                     }
                 },
                 icon = headline?.icon(),

@@ -3,7 +3,7 @@ package app.katari.desktop.appearance
 import com.ibm.icu.text.PluralRules
 import com.ibm.icu.util.ULocale
 import eu.kanade.domain.ui.bestDateTimePattern
-import java.util.Locale
+import tachiyomi.i18n.locale.formatLocale
 
 /**
  * ICU's date patterns and plural rules for the app's language, which Android loads into every app's process before the
@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object LocaleFormatData {
     fun load() {
-        val locale = Locale.getDefault()
+        val locale = formatLocale()
         val _ = bestDateTimePattern(locale, "yMMMd")
         PluralRules.forLocale(ULocale.forLocale(locale))
     }

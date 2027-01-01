@@ -45,6 +45,7 @@ import app.katari.presentation.kit.window.LocalWindowFullScreen
 import app.katari.presentation.kit.window.ReportScreenTitle
 import dev.zacsweers.metro.Inject
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -173,7 +174,7 @@ internal class DesktopBookReader(
             )
             ReportScreenTitle(
                 controller.readerState?.let { state ->
-                    if (state.singleTitle) state.entryTitle else "${state.entryTitle} · ${state.window.current.name}"
+                    if (state.singleTitle) state.entryTitle else joinToLine(state.entryTitle, state.window.current.name)
                 },
             )
             val state = controller.readerState

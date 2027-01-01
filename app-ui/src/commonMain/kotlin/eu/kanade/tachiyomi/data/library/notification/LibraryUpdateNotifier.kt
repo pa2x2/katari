@@ -39,8 +39,10 @@ import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.MetadataUpdateRunner
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 import java.math.RoundingMode
 import java.text.NumberFormat
 import kotlin.time.Duration.Companion.milliseconds
@@ -71,7 +73,7 @@ class LibraryUpdateNotifier(
     private val queue: Lazy<LibraryUpdateQueue>,
     private val metadataUpdateRunner: Lazy<MetadataUpdateRunner>,
 ) : LibraryUpdateNotifications {
-    private val percentFormatter = NumberFormat.getPercentInstance().apply {
+    private val percentFormatter = NumberFormat.getPercentInstance(formatLocale()).apply {
         roundingMode = RoundingMode.DOWN
         maximumFractionDigits = 0
     }
@@ -302,7 +304,7 @@ class LibraryUpdateNotifier(
         val description = listOfNotNull(
             update.typeLabel?.let { context.stringResource(it) },
             context.render(update.description),
-        ).joinToString(" · ")
+        ).joinToLine()
         val childIds = update.children.map(EntryChapter::id)
         return AppNotification(
             kind = kind,

@@ -11,6 +11,7 @@ import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -66,7 +67,7 @@ fun AskedUninstallsNotice(modifier: Modifier = Modifier) {
     val store = asked.map { it.storeName }.distinct().singleOrNull()
     NoticeCard(
         text = if (store == null) {
-            stringResource(MR.strings.asked_uninstalls_notice, asked.joinToString { it.extension.name })
+            stringResource(MR.strings.asked_uninstalls_notice, asked.map { it.extension.name }.joinToNames())
         } else {
             pluralStringResource(MR.plurals.asked_uninstalls_notice_store, asked.size, store, asked.size)
         },

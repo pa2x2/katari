@@ -61,7 +61,10 @@ internal fun RecapMonthTitlesPage(page: StatisticsRecapPage.MonthTitles) {
                 page.months.chunked(MONTH_COLUMNS).forEach { months ->
                     Row(horizontalArrangement = Arrangement.spacedBy(StoryMetrics.monthColumnGap)) {
                         months.forEach { (month, title) ->
-                            Column(Modifier.weight(1f)) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(StoryMetrics.monthLabelGap),
+                                modifier = Modifier.weight(1f),
+                            ) {
                                 RecapText(
                                     formats.shortMonth(month),
                                     role = TextRole.Badge,

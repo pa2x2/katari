@@ -6,6 +6,7 @@ import eu.kanade.presentation.entry.components.outOfTen
 import eu.kanade.presentation.util.compactCount
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -16,7 +17,7 @@ internal fun entryNumbers(entry: Entry): List<Figure> {
         val votes = rating.votes?.let { pluralStringResource(MR.plurals.vote_count, it, compactCount(it.toLong())) }
         Figure(
             value = rating.outOfTen(),
-            label = listOfNotNull(stringResource(MR.strings.rating), votes).joinToString(" · "),
+            label = listOfNotNull(stringResource(MR.strings.rating), votes).joinToLine(),
         )
     }
     val counts = listOf(

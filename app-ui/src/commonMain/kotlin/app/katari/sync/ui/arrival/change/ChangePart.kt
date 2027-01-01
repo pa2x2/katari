@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -28,7 +29,7 @@ internal fun listChange(
         pluralStringResource(
             MR.plurals.name_and_more,
             items.size - SHOWN_ITEMS,
-            items.take(SHOWN_ITEMS).joinToString(", "),
+            items.take(SHOWN_ITEMS).joinToNames(),
             items.size - SHOWN_ITEMS,
         )
     } else {
@@ -90,7 +91,7 @@ internal class FilterChange(val label: String, val before: TriState, val after: 
 @Composable
 internal fun itemsText(items: List<String>): String = when (items.size) {
     1 -> items.single()
-    else -> stringResource(MR.strings.sync_arrived_list_last, items.dropLast(1).joinToString(", "), items.last())
+    else -> stringResource(MR.strings.sync_arrived_list_last, items.dropLast(1).joinToNames(), items.last())
 }
 
 /** How many items of a list the short text names before "and N more". */

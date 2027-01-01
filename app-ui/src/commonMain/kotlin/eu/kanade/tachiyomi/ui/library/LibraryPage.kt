@@ -6,6 +6,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryGroupingDimension
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.i18n.text.joinToLine
 
 @Immutable
 data class LibraryPage(
@@ -45,7 +46,7 @@ fun LibraryPage.displayTitle(defaultCategoryTitle: String): String {
     val primaryTitle = primaryTab.displayTitle(defaultCategoryTitle)
     val secondaryTitle = secondaryTab?.displayTitle(defaultCategoryTitle)
     val tertiaryTitle = tertiaryTab?.displayTitle(defaultCategoryTitle)
-    return listOfNotNull(primaryTitle, secondaryTitle, tertiaryTitle).joinToString(" / ")
+    return listOfNotNull(primaryTitle, secondaryTitle, tertiaryTitle).joinToLine(" / ")
 }
 
 fun LibraryPageTab.displayTitle(defaultCategoryTitle: String): String {

@@ -9,6 +9,8 @@ import app.katari.video.engine.spi.stats.SoundStats
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoShownSize
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -88,7 +90,7 @@ private fun statsLine(
     history: List<Float>? = null,
 ): VideoPlayerStatsLine? {
     if (parts.isEmpty()) return null
-    return VideoPlayerStatsLine(stringResource(name), parts.joinToString(" · "), history)
+    return VideoPlayerStatsLine(stringResource(name), parts.joinToLine(), history)
 }
 
 @Composable
@@ -156,7 +158,7 @@ private fun bitrateLabel(bitsPerSecond: Long): String {
 @Composable
 private fun number(value: Double, digits: Int, fixed: Boolean = false): String {
     val format = remember(digits, fixed) {
-        NumberFormat.getNumberInstance().apply {
+        NumberFormat.getNumberInstance(formatLocale()).apply {
             maximumFractionDigits = digits
             if (fixed) minimumFractionDigits = digits
         }

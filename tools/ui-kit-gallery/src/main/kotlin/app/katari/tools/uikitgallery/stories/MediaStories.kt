@@ -49,6 +49,7 @@ import app.katari.presentation.kit.content.ScanFrameNote
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.VideoFrameSample
 import app.katari.presentation.kit.control.DropTargetPanel
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
 import app.katari.presentation.kit.control.MediaTimeline
@@ -425,13 +426,15 @@ private fun SampleViewerPanels(backdrop: ViewerPanelBackdrop) {
 
 @Composable
 private fun SamplePlayerControls() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        PlaybackTime("11:04")
-        MediaTimeline(
-            0.45f, 0.6f, false, {}, {}, {}, Modifier.weight(1f),
-            segmentBoundaries = listOf(0.2f, 0.7f), markedSpans = listOf(MediaMarkedSpan(0.05f, 0.12f)),
-        )
-        PlaybackTime("24:10")
+    MediaDirection {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PlaybackTime("11:04")
+            MediaTimeline(
+                0.45f, 0.6f, false, {}, {}, {}, Modifier.weight(1f),
+                segmentBoundaries = listOf(0.2f, 0.7f), markedSpans = listOf(MediaMarkedSpan(0.05f, 0.12f)),
+            )
+            PlaybackTime("24:10")
+        }
     }
     MediaToolbar(Modifier.fillMaxWidth()) {
         MediaToolbarButton(MaterialSymbols.Rounded.Speed, "1.25×", {}, "Speed")

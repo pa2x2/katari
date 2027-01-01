@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.alignedInLayout
 import app.katari.presentation.kit.shortcut.typingFocus
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -32,7 +33,7 @@ fun PlainTextField(
     BasicTextField(
         state = state,
         modifier = modifier.typingFocus(),
-        textStyle = role.style(MaterialTheme.typography).copy(color = colors.onSurface),
+        textStyle = role.style(MaterialTheme.typography).copy(color = colors.onSurface).alignedInLayout(),
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = maxLines),
         cursorBrush = SolidColor(colors.primary),
         decorator = { innerTextField ->

@@ -25,6 +25,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
@@ -350,7 +351,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
         settings: MangaReaderSettings,
         settingBinder: ViewerSettingBinder,
     ): Preference.PreferenceGroup {
-        val numberFormat = remember { NumberFormat.getPercentInstance() }
+        val numberFormat = remember { NumberFormat.getPercentInstance(formatLocale()) }
 
         val navModePref = settings.profilePreference(settingBinder, settings.webtoon.navigationMode)
         val dualPageSplitPref = settings.profilePreference(settingBinder, settings.webtoon.dualPageSplit)

@@ -34,6 +34,7 @@ import tachiyomi.i18n.action_retry_all
 import tachiyomi.i18n.action_show_manga
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * Background chapter work's notifications, which open their kind's queue: the progress, with Pause and Cancel all for
@@ -151,7 +152,7 @@ class PostedChapterWorkNotifications(
         body = when {
             waiting != null -> context.stringResource(presentation.waitingLabel(waiting))
             chapter != null && !profileManager.hidesNotificationContent(chapter.profileId) ->
-                listOfNotNull(chapter.entryTitle, chapter.chapterName).joinToString(" · ")
+                listOfNotNull(chapter.entryTitle, chapter.chapterName).joinToLine()
             else -> null
         },
         // While the run waits it is still under way, so it shows progress of an unknown amount rather than none.

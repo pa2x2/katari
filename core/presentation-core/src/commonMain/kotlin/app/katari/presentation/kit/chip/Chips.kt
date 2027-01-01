@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.inDirectionOf
 import app.katari.presentation.kit.focus.controlPlace
 import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.focus.rememberControlInteractions
@@ -357,6 +359,7 @@ private fun ChipLabel(label: String, struckThrough: Boolean = false, tone: Conte
             text = label,
             color = tone.color(fallback = LocalContentColor.current),
             textDecoration = TextDecoration.LineThrough,
+            style = LocalTextStyle.current.inDirectionOf(label),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

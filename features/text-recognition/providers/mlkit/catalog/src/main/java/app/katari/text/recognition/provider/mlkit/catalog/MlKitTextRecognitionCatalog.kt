@@ -11,9 +11,9 @@ import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 import dev.icerock.moko.resources.desc.Raw
-import dev.icerock.moko.resources.desc.ResourceFormatted
 import dev.icerock.moko.resources.desc.StringDesc
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.FilledText
 
 /**
  * ML Kit's catalog entries. Builds without Google Play services list the provider as not included, so they keep
@@ -48,8 +48,8 @@ object MlKitTextRecognitionCatalog {
         TextRecognitionPreset(
             id = TextRecognitionPresetId("mlkit.comics"),
             provider = recognizer.provider,
-            displayName = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_comics, ML_KIT),
-            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, ML_KIT),
+            displayName = FilledText(MR.strings.text_recognition_preset_comics, ML_KIT),
+            description = FilledText(MR.strings.text_recognition_preset_description, ML_KIT),
             languages = recognizer.languages,
             pipeline = TextRecognitionPipeline(comicTextDetector, recognizer.id),
         ),

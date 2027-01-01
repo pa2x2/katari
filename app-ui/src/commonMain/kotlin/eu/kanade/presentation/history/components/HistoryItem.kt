@@ -26,6 +26,7 @@ import eu.kanade.presentation.entry.InlineEntryTypeIndicator
 import eu.kanade.presentation.entry.historySubtitle
 import eu.kanade.presentation.history.HistoryUiItem
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.setApart
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -99,7 +100,9 @@ fun HistoryListItem(
                 item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
             },
             trailing = {
-                readOn?.let { device -> Text(text = "• $device", role = TextRole.Supporting, maxLines = 1) }
+                readOn?.let { device ->
+                    Text(text = "• " + device.setApart(), role = TextRole.Supporting, maxLines = 1)
+                }
             },
         )
     }

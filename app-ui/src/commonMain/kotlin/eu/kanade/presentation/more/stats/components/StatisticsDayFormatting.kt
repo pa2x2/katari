@@ -1,19 +1,25 @@
 package eu.kanade.presentation.more.stats.components
 
-import app.katari.core.platform.PlatformContext
+import eu.kanade.domain.ui.bestDateTimePattern
+import tachiyomi.i18n.locale.formatLocale
 import java.time.LocalDate
-
-/*
- * Days with abbreviated month names. Android's DateUtils leaves out what a range's ends share ("Sep 15 – 21"), which
- * java.time can't, so each platform formats them through its ICU.
- */
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** A day such as "Sep 28", with its year only when [withYear]. */
-internal expect fun PlatformContext.formatStatisticsDay(date: LocalDate, withYear: Boolean): String
+internal fun formatStatisticsDay(date: LocalDate, withYear: Boolean): String {
+    val locale = formatLocale()
+    return DateTimeFormatter.ofPattern(bestDateTimePattern(locale, daySkeleton(withYear)), locale).format(date)
+}
 
 /** The days from [start] to [endInclusive], such as "Sep 15 – 21", with the year only when [withYear]. */
-internal expect fun PlatformContext.formatStatisticsDays(
-    start: LocalDate,
-    endInclusive: LocalDate,
-    withYear: Boolean,
-): String
+internal fun formatStatisticsDays(start: LocalDate, endInclusive: LocalDate, withYear: Boolean): String =
+    formatDateInterval(daySkeleton(withYear), formatLocale(), start.startMillis(), endInclusive.startMillis())
+
+/** Both dates by the fields in [skeleton], with what they share written once, which java.time can't do and ICU can. */
+internal expect fun formatDateInterval(skeleton: String, locale: Locale, startMillis: Long, endMillis: Long): String
+
+private fun daySkeleton(withYear: Boolean): String = if (withYear) "yMMMd" else "MMMd"
+
+private fun LocalDate.startMillis(): Long = atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()

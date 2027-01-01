@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchOpened
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchState
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchTimes
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
@@ -208,19 +209,19 @@ private fun TypedEpisode(
 
 /** What the playing episode is called where it comes from: its season group, when it has one, and its own name. */
 private val MediaMatchEpisode.playingName: String
-    get() = listOfNotNull(scope.seasonName, name).joinToString(" · ")
+    get() = listOfNotNull(scope.seasonName, name).joinToLine()
 
 @Composable
 private fun seriesDetails(year: Int?, season: IntroTimesMatchSeason?): String? =
     listOfNotNull(
         year?.toString(),
         season?.episodes?.size?.let { pluralStringResource(MR.plurals.anime_num_episodes, it, it) },
-    ).joinToString(" · ").ifEmpty { null }
+    ).joinToLine().ifEmpty { null }
 
 @Composable
 private fun episodeDetails(episode: IntroTimesMatchEpisode): String? {
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
-    return listOfNotNull(episode.name, episode.aired?.format(dateFormat)).joinToString(" · ").ifEmpty { null }
+    return listOfNotNull(episode.name, episode.aired?.format(dateFormat)).joinToLine().ifEmpty { null }
 }
 
 @Composable

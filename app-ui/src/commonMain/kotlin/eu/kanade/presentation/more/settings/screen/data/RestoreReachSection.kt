@@ -6,6 +6,7 @@ import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -55,7 +56,7 @@ internal fun RollBackConfirmDialog(
         text = listOfNotNull(
             stringResource(MR.strings.sync_rollback_confirm_text, rememberBackupTimeText(createdAt)),
             keptHere.takeIf { it.isNotEmpty() }
-                ?.let { stringResource(MR.strings.sync_rollback_confirm_kept, it.joinToString()) },
+                ?.let { stringResource(MR.strings.sync_rollback_confirm_kept, it.joinToNames()) },
         ).joinToString("\n\n"),
         confirmLabel = stringResource(MR.strings.sync_action_roll_back),
         onConfirm = onConfirm,

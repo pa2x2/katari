@@ -22,6 +22,7 @@ import app.katari.sync.ui.arrival.change.ChangeLookups
 import app.katari.sync.ui.arrival.change.line
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What a row of arrived changes is called: its setting's or menu's name, else its Settings area, else its key. */
@@ -49,7 +50,7 @@ internal fun ArrivedRowContent(
     val origin = listOfNotNull(
         area.takeIf { it != title },
         stringResource(MR.strings.sync_arrived_from, newest.fromName()),
-    ).joinToString(" · ")
+    ).joinToLine()
     // Only a row whose line names some items of a list ("and 4 more") opens
     val opens = parts.any { it.full != it.text }
     var expanded by rememberSaveable(newest.id) { mutableStateOf(false) }

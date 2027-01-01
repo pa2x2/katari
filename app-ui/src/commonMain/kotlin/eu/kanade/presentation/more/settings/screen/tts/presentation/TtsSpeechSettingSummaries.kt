@@ -6,6 +6,7 @@ import app.katari.tts.api.provider.TtsVoiceProcessing
 import app.katari.tts.api.voice.TtsDefaultVoiceSelection
 import app.katari.tts.ui.settings.TtsSettingsState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -31,7 +32,7 @@ internal fun defaultVoiceSummary(state: TtsSettingsState): String {
             voice.processing.label(),
         )
         is TtsDefaultVoiceSelection.Explicit ->
-            listOf(voice.name, voice.language.displayName(), voice.processing.label()).joinToString(" · ")
+            listOf(voice.name, voice.language.displayName(), voice.processing.label()).joinToLine()
     }
 }
 

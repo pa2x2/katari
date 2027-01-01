@@ -23,6 +23,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.common.homeScreenTabOrder
 import app.katari.core.common.navigation.HomeNavigationMoveResult
@@ -98,6 +100,7 @@ internal fun HomeNavigationEditorContent(
         }
     }
 
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun resolveDropTarget(position: Offset): HomeNavigationDropTarget? {
         if (overflowBounds.contains(position) || overflowSlotBounds.contains(position)) {
             val index = draft.configuration.overflowTabs.indexOfFirst { tab ->
@@ -112,7 +115,7 @@ internal fun HomeNavigationEditorContent(
         if (primaryBounds.contains(position)) {
             val index = draft.configuration.primaryTabs.indexOfFirst { tab ->
                 val bounds = itemBounds[tab] ?: return@indexOfFirst false
-                position.x < bounds.center.x
+                (position.x < bounds.center.x) != isRightToLeft
             }.let { if (it == -1) draft.configuration.primaryTabs.size else it }
             return HomeNavigationDropTarget(HomeNavigationSection.Primary, index)
         }

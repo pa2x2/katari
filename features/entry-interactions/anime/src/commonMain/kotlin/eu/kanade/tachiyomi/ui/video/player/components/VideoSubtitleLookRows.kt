@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import tachiyomi.domain.entry.model.SubtitlePosition
 import tachiyomi.domain.entry.model.SubtitleTextEdge
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 
@@ -30,7 +31,7 @@ import java.text.NumberFormat
  */
 @Composable
 internal fun VideoSubtitleLookRows(appearance: VideoSubtitleAppearance, onChange: (VideoSubtitleAppearance) -> Unit) {
-    val percentFormat = remember { NumberFormat.getPercentInstance() }
+    val percentFormat = remember { NumberFormat.getPercentInstance(formatLocale()) }
     val textSizePercent = subtitleTextSizePercent(appearance.textSize)
     val backgroundOpacityPercent = subtitleBackgroundOpacityPercent(appearance.backgroundOpacity)
 

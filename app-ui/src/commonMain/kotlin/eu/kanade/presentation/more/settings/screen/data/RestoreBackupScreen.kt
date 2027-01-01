@@ -88,6 +88,7 @@ import tachiyomi.domain.backup.model.RestoreOptions
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -381,7 +382,7 @@ class RestoreBackupScreen(
         val count = it.titleCount.toInt()
         // Sources only entries outside the library come from have nothing to count
         if (count == 0) return@map it.name
-        "${it.name} · ${pluralStringResource(MR.plurals.missing_extensions_titles, count, count)}"
+        joinToLine(it.name, pluralStringResource(MR.plurals.missing_extensions_titles, count, count))
     }.joinToString(separator = "\n")
 
     @Composable

@@ -18,6 +18,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.data.library.label
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -41,7 +42,7 @@ internal fun ReportProgressCard(update: LibraryUpdateState, onStop: () -> Unit) 
                         remember(progress, context) { progress.label(context) }
                     },
                     subtitle = progress.checking.takeIf { it.isNotEmpty() }?.let {
-                        stringResource(MR.strings.library_update_report_checking_now, it.joinToString(" · "))
+                        stringResource(MR.strings.library_update_report_checking_now, it.joinToLine())
                     },
                     subtitleMaxLines = 1,
                     icon = MaterialSymbols.Rounded.Update,

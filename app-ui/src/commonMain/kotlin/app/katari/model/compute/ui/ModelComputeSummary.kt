@@ -5,6 +5,7 @@ import app.katari.model.engine.compute.ModelComputeDevice
 import app.katari.model.engine.compute.ModelComputeStatus
 import app.katari.model.engine.compute.ModelComputeStatus.CpuReason
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The choice made and, where it doesn't say so itself, where models run: "Automatic · GPU: Mali-G78". */
@@ -23,7 +24,7 @@ fun modelComputeSummary(status: ModelComputeStatus): String {
     }
     val chosenPlace = status.choice == ModelComputeDevice.Cpu ||
         (status.choice == ModelComputeDevice.Gpu && status is ModelComputeStatus.OnGpu)
-    return if (chosenPlace) where else listOf(modelComputeChoiceName(status.choice), where).joinToString(" · ")
+    return if (chosenPlace) where else listOf(modelComputeChoiceName(status.choice), where).joinToLine()
 }
 
 @Composable
