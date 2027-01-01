@@ -62,11 +62,11 @@ override fun webPageSpec(name: String) = when (name) {
 ---
 
 <GuidePage manual="developers" slug="web-pages">
-  <Task id="open" title="Open the site and use it">
+  <Task id="open" title="Open the page and use it">
     <p>
-      First look for a plain request that works, since a page takes far longer. If there is none, such as when the site's scripts sign its
-      requests, add <code>WebPageSource</code>. This source types into the site's search field and reads the answer the site's own script
-      gets:
+      If the service answers <a href="/developers/requests/">plain requests</a>, use those, since a page takes far longer. For one that only
+      works with its scripts running, add <code>WebPageSource</code>. This source types into the site's search field and reads the answer the
+      site's own script gets:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={source} />
     <ol>
@@ -155,7 +155,7 @@ override fun webPageSpec(name: String) = when (name) {
 
   <Task id="act" title="Tap, type and scroll">
     <p>
-      To the site, these look like a person's taps, swipes and typing. A selector is a CSS selector, and the first element that matches
+      These do what a tap, a swipe or a key does in the page. A selector is a CSS selector, and the first element that matches
       counts. Wait afterwards for what the action <a href="#waiting">brings up</a>.
     </p>
     <Members>

@@ -34,7 +34,7 @@
   "extension stores and downloaded models": "repositórios de extensões e modelos baixados",
   "settings for what happens to downloads automatically, such as translation": "configurações do que é feito automaticamente com os downloads, como a tradução",
   "network settings, and your choice of what Katari may <a>send in reports</a>": "configurações de rede e a escolha do que o Katari pode <a>enviar em relatórios</a>",
-  "Some extensions read certain settings, such as the site address, only once. After you change a setting like that or switch profiles, restart Katari.": "Algumas extensões leem certas configurações, como o endereço do site, uma única vez. Depois de mudar uma configuração desse tipo ou trocar de perfil, reinicie o Katari.",
+  "Some extensions read certain settings, such as the server address, only once. After you change a setting like that or switch profiles, restart Katari.": "Algumas extensões leem certas configurações, como o endereço do servidor, uma única vez. Depois de mudar uma configuração desse tipo ou trocar de perfil, reinicie o Katari.",
   "Another profile's library": "A biblioteca de outro perfil",
   "Katari doesn't have its own PIN or password. On a phone, you unlock a profile with your screen lock, so set one up first. On a computer, you use your password.": "O Katari não tem PIN nem senha próprios. No celular, você desbloqueia o perfil do mesmo jeito que desbloqueia a tela, por isso configure antes um bloqueio de tela. No computador, use a sua senha.",
   "Switch to the profile you want to lock and open <span>Settings › Security and privacy</span>.": "Mude para o perfil que quer bloquear e abra <span>Configurações › Segurança e privacidade</span>.",

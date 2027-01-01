@@ -34,7 +34,7 @@
   "The following stays on each device:": "Остаются только на самом устройстве:",
   "downloads": "загрузки",
   "your own files in the Local source, unless you <a>sync them</a>": "ваши файлы в локальном источнике, если не <a>включить их синхронизацию</a>",
-  "sign-ins to sites, API keys and the app lock": "логины от сайтов, ключи API и блокировка приложения",
+  "sign-ins to sources, API keys and the app lock": "вход в источники, ключи API и блокировка приложения",
   "screen, storage and network settings": "настройки экрана, хранилища и сети",
   "If there's something you don't want to sync on one of your devices, see <a>Choosing what syncs</a>.": "Если на каком-то из устройств нужно синхронизировать не всё, загляните на страницу <a>«Что синхронизировать»</a>.",
   "Open <span>Settings › Sync</span> and select <strong>Sign in with server address</strong>.": "Откройте <span>Настройки › Синхронизация</span> и нажмите <strong>Войти, используя адрес сервера</strong>.",

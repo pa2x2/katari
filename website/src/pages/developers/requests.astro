@@ -6,22 +6,43 @@ import Path from "../../guide/Path.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
+import { leavesSite } from "../../site/links.ts";
 
 const get = `
-private suspend fun fetch(url: String): Document =
+private val json: Json by injectLazy()
+
+private suspend inline fun <reified T> fetch(url: String): T {
+    val response = client.newCall(GET(url, headers)).awaitSuccess()
+    return json.decodeFromString(response.body.string())
+}
+`;
+
+const webPage = `
+private suspend fun fetchPage(url: String): Document =
     client.newCall(GET(url, headers)).awaitSuccess().asJsoup()
+
+private suspend fun popularTitles(page: Int): List<SEntry> =
+    fetchPage("$baseUrl/popular?page=$page").select(".comic").map { item ->
+        SEntry.create().apply {
+            setUrlWithoutDomain(item.selectFirst("a")!!.absUrl("href"))
+            title = item.selectFirst(".title")!!.text()
+            thumbnailUrl = item.selectFirst("img")?.absUrl("src")
+            type = EntryType.MANGA
+        }
+    }
 `;
 
 const imports = `
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.interceptor.rateLimit
-import eu.kanade.tachiyomi.source.entry.util.asJsoup
+import kotlinx.serialization.json.Json
+import uy.kohesive.injekt.injectLazy
 `;
 
-const referer = `
+const extraHeaders = `
 override fun headersBuilder() = super.headersBuilder()
-    .add("Referer", "$baseUrl/")
+    .add("Accept-Language", lang)
 `;
 
 const limit = `
@@ -30,21 +51,12 @@ override val client: OkHttpClient by lazy {
 }
 `;
 
-const json = `
-private val json: Json by injectLazy()
-
-private suspend fun search(url: String): SearchResponse {
-    val body = client.newCall(GET(url, headers)).awaitSuccess().body.string()
-    return json.decodeFromString(body)
-}
-`;
-
 const signIn = `
 override val client: OkHttpClient by lazy {
     network.client.newBuilder()
         .addInterceptor { chain ->
             val response = chain.proceed(chain.request())
-            if (response.request.url.encodedPath == "/login") {
+            if (response.code == 401) {
                 response.close()
                 throw SignInRequiredException("$baseUrl/login")
             }
@@ -57,20 +69,20 @@ override val client: OkHttpClient by lazy {
 const script = `
 private val scripts: JavaScriptEngine by injectLazy()
 
-private suspend fun imageKey(code: String): String = scripts.evaluate(code)
+private suspend fun run(script: String): String = scripts.evaluate(script)
 `;
 ---
 
 <GuidePage manual="developers" slug="requests">
   <Task id="network" title="Send requests">
-    <p>Most sources need one function that loads a page and parses it:</p>
+    <p>Most sources need one function that sends a request and decodes the JSON it gets:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={get} />
     <p>It uses these imports, with <code>rateLimit</code> for the client:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={imports} />
 
-    <Topic id="headers" title="Send a Referer or another header">
+    <Topic id="headers" title="Send headers with every request">
       <p>Override <code>headersBuilder()</code>, and pass <code>headers</code> to every request:</p>
-      <Snippet lang="kotlin" file="ExampleComics.kt" code={referer} />
+      <Snippet lang="kotlin" file="ExampleComics.kt" code={extraHeaders} />
       <p>Katari sends the same headers with covers and chapter stills.</p>
     </Topic>
 
@@ -90,12 +102,24 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
       </Members>
     </Topic>
 
-    <Topic id="json" title="Read JSON from an API">
-      <p>Decode it with the instance Katari provides. <code>SearchResponse</code> is your own <code>@Serializable</code> class:</p>
-      <Snippet lang="kotlin" file="ExampleComics.kt" code={json} />
+    <Topic id="json" title="Describe the JSON you get">
       <p>
-        It ignores keys your class doesn't have, so fields the site adds later don't break it. A missing nullable field reads as null.
+        <code>fetch</code> fills a class of your own, marked <code>@Serializable</code>, as in
+        <a href="/developers/source/#listings">List and search titles</a>. The <code>Json</code> Katari provides ignores keys your class doesn't
+        have, so fields the service adds later don't break it. A missing nullable field reads as null.
       </p>
+    </Topic>
+
+    <Topic id="web-page" title="If the service has web pages but no API">
+      <p>
+        Load the page as a <a href="https://jsoup.org/" {...leavesSite()}>Jsoup</a> document, and find elements in it with CSS selectors:
+      </p>
+      <Snippet lang="kotlin" file="ExampleComics.kt" code={webPage} />
+      <p>
+        <code>asJsoup</code> is in <code>eu.kanade.tachiyomi.source.entry.util</code>. To find a selector, open the page in a browser,
+        right-click what you want and choose Inspect. Then check it against the page's source, since a script may have added what you see.
+      </p>
+      <p>If the page shows nothing without its scripts, see <a href="/developers/web-pages/">Services that need a browser</a>.</p>
     </Topic>
 
     <Topic id="request-functions" title="All the request functions">
@@ -133,20 +157,18 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
       <li>Katari's user agent, on any request that has none.</li>
     </ul>
 
-    <Topic id="cloudflare" title="Sites behind Cloudflare">
+    <Topic id="cloudflare" title="If the service is behind Cloudflare">
       <p>
-        Katari passes the check in a hidden WebView and repeats the request. Don't add a workaround of your own.
-      </p>
-      <p>
-        If the check needs a person, the user sees <strong>Failed to bypass Cloudflare</strong> and solves it in <strong>WebView</strong>,
-        as <a href="/docs/troubleshooting/#verify">Troubleshooting</a> describes.
+        The client handles Cloudflare's check, so the source needs nothing for it. When the check needs a person, the request fails with
+        <strong>Cloudflare's check wasn't completed</strong>, and the user completes it in <strong>WebView</strong>, as
+        <a href="/docs/troubleshooting/#verify">Troubleshooting</a> describes.
       </p>
     </Topic>
 
     <Topic id="errors" title="When a request fails">
       <p>
         Let the exception through. Katari explains the <code>IOException</code>s OkHttp throws in its own words, and shows an
-        <code>HttpException</code> as <strong>HTTP 404, check website in WebView</strong>.
+        <code>HttpException</code> as <strong>HTTP 404, check the source in WebView</strong>.
       </p>
       <p>
         If it failed for want of a key or another setting of the source,
@@ -164,7 +186,7 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
 
   <Task id="sign-in" title="Ask the user to sign in">
     <p>
-      When the site wants an account, throw <code>SignInRequiredException(url)</code> with the address of its sign-in page. Any of the
+      When the service wants an account, throw <code>SignInRequiredException(url)</code> with the address of its sign-in page. Any of the
       source's calls may throw it, and so may an interceptor, which then covers every request:
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={signIn} />
@@ -174,9 +196,9 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
       again.
     </p>
 
-    <Topic id="web-storage-login" title="The site keeps its login in web storage">
+    <Topic id="web-storage-login" title="The login is kept in web storage">
       <p>
-        Some sites sign in without a cookie and keep a token in <code>localStorage</code>, which the client never sees. Add
+        Some services sign in without a cookie and keep a token in <code>localStorage</code>, which the client never sees. Add
         <a href="/developers/capabilities/#site-storage"><code>SiteStorageSource</code></a> to read it after the user signs in.
       </p>
     </Topic>
@@ -184,8 +206,8 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
 
   <Task id="services" title="Use Katari's own objects">
     <p>
-      <code>injectLazy()</code>, from <code>uy.kohesive.injekt</code>, gives you Katari's instance of a type. This one runs a site's
-      obfuscated script and returns its result:
+      <code>injectLazy()</code>, from <code>uy.kohesive.injekt</code>, gives you Katari's instance of a type. This one runs a
+      script and returns its result:
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={script} />
     <p>These are the types you can ask for:</p>
@@ -217,7 +239,7 @@ private suspend fun imageKey(code: String): String = scripts.evaluate(code)
         </Member>
       </Members>
       <p>
-        The script runs in QuickJS, without a page. If it needs one, see <a href="/developers/web-pages/">Sites that need scripts</a>.
+        The script runs in QuickJS, without a page. If it needs one, see <a href="/developers/web-pages/">Services that need a browser</a>.
       </p>
     </Topic>
 

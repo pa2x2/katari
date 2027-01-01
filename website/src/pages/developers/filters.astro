@@ -67,10 +67,11 @@ class SortFilter :
 }
 `;
 
-const siteGenres = `
-class SiteGenre(val slug: String, val name: String)
+const genreList = `
+@Serializable
+class GenreChoice(val slug: String, val name: String)
 
-class GenreFilter(private val load: suspend () -> List<SiteGenre>) :
+class GenreFilter(private val load: suspend () -> List<GenreChoice>) :
     EntryFilter.PagedGroup<Set<String>>(
         "Genres",
         initialState = emptySet(),
@@ -111,20 +112,18 @@ class GenreFilter(private val load: suspend () -> List<SiteGenre>) :
 }
 `;
 
-const siteGenresSource = `
+const genreListSource = `
 override fun getFilterList() =
-    EntryFilterList(StatusFilter(), GenreFilter(::siteGenres))
+    EntryFilterList(StatusFilter(), GenreFilter(::genreList))
 
-private var genres: List<SiteGenre>? = null
+private var genres: List<GenreChoice>? = null
 
-private suspend fun siteGenres(): List<SiteGenre> =
-    genres ?: fetch("$baseUrl/genres").select(".genres a")
-        .map { SiteGenre(slug = it.attr("data-slug"), name = it.text()) }
-        .also { genres = it }
+private suspend fun genreList(): List<GenreChoice> =
+    genres ?: fetch<List<GenreChoice>>("$baseUrl/api/genres").also { genres = it }
 `;
 
 const migration = `
-// The site used to separate names with commas, and now does with semicolons
+// The service used to separate names with commas, and now does with semicolons
 class AuthorsFilter :
     EntryFilter.Text("Authors"),
     EntryFilterMetadataProvider,
@@ -310,7 +309,7 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
     <Snippet file="ExampleComics.kt" lang="kotlin" code={filterList} />
     <p>
       Katari passes the list to <code>getSearchContent</code> with what the user picked. Turn each filter's <code>state</code> into the
-      site's parameters. This function does it, and the search calls it as <code>filters.applyTo(url)</code>:
+      service's parameters. This function does it, and the search calls it as <code>filters.applyTo(url)</code>:
     </p>
     <Snippet file="Filters.kt" lang="kotlin" code={read} />
 
@@ -329,7 +328,7 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
           <tr>
             <td><code>Sort(name, values)</code></td>
             <td>An order and its direction.</td>
-            <td data-label="State"><code>Sort.Selection(index, ascending)</code>, or null for the site's own order.</td>
+            <td data-label="State"><code>Sort.Selection(index, ascending)</code>, or null for the service's own order.</td>
           </tr>
           <tr>
             <td><code>CheckBox(name)</code></td>
@@ -385,18 +384,18 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
         narrow the search:
       </p>
       <Snippet file="Filters.kt" lang="kotlin" code={sort} />
-      <p>If the site can also reverse each order, use <code>Sort</code>, which lets the user pick the direction.</p>
+      <p>If the service can also reverse each order, use <code>Sort</code>, which lets the user pick the direction.</p>
     </Topic>
 
-    <Topic id="choices-from-site" title="Load a genre list from the site">
+    <Topic id="choices-from-site" title="Load a genre list from the service">
       <p>
         If the genres change too often to keep them in your code, make them a <code>PagedGroup</code>. Katari then asks for the list when the
         user opens it. Here one request returns every genre, and the filter's state is the set of picked ones.
         <a href="#paged-state">Keep what the user picks</a> explains the functions it overrides:
       </p>
-      <Snippet file="Filters.kt" lang="kotlin" code={siteGenres} />
+      <Snippet file="Filters.kt" lang="kotlin" code={genreList} />
       <p>The source gives the filter a function that loads the list and remembers it:</p>
-      <Snippet file="ExampleComics.kt" lang="kotlin" code={siteGenresSource} />
+      <Snippet file="ExampleComics.kt" lang="kotlin" code={genreListSource} />
       <p>
         To read the picked genres in <code>applyTo</code>, go through <code>filter.state</code>, which holds their slugs. If the request fails,
         the list offers <strong>Retry</strong>, while the other filters and saved presets work without it.
@@ -558,7 +557,7 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
 
   <Task id="site-options" title="Suggest values while someone types">
     <p>
-      <code>Autocomplete</code> is a text field that looks up suggestions on the site, such as author names. Its state is the plain text, so a
+      <code>Autocomplete</code> is a text field that looks up suggestions, such as author names. Its state is the plain text, so a
       preset works whether or not the suggestion is still there. Here <code>findAuthors</code> stands for a request that returns the authors
       whose names match:
     </p>
@@ -573,7 +572,7 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
         empty.
       </Member>
       <Member id="apply-suggestion" signature="fun applySuggestion(input: EntryFilterTextInput, suggestion: EntryFilterSuggestion): EntryFilterTextEdit" required>
-        Returns the field's whole new text and where the cursor goes, so you can keep the separators and quotes the site expects.
+        Returns the field's whole new text and where the cursor goes, so you can keep the separators and quotes the service expects.
       </Member>
     </Members>
     <p>Katari schedules the lookups and cancels those no longer needed.</p>
@@ -593,11 +592,11 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
 
   <Task id="paged-group" title="Lists of thousands of choices">
     <p>
-      A <code>PagedGroup</code> loads its choices page by page as the user scrolls or searches, such as a site's tags. Katari throws loaded
+      A <code>PagedGroup</code> loads its choices page by page as the user scrolls or searches, such as thousands of tags. Katari throws loaded
       items away, so what the user picked lives in the filter's state, an immutable type of your own.
     </p>
     <p>
-      First load the pages. <code>findTags</code> stands for a request that returns a page of <code>tags</code> and whether the site
+      First load the pages. <code>findTags</code> stands for a request that returns a page of <code>tags</code> and whether the service
       <code>hasMore</code>:
     </p>
     <Snippet file="Filters.kt" lang="kotlin" code={pagedLoad} />
@@ -668,7 +667,7 @@ override fun decodeState(value: String): Map<String, PickedTag>? =
 
     <Callout label="Keep requests cheap">
       <p>
-        Suggestions and pages are requested while the user types and scrolls. Use the site's own lookup if it has one, and the source's
+        Suggestions and pages are requested while the user types and scrolls. Use the service's own lookup if it has one, and the source's
         <a href="/developers/requests/#network">rate limit</a>.
       </p>
     </Callout>

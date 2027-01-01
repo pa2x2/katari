@@ -13,8 +13,8 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
   <Pon slot="beside-title" cut="bust" pose="error" />
   <Task id="verify" title="A source asks you to prove you're human">
     <p>
-      This means the site is protected by a check, such as Cloudflare's. In Katari, you see <strong>Failed to bypass Cloudflare</strong> or an
-      error such as HTTP 403.
+      This means the source's server is protected by a check, such as Cloudflare's. In Katari, you see
+      <strong>Cloudflare's check wasn't completed</strong> or an error such as HTTP 403.
     </p>
     <ol>
       <li>On the error, the title's page or the source's error screen, select <strong>WebView</strong> or <strong>Open in WebView</strong>.</li>
@@ -25,9 +25,9 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
     <Topic id="verify-again" title="The check keeps coming back">
       <p>Try these under <Path>Settings › Advanced</Path>, one at a time:</p>
       <ol>
-        <li>Select <strong>Clear cookies</strong>. This signs you out of every source where you signed in on its website.</li>
+        <li>Select <strong>Clear cookies</strong>. This signs you out of every source where you signed in through WebView.</li>
         <li>Select <strong>Clear WebView data</strong>.</li>
-        <li>Change <strong>Default user agent string</strong> and restart Katari. Some sites block the one Katari uses by default.</li>
+        <li>Change <strong>Default user agent string</strong> and restart Katari. Some servers block the one Katari uses by default.</li>
       </ol>
       <p>
         Also update the browser that WebView uses. On Android, that's the Android System WebView app. On Linux, the browser comes with
@@ -44,13 +44,13 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
       <tbody>
         <tr>
           <td><strong>HTTP 429</strong></td>
-          <td>The site is getting too many requests from you. Wait a while, and check fewer titles at once.</td>
+          <td>The source is getting too many requests from you. Wait a while, and check fewer titles at once.</td>
         </tr>
         <tr>
           <td>Another <strong>HTTP</strong> code, or nothing loads</td>
           <td>
-            Open the site in <strong>WebView</strong>. If it works there, update the extension under <Path>Browse › Extensions</Path>. If it
-            doesn't, the problem is with the site itself.
+            Open the source in <strong>WebView</strong>. If it works there, update the extension under <Path>Browse › Extensions</Path>. If it
+            doesn't, the problem is with the source's server.
           </td>
         </tr>
         <tr>
@@ -60,12 +60,12 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
         <tr>
           <td>A message from the source itself, with a <strong>Source settings</strong> button</td>
           <td>
-            Select <strong>Source settings</strong> and fill in what the source asks for, such as a key from the site. Then select
+            Select <strong>Source settings</strong> and fill in what the source asks for, such as an API key. Then select
             <strong>Save and retry</strong>.
           </td>
         </tr>
         <tr>
-          <td><strong>No Internet connection</strong> or <strong>Couldn't reach</strong> the site</td>
+          <td><strong>No Internet connection</strong> or <strong>Couldn't reach</strong> the server</td>
           <td>Check your connection, or try <strong>DNS over HTTPS (DoH)</strong> under <Path>Settings › Advanced</Path>.</td>
         </tr>
         <tr>
@@ -117,7 +117,7 @@ import { leavesSite, REPOSITORY } from "../../site/links.ts";
   <Task id="video" title="A video won't play">
     <ul>
       <li>
-        If the error has an <strong>Open in WebView</strong> button, select it and complete the site's check. Then go back and select
+        If the error has an <strong>Open in WebView</strong> button, select it and complete the check. Then go back and select
         <strong>Retry</strong>.
       </li>
       <li>If the video still won't play, try another server or quality. On Android, you can also try the other player.</li>

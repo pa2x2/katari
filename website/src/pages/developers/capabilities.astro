@@ -11,19 +11,18 @@ import Topic from "../../guide/Topic.astro";
 const settings = `
 override fun setupPreferenceScreen(screen: EntryPreferenceScreen) {
     screen.addPreference(
-        ListPreference(screen.context).apply {
-            key = "mirror"
-            title = "Mirror"
-            entries = arrayOf("shows.example", "mirror.shows.example")
-            entryValues = entries
-            setDefaultValue("shows.example")
-            summary = "%s"
+        EditTextPreference(screen.context).apply {
+            key = "address"
+            title = "Server address"
+            summary = "Change it if you run your own"
+            setDefaultValue("https://shows.example")
         },
     )
 }
 
 override val baseUrl: String
-    get() = "https://" + getSourcePreferences().getString("mirror", "shows.example")
+    get() = getSourcePreferences().getString("address", null)
+        ?: "https://shows.example"
 `;
 
 const apiKey = `
@@ -31,7 +30,7 @@ screen.addPreference(
     EditTextPreference(screen.context).apply {
         key = "api_key"
         title = "API key"
-        summary = "From your account page on the site"
+        summary = "From your account page"
         setOnBindEditTextListener { field ->
             field.inputType =
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -58,20 +57,20 @@ override fun getUriType(uri: String): EntryUriType {
     val url = uri.toHttpUrlOrNull() ?: return EntryUriType.Unknown
     if (url.host != "shows.example") return EntryUriType.Unknown
     return when (url.pathSegments.firstOrNull()) {
-        "show" -> EntryUriType.Entry
-        "watch" -> EntryUriType.Chapter
+        "shows" -> EntryUriType.Entry
+        "episodes" -> EntryUriType.Chapter
         else -> EntryUriType.Unknown
     }
 }
 
 override suspend fun getEntry(uri: String): SEntry? {
-    val showUrl = when (getUriType(uri)) {
-        EntryUriType.Entry -> uri
-        EntryUriType.Chapter -> showOf(uri) ?: return null
+    val address = when (getUriType(uri)) {
+        EntryUriType.Entry -> getUrlWithoutDomain(uri)
+        EntryUriType.Chapter -> showOf(uri)
         EntryUriType.Unknown -> return null
     }
     val entry = SEntry.create().apply {
-        setUrlWithoutDomain(showUrl)
+        url = address
         title = ""
         type = EntryType.ANIME
     }
@@ -89,8 +88,10 @@ override suspend fun getChapter(uri: String): SEntryChapter? =
         name = ""
     }
 
-private suspend fun showOf(episodeUrl: String): String? =
-    fetch(episodeUrl).selectFirst(".breadcrumb a.show")?.absUrl("href")
+private suspend fun showOf(episodeUri: String): String {
+    val path = getUrlWithoutDomain(episodeUri)
+    return "/shows/" + fetch<Episode>("$baseUrl/api$path").showId
+}
 `;
 
 const resolveUri = `
@@ -100,16 +101,16 @@ override fun getUriType(uri: String): EntryUriType {
 }
 
 override suspend fun resolveUri(uri: String): ResolvedUri? {
-    val document = fetch(uri)
-    val link = document.selectFirst("a.show") ?: return null
+    val path = getUrlWithoutDomain(uri)
+    val found = fetch<LinkTarget>("$baseUrl/api/links?path=$path")
     val show = SEntry.create().apply {
-        setUrlWithoutDomain(link.absUrl("href"))
-        title = link.text()
+        url = "/shows/\${found.showId}"
+        title = found.showTitle
         type = EntryType.ANIME
     }
-    val episode = document.selectFirst("video[data-episode]")?.let { video ->
+    val episode = found.episodeId?.let { id ->
         SEntryChapter.create().apply {
-            url = video.attr("data-episode")
+            url = "/episodes/$id"
             name = ""
         }
     }
@@ -123,18 +124,18 @@ override suspend fun getChapter(uri: String) = resolveUri(uri)?.chapter
 
 const related = `
 override suspend fun getRelatedEntries(entry: SEntry): List<RelatedEntryGroup> =
-    fetch(baseUrl + entry.url).select("section.related").map { section ->
+    fetch<List<Relation>>("$baseUrl/api\${entry.url}/related").map { relation ->
         RelatedEntryGroup(
-            title = section.selectFirst("h2")?.text(),
-            entries = section.select("a.show").map(::showFromLink),
+            title = relation.name,
+            entries = relation.shows.map(::showEntry),
         )
     }
 `;
 
 const preview = `
 override suspend fun getEntryPreview(entry: SEntry): List<EntryPreviewImage> =
-    fetch(baseUrl + entry.url).select(".stills img").mapIndexed { index, image ->
-        EntryPreviewImage(index = index, imageUrl = image.absUrl("src"))
+    fetch<Show>("$baseUrl/api\${entry.url}").stills.mapIndexed { index, address ->
+        EntryPreviewImage(index = index, imageUrl = address)
     }
 `;
 
@@ -159,11 +160,11 @@ override fun saveSiteStorage(storage: SiteStorage) {
         </thead>
         <tbody>
           <tr><td><a href="#settings">Give the source settings</a></td> <td><code>ConfigurableSource</code></td></tr>
-          <tr><td><a href="#links">Open the site's links in Katari</a></td> <td><code>ResolvableSource</code></td></tr>
+          <tr><td><a href="#links">Open the service's links in Katari</a></td> <td><code>ResolvableSource</code></td></tr>
           <tr><td><a href="#related">Show related titles</a></td> <td><code>RelatedEntriesSource</code></td></tr>
           <tr><td><a href="#previews">Show stills of a film or a show</a></td> <td><code>EntryPreviewSource</code></td></tr>
           <tr><td><a href="#wide-covers">Show wide covers</a></td> <td><code>EntryItemOrientationProvider</code></td></tr>
-          <tr><td><a href="/developers/feeds/">Offer feeds of the site's own</a></td> <td><code>EntryFeedSource</code></td></tr>
+          <tr><td><a href="/developers/feeds/">Offer feeds of the service's own</a></td> <td><code>EntryFeedSource</code></td></tr>
           <tr><td><a href="#chapter-web-view">Open a chapter in WebView</a></td> <td><code>ChapterWebViewSource</code></td></tr>
         </tbody>
       </table>
@@ -192,9 +193,9 @@ override fun saveSiteStorage(storage: SiteStorage) {
           <tr><th>To</th> <th>Add</th></tr>
         </thead>
         <tbody>
-          <tr><td><a href="/developers/web-pages/">Use a site that needs its scripts</a></td> <td><code>WebPageSource</code></td></tr>
+          <tr><td><a href="/developers/web-pages/">Use a service that needs a browser</a></td> <td><code>WebPageSource</code></td></tr>
           <tr><td><a href="/developers/video/#deferred">Find a video's link only when it plays</a></td> <td><code>DeferredStreamSource</code></td></tr>
-          <tr><td><a href="#site-storage">Read a login the site keeps in web storage</a></td> <td><code>SiteStorageSource</code></td></tr>
+          <tr><td><a href="#site-storage">Read a login kept in web storage</a></td> <td><code>SiteStorageSource</code></td></tr>
           <tr><td><a href="#cover-headers">Load covers with the source's headers</a></td> <td><code>ArtworkSource</code></td></tr>
           <tr><td><a href="#resumable">Resume comic pages that stopped halfway</a></td> <td><code>ResumableEntryImageSource</code></td></tr>
           <tr><td><a href="#unmetered">Skip the warning about many downloads</a></td> <td><code>UnmeteredSource</code></td></tr>
@@ -205,8 +206,8 @@ override fun saveSiteStorage(storage: SiteStorage) {
 
   <Task id="settings" title="Give the source settings">
     <p>
-      Add <code>ConfigurableSource</code> and build the screen from AndroidX preferences. This source lets the user pick a mirror of the
-      site:
+      Add <code>ConfigurableSource</code> and build the screen from AndroidX preferences. This source lets the user enter
+      the address of their own server:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={settings} />
     <p>
@@ -231,7 +232,7 @@ override fun saveSiteStorage(storage: SiteStorage) {
       </p>
       <Snippet file="ExampleShows.kt" lang="kotlin" code={apiKey} />
       <p>
-        If people sign in on the site itself, <a href="/developers/requests/#sign-in">send them there</a> instead, and the source never sees
+        If people sign in on a page of the service, <a href="/developers/requests/#sign-in">send them there</a> instead, and the source never sees
         their password.
       </p>
     </Topic>
@@ -255,7 +256,7 @@ override fun saveSiteStorage(storage: SiteStorage) {
           The <code>key</code> of each setting to fill in. Without any, the button opens all of the source's settings.
         </Member>
       </Members>
-      <p>Throw it too when the site refuses what the user entered, such as an expired key.</p>
+      <p>Throw it too when the service refuses what the user entered, such as an expired key.</p>
     </Topic>
 
     <Topic id="setting-keys" title="Keep the keys">
@@ -267,13 +268,13 @@ override fun saveSiteStorage(storage: SiteStorage) {
     </Topic>
   </Task>
 
-  <Task id="links" title="Open the site's links in Katari">
+  <Task id="links" title="Open the service's links in Katari">
     <p>
       When someone shares a link with Katari or pastes one into its search, Katari asks every source with <code>ResolvableSource</code>
       whether the address is its own:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={links} />
-    <p>Here <code>showOf</code> finds the show's address on an episode's page, and <code>refresh</code> fills in the title.</p>
+    <p>Here <code>showOf</code> asks which show an episode belongs to, and <code>refresh</code> fills in the title.</p>
 
     <Topic id="link-functions" title="What each function returns">
       <Members>
@@ -292,9 +293,9 @@ override fun saveSiteStorage(storage: SiteStorage) {
       </Members>
     </Topic>
 
-    <Topic id="one-request-for-both" title="When one page answers both">
+    <Topic id="one-request-for-both" title="When one request answers both">
       <p>
-        If the site gives the title and the chapter in one page, or its addresses don't say which they lead to, override
+        If the service gives the title and the chapter together, or its addresses don't say which they lead to, override
         <code>resolveUri</code> to return the two together:
       </p>
       <Snippet file="ExampleShows.kt" lang="kotlin" code={resolveUri} />
@@ -309,15 +310,15 @@ override fun saveSiteStorage(storage: SiteStorage) {
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={related} />
     <p>
-      Here <code>showFromLink</code> is the function that makes a title from a link in the source's lists. Related titles can be of any
+      Here <code>showEntry</code> is the function that makes a title from a show in the source's lists. Related titles can be of any
       kind, so set each one's <code>type</code>.
     </p>
-    <p>If the site doesn't say how titles relate, return one group with a null title.</p>
+    <p>If the service doesn't say how titles relate, return one group with a null title.</p>
   </Task>
 
   <Task id="previews" title="Show stills of a film or a show">
     <p>
-      Add <code>EntryPreviewSource</code> for a site that has still images of a video title, such as frames from a film:
+      Add <code>EntryPreviewSource</code> for a service that has still images of a video title, such as frames from a film:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={preview} />
     <p>
@@ -327,9 +328,9 @@ override fun saveSiteStorage(storage: SiteStorage) {
     </p>
   </Task>
 
-  <Task id="site-storage" title="Read a login the site keeps in web storage">
+  <Task id="site-storage" title="Read a login kept in web storage">
     <p>
-      Some sites keep a login in <code>localStorage</code> or <code>sessionStorage</code>, which, unlike cookies, the source's client
+      Some services keep a login in <code>localStorage</code> or <code>sessionStorage</code>, which, unlike cookies, the source's client
       never sees. Add <code>SiteStorageSource</code> to receive it when the user closes <strong>WebView</strong>:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={storage} />
@@ -342,7 +343,7 @@ override fun saveSiteStorage(storage: SiteStorage) {
   <Task id="small-additions" title="Small additions">
     <Topic id="wide-covers" title="Wide covers">
       <p>
-        If the site's covers are landscape, add <code>EntryItemOrientationProvider</code> and return
+        If the covers are landscape, add <code>EntryItemOrientationProvider</code> and return
         <code>EntryItemOrientation.HORIZONTAL</code> from <code>itemOrientation</code>.
       </p>
     </Topic>
@@ -359,7 +360,7 @@ override fun saveSiteStorage(storage: SiteStorage) {
       <p>
         <code>EntryHttpSource</code> and <code>EntryImageSource</code> already load covers and chapter stills with the source's
         <code>client</code> and <code>headers</code>. For a source built on neither, add <code>ArtworkSource</code> and provide the two.
-        Without it, a host that checks the <code>Referer</code> or cookies refuses the pictures.
+        Without it, a host that needs headers or cookies refuses the pictures.
       </p>
     </Topic>
 

@@ -10,11 +10,10 @@ override suspend fun getMedia(
     chapter: SEntryChapter,
     selection: PlaybackSelection,
 ): EntryMedia {
-    val text = fetch(baseUrl + chapter.url).selectFirst(".chapter-text")!!
-    text.select(".ad, .share-buttons").remove()
+    val text = fetch<ChapterText>("$baseUrl/api\${chapter.url}").html
     val resource = BookSourceResource(
         id = chapter.url,
-        location = BookResourceLocation.InlineText(text.outerHtml(), "text/html"),
+        location = BookResourceLocation.InlineText(text, "text/html"),
     )
     return EntryMedia.Book(
         descriptor = BookContentDescriptor("text/html", profile = "prose-chapter"),
@@ -27,18 +26,18 @@ const pictures = `
 // In EntryMedia.Book
 linkedResources = BookLinkedResources(
     baseUrl = baseUrl + chapter.url,
-    headers = mapOf("Referer" to "$baseUrl/"),
+    headers = mapOf("Accept-Language" to lang),
 ),
 `;
 
 const rightToLeft = `
-val html = """<body dir="rtl" lang="ar">\${text.html()}</body>"""
+val html = """<body dir="rtl" lang="ar">$text</body>"""
 `;
 
 const remote = `
 location = BookResourceLocation.RemoteRequest(
-    url = "$baseUrl/api/text\${chapter.url}",
-    headers = mapOf("Referer" to "$baseUrl/"),
+    url = "$baseUrl/api\${chapter.url}/text.html",
+    headers = mapOf("Accept-Language" to lang),
 ),
 `;
 
@@ -47,11 +46,12 @@ override suspend fun getMedia(
     chapter: SEntryChapter,
     selection: PlaybackSelection,
 ): EntryMedia {
-    val link = fetch(baseUrl + chapter.url).selectFirst("a.download-epub")!!
     val resource = BookSourceResource(
         id = chapter.url,
         mediaType = "application/epub+zip",
-        location = BookResourceLocation.RemoteRequest(link.absUrl("href")),
+        location = BookResourceLocation.RemoteRequest(
+            url = "$baseUrl\${chapter.url}.epub",
+        ),
     )
     return EntryMedia.Book(
         descriptor = BookContentDescriptor("application/epub+zip"),
@@ -64,11 +64,11 @@ override suspend fun getMedia(
 <GuidePage manual="developers" slug="books">
   <Task id="chapter" title="Return a novel's chapter">
     <p>
-      Set the title's <code>type</code> to <code>BOOK</code>, and return each chapter's text as HTML, without the site's menus and scripts:
+      Set the title's <code>type</code> to <code>BOOK</code>, and return each chapter's text as HTML:
     </p>
     <Snippet file="ExampleNovels.kt" lang="kotlin" code={chapter} />
     <p>
-      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the chapter's page. The reader lays the text out in its own
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the chapter, whose <code>ChapterText</code> has the HTML. The reader lays the text out in its own
       style, from <a href="/developers/book-reference/#html">the HTML it knows</a>.
     </p>
     <p>
@@ -84,7 +84,7 @@ override suspend fun getMedia(
 
     <Topic id="pictures" title="Show the chapter's pictures">
       <p>
-        Leave the <code>&lt;img&gt;</code> elements as the site wrote them, and say what their addresses are relative to and which headers
+        Leave the <code>&lt;img&gt;</code> elements as they come, and say what their addresses are relative to and which headers
         they need:
       </p>
       <Snippet file="ExampleNovels.kt" lang="kotlin" code={pictures} />
@@ -98,9 +98,9 @@ override suspend fun getMedia(
       </p>
     </Topic>
 
-    <Topic id="site-styles" title="Keep the site's styles and fonts">
+    <Topic id="site-styles" title="Keep the book's styles and fonts">
       <p>
-        Put the CSS the site applies to every chapter, such as how it draws notes and boxes, in <code>styleSheets</code> of
+        Put the CSS that belongs to every chapter, such as how it draws notes and boxes, in <code>styleSheets</code> of
         <code>EntryMedia.Book</code>. Katari applies it before the chapter's own styles.
       </p>
       <p>
@@ -155,7 +155,7 @@ override suspend fun getMedia(
 
   <Task id="updated-text" title="When the text of a book changes">
     <p>
-      Set <code>publicationRevision</code> of <code>EntryMedia.Book</code> to something that changes with the text, such as the date the site
+      Set <code>publicationRevision</code> of <code>EntryMedia.Book</code> to something that changes with the text, such as the date the service
       gives. Katari then keeps a downloaded file and loads it again only when the revision changes. Without one, it downloads the file each time
       the book opens.
     </p>

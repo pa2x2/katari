@@ -16,7 +16,7 @@ class ExampleComicsMigrators : SourceMigrators {
         listOf(NameOnlyAddresses())
 }
 
-// The site changed /comic/1234-name to /comic/name
+// The service changed /comic/1234-name to /comic/name
 class NameOnlyAddresses : SourceMigrator {
     override val version = 1
     override val sourceId = 4316702938517726312L
@@ -77,7 +77,7 @@ class PortugueseTitles : SourceMigrator {
           <td><a href="/developers/source/#source-id">A source's <code>id</code></a></td>
           <td>Library titles are left without a source. If you never set one, keep the source's name, <code>lang</code> and <code>versionId</code>.</td>
         </tr>
-        <tr><td><a href="/developers/fields/#title-url">A title's <code>url</code></a></td> <td>Library titles keep the old one, and your lists show the same title as another. If the site changed it, <a href="#moving">move them</a>.</td></tr>
+        <tr><td><a href="/developers/fields/#title-url">A title's <code>url</code></a></td> <td>Library titles keep the old one, and your lists show the same title as another. If the service changed it, <a href="#moving">move them</a>.</td></tr>
         <tr>
           <td><a href="/developers/fields/#chapter-url">A chapter's <code>url</code></a></td>
           <td>Katari finds the chapter again by its name or number. One it can't find counts as new and unread.</td>
@@ -93,12 +93,12 @@ class PortugueseTitles : SourceMigrator {
     <p>A source's name can change if you set its <code>id</code>. So can its <code>baseUrl</code>.</p>
   </Task>
 
-  <Task id="new-domain" title="The site moved to a new domain">
+  <Task id="new-domain" title="The service moved to a new domain">
     <p>If only the domain changed, change <code>baseUrl</code> and release an update. Library titles follow, since you stored their addresses without it:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={domain} />
   </Task>
 
-  <Task id="moving" title="The site changed its titles' addresses">
+  <Task id="moving" title="The service changed its titles' addresses">
     <p>Titles in libraries still have the old address. Tell Katari the new one with a <code>SourceMigrator</code>:</p>
     <ol>
       <li>

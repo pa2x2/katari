@@ -7,43 +7,38 @@ import Task from "../../guide/Task.astro";
 import Topic from "../../guide/Topic.astro";
 
 const singleTitle = `
-// In details(), for a site of films
+// In details(), for a service with films
 singleChapter = true
-length = document.selectFirst(".runtime")?.attr("data-minutes")?.toIntOrNull()
-    ?.let { EntryLength.Duration(it.minutes) }
+length = film.minutes?.let { EntryLength.Duration(it.minutes) }
 `;
 
 const locked = `
-// In chapters(), for each chapter's link
+// In chapters(), for each chapter
 access = when {
-    link.hasClass("free") -> ChapterAccess.Open
-    link.hasClass("bought") -> ChapterAccess.Unlocked
-    link.hasAttr("data-free-at") -> {
-        val opens = Instant.parse(link.attr("data-free-at"))
+    chapter.free -> ChapterAccess.Open
+    chapter.bought -> ChapterAccess.Unlocked
+    chapter.freeFrom != null -> {
+        val opens = Instant.parse(chapter.freeFrom)
         ChapterAccess.Scheduled(opens.toEpochMilli())
     }
     else -> ChapterAccess.Locked
 }
-note = link.selectFirst(".price")?.text()
+note = chapter.price
 `;
 
 const groups = `
-// In refresh(), for a page that lists its volumes oldest first
-val volumes = document.select(".volume")
-val listed = volumes.flatMap { volume ->
-    volume.select("li a").map { link ->
+// In refresh(), for a comic that lists its volumes oldest first
+val listed = comic.volumes.flatMap { volume ->
+    volume.chapters.map { chapter ->
         SEntryChapter.create().apply {
-            url = getUrlWithoutDomain(link.absUrl("href"))
-            name = link.text()
-            group = volume.attr("data-id")
+            url = "/chapters/\${chapter.id}"
+            name = chapter.name
+            group = volume.id
         }
     }
 }
-val groups = volumes.map { volume ->
-    SEntryChapterGroup.create(
-        key = volume.attr("data-id"),
-        title = volume.selectFirst("h2")!!.text(),
-    )
+val groups = comic.volumes.map { volume ->
+    SEntryChapterGroup.create(key = volume.id, title = volume.title)
 }
 return EntryRefresh(entry, listed.reversed(), chapterGroups = groups)
 `;
@@ -57,7 +52,7 @@ class ExampleNovels : EntryHttpSource(), ChapterListPartsSource {
         fetchChapters: Boolean,
     ): EntryRefresh {
         val details = if (fetchDetails) {
-            details(entry, fetch(baseUrl + entry.url))
+            details(entry, fetch<Novel>("$baseUrl/api\${entry.url}"))
         } else {
             entry
         }
@@ -80,15 +75,15 @@ class ExampleNovels : EntryHttpSource(), ChapterListPartsSource {
         chapterPage(entry, token.toInt())
 
     private suspend fun chapterPage(entry: SEntry, page: Int): ChapterListPart {
-        val document = fetch("$baseUrl\${entry.url}/chapters?page=$page")
-        val pages = document.select(".pagination a.page").size
+        val chapterList = "$baseUrl/api\${entry.url}/chapters"
+        val list = fetch<ChapterPage>("$chapterList?page=$page")
         return ChapterListPart(
-            chapters = chapters(document),
-            rest = if (page < pages) {
+            chapters = chapters(list),
+            rest = if (page < list.pageCount) {
                 ChapterListRest.More(
                     token = "\${page + 1}",
                     loaded = page,
-                    total = pages,
+                    total = list.pageCount,
                 )
             } else {
                 ChapterListRest.Complete
@@ -99,18 +94,18 @@ class ExampleNovels : EntryHttpSource(), ChapterListPartsSource {
 `;
 
 const mergedFlag = `
-// In details(): a show page that lists seasons is a merged entry
-merged = document.select(".seasons a").isNotEmpty()
+// In details(): a show that lists seasons is a merged entry
+merged = show.seasons.isNotEmpty()
 `;
 
 const merged = `
 class ExampleShows : EntryHttpSource(), MergedEntrySource {
     override suspend fun getMergedEntries(entry: SEntry): List<SEntry> =
-        fetch(baseUrl + entry.url).select(".seasons a").map { link ->
+        fetch<Show>("$baseUrl/api\${entry.url}").seasons.map { season ->
             SEntry.create().apply {
-                setUrlWithoutDomain(link.absUrl("href"))
-                title = link.text()
-                thumbnailUrl = link.selectFirst("img")?.absUrl("src")
+                url = "/shows/\${season.id}"
+                title = season.title
+                thumbnailUrl = season.cover
                 type = EntryType.ANIME
             }
         }
@@ -146,9 +141,9 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
     <Members>
       <Member id="access-open" signature="data object Open : ChapterAccess">Free to read. Every chapter is open until you say otherwise.</Member>
       <Member id="access-unlocked" signature="data object Unlocked : ChapterAccess">
-        Unlocked through the user's account on the site, such as bought. It reads like an open one.
+        Unlocked through the user's account, such as bought. It reads like an open one.
       </Member>
-      <Member id="access-locked" signature="data object Locked : ChapterAccess">Needs unlocking on the site first, such as by paying.</Member>
+      <Member id="access-locked" signature="data object Locked : ChapterAccess">Needs unlocking first, such as by paying.</Member>
       <Member id="access-scheduled" signature="class Scheduled(unlockAt: Long) : ChapterAccess">
         Opens on its own at <code>unlockAt</code>, in milliseconds since 1970. Katari checks a library title again when that time comes.
       </Member>
@@ -171,7 +166,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
 
   <Task id="groups" title="Volumes and arcs">
     <p>
-      If the site sorts chapters into volumes, arcs or books, give each chapter its group's key and list the groups in
+      If the service sorts chapters into volumes, arcs or books, give each chapter its group's key and list the groups in
       <code>chapterGroups</code>, in reading order:
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={groups} />
@@ -205,7 +200,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
 
   <Task id="chapter-parts" title="Long chapter lists">
     <p>
-      When a site spreads a title's chapters over many pages, reading them all in <code>refresh</code> keeps the user waiting. Add
+      When a service gives a title's chapters in many pages, reading them all in <code>refresh</code> keeps the user waiting. Add
       <code>ChapterListPartsSource</code>, and return the newest page together with what follows it:
     </p>
     <Snippet lang="kotlin" file="ExampleNovels.kt" code={parts} />
@@ -219,7 +214,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
       <Members>
         <Member id="rest-more" signature="class More(token: String, loaded: Int? = null, total: Int? = null) : ChapterListRest">
           Older chapters follow. <code>getOlderChapters</code> receives <code>token</code>, of up to 4,096 characters. Katari stores it to go
-          on after a restart, so it must stay valid. <code>loaded</code> and <code>total</code> count the site's pages, shown while the list
+          on after a restart, so it must stay valid. <code>loaded</code> and <code>total</code> count the service's pages, shown while the list
           loads.
         </Member>
         <Member id="rest-complete" signature="data object Complete : ChapterListRest">
@@ -255,7 +250,7 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
 
   <Task id="merged" title="Seasons as one title">
     <p>
-      If a site lists a show's seasons as separate titles, offer the show as one <strong>merged entry</strong>, the way users
+      If a service lists a show's seasons as separate titles, offer the show as one <strong>merged entry</strong>, the way users
       <a href="/docs/merged-entries/">merge titles</a> themselves. First mark the show:
     </p>
     <Snippet lang="kotlin" file="ExampleShows.kt" code={mergedFlag} />
@@ -266,15 +261,15 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
     <Topic id="merged-first-details" title="Mark a show from its first details">
       <p>
         Katari settles whether a title is merged from its first details and doesn't change its mind. Base <code>merged</code> on something
-        the page always shows.
+        the service always says.
       </p>
     </Topic>
 
     <Topic id="merged-seasons" title="Which seasons Katari takes">
       <ul>
         <li>Each must be a title of this source with the show's <code>type</code>, and not merged itself. Katari skips any other.</li>
-        <li>A season keeps the name you list it under, such as "Season 1", even if its own page names the show.</li>
-        <li>Return at least one. Katari takes none for an error, so a page that fails to load can't empty the merge.</li>
+        <li>A season keeps the name you list it under, such as "Season 1", even if its own details name the show.</li>
+        <li>Return at least one. Katari takes none for an error, so a request that fails can't empty the merge.</li>
       </ul>
     </Topic>
   </Task>

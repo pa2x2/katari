@@ -6,7 +6,7 @@
   "New to Katari?": "Впервые в Katari?",
   "Get the app, then add your first title.": "Установите приложение и добавьте первый тайтл.",
   "Something not working?": "Что-то не работает?",
-  "Cloudflare checks, missing extensions, video that won't play.": "Сайт просит пройти проверку Cloudflare, не хватает расширения, не запускается видео.",
+  "Sources with errors, missing extensions, video that won't play.": "Источник выдаёт ошибку, не хватает расширения, не запускается видео.",
   "Writing an extension?": "Пишете расширение?",
   "Set up a project, write a source, publish a store.": "Как настроить проект, написать источник и опубликовать репозиторий."
 }

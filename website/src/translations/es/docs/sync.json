@@ -34,7 +34,7 @@
   "The following stays on each device:": "Esto se queda en cada dispositivo:",
   "downloads": "las descargas",
   "your own files in the Local source, unless you <a>sync them</a>": "tus archivos de la fuente local, salvo que <a>los sincronices</a>",
-  "sign-ins to sites, API keys and the app lock": "los inicios de sesión en sitios web, las claves de API y el bloqueo de la aplicación",
+  "sign-ins to sources, API keys and the app lock": "los inicios de sesión en fuentes, las claves de API y el bloqueo de la aplicación",
   "screen, storage and network settings": "los ajustes de pantalla, almacenamiento y red",
   "If there's something you don't want to sync on one of your devices, see <a>Choosing what syncs</a>.": "Si hay algo que no quieras sincronizar en alguno de los dispositivos, consulta <a>Qué se sincroniza</a>.",
   "Open <span>Settings › Sync</span> and select <strong>Sign in with server address</strong>.": "Abre <span>Ajustes › Sincronización</span> y selecciona <strong>Iniciar sesión con la dirección del servidor</strong>.",
