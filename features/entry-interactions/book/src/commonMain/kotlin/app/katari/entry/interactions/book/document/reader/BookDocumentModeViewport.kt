@@ -70,6 +70,7 @@ internal fun BookDocumentModeViewport(
     keys: BookDocumentReaderKeys,
     eInkRefresh: EInkRefreshState,
     pageFooter: @Composable (BookReaderProgress.Page?) -> Unit,
+    pageFooterShows: Boolean,
     modifier: Modifier = Modifier,
     onSeekPages: (List<BookDocumentPage>) -> Unit = {},
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
@@ -150,7 +151,9 @@ internal fun BookDocumentModeViewport(
                     pageItems,
                     // Vertical columns run to the page's sides, where lines keep a margin at their ends
                     horizontalMargin = if (verticalText) blockInset else 0.dp,
-                    verticalMargin = KatariTheme.spacing.m,
+                    topMargin = KatariTheme.spacing.m,
+                    // What the footer shows keeps the text off the screen's edge already
+                    bottomMargin = if (pageFooterShows) KatariTheme.spacing.xs else KatariTheme.spacing.m,
                     // Any page's numbers take the footer's one line
                     footer = { pageFooter(BookReaderProgress.Page(1, 1)) },
                     pageWidth = spread?.pageWidth,

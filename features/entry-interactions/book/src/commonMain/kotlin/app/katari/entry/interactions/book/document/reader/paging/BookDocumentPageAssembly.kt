@@ -80,25 +80,40 @@ internal fun assembleBookDocumentPages(
                 } else {
                     emptyList()
                 }
+                fun cutAfterLine(lineEnd: Int): BookDocumentPageFragment {
+                    // Keep source whitespace with the preceding line so a continuation cannot
+                    // start with empty paragraph lines or become a whitespace-only page.
+                    var cutEnd = lineEnd
+                    val text = item.section.document.document.content.text
+                    while (cutEnd < end && text[item.content.logicalStart + cutEnd].isWhitespace()) {
+                        cutEnd++
+                    }
+                    return whole.copy(end = cutEnd)
+                }
+                fun fits(fragment: BookDocumentPageFragment) = measure(fragment).first <= pageHeight - used
                 var low = 0
                 var high = candidates.lastIndex
                 var fitting: BookDocumentPageFragment? = null
                 while (low <= high) {
                     val middle = (low + high) / 2
-                    // Keep source whitespace with the preceding line so a continuation cannot
-                    // start with empty paragraph lines or become a whitespace-only page.
-                    var candidateEnd = candidates[middle]
-                    val text = item.section.document.document.content.text
-                    while (candidateEnd < end && text[item.content.logicalStart + candidateEnd].isWhitespace()) {
-                        candidateEnd++
-                    }
-                    val candidate = whole.copy(end = candidateEnd)
-                    if (measure(candidate).first <= pageHeight - used) {
+                    val candidate = cutAfterLine(candidates[middle])
+                    if (fits(candidate)) {
                         fitting = candidate
                         low = middle + 1
                     } else {
                         high = middle - 1
                     }
+                }
+                // A cut wraps on its own, and with hyphenation the paragraph's first lines can then take one line more
+                // than they do in the whole paragraph. A cut too tall only for that fits without its last line, which
+                // can change how the rest wraps once more.
+                val reached = fitting?.end ?: start
+                candidates.getOrNull(low)?.let { lineEnd ->
+                    generateSequence(cutAfterLine(lineEnd)) { cut ->
+                        measure(cut).second.getOrNull(low)?.let {
+                            cutAfterLine(start + it)
+                        }?.takeIf { it.end < cut.end }
+                    }.takeWhile { it.end > reached }.firstOrNull(::fits)?.let { fitting = it }
                 }
                 if (fitting != null) {
                     fragments += fitting

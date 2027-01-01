@@ -39,6 +39,8 @@ internal fun BookDocumentReaderViewport(
     eInkRefresh: EInkRefreshState,
     /** What each page shows at its foot, which turns with it, given its numbers: those of its section's pages. */
     pageFooter: @Composable (BookReaderProgress.Page?) -> Unit,
+    /** False while [pageFooter] only keeps clear of the navigation bar. */
+    pageFooterShows: Boolean,
     modifier: Modifier = Modifier,
     onSeekPages: (List<BookDocumentPage>) -> Unit = {},
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
@@ -57,7 +59,7 @@ internal fun BookDocumentReaderViewport(
         onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReadOn, onReaderTap,
         mode.effectiveValue, pageLayout.effectiveValue, tapZones.effectiveValue, inversion.effectiveValue,
         pageTurn.effectiveValue,
-        volume.effectiveValue, invertVolume.effectiveValue, chromeVisible, keys, eInkRefresh, pageFooter, modifier,
-        onSeekPages, onViewportLocation,
+        volume.effectiveValue, invertVolume.effectiveValue, chromeVisible, keys, eInkRefresh, pageFooter,
+        pageFooterShows, modifier, onSeekPages, onViewportLocation,
     )
 }

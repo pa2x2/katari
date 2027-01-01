@@ -431,6 +431,7 @@ internal fun BookDocumentReaderScreen(
                                 modifier = Modifier.hiddenUnderChrome(state.chromeVisible),
                             )
                         },
+                        pageFooterShows = showsProgress || showsTimeAndBattery,
                         onSeekPages = seekState::updatePages,
                         onViewportLocation = {
                             seekState.observe(it)
