@@ -13,8 +13,10 @@ export interface DesktopRelease {
   publishedAt: Date;
   /** The release's page on GitHub, with its notes. */
   page: string;
-  /** The x86_64 AppImage, the one file the desktop app is released as. */
+  /** The x86_64 AppImage. */
   appImage: ReleaseFile;
+  /** The Debian package for the same computers; undefined for releases from before there was one. */
+  deb: ReleaseFile | undefined;
 }
 
 const TAG_PREFIX = "desktop-v";
@@ -40,15 +42,20 @@ async function fetchDesktopRelease(): Promise<DesktopRelease | undefined> {
 
 function toDesktopRelease(release: GitHubRelease): DesktopRelease {
   const version = release.tag_name.slice(TAG_PREFIX.length);
-  // Named as release.yml names it.
+  const file = (name: string): ReleaseFile | undefined => {
+    const asset = release.assets.find((asset) => asset.name === name);
+    return asset && { url: asset.browser_download_url, bytes: asset.size };
+  };
+  // Named as release.yml names them.
   const name = `Katari-${version}-x86_64.AppImage`;
-  const appImage = release.assets.find((asset) => asset.name === name);
+  const appImage = file(name);
   if (!appImage) throw new Error(`${release.tag_name} has no ${name}`);
   return {
     version,
     publishedAt: new Date(release.published_at),
     page: release.html_url,
-    appImage: { url: appImage.browser_download_url, bytes: appImage.size },
+    appImage,
+    deb: file(`Katari-${version}-amd64.deb`),
   };
 }
 

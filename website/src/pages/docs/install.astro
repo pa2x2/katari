@@ -18,8 +18,8 @@ import Topic from "../../guide/Topic.astro";
         <p>Each of the smaller files is for one type of processor.</p>
       </Fragment>
       <p slot="linux">
-        Download the AppImage. It runs on computers with a 64-bit Intel or AMD processor (x86_64), and you don't need to install anything
-        else.
+        Download the AppImage, or the .deb for Debian, Ubuntu and systems based on them. Both run on computers with a 64-bit Intel or AMD
+        processor (x86_64).
       </p>
     </PlatformAnswers>
   </Task>
@@ -55,10 +55,13 @@ import Topic from "../../guide/Topic.astro";
           only while it's open.
         </p>
       </Fragment>
-      <p slot="linux">
-        The new version replaces your AppImage and keeps its file name. You're then asked to restart Katari. This works only if the AppImage is
-        in a folder you can write to.
-      </p>
+      <Fragment slot="linux">
+        <p>
+          The new version replaces your AppImage and keeps its file name. You're then asked to restart Katari. This works only if the AppImage
+          is in a folder you can write to.
+        </p>
+        <p>If you installed the .deb, Katari opens the download page instead. Install the new .deb, then restart Katari.</p>
+      </Fragment>
     </PlatformAnswers>
     <p>
       If you don't want Katari to look for new versions, turn off <strong>Check for updates automatically</strong> in

@@ -1,7 +1,6 @@
 {
   "Download Katari for Android and Linux, the optional mpv add-on, and the sync server.": "Скачайте Katari для Android и Linux, необязательный аддон mpv и сервер синхронизации.",
   "Download Katari": "Скачать Katari",
-  "The latest version, straight from GitHub. Once it's installed, Katari keeps itself up to date.": "Последняя версия с GitHub. Следующие Katari предложит установить прямо в приложении.",
   "A library with comics, books, and films in Katari for Android": "Библиотека с комиксами, книгами и фильмами в Katari для Android",
   "For phones and tablets.": "Для телефонов и планшетов.",
   "Download Katari FOSS": "Скачать Katari FOSS",
@@ -15,6 +14,9 @@
   "mpv add-on": "Аддон mpv",
   "This add-on is optional. With it, Katari can play formats and styled subtitles that the built-in player can't. Katari can also install the add-on for you and keep it up to date. To find out how, see <a>Watching video</a>.": "Устанавливать аддон необязательно. С ним Katari воспроизводит форматы и оформленные субтитры, с которыми не справляется встроенный плеер. Установить и обновлять аддон можно прямо из Katari. Как это сделать, рассказано на странице <a>«Просмотр видео»</a>.",
   "For desktop and laptop computers.": "Для компьютеров и ноутбуков.",
+  "Download AppImage": "Скачать AppImage",
+  "Download .deb": "Скачать .deb",
+  "<span/> from <span2/>. AppImage <span3/>, .deb <span4/>, for x86_64.": "<span/> от <span2/>, AppImage <span3/>, .deb <span4/>, для x86_64.",
   "<span/> from <span2/>. <span3/>, AppImage for x86_64.": "<span/> от <span2/>, <span3/>, AppImage для x86_64.",
   "What's new in <span/>": "Что нового в <span/>",
   "Sync server": "Сервер синхронизации",
