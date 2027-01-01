@@ -239,7 +239,7 @@ data object UpdatesTab : Tab {
                 onCancel = viewModel::cancelLibraryUpdate,
             )
             unifiedUpdatesUiItems(
-                uiModels = state.getUiModel(),
+                uiModels = state.list.uiModels,
                 selectionMode = state.selectionMode,
                 onUpdateSelected = viewModel::toggleSelection,
                 onGroupSelected = viewModel::setGroupSelection,

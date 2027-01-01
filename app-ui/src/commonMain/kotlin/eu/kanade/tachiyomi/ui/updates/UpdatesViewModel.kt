@@ -301,7 +301,7 @@ class UpdatesViewModel(
                         mutableState.update {
                             it.copy(
                                 isLoading = true,
-                                items = emptyList(),
+                                list = it.list.copy(items = emptyList()),
                                 feed = FeedSummary(),
                                 dialog = null,
                             )
@@ -337,7 +337,7 @@ class UpdatesViewModel(
                                 .toPersistentList()
                             it.copy(
                                 isLoading = false,
-                                items = updateItems,
+                                list = it.list.copy(items = updateItems),
                                 feed = FeedSummary(
                                     filter = filter,
                                     hiddenByFilters = feed.rows.size - shownUpdates.size,
@@ -483,7 +483,7 @@ class UpdatesViewModel(
 
             val newItems = state.items.toMutableList()
             newItems[modifiedIndex] = item.copy(downloadStateProvider = { download.state })
-            state.copy(items = newItems)
+            state.copy(list = state.list.copy(items = newItems))
         }
     }
 
@@ -664,7 +664,7 @@ class UpdatesViewModel(
                     )
                 }
             }
-            state.copy(items = newItems)
+            state.copy(list = state.list.copy(items = newItems))
         }
     }
 
@@ -677,15 +677,15 @@ class UpdatesViewModel(
                 selectedKeys.addOrRemove(it.update.key, selected)
                 it.copy(selected = selected)
             }
-            state.copy(items = newItems)
+            state.copy(list = state.list.copy(items = newItems))
         }
         selectionState.reset()
     }
 
     fun toggleGroupExpanded(key: String) {
         mutableState.update {
-            val expanded = if (key in it.expandedGroups) it.expandedGroups - key else it.expandedGroups + key
-            it.copy(expandedGroups = expanded)
+            val groups = it.list.expandedGroups
+            it.copy(list = it.list.copy(expandedGroups = if (key in groups) groups - key else groups + key))
         }
     }
 
@@ -695,7 +695,7 @@ class UpdatesViewModel(
                 selectedKeys.addOrRemove(it.update.key, selected)
                 it.copy(selected = selected)
             }
-            state.copy(items = newItems)
+            state.copy(list = state.list.copy(items = newItems))
         }
 
         selectionState.reset()
@@ -707,7 +707,7 @@ class UpdatesViewModel(
                 selectedKeys.addOrRemove(it.update.key, !it.selected)
                 it.copy(selected = !it.selected)
             }
-            state.copy(items = newItems)
+            state.copy(list = state.list.copy(items = newItems))
         }
         selectionState.reset()
     }
@@ -746,24 +746,32 @@ class UpdatesViewModel(
         val sources: Map<Long, String> = emptyMap(),
     )
 
+    /**
+     * The updates and the rows they are shown as. The rows are made with the list, so those of a feed that arrives are
+     * sorted into days where it is read instead of by the screen as it is drawn.
+     */
+    @Immutable
+    data class UpdatesList(
+        val items: List<UpdatesItem> = listOf(),
+        val expandedGroups: Set<String> = emptySet(),
+    ) {
+        val uiModels: List<UpdatesUiModel<UpdatesItem>> = items.toUpdatesUiModels(
+            dateProvider = { it.update.dateFetch.toLocalDate() },
+            entryIdProvider = { it.visibleEntryId },
+            expandedGroups = expandedGroups,
+        )
+    }
+
     @Immutable
     data class State(
         val isLoading: Boolean = true,
-        val items: List<UpdatesItem> = listOf(),
+        val list: UpdatesList = UpdatesList(),
         val feed: FeedSummary = FeedSummary(),
-        val expandedGroups: Set<String> = emptySet(),
         val dialog: Dialog? = null,
     ) {
+        val items: List<UpdatesItem> get() = list.items
         val selected = items.filter { it.selected }
         val selectionMode = selected.isNotEmpty()
-
-        fun getUiModel(): List<UpdatesUiModel<UpdatesItem>> {
-            return items.toUpdatesUiModels(
-                dateProvider = { it.update.dateFetch.toLocalDate() },
-                entryIdProvider = { it.visibleEntryId },
-                expandedGroups = expandedGroups,
-            )
-        }
     }
 
     sealed interface Dialog {
