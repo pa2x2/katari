@@ -9,7 +9,7 @@ import app.katari.desktop.application.installation.AppInstallation
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.about.AppUpdateSettings
 
-/** The updater of an installation that updates itself from its GitHub releases; other installations have none. */
+/** The updater of an installation the app looks for updates of; other installations have none. */
 @Inject
 class DesktopAppUpdateSettings(
     private val controller: AppUpdateController,

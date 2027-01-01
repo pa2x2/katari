@@ -14,7 +14,8 @@ import app.katari.desktop.application.AppRestart
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.classdata.ClassDataArchive
 import app.katari.desktop.application.installation.AppInstallation
-import app.katari.desktop.application.installation.InstallationUpdate
+import app.katari.desktop.application.installation.SelfUpdate
+import app.katari.desktop.application.installation.SystemPackageUpdate
 import app.katari.desktop.release.DesktopRelease
 import app.katari.desktop.release.SignedReleaseManifest
 import app.katari.desktop.storage.DesktopDirectories
@@ -26,9 +27,9 @@ import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 
 /**
- * The desktop app's updates: the release's package for the app's [AppInstallation], put in the installed app's place,
- * which runs the new version once the app restarts. Only a release whose [SignedReleaseManifest] the app trusts is
- * offered, and its package must match the digest signed there.
+ * The desktop app's updates: the release's package for the app's [AppInstallation], put in the installed app's place by
+ * the app or by the user. The new version runs once the app restarts. Only a release whose [SignedReleaseManifest] the
+ * app trusts is offered, and a package the app installs must match the digest signed there.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -49,7 +50,7 @@ class DesktopAppUpdatePlatform(
 
     override val installedVersion: String = DesktopBuildInfo.VERSION_NAME
 
-    override val updatesItself: Boolean get() = installation.update != null
+    override val checksForUpdates: Boolean get() = installation.update != null
 
     override val closesToInstall: Boolean = false
 
@@ -112,6 +113,10 @@ class DesktopAppUpdatePlatform(
 
     override fun restart() = restart.request()
 
-    private fun installationUpdate(): InstallationUpdate = installation.update
+    override suspend fun replacedBy(): String? = withIOContext {
+        (installation.update as? SystemPackageUpdate)?.installedVersion()?.takeIf { it != installedVersion }
+    }
+
+    private fun installationUpdate(): SelfUpdate = installation.update as? SelfUpdate
         ?: throw AppUpdateException(AppUpdateError.InstallFailed("The installation doesn't update itself"))
 }

@@ -2988,6 +2988,7 @@ commonMain/string/remove_title_from_library 6e27cf978953
 commonMain/string/requires_app_restart 320272f9d39d
 commonMain/string/restart_app_language 742a97d2ef6a
 commonMain/string/restart_app_title 49622f81f7e3
+commonMain/string/restart_app_update 732a50038bd0
 commonMain/string/restore_bring_back_removed 01088064c6f9
 commonMain/string/restore_bring_back_removed_text dc00dafbe17b
 commonMain/string/restore_checking_extensions 9a06b599ccd9

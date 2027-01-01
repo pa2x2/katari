@@ -2175,6 +2175,8 @@
     <string name="action_edit_interface_size">Edit interface size</string>
     <string name="restart_app_title">Restart now?</string>
     <string name="restart_app_language">The new language applies when the app starts again.</string>
+    <!-- Under "Restart now?" on the desktop, once the system has installed a new version while Katari runs. %1$s: the version, such as 1.16.0 or 1.16.0 (20332) -->
+    <string name="restart_app_update">Version %1$s is installed. Katari uses it when it starts again.</string>
     <string name="action_restart">Restart</string>
     <string name="action_later">Later</string>
     <string name="pref_verbose_logging">Verbose logging</string>

@@ -79,7 +79,7 @@ fun AppUpdateCheckRow(controller: AppUpdateController, preferences: AppUpdatePre
         onClick = {
             when {
                 checking -> Unit
-                state.update != null && state.status != AppUpdateStatus.UpToDate -> controller.openSheet()
+                state.hasPrompt -> controller.openSheet()
                 else -> controller.checkNow()
             }
         },

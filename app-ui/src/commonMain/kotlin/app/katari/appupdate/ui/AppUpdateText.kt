@@ -62,9 +62,7 @@ internal fun AppUpdateStatus.subtitle(update: AvailableUpdate?, lastCheckedAt: L
     AppUpdateStatus.NeedsPermission -> stringResource(MR.strings.app_update_waiting_permission)
     AppUpdateStatus.Installing -> stringResource(MR.strings.app_update_installing)
     is AppUpdateStatus.Preparing -> preparingText(progress)
-    AppUpdateStatus.ReadyToRestart -> update?.let {
-        stringResource(MR.strings.update_restart_needed, shownVersion(it.version))
-    }
+    is AppUpdateStatus.ReadyToRestart -> stringResource(MR.strings.update_restart_needed, shownVersion(version))
     is AppUpdateStatus.Failed -> error.message()
     AppUpdateStatus.Idle -> lastCheckedAt.takeIf { it > 0 }
         ?.let { stringResource(MR.strings.app_update_last_checked, checkedTime(it)) }

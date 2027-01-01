@@ -5,10 +5,7 @@ import app.katari.core.common.platform.LinuxApi
 import java.io.File
 import java.nio.file.Path
 
-/**
- * How this copy of the app is installed on the system: what starts it again, and whether and how it puts a release's
- * package in its own place.
- */
+/** How this copy of the app is installed on the system: what starts it again, and whether and how it is updated. */
 interface AppInstallation {
     /** The command that starts the app, without arguments; null where the system doesn't tell this process's. */
     fun launch(): List<String>?
@@ -21,8 +18,8 @@ interface AppInstallation {
     fun helperLaunch(): List<String>?
 
     /**
-     * How the installation updates itself; null where it doesn't, as a development build, a build tool's run or one a
-     * package manager updates.
+     * How a release reaches the installation; null where the app isn't the one to tell of it, as a development build, a
+     * build tool's run or a package someone else makes and updates.
      */
     val update: InstallationUpdate?
 
@@ -33,11 +30,20 @@ interface AppInstallation {
     val loginProgram: Path?
 }
 
-/** Putting a release's package in the installed app's place, which runs once the app starts again. */
-interface InstallationUpdate {
+/** How a release reaches the installation: the app installs it, or the user does. */
+sealed interface InstallationUpdate {
     /** Whether [assetName] is, among a release's files, the package this installation installs. */
     fun isPackageName(assetName: String): Boolean
+}
 
+/** The user installs the release's package with the system's package manager, which may do so while the app runs. */
+interface SystemPackageUpdate : InstallationUpdate {
+    /** The app version the package manager last installed; null while it is replacing it. Reads a file. */
+    fun installedVersion(): String?
+}
+
+/** The app puts the release's package in its own place, which runs once the app starts again. */
+interface SelfUpdate : InstallationUpdate {
     /**
      * Throws [app.katari.appupdate.AppUpdateException] where the installed app can't be replaced, checked before the
      * package, which is large, downloads.

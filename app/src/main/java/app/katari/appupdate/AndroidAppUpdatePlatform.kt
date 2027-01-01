@@ -54,7 +54,7 @@ class AndroidAppUpdatePlatform internal constructor(
 
     override val installedVersion: String get() = AppUpdateBuild.versionName
 
-    override val updatesItself: Boolean get() = AppUpdateBuild.isSupported
+    override val checksForUpdates: Boolean get() = AppUpdateBuild.isSupported
 
     override val closesToInstall: Boolean = true
 

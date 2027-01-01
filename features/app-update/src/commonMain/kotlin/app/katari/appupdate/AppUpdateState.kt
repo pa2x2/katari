@@ -7,7 +7,11 @@ data class AppUpdateState(
     /** The update offered, kept through download, install and failures so the prompt can still show it. */
     val update: AvailableUpdate? = null,
     val sheetOpen: Boolean = false,
-)
+) {
+    /** Whether there is an update to ask about, or an installed one to restart into. */
+    val hasPrompt: Boolean
+        get() = status is AppUpdateStatus.ReadyToRestart || (update != null && status != AppUpdateStatus.UpToDate)
+}
 
 sealed interface AppUpdateStatus {
     /** Nothing checked yet in this process. */
@@ -31,7 +35,7 @@ sealed interface AppUpdateStatus {
      */
     data class Preparing(val progress: Float?) : AppUpdateStatus
 
-    /** Installed; the new version runs once the app starts again, as it does on desktop. */
-    data object ReadyToRestart : AppUpdateStatus
+    /** [version] is installed and runs once the app starts again, as it does on desktop. */
+    data class ReadyToRestart(val version: String) : AppUpdateStatus
     data class Failed(val error: AppUpdateError) : AppUpdateStatus
 }

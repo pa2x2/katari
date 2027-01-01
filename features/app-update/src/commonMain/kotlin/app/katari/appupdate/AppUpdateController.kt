@@ -49,7 +49,7 @@ class AppUpdateController(
      * retrying soon.
      */
     suspend fun checkAutomatically(): Boolean {
-        if (!platform.updatesItself) return true
+        if (!platform.checksForUpdates) return true
         platform.removeInstalledDownloads()
         if (!preferences.checksAutomatically.get()) return true
         return check(CheckMode.Automatic)
@@ -111,7 +111,7 @@ class AppUpdateController(
     }
 
     fun openSheet() {
-        if (state.value.update != null) mutableState.update { it.copy(sheetOpen = true) }
+        mutableState.update { it.copy(sheetOpen = it.hasPrompt) }
     }
 
     /** "Not now": the next automatic check asks again. A download under way keeps going. */
@@ -131,7 +131,17 @@ class AppUpdateController(
     }
 
     fun restart() {
-        if (state.value.status == AppUpdateStatus.ReadyToRestart) platform.restart()
+        if (state.value.status is AppUpdateStatus.ReadyToRestart) platform.restart()
+    }
+
+    /** Asks for a restart, once for each version, where [AppUpdatePlatform.replacedBy] names one. */
+    fun lookForReplacement() {
+        scope.launch {
+            val ready = AppUpdateStatus.ReadyToRestart(platform.replacedBy() ?: return@launch)
+            if (state.value.status == ready) return@launch
+            checkJob?.cancel()
+            mutableState.update { it.copy(status = ready, sheetOpen = true) }
+        }
     }
 
     /** The app came back to the front, which is how an install that waited for the user goes on. */
@@ -244,7 +254,7 @@ class AppUpdateController(
             InstallResult.Cancelled -> mutableState.update { it.copy(status = AppUpdateStatus.Available) }
             // The user may have closed the prompt to go on using the app meanwhile, and only it says the update is ready
             InstallResult.RestartToFinish -> mutableState.update {
-                it.copy(status = AppUpdateStatus.ReadyToRestart, sheetOpen = true)
+                it.copy(status = AppUpdateStatus.ReadyToRestart(update.version), sheetOpen = true)
             }
         }
     }
@@ -263,4 +273,4 @@ private val AppUpdateStatus.isBusy: Boolean
         this == AppUpdateStatus.NeedsPermission ||
         this == AppUpdateStatus.Installing ||
         this is AppUpdateStatus.Preparing ||
-        this == AppUpdateStatus.ReadyToRestart
+        this is AppUpdateStatus.ReadyToRestart
